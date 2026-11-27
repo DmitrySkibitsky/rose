@@ -1,25 +1,28 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/table_data.dart';
 import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'grid_paint_stats.dart';
+import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'render_data_grid.dart';
 
-export 'render_data_grid.dart' show CellPosition, GridTextMode;
+export 'grid_selection.dart' show CellPosition, GridSelection, SelectionKind;
+export 'render_data_grid.dart' show GridTextMode;
 
 /// Scrollable, virtualized grid for large result sets.
 ///
 /// Scrolling in both axes is handled by [TwoDimensionalScrollable] (mouse
 /// wheel, Shift+wheel, trackpad, scrollbars); painting is done by
-/// [RenderDataGrid], which draws only the visible cells.
+/// [RenderDataGrid], which draws only the visible cells. Mouse and keyboard
+/// behaviour follows DataGrip's result grid.
 class DataGrid extends StatefulWidget {
   const DataGrid({
     super.key,
@@ -35,20 +38,25 @@ class DataGrid extends StatefulWidget {
   final ScrollController? verticalController;
   final ScrollController? horizontalController;
   final GridPaintStats? stats;
-  final ValueChanged<CellPosition?>? onSelectionChanged;
+  final ValueChanged<GridSelection?>? onSelectionChanged;
   final GridTextMode textMode;
 
   @override
   State<DataGrid> createState() => _DataGridState();
 }
 
+/// What a pressed mouse button is doing while it moves.
+enum _Drag { none, cells, rows, columns, resize }
+
 class _DataGridState extends State<DataGrid> {
   final FocusNode _focusNode = FocusNode(debugLabel: 'DataGrid');
-  final ValueNotifier<CellPosition?> _selection = ValueNotifier(null);
+  final ValueNotifier<GridSelection?> _selection = ValueNotifier(null);
   final GlobalKey _viewportKey = GlobalKey();
 
   ScrollController? _ownVertical;
   ScrollController? _ownHorizontal;
+  StreamSubscription<int>? _growth;
+
   // Column widths: fitted to the content when the data arrives, then
   // changed by the user. Null until the first build has a theme.
   List<double>? _widths;
@@ -56,11 +64,10 @@ class _DataGridState extends State<DataGrid> {
   ColumnFitter? _fitter;
   GridStyle? _fitterStyle;
 
-  // Column resizing by dragging a header edge.
+  _Drag _drag = _Drag.none;
   int? _hoverEdge;
   ({int column, double startX, double startWidth})? _resize;
   ({int column, Duration time})? _lastEdgeDown;
-  StreamSubscription<int>? _growth;
 
   ScrollController get _vertical =>
       widget.verticalController ?? (_ownVertical ??= ScrollController());
@@ -68,20 +75,18 @@ class _DataGridState extends State<DataGrid> {
   ScrollController get _horizontal =>
       widget.horizontalController ?? (_ownHorizontal ??= ScrollController());
 
+  RenderDataGrid? get _renderGrid =>
+      _viewportKey.currentContext?.findRenderObject() as RenderDataGrid?;
+
+  int get _rowCount => widget.data.rowCount;
+
+  int get _columnCount => widget.data.columns.length;
+
   @override
   void initState() {
     super.initState();
     _selection.addListener(_notifySelection);
     _watchGrowth();
-  }
-
-  /// Rebuilds when a growing table gains rows, so the scroll range follows.
-  void _watchGrowth() {
-    _growth?.cancel();
-    final data = widget.data;
-    _growth = data is GrowingTableData
-        ? data.rowCountChanges.listen((_) => setState(() {}))
-        : null;
   }
 
   @override
@@ -104,10 +109,19 @@ class _DataGridState extends State<DataGrid> {
     super.dispose();
   }
 
+  /// Rebuilds when a growing table gains rows, so the scroll range follows.
+  void _watchGrowth() {
+    _growth?.cancel();
+    final data = widget.data;
+    _growth = data is GrowingTableData
+        ? data.rowCountChanges.listen((_) => setState(() {}))
+        : null;
+  }
+
   void _notifySelection() => widget.onSelectionChanged?.call(_selection.value);
 
-  RenderDataGrid? get _renderGrid =>
-      _viewportKey.currentContext?.findRenderObject() as RenderDataGrid?;
+  // ---------------------------------------------------------------------------
+  // Column widths
 
   ColumnFitter _fitterFor(GridStyle style) {
     if (_fitter == null || _fitterStyle != style) {
@@ -132,7 +146,7 @@ class _DataGridState extends State<DataGrid> {
     if (render == null) return;
     final fitter = _fitterFor(render.style);
     final visible = render.visibleRows;
-    final width = [
+    final width = math.max(
       fitter.fit(
         widget.data,
         column,
@@ -145,83 +159,160 @@ class _DataGridState extends State<DataGrid> {
         firstRow: visible.first,
         rowCount: visible.end - visible.first,
       ),
-    ].reduce(math.max);
+    );
     _setWidth(column, width);
   }
+
+  // ---------------------------------------------------------------------------
+  // Mouse
 
   void _handlePointerDown(PointerDownEvent event) {
     _focusNode.requestFocus();
     final render = _renderGrid;
-    if (render == null) return;
-    final edge = render.columnEdgeAt(event.localPosition);
-    if (edge != null) {
-      final last = _lastEdgeDown;
-      if (last != null &&
-          last.column == edge &&
-          event.timeStamp - last.time < kDoubleTapTimeout) {
-        _lastEdgeDown = null;
-        _autoFit(edge);
-        return;
-      }
-      _lastEdgeDown = (column: edge, time: event.timeStamp);
-      _resize = (
-        column: edge,
-        startX: event.position.dx,
-        startWidth: _layout.widthOf(edge),
-      );
-      return;
+    if (render == null || event.buttons != kPrimaryButton) return;
+    final shift = HardwareKeyboard.instance.isShiftPressed;
+    final current = _selection.value;
+
+    switch (render.hitAt(event.localPosition)) {
+      case ColumnEdgeHit(:final column):
+        final last = _lastEdgeDown;
+        if (last != null &&
+            last.column == column &&
+            event.timeStamp - last.time < kDoubleTapTimeout) {
+          _lastEdgeDown = null;
+          _autoFit(column);
+          return;
+        }
+        _lastEdgeDown = (column: column, time: event.timeStamp);
+        _resize = (
+          column: column,
+          startX: event.position.dx,
+          startWidth: _layout.widthOf(column),
+        );
+        _drag = _Drag.resize;
+      case CellHit(:final cell):
+        _selection.value = shift && current != null
+            ? GridSelection(anchor: current.anchor, focus: cell)
+            : GridSelection.cell(cell);
+        _drag = _Drag.cells;
+      case RowHeaderHit(:final row):
+        final column = current?.focus.column ?? 0;
+        _selection.value = GridSelection(
+          anchor: shift && current != null
+              ? current.anchor
+              : (row: row, column: column),
+          focus: (row: row, column: column),
+          kind: SelectionKind.rows,
+        );
+        _drag = _Drag.rows;
+      case ColumnHeaderHit(:final column):
+        final row = current?.focus.row ?? 0;
+        _selection.value = GridSelection(
+          anchor: shift && current != null
+              ? current.anchor
+              : (row: row, column: column),
+          focus: (row: row, column: column),
+          kind: SelectionKind.columns,
+        );
+        _drag = _Drag.columns;
+      case CornerHit():
+        _selectAll();
+      case NoHit():
+        break;
     }
-    final cell = render.cellAt(event.localPosition);
-    if (cell != null) _selection.value = cell;
   }
 
   void _handlePointerMove(PointerMoveEvent event) {
-    final resize = _resize;
-    if (resize == null) return;
-    final width = (resize.startWidth + event.position.dx - resize.startX)
-        .roundToDouble()
-        .clamp(ColumnFitter.minWidth, double.infinity);
-    _setWidth(resize.column, width);
+    switch (_drag) {
+      case _Drag.none:
+        return;
+      case _Drag.resize:
+        final resize = _resize!;
+        final width = (resize.startWidth + event.position.dx - resize.startX)
+            .roundToDouble()
+            .clamp(ColumnFitter.minWidth, double.infinity);
+        _setWidth(resize.column, width);
+      case _Drag.cells || _Drag.rows || _Drag.columns:
+        final current = _selection.value;
+        final cell = _renderGrid?.cellNear(event.localPosition);
+        if (current == null || cell == null) return;
+        // Keep the dimension a row or column selection does not vary in.
+        final focus = switch (_drag) {
+          _Drag.rows => (row: cell.row, column: current.focus.column),
+          _Drag.columns => (row: current.focus.row, column: cell.column),
+          _ => cell,
+        };
+        if (focus == current.focus) return;
+        _selection.value = current.extendTo(focus);
+        _ensureVisible(focus);
+    }
   }
 
-  void _endResize(PointerEvent event) {
-    if (_resize == null) return;
-    setState(() => _resize = null);
+  void _endDrag(PointerEvent event) {
+    final wasResizing = _drag == _Drag.resize;
+    _drag = _Drag.none;
+    _resize = null;
+    if (wasResizing) setState(() {});
   }
 
   void _handleHover(PointerHoverEvent event) {
-    final edge = _renderGrid?.columnEdgeAt(event.localPosition);
+    final hit = _renderGrid?.hitAt(event.localPosition);
+    final edge = hit is ColumnEdgeHit ? hit.column : null;
     if (edge != _hoverEdge) setState(() => _hoverEdge = edge);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Keyboard
+
+  void _selectAll() {
+    if (_rowCount == 0 || _columnCount == 0) return;
+    final focus = _selection.value?.focus ?? (row: 0, column: 0);
+    _selection.value = GridSelection(
+      anchor: (row: 0, column: 0),
+      focus: focus,
+      kind: SelectionKind.all,
+    );
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    final rows = widget.data.rowCount;
-    final columns = _layout.length;
+    final rows = _rowCount;
+    final columns = _columnCount;
     if (rows == 0 || columns == 0) return KeyEventResult.ignored;
 
-    final current = _selection.value ?? (row: 0, column: 0);
-    final style = GridStyle.fromTheme(Theme.of(context));
+    final keyboard = HardwareKeyboard.instance;
+    final ctrl = keyboard.isControlPressed;
+    final shift = keyboard.isShiftPressed;
+    final key = event.logicalKey;
+
+    if (ctrl && key == LogicalKeyboardKey.keyA) {
+      _selectAll();
+      return KeyEventResult.handled;
+    }
+
+    final current = _selection.value;
+    final focus = current?.focus ?? (row: 0, column: 0);
     final page = _vertical.hasClients
         ? math.max(
             1,
-            (_vertical.position.viewportDimension / style.rowHeight).floor(),
+            (_vertical.position.viewportDimension /
+                    (_renderGrid?.style.rowHeight ?? 28))
+                .floor(),
           )
         : 20;
-    final ctrl = HardwareKeyboard.instance.isControlPressed;
 
-    final (int row, int column)? next = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowDown => (current.row + 1, current.column),
-      LogicalKeyboardKey.arrowUp => (current.row - 1, current.column),
-      LogicalKeyboardKey.arrowRight => (current.row, current.column + 1),
-      LogicalKeyboardKey.arrowLeft => (current.row, current.column - 1),
-      LogicalKeyboardKey.pageDown => (current.row + page, current.column),
-      LogicalKeyboardKey.pageUp => (current.row - page, current.column),
-      LogicalKeyboardKey.home => ctrl ? (0, current.column) : (current.row, 0),
+    final (int row, int column)? next = switch (key) {
+      LogicalKeyboardKey.arrowDown => (focus.row + 1, focus.column),
+      LogicalKeyboardKey.arrowUp => (focus.row - 1, focus.column),
+      LogicalKeyboardKey.arrowRight => (focus.row, focus.column + 1),
+      LogicalKeyboardKey.arrowLeft => (focus.row, focus.column - 1),
+      LogicalKeyboardKey.pageDown => (focus.row + page, focus.column),
+      LogicalKeyboardKey.pageUp => (focus.row - page, focus.column),
+      LogicalKeyboardKey.home => ctrl ? (0, focus.column) : (focus.row, 0),
       LogicalKeyboardKey.end =>
-        ctrl ? (rows - 1, current.column) : (current.row, columns - 1),
+        ctrl ? (rows - 1, focus.column) : (focus.row, columns - 1),
       _ => null,
     };
     if (next == null) return KeyEventResult.ignored;
@@ -230,16 +321,19 @@ class _DataGridState extends State<DataGrid> {
       row: next.$1.clamp(0, rows - 1),
       column: next.$2.clamp(0, columns - 1),
     );
-    _selection.value = cell;
-    _ensureVisible(cell, style);
+    _selection.value = shift && current != null
+        ? current.extendTo(cell)
+        : GridSelection.cell(cell);
+    _ensureVisible(cell);
     return KeyEventResult.handled;
   }
 
-  void _ensureVisible(CellPosition cell, GridStyle style) {
+  void _ensureVisible(CellPosition cell) {
+    final rowHeight = _renderGrid?.style.rowHeight ?? 28;
     if (_vertical.hasClients) {
       final p = _vertical.position;
-      final top = cell.row * style.rowHeight;
-      final bottom = top + style.rowHeight;
+      final top = cell.row * rowHeight;
+      final bottom = top + rowHeight;
       if (top < p.pixels) {
         _vertical.jumpTo(top);
       } else if (bottom > p.pixels + p.viewportDimension) {
@@ -257,6 +351,8 @@ class _DataGridState extends State<DataGrid> {
       }
     }
   }
+
+  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +385,7 @@ class _DataGridState extends State<DataGrid> {
               diagonalDragBehavior: DiagonalDragBehavior.free,
               viewportBuilder: (context, verticalOffset, horizontalOffset) {
                 return MouseRegion(
-                  cursor: _hoverEdge != null || _resize != null
+                  cursor: _hoverEdge != null || _drag == _Drag.resize
                       ? SystemMouseCursors.resizeColumn
                       : MouseCursor.defer,
                   onHover: _handleHover,
@@ -299,8 +395,8 @@ class _DataGridState extends State<DataGrid> {
                   child: Listener(
                     onPointerDown: _handlePointerDown,
                     onPointerMove: _handlePointerMove,
-                    onPointerUp: _endResize,
-                    onPointerCancel: _endResize,
+                    onPointerUp: _endDrag,
+                    onPointerCancel: _endDrag,
                     child: _DataGridViewport(
                       key: _viewportKey,
                       data: widget.data,
@@ -346,7 +442,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   final GridStyle style;
   final ViewportOffset verticalOffset;
   final ViewportOffset horizontalOffset;
-  final ValueNotifier<CellPosition?> selection;
+  final ValueNotifier<GridSelection?> selection;
   final double devicePixelRatio;
   final GridTextMode textMode;
   final GridPaintStats? stats;

@@ -80,7 +80,7 @@ class _GridLabPageState extends State<GridLabPage> {
   TableData? _table;
   StreamSubscription<ColumnarTable>? _stream;
   Duration? _generationTime;
-  CellPosition? _selected;
+  GridSelection? _selected;
   bool _benchmarkRunning = false;
   bool _showOverlay = true;
 
@@ -293,6 +293,21 @@ int _sizeInBytes(TableData table) => switch (table) {
   _ => 0,
 };
 
+String _selectionSize(TableData table, GridSelection selection) {
+  final rows = selection.rowRange(table.rowCount);
+  final columns = selection.columnRange(table.columns.length);
+  return '${rows.last - rows.first + 1} × ${columns.last - columns.first + 1}'
+      ' selected';
+}
+
+String _focusValue(TableData table, CellPosition cell) {
+  final name = table.columns[cell.column].name;
+  final value = table.isNull(cell.row, cell.column)
+      ? 'NULL'
+      : table.format(cell.row, cell.column);
+  return '$name @ row ${cell.row + 1}: $value';
+}
+
 String _mb(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(0)} MB';
 
 class _Toolbar extends StatelessWidget {
@@ -376,7 +391,7 @@ class _StatusBar extends StatelessWidget {
 
   final TableData? table;
   final Duration? generationTime;
-  final CellPosition? selected;
+  final GridSelection? selected;
 
   @override
   Widget build(BuildContext context) {
@@ -392,9 +407,10 @@ class _StatusBar extends StatelessWidget {
         else
           'loading…',
       ],
-      if (table != null && selected != null)
-        '${table.columns[selected!.column].name} @ row ${selected!.row + 1}: '
-            '${table.isNull(selected!.row, selected!.column) ? 'NULL' : table.format(selected!.row, selected!.column)}',
+      if (table != null && selected != null) ...[
+        _selectionSize(table, selected!),
+        _focusValue(table, selected!.focus),
+      ],
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

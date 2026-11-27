@@ -50,7 +50,7 @@ void main() {
       ScrollController vertical,
       ScrollController horizontal,
       GridPaintStats stats,
-      List<CellPosition?> selections,
+      List<GridSelection?> selections,
     })
   >
   pumpGrid(
@@ -64,7 +64,7 @@ void main() {
     final vertical = ScrollController();
     final horizontal = ScrollController();
     final stats = GridPaintStats();
-    final selections = <CellPosition?>[];
+    final selections = <GridSelection?>[];
     addTearDown(vertical.dispose);
     addTearDown(horizontal.dispose);
 
@@ -141,17 +141,17 @@ void main() {
     final grid = await pumpGrid(tester);
     await tester.tapAt(cellCenter(tester, 2, 1));
     await tester.pump();
-    expect(grid.selections.last, (row: 2, column: 1));
+    expect(grid.selections.last, GridSelection.cell((row: 2, column: 1)));
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    expect(grid.selections.last, (row: 3, column: 2));
+    expect(grid.selections.last, GridSelection.cell((row: 3, column: 2)));
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.end);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
-    expect(grid.selections.last, (row: 9999, column: 2));
+    expect(grid.selections.last, GridSelection.cell((row: 9999, column: 2)));
     // Selection was scrolled into view.
     expect(
       grid.vertical.offset,
@@ -258,11 +258,102 @@ void main() {
     expect(renderOf(tester).columnLayout.widthOf(1), fitted);
   });
 
-  testWidgets('tap on the header does not select a cell', (tester) async {
+  testWidgets('clicking a column header selects the whole column', (
+    tester,
+  ) async {
     final grid = await pumpGrid(tester);
-    final origin = tester.getTopLeft(find.byType(DataGrid));
-    await tester.tapAt(origin + const Offset(300, 10));
+    final render = renderOf(tester);
+    final header = render.localToGlobal(
+      Offset(
+        render.gutterWidth + render.columnLayout.startOf(2) + 10,
+        render.style.headerHeight / 2,
+      ),
+    );
+    await tester.tapAt(header);
     await tester.pump();
-    expect(grid.selections, isEmpty);
+    final selection = grid.selections.last!;
+    expect(selection.kind, SelectionKind.columns);
+    expect(selection.columnRange(300), (first: 2, last: 2));
+    expect(selection.rowRange(10000), (first: 0, last: 9999));
+  });
+
+  testWidgets('clicking row numbers selects rows; Shift extends them', (
+    tester,
+  ) async {
+    final grid = await pumpGrid(tester);
+    final render = renderOf(tester);
+    Offset rowNumber(int row) => render.localToGlobal(
+      Offset(
+        render.gutterWidth / 2,
+        render.style.headerHeight + (row + 0.5) * render.style.rowHeight,
+      ),
+    );
+    await tester.tapAt(rowNumber(3));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.tapAt(rowNumber(6));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    final selection = grid.selections.last!;
+    expect(selection.kind, SelectionKind.rows);
+    expect(selection.rowRange(10000), (first: 3, last: 6));
+    expect(selection.columnRange(300), (first: 0, last: 299));
+  });
+
+  testWidgets('Shift+click and Shift+arrows extend a cell range', (
+    tester,
+  ) async {
+    final grid = await pumpGrid(tester);
+    await tester.tapAt(cellCenter(tester, 1, 1));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.tapAt(cellCenter(tester, 4, 3));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    expect(
+      grid.selections.last,
+      const GridSelection(
+        anchor: (row: 1, column: 1),
+        focus: (row: 5, column: 3),
+      ),
+    );
+
+    // A plain arrow collapses the range to the moved focus.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    expect(grid.selections.last, GridSelection.cell((row: 5, column: 4)));
+  });
+
+  testWidgets('dragging over cells selects a rectangle', (tester) async {
+    final grid = await pumpGrid(tester);
+    final gesture = await tester.startGesture(
+      cellCenter(tester, 2, 1),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveTo(cellCenter(tester, 5, 2));
+    await gesture.up();
+    await tester.pump();
+    expect(
+      grid.selections.last,
+      const GridSelection(
+        anchor: (row: 2, column: 1),
+        focus: (row: 5, column: 2),
+      ),
+    );
+  });
+
+  testWidgets('Ctrl+A and the corner select everything', (tester) async {
+    final grid = await pumpGrid(tester);
+    await tester.tapAt(cellCenter(tester, 2, 2));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    expect(grid.selections.last!.kind, SelectionKind.all);
+    // The current cell stays where it was.
+    expect(grid.selections.last!.focus, (row: 2, column: 2));
+
+    await tester.tapAt(cellCenter(tester, 0, 0));
+    final render = renderOf(tester);
+    await tester.tapAt(render.localToGlobal(const Offset(5, 5)));
+    await tester.pump();
+    expect(grid.selections.last!.kind, SelectionKind.all);
   });
 }

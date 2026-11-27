@@ -10,13 +10,11 @@ import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'frame_cache.dart';
 import 'grid_paint_stats.dart';
+import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'text/cell_text_run.dart';
 import 'text/glyph_atlas.dart';
 import 'text/sprite_batch.dart';
-
-/// Position of a cell in the grid.
-typedef CellPosition = ({int row, int column});
 
 /// How cell text is drawn.
 enum GridTextMode {
@@ -150,9 +148,9 @@ class RenderDataGrid extends RenderBox {
     markNeedsLayout();
   }
 
-  ValueListenable<CellPosition?> get selection => _selection;
-  ValueListenable<CellPosition?> _selection;
-  set selection(ValueListenable<CellPosition?> value) {
+  ValueListenable<GridSelection?> get selection => _selection;
+  ValueListenable<GridSelection?> _selection;
+  set selection(ValueListenable<GridSelection?> value) {
     if (value == _selection) return;
     if (attached) _selection.removeListener(markNeedsPaint);
     _selection = value;
@@ -394,16 +392,35 @@ class RenderDataGrid extends RenderBox {
   @override
   bool hitTestSelf(Offset position) => true;
 
-  /// Cell under a local position, or null for header/gutter/empty space.
-  CellPosition? cellAt(Offset local) {
+  /// What is under a local position.
+  GridHit hitAt(Offset local) {
     final gutter = gutterWidth;
-    if (local.dx < gutter || local.dy < _style.headerHeight) return null;
-    final y = local.dy - _style.headerHeight + _verticalOffset.pixels;
     final x = local.dx - gutter + _horizontalOffset.pixels;
+    if (local.dy < _style.headerHeight) {
+      if (local.dx < gutter) return const CornerHit();
+      final edge = columnEdgeAt(local);
+      if (edge != null) return ColumnEdgeHit(edge);
+      if (_layout.length == 0 || x >= _layout.totalWidth) return const NoHit();
+      return ColumnHeaderHit(_layout.columnAt(x));
+    }
+    final y = local.dy - _style.headerHeight + _verticalOffset.pixels;
     final row = (y / _style.rowHeight).floor();
-    if (row < 0 || row >= _rowCount) return null;
-    if (x < 0 || x >= _layout.totalWidth) return null;
-    return (row: row, column: _layout.columnAt(x));
+    if (row < 0 || row >= _rowCount) return const NoHit();
+    if (local.dx < gutter) return RowHeaderHit(row);
+    if (_layout.length == 0 || x >= _layout.totalWidth) return const NoHit();
+    return CellHit((row: row, column: _layout.columnAt(x)));
+  }
+
+  /// The cell nearest to a local position, also outside the body: dragging
+  /// a selection past an edge extends it to the edge row or column.
+  CellPosition? cellNear(Offset local) {
+    if (_rowCount == 0 || _layout.length == 0) return null;
+    final y = local.dy - _style.headerHeight + _verticalOffset.pixels;
+    final x = local.dx - gutterWidth + _horizontalOffset.pixels;
+    return (
+      row: (y / _style.rowHeight).floor().clamp(0, _rowCount - 1),
+      column: _layout.columnAt(x),
+    );
   }
 
   /// Column whose right edge in the header is within [slop] logical pixels
@@ -745,6 +762,28 @@ class RenderDataGrid extends RenderBox {
       }
     }
 
+    final selection = _selection.value;
+    if (selection != null) {
+      final rows = selection.rowRange(_rowCount);
+      final columns = selection.columnRange(_layout.length);
+      final r0 = math.max(rows.first, firstRow);
+      final r1 = math.min(rows.last, lastRow - 1);
+      final c0 = math.max(columns.first, firstColumn);
+      final c1 = math.min(columns.last, lastColumn);
+      if (r0 <= r1 && c0 <= c1) {
+        _fillPaint.color = _style.selectionFill;
+        canvas.drawRect(
+          Rect.fromLTRB(
+            area.left + _layout.startOf(c0) - scrollX,
+            area.top + r0 * rowHeight - scrollY,
+            area.left + _layout.endOf(c1) - scrollX,
+            area.top + (r1 + 1) * rowHeight - scrollY,
+          ),
+          _fillPaint,
+        );
+      }
+    }
+
     _bodyParagraphs.paint(canvas);
     final atlasImage = _atlas?.image;
     if (atlasImage != null) {
@@ -779,21 +818,19 @@ class RenderDataGrid extends RenderBox {
     }
     canvas.drawRawPoints(ui.PointMode.lines, points, _linePaint);
 
-    // Selection.
-    final selected = _selection.value;
-    if (selected != null &&
-        selected.row >= firstRow &&
-        selected.row < lastRow &&
-        selected.column >= firstColumn &&
-        selected.column <= lastColumn) {
+    // The current cell.
+    final focus = selection?.focus;
+    if (focus != null &&
+        focus.row >= firstRow &&
+        focus.row < lastRow &&
+        focus.column >= firstColumn &&
+        focus.column <= lastColumn) {
       final rect = Rect.fromLTWH(
-        area.left + _layout.startOf(selected.column) - scrollX,
-        area.top + selected.row * rowHeight - scrollY,
-        _layout.widthOf(selected.column),
+        area.left + _layout.startOf(focus.column) - scrollX,
+        area.top + focus.row * rowHeight - scrollY,
+        _layout.widthOf(focus.column),
         rowHeight,
       );
-      _fillPaint.color = _style.selectionFill;
-      canvas.drawRect(rect, _fillPaint);
       canvas.drawRect(rect.deflate(1), _selectionBorderPaint);
     }
 
@@ -813,11 +850,13 @@ class RenderDataGrid extends RenderBox {
     _fillPaint.color = _style.header;
     canvas.drawRect(area, _fillPaint);
 
-    final selectedColumn = _selection.value?.column;
+    final selected = _selection.value?.columnRange(_layout.length);
     for (var column = firstColumn; column <= lastColumn; column++) {
       final x = area.left + _layout.startOf(column) - scrollX;
       final width = _layout.widthOf(column);
-      if (column == selectedColumn) {
+      if (selected != null &&
+          column >= selected.first &&
+          column <= selected.last) {
         _fillPaint.color = _style.selectionFill;
         canvas.drawRect(Rect.fromLTWH(x, 0, width, area.height), _fillPaint);
       }
@@ -856,20 +895,22 @@ class RenderDataGrid extends RenderBox {
     _fillPaint.color = _style.gutter;
     canvas.drawRect(area, _fillPaint);
 
-    final selectedRow = _selection.value?.row;
-    if (selectedRow != null &&
-        selectedRow >= firstRow &&
-        selectedRow < lastRow) {
-      _fillPaint.color = _style.selectionFill;
-      canvas.drawRect(
-        Rect.fromLTWH(
-          0,
-          area.top + selectedRow * rowHeight - scrollY,
-          area.width,
-          rowHeight,
-        ),
-        _fillPaint,
-      );
+    final selected = _selection.value?.rowRange(_rowCount);
+    if (selected != null) {
+      final r0 = math.max(selected.first, firstRow);
+      final r1 = math.min(selected.last, lastRow - 1);
+      if (r0 <= r1) {
+        _fillPaint.color = _style.selectionFill;
+        canvas.drawRect(
+          Rect.fromLTRB(
+            0,
+            area.top + r0 * rowHeight - scrollY,
+            area.width,
+            area.top + (r1 + 1) * rowHeight - scrollY,
+          ),
+          _fillPaint,
+        );
+      }
     }
     _gutterParagraphs.paint(canvas);
     final atlasImage = _atlas?.image;
