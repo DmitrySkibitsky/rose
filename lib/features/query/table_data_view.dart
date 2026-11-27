@@ -31,7 +31,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     if (!ref.read(queryTabProvider(widget.tab.id)).connected) {
       await _query.open(widget.tab.profile);
     }
-    await _query.showTable(widget.tab.table);
+    await _query.showTable(widget.tab.table, schema: widget.tab.schema);
   }
 
   @override
@@ -41,7 +41,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     return Actions(
       actions: {
         RunQueryIntent: CallbackAction<RunQueryIntent>(
-          onInvoke: (_) => _query.showTable(widget.tab.table),
+          onInvoke: (_) =>
+              _query.showTable(widget.tab.table, schema: widget.tab.schema),
         ),
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
@@ -58,7 +59,10 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
                   tooltip: 'Reload',
                   onPressed: !state.connected || state.isRunning
                       ? null
-                      : () => _query.showTable(widget.tab.table),
+                      : () => _query.showTable(
+                          widget.tab.table,
+                          schema: widget.tab.schema,
+                        ),
                   icon: const Icon(Icons.refresh),
                 ),
                 IconButton(
@@ -69,7 +73,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
                   icon: const Icon(Icons.stop),
                 ),
                 const SizedBox(width: 8),
-                Text(widget.tab.table, style: theme.textTheme.titleSmall),
+                Text(widget.tab.title, style: theme.textTheme.titleSmall),
                 const SizedBox(width: 8),
                 Text(widget.tab.profile.name, style: theme.textTheme.bodySmall),
               ],

@@ -28,6 +28,9 @@ class ConnectionProfile {
   /// The database file, for SQLite.
   final String? path;
 
+  /// A second line for the tree: where the data source is.
+  String? get description => path;
+
   /// When the profile was last opened, for ordering recent sources.
   final DateTime? lastUsed;
 

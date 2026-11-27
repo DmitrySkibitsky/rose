@@ -94,12 +94,17 @@ abstract interface class DatabaseConnection {
 
   SqlDialect get dialect;
 
-  /// Tables and views, sorted by name. Like [execute], this uses the
-  /// connection: read the schema on a connection that runs no queries.
-  Future<List<SchemaObject>> listObjects();
+  /// Schemas to show in the tree, sorted; empty for databases without
+  /// schemas (SQLite), whose objects are listed directly. Like [execute],
+  /// reading the schema uses the connection: do it on one that runs no
+  /// queries.
+  Future<List<String>> listSchemas();
+
+  /// Tables and views of [schema] (or of the database), sorted by name.
+  Future<List<SchemaObject>> listObjects({String? schema});
 
   /// Columns and indexes of a table or view.
-  Future<TableDetails> describeTable(String name);
+  Future<TableDetails> describeTable(String name, {String? schema});
 
   /// Runs [sql], one or more statements in order. Rows of the last
   /// statement that returns rows are streamed in chunks; after

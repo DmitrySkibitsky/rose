@@ -2,20 +2,27 @@
 enum SchemaObjectKind { table, view }
 
 class SchemaObject {
-  const SchemaObject(this.name, this.kind);
+  const SchemaObject(this.name, this.kind, {this.schema});
 
   final String name;
   final SchemaObjectKind kind;
 
+  /// The schema it belongs to, for databases that have schemas.
+  final String? schema;
+
   @override
   bool operator ==(Object other) =>
-      other is SchemaObject && other.name == name && other.kind == kind;
+      other is SchemaObject &&
+      other.name == name &&
+      other.kind == kind &&
+      other.schema == schema;
 
   @override
-  int get hashCode => Object.hash(name, kind);
+  int get hashCode => Object.hash(name, kind, schema);
 
   @override
-  String toString() => '${kind.name} $name';
+  String toString() =>
+      '${kind.name} ${schema == null ? name : '$schema.$name'}';
 }
 
 class ColumnInfo {

@@ -8,8 +8,14 @@ abstract class SqlDialect {
   /// [value] as a string literal.
   String quoteLiteral(String value) => "'${value.replaceAll("'", "''")}'";
 
+  /// [table], qualified with [schema] if there is one.
+  String qualifiedName(String table, {String? schema}) => schema == null
+      ? quoteIdentifier(table)
+      : '${quoteIdentifier(schema)}.${quoteIdentifier(table)}';
+
   /// A query for every row of [table].
-  String selectAll(String table) => 'SELECT * FROM ${quoteIdentifier(table)}';
+  String selectAll(String table, {String? schema}) =>
+      'SELECT * FROM ${qualifiedName(table, schema: schema)}';
 }
 
 class SqliteDialect extends SqlDialect {

@@ -53,7 +53,10 @@ class SqliteConnection extends WorkerConnection {
   SqlDialect get dialect => const SqliteDialect();
 
   @override
-  Future<List<SchemaObject>> listObjects() async {
+  Future<List<String>> listSchemas() async => const [];
+
+  @override
+  Future<List<SchemaObject>> listObjects({String? schema}) async {
     final rows = await queryAll(
       this,
       "SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') "
@@ -71,7 +74,7 @@ class SqliteConnection extends WorkerConnection {
   }
 
   @override
-  Future<TableDetails> describeTable(String name) async {
+  Future<TableDetails> describeTable(String name, {String? schema}) async {
     final table = dialect.quoteLiteral(name);
     final columns = await queryAll(
       this,

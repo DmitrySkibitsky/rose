@@ -381,6 +381,33 @@ void main() {
       expect(find.text('people'), findsWidgets);
     });
 
+    testWidgets('databases with schemas show them as a level of the tree', (
+      tester,
+    ) async {
+      fake
+        ..schemas = const ['analytics', 'public']
+        ..objects = const [
+          SchemaObject(
+            'daily_sales',
+            SchemaObjectKind.table,
+            schema: 'analytics',
+          ),
+          SchemaObject('orders', SchemaObjectKind.table, schema: 'public'),
+        ];
+      final container = await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      expect(find.text('analytics'), findsOneWidget);
+      expect(find.text('orders'), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await doubleClick(tester, find.text('daily_sales'));
+      final tab = container.read(workspaceProvider).active! as TableTab;
+      expect(tab.title, 'analytics.daily_sales');
+      expect(fake.lastSql, 'SELECT * FROM "analytics"."daily_sales"');
+    });
+
     testWidgets('closing a tab closes its connection', (tester) async {
       final container = await pumpApp(tester);
       await tester.tap(find.byTooltip('Close (Ctrl+F4)'));

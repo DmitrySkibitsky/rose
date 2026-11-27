@@ -19,20 +19,36 @@ final schemaConnectionProvider = FutureProvider.autoDispose
       return connection;
     });
 
-/// Tables and views of a profile.
+/// Schemas of a profile; empty for databases without schemas.
+final schemasProvider = FutureProvider.autoDispose.family<List<String>, String>(
+  (ref, profileId) async {
+    final connection = await ref.watch(
+      schemaConnectionProvider(profileId).future,
+    );
+    return connection.listSchemas();
+  },
+);
+
+/// Tables and views of a profile's schema (or of the whole database).
 final schemaObjectsProvider = FutureProvider.autoDispose
-    .family<List<SchemaObject>, String>((ref, profileId) async {
+    .family<List<SchemaObject>, ({String profileId, String? schema})>((
+      ref,
+      key,
+    ) async {
       final connection = await ref.watch(
-        schemaConnectionProvider(profileId).future,
+        schemaConnectionProvider(key.profileId).future,
       );
-      return connection.listObjects();
+      return connection.listObjects(schema: key.schema);
     });
 
 /// Columns and indexes of a table or view.
 final tableDetailsProvider = FutureProvider.autoDispose
-    .family<TableDetails, ({String profileId, String table})>((ref, key) async {
+    .family<TableDetails, ({String profileId, String? schema, String table})>((
+      ref,
+      key,
+    ) async {
       final connection = await ref.watch(
         schemaConnectionProvider(key.profileId).future,
       );
-      return connection.describeTable(key.table);
+      return connection.describeTable(key.table, schema: key.schema);
     });

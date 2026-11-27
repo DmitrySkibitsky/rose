@@ -81,7 +81,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     final workspace = ref.read(workspaceProvider.notifier);
     switch (choice) {
       case 'data':
-        workspace.openTable(profile, object.name);
+        workspace.openTable(profile, object.name, schema: object.schema);
       case 'console':
         workspace.openConsole(profile);
     }
@@ -193,7 +193,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         expanded: expanded,
         icon: Icons.storage_outlined,
         label: profile.name,
-        detail: profile.path,
+        detail: profile.description,
         selected: _selected == key,
         onToggle: () => _toggle(key),
         onPointerDown: (e) => _press(
@@ -206,13 +206,27 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     );
     if (!expanded) return;
 
-    final objects = ref.watch(schemaObjectsProvider(profile.id));
-    switch (objects) {
+    switch (ref.watch(schemasProvider(profile.id))) {
+      case AsyncData(:final value) when value.isEmpty:
+        _addObjects(rows, profile, null, 1);
       case AsyncData(:final value):
-        for (final object in value) {
-          _addObject(rows, profile, object);
+        for (final schema in value) {
+          final schemaKey = '$key/s:$schema';
+          final schemaExpanded = _expanded.contains(schemaKey);
+          rows.add(
+            _TreeRow(
+              level: 1,
+              expanded: schemaExpanded,
+              icon: Icons.account_tree_outlined,
+              label: schema,
+              selected: _selected == schemaKey,
+              onToggle: () => _toggle(schemaKey),
+              onPointerDown: (e) =>
+                  _press(schemaKey, e, () => _toggle(schemaKey)),
+            ),
+          );
+          if (schemaExpanded) _addObjects(rows, profile, schema, 2);
         }
-        if (value.isEmpty) rows.add(_message(1, 'No tables'));
       case AsyncError(:final error):
         rows.add(_message(1, '$error', isError: true));
       default:
@@ -220,16 +234,39 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     }
   }
 
+  void _addObjects(
+    List<Widget> rows,
+    ConnectionProfile profile,
+    String? schema,
+    int level,
+  ) {
+    final objects = ref.watch(
+      schemaObjectsProvider((profileId: profile.id, schema: schema)),
+    );
+    switch (objects) {
+      case AsyncData(:final value):
+        for (final object in value) {
+          _addObject(rows, profile, object, level);
+        }
+        if (value.isEmpty) rows.add(_message(level, 'No tables'));
+      case AsyncError(:final error):
+        rows.add(_message(level, '$error', isError: true));
+      default:
+        rows.add(_message(level, 'Loading…'));
+    }
+  }
+
   void _addObject(
     List<Widget> rows,
     ConnectionProfile profile,
     SchemaObject object,
+    int level,
   ) {
-    final key = 't:${profile.id}/${object.name}';
+    final key = 't:${profile.id}/${object.schema}/${object.name}';
     final expanded = _expanded.contains(key);
     rows.add(
       _TreeRow(
-        level: 1,
+        level: level,
         expanded: expanded,
         icon: object.kind == SchemaObjectKind.view
             ? Icons.visibility_outlined
@@ -242,7 +279,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           e,
           () => ref
               .read(workspaceProvider.notifier)
-              .openTable(profile, object.name),
+              .openTable(profile, object.name, schema: object.schema),
         ),
         onSecondaryTap: (at) => _objectMenu(at, profile, object),
       ),
@@ -250,7 +287,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     if (!expanded) return;
 
     final details = ref.watch(
-      tableDetailsProvider((profileId: profile.id, table: object.name)),
+      tableDetailsProvider((
+        profileId: profile.id,
+        schema: object.schema,
+        table: object.name,
+      )),
     );
     switch (details) {
       case AsyncData(:final value):
@@ -258,7 +299,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           final columnKey = '$key/c:${column.name}';
           rows.add(
             _TreeRow(
-              level: 2,
+              level: level + 1,
               icon: column.isPrimaryKey
                   ? Icons.key
                   : Icons.view_column_outlined,
@@ -272,11 +313,13 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             ),
           );
         }
-        if (value.indexes.isNotEmpty) _addIndexes(rows, key, value.indexes);
+        if (value.indexes.isNotEmpty) {
+          _addIndexes(rows, key, value.indexes, level + 1);
+        }
       case AsyncError(:final error):
-        rows.add(_message(2, '$error', isError: true));
+        rows.add(_message(level + 1, '$error', isError: true));
       default:
-        rows.add(_message(2, 'Loading…'));
+        rows.add(_message(level + 1, 'Loading…'));
     }
   }
 
@@ -284,12 +327,13 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     List<Widget> rows,
     String tableKey,
     List<IndexInfo> indexes,
+    int level,
   ) {
     final key = '$tableKey/indexes';
     final expanded = _expanded.contains(key);
     rows.add(
       _TreeRow(
-        level: 2,
+        level: level,
         expanded: expanded,
         icon: Icons.folder_outlined,
         label: 'indexes',
@@ -304,7 +348,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       final indexKey = '$key/${index.name}';
       rows.add(
         _TreeRow(
-          level: 3,
+          level: level + 1,
           icon: Icons.bolt_outlined,
           label: index.name,
           detail:

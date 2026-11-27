@@ -14,19 +14,27 @@ class FakeConnection implements DatabaseConnection {
   @override
   SqlDialect get dialect => const SqliteDialect();
 
+  List<String> schemas = const [];
   List<SchemaObject> objects = const [];
   Map<String, TableDetails> details = const {};
 
   var schemaReads = 0;
 
   @override
-  Future<List<SchemaObject>> listObjects() async {
+  Future<List<String>> listSchemas() async => schemas;
+
+  @override
+  Future<List<SchemaObject>> listObjects({String? schema}) async {
     schemaReads++;
-    return objects;
+    return [
+      for (final o in objects)
+        if (o.schema == schema) o,
+    ];
   }
 
   @override
-  Future<TableDetails> describeTable(String name) async => details[name]!;
+  Future<TableDetails> describeTable(String name, {String? schema}) async =>
+      details[schema == null ? name : '$schema.$name']!;
 
   StreamController<QueryEvent>? query;
   String? lastSql;

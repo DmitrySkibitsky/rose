@@ -140,10 +140,10 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   }
 
   /// Shows every row of [table] (paged by the fetch limit).
-  Future<void> showTable(String table) async {
+  Future<void> showTable(String table, {String? schema}) async {
     final connection = _connection;
     if (connection == null) return;
-    await run(connection.dialect.selectAll(table));
+    await run(connection.dialect.selectAll(table, schema: schema));
   }
 
   void cancel() {

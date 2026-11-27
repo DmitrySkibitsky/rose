@@ -32,12 +32,14 @@ final class TableTab extends WorkspaceTab {
     required super.id,
     required super.profile,
     required this.table,
+    this.schema,
   });
 
   final String table;
+  final String? schema;
 
   @override
-  String get title => table;
+  String get title => schema == null ? table : '$schema.$table';
 }
 
 class Workspace {
@@ -72,16 +74,30 @@ class WorkspaceNotifier extends Notifier<Workspace> {
   }
 
   /// Shows [table]'s data, reusing its tab if it is already open.
-  TableTab openTable(ConnectionProfile profile, String table) {
+  TableTab openTable(
+    ConnectionProfile profile,
+    String table, {
+    String? schema,
+  }) {
     final existing = state.tabs
         .whereType<TableTab>()
-        .where((t) => t.profile.id == profile.id && t.table == table)
+        .where(
+          (t) =>
+              t.profile.id == profile.id &&
+              t.table == table &&
+              t.schema == schema,
+        )
         .firstOrNull;
     if (existing != null) {
       activate(existing.id);
       return existing;
     }
-    final tab = TableTab(id: _nextId(), profile: profile, table: table);
+    final tab = TableTab(
+      id: _nextId(),
+      profile: profile,
+      table: table,
+      schema: schema,
+    );
     state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
