@@ -1,0 +1,112 @@
+# Development
+
+## Requirements
+
+- Flutter **3.50.1** (stable). CI pins the same version (`FLUTTER_VERSION` in
+  `.github/workflows/ci.yml`).
+- The Linux desktop toolchain: clang, CMake, Ninja, pkg-config and GTK 3 headers
+  (`flutter doctor` checks them).
+
+## Commands
+
+| Command             | What it does                                                    |
+|---------------------|-----------------------------------------------------------------|
+| `make check`        | formatting check, analysis (infos fail too), unit and widget tests |
+| `make format`       | formats `lib/` and `test/`                                      |
+| `make build`        | profile build of the Linux app                                  |
+| `make run`          | runs the app in profile mode                                    |
+| `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
+
+Performance numbers only mean something in profile or release mode; the overlay says so in a debug
+build.
+
+## Grid lab and benchmark
+
+The app currently opens the grid lab: a synthetic table, a live statistics overlay and a
+**Run benchmark** button. Presets (`presets` in `lib/app/grid_lab_page.dart`):
+
+| `PRESET` | Rows × columns |
+|----------|----------------|
+| 0        | 10k × 300      |
+| 1        | 100k × 300 (default) |
+| 2        | 1M × 50        |
+| 3        | 50k × 1000     |
+
+`make bench` builds with `--dart-define=WINGBASE_AUTOBENCH=true`: the app loads the preset, runs
+four scripted scroll phases, prints the report to stdout and exits. The window is visible for
+about half a minute.
+
+Reading the report:
+
+- **ui**: Dart work per frame (build, layout, paint). **gpu**: the raster thread.
+- The two threads are pipelined, so the frame rate is bounded by the slower one: a frame misses
+  60 Hz when either exceeds 16.7 ms (`>16ms`), 120 Hz at 8.3 ms (`>8ms`).
+- *wheel speed* is everyday scrolling; *whole table* drags through every row in six seconds, so
+  every frame shows rows never seen before (the worst case for text layout).
+- Numbers vary between runs by tens of percent; compare runs made back to back on the same preset.
+
+## Environment
+
+Notes for the NixOS machine this is developed on; other setups can skip this section.
+
+- **Flutter and `FLUTTER_ROOT`.** The `flutter` wrapper honours an existing `FLUTTER_ROOT`. If it
+  points at a different Flutter package than the wrapper, the tool talks to the wrong compiler:
+  `Could not find an option named "--track-creation-locations"`. Both have to come from the same
+  nixpkgs (unstable here).
+- **Toolchain from the same nixpkgs.** Flutter's Linux build links against GTK and glib from
+  Flutter's own nixpkgs. A clang from an older nixpkgs earlier in `PATH` links against an older
+  glibc: `undefined reference to free_sized@GLIBC_2.43`.
+- **Terminals inside Orca.** Orca is an AppImage running in an FHS sandbox whose `/etc/profile`
+  exports `NIX_LDFLAGS`, `NIX_CFLAGS_LINK`, `NIX_CFLAGS_COMPILE` and `PKG_CONFIG_PATH` pointing at
+  `/usr/lib`, i.e. at the sandbox's libraries. Builds started from such a terminal fail with the
+  same glibc errors. The NixOS configuration unsets these variables in the sandbox profile; if
+  they come back, run `unset NIX_LDFLAGS NIX_CFLAGS_LINK NIX_CFLAGS_COMPILE PKG_CONFIG_PATH`
+  before building.
+- **Wayland.** Flutter 3.50 deadlocks on startup under native Wayland: the raster thread holds the
+  renderer lock during a Wayland roundtrip while the GTK main thread waits for it in
+  `size_allocate`, so the window never appears
+  ([flutter/flutter#196529](https://github.com/flutter/flutter/pull/196945)). The runner therefore
+  prefers X11 (XWayland) unless `GDK_BACKEND` is set. Try `GDK_BACKEND=wayland make run` after a
+  Flutter upgrade and drop the workaround once it works.
+- **Debugging a hang.** A profile build prints its VM service URL; when no window shows up,
+  `ext.flutter.didSendFirstFrameRasterizedEvent` tells whether a frame was ever produced. With
+  `kernel.yama.ptrace_scope = 1` gdb cannot attach to a running process, but it can start one:
+  `nix shell nixpkgs#gdb -c gdb --args build/linux/x64/profile/bundle/wingbase`, then interrupt
+  and `thread apply all bt`.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and `alpha`.
+
+A `changes` job looks at the changed files first. When they are all documentation (`docs/**`,
+`*.md`, `LICENSE`), the jobs below are skipped and **CI result** still passes. The filter lives
+inside the workflow on purpose: a workflow that does not start would leave a required check
+pending. A rename counts with both paths, so moving code under `docs/` still runs everything.
+
+| Job       | Steps |
+|-----------|-------|
+| `changes` | decides whether the change is documentation only |
+| `check`   | `make format-check`, `make analyze`, `make test` |
+| `linux`   | `flutter build linux --release` |
+| `result`  | **CI result**, the check to require: every job passed or was skipped |
+
+- Jobs get a read-only token, and checkouts do not keep it.
+- Actions are pinned to commit SHAs; Dependabot (`.github/dependabot.yml`) proposes updates weekly.
+- A newer push to a pull request cancels its older run; every commit on `main` gets its own run.
+- A pull request runs its **own** `ci.yml`, so a change to the workflow can make **CI result** pass
+  on anything. Read workflow changes before merging.
+
+### Rulesets
+
+Intended protection for `main`, the same as in `DmitrySkibitsky/nuxt-backend-lens`. GitHub
+offers rulesets for private repositories only on paid plans, so they are not active yet and the
+rules hold by agreement.
+
+- **main**: no direct pushes, no force pushes, no deletion, linear history, and a pull request is
+  merged only when the **CI result** check passed. Nobody can bypass it, the owner included.
+- **main: only the owner merges**: nobody may update `main` except the repository admin (the
+  owner), and only through a pull request.
+
+To enable them later, copy the two rulesets of `nuxt-backend-lens`
+(`gh api repos/DmitrySkibitsky/nuxt-backend-lens/rulesets/<id>`) to this repository with
+`gh api -X POST repos/DmitrySkibitsky/wingbase/rulesets --input <file>`.

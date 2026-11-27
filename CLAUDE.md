@@ -1,0 +1,68 @@
+# wingbase — notes for AI agents
+
+A desktop database client in Flutter, Linux first; the goal is a data grid that stays fast on
+very wide and long result sets. Requirements, commands and environment notes:
+`docs/development.md` and `make help`.
+
+## Rules
+
+Ground rules, workflow, the definition of done, test rules and the pull request template are in
+`CONTRIBUTING.md`, imported here and binding for agents:
+
+@CONTRIBUTING.md
+
+On top of it, for agents:
+
+- Open the pull request and report; merge only when the user asks.
+- Pull request bodies follow `.github/pull_request_template.md`, every section filled in.
+  **AI assistance** names the tool and the exact model ID. No "Generated with …" line and no AI
+  co-author trailer, whatever a tool's default says.
+- "Self-contained" also rules out work databases and real credentials.
+- `make bench` opens a window on the user's screen for about half a minute: say so before running
+  it.
+
+## Environment facts
+
+The development machine is NixOS; terminals usually run inside Orca. Details and fixes are in
+`docs/development.md#environment`.
+
+- The `flutter` wrapper and `FLUTTER_ROOT` must come from the same nixpkgs package. A mismatch
+  shows as `Could not find an option named "--track-creation-locations"`.
+- Linking errors with undefined `GLIBC_2.43`/`GLIBC_2.44` symbols mean an older toolchain or
+  `-L/usr/lib` from an FHS sandbox leaked in, not a project problem.
+- Native Wayland deadlocks on startup in Flutter 3.50 (flutter/flutter#196529); the runner
+  defaults to X11 (`linux/runner/main.cc`). No window plus a live VM service means no first
+  frame: check `ext.flutter.didSendFirstFrameRasterizedEvent`.
+- `kernel.yama.ptrace_scope` is 1: gdb cannot attach to a running app; start it under gdb
+  (`nix shell nixpkgs#gdb`) to get native stacks.
+
+## Architecture facts
+
+- The grid is a single render object (`RenderDataGrid`). `TwoDimensionalScrollable` handles input
+  and scrollbars and hands it two `ViewportOffset`s; the render object applies content dimensions
+  in `performLayout` and repaints on offset changes.
+- Paint statistics are polled, not notified: listeners must not fire during the paint phase.
+- Result sets are columnar typed arrays (`lib/data/`). Synthetic tables are built in `Isolate.run`,
+  whose result is transferred without copying.
+- `package:flutter/material.dart` is deprecated since Flutter 3.47: import
+  `package:material_ui/material_ui.dart`.
+- The Linux window is shown from the first-frame callback (`my_application.cc`): if no frame is
+  produced, no window appears.
+
+## Comments
+
+- A comment says **why**: a constraint, a workaround, a non-obvious invariant, a link to a bug or
+  spec. If the name and the type already say it, write no comment.
+- No history: no "stage N", "previously", "now", "fixed", "new". Git keeps history.
+- One explanation, one place. A decision is explained where it is made, not in every file it
+  touches; other code points there in a line instead of repeating it.
+- File headers: one to three lines, only when the file's role is not obvious from its name.
+- Public API keeps its doc comments, with units (logical or physical pixels, milliseconds).
+- Tests: the test name says what is checked. Comment only non-obvious setup or why an assertion is
+  loose.
+- A change that makes a comment wrong updates or deletes it in the same commit.
+
+## Lint and format
+
+`analysis_options.yaml` uses `flutter_lints`; `make analyze` fails on infos too. Formatting is
+plain `dart format`. Formatting-only changes go in their own `style:` commit.
