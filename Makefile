@@ -4,7 +4,7 @@
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/wingbase
 
-.PHONY: help format format-check analyze test check build run run-demo lab bench demo-db
+.PHONY: help format format-check analyze test check build run run-demo lab bench demo-db pg-start pg-stop pg-demo
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -18,7 +18,7 @@ format-check: ## Fail if Dart code is not formatted
 analyze: ## Static analysis, infos included
 	dart analyze --fatal-infos
 
-test: ## Unit and widget tests
+test: ## Unit and widget tests; PostgreSQL tests run when WINGBASE_PG is set
 	flutter test
 
 check: format-check analyze test ## Everything CI checks, except the Linux build
@@ -44,3 +44,12 @@ demo-db: ## Generate the demo SQLite database (build/demo.sqlite)
 
 build/demo.sqlite:
 	dart run tool/make_demo_db.dart build/demo.sqlite
+
+pg-start: ## Start a local PostgreSQL (build/pg); prints the URL for WINGBASE_PG
+	tool/pg.sh start
+
+pg-stop: ## Stop the local PostgreSQL
+	tool/pg.sh stop
+
+pg-demo: ## Load the PostgreSQL demo database (needs pg-start)
+	tool/pg.sh demo

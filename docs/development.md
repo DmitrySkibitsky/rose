@@ -34,6 +34,14 @@ Without Nix:
 | `make run-demo`     | runs the app on the demo database (generated on first use)      |
 | `make demo-db`      | regenerates `build/demo.sqlite`: a shop with 1M+ rows, JSON, blobs, a 300-column table |
 | `make lab`          | runs the grid lab (synthetic data, statistics, benchmark button) |
+| `make pg-start`     | starts a local PostgreSQL 17 in `build/pg` (port 55432, user and password `wingbase`) and prints its URL |
+| `make pg-demo`      | loads the PostgreSQL demo database `demo` (numeric, timestamptz, jsonb, uuid, arrays, a second schema) |
+| `make pg-stop`      | stops the local PostgreSQL |
+
+PostgreSQL driver tests run only when `WINGBASE_PG` holds a server URL; they create and drop
+their own tables. Locally: `make pg-start`, then
+`WINGBASE_PG=postgres://wingbase:wingbase@127.0.0.1:55432/wingbase make test`. CI runs them
+against a `postgres:17` service container.
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 
 Performance numbers only mean something in profile or release mode; the overlay says so in a debug

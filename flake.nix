@@ -30,6 +30,8 @@
             # Debugging a hung app and comparing grid screenshots (docs/development.md).
             pkgs.gdb
             pkgs.imagemagick
+            # A local server for the PostgreSQL driver (tool/pg.sh).
+            pkgs.postgresql_17
           ];
 
           shellHook = ''

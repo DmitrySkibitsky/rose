@@ -56,6 +56,23 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The PostgreSQL driver tests run against this server.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: wingbase
+          POSTGRES_PASSWORD: wingbase
+          POSTGRES_DB: wingbase
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U wingbase"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      WINGBASE_PG: postgres://wingbase:wingbase@127.0.0.1:55432/wingbase
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
