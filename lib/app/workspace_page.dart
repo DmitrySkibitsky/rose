@@ -9,9 +9,11 @@ import '../features/query/table_data_view.dart';
 import '../features/settings/settings_dialog.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
+import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
 import 'split_view.dart';
+import 'ui_scale.dart';
 
 /// The main window: the database tree on the left, tabs on the right.
 class WorkspacePage extends ConsumerStatefulWidget {
@@ -67,6 +69,19 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
     if (active != null) ref.read(workspaceProvider.notifier).close(active);
   }
 
+  void _zoom(ZoomIntent intent) {
+    final settings = ref.read(settingsProvider);
+    ref
+        .read(settingsProvider.notifier)
+        .update(
+          settings.copyWith(
+            uiScale: intent.direction == 0
+                ? 1
+                : UiScale.step(settings.uiScale, intent.direction),
+          ),
+        );
+  }
+
   void _refreshSchema() {
     final profile = ref.read(workspaceProvider).active?.profile;
     if (profile != null) ref.invalidate(schemaConnectionProvider(profile.id));
@@ -100,6 +115,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
           OpenSettingsIntent: CallbackAction<OpenSettingsIntent>(
             onInvoke: (_) => showSettingsDialog(context),
           ),
+          ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
         },
         // Commands work before anything inside has the focus.
         child: Focus(

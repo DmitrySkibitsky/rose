@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app/grid_lab_page.dart';
+import 'app/ui_scale.dart';
 import 'app/workspace_page.dart';
 import 'state/profiles.dart';
 import 'state/settings.dart';
@@ -37,6 +38,13 @@ class WingbaseApp extends ConsumerWidget {
       themeMode: gridLabRequested
           ? ThemeMode.system
           : ref.watch(settingsProvider.select((s) => s.themeMode)),
+      // Wraps the navigator, so dialogs and menus scale too.
+      builder: (context, child) => UiScale(
+        scale: gridLabRequested
+            ? 1
+            : ref.watch(settingsProvider.select((s) => s.uiScale)),
+        child: child!,
+      ),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: seed),
         visualDensity: VisualDensity.compact,

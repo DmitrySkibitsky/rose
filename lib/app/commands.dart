@@ -43,6 +43,14 @@ class OpenSettingsIntent extends Intent {
   const OpenSettingsIntent();
 }
 
+/// Makes the whole interface larger (`+1`), smaller (`-1`) or resets it
+/// (`0`).
+class ZoomIntent extends Intent {
+  const ZoomIntent(this.direction);
+
+  final int direction;
+}
+
 const defaultShortcuts = <ShortcutActivator, Intent>{
   SingleActivator(LogicalKeyboardKey.keyO, control: true): OpenFileIntent(),
   SingleActivator(LogicalKeyboardKey.keyT, control: true): NewConsoleIntent(),
@@ -58,4 +66,13 @@ const defaultShortcuts = <ShortcutActivator, Intent>{
   SingleActivator(LogicalKeyboardKey.f5, control: true): RefreshSchemaIntent(),
   SingleActivator(LogicalKeyboardKey.keyS, control: true, alt: true):
       OpenSettingsIntent(),
+  SingleActivator(LogicalKeyboardKey.equal, control: true): ZoomIntent(1),
+  SingleActivator(LogicalKeyboardKey.equal, control: true, shift: true):
+      ZoomIntent(1),
+  SingleActivator(LogicalKeyboardKey.numpadAdd, control: true): ZoomIntent(1),
+  SingleActivator(LogicalKeyboardKey.minus, control: true): ZoomIntent(-1),
+  SingleActivator(LogicalKeyboardKey.numpadSubtract, control: true): ZoomIntent(
+    -1,
+  ),
+  SingleActivator(LogicalKeyboardKey.digit0, control: true): ZoomIntent(0),
 };

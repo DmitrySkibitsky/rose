@@ -8,6 +8,7 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.fontSize = defaultFontSize,
     this.rowHeight = defaultRowHeight,
+    this.uiScale = 1,
   });
 
   static const defaultFontSize = 13.0;
@@ -19,14 +20,19 @@ class AppSettings {
   final double fontSize;
   final double rowHeight;
 
+  /// Zoom of the whole interface, 1 = 100%.
+  final double uiScale;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     double? fontSize,
     double? rowHeight,
+    double? uiScale,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     fontSize: fontSize ?? this.fontSize,
     rowHeight: rowHeight ?? this.rowHeight,
+    uiScale: uiScale ?? this.uiScale,
   );
 }
 
@@ -48,6 +54,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       rowHeight:
           double.tryParse(db.setting('row_height') ?? '') ??
           AppSettings.defaultRowHeight,
+      uiScale: double.tryParse(db.setting('ui_scale') ?? '') ?? 1,
     );
   }
 
@@ -55,7 +62,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
     ref.read(appDatabaseProvider)
       ..setSetting('theme', settings.themeMode.name)
       ..setSetting('font_size', '${settings.fontSize}')
-      ..setSetting('row_height', '${settings.rowHeight}');
+      ..setSetting('row_height', '${settings.rowHeight}')
+      ..setSetting('ui_scale', '${settings.uiScale}');
     state = settings;
   }
 }

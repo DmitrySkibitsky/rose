@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/ui_scale.dart';
 import '../../state/settings.dart';
 
 Future<void> showSettingsDialog(BuildContext context) =>
@@ -27,6 +28,31 @@ class SettingsDialog extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                const Expanded(child: Text('Interface scale')),
+                DropdownButton<double>(
+                  value: UiScale.steps.contains(settings.uiScale)
+                      ? settings.uiScale
+                      : null,
+                  items: [
+                    for (final s in UiScale.steps)
+                      DropdownMenuItem(
+                        value: s,
+                        child: Text('${(s * 100).round()}%'),
+                      ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) update(settings.copyWith(uiScale: v));
+                  },
+                ),
+              ],
+            ),
+            Text(
+              'Ctrl+= and Ctrl+- zoom, Ctrl+0 resets',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 20),
             const Text('Theme'),
             const SizedBox(height: 8),
             SegmentedButton<ThemeMode>(

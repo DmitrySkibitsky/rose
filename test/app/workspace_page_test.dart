@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_page.dart';
 import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/drivers/schema.dart';
@@ -99,6 +100,13 @@ void main() {
       expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
       expect(find.textContaining('sqlite_master'), findsOneWidget);
       expect(find.text('Run a query with Ctrl+Enter'), findsOneWidget);
+    });
+
+    testWidgets('the first console takes the keyboard on start', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(tester.widget<TextField>(editor()).focusNode!.hasFocus, isTrue);
     });
 
     testWidgets('Ctrl+Enter runs the editor text and shows the rows', (
@@ -258,6 +266,63 @@ void main() {
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
       expect(db.setting('theme'), 'dark');
+    });
+
+    testWidgets('Ctrl+= and Ctrl+- zoom the interface, Ctrl+0 resets', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      double scale() => container.read(settingsProvider).uiScale;
+      Future<void> ctrl(LogicalKeyboardKey key) async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(key);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+      }
+
+      await ctrl(LogicalKeyboardKey.equal);
+      await ctrl(LogicalKeyboardKey.equal);
+      expect(scale(), 1.25);
+      expect(db.setting('ui_scale'), '1.25');
+      await ctrl(LogicalKeyboardKey.minus);
+      expect(scale(), 1.1);
+      await ctrl(LogicalKeyboardKey.digit0);
+      expect(scale(), 1);
+    });
+
+    testWidgets('zooming keeps the console and its keyboard focus', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            connectionOpenerProvider.overrideWithValue((_) async => fake),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) => MaterialApp(
+              builder: (context, child) => UiScale(
+                scale: ref.watch(settingsProvider.select((s) => s.uiScale)),
+                child: child!,
+              ),
+              home: const WorkspacePage(initialDatabase: '/data/shop.sqlite'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(editor(), 'SELECT 42');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.equal);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(editor());
+      expect(field.controller!.text, 'SELECT 42');
+      expect(field.focusNode!.hasFocus, isTrue);
     });
 
     testWidgets('font size and row height reach the grid', (tester) async {
