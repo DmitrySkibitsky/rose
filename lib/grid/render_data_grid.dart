@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../core/table_data.dart';
+import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'frame_cache.dart';
 import 'grid_paint_stats.dart';
@@ -92,9 +93,31 @@ class RenderDataGrid extends RenderBox {
   ColumnLayout _layout;
   set columnLayout(ColumnLayout value) {
     if (identical(value, _layout)) return;
+    final old = _layout;
     _layout = value;
-    _clearTextCaches();
+    if (old.length != value.length) {
+      _clearTextCaches();
+    } else {
+      // Text runs are relative to their cell, so only resized columns
+      // need new ones.
+      final changed = <int>{
+        for (var c = 0; c < value.length; c++)
+          if (old.widthOf(c) != value.widthOf(c)) c,
+      };
+      if (changed.isNotEmpty) _forgetColumns(changed);
+    }
     markNeedsLayout();
+  }
+
+  void _forgetColumns(Set<int> columns) {
+    final count = _data.columns.length;
+    bool inColumns(int key) => columns.contains(key % count);
+    _cellRuns.removeWhere(inColumns);
+    _cellParagraphs.removeWhere(inColumns);
+    for (final c in columns) {
+      _headerNameCache.remove(c)?.dispose();
+      _headerTypeCache.remove(c)?.dispose();
+    }
   }
 
   GridStyle get style => _style;
@@ -383,6 +406,34 @@ class RenderDataGrid extends RenderBox {
     return (row: row, column: _layout.columnAt(x));
   }
 
+  /// Column whose right edge in the header is within [slop] logical pixels
+  /// of [local], or null. Dragging that edge resizes the column.
+  int? columnEdgeAt(Offset local, {double slop = 4}) {
+    final gutter = gutterWidth;
+    if (local.dy < 0 || local.dy >= _style.headerHeight) return null;
+    if (local.dx < gutter || _layout.length == 0) return null;
+    final x = local.dx - gutter + _horizontalOffset.pixels;
+    final column = _layout.columnAt(x);
+    if ((x - _layout.endOf(column)).abs() <= slop) return column;
+    if (column > 0 && (x - _layout.startOf(column)).abs() <= slop) {
+      return column - 1;
+    }
+    return null;
+  }
+
+  /// Rows at least partly visible: `[first, end)`.
+  ({int first, int end}) get visibleRows {
+    final bodyHeight = math.max(0.0, size.height - _style.headerHeight);
+    final scrollY = _verticalOffset.pixels;
+    return (
+      first: (scrollY / _style.rowHeight).floor().clamp(0, _rowCount),
+      end: ((scrollY + bodyHeight) / _style.rowHeight).ceil().clamp(
+        0,
+        _rowCount,
+      ),
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // Painting
 
@@ -591,7 +642,7 @@ class RenderDataGrid extends RenderBox {
   ) {
     final isNull = _data.isNull(row, column);
     return buildCellTextRun(
-      text: isNull ? 'NULL' : _data.format(row, column),
+      text: isNull ? nullCellText : _data.format(row, column),
       atlas: _glyphs,
       style: isNull ? _nullGlyphStyle : _cellGlyphStyle,
       startX: padding,
@@ -603,7 +654,7 @@ class RenderDataGrid extends RenderBox {
 
   ui.Paragraph _buildCellParagraph(int row, int column, double textWidth) {
     if (_data.isNull(row, column)) {
-      return _buildParagraph(_leftStyle, _nullText, 'NULL', textWidth);
+      return _buildParagraph(_leftStyle, _nullText, nullCellText, textWidth);
     }
     final numeric = _data.columns[column].kind.isNumeric;
     return _buildParagraph(
@@ -781,7 +832,7 @@ class RenderDataGrid extends RenderBox {
       final type = _headerTypeCache[column] ??= _buildParagraph(
         _leftStyle,
         _headerTypeText,
-        spec.nullable ? '${spec.kind.label} · null' : spec.kind.label,
+        headerTypeLabel(spec),
         textWidth,
       );
       canvas.drawParagraph(name, Offset(x + padding, 5));

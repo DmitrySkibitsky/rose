@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../core/table_data.dart';
+import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'grid_paint_stats.dart';
 import 'grid_style.dart';
@@ -47,7 +49,17 @@ class _DataGridState extends State<DataGrid> {
 
   ScrollController? _ownVertical;
   ScrollController? _ownHorizontal;
-  late ColumnLayout _layout;
+  // Column widths: fitted to the content when the data arrives, then
+  // changed by the user. Null until the first build has a theme.
+  List<double>? _widths;
+  ColumnLayout _layout = ColumnLayout(const []);
+  ColumnFitter? _fitter;
+  GridStyle? _fitterStyle;
+
+  // Column resizing by dragging a header edge.
+  int? _hoverEdge;
+  ({int column, double startX, double startWidth})? _resize;
+  ({int column, Duration time})? _lastEdgeDown;
   StreamSubscription<int>? _growth;
 
   ScrollController get _vertical =>
@@ -59,7 +71,6 @@ class _DataGridState extends State<DataGrid> {
   @override
   void initState() {
     super.initState();
-    _layout = ColumnLayout.forColumns(widget.data.columns);
     _selection.addListener(_notifySelection);
     _watchGrowth();
   }
@@ -77,7 +88,7 @@ class _DataGridState extends State<DataGrid> {
   void didUpdateWidget(DataGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.data, widget.data)) {
-      _layout = ColumnLayout.forColumns(widget.data.columns);
+      _widths = null;
       _selection.value = null;
       _watchGrowth();
     }
@@ -98,10 +109,89 @@ class _DataGridState extends State<DataGrid> {
   RenderDataGrid? get _renderGrid =>
       _viewportKey.currentContext?.findRenderObject() as RenderDataGrid?;
 
+  ColumnFitter _fitterFor(GridStyle style) {
+    if (_fitter == null || _fitterStyle != style) {
+      _fitter = ColumnFitter(style);
+      _fitterStyle = style;
+    }
+    return _fitter!;
+  }
+
+  void _setWidth(int column, double width) {
+    final widths = _widths!;
+    if (widths[column] == width) return;
+    setState(() {
+      widths[column] = width;
+      _layout = ColumnLayout(widths);
+    });
+  }
+
+  /// Fits [column] to the sampled rows and the rows on screen.
+  void _autoFit(int column) {
+    final render = _renderGrid;
+    if (render == null) return;
+    final fitter = _fitterFor(render.style);
+    final visible = render.visibleRows;
+    final width = [
+      fitter.fit(
+        widget.data,
+        column,
+        firstRow: 0,
+        rowCount: ColumnFitter.sampleRows,
+      ),
+      fitter.fit(
+        widget.data,
+        column,
+        firstRow: visible.first,
+        rowCount: visible.end - visible.first,
+      ),
+    ].reduce(math.max);
+    _setWidth(column, width);
+  }
+
   void _handlePointerDown(PointerDownEvent event) {
     _focusNode.requestFocus();
-    final cell = _renderGrid?.cellAt(event.localPosition);
+    final render = _renderGrid;
+    if (render == null) return;
+    final edge = render.columnEdgeAt(event.localPosition);
+    if (edge != null) {
+      final last = _lastEdgeDown;
+      if (last != null &&
+          last.column == edge &&
+          event.timeStamp - last.time < kDoubleTapTimeout) {
+        _lastEdgeDown = null;
+        _autoFit(edge);
+        return;
+      }
+      _lastEdgeDown = (column: edge, time: event.timeStamp);
+      _resize = (
+        column: edge,
+        startX: event.position.dx,
+        startWidth: _layout.widthOf(edge),
+      );
+      return;
+    }
+    final cell = render.cellAt(event.localPosition);
     if (cell != null) _selection.value = cell;
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    final resize = _resize;
+    if (resize == null) return;
+    final width = (resize.startWidth + event.position.dx - resize.startX)
+        .roundToDouble()
+        .clamp(ColumnFitter.minWidth, double.infinity);
+    _setWidth(resize.column, width);
+  }
+
+  void _endResize(PointerEvent event) {
+    if (_resize == null) return;
+    setState(() => _resize = null);
+  }
+
+  void _handleHover(PointerHoverEvent event) {
+    final edge = _renderGrid?.columnEdgeAt(event.localPosition);
+    if (edge != _hoverEdge) setState(() => _hoverEdge = edge);
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
@@ -171,6 +261,10 @@ class _DataGridState extends State<DataGrid> {
   @override
   Widget build(BuildContext context) {
     final style = GridStyle.fromTheme(Theme.of(context));
+    if (_widths == null) {
+      _widths = _fitterFor(style).fitAll(widget.data);
+      _layout = ColumnLayout(_widths!);
+    }
     return Focus(
       focusNode: _focusNode,
       onKeyEvent: _handleKey,
@@ -194,20 +288,32 @@ class _DataGridState extends State<DataGrid> {
               ),
               diagonalDragBehavior: DiagonalDragBehavior.free,
               viewportBuilder: (context, verticalOffset, horizontalOffset) {
-                return Listener(
-                  onPointerDown: _handlePointerDown,
-                  child: _DataGridViewport(
-                    key: _viewportKey,
-                    data: widget.data,
-                    rowCount: widget.data.rowCount,
-                    layout: _layout,
-                    style: style,
-                    verticalOffset: verticalOffset,
-                    horizontalOffset: horizontalOffset,
-                    selection: _selection,
-                    devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-                    textMode: widget.textMode,
-                    stats: widget.stats,
+                return MouseRegion(
+                  cursor: _hoverEdge != null || _resize != null
+                      ? SystemMouseCursors.resizeColumn
+                      : MouseCursor.defer,
+                  onHover: _handleHover,
+                  onExit: (_) {
+                    if (_hoverEdge != null) setState(() => _hoverEdge = null);
+                  },
+                  child: Listener(
+                    onPointerDown: _handlePointerDown,
+                    onPointerMove: _handlePointerMove,
+                    onPointerUp: _endResize,
+                    onPointerCancel: _endResize,
+                    child: _DataGridViewport(
+                      key: _viewportKey,
+                      data: widget.data,
+                      rowCount: widget.data.rowCount,
+                      layout: _layout,
+                      style: style,
+                      verticalOffset: verticalOffset,
+                      horizontalOffset: horizontalOffset,
+                      selection: _selection,
+                      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                      textMode: widget.textMode,
+                      stats: widget.stats,
+                    ),
                   ),
                 );
               },

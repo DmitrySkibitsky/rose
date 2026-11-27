@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'text_measurer.dart';
+
 /// Placement of one rasterized glyph inside the atlas texture.
 ///
 /// All values are in physical pixels.
@@ -139,23 +141,11 @@ class GlyphAtlas {
     final cached = _advances[key];
     if (cached != null) return cached;
     final s = _styles[style];
-    final char = String.fromCharCode(codeUnit);
-    final double value;
-    if (_isWhitespace(codeUnit)) {
-      // Trailing whitespace is not part of a line's width, so measure it
-      // between two visible characters.
-      final withSpace = _layout(s.paragraphStyle, s.textStyle, 'H${char}H');
-      final without = _layout(s.paragraphStyle, s.textStyle, 'HH');
-      value = withSpace.maxIntrinsicWidth - without.maxIntrinsicWidth;
-      withSpace.dispose();
-      without.dispose();
-    } else {
-      final p = _layout(s.paragraphStyle, s.textStyle, char);
-      value = p.maxIntrinsicWidth;
-      p.dispose();
-    }
-    _advances[key] = value;
-    return value;
+    return _advances[key] = measureAdvance(
+      s.paragraphStyle,
+      s.textStyle,
+      codeUnit,
+    );
   }
 
   /// Sprite for [codeUnit] rendered at subpixel offset `bin / subpixelBins`,
@@ -266,7 +256,4 @@ class GlyphAtlas {
     return builder.build()
       ..layout(const ui.ParagraphConstraints(width: double.infinity));
   }
-
-  static bool _isWhitespace(int c) =>
-      c == 0x20 || c == 0xA0 || (c >= 0x2000 && c <= 0x200A) || c == 0x3000;
 }

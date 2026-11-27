@@ -1,11 +1,46 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wingbase/core/chunked_table.dart';
 import 'package:wingbase/core/synthetic_table.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/grid/grid_paint_stats.dart';
-import 'package:wingbase/grid/grid_style.dart';
+import 'package:wingbase/grid/render_data_grid.dart';
+
+RenderDataGrid renderOf(WidgetTester tester) =>
+    tester.allRenderObjects.whereType<RenderDataGrid>().single;
+
+/// Global position of the middle of a cell, assuming it is scrolled into
+/// view.
+Offset cellCenter(WidgetTester tester, int row, int column) {
+  final render = renderOf(tester);
+  final layout = render.columnLayout;
+  final local = Offset(
+    render.gutterWidth +
+        layout.startOf(column) +
+        layout.widthOf(column) / 2 -
+        render.horizontalOffset.pixels,
+    render.style.headerHeight +
+        (row + 0.5) * render.style.rowHeight -
+        render.verticalOffset.pixels,
+  );
+  return render.localToGlobal(local);
+}
+
+/// Global position of the right edge of a column's header.
+Offset headerEdge(WidgetTester tester, int column) {
+  final render = renderOf(tester);
+  return render.localToGlobal(
+    Offset(
+      render.gutterWidth +
+          render.columnLayout.endOf(column) -
+          render.horizontalOffset.pixels -
+          1,
+      10,
+    ),
+  );
+}
 
 void main() {
   final table = buildSyntheticTable(rows: 10000, columns: 300);
@@ -104,13 +139,7 @@ void main() {
 
   testWidgets('tap selects a cell, arrows move the selection', (tester) async {
     final grid = await pumpGrid(tester);
-    final style = GridStyle.fromTheme(ThemeData());
-    final origin = tester.getTopLeft(find.byType(DataGrid));
-
-    // Row 2, column 1 (id column is 80 px wide). Gutter is narrower than 80.
-    await tester.tapAt(
-      origin + Offset(80 + 80 + 10, style.headerHeight + 2 * 28 + 5),
-    );
+    await tester.tapAt(cellCenter(tester, 2, 1));
     await tester.pump();
     expect(grid.selections.last, (row: 2, column: 1));
 
@@ -162,6 +191,71 @@ void main() {
     expect(vertical.position.maxScrollExtent, closeTo(before + 3000 * 28, 1));
     expect(vertical.offset, before);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('columns start sized to their content', (tester) async {
+    await pumpGrid(tester);
+    final layout = renderOf(tester).columnLayout;
+    // id (short numbers) is narrower than a text column with sentences.
+    expect(layout.widthOf(0), lessThan(layout.widthOf(2)));
+    for (var c = 0; c < layout.length; c++) {
+      expect(layout.widthOf(c), inInclusiveRange(48, 400));
+    }
+  });
+
+  testWidgets('dragging a header edge resizes only that column', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    final before = renderOf(tester).columnLayout;
+    final gesture = await tester.startGesture(
+      headerEdge(tester, 1),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(60, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final after = renderOf(tester).columnLayout;
+    expect(after.widthOf(1), before.widthOf(1) + 60);
+    expect(after.widthOf(0), before.widthOf(0));
+    expect(after.widthOf(2), before.widthOf(2));
+  });
+
+  testWidgets('a resized column cannot get narrower than the minimum', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    final gesture = await tester.startGesture(
+      headerEdge(tester, 1),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(-500, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(renderOf(tester).columnLayout.widthOf(1), 48);
+  });
+
+  testWidgets('double-clicking a header edge fits the column again', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    final fitted = renderOf(tester).columnLayout.widthOf(1);
+    final gesture = await tester.startGesture(
+      headerEdge(tester, 1),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(120, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(renderOf(tester).columnLayout.widthOf(1), fitted + 120);
+
+    final edge = headerEdge(tester, 1);
+    await tester.tapAt(edge, kind: PointerDeviceKind.mouse);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(edge, kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(renderOf(tester).columnLayout.widthOf(1), fitted);
   });
 
   testWidgets('tap on the header does not select a cell', (tester) async {

@@ -1,0 +1,70 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wingbase/core/table_data.dart';
+import 'package:wingbase/grid/column_fitting.dart';
+import 'package:wingbase/grid/grid_style.dart';
+
+/// A one-column table with the given values (null = NULL).
+class _Values implements TableData {
+  _Values(this.name, this.values);
+
+  final String name;
+  final List<String?> values;
+
+  @override
+  int get rowCount => values.length;
+
+  @override
+  List<ColumnSpec> get columns => [
+    ColumnSpec(name: name, kind: ColumnKind.text),
+  ];
+
+  @override
+  bool isNull(int row, int column) => values[row] == null;
+
+  @override
+  String format(int row, int column) => values[row]!;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final fitter = ColumnFitter(GridStyle.fromTheme(ThemeData()));
+
+  double fitAll(TableData data) => fitter.fitAll(data).single;
+
+  test('a longer value makes a wider column', () {
+    final short = fitAll(_Values('c', ['abcdefghij']));
+    final long = fitAll(_Values('c', ['abcdefghij', 'abcdefghijabcdefghij']));
+    expect(long, greaterThan(short));
+  });
+
+  test('the header counts when values are short', () {
+    final byValue = fitAll(_Values('c', ['abcdefghijklmn']));
+    final byHeader = fitAll(_Values('abcdefghijklmn', ['a']));
+    expect(byHeader, greaterThanOrEqualTo(byValue));
+  });
+
+  test('widths stay within the limits', () {
+    // The header's type line keeps even a one-letter column above the
+    // minimum, so only check the bounds.
+    expect(fitAll(_Values('c', ['a'])), greaterThanOrEqualTo(48));
+    expect(fitAll(_Values('c', ['a' * 1000])), ColumnFitter.maxWidth);
+  });
+
+  test('NULL is measured like it is drawn', () {
+    final nulls = fitAll(_Values('c', [null, null]));
+    final text = fitAll(_Values('c', ['a', 'a']));
+    expect(nulls, greaterThan(text));
+  });
+
+  test('only rows inside the sample are measured', () {
+    final base = fitAll(_Values('c', ['a']));
+    final values = [...List.filled(ColumnFitter.sampleRows, 'a'), 'a' * 30];
+    final data = _Values('c', values);
+    expect(fitAll(data), base);
+    expect(
+      fitter.fit(data, 0, firstRow: ColumnFitter.sampleRows, rowCount: 10),
+      greaterThan(base),
+    );
+  });
+}

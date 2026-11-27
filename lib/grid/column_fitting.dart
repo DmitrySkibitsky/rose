@@ -1,0 +1,77 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import '../core/table_data.dart';
+import 'grid_style.dart';
+import 'text/text_measurer.dart';
+
+/// How a NULL cell reads in the grid.
+const nullCellText = 'NULL';
+
+/// Second line of a column header.
+String headerTypeLabel(ColumnSpec spec) =>
+    spec.nullable ? '${spec.kind.label} · null' : spec.kind.label;
+
+/// Sizes columns to their content, like DataGrip does for a fetched page:
+/// the widest of the header and the sampled values, within [minWidth] and
+/// [maxWidth].
+class ColumnFitter {
+  ColumnFitter(GridStyle style)
+    : _padding = style.cellPadding,
+      _cell = TextMeasurer(
+        fontSize: style.fontSize,
+        fontFeatures: const [ui.FontFeature.tabularFigures()],
+      ),
+      _null = TextMeasurer(
+        fontSize: style.fontSize,
+        fontStyle: ui.FontStyle.italic,
+      ),
+      _headerName = TextMeasurer(
+        fontSize: style.fontSize,
+        fontWeight: ui.FontWeight.w600,
+      ),
+      _headerType = TextMeasurer(fontSize: style.fontSize - 2);
+
+  static const minWidth = 48.0;
+  static const maxWidth = 400.0;
+
+  /// Rows sampled per column when sizing a whole table.
+  static const sampleRows = 200;
+
+  final double _padding;
+  final TextMeasurer _cell;
+  final TextMeasurer _null;
+  final TextMeasurer _headerName;
+  final TextMeasurer _headerType;
+
+  /// Widths for every column, sampling the first [sampleRows] rows.
+  List<double> fitAll(TableData data) => [
+    for (var c = 0; c < data.columns.length; c++)
+      fit(data, c, firstRow: 0, rowCount: sampleRows),
+  ];
+
+  /// Width for [column] from its header and rows
+  /// `[firstRow, firstRow + rowCount)` that exist.
+  double fit(
+    TableData data,
+    int column, {
+    required int firstRow,
+    required int rowCount,
+  }) {
+    final spec = data.columns[column];
+    final limit = maxWidth - 2 * _padding;
+    var widest = math.max(
+      _headerName.measure(spec.name, limit: limit),
+      _headerType.measure(headerTypeLabel(spec), limit: limit),
+    );
+    final end = math.min(data.rowCount, firstRow + rowCount);
+    for (var row = math.max(0, firstRow); row < end && widest < limit; row++) {
+      final width = data.isNull(row, column)
+          ? _null.measure(nullCellText, limit: limit)
+          : _cell.measure(data.format(row, column), limit: limit);
+      if (width > widest) widest = width;
+    }
+    // +1: advances are fractional and the ellipsis must not kick in.
+    return (widest + 2 * _padding + 1).ceilToDouble().clamp(minWidth, maxWidth);
+  }
+}

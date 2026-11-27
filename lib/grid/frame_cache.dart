@@ -47,6 +47,15 @@ class FrameCache<V extends Object> {
     });
   }
 
+  /// Removes (and evicts) every entry whose key matches [test].
+  void removeWhere(bool Function(int key) test) {
+    _entries.removeWhere((key, entry) {
+      if (!test(key)) return false;
+      onEvict?.call(entry.value);
+      return true;
+    });
+  }
+
   void clear() {
     if (onEvict != null) {
       for (final entry in _entries.values) {

@@ -19,8 +19,8 @@ a record.
 Goal: the grid can show a real result set and be worked with by mouse and keyboard.
 
 - [x] Growing `TableData`: rows arrive in chunks; the scroll range grows and the position stays
-- [ ] Column resize by dragging the header edge; only the resized column's text is relaid out
-- [ ] Column auto-width from a sample of rows (atlas advances, no paragraphs)
+- [x] Column resize by dragging the header edge; only the resized column's text is relaid out
+- [x] Column auto-width from a sample of rows (atlas advances, no paragraphs)
 - [ ] Range selection: Shift+click, Shift+arrows, whole row from the gutter, whole column from
       the header
 - [ ] Copy the selection as TSV (Ctrl+C), with a size limit and a warning
