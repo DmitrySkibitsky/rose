@@ -340,6 +340,42 @@ void main() {
     );
   });
 
+  testWidgets('Ctrl+C puts the selection on the clipboard as TSV', (
+    tester,
+  ) async {
+    String? clipboard;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await pumpGrid(tester);
+    await tester.tapAt(cellCenter(tester, 0, 0));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.tapAt(cellCenter(tester, 1, 1));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+
+    String cell(int r, int c) => table.isNull(r, c) ? '' : table.format(r, c);
+    expect(
+      clipboard,
+      '${cell(0, 0)}\t${cell(0, 1)}\n${cell(1, 0)}\t${cell(1, 1)}\n',
+    );
+  });
+
   testWidgets('Ctrl+A and the corner select everything', (tester) async {
     final grid = await pumpGrid(tester);
     await tester.tapAt(cellCenter(tester, 2, 2));

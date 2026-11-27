@@ -166,6 +166,20 @@ class _GridLabPageState extends State<GridLabPage> {
     }
   }
 
+  void _showCopied(TsvCopy copy) {
+    final size = '${copy.rows} × ${copy.columns}';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          copy.truncated
+              ? 'Copied the first $size cells of ${copy.requestedRows} rows: '
+                    'the selection is larger than the copy limit'
+              : 'Copied $size cells',
+        ),
+      ),
+    );
+  }
+
   Future<void> _runStartupTasks() async {
     // Give the window time to appear and settle.
     await Future<void>.delayed(const Duration(seconds: 2));
@@ -256,6 +270,7 @@ class _GridLabPageState extends State<GridLabPage> {
                             verticalController: _vertical,
                             horizontalController: _horizontal,
                             stats: _paintStats,
+                            onCopy: _showCopied,
                             onSelectionChanged: (cell) =>
                                 setState(() => _selected = cell),
                           ),

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/table_data.dart';
+import '../core/tsv.dart';
 import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'grid_paint_stats.dart';
@@ -14,6 +15,7 @@ import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'render_data_grid.dart';
 
+export '../core/tsv.dart' show TsvCopy;
 export 'grid_selection.dart' show CellPosition, GridSelection, SelectionKind;
 export 'render_data_grid.dart' show GridTextMode;
 
@@ -31,6 +33,7 @@ class DataGrid extends StatefulWidget {
     this.horizontalController,
     this.stats,
     this.onSelectionChanged,
+    this.onCopy,
     this.textMode = GridTextMode.atlas,
   });
 
@@ -39,6 +42,10 @@ class DataGrid extends StatefulWidget {
   final ScrollController? horizontalController;
   final GridPaintStats? stats;
   final ValueChanged<GridSelection?>? onSelectionChanged;
+
+  /// Called after Ctrl+C put the selection on the clipboard; tells whether
+  /// a large selection was cut.
+  final ValueChanged<TsvCopy>? onCopy;
   final GridTextMode textMode;
 
   @override
@@ -291,6 +298,11 @@ class _DataGridState extends State<DataGrid> {
       _selectAll();
       return KeyEventResult.handled;
     }
+    if (ctrl &&
+        (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.insert)) {
+      _copySelection();
+      return KeyEventResult.handled;
+    }
 
     final current = _selection.value;
     final focus = current?.focus ?? (row: 0, column: 0);
@@ -326,6 +338,22 @@ class _DataGridState extends State<DataGrid> {
         : GridSelection.cell(cell);
     _ensureVisible(cell);
     return KeyEventResult.handled;
+  }
+
+  void _copySelection() {
+    final selection = _selection.value;
+    if (selection == null) return;
+    final rows = selection.rowRange(_rowCount);
+    final columns = selection.columnRange(_columnCount);
+    final copy = copyAsTsv(
+      widget.data,
+      firstRow: rows.first,
+      lastRow: rows.last,
+      firstColumn: columns.first,
+      lastColumn: columns.last,
+    );
+    Clipboard.setData(ClipboardData(text: copy.text));
+    widget.onCopy?.call(copy);
   }
 
   void _ensureVisible(CellPosition cell) {
