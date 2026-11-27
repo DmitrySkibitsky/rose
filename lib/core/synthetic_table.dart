@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'chunk_codec.dart';
 import 'column_vector.dart';
 import 'columnar_table.dart';
 import 'table_data.dart';
@@ -43,8 +44,8 @@ Stream<ColumnarTable> streamSyntheticTable({
     onListen: () async {
       final receive = port = ReceivePort();
       receive.listen((message) {
-        if (message is ColumnarTable) {
-          controller.add(message);
+        if (message is EncodedChunk) {
+          controller.add(decodeChunk(message));
         } else {
           receive.close();
           controller.close();
@@ -75,14 +76,13 @@ Stream<ColumnarTable> streamSyntheticTable({
 void _streamChunks((SendPort, int, int, int, int) request) {
   final (port, rows, columns, chunkRows, seed) = request;
   for (var start = 0; start < rows; start += chunkRows) {
-    port.send(
-      buildSyntheticTable(
-        rows: min(chunkRows, rows - start),
-        columns: columns,
-        seed: seed + start,
-        firstRowId: start + 1,
-      ),
+    final chunk = buildSyntheticTable(
+      rows: min(chunkRows, rows - start),
+      columns: columns,
+      seed: seed + start,
+      firstRowId: start + 1,
     );
+    port.send(encodeChunk(chunk));
   }
   port.send(null);
 }
@@ -142,15 +142,19 @@ const _kindCycle = [
   ColumnKind.boolean,
   ColumnKind.integer,
   ColumnKind.text,
+  ColumnKind.real,
+  ColumnKind.blob,
 ];
 
 String _namePrefix(ColumnKind kind, int index) {
   final names = switch (kind) {
     ColumnKind.integer => const ['quantity', 'user_id', 'version', 'rank'],
     ColumnKind.decimal => const ['amount', 'price', 'balance', 'ratio'],
+    ColumnKind.real => const ['weight', 'latitude', 'temperature'],
     ColumnKind.text => const ['title', 'email', 'comment', 'status', 'code'],
     ColumnKind.boolean => const ['is_active', 'verified', 'archived'],
     ColumnKind.timestamp => const ['created_at', 'updated_at', 'paid_at'],
+    ColumnKind.blob => const ['avatar', 'payload'],
   };
   return names[index % names.length];
 }
@@ -184,6 +188,20 @@ ColumnVector _randomVector(
         values[i] = rnd.nextDouble() * 100000;
       }
       return DecimalVector(values, nulls: nulls);
+    case ColumnKind.real:
+      final values = Float64List(rows);
+      for (var i = 0; i < rows; i++) {
+        values[i] = rnd.nextDouble() * 1000 - 500;
+      }
+      return RealVector(values, nulls);
+    case ColumnKind.blob:
+      final builder = BytesVectorBuilder();
+      for (var i = 0; i < rows; i++) {
+        builder.add(
+          Uint8List.fromList(List.generate(8, (_) => rnd.nextInt(256))),
+        );
+      }
+      return builder.buildBlob(nulls);
     case ColumnKind.text:
       final codes = Uint16List(rows);
       for (var i = 0; i < rows; i++) {

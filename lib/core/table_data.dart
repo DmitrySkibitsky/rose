@@ -8,9 +8,13 @@ library;
 enum ColumnKind {
   integer('int8'),
   decimal('numeric'),
+
+  /// Floating point, e.g. SQLite REAL.
+  real('real'),
   text('text'),
   boolean('bool'),
-  timestamp('timestamp');
+  timestamp('timestamp'),
+  blob('blob');
 
   const ColumnKind(this.label);
 
@@ -18,7 +22,7 @@ enum ColumnKind {
   final String label;
 
   /// Numeric values are right-aligned, like in most database tools.
-  bool get isNumeric => this == integer || this == decimal;
+  bool get isNumeric => this == integer || this == decimal || this == real;
 }
 
 /// Metadata of a single result column.

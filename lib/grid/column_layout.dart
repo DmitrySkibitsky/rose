@@ -55,10 +55,11 @@ class ColumnLayout {
     if (column.name == 'id') return 80;
     return switch (column.kind) {
       ColumnKind.integer => 110,
-      ColumnKind.decimal => 120,
+      ColumnKind.decimal || ColumnKind.real => 120,
       ColumnKind.text => 200,
       ColumnKind.boolean => 90,
       ColumnKind.timestamp => 170,
+      ColumnKind.blob => 160,
     };
   }
 }
