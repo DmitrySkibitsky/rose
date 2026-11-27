@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app/grid_lab_page.dart';
-import 'features/query/query_page.dart';
+import 'app/workspace_page.dart';
 import 'state/profiles.dart';
 import 'storage/app_database.dart';
 
@@ -46,7 +46,7 @@ class WingbaseApp extends StatelessWidget {
       ),
       home: gridLabRequested
           ? const GridLabPage()
-          : QueryPage(tabId: 'console-1', initialDatabase: initialDatabase),
+          : WorkspacePage(initialDatabase: initialDatabase),
     );
   }
 }

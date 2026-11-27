@@ -1,0 +1,120 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../drivers/connection_profile.dart';
+import 'query_tab.dart';
+
+/// An open tab: a query console or a table's data, on one profile.
+sealed class WorkspaceTab {
+  const WorkspaceTab({required this.id, required this.profile});
+
+  final String id;
+  final ConnectionProfile profile;
+
+  String get title;
+}
+
+final class ConsoleTab extends WorkspaceTab {
+  const ConsoleTab({
+    required super.id,
+    required super.profile,
+    this.number = 1,
+  });
+
+  /// Consoles on the same profile are numbered from 1.
+  final int number;
+
+  @override
+  String get title => number == 1 ? profile.name : '${profile.name} ($number)';
+}
+
+final class TableTab extends WorkspaceTab {
+  const TableTab({
+    required super.id,
+    required super.profile,
+    required this.table,
+  });
+
+  final String table;
+
+  @override
+  String get title => table;
+}
+
+class Workspace {
+  const Workspace({this.tabs = const [], this.activeId});
+
+  final List<WorkspaceTab> tabs;
+  final String? activeId;
+
+  WorkspaceTab? get active => tabs.where((t) => t.id == activeId).firstOrNull;
+}
+
+final workspaceProvider = NotifierProvider<WorkspaceNotifier, Workspace>(
+  WorkspaceNotifier.new,
+);
+
+class WorkspaceNotifier extends Notifier<Workspace> {
+  int _lastId = 0;
+
+  @override
+  Workspace build() => const Workspace();
+
+  ConsoleTab openConsole(ConnectionProfile profile) {
+    final number =
+        state.tabs
+            .whereType<ConsoleTab>()
+            .where((t) => t.profile.id == profile.id)
+            .fold(0, (max, t) => t.number > max ? t.number : max) +
+        1;
+    final tab = ConsoleTab(id: _nextId(), profile: profile, number: number);
+    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    return tab;
+  }
+
+  /// Shows [table]'s data, reusing its tab if it is already open.
+  TableTab openTable(ConnectionProfile profile, String table) {
+    final existing = state.tabs
+        .whereType<TableTab>()
+        .where((t) => t.profile.id == profile.id && t.table == table)
+        .firstOrNull;
+    if (existing != null) {
+      activate(existing.id);
+      return existing;
+    }
+    final tab = TableTab(id: _nextId(), profile: profile, table: table);
+    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    return tab;
+  }
+
+  void activate(String id) {
+    if (state.tabs.any((t) => t.id == id)) {
+      state = Workspace(tabs: state.tabs, activeId: id);
+    }
+  }
+
+  /// Closes a tab and its connection; the neighbour on the left (or the
+  /// new first tab) becomes active.
+  void close(String id) {
+    final index = state.tabs.indexWhere((t) => t.id == id);
+    if (index < 0) return;
+    final tabs = [...state.tabs]..removeAt(index);
+    final activeId = state.activeId != id
+        ? state.activeId
+        : tabs.isEmpty
+        ? null
+        : tabs[index == 0 ? 0 : index - 1].id;
+    state = Workspace(tabs: tabs, activeId: activeId);
+    ref.invalidate(queryTabProvider(id));
+  }
+
+  /// Activates the tab [offset] positions away, wrapping around.
+  void cycle(int offset) {
+    final tabs = state.tabs;
+    if (tabs.isEmpty) return;
+    final index = tabs.indexWhere((t) => t.id == state.activeId);
+    final next = (index + offset) % tabs.length;
+    activate(tabs[next < 0 ? next + tabs.length : next].id);
+  }
+
+  String _nextId() => 'tab-${++_lastId}';
+}

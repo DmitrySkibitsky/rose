@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/features/query/query_tab.dart';
+import 'package:wingbase/state/query_tab.dart';
 import 'package:wingbase/state/connection_providers.dart';
 
-import 'fake_connection.dart';
+import '../features/query/fake_connection.dart';
 
 void main() {
   late FakeConnection fake;

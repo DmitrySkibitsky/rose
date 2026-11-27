@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/chunked_table.dart';
-import '../../core/table_data.dart';
-import '../../drivers/connection_profile.dart';
-import '../../drivers/database_connection.dart';
-import '../../state/connection_providers.dart';
+import '../core/chunked_table.dart';
+import '../core/table_data.dart';
+import '../drivers/connection_profile.dart';
+import '../drivers/database_connection.dart';
+import 'connection_providers.dart';
 
 enum QueryStatus { idle, running, paused, finished, cancelled, failed }
 
@@ -137,6 +137,13 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     _subscription = connection
         .execute(sql)
         .listen(_onEvent, onError: _onError, onDone: _onDone);
+  }
+
+  /// Shows every row of [table] (paged by the fetch limit).
+  Future<void> showTable(String table) async {
+    final connection = _connection;
+    if (connection == null) return;
+    await run(connection.dialect.selectAll(table));
   }
 
   void cancel() {

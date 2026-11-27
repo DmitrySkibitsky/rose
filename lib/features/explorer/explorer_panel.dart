@@ -1,0 +1,409 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../drivers/connection_profile.dart';
+import '../../drivers/schema.dart';
+import '../../state/profiles.dart';
+import '../../state/schema_providers.dart';
+import '../../state/workspace.dart';
+
+/// The database tree: saved data sources, their tables and views, and
+/// each table's columns and indexes, loaded as nodes are expanded.
+class ExplorerPanel extends ConsumerStatefulWidget {
+  const ExplorerPanel({super.key, required this.onOpenFile});
+
+  /// Asks for a database file to add (Ctrl+O).
+  final VoidCallback onOpenFile;
+
+  @override
+  ConsumerState<ExplorerPanel> createState() => _ExplorerPanelState();
+}
+
+class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
+  final Set<String> _expanded = {};
+  String? _selected;
+  ({String key, Duration time})? _lastDown;
+
+  void _toggle(String key) => setState(() {
+    if (!_expanded.remove(key)) _expanded.add(key);
+  });
+
+  /// Selects [key]; a second click soon after counts as a double click.
+  void _press(String key, PointerDownEvent event, VoidCallback onDouble) {
+    if (event.buttons != kPrimaryButton) return;
+    final last = _lastDown;
+    if (last != null &&
+        last.key == key &&
+        event.timeStamp - last.time < kDoubleTapTimeout) {
+      _lastDown = null;
+      onDouble();
+    } else {
+      _lastDown = (key: key, time: event.timeStamp);
+    }
+    setState(() => _selected = key);
+  }
+
+  Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
+    final choice = await _showMenu(at, const [
+      ('console', 'Open console'),
+      ('refresh', 'Refresh'),
+      ('rename', 'Rename…'),
+      ('remove', 'Remove'),
+    ]);
+    if (!mounted) return;
+    switch (choice) {
+      case 'console':
+        ref.read(workspaceProvider.notifier).openConsole(profile);
+      case 'refresh':
+        ref.invalidate(schemaConnectionProvider(profile.id));
+      case 'rename':
+        final name = await _askName(profile.name);
+        if (name != null) {
+          ref.read(profilesProvider.notifier).rename(profile.id, name);
+        }
+      case 'remove':
+        ref.read(profilesProvider.notifier).remove(profile.id);
+    }
+  }
+
+  Future<void> _objectMenu(
+    Offset at,
+    ConnectionProfile profile,
+    SchemaObject object,
+  ) async {
+    final choice = await _showMenu(at, const [
+      ('data', 'Open data'),
+      ('console', 'Open console'),
+    ]);
+    if (!mounted) return;
+    final workspace = ref.read(workspaceProvider.notifier);
+    switch (choice) {
+      case 'data':
+        workspace.openTable(profile, object.name);
+      case 'console':
+        workspace.openConsole(profile);
+    }
+  }
+
+  Future<String?> _showMenu(Offset at, List<(String, String)> items) {
+    final overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
+    return showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(
+        at & Size.zero,
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        for (final (value, label) in items)
+          PopupMenuItem(value: value, height: 32, child: Text(label)),
+      ],
+    );
+  }
+
+  Future<String?> _askName(String current) {
+    final controller = TextEditingController(text: current);
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rename data source'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          onSubmitted: (v) => Navigator.of(context).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text('Rename'),
+          ),
+        ],
+      ),
+    ).whenComplete(controller.dispose);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profiles = ref.watch(profilesProvider);
+    final theme = Theme.of(context);
+    final rows = <Widget>[];
+    for (final profile in profiles) {
+      _addProfile(rows, profile);
+    }
+    return ColoredBox(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 12, right: 4),
+            child: SizedBox(
+              height: 36,
+              child: Row(
+                children: [
+                  Text('Database', style: theme.textTheme.titleSmall),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Open SQLite file (Ctrl+O)',
+                    iconSize: 18,
+                    onPressed: widget.onOpenFile,
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: profiles.isEmpty
+                ? Center(
+                    child: TextButton(
+                      onPressed: widget.onOpenFile,
+                      child: const Text('Open a SQLite file…'),
+                    ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    children: rows,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addProfile(List<Widget> rows, ConnectionProfile profile) {
+    final key = 'p:${profile.id}';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      _TreeRow(
+        level: 0,
+        expanded: expanded,
+        icon: Icons.storage_outlined,
+        label: profile.name,
+        detail: profile.path,
+        selected: _selected == key,
+        onToggle: () => _toggle(key),
+        onPointerDown: (e) => _press(
+          key,
+          e,
+          () => ref.read(workspaceProvider.notifier).openConsole(profile),
+        ),
+        onSecondaryTap: (at) => _profileMenu(at, profile),
+      ),
+    );
+    if (!expanded) return;
+
+    final objects = ref.watch(schemaObjectsProvider(profile.id));
+    switch (objects) {
+      case AsyncData(:final value):
+        for (final object in value) {
+          _addObject(rows, profile, object);
+        }
+        if (value.isEmpty) rows.add(_message(1, 'No tables'));
+      case AsyncError(:final error):
+        rows.add(_message(1, '$error', isError: true));
+      default:
+        rows.add(_message(1, 'Loading…'));
+    }
+  }
+
+  void _addObject(
+    List<Widget> rows,
+    ConnectionProfile profile,
+    SchemaObject object,
+  ) {
+    final key = 't:${profile.id}/${object.name}';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      _TreeRow(
+        level: 1,
+        expanded: expanded,
+        icon: object.kind == SchemaObjectKind.view
+            ? Icons.visibility_outlined
+            : Icons.table_chart_outlined,
+        label: object.name,
+        selected: _selected == key,
+        onToggle: () => _toggle(key),
+        onPointerDown: (e) => _press(
+          key,
+          e,
+          () => ref
+              .read(workspaceProvider.notifier)
+              .openTable(profile, object.name),
+        ),
+        onSecondaryTap: (at) => _objectMenu(at, profile, object),
+      ),
+    );
+    if (!expanded) return;
+
+    final details = ref.watch(
+      tableDetailsProvider((profileId: profile.id, table: object.name)),
+    );
+    switch (details) {
+      case AsyncData(:final value):
+        for (final column in value.columns) {
+          final columnKey = '$key/c:${column.name}';
+          rows.add(
+            _TreeRow(
+              level: 2,
+              icon: column.isPrimaryKey
+                  ? Icons.key
+                  : Icons.view_column_outlined,
+              label: column.name,
+              detail: [
+                if (column.declaredType.isNotEmpty) column.declaredType,
+                if (column.notNull) 'not null',
+              ].join(' '),
+              selected: _selected == columnKey,
+              onPointerDown: (e) => _press(columnKey, e, () {}),
+            ),
+          );
+        }
+        if (value.indexes.isNotEmpty) _addIndexes(rows, key, value.indexes);
+      case AsyncError(:final error):
+        rows.add(_message(2, '$error', isError: true));
+      default:
+        rows.add(_message(2, 'Loading…'));
+    }
+  }
+
+  void _addIndexes(
+    List<Widget> rows,
+    String tableKey,
+    List<IndexInfo> indexes,
+  ) {
+    final key = '$tableKey/indexes';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      _TreeRow(
+        level: 2,
+        expanded: expanded,
+        icon: Icons.folder_outlined,
+        label: 'indexes',
+        detail: '${indexes.length}',
+        selected: _selected == key,
+        onToggle: () => _toggle(key),
+        onPointerDown: (e) => _press(key, e, () => _toggle(key)),
+      ),
+    );
+    if (!expanded) return;
+    for (final index in indexes) {
+      final indexKey = '$key/${index.name}';
+      rows.add(
+        _TreeRow(
+          level: 3,
+          icon: Icons.bolt_outlined,
+          label: index.name,
+          detail:
+              '(${index.columns.join(', ')})${index.unique ? ' unique' : ''}',
+          selected: _selected == indexKey,
+          onPointerDown: (e) => _press(indexKey, e, () {}),
+        ),
+      );
+    }
+  }
+
+  Widget _message(int level, String text, {bool isError = false}) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(left: 12.0 + level * 16 + 20, top: 4, bottom: 4),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: isError ? theme.colorScheme.error : null,
+        ),
+      ),
+    );
+  }
+}
+
+class _TreeRow extends StatelessWidget {
+  const _TreeRow({
+    required this.level,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onPointerDown,
+    this.expanded,
+    this.detail,
+    this.onToggle,
+    this.onSecondaryTap,
+  });
+
+  final int level;
+
+  /// Null for a leaf.
+  final bool? expanded;
+  final IconData icon;
+  final String label;
+  final String? detail;
+  final bool selected;
+  final VoidCallback? onToggle;
+  final void Function(PointerDownEvent event) onPointerDown;
+  final void Function(Offset globalPosition)? onSecondaryTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final expanded = this.expanded;
+    return Listener(
+      onPointerDown: onPointerDown,
+      child: GestureDetector(
+        onSecondaryTapDown: onSecondaryTap == null
+            ? null
+            : (d) => onSecondaryTap!(d.globalPosition),
+        child: Container(
+          height: 24,
+          color: selected ? colors.primary.withValues(alpha: 0.16) : null,
+          padding: EdgeInsets.only(left: 4.0 + level * 16),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 20,
+                child: expanded == null
+                    ? null
+                    : GestureDetector(
+                        onTap: onToggle,
+                        child: Icon(
+                          expanded ? Icons.expand_more : Icons.chevron_right,
+                          size: 16,
+                        ),
+                      ),
+              ),
+              Icon(icon, size: 15, color: colors.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              if (detail != null && detail!.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    detail!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.outline,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
