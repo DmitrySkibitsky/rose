@@ -4,6 +4,14 @@ Decisions that shape the code, with the reason for each. The work order is in
 [roadmap.md](roadmap.md); the rules that follow from these decisions are in
 [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+## UI/UX reference: DataGrip
+
+DataGrip is the reference for how the app looks and behaves. Where a choice is a matter of taste
+(keyboard shortcuts, selection, copy formats, how NULL looks, panels and their layout), do what
+DataGrip does, so its users feel at home. A deliberate deviation is listed here with the reason.
+
+Deviations: none yet.
+
 ## Layers
 
 ```
