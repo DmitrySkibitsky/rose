@@ -1,0 +1,109 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wingbase/data/synthetic_table.dart';
+import 'package:wingbase/grid/data_grid.dart';
+import 'package:wingbase/grid/grid_paint_stats.dart';
+import 'package:wingbase/grid/grid_style.dart';
+
+void main() {
+  final table = buildSyntheticTable(rows: 10000, columns: 300);
+
+  Future<
+    ({
+      ScrollController vertical,
+      ScrollController horizontal,
+      GridPaintStats stats,
+      List<CellPosition?> selections,
+    })
+  >
+  pumpGrid(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final vertical = ScrollController();
+    final horizontal = ScrollController();
+    final stats = GridPaintStats();
+    final selections = <CellPosition?>[];
+    addTearDown(vertical.dispose);
+    addTearDown(horizontal.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DataGrid(
+            data: table,
+            verticalController: vertical,
+            horizontalController: horizontal,
+            stats: stats,
+            onSelectionChanged: selections.add,
+          ),
+        ),
+      ),
+    );
+    return (
+      vertical: vertical,
+      horizontal: horizontal,
+      stats: stats,
+      selections: selections,
+    );
+  }
+
+  testWidgets('paints only the visible part of a wide table', (tester) async {
+    final grid = await pumpGrid(tester);
+    expect(grid.stats.paintCount, greaterThan(0));
+    // ~27 visible rows x ~7 visible columns, nowhere near 3M cells.
+    expect(grid.stats.cacheSize, lessThan(400));
+    expect(grid.stats.cacheSize, greaterThan(50));
+  });
+
+  testWidgets('scroll extents match the content size', (tester) async {
+    final grid = await pumpGrid(tester);
+    const style = 28.0; // default row height
+    final v = grid.vertical.position;
+    expect(v.maxScrollExtent, closeTo(10000 * style - v.viewportDimension, 1));
+    expect(grid.horizontal.position.maxScrollExtent, greaterThan(30000));
+
+    grid.vertical.jumpTo(v.maxScrollExtent);
+    grid.horizontal.jumpTo(grid.horizontal.position.maxScrollExtent);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tap selects a cell, arrows move the selection', (tester) async {
+    final grid = await pumpGrid(tester);
+    final style = GridStyle.fromTheme(ThemeData());
+    final origin = tester.getTopLeft(find.byType(DataGrid));
+
+    // Row 2, column 1 (id column is 80 px wide). Gutter is narrower than 80.
+    await tester.tapAt(
+      origin + Offset(80 + 80 + 10, style.headerHeight + 2 * 28 + 5),
+    );
+    await tester.pump();
+    expect(grid.selections.last, (row: 2, column: 1));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    expect(grid.selections.last, (row: 3, column: 2));
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(grid.selections.last, (row: 9999, column: 2));
+    // Selection was scrolled into view.
+    expect(
+      grid.vertical.offset,
+      closeTo(grid.vertical.position.maxScrollExtent, 1),
+    );
+  });
+
+  testWidgets('tap on the header does not select a cell', (tester) async {
+    final grid = await pumpGrid(tester);
+    final origin = tester.getTopLeft(find.byType(DataGrid));
+    await tester.tapAt(origin + const Offset(300, 10));
+    await tester.pump();
+    expect(grid.selections, isEmpty);
+  });
+}
