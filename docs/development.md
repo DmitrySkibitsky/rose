@@ -2,6 +2,22 @@
 
 ## Requirements
 
+With Nix, the flake in the repository root provides everything: Flutter, the Linux toolchain from
+the same nixpkgs, `make`, `gdb` and ImageMagick.
+
+```bash
+direnv allow          # once; the shell then loads on entering the directory
+nix develop           # or enter it by hand
+nix develop -c make check   # one command, e.g. from a script or an agent's shell
+```
+
+The shell also clears variables that break native builds when they leak in from outside (see
+[Environment](#environment)), so it works the same in a plain terminal and inside an AppImage's
+sandbox. `nix flake update` moves Flutter forward; keep `FLUTTER_VERSION` in
+`.github/workflows/ci.yml` in step with `flutter --version`.
+
+Without Nix:
+
 - Flutter **3.50.1** (stable). CI pins the same version (`FLUTTER_VERSION` in
   `.github/workflows/ci.yml`).
 - The Linux desktop toolchain: clang, CMake, Ninja, pkg-config and GTK 3 headers
@@ -64,7 +80,8 @@ Reading the report:
 
 ## Environment
 
-Notes for the NixOS machine this is developed on; other setups can skip this section.
+Notes for the NixOS machine this is developed on; other setups can skip this section. The dev
+shell (`flake.nix`) takes care of the first three points; they matter when building outside it.
 
 - **Flutter and `FLUTTER_ROOT`.** The `flutter` wrapper honours an existing `FLUTTER_ROOT`. If it
   points at a different Flutter package than the wrapper, the tool talks to the wrong compiler:

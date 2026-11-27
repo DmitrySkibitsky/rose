@@ -27,6 +27,10 @@ On top of it, for agents:
 The development machine is NixOS; terminals usually run inside Orca. Details and fixes are in
 `docs/development.md#environment`.
 
+- Run every Flutter, Dart and make command in the dev shell: `nix develop -c <command>`. direnv
+  does not load in non-interactive shells, and outside the dev shell the variables listed below
+  break native builds.
+
 - The `flutter` wrapper and `FLUTTER_ROOT` must come from the same nixpkgs package. A mismatch
   shows as `Could not find an option named "--track-creation-locations"`.
 - Linking errors with undefined `GLIBC_2.43`/`GLIBC_2.44` symbols mean an older toolchain or
