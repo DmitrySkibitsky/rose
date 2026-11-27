@@ -59,8 +59,15 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Uncached text is built within `RenderDataGrid.textBudgetMicros` per frame; the rest is
   deferred and repainted from a post-frame callback. Widget tests must `pumpAndSettle` before
   asserting on painted cells.
-- Result sets are columnar typed arrays (`lib/core/`). Synthetic tables are built in `Isolate.run`,
-  whose result is transferred without copying.
+- Result sets are columnar typed arrays (`lib/core/`). Chunks cross isolates through
+  `encodeChunk`/`decodeChunk` (`TransferableTypedData`); never send a `ColumnarTable` through a
+  port directly, the receiving UI isolate would copy every list and string.
+- Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
+  statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
+  errors) are in `docs/architecture.md#drivers`.
+- `QueryController` is a `ChangeNotifier` until M3 moves state to Riverpod.
+- `main.dart` opens the query console; the grid lab needs `WINGBASE_LAB=true` (or a lab
+  start-up option such as `WINGBASE_AUTOBENCH`).
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import
   `package:material_ui/material_ui.dart`.
 - The Linux window is shown from the first-frame callback (`my_application.cc`): if no frame is

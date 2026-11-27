@@ -109,6 +109,19 @@ abstract interface class Connection {
   test itself. **PostgreSQL second**: the `postgres` package (pure Dart), tested against a
   container started by CI.
 
+SQLite specifics, as built in M2:
+
+- The bundled SQLite is compiled with `SQLITE_OMIT_DECLTYPE`, so a result does not say which
+  types its columns were declared with. Column kinds come from the values in each chunk (see
+  `DynamicColumnBuilder`); declared types for the schema tree come from `PRAGMA table_info`.
+- A script is split into statements by our own lexer and each statement is prepared only after
+  the previous one ran: preparing all at once fails on `CREATE TABLE t …; INSERT INTO t …`.
+- Rows are read with the raw statement API straight into chunk buffers (text as UTF-8, no Dart
+  string per value). The API is marked experimental in `package:sqlite3`; the driver tests
+  cover every use of it.
+- Cancelling calls `sqlite3_interrupt` from the UI isolate on a borrowed handle of the
+  worker's connection: the worker may be inside one long step and unable to read messages.
+
 ## State: Riverpod
 
 The app state lives in Riverpod providers.

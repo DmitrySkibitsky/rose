@@ -31,15 +31,33 @@ Without Nix:
 | `make format`       | formats `lib/` and `test/`                                      |
 | `make build`        | profile build of the Linux app                                  |
 | `make run`          | runs the app in profile mode                                    |
+| `make run-demo`     | runs the app on the demo database (generated on first use)      |
+| `make demo-db`      | regenerates `build/demo.sqlite`: a shop with 1M+ rows, JSON, blobs, a 300-column table |
+| `make lab`          | runs the grid lab (synthetic data, statistics, benchmark button) |
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 
 Performance numbers only mean something in profile or release mode; the overlay says so in a debug
 build.
 
+## Query console
+
+The app opens a query console; `wingbase path/to/file.sqlite` (or `make run-demo`) opens a
+database right away.
+
+| Key          | Action |
+|--------------|--------|
+| Ctrl+Enter   | run the editor text, or only the selection |
+| Ctrl+F2      | stop the running query |
+| Shift+Enter  | value panel for the current cell (in the grid) |
+| Ctrl+C       | copy the selected cells as TSV (in the grid) |
+
+A result pauses after 100,000 rows; **Fetch more** and **Fetch all** continue it, a new run
+closes it.
+
 ## Grid lab and benchmark
 
-The app currently opens the grid lab: a synthetic table, a live statistics overlay and a
-**Run benchmark** button. Presets (`presets` in `lib/app/grid_lab_page.dart`):
+`make lab` (or `--dart-define=WINGBASE_LAB=true`) opens the grid lab instead: a synthetic
+table, a live statistics overlay and a **Run benchmark** button. Presets (`presets` in `lib/app/grid_lab_page.dart`):
 
 | `PRESET` | Rows × columns |
 |----------|----------------|

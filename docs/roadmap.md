@@ -28,21 +28,21 @@ Goal: the grid can show a real result set and be worked with by mouse and keyboa
 - [x] Benchmark phase for a growing table
 - [x] Move `lib/data` to `lib/core` (layout from architecture.md)
 
-## M2 — SQLite end to end
+## M2 — SQLite end to end ✅
 
 Goal: open a SQLite file, run a query, scroll through the result. The first real use of the app.
 
-- [ ] `core`: `ResultChunk` and the result stream; SQLite's dynamic types mapped per chunk
+- [x] `core`: `ResultChunk` and the result stream; SQLite's dynamic types mapped per chunk
       (mixed values in one column fall back to text)
-- [ ] `drivers`: the `DatabaseDriver` / `Connection` interfaces and the isolate proxy with its
+- [x] `drivers`: the `DatabaseDriver` / `Connection` interfaces and the isolate proxy with its
       message protocol
-- [ ] SQLite driver on the `sqlite3` package: open, execute with chunked stepping, interrupt,
+- [x] SQLite driver on the `sqlite3` package: open, execute with chunked stepping, interrupt,
       errors with position
-- [ ] A script that generates a demo database (`tool/`), used by tests and for manual checks
-- [ ] Minimal screen: open file, multi-line SQL field, Run (Ctrl+Enter), result grid, row count
+- [x] A script that generates a demo database (`tool/`), used by tests and for manual checks
+- [x] Minimal screen: open file, multi-line SQL field, Run (Ctrl+Enter), result grid, row count
       and timing, error panel
-- [ ] Cancel a running query
-- [ ] Tests: driver unit tests on generated files, a widget test for run → grid
+- [x] Cancel a running query
+- [x] Tests: driver unit tests on generated files, a widget test for run → grid
 
 ## M3 — Application shell
 
