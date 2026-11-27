@@ -5,8 +5,9 @@ import '../core/table_data.dart';
 import 'grid_style.dart';
 import 'text/text_measurer.dart';
 
-/// How a NULL cell reads in the grid.
-const nullCellText = 'NULL';
+/// How a NULL cell reads in the grid: DataGrip's `<null>`, in a muted
+/// color.
+const nullCellText = '<null>';
 
 /// Second line of a column header.
 String headerTypeLabel(ColumnSpec spec) =>
@@ -22,10 +23,7 @@ class ColumnFitter {
         fontSize: style.fontSize,
         fontFeatures: const [ui.FontFeature.tabularFigures()],
       ),
-      _null = TextMeasurer(
-        fontSize: style.fontSize,
-        fontStyle: ui.FontStyle.italic,
-      ),
+      _null = TextMeasurer(fontSize: style.fontSize),
       _headerName = TextMeasurer(
         fontSize: style.fontSize,
         fontWeight: ui.FontWeight.w600,

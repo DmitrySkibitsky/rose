@@ -10,6 +10,7 @@ import '../core/columnar_table.dart';
 import '../core/synthetic_table.dart';
 import '../core/table_data.dart';
 import '../features/results/value_viewer.dart';
+import '../grid/column_fitting.dart';
 import '../grid/data_grid.dart';
 import '../grid/grid_paint_stats.dart';
 import '../perf/frame_stats.dart';
@@ -343,7 +344,7 @@ String _selectionSize(TableData table, GridSelection selection) {
 String _focusValue(TableData table, CellPosition cell) {
   final name = table.columns[cell.column].name;
   final value = table.isNull(cell.row, cell.column)
-      ? 'NULL'
+      ? nullCellText
       : table.format(cell.row, cell.column);
   return '$name @ row ${cell.row + 1}: $value';
 }

@@ -260,11 +260,7 @@ class RenderDataGrid extends RenderBox {
       fontSize: _style.fontSize,
       fontFeatures: _tabular,
     );
-    _nullText = ui.TextStyle(
-      color: _style.nullText,
-      fontSize: _style.fontSize,
-      fontStyle: FontStyle.italic,
-    );
+    _nullText = ui.TextStyle(color: _style.nullText, fontSize: _style.fontSize);
     _headerNameText = ui.TextStyle(
       color: _style.text,
       fontSize: _style.fontSize,
@@ -294,10 +290,7 @@ class RenderDataGrid extends RenderBox {
       fontSize: _style.fontSize,
       fontFeatures: _tabular,
     );
-    _nullGlyphStyle = atlas.addStyle(
-      fontSize: _style.fontSize,
-      fontStyle: FontStyle.italic,
-    );
+    _nullGlyphStyle = atlas.addStyle(fontSize: _style.fontSize);
     _rowNumberGlyphStyle = atlas.addStyle(
       fontSize: _style.fontSize - 1,
       fontFeatures: _tabular,

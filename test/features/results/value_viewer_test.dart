@@ -48,7 +48,7 @@ void main() {
 
   testWidgets('shows NULL for a null cell', (tester) async {
     await pumpViewer(tester, _Row(['x', null]), 1);
-    expect(find.text('NULL'), findsOneWidget);
+    expect(find.text('<null>'), findsOneWidget);
   });
 
   testWidgets('asks for a selection when there is no cell', (tester) async {

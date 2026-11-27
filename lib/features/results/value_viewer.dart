@@ -62,10 +62,7 @@ class _ValueViewerState extends State<ValueViewer> {
           padding: const EdgeInsets.all(12),
           child: Text(
             nullCellText,
-            style: mono.copyWith(
-              color: colors.outline,
-              fontStyle: FontStyle.italic,
-            ),
+            style: mono.copyWith(color: colors.outline),
           ),
         ),
       );
