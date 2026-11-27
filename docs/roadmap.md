@@ -1,0 +1,104 @@
+# Roadmap
+
+Milestones in order. Each one ends with something usable, and each task is roughly one pull
+request. The design behind them is in [architecture.md](architecture.md).
+
+Tick a task in the pull request that finishes it. When a milestone is done, its section stays as
+a record.
+
+## M0 — Grid prototype ✅
+
+- [x] Virtualized grid as a single render object, pinned header and row numbers
+- [x] Columnar synthetic data generated on an isolate
+- [x] Live statistics overlay and scripted scroll benchmark
+- [x] Glyph-atlas text rendering and a per-frame text budget
+- [x] CI, contribution rules, development notes
+
+## M1 — Grid essentials
+
+Goal: the grid can show a real result set and be worked with by mouse and keyboard.
+
+- [ ] Growing `TableData`: rows arrive in chunks; the scroll range grows and the position stays
+- [ ] Column resize by dragging the header edge; only the resized column's text is relaid out
+- [ ] Column auto-width from a sample of rows (atlas advances, no paragraphs)
+- [ ] Range selection: Shift+click, Shift+arrows, whole row from the gutter, whole column from
+      the header
+- [ ] Copy the selection as TSV (Ctrl+C), with a size limit and a warning
+- [ ] Value viewer panel for long text and JSON of the selected cell
+- [ ] Benchmark phase for a growing table
+- [ ] Move `lib/data` to `lib/core` (layout from architecture.md)
+
+## M2 — SQLite end to end
+
+Goal: open a SQLite file, run a query, scroll through the result. The first real use of the app.
+
+- [ ] `core`: `ResultChunk` and the result stream; SQLite's dynamic types mapped per chunk
+      (mixed values in one column fall back to text)
+- [ ] `drivers`: the `DatabaseDriver` / `Connection` interfaces and the isolate proxy with its
+      message protocol
+- [ ] SQLite driver on the `sqlite3` package: open, execute with chunked stepping, interrupt,
+      errors with position
+- [ ] A script that generates a demo database (`tool/`), used by tests and for manual checks
+- [ ] Minimal screen: open file, multi-line SQL field, Run (Ctrl+Enter), result grid, row count
+      and timing, error panel
+- [ ] Cancel a running query
+- [ ] Tests: driver unit tests on generated files, a widget test for run → grid
+
+## M3 — Application shell
+
+Goal: a usable desktop layout with state in Riverpod.
+
+- [ ] Riverpod in place: provider structure from architecture.md, overrides in tests
+- [ ] Connection profiles and recent files in the local database
+- [ ] Schema tree: tables, views, columns, indexes; loaded lazily from `introspect()`
+- [ ] Tabs: query tabs and table tabs (open a table → paged `SELECT *`)
+- [ ] Split panes: tree | editor over results
+- [ ] Commands as `Intent`s/`Action`s with default shortcuts
+- [ ] Settings: theme, font size, row height
+- [ ] Choose the keyring package; passwords never touch the local database
+
+## M4 — PostgreSQL
+
+Goal: the same workflow against a PostgreSQL server.
+
+- [ ] Driver on the `postgres` package; profiles with host, port, database, user, SSL mode
+- [ ] Streaming large results through cursors
+- [ ] Type mapping: numeric, timestamptz, json/jsonb, arrays, uuid, bytea
+- [ ] Cancel requests
+- [ ] Schemas in the tree; search path
+- [ ] CI service container and driver tests against it
+
+## M5 — SQL editor
+
+Goal: writing SQL is comfortable.
+
+- [ ] Spike: `re_editor` on a 10,000-line file (typing latency, scrolling); decide or look
+      further
+- [ ] Syntax highlighting for SQLite and PostgreSQL dialects
+- [ ] Completion: keywords, tables, columns, aliases in the current statement
+- [ ] Run the statement under the cursor or the selection
+- [ ] Query history per connection, searchable
+
+## M6 — Editing data
+
+Goal: change data from the grid safely.
+
+- [ ] Editable cells with pending changes highlighted
+- [ ] Generated UPDATE / INSERT / DELETE by primary key; editing refused without a key
+- [ ] Transaction mode: auto-commit or manual commit/rollback
+- [ ] Preview of the generated statements before applying
+
+## M7 — First release
+
+- [ ] Name, icon, about dialog
+- [ ] Linux packages: AppImage and a Nix flake (Flatpak later)
+- [ ] Versioning, changelog and a release workflow
+- [ ] `alpha` merged into `main`; from then on branches per change (see CONTRIBUTING.md)
+
+## Later
+
+- MySQL / MariaDB driver
+- Windows and macOS builds
+- Native Wayland once Flutter ships the deadlock fix (drop the X11 preference in the runner)
+- Command palette, user-defined shortcuts
+- Export (CSV, JSON, SQL inserts), import

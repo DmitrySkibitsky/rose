@@ -12,7 +12,8 @@ Requirements, commands and environment notes are in [docs/development.md](docs/d
 - **Painting stays proportional to the viewport.** The grid never iterates rows or columns outside
   the visible range and creates no widget per cell.
 - **The grid knows only `TableData`.** Nothing under `lib/grid/` depends on a database driver;
-  `lib/data/` imports no Flutter.
+  `lib/data/` imports no Flutter. The design behind these rules is in
+  [docs/architecture.md](docs/architecture.md); the work order in [docs/roadmap.md](docs/roadmap.md).
 
 ## Workflow
 

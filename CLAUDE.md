@@ -2,7 +2,8 @@
 
 A desktop database client in Flutter, Linux first; the goal is a data grid that stays fast on
 very wide and long result sets. Requirements, commands and environment notes:
-`docs/development.md` and `make help`.
+`docs/development.md` and `make help`. Design decisions: `docs/architecture.md`; the plan and
+its task list: `docs/roadmap.md` (tick tasks in the pull request that finishes them).
 
 ## Rules
 
