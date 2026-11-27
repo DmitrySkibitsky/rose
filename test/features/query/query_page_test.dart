@@ -1,31 +1,31 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/features/query/query_controller.dart';
 import 'package:wingbase/features/query/query_page.dart';
 import 'package:wingbase/grid/data_grid.dart';
+import 'package:wingbase/state/connection_providers.dart';
 
 import 'fake_connection.dart';
 
 void main() {
   late FakeConnection fake;
-  late QueryController query;
 
-  setUp(() {
-    fake = FakeConnection();
-    query = QueryController(openConnection: (_) async => fake);
-  });
-
-  tearDown(() => query.dispose());
+  setUp(() => fake = FakeConnection());
 
   Future<void> pumpPage(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        home: QueryPage(controller: query, initialDatabase: 'fake.sqlite'),
+      ProviderScope(
+        overrides: [
+          connectionOpenerProvider.overrideWithValue((_) async => fake),
+        ],
+        child: const MaterialApp(
+          home: QueryPage(tabId: 't', initialDatabase: '/data/fake.sqlite'),
+        ),
       ),
     );
     await tester.pumpAndSettle();

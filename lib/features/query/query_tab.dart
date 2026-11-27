@@ -1,0 +1,224 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/chunked_table.dart';
+import '../../core/table_data.dart';
+import '../../drivers/connection_profile.dart';
+import '../../drivers/database_connection.dart';
+import '../../state/connection_providers.dart';
+
+enum QueryStatus { idle, running, paused, finished, cancelled, failed }
+
+/// What a query tab shows: its connection and the result of its last
+/// query.
+class QueryTabState {
+  const QueryTabState({
+    this.profile,
+    this.connected = false,
+    this.opening = false,
+    this.openError,
+    this.status = QueryStatus.idle,
+    this.table,
+    this.rowsFetched = 0,
+    this.finished,
+    this.error,
+  });
+
+  final ConnectionProfile? profile;
+  final bool connected;
+  final bool opening;
+  final String? openError;
+
+  final QueryStatus status;
+
+  /// Rows of the last statement that returns rows; null if there is none
+  /// (yet). It grows while rows arrive.
+  final TableData? table;
+  final int rowsFetched;
+  final QueryFinished? finished;
+
+  /// The failure of the last query, with offsets in the editor text.
+  final SqlError? error;
+
+  bool get isRunning => status == QueryStatus.running;
+  bool get isPaused => status == QueryStatus.paused;
+
+  QueryTabState copyWith({
+    ConnectionProfile? profile,
+    bool? connected,
+    bool? opening,
+    String? Function()? openError,
+    QueryStatus? status,
+    TableData? Function()? table,
+    int? rowsFetched,
+    QueryFinished? Function()? finished,
+    SqlError? Function()? error,
+  }) => QueryTabState(
+    profile: profile ?? this.profile,
+    connected: connected ?? this.connected,
+    opening: opening ?? this.opening,
+    openError: openError == null ? this.openError : openError(),
+    status: status ?? this.status,
+    table: table == null ? this.table : table(),
+    rowsFetched: rowsFetched ?? this.rowsFetched,
+    finished: finished == null ? this.finished : finished(),
+    error: error == null ? this.error : error(),
+  );
+}
+
+/// One query tab: its own connection, one query at a time.
+///
+/// Kept alive while the tab is open; closing the tab invalidates it, which
+/// closes the connection.
+final queryTabProvider =
+    NotifierProvider.family<QueryTabNotifier, QueryTabState, String>(
+      QueryTabNotifier.new,
+    );
+
+class QueryTabNotifier extends Notifier<QueryTabState> {
+  QueryTabNotifier(this.tabId);
+
+  final String tabId;
+
+  DatabaseConnection? _connection;
+  StreamSubscription<QueryEvent>? _subscription;
+  Completer<void>? _queryDone;
+  ChunkedTable? _table;
+  List<String>? _columnNames;
+
+  /// Where the executed SQL starts in the editor text (a selection may be
+  /// run alone), to place error offsets in the editor.
+  int _sqlOffset = 0;
+
+  @override
+  QueryTabState build() {
+    ref.onDispose(() {
+      unawaited(_subscription?.cancel());
+      unawaited(_connection?.close());
+    });
+    return const QueryTabState();
+  }
+
+  Future<void> open(ConnectionProfile profile) async {
+    state = state.copyWith(
+      profile: profile,
+      opening: true,
+      openError: () => null,
+    );
+    try {
+      final next = await ref.read(connectionOpenerProvider)(profile);
+      await _subscription?.cancel();
+      await _connection?.close();
+      _connection = next;
+      _resetResult();
+      state = state.copyWith(connected: true, opening: false);
+    } on SqlError catch (e) {
+      state = state.copyWith(opening: false, openError: () => e.message);
+    }
+  }
+
+  /// Runs [sql], which starts at [offsetInEditor] in the editor text.
+  ///
+  /// A result still paused at the fetch limit is closed first: its
+  /// remaining rows are not fetched.
+  Future<void> run(String sql, {int offsetInEditor = 0}) async {
+    final connection = _connection;
+    if (connection == null || state.isRunning || sql.trim().isEmpty) return;
+    if (state.isPaused) {
+      final done = _queryDone;
+      connection.cancel();
+      await done?.future;
+    }
+    _resetResult();
+    _sqlOffset = offsetInEditor;
+    _queryDone = Completer<void>();
+    state = state.copyWith(status: QueryStatus.running);
+    _subscription = connection
+        .execute(sql)
+        .listen(_onEvent, onError: _onError, onDone: _onDone);
+  }
+
+  void cancel() {
+    if (state.isRunning || state.isPaused) _connection?.cancel();
+  }
+
+  /// Continues a paused query: [all] rows, or another page.
+  void fetchMore({bool all = false}) {
+    if (!state.isPaused) return;
+    state = state.copyWith(status: QueryStatus.running);
+    _connection?.fetchMore(limit: all ? null : defaultFetchLimit);
+  }
+
+  void _onEvent(QueryEvent event) {
+    switch (event) {
+      case QueryColumns(:final names):
+        // A script's later statement replaces an earlier result.
+        _table = null;
+        _columnNames = names;
+        state = state.copyWith(table: () => null, rowsFetched: 0);
+      case QueryRows(:final chunk):
+        final table = _table ??= ChunkedTable(chunk.columns);
+        table.append(chunk);
+        state = state.copyWith(table: () => table, rowsFetched: table.rowCount);
+      case QueryPaused():
+        state = state.copyWith(status: QueryStatus.paused);
+      case QueryFinished():
+        final names = _columnNames;
+        if (_table == null && names != null) {
+          // An empty result still shows its column headers.
+          _table = ChunkedTable([
+            for (final name in names)
+              ColumnSpec(name: name, kind: ColumnKind.text),
+          ])..complete();
+        }
+        state = state.copyWith(
+          finished: () => event,
+          table: () => _table,
+          status: event.cancelled
+              ? QueryStatus.cancelled
+              : QueryStatus.finished,
+        );
+    }
+  }
+
+  void _onError(Object error) {
+    final e = error is SqlError ? error : SqlError('$error');
+    _table?.complete(e);
+    state = state.copyWith(
+      status: QueryStatus.failed,
+      error: () => SqlError(
+        e.message,
+        offset: e.offset == null ? null : e.offset! + _sqlOffset,
+        statementStart: e.statementStart == null
+            ? null
+            : e.statementStart! + _sqlOffset,
+        statementEnd: e.statementEnd == null
+            ? null
+            : e.statementEnd! + _sqlOffset,
+        code: e.code,
+      ),
+    );
+  }
+
+  void _onDone() {
+    _subscription = null;
+    _queryDone?.complete();
+    _queryDone = null;
+    final table = _table;
+    if (table != null && !table.isComplete) table.complete();
+    if (state.isRunning) state = state.copyWith(status: QueryStatus.finished);
+  }
+
+  void _resetResult() {
+    _table = null;
+    _columnNames = null;
+    state = state.copyWith(
+      status: QueryStatus.idle,
+      table: () => null,
+      rowsFetched: 0,
+      finished: () => null,
+      error: () => null,
+    );
+  }
+}

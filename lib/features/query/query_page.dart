@@ -1,63 +1,58 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
 import '../results/value_viewer.dart';
-import 'query_controller.dart';
+import 'query_tab.dart';
 
 /// A query console: an SQL editor on top, the result below.
-class QueryPage extends StatefulWidget {
-  const QueryPage({super.key, required this.controller, this.initialDatabase});
+class QueryPage extends ConsumerStatefulWidget {
+  const QueryPage({super.key, required this.tabId, this.initialDatabase});
 
-  final QueryController controller;
+  final String tabId;
 
   /// A database file to open on start, e.g. from the command line.
   final String? initialDatabase;
 
   @override
-  State<QueryPage> createState() => _QueryPageState();
+  ConsumerState<QueryPage> createState() => _QueryPageState();
 }
 
-class _QueryPageState extends State<QueryPage> {
+class _QueryPageState extends ConsumerState<QueryPage> {
   final TextEditingController _editor = TextEditingController();
   final FocusNode _editorFocus = FocusNode(debugLabel: 'SQL editor');
   GridSelection? _selection;
   bool _showValue = false;
 
-  QueryController get _query => widget.controller;
+  QueryTabNotifier get _query =>
+      ref.read(queryTabProvider(widget.tabId).notifier);
 
   @override
   void initState() {
     super.initState();
-    _query.addListener(_onQueryChanged);
     final path = widget.initialDatabase;
-    if (path != null) _open(path);
+    // Providers cannot change while the tree builds: open after the frame.
+    if (path != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _open(path));
+    }
   }
 
   @override
   void dispose() {
-    _query.removeListener(_onQueryChanged);
     _editor.dispose();
     _editorFocus.dispose();
     super.dispose();
   }
 
-  SqlError? _shownError;
-
-  void _onQueryChanged() {
-    final error = _query.error;
-    if (error != null && !identical(error, _shownError)) {
-      _shownError = error;
-      _revealError(error);
-    }
-    setState(() {});
-  }
-
   Future<void> _open(String path) async {
-    await _query.open(path);
-    if (_query.connection != null && _editor.text.isEmpty) {
+    await _query.open(ConnectionProfile.sqliteFile(path));
+    if (!mounted) return;
+    if (ref.read(queryTabProvider(widget.tabId)).connected &&
+        _editor.text.isEmpty) {
       _editor.text =
           'SELECT name, type FROM sqlite_master ORDER BY type, name;';
     }
@@ -127,6 +122,13 @@ class _QueryPageState extends State<QueryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(queryTabProvider(widget.tabId));
+    ref.listen(queryTabProvider(widget.tabId).select((s) => s.error), (
+      _,
+      error,
+    ) {
+      if (error != null) _revealError(error);
+    });
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.enter, control: true): _run,
@@ -138,7 +140,8 @@ class _QueryPageState extends State<QueryPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Toolbar(
-              query: _query,
+              state: state,
+              onCancel: _query.cancel,
               onOpen: _pickDatabase,
               onRun: _run,
               showValue: _showValue,
@@ -150,28 +153,28 @@ class _QueryPageState extends State<QueryPage> {
               child: _Editor(controller: _editor, focusNode: _editorFocus),
             ),
             const Divider(height: 1),
-            _StatusLine(query: _query),
+            _StatusLine(state: state, onFetchMore: _query.fetchMore),
             const Divider(height: 1),
-            Expanded(flex: 3, child: _results(context)),
+            Expanded(flex: 3, child: _results(context, state)),
           ],
         ),
       ),
     );
   }
 
-  Widget _results(BuildContext context) {
-    final error = _query.error;
+  Widget _results(BuildContext context, QueryTabState state) {
+    final error = state.error;
     if (error != null) {
       return _ErrorPanel(error: error, sql: _editor.text);
     }
-    final table = _query.table;
+    final table = state.table;
     if (table == null) {
       final theme = Theme.of(context);
-      final message = _query.connection == null
+      final message = !state.connected
           ? 'Open a SQLite database to start'
-          : _query.isRunning
+          : state.isRunning
           ? 'Running…'
-          : _query.finished != null
+          : state.finished != null
           ? 'The query returned no result set'
           : 'Run a query with Ctrl+Enter';
       return Center(child: Text(message, style: theme.textTheme.bodyMedium));
@@ -205,14 +208,16 @@ class _QueryPageState extends State<QueryPage> {
 
 class _Toolbar extends StatelessWidget {
   const _Toolbar({
-    required this.query,
+    required this.state,
+    required this.onCancel,
     required this.onOpen,
     required this.onRun,
     required this.showValue,
     required this.onToggleValue,
   });
 
-  final QueryController query;
+  final QueryTabState state;
+  final VoidCallback onCancel;
   final VoidCallback onOpen;
   final VoidCallback onRun;
   final bool showValue;
@@ -221,36 +226,36 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final connection = query.connection;
-    final running = query.isRunning || query.isPaused;
+    final connected = state.connected;
+    final running = state.isRunning || state.isPaused;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
           TextButton.icon(
-            onPressed: query.isOpening ? null : onOpen,
+            onPressed: state.opening ? null : onOpen,
             icon: const Icon(Icons.folder_open_outlined, size: 18),
             label: const Text('Open database…'),
           ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              query.openError ?? connection?.name ?? 'No database',
+              state.openError ?? state.profile?.name ?? 'No database',
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
-                color: query.openError != null ? theme.colorScheme.error : null,
+                color: state.openError != null ? theme.colorScheme.error : null,
               ),
             ),
           ),
           const SizedBox(width: 16),
           IconButton(
             tooltip: 'Run (Ctrl+Enter)',
-            onPressed: connection == null || query.isRunning ? null : onRun,
+            onPressed: !connected || state.isRunning ? null : onRun,
             icon: Icon(Icons.play_arrow, color: Colors.green.shade600),
           ),
           IconButton(
             tooltip: 'Stop (Ctrl+F2)',
-            onPressed: running ? query.cancel : null,
+            onPressed: running ? onCancel : null,
             icon: const Icon(Icons.stop),
           ),
           const Spacer(),
@@ -303,27 +308,28 @@ class _Editor extends StatelessWidget {
 }
 
 class _StatusLine extends StatelessWidget {
-  const _StatusLine({required this.query});
+  const _StatusLine({required this.state, required this.onFetchMore});
 
-  final QueryController query;
+  final QueryTabState state;
+  final void Function({bool all}) onFetchMore;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final finished = query.finished;
-    final rows = _count(query.rowsFetched);
+    final finished = state.finished;
+    final rows = _count(state.rowsFetched);
     final parts = <String>[
-      switch (query.status) {
+      switch (state.status) {
         QueryStatus.idle => '',
         QueryStatus.running => 'Running… $rows rows',
         QueryStatus.paused => '$rows rows fetched, more available',
         QueryStatus.finished || QueryStatus.cancelled =>
-          query.table != null
+          state.table != null
               ? '$rows rows'
               : '${_count(finished?.affectedRows ?? 0)} rows affected',
         QueryStatus.failed => 'Failed',
       },
-      if (query.status == QueryStatus.cancelled) 'cancelled',
+      if (state.status == QueryStatus.cancelled) 'cancelled',
       if (finished != null && finished.statements > 1)
         '${finished.statements} statements',
       if (finished != null) '${finished.elapsed.inMilliseconds} ms',
@@ -336,14 +342,14 @@ class _StatusLine extends StatelessWidget {
         child: Row(
           children: [
             Text(parts.join(' · '), style: theme.textTheme.bodySmall),
-            if (query.isPaused) ...[
+            if (state.isPaused) ...[
               const SizedBox(width: 12),
               TextButton(
-                onPressed: query.fetchMore,
+                onPressed: onFetchMore,
                 child: const Text('Fetch more'),
               ),
               TextButton(
-                onPressed: () => query.fetchMore(all: true),
+                onPressed: () => onFetchMore(all: true),
                 child: const Text('Fetch all'),
               ),
             ],
