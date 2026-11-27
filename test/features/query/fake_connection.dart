@@ -3,11 +3,25 @@ import 'dart:async';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/core/columnar_table.dart';
 import 'package:wingbase/drivers/database_connection.dart';
+import 'package:wingbase/drivers/schema.dart';
+import 'package:wingbase/drivers/sql_dialect.dart';
 
 /// A connection whose query events the test pushes by hand.
 class FakeConnection implements DatabaseConnection {
   @override
   String get name => 'fake.sqlite';
+
+  @override
+  SqlDialect get dialect => const SqliteDialect();
+
+  List<SchemaObject> objects = const [];
+  Map<String, TableDetails> details = const {};
+
+  @override
+  Future<List<SchemaObject>> listObjects() async => objects;
+
+  @override
+  Future<TableDetails> describeTable(String name) async => details[name]!;
 
   StreamController<QueryEvent>? query;
   String? lastSql;

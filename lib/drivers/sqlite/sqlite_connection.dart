@@ -7,6 +7,9 @@ import 'package:sqlite3/sqlite3.dart' hide SqlError;
 
 import '../../core/chunk_codec.dart';
 import '../database_connection.dart';
+import '../query_all.dart';
+import '../schema.dart';
+import '../sql_dialect.dart';
 import 'sqlite_protocol.dart';
 import 'sqlite_worker.dart';
 
@@ -77,6 +80,70 @@ class SqliteConnection implements DatabaseConnection {
 
   @override
   final String name;
+
+  @override
+  SqlDialect get dialect => const SqliteDialect();
+
+  @override
+  Future<List<SchemaObject>> listObjects() async {
+    final rows = await queryAll(
+      this,
+      "SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') "
+      r"AND name NOT LIKE 'sqlite\_%' ESCAPE '\' ORDER BY name",
+    );
+    return [
+      for (var r = 0; r < rows.rowCount; r++)
+        SchemaObject(
+          rows.format(r, 0),
+          rows.format(r, 1) == 'view'
+              ? SchemaObjectKind.view
+              : SchemaObjectKind.table,
+        ),
+    ];
+  }
+
+  @override
+  Future<TableDetails> describeTable(String name) async {
+    final table = dialect.quoteLiteral(name);
+    final columns = await queryAll(
+      this,
+      'SELECT name, type, "notnull", dflt_value, pk '
+      'FROM pragma_table_info($table) ORDER BY cid',
+    );
+    final indexes = await queryAll(
+      this,
+      'SELECT il.name, il."unique", ii.name FROM pragma_index_list($table) il '
+      'JOIN pragma_index_info(il.name) ii ORDER BY il.name, ii.seqno',
+    );
+    final byIndex = <String, ({bool unique, List<String> columns})>{};
+    for (var r = 0; r < indexes.rowCount; r++) {
+      final index = byIndex.putIfAbsent(
+        indexes.format(r, 0),
+        () => (unique: indexes.format(r, 1) == '1', columns: <String>[]),
+      );
+      // An expression index has no column name.
+      index.columns.add(
+        indexes.isNull(r, 2) ? '<expression>' : indexes.format(r, 2),
+      );
+    }
+    return TableDetails(
+      name: name,
+      columns: [
+        for (var r = 0; r < columns.rowCount; r++)
+          ColumnInfo(
+            name: columns.format(r, 0),
+            declaredType: columns.isNull(r, 1) ? '' : columns.format(r, 1),
+            notNull: columns.format(r, 2) == '1',
+            defaultValue: columns.isNull(r, 3) ? null : columns.format(r, 3),
+            primaryKeyPosition: int.parse(columns.format(r, 4)),
+          ),
+      ],
+      indexes: [
+        for (final MapEntry(:key, :value) in byIndex.entries)
+          IndexInfo(name: key, unique: value.unique, columns: value.columns),
+      ],
+    );
+  }
 
   final Isolate _isolate;
   final ReceivePort _replies;

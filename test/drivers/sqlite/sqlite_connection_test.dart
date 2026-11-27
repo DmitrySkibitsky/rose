@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart' hide SqlError;
 import 'package:wingbase/core/chunked_table.dart';
 import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/drivers/database_connection.dart';
+import 'package:wingbase/drivers/schema.dart';
 import 'package:wingbase/drivers/sqlite/sqlite_connection.dart';
 
 /// Everything a query produced.
@@ -64,6 +65,9 @@ void main() {
         WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c
                                 WHERE x < 5000)
         INSERT INTO numbers SELECT x FROM c;
+        CREATE UNIQUE INDEX people_name ON people(name, score);
+        CREATE VIEW top_people AS SELECT name FROM people;
+        CREATE TABLE "odd ""name""" (k TEXT NOT NULL DEFAULT 'x');
       ''')
       ..close();
     connection = await SqliteConnection.open(path);
@@ -219,6 +223,42 @@ void main() {
     addTearDown(readOnly.close);
     final result = await run(readOnly, 'DELETE FROM numbers');
     expect((result.error! as SqlError).message, contains('readonly'));
+  });
+
+  test('lists tables and views by name, without internal tables', () async {
+    expect(await connection.listObjects(), const [
+      SchemaObject('numbers', SchemaObjectKind.table),
+      SchemaObject('odd "name"', SchemaObjectKind.table),
+      SchemaObject('people', SchemaObjectKind.table),
+      SchemaObject('top_people', SchemaObjectKind.view),
+    ]);
+  });
+
+  test('describes columns with declared types and indexes', () async {
+    final people = await connection.describeTable('people');
+    expect(
+      people.columns.map((c) => (c.name, c.declaredType, c.isPrimaryKey)),
+      [
+        ('id', 'INTEGER', true),
+        ('name', 'TEXT', false),
+        ('score', 'REAL', false),
+        ('photo', 'BLOB', false),
+        ('misc', '', false),
+      ],
+    );
+    final index = people.indexes.single;
+    expect((index.name, index.unique), ('people_name', true));
+    expect(index.columns, ['name', 'score']);
+  });
+
+  test('describes a table whose name needs quoting', () async {
+    final odd = await connection.describeTable('odd "name"');
+    final column = odd.columns.single;
+    expect(
+      (column.name, column.notNull, column.defaultValue),
+      ('k', true, "'x'"),
+    );
+    expect(odd.indexes, isEmpty);
   });
 
   test('only one query runs at a time', () async {

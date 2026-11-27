@@ -1,4 +1,6 @@
 import '../core/columnar_table.dart';
+import 'schema.dart';
+import 'sql_dialect.dart';
 
 /// Rows fetched before a query pauses and waits for
 /// [DatabaseConnection.fetchMore]. Large results stay bounded until the user
@@ -89,6 +91,15 @@ final class QueryFinished extends QueryEvent {
 abstract interface class DatabaseConnection {
   /// What the connection points at, e.g. a file name.
   String get name;
+
+  SqlDialect get dialect;
+
+  /// Tables and views, sorted by name. Like [execute], this uses the
+  /// connection: read the schema on a connection that runs no queries.
+  Future<List<SchemaObject>> listObjects();
+
+  /// Columns and indexes of a table or view.
+  Future<TableDetails> describeTable(String name);
 
   /// Runs [sql], one or more statements in order. Rows of the last
   /// statement that returns rows are streamed in chunks; after
