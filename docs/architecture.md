@@ -143,10 +143,20 @@ User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Sho
 action serves the menu, the keyboard and, later, a command palette, and the key map can become
 user-configurable without touching the actions.
 
+## Connections and profiles
+
+The app works with many data sources at once: SQLite files and database servers side by side
+in one list. A **profile** is a saved data source (a SQLite file, or a server with its host,
+port, user and options); each query tab opens its own connection to one profile, so several
+tabs on different servers run in parallel. For a server, the schema tree shows its databases
+and schemas under the profile.
+
 ## Local storage
 
 - Connection profiles, query history and settings: a local SQLite database through the same
-  `sqlite3` package (no second storage technology).
+  `sqlite3` package (no second storage technology). Its schema changes through numbered
+  migrations tracked by `PRAGMA user_version`, applied on start, so new profile fields (e.g. for
+  PostgreSQL) keep the profiles users already saved.
 - Passwords: the system keyring (libsecret on Linux), never in the local database. The exact
   package is chosen in milestone 3.
 
