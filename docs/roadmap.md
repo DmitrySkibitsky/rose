@@ -88,6 +88,26 @@ Goal: change data from the grid safely.
 - [ ] Transaction mode: auto-commit or manual commit/rollback
 - [ ] Preview of the generated statements before applying
 
+## Stop: polish before the release
+
+**Work stops here.** After M6 nothing moves on to M7 until the owner says so. This stage belongs
+to the owner: use the app day to day, compare it with DataGrip, and smooth out what feels rough.
+No new features; changes come from using the app, not from this list.
+
+What polishing usually covers (a starting point, not a checklist to work through):
+
+- Walk through every workflow as a user would and note what feels slow, unclear or unlike
+  DataGrip
+- Visual consistency: spacing, colors, icons, light and dark themes
+- Keyboard: every action reachable, shortcuts matching DataGrip
+- Error messages and empty states that say what happened and what to do
+- Performance on real databases, not only synthetic data
+- Code: refactor what grew in a hurry, fill test gaps, update the docs
+
+Tasks found while polishing go below as they come up; the owner decides when the list is done.
+
+- [ ] (to be filled by the owner)
+
 ## M7 — First release
 
 - [ ] Name, icon, about dialog

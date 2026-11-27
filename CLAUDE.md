@@ -21,6 +21,8 @@ On top of it, for agents:
 - "Self-contained" also rules out work databases and real credentials.
 - `make bench` opens a window on the user's screen for about half a minute: say so before running
   it.
+- The roadmap has a stop before M7 ("Stop: polish before the release"). Never start M7 or add
+  work to the polish stage on your own; finish M6, report and wait for the owner.
 
 ## Environment facts
 
