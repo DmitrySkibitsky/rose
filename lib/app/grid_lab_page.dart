@@ -9,6 +9,7 @@ import '../core/chunked_table.dart';
 import '../core/columnar_table.dart';
 import '../core/synthetic_table.dart';
 import '../core/table_data.dart';
+import '../features/results/value_viewer.dart';
 import '../grid/data_grid.dart';
 import '../grid/grid_paint_stats.dart';
 import '../perf/frame_stats.dart';
@@ -83,6 +84,9 @@ class _GridLabPageState extends State<GridLabPage> {
   GridSelection? _selected;
   bool _benchmarkRunning = false;
   bool _showOverlay = true;
+  bool _showValue = false;
+
+  void _toggleValue() => setState(() => _showValue = !_showValue);
 
   @override
   void initState() {
@@ -254,37 +258,58 @@ class _GridLabPageState extends State<GridLabPage> {
             onTextModeChanged: (m) => setState(() => _textMode = m),
             showOverlay: _showOverlay,
             onOverlayChanged: (v) => setState(() => _showOverlay = v),
+            showValue: _showValue,
+            onToggleValue: _toggleValue,
           ),
           const Divider(height: 1),
           Expanded(
             child: table == null
                 ? const Center(child: CircularProgressIndicator())
-                : Stack(
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Positioned.fill(
-                        child: RepaintBoundary(
-                          key: _gridKey,
-                          child: DataGrid(
-                            data: table,
-                            textMode: _textMode,
-                            verticalController: _vertical,
-                            horizontalController: _horizontal,
-                            stats: _paintStats,
-                            onCopy: _showCopied,
-                            onSelectionChanged: (cell) =>
-                                setState(() => _selected = cell),
-                          ),
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: RepaintBoundary(
+                                key: _gridKey,
+                                child: DataGrid(
+                                  data: table,
+                                  textMode: _textMode,
+                                  verticalController: _vertical,
+                                  horizontalController: _horizontal,
+                                  stats: _paintStats,
+                                  onCopy: _showCopied,
+                                  onOpenValue: _toggleValue,
+                                  onSelectionChanged: (cell) =>
+                                      setState(() => _selected = cell),
+                                ),
+                              ),
+                            ),
+                            if (_showOverlay)
+                              Positioned(
+                                right: 20,
+                                bottom: 20,
+                                child: PerfOverlay(
+                                  frames: _frameStats,
+                                  paint: _paintStats,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      if (_showOverlay)
-                        Positioned(
-                          right: 20,
-                          bottom: 20,
-                          child: PerfOverlay(
-                            frames: _frameStats,
-                            paint: _paintStats,
+                      if (_showValue) ...[
+                        const VerticalDivider(width: 1),
+                        SizedBox(
+                          width: 380,
+                          child: ValueViewer(
+                            data: table,
+                            cell: _selected?.focus,
+                            onClose: _toggleValue,
                           ),
                         ),
+                      ],
                     ],
                   ),
           ),
@@ -335,6 +360,8 @@ class _Toolbar extends StatelessWidget {
     required this.onTextModeChanged,
     required this.showOverlay,
     required this.onOverlayChanged,
+    required this.showValue,
+    required this.onToggleValue,
   });
 
   final DatasetPreset preset;
@@ -345,6 +372,8 @@ class _Toolbar extends StatelessWidget {
   final ValueChanged<GridTextMode> onTextModeChanged;
   final bool showOverlay;
   final ValueChanged<bool> onOverlayChanged;
+  final bool showValue;
+  final VoidCallback onToggleValue;
 
   @override
   Widget build(BuildContext context) {
@@ -389,6 +418,13 @@ class _Toolbar extends StatelessWidget {
             label: Text(benchmarkRunning ? 'Running…' : 'Run benchmark'),
           ),
           const Spacer(),
+          IconButton(
+            tooltip: 'Value panel (Shift+Enter)',
+            isSelected: showValue,
+            icon: const Icon(Icons.vertical_split_outlined),
+            onPressed: onToggleValue,
+          ),
+          const SizedBox(width: 8),
           const Text('Stats'),
           Switch(value: showOverlay, onChanged: onOverlayChanged),
         ],

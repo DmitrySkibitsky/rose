@@ -376,6 +376,23 @@ void main() {
     );
   });
 
+  testWidgets('Shift+Enter asks to open the value', (tester) async {
+    var opened = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DataGrid(data: table, onOpenValue: () => opened++),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tapAt(cellCenter(tester, 0, 1));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(opened, 1);
+  });
+
   testWidgets('Ctrl+A and the corner select everything', (tester) async {
     final grid = await pumpGrid(tester);
     await tester.tapAt(cellCenter(tester, 2, 2));

@@ -34,6 +34,7 @@ class DataGrid extends StatefulWidget {
     this.stats,
     this.onSelectionChanged,
     this.onCopy,
+    this.onOpenValue,
     this.textMode = GridTextMode.atlas,
   });
 
@@ -46,6 +47,9 @@ class DataGrid extends StatefulWidget {
   /// Called after Ctrl+C put the selection on the clipboard; tells whether
   /// a large selection was cut.
   final ValueChanged<TsvCopy>? onCopy;
+
+  /// Shift+Enter: show the current cell's value in full.
+  final VoidCallback? onOpenValue;
   final GridTextMode textMode;
 
   @override
@@ -296,6 +300,12 @@ class _DataGridState extends State<DataGrid> {
 
     if (ctrl && key == LogicalKeyboardKey.keyA) {
       _selectAll();
+      return KeyEventResult.handled;
+    }
+    if (shift &&
+        key == LogicalKeyboardKey.enter &&
+        widget.onOpenValue != null) {
+      widget.onOpenValue!();
       return KeyEventResult.handled;
     }
     if (ctrl &&

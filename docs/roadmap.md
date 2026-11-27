@@ -14,7 +14,7 @@ a record.
 - [x] Glyph-atlas text rendering and a per-frame text budget
 - [x] CI, contribution rules, development notes
 
-## M1 — Grid essentials
+## M1 — Grid essentials ✅
 
 Goal: the grid can show a real result set and be worked with by mouse and keyboard.
 
@@ -24,7 +24,7 @@ Goal: the grid can show a real result set and be worked with by mouse and keyboa
 - [x] Range selection: Shift+click, Shift+arrows, whole row from the gutter, whole column from
       the header
 - [x] Copy the selection as TSV (Ctrl+C), with a size limit and a warning
-- [ ] Value viewer panel for long text and JSON of the selected cell
+- [x] Value viewer panel for long text and JSON of the selected cell
 - [x] Benchmark phase for a growing table
 - [x] Move `lib/data` to `lib/core` (layout from architecture.md)
 

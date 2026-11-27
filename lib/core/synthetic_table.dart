@@ -209,7 +209,7 @@ ColumnVector _randomVector(
 }
 
 /// Mix of short words, long sentences (to exercise ellipsis), e-mails,
-/// hex codes and non-Latin text.
+/// hex codes, JSON documents and non-Latin text.
 List<String> _buildDictionary(Random rnd, int size) {
   const words = [
     'alpha',
@@ -254,7 +254,15 @@ List<String> _buildDictionary(Random rnd, int size) {
   ];
   String word() => words[rnd.nextInt(words.length)];
 
+  String json() {
+    final tags = List.generate(rnd.nextInt(4), (_) => '"${word()}"').join(', ');
+    return '{"id": ${rnd.nextInt(100000)}, "status": "${word()}", '
+        '"tags": [$tags], "meta": {"score": ${rnd.nextInt(1000) / 10}, '
+        '"active": ${rnd.nextBool()}}}';
+  }
+
   return List<String>.generate(size, (i) {
+    if (i % 10 == 9) return json();
     switch (i % 5) {
       case 0:
         return word();
