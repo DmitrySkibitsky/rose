@@ -14,7 +14,7 @@ import '../../core/chunk_builder.dart';
 import '../../core/chunk_codec.dart';
 import '../database_connection.dart';
 import 'sql_splitter.dart';
-import 'sqlite_protocol.dart';
+import '../worker/worker_protocol.dart';
 
 /// Rows in the first chunk: small, so the first rows show up quickly.
 const _firstChunkRows = 500;
@@ -28,8 +28,8 @@ const _maxChunkRows = 20000;
 const _interrupted = 9;
 
 /// Entry point of the isolate that owns one SQLite connection.
-void sqliteWorkerMain((SendPort, String, bool) args) {
-  final (replies, path, readOnly) = args;
+void sqliteWorkerMain((SendPort, (String, bool)) message) {
+  final (replies, (path, readOnly)) = message;
   final Database db;
   try {
     db = sqlite3.open(
@@ -43,10 +43,12 @@ void sqliteWorkerMain((SendPort, String, bool) args) {
     return;
   }
   final commands = ReceivePort();
-  replies.send(OpenedReply(db.handle.address, commands.sendPort));
+  replies.send(
+    OpenedReply(commands.sendPort, handleAddress: db.handle.address),
+  );
   final worker = _Worker(db, replies);
   commands.listen((command) {
-    switch (command as SqliteCommand) {
+    switch (command as WorkerCommand) {
       case ExecuteCommand(:final id, :final sql, :final fetchLimit):
         // Not awaited: commands keep arriving while the query runs.
         unawaited(worker.execute(id, sql, fetchLimit));

@@ -2,14 +2,15 @@ import 'dart:isolate';
 
 import '../../core/chunk_codec.dart';
 import '../database_connection.dart';
+import 'worker_connection.dart';
 
-/// Messages between [SqliteConnection] (UI isolate) and the worker isolate
-/// that owns the SQLite connection.
-sealed class SqliteCommand {
-  const SqliteCommand();
+/// Messages between a [WorkerConnection] (UI isolate) and the worker
+/// isolate that owns the database connection.
+sealed class WorkerCommand {
+  const WorkerCommand();
 }
 
-final class ExecuteCommand extends SqliteCommand {
+final class ExecuteCommand extends WorkerCommand {
   const ExecuteCommand(this.id, this.sql, this.fetchLimit);
 
   final int id;
@@ -17,46 +18,48 @@ final class ExecuteCommand extends SqliteCommand {
   final int fetchLimit;
 }
 
-final class FetchMoreCommand extends SqliteCommand {
+final class FetchMoreCommand extends WorkerCommand {
   const FetchMoreCommand(this.id, this.limit);
 
   final int id;
   final int? limit;
 }
 
-/// Sent after `sqlite3_interrupt`, which stops a running step; this also
-/// stops a query paused between chunks.
-final class CancelCommand extends SqliteCommand {
+/// Stops the running query; the worker also stops a query paused between
+/// chunks. Drivers that can interrupt from the UI isolate do so before
+/// sending this.
+final class CancelCommand extends WorkerCommand {
   const CancelCommand(this.id);
 
   final int id;
 }
 
-final class CloseCommand extends SqliteCommand {
+final class CloseCommand extends WorkerCommand {
   const CloseCommand();
 }
 
-sealed class SqliteReply {
-  const SqliteReply();
+sealed class WorkerReply {
+  const WorkerReply();
 }
 
-final class OpenedReply extends SqliteReply {
-  const OpenedReply(this.handleAddress, this.commands);
+final class OpenedReply extends WorkerReply {
+  const OpenedReply(this.commands, {this.handleAddress = 0});
 
-  /// Address of the `sqlite3*` handle, for interrupting from another
-  /// isolate.
-  final int handleAddress;
   final SendPort commands;
+
+  /// Address of a native connection handle the UI isolate may use to
+  /// interrupt a query (SQLite); 0 if there is none.
+  final int handleAddress;
 }
 
-final class OpenFailedReply extends SqliteReply {
+final class OpenFailedReply extends WorkerReply {
   const OpenFailedReply(this.error);
 
   final SqlError error;
 }
 
 /// Replies about query [id].
-sealed class QueryReply extends SqliteReply {
+sealed class QueryReply extends WorkerReply {
   const QueryReply(this.id);
 
   final int id;
