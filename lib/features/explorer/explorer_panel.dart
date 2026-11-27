@@ -7,6 +7,7 @@ import '../../drivers/schema.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/workspace.dart';
+import '../settings/settings_dialog.dart';
 
 /// The database tree: saved data sources, their tables and views, and
 /// each table's columns and indexes, loaded as nodes are expanded.
@@ -148,6 +149,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                 children: [
                   Text('Database', style: theme.textTheme.titleSmall),
                   const Spacer(),
+                  IconButton(
+                    tooltip: 'Settings (Ctrl+Alt+S)',
+                    iconSize: 18,
+                    onPressed: () => showSettingsDialog(context),
+                    icon: const Icon(Icons.settings_outlined),
+                  ),
                   IconButton(
                     tooltip: 'Open SQLite file (Ctrl+O)',
                     iconSize: 18,

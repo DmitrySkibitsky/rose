@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
 import '../../state/query_tab.dart';
+import '../../state/settings.dart';
 import '../results/value_viewer.dart';
 
 /// The result of a tab's last query: a status line, then the grid (with
@@ -85,6 +86,8 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
         Expanded(
           child: DataGrid(
             data: table,
+            fontSize: ref.watch(settingsProvider.select((s) => s.fontSize)),
+            rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
             onSelectionChanged: (s) => setState(() => _selection = s),
             onCopy: _showCopied,
             onOpenValue: _toggleValue,

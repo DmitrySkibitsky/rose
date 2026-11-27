@@ -9,6 +9,7 @@ import 'package:wingbase/drivers/schema.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
+import 'package:wingbase/state/settings.dart';
 import 'package:wingbase/state/workspace.dart';
 import 'package:wingbase/storage/app_database.dart';
 
@@ -241,6 +242,44 @@ void main() {
       await tester.pumpAndSettle();
       await press(tester, LogicalKeyboardKey.keyT, control: true);
       expect(container.read(workspaceProvider).active!.title, 'crm.sqlite');
+    });
+  });
+
+  group('settings', () {
+    testWidgets('Ctrl+Alt+S opens the settings', (tester) async {
+      await pumpApp(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+      expect(db.setting('theme'), 'dark');
+    });
+
+    testWidgets('font size and row height reach the grid', (tester) async {
+      final container = await pumpApp(tester);
+      await tester.enterText(editor(), 'SELECT * FROM people');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])));
+      fake.finish(rows: 1);
+      await tester.pumpAndSettle();
+
+      container
+          .read(settingsProvider.notifier)
+          .update(const AppSettings(fontSize: 16, rowHeight: 36));
+      await tester.pumpAndSettle();
+      final grid = tester.widget<DataGrid>(find.byType(DataGrid));
+      expect((grid.fontSize, grid.rowHeight), (16.0, 36.0));
+      final editorStyle = tester.widget<TextField>(editor()).style!;
+      expect(editorStyle.fontSize, 17);
     });
   });
 

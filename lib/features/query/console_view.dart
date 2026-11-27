@@ -5,6 +5,7 @@ import '../../app/commands.dart';
 import '../../app/split_view.dart';
 import '../../drivers/database_connection.dart';
 import '../../state/query_tab.dart';
+import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import 'result_panel.dart';
 
@@ -158,7 +159,9 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   textAlignVertical: TextAlignVertical.top,
                   style: TextStyle(
                     fontFamily: 'monospace',
-                    fontSize: 14,
+                    fontSize:
+                        ref.watch(settingsProvider.select((s) => s.fontSize)) +
+                        1,
                     height: 1.45,
                     color: colors.onSurface,
                   ),

@@ -1,0 +1,100 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../state/settings.dart';
+
+Future<void> showSettingsDialog(BuildContext context) =>
+    showDialog<void>(context: context, builder: (_) => const SettingsDialog());
+
+/// Appearance settings; every change applies and is saved at once.
+class SettingsDialog extends ConsumerWidget {
+  const SettingsDialog({super.key});
+
+  static const fontSizes = [11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 18.0];
+  static const rowHeights = [22.0, 24.0, 26.0, 28.0, 32.0, 36.0];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    void update(AppSettings next) =>
+        ref.read(settingsProvider.notifier).update(next);
+
+    return AlertDialog(
+      title: const Text('Settings'),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Theme'),
+            const SizedBox(height: 8),
+            SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(value: ThemeMode.system, label: Text('System')),
+                ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+              ],
+              selected: {settings.themeMode},
+              onSelectionChanged: (s) =>
+                  update(settings.copyWith(themeMode: s.single)),
+            ),
+            const SizedBox(height: 20),
+            _Choice(
+              label: 'Font size',
+              value: settings.fontSize,
+              values: fontSizes,
+              onChanged: (v) => update(settings.copyWith(fontSize: v)),
+            ),
+            const SizedBox(height: 12),
+            _Choice(
+              label: 'Row height',
+              value: settings.rowHeight,
+              values: rowHeights,
+              onChanged: (v) => update(settings.copyWith(rowHeight: v)),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+      ],
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.label,
+    required this.value,
+    required this.values,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final List<double> values;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        DropdownButton<double>(
+          value: values.contains(value) ? value : null,
+          items: [
+            for (final v in values)
+              DropdownMenuItem(value: v, child: Text('${v.round()}')),
+          ],
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
+      ],
+    );
+  }
+}

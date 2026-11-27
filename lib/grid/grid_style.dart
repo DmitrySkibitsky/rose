@@ -20,9 +20,18 @@ class GridStyle {
     this.fontSize = 13,
   });
 
-  factory GridStyle.fromTheme(ThemeData theme) {
+  /// Colors from [theme]; [fontSize] and [rowHeight] in logical pixels.
+  /// The header fits a name line and a type line at that font size.
+  factory GridStyle.fromTheme(
+    ThemeData theme, {
+    double fontSize = 13,
+    double rowHeight = 28,
+  }) {
     final s = theme.colorScheme;
     return GridStyle(
+      fontSize: fontSize,
+      rowHeight: rowHeight,
+      headerHeight: (fontSize * 2.6 + 10).roundToDouble(),
       background: s.surface,
       alternateRow: s.surfaceContainerLow,
       header: s.surfaceContainerHigh,

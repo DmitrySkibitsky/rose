@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/explorer/explorer_panel.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
+import '../features/settings/settings_dialog.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
 import '../state/workspace.dart';
@@ -95,6 +96,9 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
           ),
           RefreshSchemaIntent: CallbackAction<RefreshSchemaIntent>(
             onInvoke: (_) => _refreshSchema(),
+          ),
+          OpenSettingsIntent: CallbackAction<OpenSettingsIntent>(
+            onInvoke: (_) => showSettingsDialog(context),
           ),
         },
         // Commands work before anything inside has the focus.

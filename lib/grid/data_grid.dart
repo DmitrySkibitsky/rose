@@ -35,6 +35,8 @@ class DataGrid extends StatefulWidget {
     this.onCopy,
     this.onOpenValue,
     this.textMode = GridTextMode.atlas,
+    this.fontSize = 13,
+    this.rowHeight = 28,
   });
 
   final TableData data;
@@ -50,6 +52,10 @@ class DataGrid extends StatefulWidget {
   /// Shift+Enter: show the current cell's value in full.
   final VoidCallback? onOpenValue;
   final GridTextMode textMode;
+
+  /// Cell text size and row height, in logical pixels.
+  final double fontSize;
+  final double rowHeight;
 
   @override
   State<DataGrid> createState() => _DataGridState();
@@ -393,8 +399,13 @@ class _DataGridState extends State<DataGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final style = GridStyle.fromTheme(Theme.of(context));
-    if (_widths == null) {
+    final style = GridStyle.fromTheme(
+      Theme.of(context),
+      fontSize: widget.fontSize,
+      rowHeight: widget.rowHeight,
+    );
+    // Widths fitted for another font size no longer fit.
+    if (_widths == null || _fitterStyle?.fontSize != style.fontSize) {
       _widths = _fitterFor(style).fitAll(widget.data);
       _layout = ColumnLayout(_widths!);
     }

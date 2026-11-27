@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app/grid_lab_page.dart';
 import 'app/workspace_page.dart';
 import 'state/profiles.dart';
+import 'state/settings.dart';
 import 'storage/app_database.dart';
 
 /// `wingbase [database.sqlite]`: opens the file in the query console.
@@ -22,17 +23,20 @@ Future<void> main(List<String> args) async {
   );
 }
 
-class WingbaseApp extends StatelessWidget {
+class WingbaseApp extends ConsumerWidget {
   const WingbaseApp({super.key, this.initialDatabase});
 
   final String? initialDatabase;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     const seed = Color(0xFF3B6EA8);
     return MaterialApp(
       title: 'Wingbase',
       debugShowCheckedModeBanner: false,
+      themeMode: gridLabRequested
+          ? ThemeMode.system
+          : ref.watch(settingsProvider.select((s) => s.themeMode)),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: seed),
         visualDensity: VisualDensity.compact,
