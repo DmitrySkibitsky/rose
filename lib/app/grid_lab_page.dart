@@ -48,6 +48,7 @@ const presets = [
 
 /// Start-up options passed with `--dart-define`.
 ///
+/// - `WINGBASE_LAB=true` opens the lab instead of the query console.
 /// - `WINGBASE_PRESET=<index>` selects a preset.
 /// - `WINGBASE_TEXT=atlas|paragraph` selects the text renderer.
 /// - `WINGBASE_SCREENSHOT=<path>.png` saves the grid at the top and at a
@@ -58,6 +59,11 @@ const _presetIndex = int.fromEnvironment('WINGBASE_PRESET', defaultValue: 1);
 const _textModeName = String.fromEnvironment('WINGBASE_TEXT');
 const _screenshotPath = String.fromEnvironment('WINGBASE_SCREENSHOT');
 const _autoBench = bool.fromEnvironment('WINGBASE_AUTOBENCH');
+
+/// Whether the app should open the grid lab instead of the query console:
+/// `WINGBASE_LAB=true`, or any of the lab's own start-up options.
+const gridLabRequested =
+    bool.fromEnvironment('WINGBASE_LAB') || _autoBench || _screenshotPath != '';
 
 /// Playground for the data grid: synthetic data, live stats, benchmark.
 class GridLabPage extends StatefulWidget {

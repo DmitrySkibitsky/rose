@@ -4,7 +4,7 @@
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/wingbase
 
-.PHONY: help format format-check analyze test check build run bench demo-db
+.PHONY: help format format-check analyze test check build run run-demo lab bench demo-db
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -29,9 +29,18 @@ build: ## Profile build of the Linux app
 run: ## Run the app in profile mode
 	flutter run --profile -d linux
 
+run-demo: build/demo.sqlite ## Run the app on the demo database
+	flutter run --profile -d linux --dart-entrypoint-args build/demo.sqlite
+
+lab: ## Run the grid lab (synthetic data, statistics, benchmark button)
+	flutter run --profile -d linux --dart-define=WINGBASE_LAB=true
+
 bench: ## Scripted scroll benchmark (opens a window, prints a report)
 	flutter build linux --profile --dart-define=WINGBASE_AUTOBENCH=true --dart-define=WINGBASE_PRESET=$(PRESET)
 	$(BUNDLE)
 
 demo-db: ## Generate the demo SQLite database (build/demo.sqlite)
+	dart run tool/make_demo_db.dart build/demo.sqlite
+
+build/demo.sqlite:
 	dart run tool/make_demo_db.dart build/demo.sqlite
