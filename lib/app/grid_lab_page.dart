@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/chunked_table.dart';
 import '../core/columnar_table.dart';
 import '../core/synthetic_table.dart';
+import '../core/table_data.dart';
 import '../grid/data_grid.dart';
 import '../grid/grid_paint_stats.dart';
 import '../perf/frame_stats.dart';
@@ -14,12 +17,17 @@ import '../perf/scroll_benchmark.dart';
 
 /// Size of a synthetic data set.
 class DatasetPreset {
-  const DatasetPreset(this.rows, this.columns);
+  const DatasetPreset(this.rows, this.columns, {this.streamed = false});
 
   final int rows;
   final int columns;
 
-  String get label => '${_compact(rows)} × ${_compact(columns)}';
+  /// Rows arrive in chunks while the grid is already shown, like a query
+  /// result being fetched.
+  final bool streamed;
+
+  String get label =>
+      '${_compact(rows)} × ${_compact(columns)}${streamed ? ', streamed' : ''}';
 
   static String _compact(int n) => n >= 1000000 && n % 1000000 == 0
       ? '${n ~/ 1000000}M'
@@ -33,6 +41,7 @@ const presets = [
   DatasetPreset(100000, 300),
   DatasetPreset(1000000, 50),
   DatasetPreset(50000, 1000),
+  DatasetPreset(1000000, 50, streamed: true),
 ];
 
 /// Start-up options passed with `--dart-define`.
@@ -68,7 +77,8 @@ class _GridLabPageState extends State<GridLabPage> {
     orElse: () => GridTextMode.atlas,
   );
   DatasetPreset _preset = presets[_presetIndex.clamp(0, presets.length - 1)];
-  ColumnarTable? _table;
+  TableData? _table;
+  StreamSubscription<ColumnarTable>? _stream;
   Duration? _generationTime;
   CellPosition? _selected;
   bool _benchmarkRunning = false;
@@ -84,6 +94,7 @@ class _GridLabPageState extends State<GridLabPage> {
 
   @override
   void dispose() {
+    _stream?.cancel();
     _frameStats.dispose();
     _vertical.dispose();
     _horizontal.dispose();
@@ -91,12 +102,18 @@ class _GridLabPageState extends State<GridLabPage> {
   }
 
   Future<void> _load(DatasetPreset preset) async {
+    await _stream?.cancel();
+    _stream = null;
     setState(() {
       _preset = preset;
-      _table = null; // Let the previous table be collected first.
       _selected = null;
+      _generationTime = null;
+      // Let the previous table be collected first. A streamed table keeps
+      // the old one on screen until its first chunk arrives.
+      if (!preset.streamed) _table = null;
     });
     final stopwatch = Stopwatch()..start();
+    if (preset.streamed) return _loadStreamed(preset, stopwatch);
     final table = await generateSyntheticTable(
       rows: preset.rows,
       columns: preset.columns,
@@ -108,6 +125,25 @@ class _GridLabPageState extends State<GridLabPage> {
     });
   }
 
+  Future<void> _loadStreamed(DatasetPreset preset, Stopwatch stopwatch) {
+    final done = Completer<void>();
+    ChunkedTable? table;
+    _stream = streamSyntheticTable(rows: preset.rows, columns: preset.columns)
+        .listen(
+          (chunk) {
+            final t = table ??= ChunkedTable(chunk.columns);
+            t.append(chunk);
+            setState(() => _table = t);
+          },
+          onDone: () {
+            table?.complete();
+            if (mounted) setState(() => _generationTime = stopwatch.elapsed);
+            done.complete();
+          },
+        );
+    return done.future;
+  }
+
   Future<String> _benchmark() async {
     setState(() => _benchmarkRunning = true);
     try {
@@ -116,12 +152,13 @@ class _GridLabPageState extends State<GridLabPage> {
         horizontal: _horizontal,
         frames: _frameStats,
         paint: _paintStats,
+        reload: _preset.streamed ? () => _load(_preset) : null,
       ).run();
       final table = _table!;
       return formatBenchmarkReport(
         'Wingbase grid benchmark: ${_preset.label} '
-        '(${(table.cellCount / 1e6).toStringAsFixed(1)}M cells, '
-        '${_mb(table.sizeInBytes)}), text: ${_textMode.name}',
+        '(${(_cellCount(table) / 1e6).toStringAsFixed(1)}M cells, '
+        '${_mb(_sizeInBytes(table))}), text: ${_textMode.name}',
         phases,
       );
     } finally {
@@ -248,6 +285,14 @@ class _GridLabPageState extends State<GridLabPage> {
   }
 }
 
+int _cellCount(TableData table) => table.rowCount * table.columns.length;
+
+int _sizeInBytes(TableData table) => switch (table) {
+  ColumnarTable t => t.sizeInBytes,
+  ChunkedTable t => t.sizeInBytes,
+  _ => 0,
+};
+
 String _mb(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(0)} MB';
 
 class _Toolbar extends StatelessWidget {
@@ -329,7 +374,7 @@ class _StatusBar extends StatelessWidget {
     required this.selected,
   });
 
-  final ColumnarTable? table;
+  final TableData? table;
   final Duration? generationTime;
   final CellPosition? selected;
 
@@ -340,10 +385,12 @@ class _StatusBar extends StatelessWidget {
       if (table == null) 'Generating data…',
       if (table != null) ...[
         '${table.rowCount} rows, ${table.columns.length} columns',
-        '${(table.cellCount / 1e6).toStringAsFixed(1)}M cells',
-        _mb(table.sizeInBytes),
+        '${(_cellCount(table) / 1e6).toStringAsFixed(1)}M cells',
+        _mb(_sizeInBytes(table)),
         if (generationTime != null)
-          'generated in ${generationTime!.inMilliseconds} ms',
+          'generated in ${generationTime!.inMilliseconds} ms'
+        else
+          'loading…',
       ],
       if (table != null && selected != null)
         '${table.columns[selected!.column].name} @ row ${selected!.row + 1}: '

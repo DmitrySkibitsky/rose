@@ -47,6 +47,7 @@ The app currently opens the grid lab: a synthetic table, a live statistics overl
 | 1        | 100k × 300 (default) |
 | 2        | 1M × 50        |
 | 3        | 50k × 1000     |
+| 4        | 1M × 50, streamed: rows arrive in 10k chunks from an isolate |
 
 `make bench` builds with `--dart-define=WINGBASE_AUTOBENCH=true`: the app loads the preset, runs
 four scripted scroll phases, prints the report to stdout and exits. The window is visible for
@@ -69,6 +70,7 @@ Reading the report:
 - **ui**: Dart work per frame (build, layout, paint). **gpu**: the raster thread.
 - The two threads are pipelined, so the frame rate is bounded by the slower one: a frame misses
   60 Hz when either exceeds 16.7 ms (`>16ms`), 120 Hz at 8.3 ms (`>8ms`).
+- *rows arriving* (streamed preset only) scrolls while chunks are appended.
 - *wheel speed* is everyday scrolling; *whole table* drags through every row in six seconds, so
   every frame shows rows never seen before (the worst case for text layout).
 - **blank/f**: cells per frame left blank because text layout ran out of its per-frame budget;

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wingbase/core/chunked_table.dart';
 import 'package:wingbase/core/synthetic_table.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/grid/grid_paint_stats.dart';
@@ -127,6 +128,40 @@ void main() {
       grid.vertical.offset,
       closeTo(grid.vertical.position.maxScrollExtent, 1),
     );
+  });
+
+  testWidgets('a growing table extends the scroll range in place', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final first = buildSyntheticTable(rows: 9000, columns: 20);
+    final table = ChunkedTable(first.columns)..append(first);
+    final vertical = ScrollController();
+    addTearDown(vertical.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DataGrid(data: table, verticalController: vertical),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = vertical.position.maxScrollExtent;
+    vertical.jumpTo(before);
+    await tester.pump();
+
+    // 9000 -> 12000 rows also widens the row-number gutter (4 -> 5 digits).
+    table.append(
+      buildSyntheticTable(rows: 3000, columns: 20, firstRowId: 9001),
+    );
+    await tester.pumpAndSettle();
+
+    expect(vertical.position.maxScrollExtent, closeTo(before + 3000 * 28, 1));
+    expect(vertical.offset, before);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('tap on the header does not select a cell', (tester) async {

@@ -51,7 +51,8 @@ class RenderDataGrid extends RenderBox {
     required this._devicePixelRatio,
     this._textMode = GridTextMode.atlas,
     this.stats,
-  }) : _layout = columnLayout {
+  }) : _layout = columnLayout,
+       _rowCount = _data.rowCount {
     _updateStyleObjects();
   }
 
@@ -66,7 +67,24 @@ class RenderDataGrid extends RenderBox {
   set data(TableData value) {
     if (identical(value, _data)) return;
     _data = value;
+    _rowCount = value.rowCount;
     _clearTextCaches();
+    markNeedsLayout();
+  }
+
+  /// Rows to show. A [GrowingTableData] gains rows after it was set as
+  /// [data]; cells already laid out stay valid, only the scroll range and
+  /// possibly the gutter width change.
+  int get rowCount => _rowCount;
+  int _rowCount;
+  set rowCount(int value) {
+    if (value == _rowCount) return;
+    final oldGutter = gutterWidth;
+    _rowCount = value;
+    if (gutterWidth != oldGutter) {
+      _rowNumberRuns.clear();
+      _rowNumberParagraphs.clear();
+    }
     markNeedsLayout();
   }
 
@@ -144,11 +162,11 @@ class RenderDataGrid extends RenderBox {
 
   /// Width of the row-number gutter, wide enough for the largest number.
   double get gutterWidth {
-    final digits = math.max(1, _data.rowCount).toString().length;
+    final digits = math.max(1, _rowCount).toString().length;
     return digits * 8.0 + 2 * _style.cellPadding + 8;
   }
 
-  double get contentHeight => _data.rowCount * _style.rowHeight;
+  double get contentHeight => _rowCount * _style.rowHeight;
 
   // ---------------------------------------------------------------------------
   // Paint objects and caches
@@ -360,7 +378,7 @@ class RenderDataGrid extends RenderBox {
     final y = local.dy - _style.headerHeight + _verticalOffset.pixels;
     final x = local.dx - gutter + _horizontalOffset.pixels;
     final row = (y / _style.rowHeight).floor();
-    if (row < 0 || row >= _data.rowCount) return null;
+    if (row < 0 || row >= _rowCount) return null;
     if (x < 0 || x >= _layout.totalWidth) return null;
     return (row: row, column: _layout.columnAt(x));
   }
@@ -393,13 +411,13 @@ class RenderDataGrid extends RenderBox {
     final scrollX = _horizontalOffset.pixels;
     final scrollY = _verticalOffset.pixels;
 
-    final hasCells = _data.rowCount > 0 && _layout.length > 0;
+    final hasCells = _rowCount > 0 && _layout.length > 0;
     // Visible range: [firstRow, lastRow) and [firstColumn, lastColumn].
     final firstRow = hasCells
-        ? (scrollY / rowHeight).floor().clamp(0, _data.rowCount)
+        ? (scrollY / rowHeight).floor().clamp(0, _rowCount)
         : 0;
     final lastRow = hasCells
-        ? ((scrollY + bodyHeight) / rowHeight).ceil().clamp(0, _data.rowCount)
+        ? ((scrollY + bodyHeight) / rowHeight).ceil().clamp(0, _rowCount)
         : 0;
     final firstColumn = hasCells ? _layout.columnAt(scrollX) : 0;
     final lastColumn = hasCells ? _layout.columnAt(scrollX + bodyWidth) : -1;

@@ -18,14 +18,14 @@ a record.
 
 Goal: the grid can show a real result set and be worked with by mouse and keyboard.
 
-- [ ] Growing `TableData`: rows arrive in chunks; the scroll range grows and the position stays
+- [x] Growing `TableData`: rows arrive in chunks; the scroll range grows and the position stays
 - [ ] Column resize by dragging the header edge; only the resized column's text is relaid out
 - [ ] Column auto-width from a sample of rows (atlas advances, no paragraphs)
 - [ ] Range selection: Shift+click, Shift+arrows, whole row from the gutter, whole column from
       the header
 - [ ] Copy the selection as TSV (Ctrl+C), with a size limit and a warning
 - [ ] Value viewer panel for long text and JSON of the selected cell
-- [ ] Benchmark phase for a growing table
+- [x] Benchmark phase for a growing table
 - [x] Move `lib/data` to `lib/core` (layout from architecture.md)
 
 ## M2 — SQLite end to end

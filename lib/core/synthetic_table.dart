@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
@@ -22,14 +23,80 @@ Future<ColumnarTable> generateSyntheticTable({
   );
 }
 
+/// Streams a synthetic table in chunks of [chunkRows] rows, generated on a
+/// background isolate, like a query result arriving from a server.
+///
+/// Every chunk has the same columns; `id` continues across chunks.
+/// Cancelling the subscription stops the isolate.
+Stream<ColumnarTable> streamSyntheticTable({
+  required int rows,
+  required int columns,
+  int chunkRows = 10000,
+  int seed = 42,
+}) {
+  late final StreamController<ColumnarTable> controller;
+  ReceivePort? port;
+  Isolate? isolate;
+  var cancelled = false;
+
+  controller = StreamController(
+    onListen: () async {
+      final receive = port = ReceivePort();
+      receive.listen((message) {
+        if (message is ColumnarTable) {
+          controller.add(message);
+        } else {
+          receive.close();
+          controller.close();
+        }
+      });
+      final spawned = await Isolate.spawn(_streamChunks, (
+        receive.sendPort,
+        rows,
+        columns,
+        chunkRows,
+        seed,
+      ), debugName: 'synthetic-stream');
+      if (cancelled) {
+        spawned.kill(priority: Isolate.immediate);
+      } else {
+        isolate = spawned;
+      }
+    },
+    onCancel: () {
+      cancelled = true;
+      isolate?.kill(priority: Isolate.immediate);
+      port?.close();
+    },
+  );
+  return controller.stream;
+}
+
+void _streamChunks((SendPort, int, int, int, int) request) {
+  final (port, rows, columns, chunkRows, seed) = request;
+  for (var start = 0; start < rows; start += chunkRows) {
+    port.send(
+      buildSyntheticTable(
+        rows: min(chunkRows, rows - start),
+        columns: columns,
+        seed: seed + start,
+        firstRowId: start + 1,
+      ),
+    );
+  }
+  port.send(null);
+}
+
 /// Synchronous generator; use [generateSyntheticTable] from UI code.
 ///
-/// Column 0 is always a non-null `id`; the rest cycle through all
-/// [ColumnKind]s, every third column is nullable (~10% nulls).
+/// Column 0 is always a non-null `id` starting at [firstRowId]; the rest
+/// cycle through all [ColumnKind]s, every third column is nullable (~10%
+/// nulls).
 ColumnarTable buildSyntheticTable({
   required int rows,
   required int columns,
   int seed = 42,
+  int firstRowId = 1,
 }) {
   assert(rows >= 0 && columns >= 1);
   final rnd = Random(seed);
@@ -40,7 +107,7 @@ ColumnarTable buildSyntheticTable({
   ];
   final ids = Int64List(rows);
   for (var i = 0; i < rows; i++) {
-    ids[i] = i + 1;
+    ids[i] = firstRowId + i;
   }
   final vectors = <ColumnVector>[IntVector(ids)];
 

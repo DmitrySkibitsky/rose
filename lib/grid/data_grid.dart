@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,7 @@ class _DataGridState extends State<DataGrid> {
   ScrollController? _ownVertical;
   ScrollController? _ownHorizontal;
   late ColumnLayout _layout;
+  StreamSubscription<int>? _growth;
 
   ScrollController get _vertical =>
       widget.verticalController ?? (_ownVertical ??= ScrollController());
@@ -59,6 +61,16 @@ class _DataGridState extends State<DataGrid> {
     super.initState();
     _layout = ColumnLayout.forColumns(widget.data.columns);
     _selection.addListener(_notifySelection);
+    _watchGrowth();
+  }
+
+  /// Rebuilds when a growing table gains rows, so the scroll range follows.
+  void _watchGrowth() {
+    _growth?.cancel();
+    final data = widget.data;
+    _growth = data is GrowingTableData
+        ? data.rowCountChanges.listen((_) => setState(() {}))
+        : null;
   }
 
   @override
@@ -67,11 +79,13 @@ class _DataGridState extends State<DataGrid> {
     if (!identical(oldWidget.data, widget.data)) {
       _layout = ColumnLayout.forColumns(widget.data.columns);
       _selection.value = null;
+      _watchGrowth();
     }
   }
 
   @override
   void dispose() {
+    _growth?.cancel();
     _selection.dispose();
     _focusNode.dispose();
     _ownVertical?.dispose();
@@ -185,6 +199,7 @@ class _DataGridState extends State<DataGrid> {
                   child: _DataGridViewport(
                     key: _viewportKey,
                     data: widget.data,
+                    rowCount: widget.data.rowCount,
                     layout: _layout,
                     style: style,
                     verticalOffset: verticalOffset,
@@ -208,6 +223,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   const _DataGridViewport({
     super.key,
     required this.data,
+    required this.rowCount,
     required this.layout,
     required this.style,
     required this.verticalOffset,
@@ -219,6 +235,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   });
 
   final TableData data;
+  final int rowCount;
   final ColumnLayout layout;
   final GridStyle style;
   final ViewportOffset verticalOffset;
@@ -247,6 +264,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderDataGrid renderObject) {
     renderObject
       ..data = data
+      ..rowCount = rowCount
       ..columnLayout = layout
       ..style = style
       ..verticalOffset = verticalOffset

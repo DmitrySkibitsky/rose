@@ -25,6 +25,7 @@ class ScrollBenchmark {
     required this.horizontal,
     required this.frames,
     required this.paint,
+    this.reload,
   });
 
   final ScrollController vertical;
@@ -32,10 +33,22 @@ class ScrollBenchmark {
   final FrameStats frames;
   final GridPaintStats paint;
 
+  /// Reloads a streamed table; completes when all rows have arrived. When
+  /// set, the benchmark starts with scrolling while rows arrive.
+  final Future<void> Function()? reload;
+
   Future<List<BenchmarkPhase>> run() async {
     final v = vertical.position;
     final h = horizontal.position;
+    final reload = this.reload;
     return [
+      if (reload != null)
+        // Each arriving chunk grows the scroll range: layout and repaint
+        // while the user is scrolling.
+        await _phase('vertical, rows arriving', () {
+          vertical.jumpTo(0);
+          horizontal.jumpTo(0);
+        }, () => Future.wait([reload(), _animate(vertical, 15000, 5)])),
       // Typical mouse-wheel speed: content changes gradually, so most text
       // comes from the cache.
       await _phase('vertical, wheel speed', () {

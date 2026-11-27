@@ -49,3 +49,18 @@ abstract interface class TableData {
   /// Display text of a non-null cell.
   String format(int row, int column);
 }
+
+/// A table whose rows arrive over time, e.g. a query result being fetched.
+///
+/// Columns are fixed; only [rowCount] grows. Rows already present never
+/// change, so anything cached per cell stays valid.
+abstract interface class GrowingTableData implements TableData {
+  /// Emits the new row count after rows are added, and once more when the
+  /// table is complete; closes after that.
+  Stream<int> get rowCountChanges;
+
+  bool get isComplete;
+
+  /// Why loading stopped early, or null.
+  Object? get error;
+}
