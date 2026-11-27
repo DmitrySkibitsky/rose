@@ -1,13 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import 'app/grid_lab_page.dart';
 import 'features/query/query_page.dart';
+import 'state/profiles.dart';
+import 'storage/app_database.dart';
 
 /// `wingbase [database.sqlite]`: opens the file in the query console.
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final dataDir = await getApplicationSupportDirectory();
+  await dataDir.create(recursive: true);
+  final appDatabase = AppDatabase.open(p.join(dataDir.path, 'wingbase.sqlite'));
   runApp(
     ProviderScope(
+      overrides: [appDatabaseProvider.overrideWithValue(appDatabase)],
       child: WingbaseApp(initialDatabase: args.isEmpty ? null : args.first),
     ),
   );
