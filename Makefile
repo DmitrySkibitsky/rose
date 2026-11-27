@@ -4,16 +4,16 @@
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/wingbase
 
-.PHONY: help format format-check analyze test check build run bench
+.PHONY: help format format-check analyze test check build run bench demo-db
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
 
 format: ## Format Dart code
-	dart format lib test
+	dart format lib test tool
 
 format-check: ## Fail if Dart code is not formatted
-	dart format --output=none --set-exit-if-changed lib test
+	dart format --output=none --set-exit-if-changed lib test tool
 
 analyze: ## Static analysis, infos included
 	dart analyze --fatal-infos
@@ -32,3 +32,6 @@ run: ## Run the app in profile mode
 bench: ## Scripted scroll benchmark (opens a window, prints a report)
 	flutter build linux --profile --dart-define=WINGBASE_AUTOBENCH=true --dart-define=WINGBASE_PRESET=$(PRESET)
 	$(BUNDLE)
+
+demo-db: ## Generate the demo SQLite database (build/demo.sqlite)
+	dart run tool/make_demo_db.dart build/demo.sqlite
