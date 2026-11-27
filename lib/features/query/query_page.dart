@@ -7,8 +7,7 @@ import '../../grid/data_grid.dart';
 import '../results/value_viewer.dart';
 import 'query_controller.dart';
 
-/// A query console in the spirit of DataGrip's: an SQL editor on top, the
-/// result below.
+/// A query console: an SQL editor on top, the result below.
 class QueryPage extends StatefulWidget {
   const QueryPage({super.key, required this.controller, this.initialDatabase});
 
@@ -77,7 +76,7 @@ class _QueryPageState extends State<QueryPage> {
     if (file != null) await _open(file.path);
   }
 
-  /// Runs the selection if there is one, like DataGrip, else everything.
+  /// Runs the selection if there is one, else everything.
   void _run() {
     final selection = _editor.selection;
     final text = _editor.text;
@@ -281,8 +280,8 @@ class _Editor extends StatelessWidget {
       child: TextField(
         controller: controller,
         focusNode: focusNode,
-        // Like DataGrip's console: start typing right away, and keyboard
-        // shortcuts work without clicking first.
+        // Start typing right away; keyboard shortcuts work without clicking
+        // first.
         autofocus: true,
         maxLines: null,
         expands: true,

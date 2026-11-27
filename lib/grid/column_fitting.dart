@@ -5,17 +5,15 @@ import '../core/table_data.dart';
 import 'grid_style.dart';
 import 'text/text_measurer.dart';
 
-/// How a NULL cell reads in the grid: DataGrip's `<null>`, in a muted
-/// color.
+/// How a NULL cell reads in the grid, in a muted color.
 const nullCellText = '<null>';
 
 /// Second line of a column header.
 String headerTypeLabel(ColumnSpec spec) =>
     spec.nullable ? '${spec.kind.label} · null' : spec.kind.label;
 
-/// Sizes columns to their content, like DataGrip does for a fetched page:
-/// the widest of the header and the sampled values, within [minWidth] and
-/// [maxWidth].
+/// Sizes columns to their content: the widest of the header and the sampled
+/// values, within [minWidth] and [maxWidth].
 class ColumnFitter {
   ColumnFitter(GridStyle style)
     : _padding = style.cellPadding,

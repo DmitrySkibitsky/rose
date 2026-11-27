@@ -74,8 +74,8 @@ class QueryController extends ChangeNotifier {
 
   /// Runs [sql], which starts at [offsetInEditor] in the editor text.
   ///
-  /// A result still paused at the fetch limit is closed first, like
-  /// DataGrip does: its remaining rows are not fetched.
+  /// A result still paused at the fetch limit is closed first: its
+  /// remaining rows are not fetched.
   Future<void> run(String sql, {int offsetInEditor = 0}) async {
     final connection = _connection;
     if (connection == null || isRunning || sql.trim().isEmpty) return;

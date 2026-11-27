@@ -23,8 +23,7 @@ export 'render_data_grid.dart' show GridTextMode;
 ///
 /// Scrolling in both axes is handled by [TwoDimensionalScrollable] (mouse
 /// wheel, Shift+wheel, trackpad, scrollbars); painting is done by
-/// [RenderDataGrid], which draws only the visible cells. Mouse and keyboard
-/// behaviour follows DataGrip's result grid.
+/// [RenderDataGrid], which draws only the visible cells.
 class DataGrid extends StatefulWidget {
   const DataGrid({
     super.key,

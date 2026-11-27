@@ -5,8 +5,8 @@ import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
 import 'value_presentation.dart';
 
-/// Side panel with the full value of the current cell, like DataGrip's
-/// value panel: long text wraps, JSON is pretty-printed.
+/// Side panel with the full value of the current cell: long text wraps,
+/// JSON is pretty-printed.
 class ValueViewer extends StatefulWidget {
   const ValueViewer({
     super.key,

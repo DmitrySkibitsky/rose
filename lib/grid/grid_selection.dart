@@ -19,9 +19,8 @@ enum SelectionKind {
   all,
 }
 
-/// A rectangular selection, like DataGrip's: [anchor] stays where it
-/// started, [focus] is the current cell that moves with the keyboard or
-/// the mouse.
+/// A rectangular selection: [anchor] stays where it started, [focus] is the
+/// current cell that moves with the keyboard or the mouse.
 class GridSelection {
   const GridSelection({
     required this.anchor,

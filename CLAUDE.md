@@ -77,6 +77,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 
 - A comment says **why**: a constraint, a workaround, a non-obvious invariant, a link to a bug or
   spec. If the name and the type already say it, write no comment.
+- No references to DataGrip (or any other product) in code, comments or tests: it is the UI/UX
+  reference for design decisions, recorded in `docs/architecture.md`, not a justification in
+  the code.
 - No history: no "stage N", "previously", "now", "fixed", "new". Git keeps history.
 - One explanation, one place. A decision is explained where it is made, not in every file it
   touches; other code points there in a line instead of repeating it.
