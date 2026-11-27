@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/columnar_table.dart';
@@ -35,10 +37,15 @@ const presets = [
 
 /// Start-up options passed with `--dart-define`.
 ///
-/// `WINGBASE_PRESET=<index>` selects a preset, `WINGBASE_AUTOBENCH=true`
-/// runs the benchmark right after loading, prints the report to stdout and
-/// exits. Useful for comparing numbers between changes.
+/// - `WINGBASE_PRESET=<index>` selects a preset.
+/// - `WINGBASE_TEXT=atlas|paragraph` selects the text renderer.
+/// - `WINGBASE_SCREENSHOT=<path>.png` saves the grid at the top and at a
+///   fractional scroll offset (`<path>-scrolled.png`), then exits.
+/// - `WINGBASE_AUTOBENCH=true` runs the benchmark after loading, prints the
+///   report to stdout and exits.
 const _presetIndex = int.fromEnvironment('WINGBASE_PRESET', defaultValue: 1);
+const _textModeName = String.fromEnvironment('WINGBASE_TEXT');
+const _screenshotPath = String.fromEnvironment('WINGBASE_SCREENSHOT');
 const _autoBench = bool.fromEnvironment('WINGBASE_AUTOBENCH');
 
 /// Playground for the data grid: synthetic data, live stats, benchmark.
@@ -54,7 +61,12 @@ class _GridLabPageState extends State<GridLabPage> {
   final GridPaintStats _paintStats = GridPaintStats();
   final ScrollController _vertical = ScrollController();
   final ScrollController _horizontal = ScrollController();
+  final GlobalKey _gridKey = GlobalKey();
 
+  GridTextMode _textMode = GridTextMode.values.firstWhere(
+    (m) => m.name == _textModeName,
+    orElse: () => GridTextMode.atlas,
+  );
   DatasetPreset _preset = presets[_presetIndex.clamp(0, presets.length - 1)];
   ColumnarTable? _table;
   Duration? _generationTime;
@@ -66,7 +78,7 @@ class _GridLabPageState extends State<GridLabPage> {
   void initState() {
     super.initState();
     _load(_preset).then((_) {
-      if (_autoBench) _runAutoBenchmark();
+      if (_autoBench || _screenshotPath.isNotEmpty) _runStartupTasks();
     });
   }
 
@@ -102,13 +114,14 @@ class _GridLabPageState extends State<GridLabPage> {
       final phases = await ScrollBenchmark(
         vertical: _vertical,
         horizontal: _horizontal,
-        stats: _frameStats,
+        frames: _frameStats,
+        paint: _paintStats,
       ).run();
       final table = _table!;
       return formatBenchmarkReport(
         'Wingbase grid benchmark: ${_preset.label} '
         '(${(table.cellCount / 1e6).toStringAsFixed(1)}M cells, '
-        '${_mb(table.sizeInBytes)})',
+        '${_mb(table.sizeInBytes)}), text: ${_textMode.name}',
         phases,
       );
     } finally {
@@ -116,13 +129,39 @@ class _GridLabPageState extends State<GridLabPage> {
     }
   }
 
-  Future<void> _runAutoBenchmark() async {
+  Future<void> _runStartupTasks() async {
     // Give the window time to appear and settle.
     await Future<void>.delayed(const Duration(seconds: 2));
-    final report = await _benchmark();
-    stdout.writeln(report);
+    while (!_vertical.hasClients) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (_screenshotPath.isNotEmpty) {
+      await _saveScreenshot(_screenshotPath);
+      _vertical.jumpTo(1234.5);
+      _horizontal.jumpTo(777.25);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await _saveScreenshot(
+        _screenshotPath.replaceFirst('.png', '-scrolled.png'),
+      );
+    }
+    if (_autoBench) {
+      final report = await _benchmark();
+      stdout.writeln(report);
+    }
     await stdout.flush();
     exit(0);
+  }
+
+  Future<void> _saveScreenshot(String path) async {
+    final boundary =
+        _gridKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await boundary.toImage(
+      pixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    await File(path).writeAsBytes(png!.buffer.asUint8List());
+    stdout.writeln('screenshot: $path');
   }
 
   Future<void> _runInteractiveBenchmark() async {
@@ -160,6 +199,8 @@ class _GridLabPageState extends State<GridLabPage> {
                 ? null
                 : _runInteractiveBenchmark,
             benchmarkRunning: _benchmarkRunning,
+            textMode: _textMode,
+            onTextModeChanged: (m) => setState(() => _textMode = m),
             showOverlay: _showOverlay,
             onOverlayChanged: (v) => setState(() => _showOverlay = v),
           ),
@@ -170,13 +211,17 @@ class _GridLabPageState extends State<GridLabPage> {
                 : Stack(
                     children: [
                       Positioned.fill(
-                        child: DataGrid(
-                          data: table,
-                          verticalController: _vertical,
-                          horizontalController: _horizontal,
-                          stats: _paintStats,
-                          onSelectionChanged: (cell) =>
-                              setState(() => _selected = cell),
+                        child: RepaintBoundary(
+                          key: _gridKey,
+                          child: DataGrid(
+                            data: table,
+                            textMode: _textMode,
+                            verticalController: _vertical,
+                            horizontalController: _horizontal,
+                            stats: _paintStats,
+                            onSelectionChanged: (cell) =>
+                                setState(() => _selected = cell),
+                          ),
                         ),
                       ),
                       if (_showOverlay)
@@ -211,6 +256,8 @@ class _Toolbar extends StatelessWidget {
     required this.onPresetChanged,
     required this.onBenchmark,
     required this.benchmarkRunning,
+    required this.textMode,
+    required this.onTextModeChanged,
     required this.showOverlay,
     required this.onOverlayChanged,
   });
@@ -219,6 +266,8 @@ class _Toolbar extends StatelessWidget {
   final ValueChanged<DatasetPreset>? onPresetChanged;
   final VoidCallback? onBenchmark;
   final bool benchmarkRunning;
+  final GridTextMode textMode;
+  final ValueChanged<GridTextMode> onTextModeChanged;
   final bool showOverlay;
   final ValueChanged<bool> onOverlayChanged;
 
@@ -241,6 +290,17 @@ class _Toolbar extends StatelessWidget {
             onChanged: onPresetChanged == null
                 ? null
                 : (p) => onPresetChanged!(p!),
+          ),
+          const SizedBox(width: 16),
+          const Text('Text:'),
+          const SizedBox(width: 8),
+          DropdownButton<GridTextMode>(
+            value: textMode,
+            items: [
+              for (final m in GridTextMode.values)
+                DropdownMenuItem(value: m, child: Text(m.name)),
+            ],
+            onChanged: benchmarkRunning ? null : (m) => onTextModeChanged(m!),
           ),
           const SizedBox(width: 16),
           FilledButton.icon(

@@ -3,14 +3,19 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../grid/grid_paint_stats.dart';
 import 'frame_stats.dart';
 
 /// Result of one scripted scroll phase.
 class BenchmarkPhase {
-  BenchmarkPhase(this.name, this.summary);
+  BenchmarkPhase(this.name, this.summary, this.paints, this.deferredCells);
 
   final String name;
   final FrameSummary summary;
+
+  /// Grid paints during the phase and cells they left blank (text budget).
+  final int paints;
+  final int deferredCells;
 }
 
 /// Scripted scrolling scenarios that produce reproducible frame timings.
@@ -18,19 +23,21 @@ class ScrollBenchmark {
   ScrollBenchmark({
     required this.vertical,
     required this.horizontal,
-    required this.stats,
+    required this.frames,
+    required this.paint,
   });
 
   final ScrollController vertical;
   final ScrollController horizontal;
-  final FrameStats stats;
+  final FrameStats frames;
+  final GridPaintStats paint;
 
   Future<List<BenchmarkPhase>> run() async {
     final v = vertical.position;
     final h = horizontal.position;
     return [
-      // Typical mouse-wheel speed: content changes gradually, so most
-      // paragraphs come from the cache.
+      // Typical mouse-wheel speed: content changes gradually, so most text
+      // comes from the cache.
       await _phase('vertical, wheel speed', () {
         vertical.jumpTo(0);
         horizontal.jumpTo(0);
@@ -66,11 +73,18 @@ class ScrollBenchmark {
   ) async {
     setUp();
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    stats.startRecording();
+    final paintsBefore = paint.paintCount;
+    final deferredBefore = paint.totalDeferredCells;
+    frames.startRecording();
     await body();
     // Frame timings are delivered in batches; wait for the last one.
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    return BenchmarkPhase(name, FrameSummary(stats.stopRecording()));
+    return BenchmarkPhase(
+      name,
+      FrameSummary(frames.stopRecording()),
+      paint.paintCount - paintsBefore,
+      paint.totalDeferredCells - deferredBefore,
+    );
   }
 
   Future<void> _animate(ScrollController c, double to, int seconds) {
@@ -95,17 +109,21 @@ String formatBenchmarkReport(String title, List<BenchmarkPhase> phases) {
     ..writeln('mode: $mode')
     ..writeln()
     ..writeln(
-      '${'phase'.padRight(24)}${_cols(['frames', 'ui avg', 'ui p90', 'ui p99', 'ui max', 'gpu avg', 'gpu p99', '>8ms', '>16ms'])}',
+      '${'phase'.padRight(24)}'
+      '${_cols(['frames', 'ui avg', 'ui p90', 'ui p99', 'ui max', 'gpu avg', 'gpu p99', '>8ms', '>16ms', 'blank/f'])}',
     );
   for (final p in phases) {
     final s = p.summary;
+    final blank = p.paints == 0 ? 0.0 : p.deferredCells / p.paints;
     buffer.writeln(
-      '${p.name.padRight(24)}${_cols(['${s.frames}', _ms(s.ui.avgMs), _ms(s.ui.percentileMs(0.9)), _ms(s.ui.percentileMs(0.99)), _ms(s.ui.maxMs), _ms(s.raster.avgMs), _ms(s.raster.percentileMs(0.99)), '${s.over8ms}', '${s.over16ms}'])}',
+      '${p.name.padRight(24)}'
+      '${_cols(['${s.frames}', _ms(s.ui.avgMs), _ms(s.ui.percentileMs(0.9)), _ms(s.ui.percentileMs(0.99)), _ms(s.ui.maxMs), _ms(s.raster.avgMs), _ms(s.raster.percentileMs(0.99)), '${s.over8ms}', '${s.over16ms}', blank.toStringAsFixed(1)])}',
     );
   }
   buffer
     ..writeln()
-    ..writeln('times in ms; ui = Dart build/layout/paint, gpu = raster thread');
+    ..writeln('times in ms; ui = Dart build/layout/paint, gpu = raster thread;')
+    ..writeln('blank/f = cells per frame left blank by the text budget');
   return buffer.toString();
 }
 

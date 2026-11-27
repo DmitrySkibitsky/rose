@@ -36,6 +36,18 @@ The app currently opens the grid lab: a synthetic table, a live statistics overl
 four scripted scroll phases, prints the report to stdout and exits. The window is visible for
 about half a minute.
 
+Other start-up options (`--dart-define`, combine as needed):
+
+| Define                        | Effect |
+|-------------------------------|--------|
+| `WINGBASE_PRESET=<n>`         | dataset, see the table above |
+| `WINGBASE_TEXT=atlas\|paragraph` | text renderer (also switchable in the toolbar) |
+| `WINGBASE_SCREENSHOT=<path>.png` | saves the grid at the top and at a fractional scroll offset (`<path>-scrolled.png`), then exits |
+
+A change to text rendering is checked by comparing screenshots of both renderers: they should
+differ only in a fraction of a percent of anti-aliased pixels
+(`magick compare -metric AE a.png b.png null:`).
+
 Reading the report:
 
 - **ui**: Dart work per frame (build, layout, paint). **gpu**: the raster thread.
@@ -43,6 +55,11 @@ Reading the report:
   60 Hz when either exceeds 16.7 ms (`>16ms`), 120 Hz at 8.3 ms (`>8ms`).
 - *wheel speed* is everyday scrolling; *whole table* drags through every row in six seconds, so
   every frame shows rows never seen before (the worst case for text layout).
+- **blank/f**: cells per frame left blank because text layout ran out of its per-frame budget;
+  they are painted in the next frames. A low frame time with many blank cells is not a win.
+- On the development machine (Intel graphics, XWayland) the raster thread needs about 6.5 ms per
+  frame even when the grid paints only its background: that is the cost of presenting the
+  window, not of the grid.
 - Numbers vary between runs by tens of percent; compare runs made back to back on the same preset.
 
 ## Environment

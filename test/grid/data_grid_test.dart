@@ -17,7 +17,10 @@ void main() {
       List<CellPosition?> selections,
     })
   >
-  pumpGrid(WidgetTester tester) async {
+  pumpGrid(
+    WidgetTester tester, {
+    GridTextMode textMode = GridTextMode.atlas,
+  }) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -34,6 +37,7 @@ void main() {
         home: Scaffold(
           body: DataGrid(
             data: table,
+            textMode: textMode,
             verticalController: vertical,
             horizontalController: horizontal,
             stats: stats,
@@ -42,6 +46,8 @@ void main() {
         ),
       ),
     );
+    // Text over the per-frame budget is painted in the following frames.
+    await tester.pumpAndSettle();
     return (
       vertical: vertical,
       horizontal: horizontal,
@@ -50,12 +56,36 @@ void main() {
     );
   }
 
-  testWidgets('paints only the visible part of a wide table', (tester) async {
+  for (final mode in GridTextMode.values) {
+    testWidgets('paints only the visible part of a wide table (${mode.name})', (
+      tester,
+    ) async {
+      final grid = await pumpGrid(tester, textMode: mode);
+      // ~27 visible rows x ~7 visible columns, nowhere near 3M cells.
+      expect(grid.stats.cacheSize, lessThan(400));
+      expect(grid.stats.cacheSize, greaterThan(50));
+      expect(grid.stats.lastDeferredCells, 0);
+    });
+  }
+
+  testWidgets('atlas mode draws cell text as glyph sprites', (tester) async {
     final grid = await pumpGrid(tester);
-    expect(grid.stats.paintCount, greaterThan(0));
-    // ~27 visible rows x ~7 visible columns, nowhere near 3M cells.
-    expect(grid.stats.cacheSize, lessThan(400));
-    expect(grid.stats.cacheSize, greaterThan(50));
+    expect(grid.stats.lastSprites, greaterThan(500));
+    expect(grid.stats.atlasGlyphs, greaterThan(20));
+  });
+
+  testWidgets('cells over the text budget are filled in later frames', (
+    tester,
+  ) async {
+    final grid = await pumpGrid(tester);
+    // Jump far enough that no cached cell is visible.
+    grid.vertical.jumpTo(100000);
+    grid.horizontal.jumpTo(20000);
+    await tester.pump();
+    final paintsAfterJump = grid.stats.paintCount;
+    await tester.pumpAndSettle();
+    expect(grid.stats.lastDeferredCells, 0);
+    expect(grid.stats.paintCount, greaterThanOrEqualTo(paintsAfterJump));
   });
 
   testWidgets('scroll extents match the content size', (tester) async {

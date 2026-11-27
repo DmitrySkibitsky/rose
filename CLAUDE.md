@@ -42,6 +42,16 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   and scrollbars and hands it two `ViewportOffset`s; the render object applies content dimensions
   in `performLayout` and repaints on offset changes.
 - Paint statistics are polled, not notified: listeners must not fire during the paint phase.
+- Cell text is drawn from a glyph atlas (`lib/grid/text/`): white glyphs tinted per sprite with
+  `BlendMode.modulate`, all visible text in one `drawRawAtlas` call. Glyph positions in the
+  atlas never move (rebuilds copy the old texture), so cached `CellTextRun`s stay valid. Cell
+  origins and baselines are snapped to physical pixels; 4 subpixel variants per glyph keep
+  proportional spacing.
+- Text that needs shaping (combining marks, RTL, surrogate pairs) or does not fit a full atlas
+  falls back to `Paragraph`; `isAtlasCodeUnit` decides.
+- Uncached text is built within `RenderDataGrid.textBudgetMicros` per frame; the rest is
+  deferred and repainted from a post-frame callback. Widget tests must `pumpAndSettle` before
+  asserting on painted cells.
 - Result sets are columnar typed arrays (`lib/data/`). Synthetic tables are built in `Isolate.run`,
   whose result is transferred without copying.
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import

@@ -3,23 +3,40 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../data/table_data.dart';
 import 'column_layout.dart';
+import 'frame_cache.dart';
 import 'grid_paint_stats.dart';
 import 'grid_style.dart';
-import 'paragraph_cache.dart';
+import 'text/cell_text_run.dart';
+import 'text/glyph_atlas.dart';
+import 'text/sprite_batch.dart';
 
 /// Position of a cell in the grid.
 typedef CellPosition = ({int row, int column});
+
+/// How cell text is drawn.
+enum GridTextMode {
+  /// Sprites from a shared [GlyphAtlas], one draw call per frame; text that
+  /// needs shaping falls back to paragraphs.
+  atlas,
+
+  /// One `drawParagraph` per cell. Kept for A/B comparisons.
+  paragraph,
+}
 
 /// A viewport that paints a [TableData] directly onto the canvas.
 ///
 /// There is no widget or render object per cell. On every paint the grid
 /// computes the visible row/column range from the two scroll offsets and
-/// draws only those cells; text is drawn from a [ParagraphCache]. This keeps
-/// the cost of a frame proportional to the viewport size, not to the size
-/// of the table (300 or 3000 columns cost the same).
+/// draws only those cells, so the cost of a frame depends on the viewport
+/// size, not on the size of the table.
+///
+/// Laying out new text is the expensive part of a frame. Text that is not
+/// cached yet is built within [textBudgetMicros]; cells over the budget are
+/// left blank and painted in the following frames.
 ///
 /// Layout: a pinned header on top, a pinned row-number gutter on the left
 /// and the scrollable body.
@@ -31,10 +48,15 @@ class RenderDataGrid extends RenderBox {
     required this._verticalOffset,
     required this._horizontalOffset,
     required this._selection,
+    required this._devicePixelRatio,
+    this._textMode = GridTextMode.atlas,
     this.stats,
   }) : _layout = columnLayout {
     _updateStyleObjects();
   }
+
+  /// Time per frame for laying out text that is not cached yet.
+  static const textBudgetMicros = 4000;
 
   // ---------------------------------------------------------------------------
   // Properties
@@ -97,6 +119,26 @@ class RenderDataGrid extends RenderBox {
     markNeedsPaint();
   }
 
+  /// Glyph sprites are rasterized for this ratio and snapped to whole
+  /// physical pixels.
+  double get devicePixelRatio => _devicePixelRatio;
+  double _devicePixelRatio;
+  set devicePixelRatio(double value) {
+    if (value == _devicePixelRatio) return;
+    _devicePixelRatio = value;
+    _clearTextCaches();
+    markNeedsPaint();
+  }
+
+  GridTextMode get textMode => _textMode;
+  GridTextMode _textMode;
+  set textMode(GridTextMode value) {
+    if (value == _textMode) return;
+    _textMode = value;
+    _clearTextCaches();
+    markNeedsPaint();
+  }
+
   /// Optional sink for paint timings, read by the performance overlay.
   GridPaintStats? stats;
 
@@ -111,13 +153,36 @@ class RenderDataGrid extends RenderBox {
   // ---------------------------------------------------------------------------
   // Paint objects and caches
 
-  final ParagraphCache _cellCache = ParagraphCache();
-  final ParagraphCache _rowNumberCache = ParagraphCache(capacity: 600);
+  final FrameCache<CellTextRun> _cellRuns = FrameCache();
+  final FrameCache<ui.Paragraph> _cellParagraphs = FrameCache(
+    onEvict: _disposeParagraph,
+  );
+  final FrameCache<CellTextRun> _rowNumberRuns = FrameCache(capacity: 600);
+  final FrameCache<ui.Paragraph> _rowNumberParagraphs = FrameCache(
+    capacity: 600,
+    onEvict: _disposeParagraph,
+  );
   final Map<int, ui.Paragraph> _headerNameCache = {};
   final Map<int, ui.Paragraph> _headerTypeCache = {};
 
+  GlyphAtlas? _atlas;
+  late int _cellGlyphStyle;
+  late int _nullGlyphStyle;
+  late int _rowNumberGlyphStyle;
+
+  final SpriteBatch _bodySprites = SpriteBatch();
+  final SpriteBatch _gutterSprites = SpriteBatch();
+  final _ParagraphList _bodyParagraphs = _ParagraphList();
+  final _ParagraphList _gutterParagraphs = _ParagraphList();
+
+  final Stopwatch _textStopwatch = Stopwatch();
+  int _deferredThisFrame = 0;
+  int _builtThisFrame = 0;
+  bool _repaintScheduled = false;
+
   final Paint _fillPaint = Paint();
   final Paint _linePaint = Paint()..strokeWidth = 1;
+  final Paint _spritePaint = Paint()..filterQuality = FilterQuality.none;
   final Paint _selectionBorderPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2;
@@ -129,9 +194,15 @@ class RenderDataGrid extends RenderBox {
   late ui.TextStyle _headerNameText;
   late ui.TextStyle _headerTypeText;
   late ui.TextStyle _rowNumberText;
+  late int _textColor;
+  late int _nullColor;
+  late int _mutedColor;
+
+  static void _disposeParagraph(ui.Paragraph p) => p.dispose();
+
+  static const _tabular = [ui.FontFeature.tabularFigures()];
 
   void _updateStyleObjects() {
-    const tabular = [ui.FontFeature.tabularFigures()];
     _leftStyle = ui.ParagraphStyle(
       textDirection: ui.TextDirection.ltr,
       maxLines: 1,
@@ -148,7 +219,7 @@ class RenderDataGrid extends RenderBox {
     _cellText = ui.TextStyle(
       color: _style.text,
       fontSize: _style.fontSize,
-      fontFeatures: tabular,
+      fontFeatures: _tabular,
     );
     _nullText = ui.TextStyle(
       color: _style.nullText,
@@ -167,15 +238,39 @@ class RenderDataGrid extends RenderBox {
     _rowNumberText = ui.TextStyle(
       color: _style.mutedText,
       fontSize: _style.fontSize - 1,
-      fontFeatures: tabular,
+      fontFeatures: _tabular,
     );
+    _textColor = _style.text.toARGB32();
+    _nullColor = _style.nullText.toARGB32();
+    _mutedColor = _style.mutedText.toARGB32();
     _selectionBorderPaint.color = _style.selectionBorder;
     _linePaint.color = _style.gridLine;
   }
 
+  GlyphAtlas get _glyphs => _atlas ??= _createAtlas();
+
+  GlyphAtlas _createAtlas() {
+    final atlas = GlyphAtlas(devicePixelRatio: _devicePixelRatio);
+    _cellGlyphStyle = atlas.addStyle(
+      fontSize: _style.fontSize,
+      fontFeatures: _tabular,
+    );
+    _nullGlyphStyle = atlas.addStyle(
+      fontSize: _style.fontSize,
+      fontStyle: FontStyle.italic,
+    );
+    _rowNumberGlyphStyle = atlas.addStyle(
+      fontSize: _style.fontSize - 1,
+      fontFeatures: _tabular,
+    );
+    return atlas;
+  }
+
   void _clearTextCaches() {
-    _cellCache.clear();
-    _rowNumberCache.clear();
+    _cellRuns.clear();
+    _cellParagraphs.clear();
+    _rowNumberRuns.clear();
+    _rowNumberParagraphs.clear();
     for (final p in _headerNameCache.values) {
       p.dispose();
     }
@@ -184,6 +279,8 @@ class RenderDataGrid extends RenderBox {
     }
     _headerNameCache.clear();
     _headerTypeCache.clear();
+    _atlas?.dispose();
+    _atlas = null;
   }
 
   ui.Paragraph _buildParagraph(
@@ -192,32 +289,17 @@ class RenderDataGrid extends RenderBox {
     String text,
     double width,
   ) {
+    final visible = text.length > maxCellTextLength
+        ? text.substring(0, maxCellTextLength)
+        : text;
     final builder = ui.ParagraphBuilder(paragraphStyle)
       ..pushStyle(textStyle)
-      ..addText(text);
+      ..addText(visible);
     return builder.build()
       ..layout(ui.ParagraphConstraints(width: math.max(0, width)));
   }
 
-  ui.Paragraph _cellParagraph(int row, int column, double textWidth) {
-    final key = row * _data.columns.length + column;
-    final cached = _cellCache.lookup(key);
-    if (cached != null) return cached;
-    final ui.Paragraph paragraph;
-    if (_data.isNull(row, column)) {
-      paragraph = _buildParagraph(_leftStyle, _nullText, 'NULL', textWidth);
-    } else {
-      final numeric = _data.columns[column].kind.isNumeric;
-      paragraph = _buildParagraph(
-        numeric ? _rightStyle : _leftStyle,
-        _cellText,
-        _data.format(row, column),
-        textWidth,
-      );
-    }
-    _cellCache.store(key, paragraph);
-    return paragraph;
-  }
+  bool get _overBudget => _textStopwatch.elapsedMicroseconds > textBudgetMicros;
 
   // ---------------------------------------------------------------------------
   // Render object lifecycle
@@ -289,13 +371,19 @@ class RenderDataGrid extends RenderBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     final stopwatch = Stopwatch()..start();
-    _cellCache.beginFrame();
-    _rowNumberCache.beginFrame();
-
-    final canvas = context.canvas;
-    canvas.save();
-    canvas.translate(offset.dx, offset.dy);
-    canvas.clipRect(Offset.zero & size);
+    _textStopwatch
+      ..reset()
+      ..start();
+    _deferredThisFrame = 0;
+    _builtThisFrame = 0;
+    _cellRuns.beginFrame();
+    _cellParagraphs.beginFrame();
+    _rowNumberRuns.beginFrame();
+    _rowNumberParagraphs.beginFrame();
+    _bodySprites.clear();
+    _gutterSprites.clear();
+    _bodyParagraphs.clear();
+    _gutterParagraphs.clear();
 
     final gutter = gutterWidth;
     final header = _style.headerHeight;
@@ -304,9 +392,6 @@ class RenderDataGrid extends RenderBox {
     final bodyHeight = math.max(0.0, size.height - header);
     final scrollX = _horizontalOffset.pixels;
     final scrollY = _verticalOffset.pixels;
-
-    _fillPaint.color = _style.background;
-    canvas.drawRect(Offset.zero & size, _fillPaint);
 
     final hasCells = _data.rowCount > 0 && _layout.length > 0;
     // Visible range: [firstRow, lastRow) and [firstColumn, lastColumn].
@@ -319,6 +404,32 @@ class RenderDataGrid extends RenderBox {
     final firstColumn = hasCells ? _layout.columnAt(scrollX) : 0;
     final lastColumn = hasCells ? _layout.columnAt(scrollX + bodyWidth) : -1;
 
+    // Pass 1: collect the text of every visible cell.
+    final origin = _PixelGrid(offset, _devicePixelRatio);
+    if (hasCells) {
+      _collectBodyText(
+        origin,
+        gutter,
+        header,
+        firstRow,
+        lastRow,
+        firstColumn,
+        lastColumn,
+        scrollX,
+        scrollY,
+      );
+      _collectGutterText(origin, gutter, header, firstRow, lastRow, scrollY);
+    }
+    _atlas?.flush();
+
+    // Pass 2: draw.
+    final canvas = context.canvas;
+    canvas.save();
+    canvas.translate(offset.dx, offset.dy);
+    canvas.clipRect(Offset.zero & size);
+
+    _fillPaint.color = _style.background;
+    canvas.drawRect(Offset.zero & size, _fillPaint);
     if (hasCells) {
       _paintBody(
         canvas,
@@ -359,16 +470,184 @@ class RenderDataGrid extends RenderBox {
       Offset(gutter - 0.5, size.height),
       _linePaint,
     );
-
     canvas.restore();
 
-    _cellCache.endFrame();
-    _rowNumberCache.endFrame();
+    _cellRuns.endFrame();
+    _cellParagraphs.endFrame();
+    _rowNumberRuns.endFrame();
+    _rowNumberParagraphs.endFrame();
+    _textStopwatch.stop();
+    if (_deferredThisFrame > 0) _scheduleDeferredRepaint();
+
     stats?.record(
       paintMicros: stopwatch.elapsedMicroseconds,
-      paragraphsBuilt: _cellCache.builtThisFrame,
-      cacheSize: _cellCache.length,
+      textBuilt: _builtThisFrame,
+      deferredCells: _deferredThisFrame,
+      sprites: _bodySprites.length + _gutterSprites.length,
+      paragraphs: _bodyParagraphs.length + _gutterParagraphs.length,
+      cacheSize: _cellRuns.length + _cellParagraphs.length,
+      atlasGlyphs: _atlas?.glyphCount ?? 0,
     );
+  }
+
+  void _scheduleDeferredRepaint() {
+    if (_repaintScheduled) return;
+    _repaintScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _repaintScheduled = false;
+      if (attached) markNeedsPaint();
+    });
+  }
+
+  void _collectBodyText(
+    _PixelGrid origin,
+    double gutter,
+    double header,
+    int firstRow,
+    int lastRow,
+    int firstColumn,
+    int lastColumn,
+    double scrollX,
+    double scrollY,
+  ) {
+    final rowHeight = _style.rowHeight;
+    final padding = _style.cellPadding;
+    final columns = _data.columns.length;
+    final useAtlas = _textMode == GridTextMode.atlas;
+    final metrics = useAtlas ? _glyphs.metrics(_cellGlyphStyle) : null;
+
+    for (var row = firstRow; row < lastRow; row++) {
+      final y = header + row * rowHeight - scrollY;
+      final baseline = metrics == null
+          ? 0.0
+          : origin.y(
+              y + (rowHeight - metrics.lineHeight) / 2 + metrics.baseline,
+            );
+      for (var column = firstColumn; column <= lastColumn; column++) {
+        final x = gutter + _layout.startOf(column) - scrollX;
+        final textWidth = _layout.widthOf(column) - 2 * padding;
+        final key = row * columns + column;
+
+        if (useAtlas) {
+          var run = _cellRuns.lookup(key);
+          if (run == null && _cellParagraphs.lookup(key) == null) {
+            if (_overBudget) {
+              _deferredThisFrame++;
+              continue;
+            }
+            run = _buildCellRun(row, column, padding, textWidth);
+            _builtThisFrame++;
+            if (run != null) _cellRuns.store(key, run);
+          }
+          if (run != null) {
+            _bodySprites.addRun(run, origin.x(x), baseline, _devicePixelRatio);
+            continue;
+          }
+        }
+
+        // Paragraph path: the paragraph mode, or text the atlas cannot draw.
+        var paragraph = _cellParagraphs.lookup(key);
+        if (paragraph == null) {
+          if (_overBudget) {
+            _deferredThisFrame++;
+            continue;
+          }
+          paragraph = _buildCellParagraph(row, column, textWidth);
+          _builtThisFrame++;
+          _cellParagraphs.store(key, paragraph);
+        }
+        _bodyParagraphs.add(
+          paragraph,
+          x + padding,
+          y + (rowHeight - paragraph.height) / 2,
+        );
+      }
+    }
+  }
+
+  CellTextRun? _buildCellRun(
+    int row,
+    int column,
+    double padding,
+    double textWidth,
+  ) {
+    final isNull = _data.isNull(row, column);
+    return buildCellTextRun(
+      text: isNull ? 'NULL' : _data.format(row, column),
+      atlas: _glyphs,
+      style: isNull ? _nullGlyphStyle : _cellGlyphStyle,
+      startX: padding,
+      maxWidth: textWidth,
+      alignRight: !isNull && _data.columns[column].kind.isNumeric,
+      color: isNull ? _nullColor : _textColor,
+    );
+  }
+
+  ui.Paragraph _buildCellParagraph(int row, int column, double textWidth) {
+    if (_data.isNull(row, column)) {
+      return _buildParagraph(_leftStyle, _nullText, 'NULL', textWidth);
+    }
+    final numeric = _data.columns[column].kind.isNumeric;
+    return _buildParagraph(
+      numeric ? _rightStyle : _leftStyle,
+      _cellText,
+      _data.format(row, column),
+      textWidth,
+    );
+  }
+
+  void _collectGutterText(
+    _PixelGrid origin,
+    double gutter,
+    double header,
+    int firstRow,
+    int lastRow,
+    double scrollY,
+  ) {
+    final rowHeight = _style.rowHeight;
+    final padding = _style.cellPadding;
+    final textWidth = gutter - 2 * padding;
+    final useAtlas = _textMode == GridTextMode.atlas;
+    final metrics = useAtlas ? _glyphs.metrics(_rowNumberGlyphStyle) : null;
+
+    for (var row = firstRow; row < lastRow; row++) {
+      final y = header + row * rowHeight - scrollY;
+      if (metrics != null) {
+        var run = _rowNumberRuns.lookup(row);
+        run ??= buildCellTextRun(
+          text: '${row + 1}',
+          atlas: _glyphs,
+          style: _rowNumberGlyphStyle,
+          startX: padding,
+          maxWidth: textWidth,
+          alignRight: true,
+          color: _mutedColor,
+        );
+        if (run != null) {
+          _rowNumberRuns.store(row, run);
+          final baseline = origin.y(
+            y + (rowHeight - metrics.lineHeight) / 2 + metrics.baseline,
+          );
+          _gutterSprites.addRun(run, origin.x(0), baseline, _devicePixelRatio);
+          continue;
+        }
+      }
+      var paragraph = _rowNumberParagraphs.lookup(row);
+      if (paragraph == null) {
+        paragraph = _buildParagraph(
+          _rightStyle,
+          _rowNumberText,
+          '${row + 1}',
+          textWidth,
+        );
+        _rowNumberParagraphs.store(row, paragraph);
+      }
+      _gutterParagraphs.add(
+        paragraph,
+        padding,
+        y + (rowHeight - paragraph.height) / 2,
+      );
+    }
   }
 
   void _paintBody(
@@ -382,7 +661,6 @@ class RenderDataGrid extends RenderBox {
     double scrollY,
   ) {
     final rowHeight = _style.rowHeight;
-    final padding = _style.cellPadding;
     canvas.save();
     canvas.clipRect(area);
 
@@ -398,18 +676,10 @@ class RenderDataGrid extends RenderBox {
       }
     }
 
-    // Cell text.
-    for (var row = firstRow; row < lastRow; row++) {
-      final y = area.top + row * rowHeight - scrollY;
-      for (var column = firstColumn; column <= lastColumn; column++) {
-        final x = area.left + _layout.startOf(column) - scrollX;
-        final textWidth = _layout.widthOf(column) - 2 * padding;
-        final paragraph = _cellParagraph(row, column, textWidth);
-        canvas.drawParagraph(
-          paragraph,
-          Offset(x + padding, y + (rowHeight - paragraph.height) / 2),
-        );
-      }
+    _bodyParagraphs.paint(canvas);
+    final atlasImage = _atlas?.image;
+    if (atlasImage != null) {
+      _bodySprites.draw(canvas, atlasImage, _spritePaint);
     }
 
     // Grid lines, batched into a single draw call.
@@ -512,34 +782,79 @@ class RenderDataGrid extends RenderBox {
     double scrollY,
   ) {
     final rowHeight = _style.rowHeight;
-    final padding = _style.cellPadding;
     canvas.save();
     canvas.clipRect(area);
     _fillPaint.color = _style.gutter;
     canvas.drawRect(area, _fillPaint);
 
     final selectedRow = _selection.value?.row;
-    for (var row = firstRow; row < lastRow; row++) {
-      final y = area.top + row * rowHeight - scrollY;
-      if (row == selectedRow) {
-        _fillPaint.color = _style.selectionFill;
-        canvas.drawRect(Rect.fromLTWH(0, y, area.width, rowHeight), _fillPaint);
-      }
-      var paragraph = _rowNumberCache.lookup(row);
-      if (paragraph == null) {
-        paragraph = _buildParagraph(
-          _rightStyle,
-          _rowNumberText,
-          '${row + 1}',
-          area.width - 2 * padding,
-        );
-        _rowNumberCache.store(row, paragraph);
-      }
-      canvas.drawParagraph(
-        paragraph,
-        Offset(padding, y + (rowHeight - paragraph.height) / 2),
+    if (selectedRow != null &&
+        selectedRow >= firstRow &&
+        selectedRow < lastRow) {
+      _fillPaint.color = _style.selectionFill;
+      canvas.drawRect(
+        Rect.fromLTWH(
+          0,
+          area.top + selectedRow * rowHeight - scrollY,
+          area.width,
+          rowHeight,
+        ),
+        _fillPaint,
       );
     }
+    _gutterParagraphs.paint(canvas);
+    final atlasImage = _atlas?.image;
+    if (atlasImage != null) {
+      _gutterSprites.draw(canvas, atlasImage, _spritePaint);
+    }
     canvas.restore();
+  }
+}
+
+/// Converts local logical coordinates to whole physical pixels, taking the
+/// paint offset into account so sprites stay crisp on screen.
+class _PixelGrid {
+  _PixelGrid(Offset offset, this.devicePixelRatio)
+    : _originX = offset.dx * devicePixelRatio,
+      _originY = offset.dy * devicePixelRatio;
+
+  final double devicePixelRatio;
+  final double _originX;
+  final double _originY;
+
+  /// Local x in logical pixels → local x in physical pixels, snapped.
+  double x(double logical) =>
+      (_originX + logical * devicePixelRatio).roundToDouble() - _originX;
+
+  double y(double logical) =>
+      (_originY + logical * devicePixelRatio).roundToDouble() - _originY;
+}
+
+/// Paragraphs to draw in a frame, with their positions.
+class _ParagraphList {
+  final List<ui.Paragraph> _paragraphs = [];
+  final List<double> _positions = [];
+
+  int get length => _paragraphs.length;
+
+  void clear() {
+    _paragraphs.clear();
+    _positions.clear();
+  }
+
+  void add(ui.Paragraph paragraph, double x, double y) {
+    _paragraphs.add(paragraph);
+    _positions
+      ..add(x)
+      ..add(y);
+  }
+
+  void paint(Canvas canvas) {
+    for (var i = 0; i < _paragraphs.length; i++) {
+      canvas.drawParagraph(
+        _paragraphs[i],
+        Offset(_positions[i * 2], _positions[i * 2 + 1]),
+      );
+    }
   }
 }

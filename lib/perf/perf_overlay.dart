@@ -20,9 +20,10 @@ class PerfOverlay extends StatefulWidget {
 class _PerfOverlayState extends State<PerfOverlay> {
   late final Timer _timer;
   FrameSummary _summary = FrameSummary([]);
-  ({int paintMicros, int paragraphsBuilt}) _paintMax = (
+  ({int paintMicros, int textBuilt, int deferredCells}) _paintMax = (
     paintMicros: 0,
-    paragraphsBuilt: 0,
+    textBuilt: 0,
+    deferredCells: 0,
   );
   int _lastPaintCount = 0;
 
@@ -56,8 +57,9 @@ class _PerfOverlayState extends State<PerfOverlay> {
       'ui   avg ${s.ui.avgMs.toStringAsFixed(1)}  max ${s.ui.maxMs.toStringAsFixed(1)} ms',
       'gpu  avg ${s.raster.avgMs.toStringAsFixed(1)}  max ${s.raster.maxMs.toStringAsFixed(1)} ms',
       'grid paint max ${(_paintMax.paintMicros / 1000).toStringAsFixed(2)} ms',
-      'new text/frame ${_paintMax.paragraphsBuilt}',
-      'text cache ${widget.paint.cacheSize}',
+      'new text/frame ${_paintMax.textBuilt}  deferred ${_paintMax.deferredCells}',
+      'drawn: ${widget.paint.lastSprites} glyphs, ${widget.paint.lastParagraphs} paragraphs',
+      'atlas ${widget.paint.atlasGlyphs} glyphs  cache ${widget.paint.cacheSize}',
       if (kDebugMode) 'DEBUG build: use --profile',
     ];
     return IgnorePointer(

@@ -10,7 +10,7 @@ import 'grid_paint_stats.dart';
 import 'grid_style.dart';
 import 'render_data_grid.dart';
 
-export 'render_data_grid.dart' show CellPosition;
+export 'render_data_grid.dart' show CellPosition, GridTextMode;
 
 /// Scrollable, virtualized grid for large result sets.
 ///
@@ -25,6 +25,7 @@ class DataGrid extends StatefulWidget {
     this.horizontalController,
     this.stats,
     this.onSelectionChanged,
+    this.textMode = GridTextMode.atlas,
   });
 
   final TableData data;
@@ -32,6 +33,7 @@ class DataGrid extends StatefulWidget {
   final ScrollController? horizontalController;
   final GridPaintStats? stats;
   final ValueChanged<CellPosition?>? onSelectionChanged;
+  final GridTextMode textMode;
 
   @override
   State<DataGrid> createState() => _DataGridState();
@@ -188,6 +190,8 @@ class _DataGridState extends State<DataGrid> {
                     verticalOffset: verticalOffset,
                     horizontalOffset: horizontalOffset,
                     selection: _selection,
+                    devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                    textMode: widget.textMode,
                     stats: widget.stats,
                   ),
                 );
@@ -209,6 +213,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     required this.verticalOffset,
     required this.horizontalOffset,
     required this.selection,
+    required this.devicePixelRatio,
+    required this.textMode,
     this.stats,
   });
 
@@ -218,6 +224,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   final ViewportOffset verticalOffset;
   final ViewportOffset horizontalOffset;
   final ValueNotifier<CellPosition?> selection;
+  final double devicePixelRatio;
+  final GridTextMode textMode;
   final GridPaintStats? stats;
 
   @override
@@ -229,6 +237,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       verticalOffset: verticalOffset,
       horizontalOffset: horizontalOffset,
       selection: selection,
+      devicePixelRatio: devicePixelRatio,
+      textMode: textMode,
       stats: stats,
     );
   }
@@ -242,6 +252,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       ..verticalOffset = verticalOffset
       ..horizontalOffset = horizontalOffset
       ..selection = selection
+      ..devicePixelRatio = devicePixelRatio
+      ..textMode = textMode
       ..stats = stats;
   }
 }
