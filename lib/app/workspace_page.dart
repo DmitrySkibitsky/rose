@@ -7,7 +7,9 @@ import '../features/explorer/explorer_panel.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../state/profiles.dart';
+import '../state/schema_providers.dart';
 import '../state/workspace.dart';
+import 'commands.dart';
 import 'split_view.dart';
 
 /// The main window: the database tree on the left, tabs on the right.
@@ -50,16 +52,65 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
     if (file != null && mounted) _openPath(file.path);
   }
 
+  void _newConsole() {
+    final workspace = ref.read(workspaceProvider);
+    final profile =
+        workspace.active?.profile ?? ref.read(profilesProvider).firstOrNull;
+    if (profile != null) {
+      ref.read(workspaceProvider.notifier).openConsole(profile);
+    }
+  }
+
+  void _closeTab() {
+    final active = ref.read(workspaceProvider).activeId;
+    if (active != null) ref.read(workspaceProvider.notifier).close(active);
+  }
+
+  void _refreshSchema() {
+    final profile = ref.read(workspaceProvider).active?.profile;
+    if (profile != null) ref.invalidate(schemaConnectionProvider(profile.id));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SplitView(
-        axis: Axis.horizontal,
-        initialFirstSize: 280,
-        minFirstSize: 160,
-        minSecondSize: 400,
-        first: ExplorerPanel(onOpenFile: _pickFile),
-        second: const _Tabs(),
+    final workspace = ref.read(workspaceProvider.notifier);
+    return Shortcuts(
+      shortcuts: defaultShortcuts,
+      child: Actions(
+        actions: {
+          OpenFileIntent: CallbackAction<OpenFileIntent>(
+            onInvoke: (_) => _pickFile(),
+          ),
+          NewConsoleIntent: CallbackAction<NewConsoleIntent>(
+            onInvoke: (_) => _newConsole(),
+          ),
+          CloseTabIntent: CallbackAction<CloseTabIntent>(
+            onInvoke: (_) => _closeTab(),
+          ),
+          NextTabIntent: CallbackAction<NextTabIntent>(
+            onInvoke: (_) => workspace.cycle(1),
+          ),
+          PreviousTabIntent: CallbackAction<PreviousTabIntent>(
+            onInvoke: (_) => workspace.cycle(-1),
+          ),
+          RefreshSchemaIntent: CallbackAction<RefreshSchemaIntent>(
+            onInvoke: (_) => _refreshSchema(),
+          ),
+        },
+        // Commands work before anything inside has the focus.
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            body: SplitView(
+              axis: Axis.horizontal,
+              initialFirstSize: 280,
+              minFirstSize: 160,
+              minSecondSize: 400,
+              first: ExplorerPanel(onOpenFile: _pickFile),
+              second: const _Tabs(),
+            ),
+          ),
+        ),
       ),
     );
   }

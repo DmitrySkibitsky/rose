@@ -17,8 +17,13 @@ class FakeConnection implements DatabaseConnection {
   List<SchemaObject> objects = const [];
   Map<String, TableDetails> details = const {};
 
+  var schemaReads = 0;
+
   @override
-  Future<List<SchemaObject>> listObjects() async => objects;
+  Future<List<SchemaObject>> listObjects() async {
+    schemaReads++;
+    return objects;
+  }
 
   @override
   Future<TableDetails> describeTable(String name) async => details[name]!;

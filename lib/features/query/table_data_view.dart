@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/commands.dart';
 import '../../state/query_tab.dart';
 import '../../state/workspace.dart';
 import 'result_panel.dart';
@@ -37,37 +38,47 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   Widget build(BuildContext context) {
     final state = ref.watch(queryTabProvider(widget.tab.id));
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: 'Reload',
-                onPressed: !state.connected || state.isRunning
-                    ? null
-                    : () => _query.showTable(widget.tab.table),
-                icon: const Icon(Icons.refresh),
-              ),
-              IconButton(
-                tooltip: 'Stop (Ctrl+F2)',
-                onPressed: state.isRunning || state.isPaused
-                    ? _query.cancel
-                    : null,
-                icon: const Icon(Icons.stop),
-              ),
-              const SizedBox(width: 8),
-              Text(widget.tab.table, style: theme.textTheme.titleSmall),
-              const SizedBox(width: 8),
-              Text(widget.tab.profile.name, style: theme.textTheme.bodySmall),
-            ],
-          ),
+    return Actions(
+      actions: {
+        RunQueryIntent: CallbackAction<RunQueryIntent>(
+          onInvoke: (_) => _query.showTable(widget.tab.table),
         ),
-        const Divider(height: 1),
-        Expanded(child: ResultPanel(tabId: widget.tab.id)),
-      ],
+        StopQueryIntent: CallbackAction<StopQueryIntent>(
+          onInvoke: (_) => _query.cancel(),
+        ),
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Reload',
+                  onPressed: !state.connected || state.isRunning
+                      ? null
+                      : () => _query.showTable(widget.tab.table),
+                  icon: const Icon(Icons.refresh),
+                ),
+                IconButton(
+                  tooltip: 'Stop (Ctrl+F2)',
+                  onPressed: state.isRunning || state.isPaused
+                      ? _query.cancel
+                      : null,
+                  icon: const Icon(Icons.stop),
+                ),
+                const SizedBox(width: 8),
+                Text(widget.tab.table, style: theme.textTheme.titleSmall),
+                const SizedBox(width: 8),
+                Text(widget.tab.profile.name, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          Expanded(child: ResultPanel(tabId: widget.tab.id)),
+        ],
+      ),
     );
   }
 }

@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/commands.dart';
 import '../../app/split_view.dart';
 import '../../drivers/database_connection.dart';
 import '../../state/query_tab.dart';
@@ -40,12 +40,20 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   }
 
   Future<void> _connect() async {
+    _focusIfActive();
     await _query.open(widget.tab.profile);
     if (!mounted) return;
     if (ref.read(queryTabProvider(widget.tab.id)).connected &&
         _editor.text.isEmpty) {
       _editor.text =
           'SELECT name, type FROM sqlite_master ORDER BY type, name;';
+    }
+  }
+
+  /// Start typing right away when the tab comes to the front.
+  void _focusIfActive() {
+    if (ref.read(workspaceProvider).activeId == widget.tab.id) {
+      _editorFocus.requestFocus();
     }
   }
 
@@ -93,12 +101,19 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     ) {
       if (error != null) _revealError(error);
     });
+    ref.listen(workspaceProvider.select((w) => w.activeId), (_, active) {
+      // After the frame: the tab must be visible before it takes the focus.
+      if (active == widget.tab.id) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _focusIfActive());
+      }
+    });
     final colors = Theme.of(context).colorScheme;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.enter, control: true): _run,
-        const SingleActivator(LogicalKeyboardKey.f2, control: true):
-            _query.cancel,
+    return Actions(
+      actions: {
+        RunQueryIntent: CallbackAction<RunQueryIntent>(onInvoke: (_) => _run()),
+        StopQueryIntent: CallbackAction<StopQueryIntent>(
+          onInvoke: (_) => _query.cancel(),
+        ),
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,9 +153,6 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                 child: TextField(
                   controller: _editor,
                   focusNode: _editorFocus,
-                  // Start typing right away; keyboard shortcuts work without
-                  // clicking first.
-                  autofocus: true,
                   maxLines: null,
                   expands: true,
                   textAlignVertical: TextAlignVertical.top,

@@ -1,0 +1,61 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// User commands. Widgets bind them to behaviour with [Actions]; the keys
+/// come from [defaultShortcuts], so one command serves the keyboard, the
+/// buttons and, later, a command palette or user-defined key maps.
+class OpenFileIntent extends Intent {
+  const OpenFileIntent();
+}
+
+/// A new console on the data source of the current tab.
+class NewConsoleIntent extends Intent {
+  const NewConsoleIntent();
+}
+
+class CloseTabIntent extends Intent {
+  const CloseTabIntent();
+}
+
+class NextTabIntent extends Intent {
+  const NextTabIntent();
+}
+
+class PreviousTabIntent extends Intent {
+  const PreviousTabIntent();
+}
+
+/// Runs the console's SQL, or reloads a table tab.
+class RunQueryIntent extends Intent {
+  const RunQueryIntent();
+}
+
+class StopQueryIntent extends Intent {
+  const StopQueryIntent();
+}
+
+/// Reloads the schema tree of the current tab's data source.
+class RefreshSchemaIntent extends Intent {
+  const RefreshSchemaIntent();
+}
+
+class OpenSettingsIntent extends Intent {
+  const OpenSettingsIntent();
+}
+
+const defaultShortcuts = <ShortcutActivator, Intent>{
+  SingleActivator(LogicalKeyboardKey.keyO, control: true): OpenFileIntent(),
+  SingleActivator(LogicalKeyboardKey.keyT, control: true): NewConsoleIntent(),
+  SingleActivator(LogicalKeyboardKey.f4, control: true): CloseTabIntent(),
+  SingleActivator(LogicalKeyboardKey.keyW, control: true): CloseTabIntent(),
+  SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): NextTabIntent(),
+  SingleActivator(LogicalKeyboardKey.tab, control: true): NextTabIntent(),
+  SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): PreviousTabIntent(),
+  SingleActivator(LogicalKeyboardKey.tab, control: true, shift: true):
+      PreviousTabIntent(),
+  SingleActivator(LogicalKeyboardKey.enter, control: true): RunQueryIntent(),
+  SingleActivator(LogicalKeyboardKey.f2, control: true): StopQueryIntent(),
+  SingleActivator(LogicalKeyboardKey.f5, control: true): RefreshSchemaIntent(),
+  SingleActivator(LogicalKeyboardKey.keyS, control: true, alt: true):
+      OpenSettingsIntent(),
+};
