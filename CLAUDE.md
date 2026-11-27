@@ -40,6 +40,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Native Wayland deadlocks on startup in Flutter 3.50 (flutter/flutter#196529); the runner
   defaults to X11 (`linux/runner/main.cc`). No window plus a live VM service means no first
   frame: check `ext.flutter.didSendFirstFrameRasterizedEvent`.
+- Scripted UI checks: `xdotool key`/`type --window` and `import -window` work on the app's
+  XWayland window; synthetic mouse clicks do not arrive.
 - `kernel.yama.ptrace_scope` is 1: gdb cannot attach to a running app; start it under gdb
   (`nix shell nixpkgs#gdb`) to get native stacks.
 
@@ -65,9 +67,15 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
   statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
   errors) are in `docs/architecture.md#drivers`.
-- `QueryController` is a `ChangeNotifier` until M3 moves state to Riverpod.
-- `main.dart` opens the query console; the grid lab needs `WINGBASE_LAB=true` (or a lab
-  start-up option such as `WINGBASE_AUTOBENCH`).
+- App state is in Riverpod providers under `lib/state/` (table in `docs/architecture.md`).
+  `state` never imports `features`. Providers cannot change while the widget tree builds: start
+  work from `initState` in a post-frame callback.
+- Tabs live in an `IndexedStack`; hidden ones are wrapped in `ExcludeFocus`. The active
+  console's editor takes the focus when its tab comes to the front.
+- `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
+  moves the whole app in the tree and, under GTK, loses the keyboard focus.
+- `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up
+  option such as `WINGBASE_AUTOBENCH`).
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import
   `package:material_ui/material_ui.dart`.
 - The Linux window is shown from the first-frame callback (`my_application.cc`): if no frame is

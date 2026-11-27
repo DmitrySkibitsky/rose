@@ -39,17 +39,27 @@ Without Nix:
 Performance numbers only mean something in profile or release mode; the overlay says so in a debug
 build.
 
-## Query console
+## Workspace
 
-The app opens a query console; `wingbase path/to/file.sqlite` (or `make run-demo`) opens a
-database right away.
+The database tree is on the left, tabs on the right. `wingbase path/to/file.sqlite` (or
+`make run-demo`) adds the file to the tree and opens a console on it. Data sources, settings and
+the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.sqlite`.
 
-| Key          | Action |
-|--------------|--------|
-| Ctrl+Enter   | run the editor text, or only the selection |
-| Ctrl+F2      | stop the running query |
-| Shift+Enter  | value panel for the current cell (in the grid) |
-| Ctrl+C       | copy the selected cells as TSV (in the grid) |
+| Key                         | Action |
+|-----------------------------|--------|
+| Ctrl+O                      | add a SQLite file and open a console on it |
+| Ctrl+T                      | new console on the current data source |
+| Ctrl+F4, Ctrl+W             | close the tab |
+| Alt+Left/Right, Ctrl+(Shift+)Tab | previous / next tab |
+| Ctrl+Enter                  | run the editor text, or only the selection; reload a table tab |
+| Ctrl+F2                     | stop the running query |
+| Ctrl+F5                     | refresh the schema of the current data source |
+| Ctrl+= / Ctrl+- / Ctrl+0    | zoom the interface / reset to 100% |
+| Ctrl+Alt+S                  | settings |
+| Shift+Enter                 | value panel for the current cell (in the grid) |
+| Ctrl+C                      | copy the selected cells as TSV (in the grid) |
+
+All bindings live in `defaultShortcuts` (`lib/app/commands.dart`).
 
 A result pauses after 100,000 rows; **Fetch more** and **Fetch all** continue it, a new run
 closes it.
@@ -122,6 +132,9 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
   ([flutter/flutter#196529](https://github.com/flutter/flutter/pull/196945)). The runner therefore
   prefers X11 (XWayland) unless `GDK_BACKEND` is set. Try `GDK_BACKEND=wayland make run` after a
   Flutter upgrade and drop the workaround once it works.
+- **Driving the app from a script.** The app runs on XWayland, so `xdotool key` / `type`
+  (with `--window`) and `import -window` work for keyboard-driven checks and screenshots.
+  Synthetic mouse clicks do not reach it under Wayland; cover mouse behaviour with widget tests.
 - **Debugging a hang.** A profile build prints its VM service URL; when no window shows up,
   `ext.flutter.didSendFirstFrameRasterizedEvent` tells whether a frame was ever produced. With
   `kernel.yama.ptrace_scope = 1` gdb cannot attach to a running process, but it can start one:

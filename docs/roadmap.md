@@ -44,18 +44,19 @@ Goal: open a SQLite file, run a query, scroll through the result. The first real
 - [x] Cancel a running query
 - [x] Tests: driver unit tests on generated files, a widget test for run → grid
 
-## M3 — Application shell
+## M3 — Application shell ✅
 
 Goal: a usable desktop layout with state in Riverpod.
 
-- [ ] Riverpod in place: provider structure from architecture.md, overrides in tests
-- [ ] Connection profiles and recent files in the local database
-- [ ] Schema tree: tables, views, columns, indexes; loaded lazily from `introspect()`
-- [ ] Tabs: query tabs and table tabs (open a table → paged `SELECT *`)
-- [ ] Split panes: tree | editor over results
-- [ ] Commands as `Intent`s/`Action`s with default shortcuts
-- [ ] Settings: theme, font size, row height
-- [ ] Choose the keyring package; passwords never touch the local database
+- [x] Riverpod in place: provider structure from architecture.md, overrides in tests
+- [x] Connection profiles and recent files in the local database
+- [x] Schema tree: tables, views, columns, indexes; loaded lazily from `introspect()`
+- [x] Tabs: query tabs and table tabs (open a table → paged `SELECT *`)
+- [x] Split panes: tree | editor over results
+- [x] Commands as `Intent`s/`Action`s with default shortcuts
+- [x] Settings: theme, font size, row height, interface scale (Ctrl+= / Ctrl+- / Ctrl+0)
+- [x] Choose the keyring package (`flutter_secure_storage`, added in M4 with the first
+      password); passwords never touch the local database
 
 ## M4 — PostgreSQL
 

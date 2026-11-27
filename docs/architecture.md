@@ -137,6 +137,22 @@ The app state lives in Riverpod providers.
 - Tests override providers (`ProviderContainer(overrides: …)`) with fakes instead of mocking
   drivers.
 
+As built in M3 (`lib/state/`):
+
+| Provider | Holds |
+|----------|-------|
+| `appDatabaseProvider` | the local app database; `main` overrides it |
+| `profilesProvider` | saved data sources, most recently used first |
+| `settingsProvider` | theme, font size, row height, interface scale |
+| `workspaceProvider` | open tabs (consoles, table data) and the active one |
+| `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
+| `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
+| `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
+| `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, columns, indexes |
+
+A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
+connection); schema providers auto-dispose when their branch of the tree collapses.
+
 ## Commands and shortcuts
 
 User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Shortcuts`. One
@@ -157,8 +173,10 @@ and schemas under the profile.
   `sqlite3` package (no second storage technology). Its schema changes through numbered
   migrations tracked by `PRAGMA user_version`, applied on start, so new profile fields (e.g. for
   PostgreSQL) keep the profiles users already saved.
-- Passwords: the system keyring (libsecret on Linux), never in the local database. The exact
-  package is chosen in milestone 3.
+- Passwords: the system keyring, never in the local database. Package:
+  `flutter_secure_storage` (libsecret on Linux, i.e. gnome-keyring or KWallet's Secret Service;
+  the platform keystores elsewhere). It is added in M4 with the first password, together with
+  `libsecret` in the dev shell and CI.
 
 ## SQL editor
 
