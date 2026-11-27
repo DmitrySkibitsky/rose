@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../data/table_data.dart';
+import '../core/table_data.dart';
 import 'column_layout.dart';
 import 'frame_cache.dart';
 import 'grid_paint_stats.dart';

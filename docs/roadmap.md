@@ -26,7 +26,7 @@ Goal: the grid can show a real result set and be worked with by mouse and keyboa
 - [ ] Copy the selection as TSV (Ctrl+C), with a size limit and a warning
 - [ ] Value viewer panel for long text and JSON of the selected cell
 - [ ] Benchmark phase for a growing table
-- [ ] Move `lib/data` to `lib/core` (layout from architecture.md)
+- [x] Move `lib/data` to `lib/core` (layout from architecture.md)
 
 ## M2 — SQLite end to end
 

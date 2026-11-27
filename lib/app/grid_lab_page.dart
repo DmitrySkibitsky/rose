@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/columnar_table.dart';
-import '../data/synthetic_table.dart';
+import '../core/columnar_table.dart';
+import '../core/synthetic_table.dart';
 import '../grid/data_grid.dart';
 import '../grid/grid_paint_stats.dart';
 import '../perf/frame_stats.dart';

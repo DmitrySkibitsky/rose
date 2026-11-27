@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
-import '../data/table_data.dart';
+import '../core/table_data.dart';
 import 'column_layout.dart';
 import 'grid_paint_stats.dart';
 import 'grid_style.dart';

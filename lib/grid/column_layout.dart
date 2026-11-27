@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import '../data/table_data.dart';
+import '../core/table_data.dart';
 
 /// Horizontal geometry of grid columns.
 ///

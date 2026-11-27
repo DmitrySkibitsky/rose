@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/data/synthetic_table.dart';
+import 'package:wingbase/core/synthetic_table.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/grid/grid_paint_stats.dart';
 import 'package:wingbase/grid/grid_style.dart';

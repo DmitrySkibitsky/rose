@@ -57,7 +57,7 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Uncached text is built within `RenderDataGrid.textBudgetMicros` per frame; the rest is
   deferred and repainted from a post-frame callback. Widget tests must `pumpAndSettle` before
   asserting on painted cells.
-- Result sets are columnar typed arrays (`lib/data/`). Synthetic tables are built in `Isolate.run`,
+- Result sets are columnar typed arrays (`lib/core/`). Synthetic tables are built in `Isolate.run`,
   whose result is transferred without copying.
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import
   `package:material_ui/material_ui.dart`.

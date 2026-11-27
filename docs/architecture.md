@@ -30,7 +30,7 @@ Target layout of `lib/` (directories appear as the milestones need them):
 
 ```
 lib/
-  core/          # lib/data today
+  core/
   drivers/
     sqlite/
     postgres/
