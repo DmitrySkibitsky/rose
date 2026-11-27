@@ -1,0 +1,109 @@
+import '../core/columnar_table.dart';
+
+/// Rows fetched before a query pauses and waits for
+/// [DatabaseConnection.fetchMore]. Large results stay bounded until the user
+/// asks for more.
+const defaultFetchLimit = 100000;
+
+/// An error reported by the database, with where it happened in the SQL.
+class SqlError implements Exception {
+  const SqlError(
+    this.message, {
+    this.offset,
+    this.statementStart,
+    this.statementEnd,
+    this.code,
+  });
+
+  final String message;
+
+  /// Character index in the executed text where the error was found.
+  final int? offset;
+
+  /// The statement that failed, as a character range `[start, end)` of the
+  /// executed text.
+  final int? statementStart;
+  final int? statementEnd;
+
+  /// Database-specific error code.
+  final int? code;
+
+  @override
+  String toString() => offset == null ? message : '$message (at $offset)';
+}
+
+/// Progress of a query, in order: [QueryColumns], any number of
+/// [QueryRows] and [QueryPaused], then [QueryFinished]. A failure arrives as
+/// a [SqlError] on the stream instead of [QueryFinished].
+sealed class QueryEvent {
+  const QueryEvent();
+}
+
+/// The result's columns, sent before its rows, also when there are none.
+/// A script sends this for its last statement that returns rows.
+final class QueryColumns extends QueryEvent {
+  const QueryColumns(this.names);
+
+  final List<String> names;
+}
+
+final class QueryRows extends QueryEvent {
+  const QueryRows(this.chunk);
+
+  final ColumnarTable chunk;
+}
+
+/// The fetch limit was reached after [rows] rows and more may follow:
+/// call [DatabaseConnection.fetchMore] to continue.
+final class QueryPaused extends QueryEvent {
+  const QueryPaused(this.rows);
+
+  final int rows;
+}
+
+final class QueryFinished extends QueryEvent {
+  const QueryFinished({
+    required this.rows,
+    required this.affectedRows,
+    required this.statements,
+    required this.elapsed,
+    this.cancelled = false,
+  });
+
+  /// Rows returned by the last statement that returns rows.
+  final int rows;
+
+  /// Rows changed by INSERT, UPDATE and DELETE statements.
+  final int affectedRows;
+
+  /// Statements executed.
+  final int statements;
+
+  final Duration elapsed;
+
+  /// Whether [DatabaseConnection.cancel] stopped the query early.
+  final bool cancelled;
+}
+
+/// An open connection to a database. It runs one query at a time.
+abstract interface class DatabaseConnection {
+  /// What the connection points at, e.g. a file name.
+  String get name;
+
+  /// Runs [sql], one or more statements in order. Rows of the last
+  /// statement that returns rows are streamed in chunks; after
+  /// [fetchLimit] rows the query pauses (see [QueryPaused]).
+  ///
+  /// Cancelling the stream subscription cancels the query.
+  Stream<QueryEvent> execute(String sql, {int fetchLimit = defaultFetchLimit});
+
+  /// Continues a paused query with up to [limit] more rows, or all of them
+  /// when [limit] is null.
+  void fetchMore({int? limit});
+
+  /// Stops the running query as soon as possible, also in the middle of a
+  /// long step. The stream then ends with a cancelled [QueryFinished].
+  void cancel();
+
+  Future<void> close();
+}
