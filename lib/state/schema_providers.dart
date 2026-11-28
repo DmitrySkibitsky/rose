@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/database_connection.dart';
@@ -14,7 +15,9 @@ final schemaConnectionProvider = FutureProvider.autoDispose
       final profile = ref
           .read(profilesProvider)
           .firstWhere((p) => p.id == profileId);
+      final watch = Stopwatch()..start();
       final connection = await ref.read(connectionOpenerProvider)(profile);
+      _logSlow('${profile.name}: connect', watch);
       ref.onDispose(connection.close);
       return connection;
     });
@@ -28,22 +31,38 @@ class SchemaReader {
   final DatabaseConnection _connection;
   Future<void> _last = Future.value();
 
-  Future<T> _serial<T>(Future<T> Function() task) {
-    final result = _last.then((_) => task());
+  Future<T> _serial<T>(String what, Future<T> Function() task) {
+    final queued = Stopwatch()..start();
+    final result = _last.then((_) {
+      final running = Stopwatch()..start();
+      return task().whenComplete(
+        () => _logSlow(
+          '${_connection.name}: $what (queued ${queued.elapsedMilliseconds - running.elapsedMilliseconds} ms)',
+          running,
+        ),
+      );
+    });
     _last = result.then<void>((_) {}, onError: (Object _) {});
     return result;
   }
 
-  Future<List<String>> listSchemas() => _serial(_connection.listSchemas);
+  Future<List<String>> listSchemas() =>
+      _serial('list schemas', _connection.listSchemas);
 
-  Future<List<SchemaObject>> listObjects({String? schema}) =>
-      _serial(() => _connection.listObjects(schema: schema));
+  Future<List<SchemaObject>> listObjects({String? schema}) => _serial(
+    'list objects of $schema',
+    () => _connection.listObjects(schema: schema),
+  );
 
-  Future<TableDetails> describeTable(String name, {String? schema}) =>
-      _serial(() => _connection.describeTable(name, schema: schema));
+  Future<TableDetails> describeTable(String name, {String? schema}) => _serial(
+    'describe $schema.$name',
+    () => _connection.describeTable(name, schema: schema),
+  );
 
-  Future<String> tableDdl(String name, {String? schema}) =>
-      _serial(() => _connection.tableDdl(name, schema: schema));
+  Future<String> tableDdl(String name, {String? schema}) => _serial(
+    'DDL of $schema.$name',
+    () => _connection.tableDdl(name, schema: schema),
+  );
 }
 
 final schemaReaderProvider = FutureProvider.autoDispose
@@ -119,3 +138,11 @@ final showsSeveralSchemasProvider = Provider.autoDispose.family<bool, String>((
     },
   };
 });
+
+/// In debug builds, names a schema request that took long enough to notice:
+/// the tree and completion wait for these.
+void _logSlow(String what, Stopwatch watch) {
+  if (kDebugMode && watch.elapsedMilliseconds >= 200) {
+    debugPrint('slow schema read: $what took ${watch.elapsedMilliseconds} ms');
+  }
+}
