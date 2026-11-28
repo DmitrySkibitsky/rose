@@ -104,8 +104,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingInterfaceScaleTitle => 'インターフェースのスケール';
 
   @override
-  String get settingInterfaceScaleDescription =>
-      'インターフェース全体のサイズ。Ctrl+= と Ctrl+- で拡大・縮小、Ctrl+0 でリセットします。';
+  String get settingInterfaceScaleDescription => 'インターフェース全体のサイズ。';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return 'インターフェース全体のサイズ。$zoomIn と $zoomOut で拡大・縮小、$reset でリセットします。';
+  }
 
   @override
   String get settingInterfaceScaleKeywords => 'ズーム, 拡大, 縮小, 倍率, 大きさ';
@@ -204,7 +212,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noTabsHint => 'データソースをダブルクリックするとコンソールが、テーブルをダブルクリックするとデータが開きます';
 
   @override
-  String get settingsButtonTooltip => '設定 (Ctrl+Alt+S)';
+  String get settingsButtonTooltip => '設定';
 
   @override
   String get allTabsTooltip => 'すべてのタブ';
@@ -213,7 +221,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noMatchingTabs => '一致するタブはありません';
 
   @override
-  String get closeTabTooltip => '閉じる (Ctrl+F4)';
+  String get closeTabTooltip => '閉じる';
 
   @override
   String get numberSmaller => '小さく';
@@ -261,7 +269,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String addFileSource(String driver) {
-    return '$driver ファイル…  (Ctrl+O)';
+    return '$driver ファイル…';
   }
 
   @override
@@ -424,7 +432,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noResultSet => 'クエリは結果セットを返しませんでした';
 
   @override
-  String get runQueryHint => 'Ctrl+Enter でクエリを実行';
+  String runQueryHint(String shortcut) {
+    return '$shortcut でクエリを実行';
+  }
 
   @override
   String get noRows => '行がありません';
@@ -613,7 +623,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get countRows => '行数をカウント';
 
   @override
-  String get reloadTooltip => '再読み込み (Ctrl+Enter)';
+  String get reloadTooltip => '再読み込み';
 
   @override
   String get autoRefresh => '自動更新';
@@ -632,22 +642,22 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get stopTooltip => '停止 (Ctrl+F2)';
+  String get stopTooltip => '停止';
 
   @override
-  String get addRowTooltip => '行を追加 (Alt+Insert)';
+  String get addRowTooltip => '行を追加';
 
   @override
-  String get deleteRowsTooltip => '選択した行を削除または復元 (Ctrl+Y)';
+  String get deleteRowsTooltip => '選択した行を削除または復元';
 
   @override
-  String get revertTooltip => '変更を元に戻す (Ctrl+Alt+Z)';
+  String get revertTooltip => '変更を元に戻す';
 
   @override
   String get previewChangesTooltip => '変更をプレビュー';
 
   @override
-  String get submitTooltip => '送信 (Ctrl+Enter)';
+  String get submitTooltip => '送信';
 
   @override
   String get transactionAuto => 'Tx：自動';
@@ -692,13 +702,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get refusedQueryRunning => 'クエリを実行中です';
 
   @override
-  String get runStatementTooltip => 'キャレット位置のステートメントを実行 (Ctrl+Enter)';
+  String get runStatementTooltip => 'キャレット位置のステートメントを実行';
 
   @override
-  String get runAllTooltip => 'すべてのステートメントを実行 (Ctrl+Shift+Enter)';
+  String get runAllTooltip => 'すべてのステートメントを実行';
 
   @override
-  String get historyTooltip => 'クエリ履歴 (Ctrl+H)';
+  String get historyTooltip => 'クエリ履歴';
 
   @override
   String get historyTitle => 'クエリ履歴';
@@ -857,4 +867,165 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get monospaceTag => '等幅';
+
+  @override
+  String get settingsCategoryKeymap => 'キーマップ';
+
+  @override
+  String get keymapKeywords => 'ショートカット, キーボードショートカット, ホットキー, キー割り当て, キーボード';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => '▶ ボタンでクエリを実行';
+
+  @override
+  String get noShortcut => 'ショートカットなし';
+
+  @override
+  String get addShortcutTooltip => 'ショートカットを追加';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return '$shortcut を削除';
+  }
+
+  @override
+  String get resetShortcutsTooltip => '既定のショートカットに戻す';
+
+  @override
+  String get pressShortcut => 'ショートカットを押してください…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut には Ctrl、Alt、Super のいずれかが必要です';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut はすでに「$command」に割り当てられています。';
+  }
+
+  @override
+  String get reassignShortcut => '割り当て直す';
+
+  @override
+  String get findByShortcutTooltip => 'ショートカットからアクションを検索';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return '$shortcut に割り当てられたアクションはありません';
+  }
+
+  @override
+  String get commandOpenFileTitle => 'データベースファイルを開く';
+
+  @override
+  String get commandOpenFileDescription => 'データベースファイルを選んでデータソースとして追加します。';
+
+  @override
+  String get commandNewConsoleTitle => '新しいコンソール';
+
+  @override
+  String get commandNewConsoleDescription => '現在のタブのデータソースでコンソールを開きます。';
+
+  @override
+  String get commandCloseTabTitle => 'タブを閉じる';
+
+  @override
+  String get commandCloseTabDescription => '現在のタブを閉じます。';
+
+  @override
+  String get commandNextTabTitle => '次のタブ';
+
+  @override
+  String get commandNextTabDescription => '次のタブに切り替えます。';
+
+  @override
+  String get commandPreviousTabTitle => '前のタブ';
+
+  @override
+  String get commandPreviousTabDescription => '前のタブに切り替えます。';
+
+  @override
+  String get commandRunQueryTitle => '実行';
+
+  @override
+  String get commandRunQueryDescription =>
+      'キャレット位置のステートメントを実行します。テーブルタブでは保留中の変更を送信するか、行を再読み込みします。';
+
+  @override
+  String get commandRunScriptTitle => 'すべて実行';
+
+  @override
+  String get commandRunScriptDescription => 'コンソールのすべてのステートメントを実行します。';
+
+  @override
+  String get commandStopQueryTitle => '停止';
+
+  @override
+  String get commandStopQueryDescription => '実行中のクエリを停止します。';
+
+  @override
+  String get commandOpenHistoryTitle => 'クエリ履歴';
+
+  @override
+  String get commandOpenHistoryDescription => 'コンソールで実行したクエリを表示します。';
+
+  @override
+  String get commandRefreshSchemaTitle => 'データベースツリーを更新';
+
+  @override
+  String get commandRefreshSchemaDescription => '現在のタブのデータソースのツリーを再読み込みします。';
+
+  @override
+  String get commandOpenSettingsTitle => '設定';
+
+  @override
+  String get commandOpenSettingsDescription => '設定を開きます。';
+
+  @override
+  String get commandZoomInTitle => '拡大';
+
+  @override
+  String get commandZoomInDescription => 'インターフェース全体を大きくします。';
+
+  @override
+  String get commandZoomOutTitle => '縮小';
+
+  @override
+  String get commandZoomOutDescription => 'インターフェース全体を小さくします。';
+
+  @override
+  String get commandZoomResetTitle => 'ズームをリセット';
+
+  @override
+  String get commandZoomResetDescription => 'インターフェースを 100% で表示します。';
+
+  @override
+  String get commandAddRowTitle => '行を追加';
+
+  @override
+  String get commandAddRowDescription => '編集中のテーブルに行を追加します。';
+
+  @override
+  String get commandDeleteRowsTitle => '行を削除';
+
+  @override
+  String get commandDeleteRowsDescription => '選択した行に削除の印を付けるか、元に戻します。';
+
+  @override
+  String get commandSetNullTitle => 'NULL に設定';
+
+  @override
+  String get commandSetNullDescription => '選択したセルを NULL にします。';
+
+  @override
+  String get commandRevertChangesTitle => '変更を元に戻す';
+
+  @override
+  String get commandRevertChangesDescription => 'テーブルの保留中の変更を破棄します。';
 }

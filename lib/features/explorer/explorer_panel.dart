@@ -13,8 +13,10 @@ import '../../core/fuzzy_match.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../l10n/l10n.dart';
+import '../../state/keymap.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
+import '../../state/settings.dart';
 import '../../state/session.dart';
 import '../../state/workspace.dart';
 import '../search/speed_search.dart';
@@ -517,6 +519,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                     driver.isServer
                         ? context.l10n.addServerSource(driver.label)
                         : context.l10n.addFileSource(driver.label),
+                    detail: driver.isServer
+                        ? null
+                        : ref
+                              .read(keymapProvider)
+                              .primary(Command.openFile)
+                              ?.label,
                   ),
               ],
             ),

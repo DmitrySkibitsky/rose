@@ -8,16 +8,19 @@ import '../../app/system_fonts.dart';
 import '../../app/ui_scale.dart';
 import '../../l10n/l10n.dart';
 import '../../state/color_themes.dart';
+import '../../state/keymap.dart';
 import '../../state/settings.dart';
 import '../query/result_panel.dart';
 import 'font_choice.dart';
+import 'keymap_settings.dart';
 
 /// The groups the settings page lists on its left.
 enum SettingsCategory {
   appearance(Icons.palette_outlined),
   tabs(Icons.tab_outlined),
   dataViews(Icons.grid_on_outlined),
-  editor(Icons.code);
+  editor(Icons.code),
+  keymap(Icons.keyboard_outlined);
 
   const SettingsCategory(this.icon);
 
@@ -28,6 +31,7 @@ enum SettingsCategory {
     tabs => l.settingsCategoryTabs,
     dataViews => l.settingsCategoryDataViews,
     editor => l.settingsCategoryEditor,
+    keymap => l.settingsCategoryKeymap,
   };
 }
 
@@ -40,6 +44,7 @@ class SettingEntry {
     required this.options,
     required this.keywords,
     required this.control,
+    this.command,
   });
 
   final SettingsCategory category;
@@ -57,6 +62,9 @@ class SettingEntry {
   /// Shows [settings]' value and passes a changed copy to [update].
   final Widget Function(AppSettings settings, ValueChanged<AppSettings> update)
   control;
+
+  /// The command whose shortcuts the entry edits.
+  final Command? command;
 
   /// Whether every word of [query] occurs in the category, title,
   /// description, options or keywords of this entry or of [alsoIn] (the
@@ -103,23 +111,49 @@ String _pageSize(AppLocalizations l, int? rows) =>
 
 /// The settings found by [query], in the language of [l]. A word matches in
 /// that language or in English: the English names of settings and values
-/// find them in any language.
-List<SettingEntry> findSettings(String query, AppLocalizations l) {
-  final shown = settingEntries(l);
-  final english = settingEntries(englishStrings);
+/// find them in any language. The commands' entries show and find their
+/// shortcuts in [keymap].
+List<SettingEntry> findSettings(
+  String query,
+  AppLocalizations l, [
+  Keymap keymap = const Keymap(),
+]) {
+  final shown = settingEntries(l, keymap);
+  final english = settingEntries(englishStrings, keymap);
   return [
     for (final (i, e) in shown.indexed)
       if (e.matches(query, l, alsoIn: english[i])) e,
   ];
 }
 
-/// Every setting in the language of [l], in the order the page shows them.
-List<SettingEntry> settingEntries(AppLocalizations l) =>
-    _entries[l.localeName] ??= _build(l);
+/// The commands bound to [combo] in [keymap], as entries of the settings
+/// in the language of [l].
+List<SettingEntry> findShortcut(
+  KeyCombo combo,
+  AppLocalizations l,
+  Keymap keymap,
+) => [
+  for (final e in settingEntries(l, keymap))
+    if (e.command case final command? when keymap.of(command).contains(combo))
+      e,
+];
 
-final _entries = <String, List<SettingEntry>>{};
+/// Every setting in the language of [l], in the order the page shows them,
+/// with the shortcuts of [keymap].
+List<SettingEntry> settingEntries(
+  AppLocalizations l, [
+  Keymap keymap = const Keymap(),
+]) {
+  final cached = _entries[l.localeName];
+  if (cached != null && cached.$1 == keymap) return cached.$2;
+  final entries = _build(l, keymap);
+  _entries[l.localeName] = (keymap, entries);
+  return entries;
+}
 
-List<SettingEntry> _build(AppLocalizations l) => [
+final _entries = <String, (Keymap, List<SettingEntry>)>{};
+
+List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
   SettingEntry(
     category: SettingsCategory.appearance,
     title: l.settingLanguageTitle,
@@ -226,7 +260,19 @@ List<SettingEntry> _build(AppLocalizations l) => [
   SettingEntry(
     category: SettingsCategory.appearance,
     title: l.settingInterfaceScaleTitle,
-    description: l.settingInterfaceScaleDescription,
+    description: switch ((
+      keymap.primary(Command.zoomIn),
+      keymap.primary(Command.zoomOut),
+      keymap.primary(Command.zoomReset),
+    )) {
+      (final zoomIn?, final zoomOut?, final reset?) =>
+        l.settingInterfaceScaleDescriptionWithKeys(
+          zoomIn.label,
+          zoomOut.label,
+          reset.label,
+        ),
+      _ => l.settingInterfaceScaleDescription,
+    },
     options: [for (final s in UiScale.steps) _percent(s)],
     keywords: _words(l.settingInterfaceScaleKeywords),
     control: (settings, update) => SelectBox<double>(
@@ -325,6 +371,20 @@ List<SettingEntry> _build(AppLocalizations l) => [
       onChanged: (f) => update(settings.copyWith(editorFont: () => f)),
     ),
   ),
+  for (final command in Command.values)
+    SettingEntry(
+      category: SettingsCategory.keymap,
+      title: commandTitle(l, command),
+      description: commandDescription(l, command),
+      options: [for (final combo in keymap.of(command)) combo.label],
+      keywords: _words(l.keymapKeywords),
+      command: command,
+      control: (settings, update) => CommandShortcuts(
+        command: command,
+        keymap: settings.keymap,
+        onChanged: (k) => update(settings.copyWith(keymap: k)),
+      ),
+    ),
 ];
 
 /// A [FontChoice] that names the family the system's stands for.

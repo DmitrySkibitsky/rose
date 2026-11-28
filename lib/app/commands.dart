@@ -1,9 +1,11 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
+import '../state/keymap.dart';
+
 /// User commands. Widgets bind them to behaviour with [Actions]; the keys
-/// come from [defaultShortcuts], so one command serves the keyboard, the
-/// buttons and, later, a command palette or user-defined key maps.
+/// come from the [Keymap] through [shortcutsOf], so one command serves the
+/// keyboard, the buttons and, later, a command palette.
 class OpenFileIntent extends Intent {
   const OpenFileIntent();
 }
@@ -55,17 +57,6 @@ class RevertChangesIntent extends Intent {
   const RevertChangesIntent();
 }
 
-/// Bindings of a table tab's grid. They are not in [defaultShortcuts],
-/// which the SQL editor gives way to: Ctrl+Y stays the editor's own.
-const tableEditingShortcuts = <ShortcutActivator, Intent>{
-  SingleActivator(LogicalKeyboardKey.insert, alt: true): AddRowIntent(),
-  SingleActivator(LogicalKeyboardKey.keyY, control: true): DeleteRowsIntent(),
-  SingleActivator(LogicalKeyboardKey.keyN, control: true, alt: true):
-      SetNullIntent(),
-  SingleActivator(LogicalKeyboardKey.keyZ, control: true, alt: true):
-      RevertChangesIntent(),
-};
-
 /// Shows the console's query history.
 class OpenHistoryIntent extends Intent {
   const OpenHistoryIntent();
@@ -92,31 +83,41 @@ class ZoomIntent extends Intent {
   final int direction;
 }
 
-const defaultShortcuts = <ShortcutActivator, Intent>{
-  SingleActivator(LogicalKeyboardKey.keyO, control: true): OpenFileIntent(),
-  SingleActivator(LogicalKeyboardKey.keyT, control: true): NewConsoleIntent(),
-  SingleActivator(LogicalKeyboardKey.f4, control: true): CloseTabIntent(),
-  SingleActivator(LogicalKeyboardKey.keyW, control: true): CloseTabIntent(),
-  SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): NextTabIntent(),
-  SingleActivator(LogicalKeyboardKey.tab, control: true): NextTabIntent(),
-  SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): PreviousTabIntent(),
-  SingleActivator(LogicalKeyboardKey.tab, control: true, shift: true):
-      PreviousTabIntent(),
-  SingleActivator(LogicalKeyboardKey.enter, control: true): RunQueryIntent(),
-  SingleActivator(LogicalKeyboardKey.enter, control: true, shift: true):
-      RunScriptIntent(),
-  SingleActivator(LogicalKeyboardKey.f2, control: true): StopQueryIntent(),
-  SingleActivator(LogicalKeyboardKey.keyH, control: true): OpenHistoryIntent(),
-  SingleActivator(LogicalKeyboardKey.f5, control: true): RefreshSchemaIntent(),
-  SingleActivator(LogicalKeyboardKey.keyS, control: true, alt: true):
-      OpenSettingsIntent(),
-  SingleActivator(LogicalKeyboardKey.equal, control: true): ZoomIntent(1),
-  SingleActivator(LogicalKeyboardKey.equal, control: true, shift: true):
-      ZoomIntent(1),
-  SingleActivator(LogicalKeyboardKey.numpadAdd, control: true): ZoomIntent(1),
-  SingleActivator(LogicalKeyboardKey.minus, control: true): ZoomIntent(-1),
-  SingleActivator(LogicalKeyboardKey.numpadSubtract, control: true): ZoomIntent(
-    -1,
-  ),
-  SingleActivator(LogicalKeyboardKey.digit0, control: true): ZoomIntent(0),
+/// The intent [command] invokes.
+Intent intentOf(Command command) => switch (command) {
+  Command.openFile => const OpenFileIntent(),
+  Command.newConsole => const NewConsoleIntent(),
+  Command.closeTab => const CloseTabIntent(),
+  Command.nextTab => const NextTabIntent(),
+  Command.previousTab => const PreviousTabIntent(),
+  Command.runQuery => const RunQueryIntent(),
+  Command.runScript => const RunScriptIntent(),
+  Command.stopQuery => const StopQueryIntent(),
+  Command.openHistory => const OpenHistoryIntent(),
+  Command.refreshSchema => const RefreshSchemaIntent(),
+  Command.openSettings => const OpenSettingsIntent(),
+  Command.zoomIn => const ZoomIntent(1),
+  Command.zoomOut => const ZoomIntent(-1),
+  Command.zoomReset => const ZoomIntent(0),
+  Command.addRow => const AddRowIntent(),
+  Command.deleteRows => const DeleteRowsIntent(),
+  Command.setNull => const SetNullIntent(),
+  Command.revertChanges => const RevertChangesIntent(),
 };
+
+/// The [Shortcuts] of the commands in [scope]. The SQL editor gives way to
+/// the workspace's; a table tab's are not taken from it (its own Ctrl+Y
+/// stays).
+Map<ShortcutActivator, Intent> shortcutsOf(Keymap keymap, CommandScope scope) =>
+    {
+      for (final command in Command.values)
+        if (command.scope == scope)
+          for (final combo in keymap.of(command)) combo: intentOf(command),
+    };
+
+extension ShortcutTooltips on AppLocalizations {
+  /// [action] followed by [combo], for a tooltip; [action] alone for a
+  /// command without a shortcut.
+  String withShortcut(String action, KeyCombo? combo) =>
+      combo == null ? action : actionWithShortcut(action, combo.label);
+}

@@ -384,8 +384,35 @@ that narrows as the user types.
 ## Commands and shortcuts
 
 User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Shortcuts`. One
-action serves the menu, the keyboard and, later, a command palette, and the key map can become
-user-configurable without touching the actions.
+action serves the menu, the keyboard and, later, a command palette.
+
+The keys come from the keymap (`lib/state/keymap.dart`), which the user edits in the settings:
+
+- Each command with a shortcut is a value of `Command`, with its scope (the workspace, or a
+  table tab being edited, whose shortcuts win there) and its default shortcuts.
+  `intentOf` (`lib/app/commands.dart`) gives its intent and `shortcutsOf` builds the
+  `Shortcuts` of a scope. A new command is a new value, its intent and its title and
+  description in the ARB files.
+- A shortcut (`KeyCombo`) is a key and the modifiers held with it. It matches the key's
+  position (`PhysicalKeyboardKey`), not what the key types, and is named by its US-layout label
+  (`Ctrl+Alt+S`): a shortcut stays on the same keys and has the same name under a Russian, a
+  German or a Dvorak layout, and in every interface language.
+- `Keymap` stores only the commands the user changed, as JSON in the `keymap` setting; the
+  others follow their defaults, so a default changed in a later version reaches them.
+- A shortcut belongs to one command at most, across scopes: a table tab's would hide the
+  workspace's. Recording one that another command has is refused with that command's name,
+  and **Reassign** moves it. A shortcut needs Ctrl, Alt or Super unless its key types nothing
+  by itself (F1–F12).
+- The SQL editor drops its own bindings that a workspace command uses (Ctrl+Enter runs a
+  query); a table tab's shortcuts do not take its keys (Ctrl+Y stays the editor's).
+- Tooltips and hints show a command's first shortcut from the keymap (`withShortcut`); no
+  interface string spells a command's keys. Keys that belong to a widget, not to a command
+  (the grid's arrows, Shift+Enter, Alt+Down, Escape in a field), are fixed.
+
+The keymap is a settings category with an entry per command: its shortcuts can be removed,
+added by pressing them, and reset to the defaults. The settings search finds a command by its
+title, description or shortcuts; the keyboard button next to it searches by a pressed shortcut
+instead and shows the command bound to it.
 
 ## Session
 

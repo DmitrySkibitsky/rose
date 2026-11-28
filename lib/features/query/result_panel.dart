@@ -6,6 +6,7 @@ import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
 import '../../l10n/l10n.dart';
+import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../app/app_theme.dart';
@@ -188,7 +189,10 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     );
     if (editing == null) return panel;
     return Shortcuts(
-      shortcuts: tableEditingShortcuts,
+      shortcuts: shortcutsOf(
+        ref.watch(keymapProvider),
+        CommandScope.tableEditing,
+      ),
       child: Actions(
         actions: {
           AddRowIntent: CallbackAction<AddRowIntent>(onInvoke: (_) => addRow()),
@@ -228,7 +232,10 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
           ? l.running
           : state.finished != null
           ? l.noResultSet
-          : l.runQueryHint;
+          : switch (ref.watch(keymapProvider).primary(Command.runQuery)) {
+              final combo? => l.runQueryHint(combo.label),
+              null => l.runQueryHintNoShortcut,
+            };
       return Center(
         child: Text(message, style: Theme.of(context).textTheme.bodyMedium),
       );

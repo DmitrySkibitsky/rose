@@ -113,7 +113,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingInterfaceScaleDescription =>
-      'La dimensione dell\'intera interfaccia. Ctrl+= e Ctrl+- ingrandiscono e riducono, Ctrl+0 ripristina.';
+      'La dimensione dell\'intera interfaccia.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return 'La dimensione dell\'intera interfaccia. $zoomIn e $zoomOut ingrandiscono e riducono, $reset ripristina.';
+  }
 
   @override
   String get settingInterfaceScaleKeywords =>
@@ -218,7 +227,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Fai doppio clic su un\'origine dati per aprire una console, o su una tabella per vederne i dati';
 
   @override
-  String get settingsButtonTooltip => 'Impostazioni (Ctrl+Alt+S)';
+  String get settingsButtonTooltip => 'Impostazioni';
 
   @override
   String get allTabsTooltip => 'Tutte le schede';
@@ -227,7 +236,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noMatchingTabs => 'Nessuna scheda corrispondente';
 
   @override
-  String get closeTabTooltip => 'Chiudi (Ctrl+F4)';
+  String get closeTabTooltip => 'Chiudi';
 
   @override
   String get numberSmaller => 'Diminuisci';
@@ -275,7 +284,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String addFileSource(String driver) {
-    return 'File $driver…  (Ctrl+O)';
+    return 'File $driver…';
   }
 
   @override
@@ -440,7 +449,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noResultSet => 'La query non ha restituito alcun result set';
 
   @override
-  String get runQueryHint => 'Esegui una query con Ctrl+Enter';
+  String runQueryHint(String shortcut) {
+    return 'Esegui una query con $shortcut';
+  }
 
   @override
   String get noRows => 'Nessuna riga';
@@ -637,7 +648,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get countRows => 'Conta righe';
 
   @override
-  String get reloadTooltip => 'Ricarica (Ctrl+Enter)';
+  String get reloadTooltip => 'Ricarica';
 
   @override
   String get autoRefresh => 'Aggiornamento automatico';
@@ -656,23 +667,22 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get stopTooltip => 'Interrompi (Ctrl+F2)';
+  String get stopTooltip => 'Interrompi';
 
   @override
-  String get addRowTooltip => 'Aggiungi riga (Alt+Insert)';
+  String get addRowTooltip => 'Aggiungi riga';
 
   @override
-  String get deleteRowsTooltip =>
-      'Elimina o ripristina le righe selezionate (Ctrl+Y)';
+  String get deleteRowsTooltip => 'Elimina o ripristina le righe selezionate';
 
   @override
-  String get revertTooltip => 'Annulla le modifiche (Ctrl+Alt+Z)';
+  String get revertTooltip => 'Annulla le modifiche';
 
   @override
   String get previewChangesTooltip => 'Anteprima delle modifiche';
 
   @override
-  String get submitTooltip => 'Applica (Ctrl+Enter)';
+  String get submitTooltip => 'Applica';
 
   @override
   String get transactionAuto => 'Tx: Auto';
@@ -719,14 +729,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get refusedQueryRunning => 'Una query è in esecuzione';
 
   @override
-  String get runStatementTooltip =>
-      'Esegui l\'istruzione al cursore (Ctrl+Enter)';
+  String get runStatementTooltip => 'Esegui l\'istruzione al cursore';
 
   @override
-  String get runAllTooltip => 'Esegui tutte le istruzioni (Ctrl+Shift+Enter)';
+  String get runAllTooltip => 'Esegui tutte le istruzioni';
 
   @override
-  String get historyTooltip => 'Cronologia delle query (Ctrl+H)';
+  String get historyTooltip => 'Cronologia delle query';
 
   @override
   String get historyTitle => 'Cronologia delle query';
@@ -894,4 +903,176 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get monospaceTag => 'mono';
+
+  @override
+  String get settingsCategoryKeymap => 'Scorciatoie da tastiera';
+
+  @override
+  String get keymapKeywords =>
+      'scorciatoia, scorciatoia da tastiera, tasto rapido, combinazione di tasti, tastiera';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => 'Esegui una query con il pulsante ▶';
+
+  @override
+  String get noShortcut => 'Nessuna scorciatoia';
+
+  @override
+  String get addShortcutTooltip => 'Aggiungi una scorciatoia';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return 'Rimuovi $shortcut';
+  }
+
+  @override
+  String get resetShortcutsTooltip => 'Ripristina le scorciatoie predefinite';
+
+  @override
+  String get pressShortcut => 'Premi una scorciatoia…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut richiede Ctrl, Alt o Super';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut è già assegnata a «$command».';
+  }
+
+  @override
+  String get reassignShortcut => 'Riassegna';
+
+  @override
+  String get findByShortcutTooltip => 'Trova un’azione dalla sua scorciatoia';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return 'Nessuna azione usa $shortcut';
+  }
+
+  @override
+  String get commandOpenFileTitle => 'Apri file di database';
+
+  @override
+  String get commandOpenFileDescription =>
+      'Chiede un file di database e lo aggiunge come origine dati.';
+
+  @override
+  String get commandNewConsoleTitle => 'Nuova console';
+
+  @override
+  String get commandNewConsoleDescription =>
+      'Apre una console sull’origine dati della scheda corrente.';
+
+  @override
+  String get commandCloseTabTitle => 'Chiudi scheda';
+
+  @override
+  String get commandCloseTabDescription => 'Chiude la scheda corrente.';
+
+  @override
+  String get commandNextTabTitle => 'Scheda successiva';
+
+  @override
+  String get commandNextTabDescription => 'Passa alla scheda successiva.';
+
+  @override
+  String get commandPreviousTabTitle => 'Scheda precedente';
+
+  @override
+  String get commandPreviousTabDescription => 'Passa alla scheda precedente.';
+
+  @override
+  String get commandRunQueryTitle => 'Esegui';
+
+  @override
+  String get commandRunQueryDescription =>
+      'Esegue l’istruzione al cursore. In una scheda di tabella, applica le modifiche in sospeso o ricarica le righe.';
+
+  @override
+  String get commandRunScriptTitle => 'Esegui tutto';
+
+  @override
+  String get commandRunScriptDescription =>
+      'Esegue tutte le istruzioni della console.';
+
+  @override
+  String get commandStopQueryTitle => 'Interrompi';
+
+  @override
+  String get commandStopQueryDescription =>
+      'Interrompe la query in esecuzione.';
+
+  @override
+  String get commandOpenHistoryTitle => 'Cronologia delle query';
+
+  @override
+  String get commandOpenHistoryDescription =>
+      'Mostra le query eseguite nella console.';
+
+  @override
+  String get commandRefreshSchemaTitle => 'Aggiorna l’albero del database';
+
+  @override
+  String get commandRefreshSchemaDescription =>
+      'Ricarica l’albero dell’origine dati della scheda corrente.';
+
+  @override
+  String get commandOpenSettingsTitle => 'Impostazioni';
+
+  @override
+  String get commandOpenSettingsDescription => 'Apre le impostazioni.';
+
+  @override
+  String get commandZoomInTitle => 'Ingrandisci';
+
+  @override
+  String get commandZoomInDescription => 'Ingrandisce l’intera interfaccia.';
+
+  @override
+  String get commandZoomOutTitle => 'Riduci';
+
+  @override
+  String get commandZoomOutDescription => 'Riduce l’intera interfaccia.';
+
+  @override
+  String get commandZoomResetTitle => 'Ripristina zoom';
+
+  @override
+  String get commandZoomResetDescription => 'Mostra l’interfaccia al 100%.';
+
+  @override
+  String get commandAddRowTitle => 'Aggiungi riga';
+
+  @override
+  String get commandAddRowDescription =>
+      'Aggiunge una riga alla tabella in modifica.';
+
+  @override
+  String get commandDeleteRowsTitle => 'Elimina righe';
+
+  @override
+  String get commandDeleteRowsDescription =>
+      'Contrassegna le righe selezionate per l’eliminazione, o le ripristina.';
+
+  @override
+  String get commandSetNullTitle => 'Imposta NULL';
+
+  @override
+  String get commandSetNullDescription =>
+      'Imposta a NULL le celle selezionate.';
+
+  @override
+  String get commandRevertChangesTitle => 'Annulla le modifiche';
+
+  @override
+  String get commandRevertChangesDescription =>
+      'Scarta le modifiche in sospeso della tabella.';
 }

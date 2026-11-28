@@ -117,6 +117,10 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - The tabs, each console's text and the tree's open nodes and scroll are restored on start
   (`docs/architecture.md#session`). What changes on every key or scroll step is written through
   `SessionWriter`, which also writes on exit; a restored tab connects when it is first shown.
+- Shortcuts come from the keymap (`lib/state/keymap.dart`, `docs/architecture.md#commands-and-shortcuts`):
+  a command is a `Command` value with its defaults, matched by physical key and named by
+  its US-layout keys. Never write a command's keys into an interface string or a
+  `SingleActivator`; tooltips take them from `keymapProvider`.
 - `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up
   option such as `WINGBASE_AUTOBENCH`).
 - Interface text lives in `lib/l10n/app_en.arb` and its translations, read with `context.l10n`;

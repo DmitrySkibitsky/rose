@@ -23,6 +23,7 @@ import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
 import 'package:wingbase/features/settings/font_choice.dart';
+import 'package:wingbase/features/settings/settings_catalog.dart';
 import 'package:wingbase/features/settings/settings_page.dart';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/core/table_data.dart';
@@ -35,6 +36,7 @@ import 'package:wingbase/grid/temporal_picker.dart';
 import 'package:wingbase/l10n/l10n.dart';
 import 'package:wingbase/main.dart' show WingbaseApp;
 import 'package:wingbase/state/color_themes.dart';
+import 'package:wingbase/state/keymap.dart';
 import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/query_tab.dart';
@@ -1004,6 +1006,167 @@ void main() {
           .update(settings.copyWith(themeMode: ThemeMode.light));
       await tester.pumpAndSettle();
       expect(surface(), ColorTheme.solarizedLight.palette.background);
+    });
+
+    group('keymap', () {
+      Future<void> openKeymap(WidgetTester tester) async {
+        await openSettings(tester);
+        await tester.tap(find.widgetWithText(NavItem, 'Keymap'));
+        await tester.pumpAndSettle();
+      }
+
+      Finder row(String command) =>
+          find.byKey(ValueKey((SettingsCategory.keymap, command)));
+
+      Future<void> press(
+        WidgetTester tester,
+        LogicalKeyboardKey key, {
+        bool shift = false,
+        PhysicalKeyboardKey? physicalKey,
+      }) async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyDownEvent(key, physicalKey: physicalKey);
+        await tester.sendKeyUpEvent(key, physicalKey: physicalKey);
+        if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> record(WidgetTester tester, String command) async {
+        await tester.tap(
+          find.descendant(
+            of: row(command),
+            matching: find.byTooltip('Add a shortcut'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testDesktop('a recorded shortcut runs its command and is saved', (
+        tester,
+      ) async {
+        final container = await pumpApp(tester);
+        await openKeymap(tester);
+        await record(tester, 'Query history');
+        expect(find.text('Press a shortcut…'), findsOneWidget);
+        await press(tester, LogicalKeyboardKey.keyK, shift: true);
+        expect(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.text('Ctrl+Shift+K'),
+          ),
+          findsOneWidget,
+        );
+        expect(db.setting('keymap'), contains('control+shift+k'));
+        expect(
+          container
+              .read(keymapProvider)
+              .commandOf(
+                const KeyCombo(ShortcutKey.k, control: true, shift: true),
+              ),
+          Command.openHistory,
+        );
+
+        await tester.tap(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.byTooltip('Remove Ctrl+H'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(container.read(keymapProvider).of(Command.openHistory), [
+          const KeyCombo(ShortcutKey.k, control: true, shift: true),
+        ]);
+        await tester.tap(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.byTooltip('Restore the default shortcuts'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(container.read(keymapProvider), const Keymap());
+        expect(db.setting('keymap'), '{}');
+      });
+
+      testDesktop('a shortcut of another command is refused until it is '
+          'reassigned, under any keyboard layout', (tester) async {
+        final container = await pumpApp(tester);
+        await openKeymap(tester);
+        final tabs = container.read(workspaceProvider).tabs.length;
+        await record(tester, 'New console');
+        // Ctrl with the key at W, which types a comma on a Dvorak layout.
+        await press(
+          tester,
+          LogicalKeyboardKey.comma,
+          physicalKey: PhysicalKeyboardKey.keyW,
+        );
+        expect(
+          container.read(workspaceProvider).active,
+          isA<SettingsTab>(),
+          reason: 'recording keeps Ctrl+W from closing the tab',
+        );
+        expect(
+          find.text('Ctrl+W is already bound to “Close tab”.'),
+          findsOneWidget,
+        );
+        expect(container.read(keymapProvider), const Keymap());
+
+        await tester.tap(find.text('Reassign'));
+        await tester.pumpAndSettle();
+        final keymap = container.read(keymapProvider);
+        expect(keymap.of(Command.closeTab), [
+          const KeyCombo(ShortcutKey.f4, control: true),
+        ]);
+        expect(
+          keymap.commandOf(const KeyCombo(ShortcutKey.w, control: true)),
+          Command.newConsole,
+        );
+
+        await press(tester, LogicalKeyboardKey.keyW);
+        expect(container.read(workspaceProvider).tabs, hasLength(tabs + 1));
+        expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
+      });
+
+      testDesktop('a key that would type is refused', (tester) async {
+        final container = await pumpApp(tester);
+        await openKeymap(tester);
+        await record(tester, 'Run');
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyQ);
+        await tester.pumpAndSettle();
+        expect(find.text('Q needs Ctrl, Alt or Super'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('Press a shortcut…'), findsNothing);
+        expect(container.read(keymapProvider), const Keymap());
+      });
+
+      testDesktop('a pressed shortcut finds the command bound to it', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openSettings(tester);
+        await tester.tap(find.byTooltip('Find an action by its shortcut'));
+        await tester.pumpAndSettle();
+        expect(find.text('Press a shortcut…'), findsOneWidget);
+        await press(tester, LogicalKeyboardKey.keyW);
+        expect(find.text('Ctrl+W'), findsWidgets);
+        final shown = [
+          for (final title in ['Close tab', 'New console', 'Theme'])
+            if (row(title).evaluate().isNotEmpty ||
+                find.text(title).evaluate().isNotEmpty)
+              title,
+        ];
+        expect(shown, ['Close tab']);
+
+        await press(tester, LogicalKeyboardKey.keyQ);
+        expect(find.text('No action is bound to Ctrl+Q'), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(settingsSearch(), findsOneWidget);
+        expect(find.text('Theme'), findsOneWidget);
+      });
     });
   });
 

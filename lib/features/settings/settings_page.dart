@@ -11,15 +11,18 @@ import '../../app/panel.dart';
 import '../../app/split_view.dart';
 import '../../app/tab_focus.dart';
 import '../../l10n/l10n.dart';
+import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../search/speed_search.dart';
+import 'keymap_settings.dart';
 import 'settings_catalog.dart';
 
 /// The settings tab: a search field over the categories on the left, the
 /// chosen category's settings on the right. Every change applies and is
-/// saved at once.
+/// saved at once. The search can instead take a pressed shortcut and show
+/// the command it is bound to.
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key, required this.tab});
 
@@ -32,7 +35,14 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   final _search = TextEditingController();
   final _searchFocus = FocusNode(debugLabel: 'Settings search');
+  final _shortcutFocus = FocusNode(debugLabel: 'Settings shortcut search');
   SettingsCategory _category = SettingsCategory.values.first;
+
+  /// Whether the search takes a shortcut instead of words.
+  bool _byShortcut = false;
+
+  /// The shortcut searched for, once one is pressed.
+  KeyCombo? _shortcut;
   ValueNotifier<int>? _focusRequests;
 
   @override
@@ -59,6 +69,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     _focusRequests?.removeListener(_takeFocusIfActive);
     _search.dispose();
     _searchFocus.dispose();
+    _shortcutFocus.dispose();
     super.dispose();
   }
 
@@ -69,8 +80,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   void _takeFocusIfActive() {
     if (ref.read(workspaceProvider).activeId == widget.tab.id) {
-      _searchFocus.requestFocus();
+      (_byShortcut ? _shortcutFocus : _searchFocus).requestFocus();
     }
+  }
+
+  void _searchByShortcut(bool on) {
+    setState(() {
+      _byShortcut = on;
+      _shortcut = null;
+    });
+    // After the frame: the field that takes the focus is not built yet.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) (on ? _shortcutFocus : _searchFocus).requestFocus();
+    });
   }
 
   @override
@@ -86,9 +108,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final settings = ref.watch(settingsProvider);
     void update(AppSettings next) =>
         ref.read(settingsProvider.notifier).update(next);
-    final query = _search.text;
+    final query = _byShortcut ? '' : _search.text;
     final l = context.l10n;
-    final found = findSettings(query, l);
+    final shortcut = _shortcut;
+    final found = !_byShortcut
+        ? findSettings(query, l, settings.keymap)
+        : shortcut == null
+        ? [
+            for (final e in settingEntries(l, settings.keymap))
+              if (e.category == SettingsCategory.keymap) e,
+          ]
+        : findShortcut(shortcut, l, settings.keymap);
     final categories = [
       for (final c in SettingsCategory.values)
         if (found.any((e) => e.category == c)) c,
@@ -123,7 +153,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           body: shown == null
               ? Center(
                   child: Text(
-                    l.settingsNoMatch(query.trim()),
+                    shortcut != null
+                        ? l.shortcutNotBound(shortcut.label)
+                        : l.settingsNoMatch(query.trim()),
                     style: theme.textTheme.bodyMedium,
                   ),
                 )
@@ -139,7 +171,36 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
         second: Panel(
           headerPadding: PanelHeader.fieldPadding,
-          header: _SearchField(controller: _search, focusNode: _searchFocus),
+          header: Row(
+            spacing: 4,
+            children: [
+              Expanded(
+                child: _byShortcut
+                    ? ShortcutSearchBox(
+                        focusNode: _shortcutFocus,
+                        combo: shortcut,
+                        onCombo: (c) => setState(() => _shortcut = c),
+                        onCancel: () => _searchByShortcut(false),
+                      )
+                    : _SearchField(
+                        controller: _search,
+                        focusNode: _searchFocus,
+                      ),
+              ),
+              IconButton(
+                tooltip: l.findByShortcutTooltip,
+                iconSize: 18,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 28,
+                  height: 28,
+                ),
+                isSelected: _byShortcut,
+                onPressed: () => _searchByShortcut(!_byShortcut),
+                icon: const Icon(Icons.keyboard_outlined),
+              ),
+            ],
+          ),
           body: ListView(
             padding: const EdgeInsets.all(Panel.inset),
             children: [
@@ -306,6 +367,8 @@ class _CategoryView extends StatelessWidget {
     final rows = [
       for (final entry in entries)
         Padding(
+          // Keeps a command's recording with it when a search moves rows.
+          key: ValueKey((entry.category, entry.title)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: _SettingLayout(
             minTextWidth: UiFont.of(context).scale(200),

@@ -110,8 +110,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingInterfaceScaleTitle => 'Масштаб інтерфейсу';
 
   @override
-  String get settingInterfaceScaleDescription =>
-      'Розмір усього інтерфейсу. Ctrl+= і Ctrl+- змінюють масштаб, Ctrl+0 скидає.';
+  String get settingInterfaceScaleDescription => 'Розмір усього інтерфейсу.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return 'Розмір усього інтерфейсу. $zoomIn і $zoomOut змінюють масштаб, $reset скидає.';
+  }
 
   @override
   String get settingInterfaceScaleKeywords =>
@@ -217,7 +225,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Двічі клацніть джерело даних, щоб відкрити консоль, або таблицю, щоб переглянути її дані';
 
   @override
-  String get settingsButtonTooltip => 'Налаштування (Ctrl+Alt+S)';
+  String get settingsButtonTooltip => 'Налаштування';
 
   @override
   String get allTabsTooltip => 'Усі вкладки';
@@ -226,7 +234,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noMatchingTabs => 'Вкладок не знайдено';
 
   @override
-  String get closeTabTooltip => 'Закрити (Ctrl+F4)';
+  String get closeTabTooltip => 'Закрити';
 
   @override
   String get numberSmaller => 'Менше';
@@ -274,7 +282,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String addFileSource(String driver) {
-    return 'Файл $driver…  (Ctrl+O)';
+    return 'Файл $driver…';
   }
 
   @override
@@ -438,7 +446,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noResultSet => 'Запит не повернув результату';
 
   @override
-  String get runQueryHint => 'Виконайте запит за допомогою Ctrl+Enter';
+  String runQueryHint(String shortcut) {
+    return 'Виконайте запит за допомогою $shortcut';
+  }
 
   @override
   String get noRows => 'Немає рядків';
@@ -646,7 +656,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get countRows => 'Підрахувати рядки';
 
   @override
-  String get reloadTooltip => 'Перезавантажити (Ctrl+Enter)';
+  String get reloadTooltip => 'Перезавантажити';
 
   @override
   String get autoRefresh => 'Автооновлення';
@@ -665,23 +675,22 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get stopTooltip => 'Зупинити (Ctrl+F2)';
+  String get stopTooltip => 'Зупинити';
 
   @override
-  String get addRowTooltip => 'Додати рядок (Alt+Insert)';
+  String get addRowTooltip => 'Додати рядок';
 
   @override
-  String get deleteRowsTooltip =>
-      'Видалити або відновити вибрані рядки (Ctrl+Y)';
+  String get deleteRowsTooltip => 'Видалити або відновити вибрані рядки';
 
   @override
-  String get revertTooltip => 'Скасувати зміни (Ctrl+Alt+Z)';
+  String get revertTooltip => 'Скасувати зміни';
 
   @override
   String get previewChangesTooltip => 'Переглянути зміни';
 
   @override
-  String get submitTooltip => 'Застосувати (Ctrl+Enter)';
+  String get submitTooltip => 'Застосувати';
 
   @override
   String get transactionAuto => 'Tx: Авто';
@@ -727,13 +736,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get refusedQueryRunning => 'Виконується запит';
 
   @override
-  String get runStatementTooltip => 'Виконати вираз під курсором (Ctrl+Enter)';
+  String get runStatementTooltip => 'Виконати вираз під курсором';
 
   @override
-  String get runAllTooltip => 'Виконати всі вирази (Ctrl+Shift+Enter)';
+  String get runAllTooltip => 'Виконати всі вирази';
 
   @override
-  String get historyTooltip => 'Історія запитів (Ctrl+H)';
+  String get historyTooltip => 'Історія запитів';
 
   @override
   String get historyTitle => 'Історія запитів';
@@ -913,4 +922,175 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get monospaceTag => 'моно';
+
+  @override
+  String get settingsCategoryKeymap => 'Сполучення клавіш';
+
+  @override
+  String get keymapKeywords =>
+      'гарячі клавіші, сполучення клавіш, шорткат, клавіатура, прив’язка';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => 'Виконайте запит кнопкою ▶';
+
+  @override
+  String get noShortcut => 'Немає сполучення';
+
+  @override
+  String get addShortcutTooltip => 'Додати сполучення';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return 'Видалити $shortcut';
+  }
+
+  @override
+  String get resetShortcutsTooltip => 'Повернути типові сполучення';
+
+  @override
+  String get pressShortcut => 'Натисніть сполучення…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut треба натискати з Ctrl, Alt або Super';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut вже призначено на «$command».';
+  }
+
+  @override
+  String get reassignShortcut => 'Перепризначити';
+
+  @override
+  String get findByShortcutTooltip => 'Знайти дію за сполученням клавіш';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return 'На $shortcut нічого не призначено';
+  }
+
+  @override
+  String get commandOpenFileTitle => 'Відкрити файл бази даних';
+
+  @override
+  String get commandOpenFileDescription =>
+      'Запитує файл бази даних і додає його як джерело даних.';
+
+  @override
+  String get commandNewConsoleTitle => 'Нова консоль';
+
+  @override
+  String get commandNewConsoleDescription =>
+      'Відкриває консоль для джерела даних поточної вкладки.';
+
+  @override
+  String get commandCloseTabTitle => 'Закрити вкладку';
+
+  @override
+  String get commandCloseTabDescription => 'Закриває поточну вкладку.';
+
+  @override
+  String get commandNextTabTitle => 'Наступна вкладка';
+
+  @override
+  String get commandNextTabDescription => 'Переходить на наступну вкладку.';
+
+  @override
+  String get commandPreviousTabTitle => 'Попередня вкладка';
+
+  @override
+  String get commandPreviousTabDescription =>
+      'Переходить на попередню вкладку.';
+
+  @override
+  String get commandRunQueryTitle => 'Виконати';
+
+  @override
+  String get commandRunQueryDescription =>
+      'Виконує вираз під курсором. У вкладці таблиці застосовує зміни або перезавантажує рядки.';
+
+  @override
+  String get commandRunScriptTitle => 'Виконати всі';
+
+  @override
+  String get commandRunScriptDescription => 'Виконує всі вирази в консолі.';
+
+  @override
+  String get commandStopQueryTitle => 'Зупинити';
+
+  @override
+  String get commandStopQueryDescription => 'Зупиняє запит, що виконується.';
+
+  @override
+  String get commandOpenHistoryTitle => 'Історія запитів';
+
+  @override
+  String get commandOpenHistoryDescription =>
+      'Показує запити, виконані в консолі.';
+
+  @override
+  String get commandRefreshSchemaTitle => 'Оновити дерево бази даних';
+
+  @override
+  String get commandRefreshSchemaDescription =>
+      'Перезавантажує дерево джерела даних поточної вкладки.';
+
+  @override
+  String get commandOpenSettingsTitle => 'Налаштування';
+
+  @override
+  String get commandOpenSettingsDescription => 'Відкриває налаштування.';
+
+  @override
+  String get commandZoomInTitle => 'Збільшити';
+
+  @override
+  String get commandZoomInDescription => 'Збільшує весь інтерфейс.';
+
+  @override
+  String get commandZoomOutTitle => 'Зменшити';
+
+  @override
+  String get commandZoomOutDescription => 'Зменшує весь інтерфейс.';
+
+  @override
+  String get commandZoomResetTitle => 'Скинути масштаб';
+
+  @override
+  String get commandZoomResetDescription =>
+      'Показує інтерфейс у масштабі 100%.';
+
+  @override
+  String get commandAddRowTitle => 'Додати рядок';
+
+  @override
+  String get commandAddRowDescription =>
+      'Додає рядок до таблиці, що редагується.';
+
+  @override
+  String get commandDeleteRowsTitle => 'Видалити рядки';
+
+  @override
+  String get commandDeleteRowsDescription =>
+      'Позначає вибрані рядки для видалення або відновлює їх.';
+
+  @override
+  String get commandSetNullTitle => 'Встановити NULL';
+
+  @override
+  String get commandSetNullDescription => 'Записує NULL у вибрані клітинки.';
+
+  @override
+  String get commandRevertChangesTitle => 'Скасувати зміни';
+
+  @override
+  String get commandRevertChangesDescription =>
+      'Відкидає незбережені зміни таблиці.';
 }

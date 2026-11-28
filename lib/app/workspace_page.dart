@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/explorer/explorer_panel.dart';
 import '../l10n/l10n.dart';
 import '../state/pane_sizes.dart';
+import '../state/keymap.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
 import '../state/session.dart';
@@ -133,7 +134,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
   Widget build(BuildContext context) {
     final workspace = ref.read(workspaceProvider.notifier);
     return Shortcuts(
-      shortcuts: defaultShortcuts,
+      shortcuts: shortcutsOf(ref.watch(keymapProvider), CommandScope.workspace),
       child: Actions(
         actions: {
           OpenFileIntent: CallbackAction<OpenFileIntent>(

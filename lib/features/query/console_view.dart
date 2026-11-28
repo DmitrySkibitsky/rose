@@ -11,6 +11,7 @@ import '../editor/text_positions.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/database_connection.dart';
+import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
 import '../../state/query_tab.dart';
@@ -216,6 +217,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(queryTabProvider(widget.tab.id));
+    final keymap = ref.watch(keymapProvider);
+    final l = context.l10n;
     ref.listen(queryTabProvider(widget.tab.id).select((s) => s.error), (
       _,
       error,
@@ -253,26 +256,38 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
             child: Row(
               children: [
                 IconButton(
-                  tooltip: context.l10n.runStatementTooltip,
+                  tooltip: l.withShortcut(
+                    l.runStatementTooltip,
+                    keymap.primary(Command.runQuery),
+                  ),
                   onPressed: !state.connected || state.isRunning ? null : _run,
                   icon: Icon(Icons.play_arrow, color: Colors.green.shade600),
                 ),
                 IconButton(
-                  tooltip: context.l10n.runAllTooltip,
+                  tooltip: l.withShortcut(
+                    l.runAllTooltip,
+                    keymap.primary(Command.runScript),
+                  ),
                   onPressed: !state.connected || state.isRunning
                       ? null
                       : _runAll,
                   icon: Icon(Icons.fast_forward, color: Colors.green.shade600),
                 ),
                 IconButton(
-                  tooltip: context.l10n.stopTooltip,
+                  tooltip: l.withShortcut(
+                    l.stopTooltip,
+                    keymap.primary(Command.stopQuery),
+                  ),
                   onPressed: state.isRunning || state.isPaused
                       ? _query.cancel
                       : null,
                   icon: const Icon(Icons.stop),
                 ),
                 IconButton(
-                  tooltip: context.l10n.historyTooltip,
+                  tooltip: l.withShortcut(
+                    l.historyTooltip,
+                    keymap.primary(Command.openHistory),
+                  ),
                   onPressed: _openHistory,
                   icon: const Icon(Icons.history),
                 ),

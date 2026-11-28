@@ -63,7 +63,22 @@
     "description": "Comma-separated search words of every font size setting, see settingLanguageKeywords."
   },
   "settingInterfaceScaleTitle": "Interface scale",
-  "settingInterfaceScaleDescription": "The size of the whole interface. Ctrl+= and Ctrl+- zoom, Ctrl+0 resets.",
+  "settingInterfaceScaleDescription": "The size of the whole interface.",
+  "settingInterfaceScaleDescriptionWithKeys": "The size of the whole interface. {zoomIn} and {zoomOut} zoom, {reset} resets.",
+  "@settingInterfaceScaleDescriptionWithKeys": {
+    "description": "The zoom commands' shortcuts, such as Ctrl+= and Ctrl+-.",
+    "placeholders": {
+      "zoomIn": {
+        "type": "String"
+      },
+      "zoomOut": {
+        "type": "String"
+      },
+      "reset": {
+        "type": "String"
+      }
+    }
+  },
   "settingInterfaceScaleKeywords": "zoom, magnify, dpi, bigger, smaller",
   "@settingInterfaceScaleKeywords": {
     "description": "Comma-separated search words, see settingLanguageKeywords."
@@ -137,10 +152,10 @@
   "fontNoMatch": "No fonts match.",
   "tabSearchHint": "Search tabs",
   "noTabsHint": "Double-click a data source to open a console, or a table to see its data",
-  "settingsButtonTooltip": "Settings (Ctrl+Alt+S)",
+  "settingsButtonTooltip": "Settings",
   "allTabsTooltip": "All tabs",
   "noMatchingTabs": "No matching tabs",
-  "closeTabTooltip": "Close (Ctrl+F4)",
+  "closeTabTooltip": "Close",
   "numberSmaller": "Smaller",
   "@numberSmaller": {
     "description": "Tooltip of the button that decreases a number."
@@ -172,7 +187,7 @@
       }
     }
   },
-  "addFileSource": "{driver} file…  (Ctrl+O)",
+  "addFileSource": "{driver} file…",
   "@addFileSource": {
     "description": "Menu item that adds a database file; driver is a product name such as SQLite.",
     "placeholders": {
@@ -331,7 +346,15 @@
   },
   "running": "Running…",
   "noResultSet": "The query returned no result set",
-  "runQueryHint": "Run a query with Ctrl+Enter",
+  "runQueryHint": "Run a query with {shortcut}",
+  "@runQueryHint": {
+    "description": "Shown in an empty result panel; shortcut is the Run command's, such as Ctrl+Enter.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
   "noRows": "No rows",
   "noRowsMatchFilter": "No rows match the filter",
   "runningRows": "Running… {rows} {count, plural, =1{row} other{rows}}",
@@ -537,7 +560,7 @@
   "lastPage": "Last page",
   "pageSize": "Page size",
   "countRows": "Count rows",
-  "reloadTooltip": "Reload (Ctrl+Enter)",
+  "reloadTooltip": "Reload",
   "autoRefresh": "Auto-refresh",
   "autoRefreshEvery": "Auto-refresh every {interval}",
   "@autoRefreshEvery": {
@@ -556,12 +579,12 @@
       }
     }
   },
-  "stopTooltip": "Stop (Ctrl+F2)",
-  "addRowTooltip": "Add row (Alt+Insert)",
-  "deleteRowsTooltip": "Delete or restore the selected rows (Ctrl+Y)",
-  "revertTooltip": "Revert the changes (Ctrl+Alt+Z)",
+  "stopTooltip": "Stop",
+  "addRowTooltip": "Add row",
+  "deleteRowsTooltip": "Delete or restore the selected rows",
+  "revertTooltip": "Revert the changes",
   "previewChangesTooltip": "Preview the changes",
-  "submitTooltip": "Submit (Ctrl+Enter)",
+  "submitTooltip": "Submit",
   "transactionAuto": "Tx: Auto",
   "@transactionAuto": {
     "description": "Transaction mode: every submit commits at once. Tx is short for transaction."
@@ -604,9 +627,9 @@
   },
   "refusedNotConnected": "Not connected",
   "refusedQueryRunning": "A query is running",
-  "runStatementTooltip": "Run the statement at the caret (Ctrl+Enter)",
-  "runAllTooltip": "Run all statements (Ctrl+Shift+Enter)",
-  "historyTooltip": "Query history (Ctrl+H)",
+  "runStatementTooltip": "Run the statement at the caret",
+  "runAllTooltip": "Run all statements",
+  "historyTooltip": "Query history",
   "historyTitle": "Query history",
   "historyEmpty": "No queries run on this data source yet",
   "nothingMatches": "Nothing matches",
@@ -729,5 +752,120 @@
   "monospaceTag": "mono",
   "@monospaceTag": {
     "description": "Shown next to a monospace font in the font list; short for monospace."
-  }
+  },
+  "settingsCategoryKeymap": "Keymap",
+  "@settingsCategoryKeymap": {
+    "description": "Settings category with the keyboard shortcuts of the commands."
+  },
+  "keymapKeywords": "shortcut, keyboard shortcut, hotkey, key binding, keys",
+  "@keymapKeywords": {
+    "description": "Comma-separated search words that find every command of the keymap."
+  },
+  "actionWithShortcut": "{action} ({shortcut})",
+  "@actionWithShortcut": {
+    "description": "A tooltip with the shortcut of its command, such as Ctrl+Enter; shortcuts are the same in every language.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "runQueryHintNoShortcut": "Run a query with the ▶ button",
+  "@runQueryHintNoShortcut": {
+    "description": "Shown in an empty result panel when the Run command has no shortcut; ▶ is the run button."
+  },
+  "noShortcut": "No shortcut",
+  "@noShortcut": {
+    "description": "In the keymap, a command without any shortcut."
+  },
+  "addShortcutTooltip": "Add a shortcut",
+  "removeShortcutTooltip": "Remove {shortcut}",
+  "@removeShortcutTooltip": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "resetShortcutsTooltip": "Restore the default shortcuts",
+  "pressShortcut": "Press a shortcut…",
+  "@pressShortcut": {
+    "description": "While the keymap listens for the keys of a new shortcut."
+  },
+  "shortcutNeedsModifier": "{shortcut} needs Ctrl, Alt or Super",
+  "@shortcutNeedsModifier": {
+    "description": "A key pressed alone that would type text, such as A.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutTaken": "{shortcut} is already bound to “{command}”.",
+  "@shortcutTaken": {
+    "description": "The shortcut pressed belongs to another command; command is its title.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      },
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "reassignShortcut": "Reassign",
+  "@reassignShortcut": {
+    "description": "Button that takes the shortcut from the other command and gives it to this one."
+  },
+  "findByShortcutTooltip": "Find an action by its shortcut",
+  "shortcutNotBound": "No action is bound to {shortcut}",
+  "@shortcutNotBound": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "commandOpenFileTitle": "Open database file",
+  "commandOpenFileDescription": "Asks for a database file and adds it as a data source.",
+  "@commandOpenFileDescription": {
+    "description": "Keymap: what the command does."
+  },
+  "commandNewConsoleTitle": "New console",
+  "commandNewConsoleDescription": "Opens a console on the data source of the current tab.",
+  "commandCloseTabTitle": "Close tab",
+  "commandCloseTabDescription": "Closes the current tab.",
+  "commandNextTabTitle": "Next tab",
+  "commandNextTabDescription": "Switches to the next tab.",
+  "commandPreviousTabTitle": "Previous tab",
+  "commandPreviousTabDescription": "Switches to the previous tab.",
+  "commandRunQueryTitle": "Run",
+  "commandRunQueryDescription": "Runs the statement at the caret. In a table tab, submits the pending changes or reloads the rows.",
+  "commandRunScriptTitle": "Run all",
+  "commandRunScriptDescription": "Runs every statement in the console.",
+  "commandStopQueryTitle": "Stop",
+  "commandStopQueryDescription": "Stops the running query.",
+  "commandOpenHistoryTitle": "Query history",
+  "commandOpenHistoryDescription": "Shows the queries run in the console.",
+  "commandRefreshSchemaTitle": "Refresh database tree",
+  "commandRefreshSchemaDescription": "Reloads the tree of the current tab's data source.",
+  "commandOpenSettingsTitle": "Settings",
+  "commandOpenSettingsDescription": "Opens the settings.",
+  "commandZoomInTitle": "Zoom in",
+  "commandZoomInDescription": "Makes the whole interface larger.",
+  "commandZoomOutTitle": "Zoom out",
+  "commandZoomOutDescription": "Makes the whole interface smaller.",
+  "commandZoomResetTitle": "Reset zoom",
+  "commandZoomResetDescription": "Shows the interface at 100%.",
+  "commandAddRowTitle": "Add row",
+  "commandAddRowDescription": "Adds a row to the table being edited.",
+  "commandDeleteRowsTitle": "Delete rows",
+  "commandDeleteRowsDescription": "Marks the selected rows for deletion, or restores them.",
+  "commandSetNullTitle": "Set NULL",
+  "commandSetNullDescription": "Sets the selected cells to NULL.",
+  "commandRevertChangesTitle": "Revert changes",
+  "commandRevertChangesDescription": "Drops the pending changes of the table."
 }

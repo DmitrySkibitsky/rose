@@ -12,12 +12,14 @@ import '../features/query/table_data_view.dart';
 import '../features/search/speed_search.dart';
 import '../features/settings/settings_page.dart';
 import '../l10n/l10n.dart';
+import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'app_theme.dart';
 import 'choice_menu.dart';
+import 'commands.dart';
 import 'controls.dart';
 import 'panel.dart';
 import 'split_view.dart';
@@ -366,7 +368,10 @@ class _SettingsButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: context.l10n.settingsButtonTooltip,
+    tooltip: context.l10n.withShortcut(
+      context.l10n.settingsButtonTooltip,
+      ref.watch(keymapProvider).primary(Command.openSettings),
+    ),
     iconSize: 18,
     onPressed: () => ref.read(workspaceProvider.notifier).openSettings(),
     icon: const Icon(Icons.settings_outlined),
@@ -963,7 +968,10 @@ class _TabTile extends ConsumerWidget {
                   label,
                   const SizedBox(width: 4),
                   IconButton(
-                    tooltip: context.l10n.closeTabTooltip,
+                    tooltip: context.l10n.withShortcut(
+                      context.l10n.closeTabTooltip,
+                      ref.watch(keymapProvider).primary(Command.closeTab),
+                    ),
                     iconSize: 14,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(

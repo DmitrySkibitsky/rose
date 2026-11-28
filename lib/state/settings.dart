@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'color_themes.dart';
+import 'keymap.dart';
 import 'profiles.dart';
 
 /// Where the workspace's tabs are.
@@ -57,6 +58,7 @@ class AppSettings {
     this.uiScale = 1,
     this.tabPlacement = TabPlacement.right,
     this.pageSize = defaultPageSize,
+    this.keymap = const Keymap(),
   });
 
   static const defaultFontSize = 13.0;
@@ -109,6 +111,8 @@ class AppSettings {
   /// fetches every row. A table tab can pick its own.
   final int? pageSize;
 
+  final Keymap keymap;
+
   AppSettings copyWith({
     AppLanguage? language,
     ThemeMode? themeMode,
@@ -124,6 +128,7 @@ class AppSettings {
     double? uiScale,
     TabPlacement? tabPlacement,
     int? Function()? pageSize,
+    Keymap? keymap,
   }) => AppSettings(
     language: language ?? this.language,
     themeMode: themeMode ?? this.themeMode,
@@ -139,12 +144,18 @@ class AppSettings {
     uiScale: uiScale ?? this.uiScale,
     tabPlacement: tabPlacement ?? this.tabPlacement,
     pageSize: pageSize == null ? this.pageSize : pageSize(),
+    keymap: keymap ?? this.keymap,
   );
 }
 
 /// User settings, saved in the app database as they change.
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
   SettingsNotifier.new,
+);
+
+/// The shortcuts of the commands.
+final keymapProvider = Provider<Keymap>(
+  (ref) => ref.watch(settingsProvider.select((s) => s.keymap)),
 );
 
 class SettingsNotifier extends Notifier<AppSettings> {
@@ -185,6 +196,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
         _everyRow => null,
         final rows => int.tryParse(rows ?? '') ?? AppSettings.defaultPageSize,
       },
+      keymap: Keymap.parse(db.setting('keymap')),
     );
   }
 
@@ -217,7 +229,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       ..setSetting('row_height', '${settings.rowHeight}')
       ..setSetting('ui_scale', '${settings.uiScale}')
       ..setSetting('tab_placement', settings.tabPlacement.name)
-      ..setSetting('page_size', '${settings.pageSize ?? _everyRow}');
+      ..setSetting('page_size', '${settings.pageSize ?? _everyRow}')
+      ..setSetting('keymap', settings.keymap.encode());
     state = settings;
   }
 }

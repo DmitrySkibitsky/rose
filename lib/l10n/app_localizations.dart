@@ -297,8 +297,18 @@ abstract class AppLocalizations {
   /// No description provided for @settingInterfaceScaleDescription.
   ///
   /// In en, this message translates to:
-  /// **'The size of the whole interface. Ctrl+= and Ctrl+- zoom, Ctrl+0 resets.'**
+  /// **'The size of the whole interface.'**
   String get settingInterfaceScaleDescription;
+
+  /// The zoom commands' shortcuts, such as Ctrl+= and Ctrl+-.
+  ///
+  /// In en, this message translates to:
+  /// **'The size of the whole interface. {zoomIn} and {zoomOut} zoom, {reset} resets.'**
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  );
 
   /// Comma-separated search words, see settingLanguageKeywords.
   ///
@@ -477,7 +487,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsButtonTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Settings (Ctrl+Alt+S)'**
+  /// **'Settings'**
   String get settingsButtonTooltip;
 
   /// No description provided for @allTabsTooltip.
@@ -495,7 +505,7 @@ abstract class AppLocalizations {
   /// No description provided for @closeTabTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Close (Ctrl+F4)'**
+  /// **'Close'**
   String get closeTabTooltip;
 
   /// Tooltip of the button that decreases a number.
@@ -585,7 +595,7 @@ abstract class AppLocalizations {
   /// Menu item that adds a database file; driver is a product name such as SQLite.
   ///
   /// In en, this message translates to:
-  /// **'{driver} file…  (Ctrl+O)'**
+  /// **'{driver} file…'**
   String addFileSource(String driver);
 
   /// No description provided for @openSqliteFile.
@@ -870,11 +880,11 @@ abstract class AppLocalizations {
   /// **'The query returned no result set'**
   String get noResultSet;
 
-  /// No description provided for @runQueryHint.
+  /// Shown in an empty result panel; shortcut is the Run command's, such as Ctrl+Enter.
   ///
   /// In en, this message translates to:
-  /// **'Run a query with Ctrl+Enter'**
-  String get runQueryHint;
+  /// **'Run a query with {shortcut}'**
+  String runQueryHint(String shortcut);
 
   /// No description provided for @noRows.
   ///
@@ -1119,7 +1129,7 @@ abstract class AppLocalizations {
   /// No description provided for @reloadTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Reload (Ctrl+Enter)'**
+  /// **'Reload'**
   String get reloadTooltip;
 
   /// No description provided for @autoRefresh.
@@ -1149,25 +1159,25 @@ abstract class AppLocalizations {
   /// No description provided for @stopTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Stop (Ctrl+F2)'**
+  /// **'Stop'**
   String get stopTooltip;
 
   /// No description provided for @addRowTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Add row (Alt+Insert)'**
+  /// **'Add row'**
   String get addRowTooltip;
 
   /// No description provided for @deleteRowsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Delete or restore the selected rows (Ctrl+Y)'**
+  /// **'Delete or restore the selected rows'**
   String get deleteRowsTooltip;
 
   /// No description provided for @revertTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Revert the changes (Ctrl+Alt+Z)'**
+  /// **'Revert the changes'**
   String get revertTooltip;
 
   /// No description provided for @previewChangesTooltip.
@@ -1179,7 +1189,7 @@ abstract class AppLocalizations {
   /// No description provided for @submitTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Submit (Ctrl+Enter)'**
+  /// **'Submit'**
   String get submitTooltip;
 
   /// Transaction mode: every submit commits at once. Tx is short for transaction.
@@ -1257,19 +1267,19 @@ abstract class AppLocalizations {
   /// No description provided for @runStatementTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Run the statement at the caret (Ctrl+Enter)'**
+  /// **'Run the statement at the caret'**
   String get runStatementTooltip;
 
   /// No description provided for @runAllTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Run all statements (Ctrl+Shift+Enter)'**
+  /// **'Run all statements'**
   String get runAllTooltip;
 
   /// No description provided for @historyTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Query history (Ctrl+H)'**
+  /// **'Query history'**
   String get historyTooltip;
 
   /// No description provided for @historyTitle.
@@ -1499,6 +1509,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'mono'**
   String get monospaceTag;
+
+  /// Settings category with the keyboard shortcuts of the commands.
+  ///
+  /// In en, this message translates to:
+  /// **'Keymap'**
+  String get settingsCategoryKeymap;
+
+  /// Comma-separated search words that find every command of the keymap.
+  ///
+  /// In en, this message translates to:
+  /// **'shortcut, keyboard shortcut, hotkey, key binding, keys'**
+  String get keymapKeywords;
+
+  /// A tooltip with the shortcut of its command, such as Ctrl+Enter; shortcuts are the same in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} ({shortcut})'**
+  String actionWithShortcut(String action, String shortcut);
+
+  /// Shown in an empty result panel when the Run command has no shortcut; ▶ is the run button.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a query with the ▶ button'**
+  String get runQueryHintNoShortcut;
+
+  /// In the keymap, a command without any shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'No shortcut'**
+  String get noShortcut;
+
+  /// No description provided for @addShortcutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a shortcut'**
+  String get addShortcutTooltip;
+
+  /// No description provided for @removeShortcutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {shortcut}'**
+  String removeShortcutTooltip(String shortcut);
+
+  /// No description provided for @resetShortcutsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the default shortcuts'**
+  String get resetShortcutsTooltip;
+
+  /// While the keymap listens for the keys of a new shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a shortcut…'**
+  String get pressShortcut;
+
+  /// A key pressed alone that would type text, such as A.
+  ///
+  /// In en, this message translates to:
+  /// **'{shortcut} needs Ctrl, Alt or Super'**
+  String shortcutNeedsModifier(String shortcut);
+
+  /// The shortcut pressed belongs to another command; command is its title.
+  ///
+  /// In en, this message translates to:
+  /// **'{shortcut} is already bound to “{command}”.'**
+  String shortcutTaken(String shortcut, String command);
+
+  /// Button that takes the shortcut from the other command and gives it to this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign'**
+  String get reassignShortcut;
+
+  /// No description provided for @findByShortcutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an action by its shortcut'**
+  String get findByShortcutTooltip;
+
+  /// No description provided for @shortcutNotBound.
+  ///
+  /// In en, this message translates to:
+  /// **'No action is bound to {shortcut}'**
+  String shortcutNotBound(String shortcut);
+
+  /// No description provided for @commandOpenFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open database file'**
+  String get commandOpenFileTitle;
+
+  /// Keymap: what the command does.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for a database file and adds it as a data source.'**
+  String get commandOpenFileDescription;
+
+  /// No description provided for @commandNewConsoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New console'**
+  String get commandNewConsoleTitle;
+
+  /// No description provided for @commandNewConsoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a console on the data source of the current tab.'**
+  String get commandNewConsoleDescription;
+
+  /// No description provided for @commandCloseTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab'**
+  String get commandCloseTabTitle;
+
+  /// No description provided for @commandCloseTabDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes the current tab.'**
+  String get commandCloseTabDescription;
+
+  /// No description provided for @commandNextTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next tab'**
+  String get commandNextTabTitle;
+
+  /// No description provided for @commandNextTabDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Switches to the next tab.'**
+  String get commandNextTabDescription;
+
+  /// No description provided for @commandPreviousTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous tab'**
+  String get commandPreviousTabTitle;
+
+  /// No description provided for @commandPreviousTabDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Switches to the previous tab.'**
+  String get commandPreviousTabDescription;
+
+  /// No description provided for @commandRunQueryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get commandRunQueryTitle;
+
+  /// No description provided for @commandRunQueryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs the statement at the caret. In a table tab, submits the pending changes or reloads the rows.'**
+  String get commandRunQueryDescription;
+
+  /// No description provided for @commandRunScriptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run all'**
+  String get commandRunScriptTitle;
+
+  /// No description provided for @commandRunScriptDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs every statement in the console.'**
+  String get commandRunScriptDescription;
+
+  /// No description provided for @commandStopQueryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get commandStopQueryTitle;
+
+  /// No description provided for @commandStopQueryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the running query.'**
+  String get commandStopQueryDescription;
+
+  /// No description provided for @commandOpenHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Query history'**
+  String get commandOpenHistoryTitle;
+
+  /// No description provided for @commandOpenHistoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the queries run in the console.'**
+  String get commandOpenHistoryDescription;
+
+  /// No description provided for @commandRefreshSchemaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh database tree'**
+  String get commandRefreshSchemaTitle;
+
+  /// No description provided for @commandRefreshSchemaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reloads the tree of the current tab\'s data source.'**
+  String get commandRefreshSchemaDescription;
+
+  /// No description provided for @commandOpenSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get commandOpenSettingsTitle;
+
+  /// No description provided for @commandOpenSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the settings.'**
+  String get commandOpenSettingsDescription;
+
+  /// No description provided for @commandZoomInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get commandZoomInTitle;
+
+  /// No description provided for @commandZoomInDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes the whole interface larger.'**
+  String get commandZoomInDescription;
+
+  /// No description provided for @commandZoomOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get commandZoomOutTitle;
+
+  /// No description provided for @commandZoomOutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes the whole interface smaller.'**
+  String get commandZoomOutDescription;
+
+  /// No description provided for @commandZoomResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset zoom'**
+  String get commandZoomResetTitle;
+
+  /// No description provided for @commandZoomResetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the interface at 100%.'**
+  String get commandZoomResetDescription;
+
+  /// No description provided for @commandAddRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row'**
+  String get commandAddRowTitle;
+
+  /// No description provided for @commandAddRowDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a row to the table being edited.'**
+  String get commandAddRowDescription;
+
+  /// No description provided for @commandDeleteRowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rows'**
+  String get commandDeleteRowsTitle;
+
+  /// No description provided for @commandDeleteRowsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks the selected rows for deletion, or restores them.'**
+  String get commandDeleteRowsDescription;
+
+  /// No description provided for @commandSetNullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set NULL'**
+  String get commandSetNullTitle;
+
+  /// No description provided for @commandSetNullDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets the selected cells to NULL.'**
+  String get commandSetNullDescription;
+
+  /// No description provided for @commandRevertChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert changes'**
+  String get commandRevertChangesTitle;
+
+  /// No description provided for @commandRevertChangesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Drops the pending changes of the table.'**
+  String get commandRevertChangesDescription;
 }
 
 class _AppLocalizationsDelegate

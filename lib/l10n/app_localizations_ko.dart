@@ -104,8 +104,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingInterfaceScaleTitle => '인터페이스 배율';
 
   @override
-  String get settingInterfaceScaleDescription =>
-      '전체 인터페이스의 크기입니다. Ctrl+= 및 Ctrl+-로 확대/축소하고 Ctrl+0으로 초기화합니다.';
+  String get settingInterfaceScaleDescription => '전체 인터페이스의 크기입니다.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return '전체 인터페이스의 크기입니다. $zoomIn 및 $zoomOut 키로 확대/축소하고 $reset 키로 초기화합니다.';
+  }
 
   @override
   String get settingInterfaceScaleKeywords => '확대, 축소, 줌, 배율, 크기';
@@ -204,7 +212,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noTabsHint => '데이터 소스를 더블 클릭하면 콘솔이, 테이블을 더블 클릭하면 데이터가 열립니다';
 
   @override
-  String get settingsButtonTooltip => '설정 (Ctrl+Alt+S)';
+  String get settingsButtonTooltip => '설정';
 
   @override
   String get allTabsTooltip => '모든 탭';
@@ -213,7 +221,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noMatchingTabs => '일치하는 탭이 없습니다';
 
   @override
-  String get closeTabTooltip => '닫기 (Ctrl+F4)';
+  String get closeTabTooltip => '닫기';
 
   @override
   String get numberSmaller => '줄이기';
@@ -261,7 +269,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String addFileSource(String driver) {
-    return '$driver 파일…  (Ctrl+O)';
+    return '$driver 파일…';
   }
 
   @override
@@ -424,7 +432,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noResultSet => '쿼리가 결과 집합을 반환하지 않았습니다';
 
   @override
-  String get runQueryHint => 'Ctrl+Enter로 쿼리 실행';
+  String runQueryHint(String shortcut) {
+    return '$shortcut 키로 쿼리 실행';
+  }
 
   @override
   String get noRows => '행 없음';
@@ -613,7 +623,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get countRows => '행 수 세기';
 
   @override
-  String get reloadTooltip => '다시 로드 (Ctrl+Enter)';
+  String get reloadTooltip => '다시 로드';
 
   @override
   String get autoRefresh => '자동 새로 고침';
@@ -632,22 +642,22 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get stopTooltip => '중지 (Ctrl+F2)';
+  String get stopTooltip => '중지';
 
   @override
-  String get addRowTooltip => '행 추가 (Alt+Insert)';
+  String get addRowTooltip => '행 추가';
 
   @override
-  String get deleteRowsTooltip => '선택한 행 삭제 또는 복원 (Ctrl+Y)';
+  String get deleteRowsTooltip => '선택한 행 삭제 또는 복원';
 
   @override
-  String get revertTooltip => '변경 사항 되돌리기 (Ctrl+Alt+Z)';
+  String get revertTooltip => '변경 사항 되돌리기';
 
   @override
   String get previewChangesTooltip => '변경 사항 미리 보기';
 
   @override
-  String get submitTooltip => '제출 (Ctrl+Enter)';
+  String get submitTooltip => '제출';
 
   @override
   String get transactionAuto => 'Tx: 자동';
@@ -692,13 +702,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get refusedQueryRunning => '쿼리가 실행 중입니다';
 
   @override
-  String get runStatementTooltip => '캐럿 위치의 문 실행 (Ctrl+Enter)';
+  String get runStatementTooltip => '캐럿 위치의 문 실행';
 
   @override
-  String get runAllTooltip => '모든 문 실행 (Ctrl+Shift+Enter)';
+  String get runAllTooltip => '모든 문 실행';
 
   @override
-  String get historyTooltip => '쿼리 기록 (Ctrl+H)';
+  String get historyTooltip => '쿼리 기록';
 
   @override
   String get historyTitle => '쿼리 기록';
@@ -857,4 +867,165 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get monospaceTag => '고정폭';
+
+  @override
+  String get settingsCategoryKeymap => '키맵';
+
+  @override
+  String get keymapKeywords => '단축키, 키보드 단축키, 핫키, 키 바인딩, 키보드';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => '▶ 버튼으로 쿼리 실행';
+
+  @override
+  String get noShortcut => '단축키 없음';
+
+  @override
+  String get addShortcutTooltip => '단축키 추가';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return '$shortcut 제거';
+  }
+
+  @override
+  String get resetShortcutsTooltip => '기본 단축키로 복원';
+
+  @override
+  String get pressShortcut => '단축키를 누르세요…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut 키에는 Ctrl, Alt 또는 Super가 필요합니다';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut 키는 이미 \"$command\"에 할당되어 있습니다.';
+  }
+
+  @override
+  String get reassignShortcut => '다시 할당';
+
+  @override
+  String get findByShortcutTooltip => '단축키로 작업 찾기';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return '$shortcut 키에 할당된 작업이 없습니다';
+  }
+
+  @override
+  String get commandOpenFileTitle => '데이터베이스 파일 열기';
+
+  @override
+  String get commandOpenFileDescription => '데이터베이스 파일을 선택해 데이터 원본으로 추가합니다.';
+
+  @override
+  String get commandNewConsoleTitle => '새 콘솔';
+
+  @override
+  String get commandNewConsoleDescription => '현재 탭의 데이터 원본에서 콘솔을 엽니다.';
+
+  @override
+  String get commandCloseTabTitle => '탭 닫기';
+
+  @override
+  String get commandCloseTabDescription => '현재 탭을 닫습니다.';
+
+  @override
+  String get commandNextTabTitle => '다음 탭';
+
+  @override
+  String get commandNextTabDescription => '다음 탭으로 전환합니다.';
+
+  @override
+  String get commandPreviousTabTitle => '이전 탭';
+
+  @override
+  String get commandPreviousTabDescription => '이전 탭으로 전환합니다.';
+
+  @override
+  String get commandRunQueryTitle => '실행';
+
+  @override
+  String get commandRunQueryDescription =>
+      '캐럿 위치의 문을 실행합니다. 테이블 탭에서는 보류 중인 변경 사항을 제출하거나 행을 다시 로드합니다.';
+
+  @override
+  String get commandRunScriptTitle => '모두 실행';
+
+  @override
+  String get commandRunScriptDescription => '콘솔의 모든 문을 실행합니다.';
+
+  @override
+  String get commandStopQueryTitle => '중지';
+
+  @override
+  String get commandStopQueryDescription => '실행 중인 쿼리를 중지합니다.';
+
+  @override
+  String get commandOpenHistoryTitle => '쿼리 기록';
+
+  @override
+  String get commandOpenHistoryDescription => '콘솔에서 실행한 쿼리를 표시합니다.';
+
+  @override
+  String get commandRefreshSchemaTitle => '데이터베이스 트리 새로 고침';
+
+  @override
+  String get commandRefreshSchemaDescription => '현재 탭 데이터 원본의 트리를 다시 로드합니다.';
+
+  @override
+  String get commandOpenSettingsTitle => '설정';
+
+  @override
+  String get commandOpenSettingsDescription => '설정을 엽니다.';
+
+  @override
+  String get commandZoomInTitle => '확대';
+
+  @override
+  String get commandZoomInDescription => '전체 인터페이스를 크게 합니다.';
+
+  @override
+  String get commandZoomOutTitle => '축소';
+
+  @override
+  String get commandZoomOutDescription => '전체 인터페이스를 작게 합니다.';
+
+  @override
+  String get commandZoomResetTitle => '확대/축소 초기화';
+
+  @override
+  String get commandZoomResetDescription => '인터페이스를 100%로 표시합니다.';
+
+  @override
+  String get commandAddRowTitle => '행 추가';
+
+  @override
+  String get commandAddRowDescription => '편집 중인 테이블에 행을 추가합니다.';
+
+  @override
+  String get commandDeleteRowsTitle => '행 삭제';
+
+  @override
+  String get commandDeleteRowsDescription => '선택한 행을 삭제 대상으로 표시하거나 복원합니다.';
+
+  @override
+  String get commandSetNullTitle => 'NULL로 설정';
+
+  @override
+  String get commandSetNullDescription => '선택한 셀을 NULL로 설정합니다.';
+
+  @override
+  String get commandRevertChangesTitle => '변경 사항 되돌리기';
+
+  @override
+  String get commandRevertChangesDescription => '테이블의 보류 중인 변경 사항을 버립니다.';
 }

@@ -1,9 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
 import '../../app/app_theme.dart';
-import '../../app/commands.dart';
 import '../../drivers/connection_profile.dart';
+import '../../state/keymap.dart';
+import '../../state/settings.dart';
 import 'completion_list.dart';
 import 'sql_completion.dart';
 import 'sql_highlight.dart';
@@ -11,7 +13,7 @@ import 'text_positions.dart';
 
 /// The SQL editor: line numbers, highlighting for the dialect, colors from
 /// the app theme.
-class SqlEditor extends StatelessWidget {
+class SqlEditor extends ConsumerWidget {
   const SqlEditor({
     super.key,
     required this.controller,
@@ -30,13 +32,13 @@ class SqlEditor extends StatelessWidget {
   final CompletionSource? completion;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final editor = CodeEditor(
       controller: controller,
       focusNode: focusNode,
-      shortcutsActivatorsBuilder: const _AppFirstShortcuts(),
+      shortcutsActivatorsBuilder: _AppFirstShortcuts(ref.watch(keymapProvider)),
       hint: 'SQL',
       padding: const EdgeInsets.only(left: 4, top: 8, right: 8, bottom: 8),
       style: CodeEditorStyle(
@@ -72,20 +74,23 @@ class SqlEditor extends StatelessWidget {
   }
 }
 
-/// The editor's key bindings without the ones the app uses for commands
+/// The editor's key bindings without the ones the workspace's commands use
 /// (e.g. Ctrl+Enter runs a query instead of inserting a line break).
 class _AppFirstShortcuts extends CodeShortcutsActivatorsBuilder {
-  const _AppFirstShortcuts();
+  _AppFirstShortcuts(this.keymap)
+    : _taken = [
+        for (final command in Command.values)
+          if (command.scope == CommandScope.workspace) ...keymap.of(command),
+      ];
 
-  static final _taken = defaultShortcuts.keys
-      .whereType<SingleActivator>()
-      .toList();
+  final Keymap keymap;
+  final List<KeyCombo> _taken;
 
-  static bool _isTaken(ShortcutActivator a) =>
+  bool _isTaken(ShortcutActivator a) =>
       a is SingleActivator &&
       _taken.any(
         (t) =>
-            t.trigger == a.trigger &&
+            t.key.logical == a.trigger &&
             t.control == a.control &&
             t.shift == a.shift &&
             t.alt == a.alt &&
@@ -98,6 +103,14 @@ class _AppFirstShortcuts extends CodeShortcutsActivatorsBuilder {
           .build(type)
           ?.where((a) => !_isTaken(a))
           .toList();
+
+  // The editor rebuilds its bindings when the builder is a different one.
+  @override
+  bool operator ==(Object other) =>
+      other is _AppFirstShortcuts && other.keymap == keymap;
+
+  @override
+  int get hashCode => keymap.hashCode;
 }
 
 extension SqlEditing on CodeLineEditingController {

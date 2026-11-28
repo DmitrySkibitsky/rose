@@ -110,8 +110,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingInterfaceScaleTitle => 'Arayüz ölçeği';
 
   @override
-  String get settingInterfaceScaleDescription =>
-      'Tüm arayüzün boyutu. Ctrl+= ve Ctrl+- yakınlaştırır ve uzaklaştırır, Ctrl+0 sıfırlar.';
+  String get settingInterfaceScaleDescription => 'Tüm arayüzün boyutu.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return 'Tüm arayüzün boyutu. $zoomIn ve $zoomOut yakınlaştırır ve uzaklaştırır, $reset sıfırlar.';
+  }
 
   @override
   String get settingInterfaceScaleKeywords =>
@@ -216,7 +224,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Konsol açmak için bir veri kaynağına, verilerini görmek için bir tabloya çift tıklayın';
 
   @override
-  String get settingsButtonTooltip => 'Ayarlar (Ctrl+Alt+S)';
+  String get settingsButtonTooltip => 'Ayarlar';
 
   @override
   String get allTabsTooltip => 'Tüm sekmeler';
@@ -225,7 +233,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noMatchingTabs => 'Eşleşen sekme yok';
 
   @override
-  String get closeTabTooltip => 'Kapat (Ctrl+F4)';
+  String get closeTabTooltip => 'Kapat';
 
   @override
   String get numberSmaller => 'Azalt';
@@ -273,7 +281,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String addFileSource(String driver) {
-    return '$driver dosyası…  (Ctrl+O)';
+    return '$driver dosyası…';
   }
 
   @override
@@ -437,7 +445,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noResultSet => 'Sorgu bir sonuç kümesi döndürmedi';
 
   @override
-  String get runQueryHint => 'Ctrl+Enter ile bir sorgu çalıştırın';
+  String runQueryHint(String shortcut) {
+    return '$shortcut ile bir sorgu çalıştırın';
+  }
 
   @override
   String get noRows => 'Satır yok';
@@ -634,7 +644,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get countRows => 'Satırları say';
 
   @override
-  String get reloadTooltip => 'Yeniden yükle (Ctrl+Enter)';
+  String get reloadTooltip => 'Yeniden yükle';
 
   @override
   String get autoRefresh => 'Otomatik yenileme';
@@ -653,23 +663,22 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get stopTooltip => 'Durdur (Ctrl+F2)';
+  String get stopTooltip => 'Durdur';
 
   @override
-  String get addRowTooltip => 'Satır ekle (Alt+Insert)';
+  String get addRowTooltip => 'Satır ekle';
 
   @override
-  String get deleteRowsTooltip =>
-      'Seçili satırları sil veya geri yükle (Ctrl+Y)';
+  String get deleteRowsTooltip => 'Seçili satırları sil veya geri yükle';
 
   @override
-  String get revertTooltip => 'Değişiklikleri geri al (Ctrl+Alt+Z)';
+  String get revertTooltip => 'Değişiklikleri geri al';
 
   @override
   String get previewChangesTooltip => 'Değişiklikleri önizle';
 
   @override
-  String get submitTooltip => 'Uygula (Ctrl+Enter)';
+  String get submitTooltip => 'Uygula';
 
   @override
   String get transactionAuto => 'Tx: Otomatik';
@@ -715,13 +724,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refusedQueryRunning => 'Bir sorgu çalışıyor';
 
   @override
-  String get runStatementTooltip => 'İmleçteki ifadeyi çalıştır (Ctrl+Enter)';
+  String get runStatementTooltip => 'İmleçteki ifadeyi çalıştır';
 
   @override
-  String get runAllTooltip => 'Tüm ifadeleri çalıştır (Ctrl+Shift+Enter)';
+  String get runAllTooltip => 'Tüm ifadeleri çalıştır';
 
   @override
-  String get historyTooltip => 'Sorgu geçmişi (Ctrl+H)';
+  String get historyTooltip => 'Sorgu geçmişi';
 
   @override
   String get historyTitle => 'Sorgu geçmişi';
@@ -886,4 +895,173 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get monospaceTag => 'mono';
+
+  @override
+  String get settingsCategoryKeymap => 'Klavye kısayolları';
+
+  @override
+  String get keymapKeywords =>
+      'kısayol, klavye kısayolu, kısayol tuşu, tuş birleşimi, klavye';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => '▶ düğmesiyle bir sorgu çalıştırın';
+
+  @override
+  String get noShortcut => 'Kısayol yok';
+
+  @override
+  String get addShortcutTooltip => 'Kısayol ekle';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return '$shortcut kısayolunu kaldır';
+  }
+
+  @override
+  String get resetShortcutsTooltip => 'Varsayılan kısayolları geri yükle';
+
+  @override
+  String get pressShortcut => 'Bir kısayola basın…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut için Ctrl, Alt veya Super gerekir';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut zaten “$command” eylemine atanmış.';
+  }
+
+  @override
+  String get reassignShortcut => 'Yeniden ata';
+
+  @override
+  String get findByShortcutTooltip => 'Kısayoluyla bir eylem bul';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return '$shortcut hiçbir eyleme atanmamış';
+  }
+
+  @override
+  String get commandOpenFileTitle => 'Veritabanı dosyası aç';
+
+  @override
+  String get commandOpenFileDescription =>
+      'Bir veritabanı dosyası sorar ve onu veri kaynağı olarak ekler.';
+
+  @override
+  String get commandNewConsoleTitle => 'Yeni konsol';
+
+  @override
+  String get commandNewConsoleDescription =>
+      'Geçerli sekmenin veri kaynağında bir konsol açar.';
+
+  @override
+  String get commandCloseTabTitle => 'Sekmeyi kapat';
+
+  @override
+  String get commandCloseTabDescription => 'Geçerli sekmeyi kapatır.';
+
+  @override
+  String get commandNextTabTitle => 'Sonraki sekme';
+
+  @override
+  String get commandNextTabDescription => 'Sonraki sekmeye geçer.';
+
+  @override
+  String get commandPreviousTabTitle => 'Önceki sekme';
+
+  @override
+  String get commandPreviousTabDescription => 'Önceki sekmeye geçer.';
+
+  @override
+  String get commandRunQueryTitle => 'Çalıştır';
+
+  @override
+  String get commandRunQueryDescription =>
+      'İmleçteki ifadeyi çalıştırır. Tablo sekmesinde bekleyen değişiklikleri uygular veya satırları yeniden yükler.';
+
+  @override
+  String get commandRunScriptTitle => 'Tümünü çalıştır';
+
+  @override
+  String get commandRunScriptDescription =>
+      'Konsoldaki tüm ifadeleri çalıştırır.';
+
+  @override
+  String get commandStopQueryTitle => 'Durdur';
+
+  @override
+  String get commandStopQueryDescription => 'Çalışan sorguyu durdurur.';
+
+  @override
+  String get commandOpenHistoryTitle => 'Sorgu geçmişi';
+
+  @override
+  String get commandOpenHistoryDescription =>
+      'Konsolda çalıştırılan sorguları gösterir.';
+
+  @override
+  String get commandRefreshSchemaTitle => 'Veritabanı ağacını yenile';
+
+  @override
+  String get commandRefreshSchemaDescription =>
+      'Geçerli sekmenin veri kaynağının ağacını yeniden yükler.';
+
+  @override
+  String get commandOpenSettingsTitle => 'Ayarlar';
+
+  @override
+  String get commandOpenSettingsDescription => 'Ayarları açar.';
+
+  @override
+  String get commandZoomInTitle => 'Yakınlaştır';
+
+  @override
+  String get commandZoomInDescription => 'Tüm arayüzü büyütür.';
+
+  @override
+  String get commandZoomOutTitle => 'Uzaklaştır';
+
+  @override
+  String get commandZoomOutDescription => 'Tüm arayüzü küçültür.';
+
+  @override
+  String get commandZoomResetTitle => 'Yakınlaştırmayı sıfırla';
+
+  @override
+  String get commandZoomResetDescription => 'Arayüzü %100 ölçekte gösterir.';
+
+  @override
+  String get commandAddRowTitle => 'Satır ekle';
+
+  @override
+  String get commandAddRowDescription => 'Düzenlenen tabloya bir satır ekler.';
+
+  @override
+  String get commandDeleteRowsTitle => 'Satırları sil';
+
+  @override
+  String get commandDeleteRowsDescription =>
+      'Seçili satırları silinmek üzere işaretler veya geri yükler.';
+
+  @override
+  String get commandSetNullTitle => 'NULL yap';
+
+  @override
+  String get commandSetNullDescription => 'Seçili hücreleri NULL yapar.';
+
+  @override
+  String get commandRevertChangesTitle => 'Değişiklikleri geri al';
+
+  @override
+  String get commandRevertChangesDescription =>
+      'Tablonun bekleyen değişikliklerini atar.';
 }

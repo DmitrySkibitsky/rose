@@ -110,8 +110,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingInterfaceScaleTitle => 'Масштаб интерфейса';
 
   @override
-  String get settingInterfaceScaleDescription =>
-      'Размер всего интерфейса. Ctrl+= и Ctrl+- меняют масштаб, Ctrl+0 сбрасывает.';
+  String get settingInterfaceScaleDescription => 'Размер всего интерфейса.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return 'Размер всего интерфейса. $zoomIn и $zoomOut меняют масштаб, $reset сбрасывает.';
+  }
 
   @override
   String get settingInterfaceScaleKeywords =>
@@ -217,7 +225,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Дважды щёлкните источник данных, чтобы открыть консоль, или таблицу, чтобы увидеть её данные';
 
   @override
-  String get settingsButtonTooltip => 'Настройки (Ctrl+Alt+S)';
+  String get settingsButtonTooltip => 'Настройки';
 
   @override
   String get allTabsTooltip => 'Все вкладки';
@@ -226,7 +234,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noMatchingTabs => 'Вкладки не найдены';
 
   @override
-  String get closeTabTooltip => 'Закрыть (Ctrl+F4)';
+  String get closeTabTooltip => 'Закрыть';
 
   @override
   String get numberSmaller => 'Меньше';
@@ -274,7 +282,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String addFileSource(String driver) {
-    return 'Файл $driver…  (Ctrl+O)';
+    return 'Файл $driver…';
   }
 
   @override
@@ -438,7 +446,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noResultSet => 'Запрос не вернул результат';
 
   @override
-  String get runQueryHint => 'Выполните запрос с помощью Ctrl+Enter';
+  String runQueryHint(String shortcut) {
+    return 'Выполните запрос с помощью $shortcut';
+  }
 
   @override
   String get noRows => 'Нет строк';
@@ -646,7 +656,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get countRows => 'Подсчитать строки';
 
   @override
-  String get reloadTooltip => 'Перезагрузить (Ctrl+Enter)';
+  String get reloadTooltip => 'Перезагрузить';
 
   @override
   String get autoRefresh => 'Автообновление';
@@ -665,23 +675,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get stopTooltip => 'Остановить (Ctrl+F2)';
+  String get stopTooltip => 'Остановить';
 
   @override
-  String get addRowTooltip => 'Добавить строку (Alt+Insert)';
+  String get addRowTooltip => 'Добавить строку';
 
   @override
-  String get deleteRowsTooltip =>
-      'Удалить или восстановить выбранные строки (Ctrl+Y)';
+  String get deleteRowsTooltip => 'Удалить или восстановить выбранные строки';
 
   @override
-  String get revertTooltip => 'Отменить изменения (Ctrl+Alt+Z)';
+  String get revertTooltip => 'Отменить изменения';
 
   @override
   String get previewChangesTooltip => 'Просмотреть изменения';
 
   @override
-  String get submitTooltip => 'Применить (Ctrl+Enter)';
+  String get submitTooltip => 'Применить';
 
   @override
   String get transactionAuto => 'Tx: Авто';
@@ -727,14 +736,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get refusedQueryRunning => 'Выполняется запрос';
 
   @override
-  String get runStatementTooltip =>
-      'Выполнить выражение под курсором (Ctrl+Enter)';
+  String get runStatementTooltip => 'Выполнить выражение под курсором';
 
   @override
-  String get runAllTooltip => 'Выполнить все выражения (Ctrl+Shift+Enter)';
+  String get runAllTooltip => 'Выполнить все выражения';
 
   @override
-  String get historyTooltip => 'История запросов (Ctrl+H)';
+  String get historyTooltip => 'История запросов';
 
   @override
   String get historyTitle => 'История запросов';
@@ -915,4 +923,176 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get monospaceTag => 'моно';
+
+  @override
+  String get settingsCategoryKeymap => 'Сочетания клавиш';
+
+  @override
+  String get keymapKeywords =>
+      'горячие клавиши, сочетание клавиш, шорткат, клавиатура, привязка';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => 'Выполните запрос кнопкой ▶';
+
+  @override
+  String get noShortcut => 'Нет сочетания';
+
+  @override
+  String get addShortcutTooltip => 'Добавить сочетание';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return 'Удалить $shortcut';
+  }
+
+  @override
+  String get resetShortcutsTooltip => 'Вернуть сочетания по умолчанию';
+
+  @override
+  String get pressShortcut => 'Нажмите сочетание…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut нужно нажимать с Ctrl, Alt или Super';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut уже назначено на «$command».';
+  }
+
+  @override
+  String get reassignShortcut => 'Переназначить';
+
+  @override
+  String get findByShortcutTooltip => 'Найти действие по сочетанию клавиш';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return 'На $shortcut ничего не назначено';
+  }
+
+  @override
+  String get commandOpenFileTitle => 'Открыть файл базы данных';
+
+  @override
+  String get commandOpenFileDescription =>
+      'Запрашивает файл базы данных и добавляет его как источник данных.';
+
+  @override
+  String get commandNewConsoleTitle => 'Новая консоль';
+
+  @override
+  String get commandNewConsoleDescription =>
+      'Открывает консоль для источника данных текущей вкладки.';
+
+  @override
+  String get commandCloseTabTitle => 'Закрыть вкладку';
+
+  @override
+  String get commandCloseTabDescription => 'Закрывает текущую вкладку.';
+
+  @override
+  String get commandNextTabTitle => 'Следующая вкладка';
+
+  @override
+  String get commandNextTabDescription => 'Переходит на следующую вкладку.';
+
+  @override
+  String get commandPreviousTabTitle => 'Предыдущая вкладка';
+
+  @override
+  String get commandPreviousTabDescription =>
+      'Переходит на предыдущую вкладку.';
+
+  @override
+  String get commandRunQueryTitle => 'Выполнить';
+
+  @override
+  String get commandRunQueryDescription =>
+      'Выполняет выражение под курсором. Во вкладке таблицы применяет изменения или перезагружает строки.';
+
+  @override
+  String get commandRunScriptTitle => 'Выполнить все';
+
+  @override
+  String get commandRunScriptDescription =>
+      'Выполняет все выражения в консоли.';
+
+  @override
+  String get commandStopQueryTitle => 'Остановить';
+
+  @override
+  String get commandStopQueryDescription => 'Останавливает выполняемый запрос.';
+
+  @override
+  String get commandOpenHistoryTitle => 'История запросов';
+
+  @override
+  String get commandOpenHistoryDescription =>
+      'Показывает запросы, выполненные в консоли.';
+
+  @override
+  String get commandRefreshSchemaTitle => 'Обновить дерево базы данных';
+
+  @override
+  String get commandRefreshSchemaDescription =>
+      'Перезагружает дерево источника данных текущей вкладки.';
+
+  @override
+  String get commandOpenSettingsTitle => 'Настройки';
+
+  @override
+  String get commandOpenSettingsDescription => 'Открывает настройки.';
+
+  @override
+  String get commandZoomInTitle => 'Увеличить';
+
+  @override
+  String get commandZoomInDescription => 'Увеличивает весь интерфейс.';
+
+  @override
+  String get commandZoomOutTitle => 'Уменьшить';
+
+  @override
+  String get commandZoomOutDescription => 'Уменьшает весь интерфейс.';
+
+  @override
+  String get commandZoomResetTitle => 'Сбросить масштаб';
+
+  @override
+  String get commandZoomResetDescription =>
+      'Показывает интерфейс в масштабе 100%.';
+
+  @override
+  String get commandAddRowTitle => 'Добавить строку';
+
+  @override
+  String get commandAddRowDescription =>
+      'Добавляет строку в редактируемую таблицу.';
+
+  @override
+  String get commandDeleteRowsTitle => 'Удалить строки';
+
+  @override
+  String get commandDeleteRowsDescription =>
+      'Помечает выбранные строки на удаление или восстанавливает их.';
+
+  @override
+  String get commandSetNullTitle => 'Установить NULL';
+
+  @override
+  String get commandSetNullDescription => 'Записывает NULL в выбранные ячейки.';
+
+  @override
+  String get commandRevertChangesTitle => 'Отменить изменения';
+
+  @override
+  String get commandRevertChangesDescription =>
+      'Отбрасывает несохранённые изменения таблицы.';
 }

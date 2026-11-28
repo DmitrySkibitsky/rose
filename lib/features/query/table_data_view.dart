@@ -19,6 +19,7 @@ import '../../drivers/edit_statements.dart';
 import '../../drivers/query_all.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
+import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
 import '../../state/schema_providers.dart';
 import '../../state/settings.dart';
@@ -435,7 +436,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   }
 }
 
-class _Toolbar extends StatelessWidget {
+class _Toolbar extends ConsumerWidget {
   const _Toolbar({
     required this.query,
     required this.editing,
@@ -562,9 +563,10 @@ class _Toolbar extends StatelessWidget {
       : l.intervalSeconds(d.inSeconds);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final keymap = ref.watch(keymapProvider);
     final idle = query.connected && !query.isRunning;
     final edit = editing.canEdit;
     final pending = editing.hasChanges && !editing.busy;
@@ -658,7 +660,11 @@ class _Toolbar extends StatelessWidget {
                   : null,
             ),
             separator(),
-            button(l.reloadTooltip, Icons.refresh, idle ? onReload : null),
+            button(
+              l.withShortcut(l.reloadTooltip, keymap.primary(Command.runQuery)),
+              Icons.refresh,
+              idle ? onReload : null,
+            ),
             MenuButton<Duration?>(
               tooltip: refreshEvery == null
                   ? l.autoRefresh
@@ -677,7 +683,7 @@ class _Toolbar extends StatelessWidget {
               ],
             ),
             button(
-              l.stopTooltip,
+              l.withShortcut(l.stopTooltip, keymap.primary(Command.stopQuery)),
               Icons.stop,
               query.isRunning || query.isPaused ? onStop : null,
             ),
@@ -705,20 +711,37 @@ class _Toolbar extends StatelessWidget {
                   ),
                 ),
               ),
-            button(l.addRowTooltip, Icons.add, edit ? controls.addRow : null),
             button(
-              l.deleteRowsTooltip,
+              l.withShortcut(l.addRowTooltip, keymap.primary(Command.addRow)),
+              Icons.add,
+              edit ? controls.addRow : null,
+            ),
+            button(
+              l.withShortcut(
+                l.deleteRowsTooltip,
+                keymap.primary(Command.deleteRows),
+              ),
               Icons.remove,
               edit ? controls.deleteSelectedRows : null,
             ),
-            button(l.revertTooltip, Icons.undo, pending ? onRevert : null),
+            button(
+              l.withShortcut(
+                l.revertTooltip,
+                keymap.primary(Command.revertChanges),
+              ),
+              Icons.undo,
+              pending ? onRevert : null,
+            ),
             button(
               l.previewChangesTooltip,
               Icons.preview_outlined,
               pending ? controls.previewChanges : null,
             ),
             IconButton(
-              tooltip: l.submitTooltip,
+              tooltip: l.withShortcut(
+                l.submitTooltip,
+                keymap.primary(Command.runQuery),
+              ),
               iconSize: 18,
               visualDensity: VisualDensity.compact,
               onPressed: pending ? onSubmit : null,

@@ -100,8 +100,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingInterfaceScaleTitle => '界面缩放';
 
   @override
-  String get settingInterfaceScaleDescription =>
-      '整个界面的大小。Ctrl+= 和 Ctrl+- 缩放，Ctrl+0 重置。';
+  String get settingInterfaceScaleDescription => '整个界面的大小。';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return '整个界面的大小。$zoomIn 和 $zoomOut 缩放，$reset 重置。';
+  }
 
   @override
   String get settingInterfaceScaleKeywords => '缩放, 放大, 缩小, 比例, 大小';
@@ -197,7 +205,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noTabsHint => '双击数据源打开控制台，或双击表查看其数据';
 
   @override
-  String get settingsButtonTooltip => '设置 (Ctrl+Alt+S)';
+  String get settingsButtonTooltip => '设置';
 
   @override
   String get allTabsTooltip => '所有标签页';
@@ -206,7 +214,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noMatchingTabs => '没有匹配的标签页';
 
   @override
-  String get closeTabTooltip => '关闭 (Ctrl+F4)';
+  String get closeTabTooltip => '关闭';
 
   @override
   String get numberSmaller => '减小';
@@ -254,7 +262,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String addFileSource(String driver) {
-    return '$driver 文件…  (Ctrl+O)';
+    return '$driver 文件…';
   }
 
   @override
@@ -417,7 +425,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noResultSet => '查询未返回结果集';
 
   @override
-  String get runQueryHint => '按 Ctrl+Enter 运行查询';
+  String runQueryHint(String shortcut) {
+    return '按 $shortcut 运行查询';
+  }
 
   @override
   String get noRows => '没有行';
@@ -606,7 +616,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get countRows => '统计行数';
 
   @override
-  String get reloadTooltip => '重新加载 (Ctrl+Enter)';
+  String get reloadTooltip => '重新加载';
 
   @override
   String get autoRefresh => '自动刷新';
@@ -625,22 +635,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get stopTooltip => '停止 (Ctrl+F2)';
+  String get stopTooltip => '停止';
 
   @override
-  String get addRowTooltip => '添加行 (Alt+Insert)';
+  String get addRowTooltip => '添加行';
 
   @override
-  String get deleteRowsTooltip => '删除或恢复所选行 (Ctrl+Y)';
+  String get deleteRowsTooltip => '删除或恢复所选行';
 
   @override
-  String get revertTooltip => '撤销更改 (Ctrl+Alt+Z)';
+  String get revertTooltip => '撤销更改';
 
   @override
   String get previewChangesTooltip => '预览更改';
 
   @override
-  String get submitTooltip => '提交 (Ctrl+Enter)';
+  String get submitTooltip => '提交';
 
   @override
   String get transactionAuto => 'Tx：自动';
@@ -685,13 +695,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get refusedQueryRunning => '查询正在运行';
 
   @override
-  String get runStatementTooltip => '运行光标处的语句 (Ctrl+Enter)';
+  String get runStatementTooltip => '运行光标处的语句';
 
   @override
-  String get runAllTooltip => '运行所有语句 (Ctrl+Shift+Enter)';
+  String get runAllTooltip => '运行所有语句';
 
   @override
-  String get historyTooltip => '查询历史记录 (Ctrl+H)';
+  String get historyTooltip => '查询历史记录';
 
   @override
   String get historyTitle => '查询历史记录';
@@ -850,4 +860,164 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get monospaceTag => '等宽';
+
+  @override
+  String get settingsCategoryKeymap => '快捷键';
+
+  @override
+  String get keymapKeywords => '快捷键, 键盘快捷键, 热键, 按键绑定, 键盘';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => '用 ▶ 按钮运行查询';
+
+  @override
+  String get noShortcut => '无快捷键';
+
+  @override
+  String get addShortcutTooltip => '添加快捷键';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return '移除 $shortcut';
+  }
+
+  @override
+  String get resetShortcutsTooltip => '恢复默认快捷键';
+
+  @override
+  String get pressShortcut => '请按快捷键…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut 需要配合 Ctrl、Alt 或 Super';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut 已分配给“$command”。';
+  }
+
+  @override
+  String get reassignShortcut => '重新分配';
+
+  @override
+  String get findByShortcutTooltip => '按快捷键查找操作';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return '没有操作使用 $shortcut';
+  }
+
+  @override
+  String get commandOpenFileTitle => '打开数据库文件';
+
+  @override
+  String get commandOpenFileDescription => '选择一个数据库文件并将其添加为数据源。';
+
+  @override
+  String get commandNewConsoleTitle => '新建控制台';
+
+  @override
+  String get commandNewConsoleDescription => '在当前标签页的数据源上打开控制台。';
+
+  @override
+  String get commandCloseTabTitle => '关闭标签页';
+
+  @override
+  String get commandCloseTabDescription => '关闭当前标签页。';
+
+  @override
+  String get commandNextTabTitle => '下一个标签页';
+
+  @override
+  String get commandNextTabDescription => '切换到下一个标签页。';
+
+  @override
+  String get commandPreviousTabTitle => '上一个标签页';
+
+  @override
+  String get commandPreviousTabDescription => '切换到上一个标签页。';
+
+  @override
+  String get commandRunQueryTitle => '运行';
+
+  @override
+  String get commandRunQueryDescription => '运行光标处的语句。在表标签页中，提交待处理的更改或重新加载行。';
+
+  @override
+  String get commandRunScriptTitle => '全部运行';
+
+  @override
+  String get commandRunScriptDescription => '运行控制台中的所有语句。';
+
+  @override
+  String get commandStopQueryTitle => '停止';
+
+  @override
+  String get commandStopQueryDescription => '停止正在运行的查询。';
+
+  @override
+  String get commandOpenHistoryTitle => '查询历史';
+
+  @override
+  String get commandOpenHistoryDescription => '显示在控制台中运行过的查询。';
+
+  @override
+  String get commandRefreshSchemaTitle => '刷新数据库树';
+
+  @override
+  String get commandRefreshSchemaDescription => '重新加载当前标签页数据源的树。';
+
+  @override
+  String get commandOpenSettingsTitle => '设置';
+
+  @override
+  String get commandOpenSettingsDescription => '打开设置。';
+
+  @override
+  String get commandZoomInTitle => '放大';
+
+  @override
+  String get commandZoomInDescription => '放大整个界面。';
+
+  @override
+  String get commandZoomOutTitle => '缩小';
+
+  @override
+  String get commandZoomOutDescription => '缩小整个界面。';
+
+  @override
+  String get commandZoomResetTitle => '重置缩放';
+
+  @override
+  String get commandZoomResetDescription => '以 100% 显示界面。';
+
+  @override
+  String get commandAddRowTitle => '添加行';
+
+  @override
+  String get commandAddRowDescription => '向正在编辑的表添加一行。';
+
+  @override
+  String get commandDeleteRowsTitle => '删除行';
+
+  @override
+  String get commandDeleteRowsDescription => '将所选行标记为删除，或将其恢复。';
+
+  @override
+  String get commandSetNullTitle => '设为 NULL';
+
+  @override
+  String get commandSetNullDescription => '将所选单元格设为 NULL。';
+
+  @override
+  String get commandRevertChangesTitle => '撤销更改';
+
+  @override
+  String get commandRevertChangesDescription => '丢弃表的待处理更改。';
 }
