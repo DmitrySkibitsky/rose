@@ -316,6 +316,39 @@ void main() {
     expect(after.widthOf(2), before.widthOf(2));
   });
 
+  testWidgets('rows of the same columns keep the widths', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> show(TableData data) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: DataGrid(data: data)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(buildSyntheticTable(rows: 20, columns: 5));
+    final fitted = renderOf(tester).columnLayout.widthOf(1);
+    final gesture = await tester.startGesture(
+      headerEdge(tester, 1),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(60, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    await show(buildSyntheticTable(rows: 20, columns: 5, seed: 7));
+    expect(renderOf(tester).columnLayout.widthOf(1), fitted + 60);
+    await show(buildSyntheticTable(rows: 20, columns: 6));
+    expect(
+      renderOf(tester).columnLayout.widthOf(1),
+      isNot(fitted + 60),
+      reason: 'other columns are fitted again',
+    );
+  });
+
   testWidgets('a resized column cannot get narrower than the minimum', (
     tester,
   ) async {

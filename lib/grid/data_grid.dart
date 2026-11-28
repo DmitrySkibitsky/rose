@@ -146,7 +146,13 @@ class DataGridState extends State<DataGrid> {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.data, widget.data)) {
       _editing = null;
-      _widths = null;
+      // Rows of the same columns (another page of a table) keep the widths,
+      // the user's too, so the columns do not jump. Widths fitted to no
+      // rows fit only the headers.
+      if (oldWidget.data.rowCount == 0 ||
+          !_sameColumns(oldWidget.data.columns, widget.data.columns)) {
+        _widths = null;
+      }
       _selection.value = null;
       _watchGrowth();
     }
@@ -171,6 +177,14 @@ class DataGridState extends State<DataGrid> {
     _growth = data is GrowingTableData
         ? data.rowCountChanges.listen((_) => setState(() {}))
         : null;
+  }
+
+  static bool _sameColumns(List<ColumnSpec> a, List<ColumnSpec> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].name != b[i].name || a[i].kind != b[i].kind) return false;
+    }
+    return true;
   }
 
   void _notifySelection() => widget.onSelectionChanged?.call(_selection.value);
