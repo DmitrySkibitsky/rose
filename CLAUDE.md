@@ -97,6 +97,11 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - The editor drops its focus on a pointer press outside it, after anything that requested the
   focus on the same press: a panel that takes the keyboard on a click requests it on release
   (the database tree does).
+- `UiScale` sits between the screen and the navigator, so dialogs, menus and overlays are laid
+  out in scaled coordinates. Never place one with a screen position (`globalPosition`,
+  `localToGlobal()` without `ancestor`): convert it with the overlay's `globalToLocal`, or
+  `localToGlobal(..., ancestor: overlay)`. `PopupMenuButton` and `DropdownButton` already do.
+  Test a popup's position at a scale other than 1.
 - `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
 - `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up
