@@ -23,19 +23,23 @@ class GridStyle {
     this.headerHeight = 32,
     this.cellPadding = 8,
     this.fontSize = 13,
+    this.fontFamily,
   });
 
-  /// Colors from [theme]; [fontSize] and [rowHeight] in logical pixels.
+  /// Colors from [theme]; [fontSize] and [rowHeight] in logical pixels,
+  /// [fontFamily] null for Flutter's default.
   /// A row is never lower than a line of [fontSize] needs, and the header
   /// fits one line: a column's name and type side by side.
   factory GridStyle.fromTheme(
     ThemeData theme, {
     double fontSize = 13,
     double rowHeight = 28,
+    String? fontFamily,
   }) {
     final s = theme.colorScheme;
     return GridStyle(
       fontSize: fontSize,
+      fontFamily: fontFamily,
       rowHeight: max(rowHeight, minRowHeight(fontSize)),
       headerHeight: (fontSize * 1.5 + 12).roundToDouble(),
       background: s.surface,
@@ -79,6 +83,7 @@ class GridStyle {
   final double headerHeight;
   final double cellPadding;
   final double fontSize;
+  final String? fontFamily;
 
   @override
   bool operator ==(Object other) =>
@@ -99,7 +104,8 @@ class GridStyle {
       other.rowHeight == rowHeight &&
       other.headerHeight == headerHeight &&
       other.cellPadding == cellPadding &&
-      other.fontSize == fontSize;
+      other.fontSize == fontSize &&
+      other.fontFamily == fontFamily;
 
   @override
   int get hashCode => Object.hash(
@@ -120,5 +126,6 @@ class GridStyle {
     headerHeight,
     cellPadding,
     fontSize,
+    fontFamily,
   );
 }

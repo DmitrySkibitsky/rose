@@ -107,6 +107,7 @@ class GlyphAtlas {
   /// Registers a text style and returns its id.
   int addStyle({
     required double fontSize,
+    String? fontFamily,
     ui.FontWeight? fontWeight,
     ui.FontStyle? fontStyle,
     List<ui.FontFeature>? fontFeatures,
@@ -114,10 +115,12 @@ class GlyphAtlas {
     final paragraphStyle = ui.ParagraphStyle(
       textDirection: ui.TextDirection.ltr,
       maxLines: 1,
+      fontFamily: fontFamily,
       fontSize: fontSize,
     );
     final textStyle = ui.TextStyle(
       color: const ui.Color(0xFFFFFFFF),
+      fontFamily: fontFamily,
       fontSize: fontSize,
       fontWeight: fontWeight,
       fontStyle: fontStyle,

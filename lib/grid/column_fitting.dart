@@ -22,14 +22,22 @@ class ColumnFitter {
     : _padding = style.cellPadding,
       _cell = TextMeasurer(
         fontSize: style.fontSize,
+        fontFamily: style.fontFamily,
         fontFeatures: const [ui.FontFeature.tabularFigures()],
       ),
-      _null = TextMeasurer(fontSize: style.fontSize),
+      _null = TextMeasurer(
+        fontSize: style.fontSize,
+        fontFamily: style.fontFamily,
+      ),
       _headerName = TextMeasurer(
         fontSize: style.fontSize,
+        fontFamily: style.fontFamily,
         fontWeight: ui.FontWeight.w600,
       ),
-      _headerType = TextMeasurer(fontSize: style.fontSize - 2);
+      _headerType = TextMeasurer(
+        fontSize: style.fontSize - 2,
+        fontFamily: style.fontFamily,
+      );
 
   static const minWidth = 48.0;
   static const maxWidth = 400.0;

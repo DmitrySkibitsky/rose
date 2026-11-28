@@ -38,6 +38,7 @@ class DataGrid extends StatefulWidget {
     this.onOpenValue,
     this.textMode = GridTextMode.atlas,
     this.fontSize = 13,
+    this.fontFamily,
     this.rowHeight = 28,
     this.cellChange,
     this.dataRevision = 0,
@@ -63,6 +64,9 @@ class DataGrid extends StatefulWidget {
 
   /// Cell text size and row height, in logical pixels.
   final double fontSize;
+
+  /// Null is Flutter's default family.
+  final String? fontFamily;
   final double rowHeight;
 
   /// How each cell differs from the database; changed cells are tinted.
@@ -579,7 +583,10 @@ class DataGridState extends State<DataGrid> {
             child: TextField(
               controller: _editText,
               focusNode: _editFocus,
-              style: TextStyle(fontSize: widget.fontSize),
+              style: TextStyle(
+                fontSize: widget.fontSize,
+                fontFamily: widget.fontFamily,
+              ),
               cursorHeight: widget.fontSize + 2,
               decoration: InputDecoration(
                 isCollapsed: true,
@@ -636,10 +643,13 @@ class DataGridState extends State<DataGrid> {
     final style = GridStyle.fromTheme(
       Theme.of(context),
       fontSize: widget.fontSize,
+      fontFamily: widget.fontFamily,
       rowHeight: widget.rowHeight,
     );
-    // Widths fitted for another font size no longer fit.
-    if (_widths == null || _fitterStyle?.fontSize != style.fontSize) {
+    // Widths fitted for another font no longer fit.
+    if (_widths == null ||
+        _fitterStyle?.fontSize != style.fontSize ||
+        _fitterStyle?.fontFamily != style.fontFamily) {
       _widths = _fitterFor(style).fitAll(widget.data);
       _layout = ColumnLayout(_widths!);
     }
@@ -664,6 +674,7 @@ class DataGridState extends State<DataGrid> {
                 widget.emptyMessage,
                 textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: style.fontFamily,
                   fontSize: style.fontSize - 2,
                   color: style.mutedText,
                 ),

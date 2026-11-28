@@ -106,6 +106,24 @@ void main() {
     });
   }
 
+  testWidgets('a font family reaches the render object', (tester) async {
+    Future<void> show(String? family) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DataGrid(data: table, fontFamily: family),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(null);
+    final before = renderOf(tester).style;
+    expect(before.fontFamily, isNull);
+    await show('Iosevka');
+    expect(renderOf(tester).style.fontFamily, 'Iosevka');
+    expect(renderOf(tester).style, isNot(before), reason: 'repaints its text');
+  });
+
   testWidgets('a result without rows says so under its header', (tester) async {
     Future<void> show(TableData data) => tester.pumpWidget(
       MaterialApp(

@@ -284,6 +284,7 @@ class RenderDataGrid extends RenderBox {
       textDirection: ui.TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize,
     );
     _rightStyle = ui.ParagraphStyle(
@@ -291,25 +292,34 @@ class RenderDataGrid extends RenderBox {
       textAlign: TextAlign.right,
       maxLines: 1,
       ellipsis: '…',
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize,
     );
     _cellText = ui.TextStyle(
       color: _style.text,
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize,
       fontFeatures: _tabular,
     );
-    _nullText = ui.TextStyle(color: _style.nullText, fontSize: _style.fontSize);
+    _nullText = ui.TextStyle(
+      color: _style.nullText,
+      fontFamily: _style.fontFamily,
+      fontSize: _style.fontSize,
+    );
     _headerNameText = ui.TextStyle(
       color: _style.text,
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize,
       fontWeight: FontWeight.w600,
     );
     _headerTypeText = ui.TextStyle(
       color: _style.mutedText,
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize - 2,
     );
     _rowNumberText = ui.TextStyle(
       color: _style.mutedText,
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize - 1,
       fontFeatures: _tabular,
     );
@@ -325,11 +335,16 @@ class RenderDataGrid extends RenderBox {
   GlyphAtlas _createAtlas() {
     final atlas = GlyphAtlas(devicePixelRatio: _devicePixelRatio);
     _cellGlyphStyle = atlas.addStyle(
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize,
       fontFeatures: _tabular,
     );
-    _nullGlyphStyle = atlas.addStyle(fontSize: _style.fontSize);
+    _nullGlyphStyle = atlas.addStyle(
+      fontFamily: _style.fontFamily,
+      fontSize: _style.fontSize,
+    );
     _rowNumberGlyphStyle = atlas.addStyle(
+      fontFamily: _style.fontFamily,
       fontSize: _style.fontSize - 1,
       fontFeatures: _tabular,
     );

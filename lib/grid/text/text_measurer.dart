@@ -29,15 +29,18 @@ double measureAdvance(
 class TextMeasurer {
   TextMeasurer({
     required double fontSize,
+    String? fontFamily,
     ui.FontWeight? fontWeight,
     ui.FontStyle? fontStyle,
     List<ui.FontFeature>? fontFeatures,
   }) : _paragraphStyle = ui.ParagraphStyle(
          textDirection: ui.TextDirection.ltr,
          maxLines: 1,
+         fontFamily: fontFamily,
          fontSize: fontSize,
        ),
        _textStyle = ui.TextStyle(
+         fontFamily: fontFamily,
          fontSize: fontSize,
          fontWeight: fontWeight,
          fontStyle: fontStyle,
