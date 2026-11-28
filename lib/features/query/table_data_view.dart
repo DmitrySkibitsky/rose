@@ -477,8 +477,10 @@ class _Toolbar extends StatelessWidget {
           icon: Icon(icon),
         );
 
-    return SizedBox(
+    // The colour of the side panels' headers.
+    return Container(
       height: 34,
+      color: colors.surfaceContainerLow,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -740,21 +742,23 @@ class _FilterBar extends StatelessWidget {
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,
-          border: InputBorder.none,
           prefixIcon: Icon(icon, size: 16),
           prefixIconConstraints: const BoxConstraints(minWidth: 32),
           contentPadding: const EdgeInsets.symmetric(vertical: 8),
         ),
       ),
     );
-    return SizedBox(
-      height: 32,
-      child: Row(
-        children: [
-          field(where, 'WHERE', Icons.filter_alt_outlined),
-          const VerticalDivider(width: 1),
-          field(orderBy, 'ORDER BY', Icons.sort),
-        ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+      child: SizedBox(
+        height: 32,
+        child: Row(
+          spacing: 8,
+          children: [
+            field(where, 'WHERE', Icons.filter_alt_outlined),
+            field(orderBy, 'ORDER BY', Icons.sort),
+          ],
+        ),
       ),
     );
   }
