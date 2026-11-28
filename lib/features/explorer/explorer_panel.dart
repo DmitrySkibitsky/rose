@@ -48,10 +48,18 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// soon as it is loaded.
   String? _descendInto;
 
-  /// What the user typed into the tree: shown rows whose names match it
-  /// loosely ([fuzzyMatch]) are highlighted, and up and down go from one
-  /// to the next. Empty when not searching.
+  /// What the user typed into the tree: only the loaded rows whose names
+  /// match it loosely ([fuzzyMatch]) are shown, with the nodes they are
+  /// in; their letters are marked, and up and down go from one match to
+  /// the next. Empty when not searching.
   String _query = '';
+
+  /// The field over the tree, which shows [_query] and edits it.
+  final _searchText = TextEditingController();
+  late final _searchFocus = FocusNode(
+    debugLabel: 'tree search',
+    onKeyEvent: _onSearchKey,
+  );
 
   double get _rowHeight => UiFont.of(context).scale(24);
 
@@ -90,6 +98,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     // The write reads the scroll position, which goes now.
     _session.flush();
     _focus.dispose();
+    _searchText.dispose();
+    _searchFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -190,9 +200,28 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     return null;
   }
 
-  bool _matches(int index) {
-    final row = _rows[index];
-    return row is _TreeRow && fuzzyMatch(_query, row.label) != null;
+  bool _matches(int index) => _isMatch(_rows[index]);
+
+  bool _isMatch(_TreeLine row) =>
+      row is _TreeRow && fuzzyMatch(_query, row.label) != null;
+
+  /// The rows of [all] that match the search, each with the nodes it is in,
+  /// so that a column found shows under its table and data source.
+  List<_TreeLine> _found(List<_TreeLine> all) {
+    final shown = <int>{};
+    // The rows the current one is in, nearest last.
+    final path = <int>[];
+    for (final (i, row) in all.indexed) {
+      while (path.isNotEmpty && all[path.last].level >= row.level) {
+        path.removeLast();
+      }
+      if (_isMatch(row)) shown.addAll([...path, i]);
+      if (row is _TreeRow) path.add(i);
+    }
+    return [
+      for (final (i, row) in all.indexed)
+        if (shown.contains(i)) row,
+    ];
   }
 
   /// The first match from [from] in [step] direction, or null.
@@ -207,6 +236,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// or before it when none follows.
   void _search(String query) {
     setState(() => _query = query);
+    if (_searchText.text != query) {
+      _searchText.value = TextEditingValue(
+        text: query,
+        selection: TextSelection.collapsed(offset: query.length),
+      );
+    }
     if (query.isEmpty) return;
     final from = _selectedIndex < 0 ? 0 : _selectedIndex;
     _select(_matchFrom(from, 1) ?? _matchFrom(from, -1));
@@ -248,17 +283,43 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// parent; right opens a node and goes into it, or on a leaf goes on to
   /// the next row; Enter does what a double click does.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!isListKey(event)) return KeyEventResult.ignored;
+    // The search field edits the query itself, and its keys bubble up here.
+    if (_searchFocus.hasPrimaryFocus || !isListKey(event)) {
+      return KeyEventResult.ignored;
+    }
     _pendingScroll = null;
     final query = editSpeedSearch(_query, event);
     if (query != null) {
       _search(query);
       return KeyEventResult.handled;
     }
+    return _move(event.logicalKey);
+  }
+
+  /// In the search field, Up, Down and Enter work as in the tree and
+  /// Escape clears the search; the other keys edit the text.
+  KeyEventResult _onSearchKey(FocusNode node, KeyEvent event) {
+    if (!isListKey(event)) return KeyEventResult.ignored;
+    _pendingScroll = null;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.escape when _query.isNotEmpty:
+        _search('');
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.arrowUp ||
+          LogicalKeyboardKey.arrowDown ||
+          LogicalKeyboardKey.enter ||
+          LogicalKeyboardKey.numpadEnter:
+        return _move(event.logicalKey);
+      default:
+        return KeyEventResult.ignored;
+    }
+  }
+
+  KeyEventResult _move(LogicalKeyboardKey key) {
     final index = _selectedIndex;
     final row = index < 0 ? null : _rows[index] as _TreeRow;
     final searching = _query.isNotEmpty;
-    switch (event.logicalKey) {
+    switch (key) {
       case LogicalKeyboardKey.arrowDown when searching:
         _select(_matchFrom(index + 1, 1));
       case LogicalKeyboardKey.arrowUp when searching:
@@ -309,6 +370,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   void _descendWhenLoaded() {
     final key = _descendInto;
     if (key == null) return;
+    // A search hides the rows that do not match: the next row shown need
+    // not be the node's child.
+    if (_query.isNotEmpty) {
+      _descendInto = null;
+      return;
+    }
     final index = _rows.indexWhere((r) => r is _TreeRow && r.nodeKey == key);
     if (index < 0 || index + 1 >= _rows.length) {
       _descendInto = null;
@@ -423,11 +490,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   Widget build(BuildContext context) {
     final profiles = ref.watch(profilesProvider);
     final theme = Theme.of(context);
-    final rows = <_TreeLine>[];
+    final all = <_TreeLine>[];
     for (final profile in profiles) {
-      _addProfile(rows, profile);
+      _addProfile(all, profile);
     }
-    _rows = rows;
+    final rows = _rows = _query.isEmpty ? all : _found(all);
     final layout = _layout = _TreeLayout(rows, _rowHeight);
     _descendWhenLoaded();
     _saveSession();
@@ -473,89 +540,130 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             : Focus(
                 focusNode: _focus,
                 onKeyEvent: _onKey,
-                // A search lasts while the tree has the keyboard.
-                onFocusChange: (focused) => setState(() {
-                  if (!focused) _query = '';
-                }),
-                child: Listener(
-                  // A click anywhere in the tree takes the keyboard. On
-                  // release: on press the editor still drops its focus,
-                  // which would undo the request.
-                  onPointerUp: (_) => _focus.requestFocus(),
-                  // The user takes over the scroll.
-                  onPointerDown: (_) => _pendingScroll = null,
-                  onPointerSignal: (_) => _pendingScroll = null,
-                  child: _TreeScope(
-                    selected: _selected,
-                    focused: _focus.hasFocus,
-                    query: _query,
-                    onPress: _press,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_query.isNotEmpty)
-                          ListenableBuilder(
-                            listenable: _scroll,
-                            builder: (context, _) => SpeedSearchBar(
-                              // In line with the cards; rows stuck under
-                              // it join it, with no corners between.
-                              margin: const EdgeInsets.fromLTRB(
-                                _cardMargin,
-                                _cardGap,
-                                _cardMargin,
-                                0,
-                              ),
-                              borderRadius: _hasStuckRows
-                                  ? const BorderRadius.vertical(
-                                      top: Radius.circular(Corners.control),
-                                    )
-                                  : BorderRadius.circular(Corners.control),
-                              query: _query,
-                              matches: [
-                                for (var i = 0; i < rows.length; i++)
-                                  if (_matches(i)) i,
-                              ].length,
-                            ),
+                // A search lasts while the tree (or its field) has the
+                // keyboard.
+                onFocusChange: (focused) {
+                  // The selection shows whether the tree has the keyboard.
+                  setState(() {});
+                  if (!focused && _query.isNotEmpty) _search('');
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      // The first card adds its own gap under it.
+                      padding: const EdgeInsets.fromLTRB(
+                        Panel.inset,
+                        Panel.inset,
+                        Panel.inset,
+                        0,
+                      ),
+                      child: SizedBox(
+                        height: Panel.fieldHeight(context),
+                        // Rows stuck under the field join it, with no
+                        // corners between.
+                        child: ListenableBuilder(
+                          listenable: _scroll,
+                          builder: (context, _) => SearchField(
+                            squareBottom: _hasStuckRows,
+                            controller: _searchText,
+                            focusNode: _searchFocus,
+                            hint: 'Search database',
+                            noMatches:
+                                _query.isNotEmpty &&
+                                !rows.indexed.any((r) => _matches(r.$1)),
+                            onChanged: _search,
                           ),
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, constraints) => Stack(
+                        ),
+                      ),
+                    ),
+                    // A press on the tree does not take the keyboard from
+                    // the search field, which would end the search; the
+                    // tree takes it on release.
+                    Expanded(
+                      child: TextFieldTapRegion(
+                        child: Listener(
+                          // A click anywhere in the tree takes the keyboard.
+                          // On release: on press the editor still drops its
+                          // focus, which would undo the request.
+                          onPointerUp: (_) => _focus.requestFocus(),
+                          // The user takes over the scroll.
+                          onPointerDown: (_) => _pendingScroll = null,
+                          onPointerSignal: (_) => _pendingScroll = null,
+                          child: _TreeScope(
+                            selected: _selected,
+                            focused: _focus.hasFocus,
+                            query: _query,
+                            onPress: _press,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                ListView(
-                                  controller: _scroll,
-                                  itemExtentBuilder: (i, _) =>
-                                      i < layout.extents.length
-                                      ? layout.extents[i]
-                                      : null,
-                                  padding: const EdgeInsets.only(
-                                    bottom: _cardGap,
-                                  ),
-                                  children: [
-                                    for (var i = 0; i < rows.length; i++)
-                                      _CardSlice(
-                                        gap: layout.gapAbove(i),
-                                        first: rows[i].level == 0,
-                                        last: layout.isCardLast(i),
-                                        child: rows[i],
-                                      ),
-                                  ],
-                                ),
-                                Positioned.fill(
-                                  child: ListenableBuilder(
-                                    listenable: _scroll,
-                                    builder: (context, _) => _stickyRows(
-                                      layout,
-                                      _stickyLimit(constraints.maxHeight),
-                                    ),
+                                Expanded(
+                                  child: LayoutBuilder(
+                                    // The scrollbar over the stuck rows, not
+                                    // under them with the list.
+                                    builder: (context, constraints) =>
+                                        Scrollbar(
+                                          controller: _scroll,
+                                          child: ScrollConfiguration(
+                                            behavior: ScrollConfiguration.of(
+                                              context,
+                                            ).copyWith(scrollbars: false),
+                                            child: Stack(
+                                              children: [
+                                                ListView(
+                                                  controller: _scroll,
+                                                  itemExtentBuilder: (i, _) =>
+                                                      i < layout.extents.length
+                                                      ? layout.extents[i]
+                                                      : null,
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        bottom: _cardGap,
+                                                      ),
+                                                  children: [
+                                                    for (
+                                                      var i = 0;
+                                                      i < rows.length;
+                                                      i++
+                                                    )
+                                                      _CardSlice(
+                                                        gap: layout.gapAbove(i),
+                                                        first:
+                                                            rows[i].level == 0,
+                                                        last: layout.isCardLast(
+                                                          i,
+                                                        ),
+                                                        child: rows[i],
+                                                      ),
+                                                  ],
+                                                ),
+                                                Positioned.fill(
+                                                  child: ListenableBuilder(
+                                                    listenable: _scroll,
+                                                    builder: (context, _) =>
+                                                        _stickyRows(
+                                                          layout,
+                                                          _stickyLimit(
+                                                            constraints
+                                                                .maxHeight,
+                                                          ),
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
       ),
@@ -573,32 +681,52 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     if (!_scroll.hasClients) return const SizedBox.shrink();
     final stuck = layout.sticky(_scroll.position.pixels, limit);
     final panel = Theme.of(context).colorScheme.surfaceContainerLow;
-    return Stack(
-      children: [
-        // Deeper rows first: one pushed up by the end of its node slides
-        // under its parent's.
-        for (final (depth, row) in stuck.indexed.toList().reversed)
-          Positioned(
-            top: row.top,
-            left: 0,
-            right: 0,
-            height: _rowHeight,
-            child: Listener(
-              // Brings the node itself to where its copy is. On release:
-              // the press may still become a tap on the copy's arrow.
-              onPointerUp: (_) =>
-                  _scrollTo(layout.contentTop(row.index) - depth * _rowHeight),
-              child: ColoredBox(
-                color: panel,
-                child: _CardSlice(
-                  divider: depth == stuck.length - 1,
-                  child: _rows[row.index],
+    // The stuck rows lie over the list, outside its scrollable: the wheel
+    // over them scrolls the list as it would anywhere else.
+    return Listener(
+      onPointerSignal: _wheel,
+      child: Stack(
+        children: [
+          // Deeper rows first: one pushed up by the end of its node slides
+          // under its parent's.
+          for (final (depth, row) in stuck.indexed.toList().reversed)
+            Positioned(
+              top: row.top,
+              left: 0,
+              right: 0,
+              height: _rowHeight,
+              child: Listener(
+                // Brings the node itself to where its copy is. On release:
+                // the press may still become a tap on the copy's arrow.
+                onPointerUp: (_) => _scrollTo(
+                  layout.contentTop(row.index) - depth * _rowHeight,
+                ),
+                child: ColoredBox(
+                  color: panel,
+                  child: _CardSlice(
+                    divider: depth == stuck.length - 1,
+                    child: _rows[row.index],
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
+  }
+
+  void _wheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || !_scroll.hasClients) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (event) {
+      _pendingScroll = null;
+      final position = _scroll.position;
+      _scroll.jumpTo(
+        (position.pixels + (event as PointerScrollEvent).scrollDelta.dy).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+    });
   }
 
   static String _profileKey(ConnectionProfile profile) =>

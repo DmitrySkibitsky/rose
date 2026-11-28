@@ -63,22 +63,10 @@ TextSpan highlightMatches(
 
 /// The query typed into a list, shown over it with the number of matches.
 class SpeedSearchBar extends StatelessWidget {
-  const SpeedSearchBar({
-    super.key,
-    required this.query,
-    required this.matches,
-    this.margin = EdgeInsets.zero,
-    this.borderRadius,
-  });
+  const SpeedSearchBar({super.key, required this.query, required this.matches});
 
   final String query;
   final int matches;
-
-  /// Space around the bar, in logical pixels.
-  final EdgeInsets margin;
-
-  /// Null for square corners.
-  final BorderRadius? borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -86,12 +74,8 @@ class SpeedSearchBar extends StatelessWidget {
     final colors = theme.colorScheme;
     return Container(
       height: UiFont.of(context).scale(28),
-      margin: margin,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: borderRadius,
-      ),
+      color: colors.surfaceContainerHighest,
       child: Row(
         children: [
           Icon(Icons.search, size: 16, color: colors.onSurfaceVariant),

@@ -216,8 +216,11 @@ A table tab names its schema only when its data source shows more than one
 (`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
 The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
 the titles (`lib/features/search/speed_search.dart`, shared with the tree), Enter hands the
-keyboard to the content. The column's tabs have a search field over them; it shows the same
-search, and Up, Down, Enter and Escape work in it as in the list. While it searches, the column shows only the matching tabs;
+keyboard to the content. The column's tabs, like the tree, have a search field over them,
+always shown; it shows the same search, and Up, Down, Enter and Escape work in it as in the
+list, which a press on does not end the search. While they search, the column shows only the matching tabs and the tree only the matching
+rows among those loaded, with the nodes they are in; rows that stick at the top of the tree
+join its field, which loses its bottom corners;
 a tab dragged among them takes the place of the one it is dropped on. A search ends when the
 keyboard leaves the tabs. The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
 (an editor's text, a fetched result) instead of rebuilding it; each tab's content has one too,

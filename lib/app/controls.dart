@@ -296,11 +296,16 @@ class SearchField extends StatelessWidget {
     this.noMatches = false,
     this.onChanged,
     this.suffix,
+    this.squareBottom = false,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final String hint;
+
+  /// Square bottom corners, for rows that stick under the field and join
+  /// it.
+  final bool squareBottom;
 
   /// The search finds nothing: its text turns red.
   final bool noMatches;
@@ -315,6 +320,14 @@ class SearchField extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final text = theme.textTheme.bodyMedium;
+    OutlineInputBorder? frame(Color color, [double width = 1]) => squareBottom
+        ? OutlineInputBorder(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(Corners.control),
+            ),
+            borderSide: BorderSide(color: color, width: width),
+          )
+        : null;
     // Expanding: a decorator under a taller constraint draws its frame only
     // as high as the text, at the top.
     return TextField(
@@ -341,6 +354,9 @@ class SearchField extends StatelessWidget {
         prefixIconConstraints: const BoxConstraints(minWidth: 30),
         suffixIcon: suffix,
         suffixIconConstraints: const BoxConstraints(minWidth: 30),
+        // The theme's frames, with the corners changed.
+        enabledBorder: frame(colors.outlineVariant),
+        focusedBorder: frame(colors.primary, 1.5),
       ),
     );
   }

@@ -22,7 +22,6 @@ import 'package:wingbase/features/editor/sql_highlight.dart';
 import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
-import 'package:wingbase/features/search/speed_search.dart';
 import 'package:wingbase/features/settings/font_choice.dart';
 import 'package:wingbase/features/settings/settings_page.dart';
 import 'package:wingbase/core/chunk_builder.dart';
@@ -1991,10 +1990,16 @@ void main() {
   });
 
   group('explorer and tabs', () {
-    Finder tree() => find.descendant(
-      of: find.byType(ExplorerPanel),
-      matching: find.byType(Scrollable),
-    );
+    // The tree's list, not the search field's own scrollable.
+    Finder tree() => find
+        .descendant(
+          of: find.descendant(
+            of: find.byType(ExplorerPanel),
+            matching: find.byType(ListView),
+          ),
+          matching: find.byType(Scrollable),
+        )
+        .first;
 
     Finder inTree(String label) => find.descendant(
       of: find.byType(ExplorerPanel),
@@ -2054,23 +2059,59 @@ void main() {
         expect(inTree('t00'), findsOneWidget);
       });
 
-      testDesktop('the search bar joins the rows stuck under it', (
+      testDesktop('the search field joins the rows stuck under it', (
         tester,
       ) async {
         await scrollIntoTables(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
         await tester.pumpAndSettle();
-        BorderRadius? corners() => tester
-            .widget<SpeedSearchBar>(find.byType(SpeedSearchBar))
-            .borderRadius;
+        bool square() => tester
+            .widget<SearchField>(find.byType(SearchField).first)
+            .squareBottom;
         // The search went back up to t00, where nothing sticks.
-        expect(corners()!.bottomLeft, isNot(Radius.zero));
+        expect(square(), isFalse);
 
         tester.state<ScrollableState>(tree()).position.jumpTo(600);
         await tester.pumpAndSettle();
-        expect(corners()!.topLeft, isNot(Radius.zero));
-        expect(corners()!.bottomLeft, Radius.zero);
-        expect(corners()!.bottomRight, Radius.zero);
+        expect(square(), isTrue);
+      });
+
+      testDesktop('the wheel over the stuck rows scrolls the tree', (
+        tester,
+      ) async {
+        await scrollIntoTables(tester);
+        final position = tester.state<ScrollableState>(tree()).position;
+        final before = position.pixels;
+        tester.binding.handlePointerEvent(
+          PointerScrollEvent(
+            position: tester.getCenter(inTree('tables').last),
+            scrollDelta: const Offset(0, 50),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(position.pixels, before + 50);
+      });
+
+      testDesktop('the scrollbar is over the stuck rows', (tester) async {
+        await scrollIntoTables(tester);
+        final list = find.descendant(
+          of: find.byType(ExplorerPanel),
+          matching: find.byType(ListView),
+        );
+        bool isBar(Widget w) => w is RawScrollbar;
+        final bar = find.ancestor(
+          of: list,
+          matching: find.byWidgetPredicate(isBar),
+        );
+        expect(bar, findsOneWidget, reason: 'the list draws none of its own');
+        // The stack of the list and the stuck rows over it is under the bar.
+        expect(
+          find.descendant(
+            of: bar,
+            matching: find.ancestor(of: list, matching: find.byType(Stack)),
+          ),
+          findsWidgets,
+        );
       });
 
       testDesktop('up arrow shows the row above under the stuck rows', (
@@ -2120,6 +2161,34 @@ void main() {
       expect(find.text('INTEGER not null'), findsOneWidget);
       expect(find.byIcon(Icons.key), findsOneWidget);
       expect(find.text('indexes'), findsOneWidget);
+    });
+
+    testDesktop('a search shows only the matching rows and the nodes they '
+        'are in', (tester) async {
+      await pumpApp(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+      }
+      expect(inTree('id'), findsOneWidget);
+      expect(inTree('views'), findsOneWidget);
+
+      final field = find.widgetWithText(TextField, 'Search database');
+      await tester.enterText(field, 'name');
+      await tester.pumpAndSettle();
+      for (final shown in ['shop.sqlite', 'tables', 'people']) {
+        expect(inTree(shown), findsOneWidget, reason: shown);
+      }
+      // The column, and the search in the field.
+      expect(inTree('name'), findsNWidgets(2));
+      for (final hidden in ['views', 'id', 'indexes']) {
+        expect(inTree(hidden), findsNothing, reason: hidden);
+      }
+
+      await tester.enterText(field, '');
+      await tester.pumpAndSettle();
+      expect(inTree('id'), findsOneWidget);
+      expect(inTree('views'), findsOneWidget);
     });
 
     testDesktop('a table tab closed while it connects is left alone', (
@@ -2582,8 +2651,6 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
         await tester.pumpAndSettle();
         expect(inTree('oi'), findsOneWidget, reason: 'the search shows');
-        // shop.sqlite has an o and then an i too.
-        expect(inTree('2 matches'), findsOneWidget);
         expect(isSelected('order_items'), isTrue);
 
         await key(tester, LogicalKeyboardKey.backspace);
@@ -2600,6 +2667,51 @@ void main() {
         expect(inTree('o'), findsNothing);
         await key(tester, LogicalKeyboardKey.arrowUp);
         expect(isSelected('order_items'), isTrue, reason: 'every row again');
+      });
+
+      testDesktop('the search field over the tree searches it from the '
+          'keyboard', (tester) async {
+        fake.objects = const [
+          SchemaObject('order_items', SchemaObjectKind.table),
+          SchemaObject('orders', SchemaObjectKind.table),
+          SchemaObject('people', SchemaObjectKind.table),
+        ];
+        await pumpApp(tester);
+        final field = find.widgetWithText(TextField, 'Search database');
+        expect(field, findsOneWidget, reason: 'always shown');
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('people'), isTrue);
+
+        await tester.tap(field);
+        await tester.enterText(field, 'ord');
+        await tester.pumpAndSettle();
+        expect(isSelected('orders'), isTrue, reason: 'the nearest match');
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'tree search');
+        await key(tester, LogicalKeyboardKey.arrowUp);
+        expect(isSelected('order_items'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('orders'), isTrue);
+
+        await key(tester, LogicalKeyboardKey.escape);
+        expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+
+        // Typing into the tree shows in the field; a click on a row keeps
+        // the search.
+        await tester.tap(inTree('people'));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.keyO);
+        expect(tester.widget<TextField>(field).controller!.text, 'o');
+        await tester.tap(field);
+        await tester.pumpAndSettle();
+        await tester.tap(inTree('people'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(field).controller!.text, 'o');
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
       });
 
       testDesktop('Alt with an arrow still switches tabs from the tree', (
@@ -2806,10 +2918,16 @@ void main() {
       return pumpApp(tester, database: database);
     }
 
-    Finder tree() => find.descendant(
-      of: find.byType(ExplorerPanel),
-      matching: find.byType(Scrollable),
-    );
+    // The tree's list, not the search field's own scrollable.
+    Finder tree() => find
+        .descendant(
+          of: find.descendant(
+            of: find.byType(ExplorerPanel),
+            matching: find.byType(ListView),
+          ),
+          matching: find.byType(Scrollable),
+        )
+        .first;
 
     ScrollPosition treeScroll(WidgetTester tester) =>
         tester.state<ScrollableState>(tree()).position;
