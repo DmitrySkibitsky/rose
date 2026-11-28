@@ -44,16 +44,24 @@ void main() {
     expect(byHeader, greaterThanOrEqualTo(byValue));
   });
 
+  test('the header holds the name and the type side by side', () {
+    final header = fitAll(_Values('abcdefghij', ['a']));
+    final nameAsValue = fitAll(_Values('', ['abcdefghij']));
+    expect(header, greaterThan(nameAsValue), reason: 'the type adds width');
+  });
+
   test('widths stay within the limits', () {
-    // The header's type line keeps even a one-letter column above the
-    // minimum, so only check the bounds.
+    // The header's type keeps even a one-letter column above the minimum,
+    // so only check the bounds.
     expect(fitAll(_Values('c', ['a'])), greaterThanOrEqualTo(48));
     expect(fitAll(_Values('c', ['a' * 1000])), ColumnFitter.maxWidth);
   });
 
   test('NULL is measured like it is drawn', () {
-    final nulls = fitAll(_Values('c', [null, null]));
-    final text = fitAll(_Values('c', ['a', 'a']));
+    // No name: the header, with its type beside the name, would be wider
+    // than both.
+    final nulls = fitAll(_Values('', [null, null]));
+    final text = fitAll(_Values('', ['a', 'a']));
     expect(nulls, greaterThan(text));
   });
 

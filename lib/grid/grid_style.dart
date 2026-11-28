@@ -18,13 +18,13 @@ class GridStyle {
     required this.insertedFill,
     required this.deletedFill,
     this.rowHeight = 28,
-    this.headerHeight = 44,
+    this.headerHeight = 32,
     this.cellPadding = 8,
     this.fontSize = 13,
   });
 
   /// Colors from [theme]; [fontSize] and [rowHeight] in logical pixels.
-  /// The header fits a name line and a type line at that font size.
+  /// The header fits one line: a column's name and type side by side.
   factory GridStyle.fromTheme(
     ThemeData theme, {
     double fontSize = 13,
@@ -34,7 +34,7 @@ class GridStyle {
     return GridStyle(
       fontSize: fontSize,
       rowHeight: rowHeight,
-      headerHeight: (fontSize * 2.6 + 10).roundToDouble(),
+      headerHeight: (fontSize * 1.5 + 12).roundToDouble(),
       background: s.surface,
       alternateRow: s.surfaceContainerLow,
       header: s.surfaceContainerHigh,

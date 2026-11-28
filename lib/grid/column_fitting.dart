@@ -8,7 +8,10 @@ import 'text/text_measurer.dart';
 /// How a NULL cell reads in the grid, in a muted color.
 const nullCellText = '<null>';
 
-/// Second line of a column header.
+/// What separates a column's name from its type in the header.
+const headerTypeGap = '  ';
+
+/// The type part of a column header, after the name.
 String headerTypeLabel(ColumnSpec spec) =>
     spec.nullable ? '${spec.kind.label} · null' : spec.kind.label;
 
@@ -56,9 +59,13 @@ class ColumnFitter {
   }) {
     final spec = data.columns[column];
     final limit = maxWidth - 2 * _padding;
-    var widest = math.max(
-      _headerName.measure(spec.name, limit: limit),
-      _headerType.measure(headerTypeLabel(spec), limit: limit),
+    var widest = math.min(
+      limit,
+      _headerName.measure(spec.name, limit: limit) +
+          _headerType.measure(
+            '$headerTypeGap${headerTypeLabel(spec)}',
+            limit: limit,
+          ),
     );
     final end = math.min(data.rowCount, firstRow + rowCount);
     for (var row = math.max(0, firstRow); row < end && widest < limit; row++) {

@@ -115,8 +115,7 @@ class RenderDataGrid extends RenderBox {
     _cellRuns.removeWhere(inColumns);
     _cellParagraphs.removeWhere(inColumns);
     for (final c in columns) {
-      _headerNameCache.remove(c)?.dispose();
-      _headerTypeCache.remove(c)?.dispose();
+      _headerCache.remove(c)?.dispose();
     }
   }
 
@@ -218,8 +217,7 @@ class RenderDataGrid extends RenderBox {
     capacity: 600,
     onEvict: _disposeParagraph,
   );
-  final Map<int, ui.Paragraph> _headerNameCache = {};
-  final Map<int, ui.Paragraph> _headerTypeCache = {};
+  final Map<int, ui.Paragraph> _headerCache = {};
 
   GlyphAtlas? _atlas;
   late int _cellGlyphStyle;
@@ -320,14 +318,10 @@ class RenderDataGrid extends RenderBox {
     _cellParagraphs.clear();
     _rowNumberRuns.clear();
     _rowNumberParagraphs.clear();
-    for (final p in _headerNameCache.values) {
+    for (final p in _headerCache.values) {
       p.dispose();
     }
-    for (final p in _headerTypeCache.values) {
-      p.dispose();
-    }
-    _headerNameCache.clear();
-    _headerTypeCache.clear();
+    _headerCache.clear();
     _atlas?.dispose();
     _atlas = null;
   }
@@ -344,6 +338,23 @@ class RenderDataGrid extends RenderBox {
     final builder = ui.ParagraphBuilder(paragraphStyle)
       ..pushStyle(textStyle)
       ..addText(visible);
+    return builder.build()
+      ..layout(ui.ParagraphConstraints(width: math.max(0, width)));
+  }
+
+  /// A column's name and, after it on the same line, its type in smaller
+  /// muted text; a narrow column cuts the type first.
+  ui.Paragraph _buildHeader(ColumnSpec spec, double width) {
+    final builder = ui.ParagraphBuilder(_leftStyle)
+      ..pushStyle(_headerNameText)
+      ..addText(
+        spec.name.length > maxCellTextLength
+            ? spec.name.substring(0, maxCellTextLength)
+            : spec.name,
+      )
+      ..pop()
+      ..pushStyle(_headerTypeText)
+      ..addText('$headerTypeGap${headerTypeLabel(spec)}');
     return builder.build()
       ..layout(ui.ParagraphConstraints(width: math.max(0, width)));
   }
@@ -936,20 +947,11 @@ class RenderDataGrid extends RenderBox {
       }
       final spec = _data.columns[column];
       final textWidth = width - 2 * padding;
-      final name = _headerNameCache[column] ??= _buildParagraph(
-        _leftStyle,
-        _headerNameText,
-        spec.name,
-        textWidth,
+      final label = _headerCache[column] ??= _buildHeader(spec, textWidth);
+      canvas.drawParagraph(
+        label,
+        Offset(x + padding, ((area.height - label.height) / 2).roundToDouble()),
       );
-      final type = _headerTypeCache[column] ??= _buildParagraph(
-        _leftStyle,
-        _headerTypeText,
-        headerTypeLabel(spec),
-        textWidth,
-      );
-      canvas.drawParagraph(name, Offset(x + padding, 5));
-      canvas.drawParagraph(type, Offset(x + padding, 5 + name.height + 1));
       final lineX = (x + width).floorToDouble() - 0.5;
       canvas.drawLine(Offset(lineX, 0), Offset(lineX, area.height), _linePaint);
     }
