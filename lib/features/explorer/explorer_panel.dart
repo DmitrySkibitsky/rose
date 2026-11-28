@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +39,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   final _scroll = ScrollController();
 
   /// The rows of the last build, in order: [_TreeRow]s and messages.
-  List<Widget> _rows = const [];
+  List<_TreeLine> _rows = const [];
+  _TreeLayout _layout = _TreeLayout(const [], 0);
 
   /// A node expanded from the keyboard, whose first child is selected as
   /// soon as it is loaded.
@@ -49,7 +52,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   String _query = '';
 
   double get _rowHeight => UiFont.of(context).scale(24);
-  static const _listPadding = 4.0;
+
+  /// How many rows may stick over the top of a list [viewport] logical
+  /// pixels high: at most a third of it.
+  int _stickyLimit(double viewport) =>
+      math.min(5, math.max(1, viewport ~/ (3 * _rowHeight)));
 
   @override
   void dispose() {
@@ -134,22 +141,30 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     _reveal(index);
   }
 
-  /// Scrolls the list just enough to show row [index].
+  /// Scrolls the list just enough to show row [index] below the rows that
+  /// stick over the top of the list: its ancestors.
   void _reveal(int index) {
     if (!_scroll.hasClients) return;
     final position = _scroll.position;
-    final top = _listPadding + index * _rowHeight;
-    final bottom = top + _rowHeight;
+    final level = _rows[index].level;
+    final top = level == 0
+        ? _layout.tops[index]
+        : _layout.contentTop(index) -
+              math.min(level, _stickyLimit(position.viewportDimension)) *
+                  _rowHeight;
+    final bottom = _layout.tops[index] + _layout.extents[index];
     if (top < position.pixels) {
-      _scroll.jumpTo(top - _listPadding);
+      _scrollTo(top);
     } else if (bottom > position.pixels + position.viewportDimension) {
-      _scroll.jumpTo(
-        (bottom + _listPadding - position.viewportDimension).clamp(
-          position.minScrollExtent,
-          position.maxScrollExtent,
-        ),
-      );
+      _scrollTo(bottom - position.viewportDimension);
     }
+  }
+
+  void _scrollTo(double offset) {
+    final position = _scroll.position;
+    _scroll.jumpTo(
+      offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
   }
 
   /// Up and down move through the rows; left closes a node and goes to its
@@ -330,11 +345,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   Widget build(BuildContext context) {
     final profiles = ref.watch(profilesProvider);
     final theme = Theme.of(context);
-    final rows = <Widget>[];
+    final rows = <_TreeLine>[];
     for (final profile in profiles) {
       _addProfile(rows, profile);
     }
     _rows = rows;
+    final layout = _layout = _TreeLayout(rows, _rowHeight);
     _descendWhenLoaded();
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
@@ -410,21 +426,63 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (_query.isNotEmpty)
-                              SpeedSearchBar(
-                                query: _query,
-                                matches: [
-                                  for (var i = 0; i < rows.length; i++)
-                                    if (_matches(i)) i,
-                                ].length,
+                              ListenableBuilder(
+                                listenable: _scroll,
+                                builder: (context, _) => SpeedSearchBar(
+                                  // In line with the cards; rows stuck under
+                                  // it join it, with no corners between.
+                                  margin: const EdgeInsets.fromLTRB(
+                                    _cardMargin,
+                                    _cardGap,
+                                    _cardMargin,
+                                    0,
+                                  ),
+                                  borderRadius: _hasStuckRows
+                                      ? const BorderRadius.vertical(
+                                          top: Radius.circular(Corners.control),
+                                        )
+                                      : BorderRadius.circular(Corners.control),
+                                  query: _query,
+                                  matches: [
+                                    for (var i = 0; i < rows.length; i++)
+                                      if (_matches(i)) i,
+                                  ].length,
+                                ),
                               ),
                             Expanded(
-                              child: ListView(
-                                controller: _scroll,
-                                itemExtent: _rowHeight,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: _listPadding,
+                              child: LayoutBuilder(
+                                builder: (context, constraints) => Stack(
+                                  children: [
+                                    ListView(
+                                      controller: _scroll,
+                                      itemExtentBuilder: (i, _) =>
+                                          i < layout.extents.length
+                                          ? layout.extents[i]
+                                          : null,
+                                      padding: const EdgeInsets.only(
+                                        bottom: _cardGap,
+                                      ),
+                                      children: [
+                                        for (var i = 0; i < rows.length; i++)
+                                          _CardSlice(
+                                            gap: layout.gapAbove(i),
+                                            first: rows[i].level == 0,
+                                            last: layout.isCardLast(i),
+                                            child: rows[i],
+                                          ),
+                                      ],
+                                    ),
+                                    Positioned.fill(
+                                      child: ListenableBuilder(
+                                        listenable: _scroll,
+                                        builder: (context, _) => _stickyRows(
+                                          layout,
+                                          _stickyLimit(constraints.maxHeight),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                children: rows,
                               ),
                             ),
                           ],
@@ -438,7 +496,46 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     );
   }
 
-  void _addProfile(List<Widget> rows, ConnectionProfile profile) {
+  bool get _hasStuckRows =>
+      _scroll.hasClients &&
+      _layout.sticky(_scroll.position.pixels, 1).isNotEmpty;
+
+  /// Copies of the open nodes whose rows have scrolled away above the
+  /// rows shown under them: the data source on top, then the nodes inside
+  /// it, so that the user sees where the list is.
+  Widget _stickyRows(_TreeLayout layout, int limit) {
+    if (!_scroll.hasClients) return const SizedBox.shrink();
+    final stuck = layout.sticky(_scroll.position.pixels, limit);
+    final panel = Theme.of(context).colorScheme.surfaceContainerLow;
+    return Stack(
+      children: [
+        // Deeper rows first: one pushed up by the end of its node slides
+        // under its parent's.
+        for (final (depth, row) in stuck.indexed.toList().reversed)
+          Positioned(
+            top: row.top,
+            left: 0,
+            right: 0,
+            height: _rowHeight,
+            child: Listener(
+              // Brings the node itself to where its copy is. On release:
+              // the press may still become a tap on the copy's arrow.
+              onPointerUp: (_) =>
+                  _scrollTo(layout.contentTop(row.index) - depth * _rowHeight),
+              child: ColoredBox(
+                color: panel,
+                child: _CardSlice(
+                  divider: depth == stuck.length - 1,
+                  child: _rows[row.index],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _addProfile(List<_TreeLine> rows, ConnectionProfile profile) {
     final key = 'p:${_segment(profile.id)}';
     final expanded = _expanded.contains(key);
     // Schemas are read over the profile's schema connection, so only an
@@ -503,7 +600,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   void _addObjects(
-    List<Widget> rows,
+    List<_TreeLine> rows,
     String parent,
     ConnectionProfile profile,
     String? schema,
@@ -537,7 +634,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 
   /// A folder of one kind of object; only kinds the schema has get one.
   void _addGroup(
-    List<Widget> rows,
+    List<_TreeLine> rows,
     String parent,
     ConnectionProfile profile,
     String label,
@@ -568,7 +665,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   void _addRoutine(
-    List<Widget> rows,
+    List<_TreeLine> rows,
     String parent,
     SchemaObject routine,
     int level,
@@ -586,7 +683,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   void _addObject(
-    List<Widget> rows,
+    List<_TreeLine> rows,
     String parent,
     ConnectionProfile profile,
     SchemaObject object,
@@ -649,7 +746,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   void _addIndexes(
-    List<Widget> rows,
+    List<_TreeLine> rows,
     String tableKey,
     List<IndexInfo> indexes,
     int level,
@@ -683,12 +780,23 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     }
   }
 
-  /// A line that is not a node: loading, empty or an error. One row high,
-  /// like the nodes; an error too long for it shows whole in a tooltip.
-  Widget _message(int level, String text, {bool isError = false}) {
+  _TreeLine _message(int level, String text, {bool isError = false}) =>
+      _TreeMessage(text, level: level, isError: isError);
+}
+
+/// A line that is not a node: loading, empty or an error. One row high,
+/// like the nodes; an error too long for it shows whole in a tooltip.
+class _TreeMessage extends _TreeLine {
+  const _TreeMessage(this.text, {required super.level, this.isError = false});
+
+  final String text;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.only(left: 12.0 + level * 16 + 20),
+      padding: EdgeInsets.only(left: level * 16.0 + 28),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Tooltip(
@@ -732,10 +840,17 @@ class _TreeScope extends InheritedWidget {
       old.selected != selected || old.focused != focused || old.query != query;
 }
 
-class _TreeRow extends StatelessWidget {
+/// A line of the tree, [level] steps deep: a node or a message.
+abstract class _TreeLine extends StatelessWidget {
+  const _TreeLine({required this.level});
+
+  final int level;
+}
+
+class _TreeRow extends _TreeLine {
   const _TreeRow({
     required this.nodeKey,
-    required this.level,
+    required super.level,
     required this.icon,
     required this.label,
     this.onOpen,
@@ -748,7 +863,6 @@ class _TreeRow extends StatelessWidget {
 
   /// Identifies the node across rebuilds, for the selection.
   final String nodeKey;
-  final int level;
 
   /// Null for a leaf.
   final bool? expanded;
@@ -780,7 +894,6 @@ class _TreeRow extends StatelessWidget {
             : (d) => onSecondaryTap!(d.globalPosition),
         child: Container(
           height: UiFont.of(context).scale(24),
-          margin: const EdgeInsets.symmetric(horizontal: 4),
           // Dimmer while another part of the window has the keyboard.
           decoration: !selected
               ? null
@@ -816,7 +929,11 @@ class _TreeRow extends StatelessWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium,
+                  style: level == 0
+                      ? theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        )
+                      : theme.textTheme.bodyMedium,
                 ),
               ),
               if (trailing != null) ...[const SizedBox(width: 6), trailing!],
@@ -839,6 +956,208 @@ class _TreeRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Space above each data source's card, and below the last, in logical
+/// pixels.
+const _cardGap = 6.0;
+
+/// From the panel's sides to a card, in logical pixels.
+const _cardMargin = 6.0;
+
+/// From a card's edges to its rows, in logical pixels.
+const _cardPadding = 3.0;
+
+/// Where the tree's rows sit in the list and how they nest. A data source
+/// and the rows inside it make one card, [_cardGap] apart from the next.
+class _TreeLayout {
+  _TreeLayout(List<_TreeLine> rows, this.rowHeight)
+    : levels = [for (final row in rows) row.level] {
+    final open = <int>[];
+    var y = 0.0;
+    for (var i = 0; i < levels.length; i++) {
+      while (open.isNotEmpty && levels[open.last] >= levels[i]) {
+        open.removeLast();
+      }
+      parents.add(open.isEmpty ? -1 : open.last);
+      lastDescendants.add(i);
+      for (final ancestor in open) {
+        lastDescendants[ancestor] = i;
+      }
+      open.add(i);
+      tops.add(y);
+      extents.add(
+        contentTop(i) - y + rowHeight + (isCardLast(i) ? _cardPadding : 0),
+      );
+      y += extents[i];
+    }
+  }
+
+  final double rowHeight;
+  final List<int> levels;
+
+  /// Each row's parent, or -1 for a data source.
+  final List<int> parents = [];
+
+  /// The last row inside each row, or the row itself when nothing is.
+  final List<int> lastDescendants = [];
+
+  /// Where each row's slot starts in the list, the gap above its card
+  /// included, and how high it is, in logical pixels.
+  final List<double> tops = [];
+  final List<double> extents = [];
+
+  double gapAbove(int i) => levels[i] == 0 ? _cardGap : 0;
+
+  bool isCardLast(int i) => i == levels.length - 1 || levels[i + 1] == 0;
+
+  /// Where row [i] itself starts, below the gap and the card's padding.
+  double contentTop(int i) =>
+      tops[i] + (levels[i] == 0 ? _cardGap + _cardPadding : 0);
+
+  /// The row whose slot holds [y], or -1 when there are no rows.
+  int rowAt(double y) {
+    var low = 0;
+    var high = tops.length - 1;
+    while (low < high) {
+      final middle = (low + high + 1) ~/ 2;
+      if (tops[middle] <= y) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+    return high;
+  }
+
+  /// The open nodes that stick over the top of a list scrolled by [offset],
+  /// at most [limit], outermost first, with their tops in the viewport.
+  /// A node sticks while its row is above the rows stuck over its
+  /// children, and is pushed up as the last row inside it scrolls away.
+  List<({int index, double top})> sticky(double offset, int limit) {
+    final stuck = <({int index, double top})>[];
+    while (stuck.length < limit) {
+      final depth = stuck.length;
+      final y = offset + depth * rowHeight;
+      var node = rowAt(y);
+      while (node >= 0 && levels[node] > depth) {
+        node = parents[node];
+      }
+      if (node < 0 ||
+          levels[node] != depth ||
+          contentTop(node) >= y ||
+          lastDescendants[node] == node) {
+        break;
+      }
+      final end = contentTop(lastDescendants[node]) + rowHeight - offset;
+      final top = math.min(depth * rowHeight, end - rowHeight);
+      stuck.add((index: node, top: top));
+      if (top < depth * rowHeight) break;
+    }
+    return stuck;
+  }
+}
+
+/// A row's slice of its data source's card: the top edge on the source's
+/// row, the bottom edge on the card's last row and the sides on every row.
+class _CardSlice extends StatelessWidget {
+  const _CardSlice({
+    required this.child,
+    this.gap = 0,
+    this.first = false,
+    this.last = false,
+    this.divider = false,
+  });
+
+  final Widget child;
+
+  /// Space above the card, in logical pixels.
+  final double gap;
+  final bool first;
+  final bool last;
+
+  /// A line under the row: the lowest of the rows stuck over the list.
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(_cardMargin, gap, _cardMargin, 0),
+      child: CustomPaint(
+        painter: _CardPainter(
+          first: first,
+          last: last,
+          divider: divider,
+          fill: colors.surfaceContainer,
+          border: colors.outlineVariant,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            _cardPadding,
+            first ? _cardPadding : 0,
+            _cardPadding,
+            last ? _cardPadding : 0,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _CardPainter extends CustomPainter {
+  _CardPainter({
+    required this.first,
+    required this.last,
+    required this.divider,
+    required this.fill,
+    required this.border,
+  });
+
+  final bool first;
+  final bool last;
+  final bool divider;
+  final Color fill;
+  final Color border;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // The whole card's outline, cut to this slice. Without anti-aliasing
+    // the slices of one card meet without a seam.
+    const radius = Corners.card;
+    final card = RRect.fromLTRBR(
+      0.5,
+      first ? 0.5 : -radius - 1,
+      size.width - 0.5,
+      last ? size.height - 0.5 : size.height + radius + 1,
+      const Radius.circular(radius),
+    );
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = border;
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size, doAntiAlias: false)
+      ..drawRRect(card, Paint()..color = fill)
+      ..drawRRect(card, line);
+    if (divider) {
+      canvas.drawLine(
+        Offset(0, size.height - 0.5),
+        Offset(size.width, size.height - 0.5),
+        line,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CardPainter old) =>
+      old.first != first ||
+      old.last != last ||
+      old.divider != divider ||
+      old.fill != fill ||
+      old.border != border;
 }
 
 /// "shown of all" schemas next to a data source; a click opens the picker.

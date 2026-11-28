@@ -20,6 +20,7 @@ import 'package:wingbase/features/editor/sql_highlight.dart';
 import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
+import 'package:wingbase/features/search/speed_search.dart';
 import 'package:wingbase/features/settings/font_choice.dart';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/core/table_data.dart';
@@ -1567,6 +1568,113 @@ void main() {
   });
 
   group('explorer and tabs', () {
+    Finder tree() => find.descendant(
+      of: find.byType(ExplorerPanel),
+      matching: find.byType(Scrollable),
+    );
+
+    Finder inTree(String label) => find.descendant(
+      of: find.byType(ExplorerPanel),
+      matching: find.text(label),
+    );
+
+    testDesktop('data sources sit apart, each in its own card', (tester) async {
+      final container = await pumpApp(tester);
+      container
+          .read(profilesProvider.notifier)
+          .addSqliteFile('/data/crm.sqlite');
+      await tester.pumpAndSettle();
+      final gap =
+          tester.getTopLeft(inTree('shop.sqlite')).dy -
+          tester.getTopLeft(inTree('crm.sqlite')).dy;
+      expect(gap, greaterThan(24), reason: 'one row is 24 pixels high');
+    });
+
+    group('rows that stick over the tree', () {
+      /// Opens shop.sqlite and its tables, and scrolls far into them.
+      Future<void> scrollIntoTables(WidgetTester tester) async {
+        fake.objects = [
+          for (var i = 0; i < 80; i++)
+            SchemaObject('t${'$i'.padLeft(2, '0')}', SchemaObjectKind.table),
+        ];
+        await pumpApp(tester);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+        // From the keyboard: in tests every click has the same time stamp,
+        // so a later click on "tables" would make a double click.
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        tester.state<ScrollableState>(tree()).position.jumpTo(600);
+        await tester.pumpAndSettle();
+      }
+
+      testDesktop('the data source and the open folder stay on top', (
+        tester,
+      ) async {
+        await scrollIntoTables(tester);
+        final top = tester.getTopLeft(tree()).dy;
+        // The copies are drawn over the list, after its rows.
+        expect(tester.getCenter(inTree('shop.sqlite').last).dy - top, 12);
+        expect(tester.getCenter(inTree('tables').last).dy - top, 36);
+      });
+
+      testDesktop('a click on a stuck row scrolls to the row itself', (
+        tester,
+      ) async {
+        await scrollIntoTables(tester);
+        final at = tester.getCenter(inTree('tables').last);
+        await tester.tap(inTree('tables').last);
+        await tester.pumpAndSettle();
+        expect(inTree('tables'), findsOneWidget);
+        expect(tester.getCenter(inTree('tables')), at);
+        expect(inTree('t00'), findsOneWidget);
+      });
+
+      testDesktop('the search bar joins the rows stuck under it', (
+        tester,
+      ) async {
+        await scrollIntoTables(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+        await tester.pumpAndSettle();
+        BorderRadius? corners() => tester
+            .widget<SpeedSearchBar>(find.byType(SpeedSearchBar))
+            .borderRadius;
+        // The search went back up to t00, where nothing sticks.
+        expect(corners()!.bottomLeft, isNot(Radius.zero));
+
+        tester.state<ScrollableState>(tree()).position.jumpTo(600);
+        await tester.pumpAndSettle();
+        expect(corners()!.topLeft, isNot(Radius.zero));
+        expect(corners()!.bottomLeft, Radius.zero);
+        expect(corners()!.bottomRight, Radius.zero);
+      });
+
+      testDesktop('up arrow shows the row above under the stuck rows', (
+        tester,
+      ) async {
+        await scrollIntoTables(tester);
+        final top = tester.getTopLeft(tree()).dy;
+        // The first table shown whole under the two stuck rows.
+        final first = [for (var i = 0; i < 80; i++) 't${'$i'.padLeft(2, '0')}']
+            .firstWhere((t) {
+              final found = inTree(t);
+              return found.evaluate().isNotEmpty &&
+                  tester.getTopLeft(found).dy >= top + 48;
+            });
+        await tester.tap(inTree(first));
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pumpAndSettle();
+        final above =
+            't${'${int.parse(first.substring(1)) - 1}'.padLeft(2, '0')}';
+        expect(
+          tester.getTopLeft(inTree(above)).dy,
+          greaterThanOrEqualTo(top + 48),
+        );
+      });
+    });
+
     testDesktop('expanding a data source lists its tables, columns, indexes', (
       tester,
     ) async {
