@@ -37,16 +37,25 @@ Without Nix:
 | `make pg-start`     | starts a local PostgreSQL 17 in `build/pg` (port 55432, user and password `wingbase`) and prints its URL |
 | `make pg-demo`      | loads the PostgreSQL demo database `demo` (numeric, timestamptz, jsonb, uuid, arrays, a second schema) |
 | `make pg-stop`      | stops the local PostgreSQL |
-
-`make pg-demo` also suits manual checks: add a PostgreSQL source (host `127.0.0.1`, port
-`55432`, database `demo`, user and password `wingbase`) from the + in the database tree.
-
-PostgreSQL driver tests run only when `WINGBASE_PG` holds a server URL; they create and drop
-their own tables. Locally: `make pg-start`, then
-`WINGBASE_PG=postgres://wingbase:wingbase@127.0.0.1:55432/wingbase make test`. CI runs them
-against a `postgres:17` service container.
+| `make mariadb-start` | starts a local MariaDB 11.4 in `build/mariadb` (port 53306, user and password `wingbase`) and prints its URL |
+| `make mariadb-demo` | loads the MariaDB demo database `demo` (decimal, datetime(3), json, enum, bit, varbinary, a table without a key) |
+| `make mariadb-stop` | stops the local MariaDB |
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 | `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
+
+The demo databases also suit manual checks: add a source from the + in the database tree with
+host `127.0.0.1`, database `demo`, user and password `wingbase`, and port `55432`
+(PostgreSQL) or `53306` (MariaDB).
+
+Server driver tests run only when their variable holds a server URL; they create and drop their
+own schemas or databases. Locally: `make pg-start` and `make mariadb-start`, then
+
+```sh
+WINGBASE_PG=postgres://wingbase:wingbase@127.0.0.1:55432/wingbase \
+WINGBASE_MARIADB=mariadb://wingbase:wingbase@127.0.0.1:53306/wingbase make test
+```
+
+CI runs them against `postgres:17` and `mariadb:11.4` service containers.
 
 Performance numbers only mean something in profile or release mode; the overlay says so in a debug
 build.

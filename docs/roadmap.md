@@ -90,9 +90,22 @@ Goal: change data from the grid safely.
 - [x] Transaction mode: auto-commit or manual commit/rollback
 - [x] Preview of the generated statements before applying
 
+## M6.5 — MariaDB ✅
+
+Goal: the same workflow against a MariaDB server.
+
+- [x] Wire-protocol client: handshake, TLS, `mysql_native_password` and
+      `caching_sha2_password`; profiles with host, port, optional database, user, TLS mode
+- [x] Streaming large results with backpressure and the fetch limit
+- [x] Type mapping: integers, decimal, float, dates and times, bit, binary as hex, json and text
+- [x] Cancel with `KILL QUERY` from a second connection
+- [x] Databases as schemas in the tree; scripts with `DELIMITER`; backtick names in completion
+- [x] Editing data: matched-row counts, literals that ignore `NO_BACKSLASH_ESCAPES`
+- [x] Local server script, demo database, CI service container and driver tests
+
 ## Stop: polish before the release
 
-**Work stops here.** After M6 nothing moves on to M7 until the owner says so. This stage belongs
+**Work stops here.** After M6.5 nothing moves on to M7 until the owner says so. This stage belongs
 to the owner: use the app day to day, compare it with DataGrip, and smooth out what feels rough.
 No new features; changes come from using the app, not from this list.
 
@@ -119,7 +132,8 @@ Tasks found while polishing go below as they come up; the owner decides when the
 
 ## Later
 
-- MySQL / MariaDB driver
+- MySQL: test against MySQL 8 in CI; RSA key exchange for `caching_sha2_password` without TLS
+- MariaDB `client_ed25519` authentication
 - Windows and macOS builds
 - Native Wayland once Flutter ships the deadlock fix (drop the X11 preference in the runner)
 - Command palette, user-defined shortcuts
