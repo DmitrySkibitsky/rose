@@ -4,7 +4,7 @@
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/wingbase
 
-.PHONY: help format format-check analyze test check build run run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo
+.PHONY: help format format-check analyze test check build run run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -18,7 +18,7 @@ format-check: ## Fail if Dart code is not formatted
 analyze: ## Static analysis, infos included
 	dart analyze --fatal-infos
 
-test: ## Unit and widget tests; PostgreSQL tests run when WINGBASE_PG is set
+test: ## Unit and widget tests; server tests run when WINGBASE_PG / WINGBASE_MARIADB are set
 	flutter test
 
 check: format-check analyze test ## Everything CI checks, except the Linux build
@@ -57,3 +57,12 @@ pg-stop: ## Stop the local PostgreSQL
 
 pg-demo: ## Load the PostgreSQL demo database (needs pg-start)
 	tool/pg.sh demo
+
+mariadb-start: ## Start a local MariaDB (build/mariadb); prints the URL for WINGBASE_MARIADB
+	tool/mariadb.sh start
+
+mariadb-stop: ## Stop the local MariaDB
+	tool/mariadb.sh stop
+
+mariadb-demo: ## Load the MariaDB demo database (needs mariadb-start)
+	tool/mariadb.sh demo

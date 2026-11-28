@@ -32,6 +32,8 @@
             pkgs.imagemagick
             # A local server for the PostgreSQL driver (tool/pg.sh).
             pkgs.postgresql_17
+            # A local server for the MariaDB driver (tool/mariadb.sh).
+            pkgs.mariadb
           ];
 
           shellHook = ''

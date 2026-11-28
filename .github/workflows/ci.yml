@@ -56,7 +56,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # The PostgreSQL driver tests run against this server.
+    # The PostgreSQL and MariaDB driver tests run against these servers.
     services:
       postgres:
         image: postgres:17
@@ -71,8 +71,22 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # The tests create databases of their own: they connect as root.
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: wingbase
+          MARIADB_DATABASE: wingbase
+        ports:
+          - 53306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     env:
       WINGBASE_PG: postgres://wingbase:wingbase@127.0.0.1:55432/wingbase
+      WINGBASE_MARIADB: mariadb://root:wingbase@127.0.0.1:53306/wingbase
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
