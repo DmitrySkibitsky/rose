@@ -327,19 +327,20 @@ class _TabRowState extends ConsumerState<_TabRow> {
                   child: SingleChildScrollView(
                     controller: _scroll,
                     scrollDirection: Axis.horizontal,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                    child: _TabLine(
+                      axis: Axis.horizontal,
+                      tabs: tabs,
+                      keys: {
                         for (final tab in tabs)
-                          _TabTile(
-                            key: _keys.putIfAbsent(tab.id, GlobalKey.new),
-                            tab: tab,
-                            active: tab.id == widget.activeId,
-                            vertical: false,
-                            query: widget.query,
-                            focused: widget.focused,
-                          ),
-                      ],
+                          tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
+                      },
+                      tile: (tab) => _TabTile(
+                        tab: tab,
+                        active: tab.id == widget.activeId,
+                        vertical: false,
+                        query: widget.query,
+                        focused: widget.focused,
+                      ),
                     ),
                   ),
                 ),
@@ -411,27 +412,237 @@ class _TabColumnState extends State<_TabColumn> {
     _keys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
     // Every tile is built, so any of them can be scrolled to.
     return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: _TabLine(
+        axis: Axis.vertical,
+        tabs: tabs,
+        keys: {
           for (final tab in tabs)
-            _TabTile(
-              key: _keys.putIfAbsent(tab.id, GlobalKey.new),
-              tab: tab,
-              active: tab.id == widget.activeId,
-              vertical: true,
-              query: widget.query,
-              focused: widget.focused,
-            ),
-        ],
+            tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
+        },
+        tile: (tab) => _TabTile(
+          tab: tab,
+          active: tab.id == widget.activeId,
+          vertical: true,
+          query: widget.query,
+          focused: widget.focused,
+        ),
       ),
     );
   }
 }
 
+/// Tiles one after another along [axis]; dragging a tile moves its tab.
+///
+/// The dragged tab becomes active, a copy of its tile follows the pointer
+/// above the others, and the tiles between its old and new place step
+/// aside. The tab moves on release.
+class _TabLine extends ConsumerStatefulWidget {
+  const _TabLine({
+    required this.axis,
+    required this.tabs,
+    required this.keys,
+    required this.tile,
+  });
+
+  final Axis axis;
+  final List<WorkspaceTab> tabs;
+
+  /// The key of each tab's tile, by tab id: the owner scrolls tiles into
+  /// view with them.
+  final Map<String, GlobalKey> keys;
+
+  final Widget Function(WorkspaceTab tab) tile;
+
+  @override
+  ConsumerState<_TabLine> createState() => _TabLineState();
+}
+
+/// A tile being dragged, in the line's coordinates (logical pixels).
+class _TabDrag {
+  _TabDrag(this.from, this.slots, this.grab) : target = from;
+
+  final int from;
+
+  /// Every tile's place when the drag started.
+  final List<Rect> slots;
+
+  /// Where the pointer went down, along the line.
+  final double grab;
+
+  /// How far the dragged tile is from its place, along the line.
+  double delta = 0;
+
+  /// The index the dragged tab moves to on release.
+  int target;
+}
+
+class _TabLineState extends ConsumerState<_TabLine> {
+  _TabDrag? _drag;
+
+  bool get _horizontal => widget.axis == Axis.horizontal;
+
+  double _start(Rect rect) => _horizontal ? rect.left : rect.top;
+
+  double _extent(Rect rect) => _horizontal ? rect.width : rect.height;
+
+  double _center(Rect rect) => _start(rect) + _extent(rect) / 2;
+
+  Offset _along(double distance) =>
+      _horizontal ? Offset(distance, 0) : Offset(0, distance);
+
+  RenderBox get _box => context.findRenderObject()! as RenderBox;
+
+  /// The pointer's position along the line. The line converts it itself:
+  /// the interface scale makes screen and line coordinates differ.
+  double _pointer(Offset global) {
+    final local = _box.globalToLocal(global);
+    return _horizontal ? local.dx : local.dy;
+  }
+
+  @override
+  void didUpdateWidget(_TabLine old) {
+    super.didUpdateWidget(old);
+    // The measured places are wrong once a tab opens, closes or moves.
+    if (!identical(old.tabs, widget.tabs)) _drag = null;
+  }
+
+  void _onStart(int index, DragStartDetails details) {
+    final line = _box;
+    final slots = [
+      for (final tab in widget.tabs)
+        if (widget.keys[tab.id]!.currentContext?.findRenderObject()
+            case final RenderBox tile)
+          tile.localToGlobal(Offset.zero, ancestor: line) & tile.size,
+    ];
+    if (slots.length != widget.tabs.length) return;
+    setState(
+      () => _drag = _TabDrag(index, slots, _pointer(details.globalPosition)),
+    );
+    ref.read(workspaceProvider.notifier).activate(widget.tabs[index].id);
+  }
+
+  void _onUpdate(DragUpdateDetails details) {
+    final drag = _drag;
+    if (drag == null) return;
+    final slot = drag.slots[drag.from];
+    final length = _horizontal ? _box.size.width : _box.size.height;
+    // The tile stays within the line.
+    final delta = (_pointer(details.globalPosition) - drag.grab).clamp(
+      -_start(slot),
+      length - _start(slot) - _extent(slot),
+    );
+    // A tile is passed when the dragged tile's leading edge crosses its
+    // middle: a test on the dragged tile's middle would never pass a last
+    // tile narrower than the dragged one or as wide.
+    final start = _start(slot) + delta;
+    final end = start + _extent(slot);
+    var target = 0;
+    for (final (i, other) in drag.slots.indexed) {
+      if (i < drag.from && start >= _center(other) ||
+          i > drag.from && end > _center(other)) {
+        target++;
+      }
+    }
+    setState(() {
+      drag
+        ..delta = delta
+        ..target = target;
+    });
+  }
+
+  void _onEnd() {
+    final drag = _drag;
+    if (drag == null) return;
+    setState(() => _drag = null);
+    if (drag.target != drag.from) {
+      ref
+          .read(workspaceProvider.notifier)
+          .move(widget.tabs[drag.from].id, drag.target);
+    }
+  }
+
+  /// How far tile [index] steps aside to make room for the dragged one.
+  double _shift(int index) {
+    final drag = _drag;
+    if (drag == null || index == drag.from) return 0;
+    final room = _extent(drag.slots[drag.from]);
+    if (drag.from < index && index <= drag.target) return -room;
+    if (drag.target <= index && index < drag.from) return room;
+    return 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final drag = _drag;
+    final tiles = [
+      for (final (i, tab) in widget.tabs.indexed)
+        KeyedSubtree(
+          key: widget.keys[tab.id],
+          child: Transform.translate(
+            offset: _along(_shift(i)),
+            child: Opacity(
+              // The copy above the line shows the dragged tile.
+              opacity: i == drag?.from ? 0 : 1,
+              child: RawGestureDetector(
+                gestures: {
+                  _TabDragRecognizer:
+                      GestureRecognizerFactoryWithHandlers<_TabDragRecognizer>(
+                        _TabDragRecognizer.new,
+                        (recognizer) => recognizer
+                          // The tile follows the point it was grabbed by.
+                          ..dragStartBehavior = DragStartBehavior.down
+                          ..onStart = ((details) => _onStart(i, details))
+                          ..onUpdate = _onUpdate
+                          ..onEnd = ((_) => _onEnd())
+                          ..onCancel = _onEnd,
+                      ),
+                },
+                child: widget.tile(tab),
+              ),
+            ),
+          ),
+        ),
+    ];
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        Flex(
+          direction: widget.axis,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: tiles,
+        ),
+        if (drag != null)
+          Positioned.fromRect(
+            rect: drag.slots[drag.from].shift(_along(drag.delta)),
+            child: IgnorePointer(
+              child: Material(
+                elevation: 4,
+                color: Theme.of(context).colorScheme.surface,
+                child: widget.tile(widget.tabs[drag.from]),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A drag that starts only after the pointer has moved a few pixels, so a
+/// click that shakes a little still activates or closes the tab.
+class _TabDragRecognizer extends PanGestureRecognizer {
+  _TabDragRecognizer();
+
+  static const _slop = 6.0;
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) => globalDistanceMoved.abs() > _slop;
+}
+
 class _TabTile extends ConsumerWidget {
   const _TabTile({
-    super.key,
     required this.tab,
     required this.active,
     required this.vertical,

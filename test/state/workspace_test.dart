@@ -53,6 +53,20 @@ void main() {
     expect(state().activeId, isNull);
   });
 
+  test('a moved tab ends at the given index and stays active', () {
+    final a = workspace().openConsole(shop);
+    final b = workspace().openConsole(shop);
+    final c = workspace().openConsole(shop);
+    List<String> order() => [for (final t in state().tabs) t.id];
+    workspace().move(a.id, 2);
+    expect(order(), [b.id, c.id, a.id]);
+    workspace().move(a.id, 0);
+    expect(order(), [a.id, b.id, c.id]);
+    workspace().move(c.id, 99);
+    expect(order(), [a.id, b.id, c.id]);
+    expect(state().activeId, c.id);
+  });
+
   test('cycling wraps around', () {
     final a = workspace().openConsole(shop);
     final b = workspace().openConsole(shop);

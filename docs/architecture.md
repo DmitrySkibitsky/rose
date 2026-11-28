@@ -214,6 +214,10 @@ the titles (`lib/features/search/speed_search.dart`, shared with the tree), Ente
 keyboard to the content. The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
 (an editor's text, a fetched result) instead of rebuilding it; each tab's content has one too,
 so a tab keeps its state when it changes place.
+Dragging a tab moves it, in the row and in the column: the tab becomes active, a copy of it
+follows the pointer above the others, the tabs in between step aside, and the move happens on
+release. A drag starts only after 6 pixels, so a click that shakes a little still activates or
+closes a tab.
 
 ## Commands and shortcuts
 

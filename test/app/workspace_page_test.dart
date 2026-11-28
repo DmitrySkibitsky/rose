@@ -596,9 +596,10 @@ void main() {
   group('tabs', () {
     Future<ProviderContainer> openTables(
       WidgetTester tester,
-      List<String> names,
-    ) async {
-      final container = await pumpApp(tester);
+      List<String> names, {
+      double scale = 1,
+    }) async {
+      final container = await pumpApp(tester, scale: scale);
       final workspace = container.read(workspaceProvider.notifier);
       final profile = db.profiles().single;
       for (final name in names) {
@@ -758,6 +759,99 @@ void main() {
         await tester.pumpAndSettle();
         final editors = tester.widgetList<CodeEditor>(editor()).toList();
         expect(editors.single.focusNode!.hasFocus, isTrue);
+      });
+    }
+
+    for (final placement in TabPlacement.values) {
+      testDesktop('dragging a tab moves it (${placement.name})', (
+        tester,
+      ) async {
+        db.setSetting('tab_placement', placement.name);
+        final container = await openTables(tester, [
+          'orders',
+          'people',
+        ], scale: 1.5);
+        // The console is the first tab, behind the tables.
+        final console = tester
+            .widget<CodeEditor>(find.byType(CodeEditor, skipOffstage: false))
+            .controller!;
+        console.text = 'SELECT 42';
+        await tester.pump();
+        expect(console.text, 'SELECT 42');
+        final horizontal = placement == TabPlacement.top;
+        Offset along(double distance) =>
+            horizontal ? Offset(distance, 0) : Offset(0, distance);
+        List<String> order() => [
+          for (final tab in container.read(workspaceProvider).tabs) tab.title,
+        ];
+
+        // A click that shakes a little is still a click.
+        final click = await tester.startGesture(
+          tester.getCenter(tabText('orders')),
+          kind: PointerDeviceKind.mouse,
+        );
+        await click.moveBy(along(3));
+        await click.up();
+        await tester.pumpAndSettle();
+        expect(activeTable(container), 'orders');
+        expect(order(), ['shop.sqlite', 'orders', 'people']);
+
+        final drag = await tester.startGesture(
+          tester.getCenter(tabText('people')),
+          kind: PointerDeviceKind.mouse,
+        );
+        await drag.moveBy(along(-10));
+        await tester.pump();
+        await drag.moveTo(
+          tester.getCenter(tabText('shop.sqlite')) + along(-10),
+        );
+        await tester.pump();
+        expect(
+          activeTable(container),
+          'people',
+          reason: 'the dragged tab becomes active',
+        );
+        expect(
+          tabText('people'),
+          findsNWidgets(2),
+          reason: 'a copy follows the pointer',
+        );
+        expect(order(), ['shop.sqlite', 'orders', 'people']);
+        await drag.up();
+        await tester.pumpAndSettle();
+
+        expect(order(), ['people', 'shop.sqlite', 'orders']);
+        double position(String title) {
+          final center = tester.getCenter(tabText(title));
+          return horizontal ? center.dx : center.dy;
+        }
+
+        expect(position('people'), lessThan(position('shop.sqlite')));
+        expect(position('shop.sqlite'), lessThan(position('orders')));
+
+        Future<void> dragBy(String title, Offset offset) async {
+          final gesture = await tester.startGesture(
+            tester.getCenter(tabText(title)),
+            kind: PointerDeviceKind.mouse,
+          );
+          for (var step = 1; step <= 10; step++) {
+            await gesture.moveBy(offset / 10);
+            await tester.pump();
+          }
+          await gesture.up();
+          await tester.pumpAndSettle();
+        }
+
+        // The tile stops at the end of the line, wider or not than the
+        // last one.
+        await dragBy('shop.sqlite', along(2000));
+        expect(order(), ['people', 'orders', 'shop.sqlite']);
+        await dragBy('orders', along(-2000));
+        expect(order(), ['orders', 'people', 'shop.sqlite']);
+        await tester.tap(tabText('shop.sqlite'));
+        await tester.pumpAndSettle();
+        expect(code(tester), same(console));
+        expect(code(tester).text, 'SELECT 42');
       });
     }
 

@@ -123,6 +123,18 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     ref.invalidate(queryTabProvider(id));
   }
 
+  /// Moves a tab so that it ends at [index] in the tab order.
+  void move(String id, int index) {
+    final from = state.tabs.indexWhere((t) => t.id == id);
+    if (from < 0) return;
+    final tabs = [...state.tabs];
+    final tab = tabs.removeAt(from);
+    final to = index.clamp(0, tabs.length);
+    if (to == from) return;
+    tabs.insert(to, tab);
+    state = Workspace(tabs: tabs, activeId: state.activeId);
+  }
+
   /// Activates the tab [offset] positions away, wrapping around.
   void cycle(int offset) {
     final tabs = state.tabs;
