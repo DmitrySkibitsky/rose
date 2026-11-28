@@ -35,6 +35,37 @@ class RunScriptIntent extends Intent {
   const RunScriptIntent();
 }
 
+/// Adds a row to the table being edited.
+class AddRowIntent extends Intent {
+  const AddRowIntent();
+}
+
+/// Marks the selected rows for deletion, or restores them.
+class DeleteRowsIntent extends Intent {
+  const DeleteRowsIntent();
+}
+
+/// Sets the selected cells to NULL.
+class SetNullIntent extends Intent {
+  const SetNullIntent();
+}
+
+/// Drops the pending changes of the table being edited.
+class RevertChangesIntent extends Intent {
+  const RevertChangesIntent();
+}
+
+/// Bindings of a table tab's grid. They are not in [defaultShortcuts],
+/// which the SQL editor gives way to: Ctrl+Y stays the editor's own.
+const tableEditingShortcuts = <ShortcutActivator, Intent>{
+  SingleActivator(LogicalKeyboardKey.insert, alt: true): AddRowIntent(),
+  SingleActivator(LogicalKeyboardKey.keyY, control: true): DeleteRowsIntent(),
+  SingleActivator(LogicalKeyboardKey.keyN, control: true, alt: true):
+      SetNullIntent(),
+  SingleActivator(LogicalKeyboardKey.keyZ, control: true, alt: true):
+      RevertChangesIntent(),
+};
+
 /// Shows the console's query history.
 class OpenHistoryIntent extends Intent {
   const OpenHistoryIntent();

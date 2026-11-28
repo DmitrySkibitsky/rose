@@ -7,6 +7,7 @@ import 'package:re_editor/re_editor.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_page.dart';
 import 'package:wingbase/features/editor/sql_editor.dart';
+import 'package:wingbase/features/query/table_data_view.dart';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
@@ -576,6 +577,79 @@ void main() {
       expect(active, isA<TableTab>());
       expect(fake.lastSql, 'SELECT * FROM "people"');
       expect(find.text('people'), findsWidgets);
+    });
+
+    testDesktop('an edited cell is written with Ctrl+Enter, then reloaded', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await doubleClick(tester, find.text('people'));
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+        ..finish(rows: 2)
+        ..changesOneRow = (sql) => !sql.startsWith('SELECT');
+      await tester.pumpAndSettle();
+      expect(find.text('Submit'), findsOneWidget);
+
+      tester
+          .state<DataGridState>(
+            find.descendant(
+              of: find.byType(TableDataView),
+              matching: find.byType(DataGrid),
+            ),
+          )
+          .edit((row: 0, column: 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Anna');
+      // Ctrl+Enter in the open editor keeps the value and submits it.
+      fake.executed.clear();
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(fake.executed, [
+        'BEGIN',
+        'UPDATE "people" SET "name" = \'Anna\' WHERE "id" = \'1\'',
+        'COMMIT',
+        'SELECT * FROM "people"',
+      ]);
+    });
+
+    testDesktop('a table without a primary key says why it is read-only', (
+      tester,
+    ) async {
+      fake.details = {
+        'people': const TableDetails(
+          name: 'people',
+          columns: [
+            ColumnInfo(
+              name: 'id',
+              declaredType: 'INTEGER',
+              notNull: false,
+              primaryKeyPosition: 0,
+            ),
+          ],
+          indexes: [],
+        ),
+      };
+      await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await doubleClick(tester, find.text('people'));
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('no primary key'), findsOneWidget);
+      final add = tester.widget<IconButton>(
+        find.byWidgetPredicate(
+          (w) => w is IconButton && w.tooltip == 'Add row (Alt+Insert)',
+        ),
+      );
+      expect(add.onPressed, isNull);
     });
 
     testDesktop('databases with schemas show them as a level of the tree', (

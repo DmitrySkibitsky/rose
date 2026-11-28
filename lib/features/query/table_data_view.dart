@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/commands.dart';
 import '../../state/query_tab.dart';
+import '../../state/table_editor.dart';
 import '../../state/workspace.dart';
 import 'result_panel.dart';
 
@@ -19,6 +20,23 @@ class TableDataView extends ConsumerStatefulWidget {
 class _TableDataViewState extends ConsumerState<TableDataView> {
   QueryTabNotifier get _query =>
       ref.read(queryTabProvider(widget.tab.id).notifier);
+
+  late final TableEditorKey _editorKey = (
+    tabId: widget.tab.id,
+    profileId: widget.tab.profile.id,
+    schema: widget.tab.schema,
+    table: widget.tab.table,
+  );
+
+  /// Ctrl+Enter writes pending changes; without any it reloads.
+  void _submitOrReload() {
+    final editor = ref.read(tableEditorProvider(_editorKey));
+    if (editor.hasChanges) {
+      ref.read(tableEditorProvider(_editorKey).notifier).submit();
+    } else {
+      _query.showTable(widget.tab.table, schema: widget.tab.schema);
+    }
+  }
 
   @override
   void initState() {
@@ -41,8 +59,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     return Actions(
       actions: {
         RunQueryIntent: CallbackAction<RunQueryIntent>(
-          onInvoke: (_) =>
-              _query.showTable(widget.tab.table, schema: widget.tab.schema),
+          onInvoke: (_) => _submitOrReload(),
         ),
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
@@ -80,7 +97,9 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
             ),
           ),
           const Divider(height: 1),
-          Expanded(child: ResultPanel(tabId: widget.tab.id)),
+          Expanded(
+            child: ResultPanel(tabId: widget.tab.id, editor: _editorKey),
+          ),
         ],
       ),
     );

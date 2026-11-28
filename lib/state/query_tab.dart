@@ -6,6 +6,7 @@ import '../core/chunked_table.dart';
 import '../core/table_data.dart';
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
+import '../drivers/sql_dialect.dart';
 import '../storage/app_database.dart';
 import 'connection_providers.dart';
 import 'profiles.dart';
@@ -160,8 +161,35 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     );
   }
 
+  /// The SQL dialect of the open connection.
+  SqlDialect? get dialect => _connection?.dialect;
+
   void cancel() {
     if (state.isRunning || state.isPaused) _connection?.cancel();
+  }
+
+  /// Runs [statements] one at a time, leaving the shown result as it is,
+  /// and returns the rows each one changed. The first failure throws its
+  /// [SqlError]; later statements are not run. A result paused at the
+  /// fetch limit is closed first.
+  Future<List<int>> execute(List<String> statements) async {
+    final connection = _connection;
+    if (connection == null) throw const SqlError('Not connected');
+    if (state.isRunning) throw const SqlError('A query is running');
+    if (state.isPaused) {
+      final done = _queryDone;
+      connection.cancel();
+      await done?.future;
+    }
+    final changed = <int>[];
+    for (final sql in statements) {
+      var rows = 0;
+      await for (final event in connection.execute(sql)) {
+        if (event is QueryFinished) rows = event.affectedRows;
+      }
+      changed.add(rows);
+    }
+    return changed;
   }
 
   /// Continues a paused query: [all] rows, or another page.

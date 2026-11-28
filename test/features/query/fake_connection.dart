@@ -38,6 +38,12 @@ class FakeConnection implements DatabaseConnection {
 
   StreamController<QueryEvent>? query;
   String? lastSql;
+
+  /// Every statement asked for, in order.
+  final executed = <String>[];
+
+  /// Statements it finishes by itself, each changing one row.
+  bool Function(String sql)? changesOneRow;
   final fetches = <int?>[];
   var cancels = 0;
   var closed = false;
@@ -45,7 +51,24 @@ class FakeConnection implements DatabaseConnection {
   @override
   Stream<QueryEvent> execute(String sql, {int fetchLimit = defaultFetchLimit}) {
     lastSql = sql;
-    final controller = query = StreamController<QueryEvent>();
+    executed.add(sql);
+    final controller = StreamController<QueryEvent>();
+    if (changesOneRow?.call(sql) ?? false) {
+      scheduleMicrotask(
+        () => controller
+          ..add(
+            const QueryFinished(
+              rows: 0,
+              affectedRows: 1,
+              statements: 1,
+              elapsed: Duration.zero,
+            ),
+          )
+          ..close(),
+      );
+    } else {
+      query = controller;
+    }
     return controller.stream;
   }
 
