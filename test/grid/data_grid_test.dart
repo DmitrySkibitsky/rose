@@ -383,6 +383,44 @@ void main() {
     );
   });
 
+  testWidgets('new data drops the selection and tells the owner after the '
+      'frame', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    TableData data = buildSyntheticTable(rows: 20, columns: 5);
+    GridSelection? selection;
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            rebuild = setState;
+            return Column(
+              children: [
+                Expanded(
+                  child: DataGrid(
+                    data: data,
+                    onSelectionChanged: (s) => setState(() => selection = s),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tapAt(cellCenter(tester, 2, 1));
+    await tester.pump();
+    expect(selection, isNotNull);
+
+    rebuild(() => data = buildSyntheticTable(rows: 20, columns: 5, seed: 7));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(selection, isNull);
+  });
+
   testWidgets('a resized column cannot get narrower than the minimum', (
     tester,
   ) async {

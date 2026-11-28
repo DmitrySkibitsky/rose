@@ -153,7 +153,17 @@ class DataGridState extends State<DataGrid> {
           !_sameColumns(oldWidget.data.columns, widget.data.columns)) {
         _widths = null;
       }
-      _selection.value = null;
+      if (_selection.value != null) {
+        // The owner hears of it after the frame: its listener may set state,
+        // and this runs while the owner builds.
+        _selection
+          ..removeListener(_notifySelection)
+          ..value = null
+          ..addListener(_notifySelection);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _notifySelection();
+        });
+      }
       _watchGrowth();
     }
   }
