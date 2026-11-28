@@ -159,7 +159,10 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     ref.listen(settingsProvider.select((s) => s.pageSize), (_, rows) {
       if (!_ownPageSize) state = state.copyWith(pageSize: () => rows);
     });
-    return QueryTabState(pageSize: ref.read(settingsProvider).pageSize);
+    return QueryTabState(
+      pageSize: ref.read(settingsProvider).pageSize,
+      filter: ref.read(appDatabaseProvider).tableFilter(tabId) ?? noTableFilter,
+    );
   }
 
   Future<void> open(ConnectionProfile profile) async {
@@ -258,8 +261,12 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   }
 
   /// Sets the WHERE and ORDER BY of [showTable]; takes effect on the next
-  /// [showTable].
-  void setFilter(TableFilter filter) => state = state.copyWith(filter: filter);
+  /// [showTable]. The tab opens with it again in the next session.
+  void setFilter(TableFilter filter) {
+    if (filter == state.filter) return;
+    ref.read(appDatabaseProvider).saveTableFilter(tabId, filter);
+    state = state.copyWith(filter: filter);
+  }
 
   /// Sets this tab's page size (null for every row), which then no longer
   /// follows the setting; takes effect on the next query.

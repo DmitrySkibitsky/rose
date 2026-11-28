@@ -294,4 +294,19 @@ void main() {
     notifier().run('SELECT 2');
     expect(fake.lastSql, 'SELECT 1');
   });
+
+  test('an applied filter is kept for the next session', () {
+    db.saveSessionTabs(const [
+      SessionTab(id: 't', kind: SessionTabKind.table, table: 'people'),
+    ]);
+    notifier().setFilter((where: 'id > 1', orderBy: 'name'));
+    final next = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(next.dispose);
+    expect(next.read(queryTabProvider('t')).filter, (
+      where: 'id > 1',
+      orderBy: 'name',
+    ));
+  });
 }

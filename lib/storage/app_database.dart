@@ -118,6 +118,11 @@ class AppDatabase {
       selection_end INTEGER
     );
     ''',
+    // A table tab's applied WHERE and ORDER BY; NULL until one is applied.
+    '''
+    ALTER TABLE session_tabs ADD COLUMN filter_where TEXT;
+    ALTER TABLE session_tabs ADD COLUMN filter_order_by TEXT;
+    ''',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -338,6 +343,29 @@ class AppDatabase {
     'WHERE id = ?',
     [draft.sql, draft.selectionStart, draft.selectionEnd, tabId],
   );
+
+  /// The WHERE and ORDER BY last applied in table tab [tabId], or null if
+  /// none was.
+  ({String where, String orderBy})? tableFilter(String tabId) {
+    final rows = _db.select(
+      'SELECT filter_where, filter_order_by FROM session_tabs '
+      'WHERE id = ? AND filter_where IS NOT NULL',
+      [tabId],
+    );
+    if (rows.isEmpty) return null;
+    return (
+      where: rows.first['filter_where'] as String,
+      orderBy: rows.first['filter_order_by'] as String? ?? '',
+    );
+  }
+
+  /// Saves table tab [tabId]'s filter; does nothing once the tab is closed.
+  void saveTableFilter(String tabId, ({String where, String orderBy}) filter) =>
+      _db.execute(
+        'UPDATE session_tabs SET filter_where = ?, filter_order_by = ? '
+        'WHERE id = ?',
+        [filter.where, filter.orderBy, tabId],
+      );
 
   String? setting(String key) {
     final rows = _db.select('SELECT value FROM settings WHERE key = ?', [key]);

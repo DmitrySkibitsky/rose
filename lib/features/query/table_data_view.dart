@@ -65,6 +65,10 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   @override
   void initState() {
     super.initState();
+    // The filter applied in the last session (`docs/architecture.md#session`).
+    final filter = ref.read(queryTabProvider(widget.tab.id)).filter;
+    _where.text = filter.where;
+    _orderBy.text = filter.orderBy;
     // Providers cannot change while the tree builds: load after the frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && ref.read(workspaceProvider).activeId == widget.tab.id) {

@@ -324,8 +324,8 @@ user-configurable without touching the actions.
 ## Session
 
 The app opens as it was closed: the same tabs in the same order, the same one active, each
-console with its text and selection, and the database tree with the same nodes open, the same
-one selected and scrolled to the same place.
+console with its text and selection, each table tab with its WHERE and ORDER BY, and the
+database tree with the same nodes open, the same one selected and scrolled to the same place.
 
 - The tabs are saved in the app database (`session_tabs`, the active one in the settings as
   `session.active_tab`) on every change of the tab list, by `WorkspaceNotifier`; a tab keeps its
@@ -335,6 +335,9 @@ one selected and scrolled to the same place.
   and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
   Linux embedder calls on the window's `delete-event`) and when a console's tab closes.
 - A saved console never starts with the example query, even when its saved text is empty.
+- A table tab keeps the WHERE and ORDER BY it last applied (`QueryTabNotifier.setFilter`), not
+  text typed and never applied: the tab opens showing the rows it showed, and a half-written
+  condition does not fail the first query.
 - Restored tabs connect when they are first shown, not on start: ten tabs left open on servers
   would otherwise open ten connections at once and query every table tab's table. Results are
   not saved: a table tab reads its first page again, a console shows no result until it runs.

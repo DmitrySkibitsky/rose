@@ -2450,6 +2450,34 @@ void main() {
       expect(container.read(queryTabProvider(hidden.id)).connected, isTrue);
     });
 
+    testDesktop('a table tab keeps the WHERE and ORDER BY it applied', (
+      tester,
+    ) async {
+      var container = await pumpApp(tester);
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(container.read(profilesProvider).single, 'people');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id > 1');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'ORDER BY'),
+        'name DESC',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      // Typed and never applied: not kept.
+      await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id >');
+      await tester.pumpAndSettle();
+
+      container = await restart(tester);
+      expect(find.widgetWithText(TextField, 'id > 1'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'name DESC'), findsOneWidget);
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "people" WHERE id > 1 ORDER BY name DESC\nLIMIT 1001',
+      );
+    });
+
     group('the tree', () {
       Future<void> openTables(WidgetTester tester) async {
         await tester.tap(find.byIcon(Icons.chevron_right).first);
