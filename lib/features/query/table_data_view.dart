@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
 import '../../app/tab_focus.dart';
@@ -479,7 +480,7 @@ class _Toolbar extends StatelessWidget {
 
     // The colour of the side panels' headers.
     return Container(
-      height: 34,
+      height: UiFont.of(context).scale(34),
       color: colors.surfaceContainerLow,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -502,10 +503,10 @@ class _Toolbar extends StatelessWidget {
               tooltip: 'Page size',
               onSelected: (action) => action(),
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   enabled: false,
-                  height: 28,
-                  child: Text('Page size'),
+                  height: UiFont.of(context).scale(28),
+                  child: const Text('Page size'),
                 ),
                 for (final rows in AppSettings.pageSizes)
                   CheckedPopupMenuItem(
@@ -751,7 +752,7 @@ class _FilterBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
       child: SizedBox(
-        height: 32,
+        height: UiFont.of(context).scale(32),
         child: Row(
           spacing: 8,
           children: [

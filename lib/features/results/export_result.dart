@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../app/file_dialogs.dart';
 import '../../core/table_export.dart';
 import '../../state/query_tab.dart';
@@ -73,7 +74,11 @@ class ExportButton extends StatelessWidget {
     onSelected: onExport,
     itemBuilder: (_) => [
       for (final f in ExportFormat.values)
-        PopupMenuItem(value: f, height: 32, child: Text(f.label)),
+        PopupMenuItem(
+          value: f,
+          height: UiFont.of(context).scale(32),
+          child: Text(f.label),
+        ),
     ],
   );
 }

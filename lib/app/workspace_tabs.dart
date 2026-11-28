@@ -315,7 +315,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
     final workspace = ref.read(workspaceProvider.notifier);
     final titles = {for (final tab in tabs) tab.id: tabTitle(ref, tab)};
     return SizedBox(
-      height: 34,
+      height: UiFont.of(context).scale(34),
       child: Row(
         children: [
           Expanded(
@@ -744,7 +744,7 @@ class _TabTile extends ConsumerWidget {
             customBorder: shape,
             onTap: () => workspace.activate(tab.id),
             child: Container(
-              height: vertical ? 30 - 2 * _gap : null,
+              height: vertical ? UiFont.of(context).scale(30) - 2 * _gap : null,
               padding: const EdgeInsets.only(left: _leftPadding, right: 4),
               child: Row(
                 children: [

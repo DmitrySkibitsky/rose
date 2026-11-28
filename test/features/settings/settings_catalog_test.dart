@@ -21,6 +21,7 @@ void main() {
     expect(found('dark'), ['Theme', 'Dark colour scheme']);
     expect(found('dracula'), ['Dark colour scheme']);
     expect(found('latte'), ['Light colour scheme']);
+    expect(found('interface font'), ['Interface font size']);
     expect(found('150%'), ['Interface scale']);
   });
 

@@ -6,6 +6,7 @@ import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
+import '../../app/app_theme.dart';
 import '../../app/commands.dart';
 import '../../state/table_editor.dart';
 import '../results/export_result.dart';
@@ -307,7 +308,7 @@ class _StatusLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 12, right: 4),
       child: SizedBox(
-        height: 32,
+        height: UiFont.of(context).scale(32),
         child: Row(
           children: [
             Text(parts.join(' · '), style: theme.textTheme.bodySmall),

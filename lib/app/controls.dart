@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
@@ -67,6 +68,146 @@ class _SelectBoxState<T> extends State<SelectBox<T>> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A whole number from [min] to [max] in a rounded frame: typed, stepped
+/// with the buttons or the Up and Down keys. A typed number applies on
+/// Enter or when the field loses the keyboard, moved into the range.
+class NumberBox extends StatefulWidget {
+  const NumberBox({
+    super.key,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+  });
+
+  final int value;
+  final int min;
+  final int max;
+  final ValueChanged<int> onChanged;
+
+  @override
+  State<NumberBox> createState() => _NumberBoxState();
+}
+
+class _NumberBoxState extends State<NumberBox> {
+  late final _text = TextEditingController(text: '${widget.value}');
+  final _focus = FocusNode(debugLabel: 'Number');
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!mounted) return;
+      if (!_focus.hasFocus) _apply();
+      setState(() {});
+    });
+  }
+
+  @override
+  void didUpdateWidget(NumberBox old) {
+    super.didUpdateWidget(old);
+    if (widget.value != old.value) {
+      _sent = null;
+      if (!_focus.hasFocus) _text.text = '${widget.value}';
+    }
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// The last value passed on: Enter and the loss of the keyboard that
+  /// follows apply the same number once.
+  int? _sent;
+
+  void _set(int value) {
+    final next = value.clamp(widget.min, widget.max);
+    setState(() => _text.text = '$next');
+    if (next != widget.value && next != _sent) {
+      _sent = next;
+      widget.onChanged(next);
+    }
+  }
+
+  /// Applies the typed number; an empty field goes back to the value.
+  void _apply() => _set(int.tryParse(_text.text) ?? widget.value);
+
+  void _step(int by) => _set((int.tryParse(_text.text) ?? widget.value) + by);
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowUp:
+        _step(1);
+      case LogicalKeyboardKey.arrowDown:
+        _step(-1);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final value = int.tryParse(_text.text) ?? widget.value;
+    Widget button(String tooltip, IconData icon, int by, bool enabled) =>
+        IconButton(
+          tooltip: tooltip,
+          iconSize: 16,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+          onPressed: enabled ? () => _step(by) : null,
+          icon: Icon(icon),
+        );
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(Corners.control),
+        border: Border.all(
+          color: _focus.hasFocus ? colors.primary : colors.outlineVariant,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button('Smaller', Icons.remove, -1, value > widget.min),
+          SizedBox(
+            width: 36,
+            child: Focus(
+              onKeyEvent: _key,
+              child: TextField(
+                controller: _text,
+                focusNode: _focus,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter('${widget.max}'.length),
+                ],
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _apply(),
+                decoration: const InputDecoration(
+                  isCollapsed: true,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                ),
+              ),
+            ),
+          ),
+          button('Larger', Icons.add, 1, value < widget.max),
+        ],
       ),
     );
   }

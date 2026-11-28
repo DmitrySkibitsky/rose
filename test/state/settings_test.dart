@@ -20,6 +20,7 @@ void main() {
 
     final first = start();
     expect(first.read(settingsProvider).fontSize, 13);
+    expect(first.read(settingsProvider).uiFontSize, 14);
     expect(first.read(settingsProvider).themeMode, ThemeMode.system);
     expect(first.read(settingsProvider).pageSize, 1000);
     first
@@ -28,6 +29,7 @@ void main() {
           const AppSettings(
             themeMode: ThemeMode.dark,
             fontSize: 15,
+            uiFontSize: 18,
             rowHeight: 32,
             pageSize: 500,
           ),
@@ -38,6 +40,7 @@ void main() {
       (second.themeMode, second.fontSize, second.rowHeight, second.pageSize),
       (ThemeMode.dark, 15.0, 32.0, 500),
     );
+    expect(second.uiFontSize, 18);
   });
 
   test('the colour schemes of both themes survive a restart', () {
@@ -69,6 +72,19 @@ void main() {
       (second.lightColorTheme, second.darkColorTheme),
       (ColorTheme.solarizedLight, ColorTheme.dracula),
     );
+  });
+
+  test('a stored font size outside the range is moved into it', () {
+    final db = AppDatabase.inMemory()
+      ..setSetting('font_size', '50')
+      ..setSetting('ui_font_size', '2');
+    addTearDown(db.close);
+    final c = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(c.dispose);
+    expect(c.read(settingsProvider).fontSize, AppSettings.maxFontSize);
+    expect(c.read(settingsProvider).uiFontSize, AppSettings.minFontSize);
   });
 
   test('a page size of every row survives a restart', () {

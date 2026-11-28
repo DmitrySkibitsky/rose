@@ -23,6 +23,7 @@ class AppSettings {
     this.lightColorTheme = ColorTheme.wingbaseLight,
     this.darkColorTheme = ColorTheme.wingbaseDark,
     this.fontSize = defaultFontSize,
+    this.uiFontSize = defaultUiFontSize,
     this.rowHeight = defaultRowHeight,
     this.uiScale = 1,
     this.tabPlacement = TabPlacement.top,
@@ -30,6 +31,14 @@ class AppSettings {
   });
 
   static const defaultFontSize = 13.0;
+
+  /// The size of the interface's body text; other text keeps its
+  /// proportion to it.
+  static const defaultUiFontSize = 14.0;
+
+  /// The font sizes the settings accept, in logical pixels.
+  static const minFontSize = 8;
+  static const maxFontSize = 32;
   static const defaultRowHeight = 28.0;
   static const defaultPageSize = 1000;
 
@@ -46,6 +55,9 @@ class AppSettings {
 
   /// Grid text size; the SQL editor uses one point more.
   final double fontSize;
+
+  /// Body text size of the rest of the interface.
+  final double uiFontSize;
   final double rowHeight;
 
   /// Zoom of the whole interface, 1 = 100%.
@@ -62,6 +74,7 @@ class AppSettings {
     ColorTheme? lightColorTheme,
     ColorTheme? darkColorTheme,
     double? fontSize,
+    double? uiFontSize,
     double? rowHeight,
     double? uiScale,
     TabPlacement? tabPlacement,
@@ -71,6 +84,7 @@ class AppSettings {
     lightColorTheme: lightColorTheme ?? this.lightColorTheme,
     darkColorTheme: darkColorTheme ?? this.darkColorTheme,
     fontSize: fontSize ?? this.fontSize,
+    uiFontSize: uiFontSize ?? this.uiFontSize,
     rowHeight: rowHeight ?? this.rowHeight,
     uiScale: uiScale ?? this.uiScale,
     tabPlacement: tabPlacement ?? this.tabPlacement,
@@ -98,9 +112,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
         db.setting('dark_color_theme'),
         Brightness.dark,
       ),
-      fontSize:
-          double.tryParse(db.setting('font_size') ?? '') ??
-          AppSettings.defaultFontSize,
+      fontSize: _fontSize(db.setting('font_size'), AppSettings.defaultFontSize),
+      uiFontSize: _fontSize(
+        db.setting('ui_font_size'),
+        AppSettings.defaultUiFontSize,
+      ),
       rowHeight:
           double.tryParse(db.setting('row_height') ?? '') ??
           AppSettings.defaultRowHeight,
@@ -115,6 +131,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
     );
   }
 
+  /// A stored font size, moved into the range the settings accept.
+  static double _fontSize(String? stored, double fallback) =>
+      (double.tryParse(stored ?? '') ?? fallback).clamp(
+        AppSettings.minFontSize.toDouble(),
+        AppSettings.maxFontSize.toDouble(),
+      );
+
   /// How the setting stores a page size of every row.
   static const _everyRow = 'all';
 
@@ -124,6 +147,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       ..setSetting('light_color_theme', settings.lightColorTheme.name)
       ..setSetting('dark_color_theme', settings.darkColorTheme.name)
       ..setSetting('font_size', '${settings.fontSize}')
+      ..setSetting('ui_font_size', '${settings.uiFontSize}')
       ..setSetting('row_height', '${settings.rowHeight}')
       ..setSetting('ui_scale', '${settings.uiScale}')
       ..setSetting('tab_placement', settings.tabPlacement.name)

@@ -5,15 +5,18 @@ import '../state/color_themes.dart';
 /// The app's theme in [colorTheme]'s colours. Material roles a palette does
 /// not name come from a scheme seeded with its accent.
 ///
-/// Built once per scheme: a new but equal theme on every rebuild of the app
-/// would still differ by its [CodeColors] and rebuild every widget that
-/// reads the theme.
-ThemeData appTheme(ColorTheme colorTheme) =>
-    _themes[colorTheme] ??= _build(colorTheme);
+/// Built once per scheme and size: a new but equal theme on every rebuild
+/// of the app would still differ by its [CodeColors] and rebuild every
+/// widget that reads the theme.
+///
+/// [fontSize] is the body text's size in logical pixels; other text keeps
+/// its proportion to it (see [UiFont]).
+ThemeData appTheme(ColorTheme colorTheme, {double fontSize = UiFont.base}) =>
+    _themes[(colorTheme, fontSize)] ??= _build(colorTheme, fontSize);
 
-final _themes = <ColorTheme, ThemeData>{};
+final _themes = <(ColorTheme, double), ThemeData>{};
 
-ThemeData _build(ColorTheme colorTheme) {
+ThemeData _build(ColorTheme colorTheme, double fontSize) {
   final p = colorTheme.palette;
   final brightness = colorTheme.brightness;
   // Dark surfaces need bigger steps to look apart.
@@ -67,7 +70,7 @@ ThemeData _build(ColorTheme colorTheme) {
     borderRadius: BorderRadius.circular(Corners.control),
     side: BorderSide(color: colors.outlineVariant),
   );
-  return ThemeData(
+  final theme = ThemeData(
     colorScheme: colors,
     visualDensity: VisualDensity.compact,
     textSelectionTheme: TextSelectionThemeData(
@@ -143,8 +146,47 @@ ThemeData _build(ColorTheme colorTheme) {
       ),
     ),
     dividerTheme: DividerThemeData(color: colors.outlineVariant),
-    extensions: [CodeColors.of(p)],
+    extensions: [CodeColors.of(p), UiFont(fontSize)],
   );
+  // A theme's text styles get their sizes only in Theme.of, merged from the
+  // typography's geometry; merged here first, they can be scaled.
+  TextTheme scaled(TextTheme text) => theme.typography.englishLike
+      .merge(text)
+      .apply(fontSizeFactor: fontSize / UiFont.base);
+  return theme.copyWith(
+    textTheme: scaled(theme.textTheme),
+    primaryTextTheme: scaled(theme.primaryTextTheme),
+  );
+}
+
+/// The interface's body text size. Fixed heights of rows and bars are
+/// given for the base size and grow and shrink with the text through
+/// [scale]; the data grid and the SQL editor have a font size of their own.
+@immutable
+class UiFont extends ThemeExtension<UiFont> {
+  const UiFont(this.size);
+
+  /// The body text size the theme's text styles are designed for.
+  static const base = 14.0;
+
+  /// In logical pixels.
+  final double size;
+
+  /// [height], given for the base size, at this size, in whole logical
+  /// pixels.
+  double scale(double height) => (height * size / base).roundToDouble();
+
+  /// The size in [context]'s theme; a theme without one (a test's) has the
+  /// base size.
+  static UiFont of(BuildContext context) =>
+      Theme.of(context).extension<UiFont>() ?? const UiFont(base);
+
+  @override
+  UiFont copyWith({double? size}) => UiFont(size ?? this.size);
+
+  @override
+  UiFont lerp(UiFont? other, double t) =>
+      other == null ? this : UiFont(size + (other.size - size) * t);
 }
 
 /// Corner radii of the interface, in logical pixels.

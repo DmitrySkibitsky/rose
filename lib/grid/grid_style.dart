@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Colors and metrics of the data grid.
@@ -24,7 +26,8 @@ class GridStyle {
   });
 
   /// Colors from [theme]; [fontSize] and [rowHeight] in logical pixels.
-  /// The header fits one line: a column's name and type side by side.
+  /// A row is never lower than a line of [fontSize] needs, and the header
+  /// fits one line: a column's name and type side by side.
   factory GridStyle.fromTheme(
     ThemeData theme, {
     double fontSize = 13,
@@ -33,7 +36,7 @@ class GridStyle {
     final s = theme.colorScheme;
     return GridStyle(
       fontSize: fontSize,
-      rowHeight: rowHeight,
+      rowHeight: max(rowHeight, minRowHeight(fontSize)),
       headerHeight: (fontSize * 1.5 + 12).roundToDouble(),
       background: s.surface,
       alternateRow: s.surfaceContainerLow,
@@ -50,6 +53,11 @@ class GridStyle {
       deletedFill: const Color(0x40E5484D),
     );
   }
+
+  /// The lowest row a line of [fontSize] fits in, with the cell editor's
+  /// frame, in logical pixels.
+  static double minRowHeight(double fontSize) =>
+      (fontSize * 1.4).ceilToDouble() + 2;
 
   final Color background;
   final Color alternateRow;

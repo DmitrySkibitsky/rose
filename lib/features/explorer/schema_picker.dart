@@ -184,7 +184,7 @@ class _SchemaRow extends StatelessWidget {
     return InkWell(
       onTap: isDefault ? null : () => onChanged(!checked),
       child: SizedBox(
-        height: 28,
+        height: UiFont.of(context).scale(28),
         child: Row(
           children: [
             const SizedBox(width: 4),

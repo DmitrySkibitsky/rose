@@ -48,7 +48,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// to the next. Empty when not searching.
   String _query = '';
 
-  static const _rowHeight = 24.0;
+  double get _rowHeight => UiFont.of(context).scale(24);
   static const _listPadding = 4.0;
 
   @override
@@ -292,7 +292,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       ),
       items: [
         for (final item in items)
-          PopupMenuItem(value: item, height: 32, child: Text(item.label)),
+          PopupMenuItem(
+            value: item,
+            height: UiFont.of(context).scale(32),
+            child: Text(item.label),
+          ),
       ],
     );
   }
@@ -340,7 +344,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           Padding(
             padding: const EdgeInsets.only(left: 12, right: 4),
             child: SizedBox(
-              height: 36,
+              height: UiFont.of(context).scale(36),
               child: Row(
                 children: [
                   Text('Database', style: theme.textTheme.titleSmall),
@@ -363,7 +367,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                       for (final driver in DriverKind.values)
                         PopupMenuItem(
                           value: driver,
-                          height: 32,
+                          height: UiFont.of(context).scale(32),
                           child: Text(
                             driver.isServer
                                 ? '${driver.label}…'
@@ -775,7 +779,7 @@ class _TreeRow extends StatelessWidget {
             ? null
             : (d) => onSecondaryTap!(d.globalPosition),
         child: Container(
-          height: 24,
+          height: UiFont.of(context).scale(24),
           margin: const EdgeInsets.symmetric(horizontal: 4),
           // Dimmer while another part of the window has the keyboard.
           decoration: !selected

@@ -34,7 +34,7 @@ class WingbaseApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (themeMode, uiScale, light, dark) = ref.watch(
+    final (themeMode, uiScale, light, dark, fontSize) = ref.watch(
       settingsProvider.select((s) {
         // The grid lab benchmarks a fixed look: no settings apply to it.
         final shown = gridLabRequested ? const AppSettings() : s;
@@ -43,6 +43,7 @@ class WingbaseApp extends ConsumerWidget {
           shown.uiScale,
           shown.lightColorTheme,
           shown.darkColorTheme,
+          shown.uiFontSize,
         );
       }),
     );
@@ -52,8 +53,8 @@ class WingbaseApp extends ConsumerWidget {
       themeMode: themeMode,
       // Wraps the navigator, so dialogs and menus scale too.
       builder: (context, child) => UiScale(scale: uiScale, child: child!),
-      theme: appTheme(light),
-      darkTheme: appTheme(dark),
+      theme: appTheme(light, fontSize: fontSize),
+      darkTheme: appTheme(dark, fontSize: fontSize),
       home: editorBenchRequested
           ? const EditorBenchPage()
           : gridLabRequested

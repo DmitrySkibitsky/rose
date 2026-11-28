@@ -189,7 +189,7 @@ As built in M3 (`lib/state/`):
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
-| `settingsProvider` | theme, the light and dark colour schemes, font size, row height, interface scale, tab placement, page size |
+| `settingsProvider` | theme, the light and dark colour schemes, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
 | `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
@@ -248,6 +248,13 @@ that turns the accent colour with the keyboard, and `NavItem`, a rounded navigat
 chosen item of a list (the active tab, the selected tree node, the settings category shown) is a
 rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has
 the keyboard. The settings of a category sit in one bordered group, a row per setting.
+
+The interface font size and the data views' font size are separate settings, each typed into a
+`NumberBox` and kept within the same bounds. The interface size scales the theme's text styles
+(`appTheme`), so the grid and the SQL editor, which set their own sizes, keep theirs. Fixed heights
+of rows and bars are written for the base size of 14 and pass through `UiFont.scale`, so they grow
+with the text; icons keep their size. A grid row is never lower than its font needs
+(`GridStyle.minRowHeight`), whatever the row height setting says.
 
 ## Commands and shortcuts
 

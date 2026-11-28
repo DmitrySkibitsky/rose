@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:wingbase/app/controls.dart';
 import 'package:wingbase/app/file_dialogs.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_tabs.dart';
@@ -413,6 +414,12 @@ void main() {
   });
 
   group('settings', () {
+    // The hint stays in the tree under typed text.
+    Finder settingsSearch() => find.ancestor(
+      of: find.text('Search settings'),
+      matching: find.byType(TextField),
+    );
+
     Future<void> openSettings(WidgetTester tester) async {
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
@@ -463,7 +470,7 @@ void main() {
       await pumpApp(tester);
       await openSettings(tester);
       // A hidden keyword: nothing shown says "zoom".
-      await tester.enterText(find.byType(TextField).last, 'zoom');
+      await tester.enterText(settingsSearch(), 'zoom');
       await tester.pumpAndSettle();
       expect(find.text('Tabs'), findsNothing);
       expect(
@@ -473,7 +480,7 @@ void main() {
       expect(find.textContaining('Theme', findRichText: true), findsNothing);
 
       // An option of a setting in another category than the chosen one.
-      await tester.enterText(find.byType(TextField).last, 'Right');
+      await tester.enterText(settingsSearch(), 'Right');
       await tester.pumpAndSettle();
       expect(find.text('Appearance'), findsNothing);
       expect(
@@ -481,7 +488,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.enterText(find.byType(TextField).last, 'nothing like it');
+      await tester.enterText(settingsSearch(), 'nothing like it');
       await tester.pumpAndSettle();
       expect(find.text('No settings match "nothing like it"'), findsOneWidget);
 
@@ -606,6 +613,60 @@ void main() {
       expect((grid.fontSize, grid.rowHeight), (16.0, 36.0));
       final editorStyle = tester.widget<CodeEditor>(editor()).style!;
       expect(editorStyle.fontSize, 17);
+    });
+
+    testDesktop('a typed font size is saved, at most the largest one', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      await openSettings(tester);
+      await tester.tap(find.text('Data views'));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(NumberBox),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, '24');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(container.read(settingsProvider).fontSize, 24);
+      expect(db.setting('font_size'), '24.0');
+
+      await tester.enterText(field, '99');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(settingsProvider).fontSize,
+        AppSettings.maxFontSize,
+      );
+    });
+
+    testDesktop('the interface font size leaves the data views alone', (
+      tester,
+    ) async {
+      db.setSetting('ui_font_size', '21');
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            secretStoreProvider.overrideWithValue(secrets),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+          ],
+          child: const WingbaseApp(initialDatabase: '/data/shop.sqlite'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final page = tester.element(find.byType(WorkspacePage));
+      expect(Theme.of(page).textTheme.bodyMedium!.fontSize, 21);
+      expect(
+        tester.widget<CodeEditor>(editor()).style!.fontSize,
+        AppSettings.defaultFontSize + 1,
+      );
     });
 
     testDesktop('a colour scheme picker offers the schemes of its theme '

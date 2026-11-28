@@ -25,6 +25,19 @@ void main() {
     }
   });
 
+  test('the interface font size scales text and fixed heights', () {
+    final usual = appTheme(ColorTheme.nord);
+    final large = appTheme(ColorTheme.nord, fontSize: 21);
+    expect(usual.textTheme.bodyMedium!.fontSize, 14);
+    expect(large.textTheme.bodyMedium!.fontSize, 21);
+    expect(
+      large.textTheme.bodySmall!.fontSize,
+      usual.textTheme.bodySmall!.fontSize! * 1.5,
+    );
+    expect(usual.extension<UiFont>()!.scale(24), 24);
+    expect(large.extension<UiFont>()!.scale(24), 36);
+  });
+
   test('a scheme builds its theme once', () {
     expect(
       identical(appTheme(ColorTheme.nord), appTheme(ColorTheme.nord)),

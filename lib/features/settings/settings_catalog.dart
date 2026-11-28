@@ -69,7 +69,6 @@ List<String> searchWords(String query) => query
     .where((w) => w.isNotEmpty)
     .toList();
 
-const fontSizes = [11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 18.0];
 const rowHeights = [22.0, 24.0, 26.0, 28.0, 32.0, 36.0];
 
 String _percent(double scale) => '${(scale * 100).round()}%';
@@ -117,6 +116,22 @@ final settingEntries = <SettingEntry>[
     ),
   SettingEntry(
     category: SettingsCategory.appearance,
+    title: 'Interface font size',
+    description:
+        'Panels, tabs, menus and dialogs, from ${AppSettings.minFontSize} '
+        'to ${AppSettings.maxFontSize}; tables and the SQL editor have their '
+        'own.',
+    options: const [],
+    keywords: const ['text', 'typeface', 'points', 'bigger', 'smaller'],
+    control: (settings, update) => NumberBox(
+      value: settings.uiFontSize.round(),
+      min: AppSettings.minFontSize,
+      max: AppSettings.maxFontSize,
+      onChanged: (v) => update(settings.copyWith(uiFontSize: v.toDouble())),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
     title: 'Interface scale',
     description:
         'The size of the whole interface. Ctrl+= and Ctrl+- zoom, Ctrl+0 '
@@ -154,19 +169,24 @@ final settingEntries = <SettingEntry>[
   SettingEntry(
     category: SettingsCategory.dataViews,
     title: 'Font size',
-    description: 'Text in the data grid; the SQL editor uses one point more.',
-    options: [for (final v in fontSizes) '${v.round()}'],
-    keywords: const ['text', 'typeface', 'points'],
-    control: (settings, update) => _NumberChoice(
-      value: settings.fontSize,
-      values: fontSizes,
-      onChanged: (v) => update(settings.copyWith(fontSize: v)),
+    description:
+        'Text in the data grid, from ${AppSettings.minFontSize} to '
+        '${AppSettings.maxFontSize}; the SQL editor uses one point more.',
+    options: const [],
+    keywords: const ['text', 'typeface', 'points', 'bigger', 'smaller'],
+    control: (settings, update) => NumberBox(
+      value: settings.fontSize.round(),
+      min: AppSettings.minFontSize,
+      max: AppSettings.maxFontSize,
+      onChanged: (v) => update(settings.copyWith(fontSize: v.toDouble())),
     ),
   ),
   SettingEntry(
     category: SettingsCategory.dataViews,
     title: 'Row height',
-    description: 'The height of a data grid row, in logical pixels.',
+    description:
+        'The height of a data grid row, in logical pixels; never less than '
+        'the font size needs.',
     options: [for (final v in rowHeights) '${v.round()}'],
     keywords: const ['line', 'spacing', 'density', 'compact'],
     control: (settings, update) => _NumberChoice(

@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
+
 /// Typing into a focused list (the database tree, the tabs) to find an
 /// item: the query grows with each printable key, Backspace shortens it,
 /// Escape ends it. Returns the new query, or null when [event] does not
@@ -71,7 +73,7 @@ class SpeedSearchBar extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Container(
-      height: 28,
+      height: UiFont.of(context).scale(28),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       color: colors.surfaceContainerHighest,
       child: Row(
