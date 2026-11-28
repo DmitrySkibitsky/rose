@@ -63,7 +63,7 @@ the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.
 | Ctrl+T                      | new console on the current data source |
 | Ctrl+F4, Ctrl+W             | close the tab |
 | Alt+Left/Right, Ctrl+(Shift+)Tab | previous / next tab |
-| Ctrl+Enter                  | run the selection, else the statement at the caret; reload a table tab |
+| Ctrl+Enter                  | run the selection, else the statement at the caret |
 | Ctrl+Shift+Enter            | run every statement in the console |
 | Ctrl+H                      | query history of the console's data source (type to search, Enter to insert) |
 | Ctrl+F2                     | stop the running query |
@@ -72,6 +72,19 @@ the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.
 | Ctrl+Alt+S                  | settings |
 | Shift+Enter                 | value panel for the current cell (in the grid) |
 | Ctrl+C                      | copy the selected cells as TSV (in the grid) |
+
+In a table tab with a primary key:
+
+| Key                         | Action |
+|-----------------------------|--------|
+| Enter, F2, double click, typing | edit the cell; Enter or Tab keeps the value, Escape drops it |
+| Alt+Insert                  | add a row |
+| Ctrl+Y                      | delete the selected rows, or restore them |
+| Ctrl+Alt+N                  | set the selected cells to NULL |
+| Ctrl+Alt+Z                  | revert the pending changes |
+| Ctrl+Enter                  | submit the pending changes (without any: reload) |
+
+**Preview** in the edit bar shows the statements before they are written.
 
 All bindings live in `defaultShortcuts` (`lib/app/commands.dart`); they win over the SQL
 editor's own bindings. Completion pops up while typing (tables after FROM/JOIN, columns after

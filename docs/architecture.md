@@ -163,6 +163,7 @@ As built in M3 (`lib/state/`):
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, columns, indexes |
+| `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
 
 A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
 connection); schema providers auto-dispose when their branch of the tree collapses.
@@ -202,7 +203,9 @@ of SQL): a keystroke in the middle of the script costs about 5 ms of UI time at 
 without highlighting. Known risk: single frames of 0.2–0.6 s after the first edit of a very
 large script (highlighting and layout of the whole text); measure again with the window on
 screen before optimizing. A hidden window gets almost no frames, so frame rates measured then
-mean nothing; UI time per frame still does. Completion (`lib/features/editor/sql_completion.dart`) reads tokens, not a full SQL parser: the
+mean nothing; UI time per frame still does.
+
+Completion (`lib/features/editor/sql_completion.dart`) reads tokens, not a full SQL parser: the
 statement at the caret gives the table references (`FROM a x, b AS y JOIN c`, `UPDATE`,
 `INTO`) and the place of the word decides between tables, an alias's columns, and columns plus
 keywords. Tables come from the profile's default schema; columns load lazily through the queued
@@ -212,6 +215,30 @@ information (subqueries, CTE columns).
 Keyboard: the app's commands (`defaultShortcuts`) are removed from the editor's own bindings, so
 Ctrl+Enter runs instead of inserting a line break. The editor lets the focus go on a click
 elsewhere; the workspace is a `FocusScope` inside the shortcuts, so commands keep working.
+
+## Editing data
+
+A table tab's rows are editable when the table has a primary key and the result holds all of
+its columns; otherwise the edit bar says why and nothing can be changed. Views and tables
+without a key are read-only: without a key a row cannot be told apart from its duplicates.
+
+- **Pending changes** (`lib/core/table_edits.dart`) are kept beside the rows, not in them:
+  `EditedTable` shows the fetched `TableData` with new values in place, new rows after the
+  fetched ones and deleted rows struck out. Values are text as the grid shows it; an edit set
+  back to the original value disappears. The grid only tints cells (`cellChange`) and opens an
+  editor over a cell (`onEditCell`); it knows nothing about databases.
+- **Statements** (`lib/drivers/edit_statements.dart`): deletes, then updates, then inserts.
+  Rows are found by their key values as read. Values go in as string literals, so the
+  database converts them: PostgreSQL types the literal by the column, SQLite by its affinity.
+  Blob columns are not editable (the grid shows only a preview of them).
+- **Writing** (`TableEditorNotifier.submit`): every UPDATE and DELETE must change exactly one
+  row and every INSERT one row, else everything written in this submit is undone and the
+  changes stay pending. A row changed or deleted by someone else after it was read thus
+  fails loudly instead of being missed. Auto-commit wraps a submit in `BEGIN … COMMIT`;
+  manual mode opens one transaction, puts each submit under a savepoint, and leaves Commit and
+  Rollback to the user. The rows are read again after each submit, inside that transaction.
+- Statements run on the tab's own connection (`QueryTabNotifier.execute`), which leaves the
+  shown result alone; a result paused at the fetch limit is closed first.
 
 ## Platform
 

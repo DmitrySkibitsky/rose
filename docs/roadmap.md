@@ -81,14 +81,14 @@ Goal: writing SQL is comfortable.
 - [x] Run the statement under the cursor or the selection
 - [x] Query history per connection, searchable
 
-## M6 — Editing data
+## M6 — Editing data ✅
 
 Goal: change data from the grid safely.
 
-- [ ] Editable cells with pending changes highlighted
-- [ ] Generated UPDATE / INSERT / DELETE by primary key; editing refused without a key
-- [ ] Transaction mode: auto-commit or manual commit/rollback
-- [ ] Preview of the generated statements before applying
+- [x] Editable cells with pending changes highlighted
+- [x] Generated UPDATE / INSERT / DELETE by primary key; editing refused without a key
+- [x] Transaction mode: auto-commit or manual commit/rollback
+- [x] Preview of the generated statements before applying
 
 ## Stop: polish before the release
 

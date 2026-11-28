@@ -60,6 +60,13 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   atlas never move (rebuilds copy the old texture), so cached `CellTextRun`s stay valid. Cell
   origins and baselines are snapped to physical pixels; 4 subpixel variants per glyph keep
   proportional spacing.
+- Pending edits live beside the rows (`EditedTable` in `lib/core/table_edits.dart`), never in
+  the fetched columns; the grid only tints cells and opens a cell editor. Design and the
+  one-row-per-statement rule: `docs/architecture.md#editing-data`.
+- The cell editor is outside the grid's `Focus`: key events bubble up the focus chain, and the
+  grid's arrow keys would otherwise take them from the text field.
+- `paints` matchers: a `Paint` keeps its colour as float32, so compare `color.toARGB32()`, not
+  `Color`s.
 - Text that needs shaping (combining marks, RTL, surrogate pairs) or does not fit a full atlas
   falls back to `Paragraph`; `isAtlasCodeUnit` decides.
 - Uncached text is built within `RenderDataGrid.textBudgetMicros` per frame; the rest is
