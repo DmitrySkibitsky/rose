@@ -109,6 +109,20 @@ abstract interface class Connection {
   test itself. **PostgreSQL second**: the `postgres` package (pure Dart), tested against a
   container started by CI.
 
+PostgreSQL specifics, as built in M4:
+
+- Statements run one by one with the simple query protocol, so every value arrives as the
+  server's own text: exact numerics, timestamptz in the session time zone (set to the system
+  zone), JSON as written. A codec for every built-in type OID keeps the bytes undecoded; they go
+  straight into chunk buffers. Column kinds come from type OIDs.
+- The last SELECT / VALUES / TABLE / read-only WITH is read through a server-side cursor
+  (`DECLARE … NO SCROLL CURSOR`, then `FETCH`), in a transaction of its own when the session
+  is idle, so a paused result holds only the fetched rows. Other statements are read whole.
+- Cancelling runs `pg_cancel_backend(pid)` on a short second connection (allowed for one's own
+  sessions); `package:postgres` has a cancel request too, but internal.
+- Error positions are 1-based characters in the statement (or in its DECLARE, whose prefix is
+  subtracted).
+
 SQLite specifics, as built in M2:
 
 - The bundled SQLite is compiled with `SQLITE_OMIT_DECLTYPE`, so a result does not say which
@@ -173,10 +187,12 @@ and schemas under the profile.
   `sqlite3` package (no second storage technology). Its schema changes through numbered
   migrations tracked by `PRAGMA user_version`, applied on start, so new profile fields (e.g. for
   PostgreSQL) keep the profiles users already saved.
-- Passwords: the system keyring, never in the local database. Package:
-  `flutter_secure_storage` (libsecret on Linux, i.e. gnome-keyring or KWallet's Secret Service;
-  the platform keystores elsewhere). It is added in M4 with the first password, together with
-  `libsecret` in the dev shell and CI.
+- Passwords: the desktop keyring, never in the local database. The app speaks the freedesktop
+  Secret Service API over D-Bus itself (`package:dbus`, `lib/storage/secret_store.dart`), which
+  gnome-keyring and KWallet both provide. `flutter_secure_storage` was the first choice; it
+  needs libsecret as a native library at build and run time, which the Flutter toolchain in
+  nixpkgs does not provide, while the D-Bus protocol needs nothing native. Windows and macOS
+  will need their own `SecretStore`.
 
 ## SQL editor
 

@@ -55,19 +55,20 @@ Goal: a usable desktop layout with state in Riverpod.
 - [x] Split panes: tree | editor over results
 - [x] Commands as `Intent`s/`Action`s with default shortcuts
 - [x] Settings: theme, font size, row height, interface scale (Ctrl+= / Ctrl+- / Ctrl+0)
-- [x] Choose the keyring package (`flutter_secure_storage`, added in M4 with the first
-      password); passwords never touch the local database
+- [x] Choose the keyring access (the Secret Service over D-Bus, see architecture.md);
+      passwords never touch the local database
 
-## M4 — PostgreSQL
+## M4 — PostgreSQL ✅
 
 Goal: the same workflow against a PostgreSQL server.
 
-- [ ] Driver on the `postgres` package; profiles with host, port, database, user, SSL mode
-- [ ] Streaming large results through cursors
-- [ ] Type mapping: numeric, timestamptz, json/jsonb, arrays, uuid, bytea
-- [ ] Cancel requests
-- [ ] Schemas in the tree; search path
-- [ ] CI service container and driver tests against it
+- [x] Driver on the `postgres` package; profiles with host, port, database, user, SSL mode
+- [x] Streaming large results through server-side cursors
+- [x] Type mapping: numeric, timestamptz, json/jsonb, arrays, uuid, bytea
+- [x] Cancel requests
+- [x] Schemas in the tree; search path
+- [x] CI service container and driver tests against it
+- [x] Passwords in the desktop keyring (Secret Service over D-Bus)
 
 ## M5 — SQL editor
 

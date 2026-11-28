@@ -41,7 +41,11 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   defaults to X11 (`linux/runner/main.cc`). No window plus a live VM service means no first
   frame: check `ext.flutter.didSendFirstFrameRasterizedEvent`.
 - Scripted UI checks: `xdotool key`/`type --window` and `import -window` work on the app's
-  XWayland window; synthetic mouse clicks do not arrive.
+  XWayland window only while it has the desktop focus (not under the script's control);
+  synthetic mouse clicks never arrive. Prove behaviour with widget tests first.
+- PostgreSQL tests need `WINGBASE_PG` (`make pg-start` prints it); the real-keyring test needs
+  `WINGBASE_KEYRING=1`. Never run `psql` without `PGPASSWORD`: it waits for a password and
+  hangs the command.
 - `kernel.yama.ptrace_scope` is 1: gdb cannot attach to a running app; start it under gdb
   (`nix shell nixpkgs#gdb`) to get native stacks.
 

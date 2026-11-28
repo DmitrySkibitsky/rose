@@ -38,6 +38,9 @@ Without Nix:
 | `make pg-demo`      | loads the PostgreSQL demo database `demo` (numeric, timestamptz, jsonb, uuid, arrays, a second schema) |
 | `make pg-stop`      | stops the local PostgreSQL |
 
+`make pg-demo` also suits manual checks: add a PostgreSQL source (host `127.0.0.1`, port
+`55432`, database `demo`, user and password `wingbase`) from the + in the database tree.
+
 PostgreSQL driver tests run only when `WINGBASE_PG` holds a server URL; they create and drop
 their own tables. Locally: `make pg-start`, then
 `WINGBASE_PG=postgres://wingbase:wingbase@127.0.0.1:55432/wingbase make test`. CI runs them
@@ -140,9 +143,17 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
   ([flutter/flutter#196529](https://github.com/flutter/flutter/pull/196945)). The runner therefore
   prefers X11 (XWayland) unless `GDK_BACKEND` is set. Try `GDK_BACKEND=wayland make run` after a
   Flutter upgrade and drop the workaround once it works.
+- **Keyring.** Passwords go to the Secret Service on the session bus (gnome-keyring here).
+  `test/storage/secret_store_test.dart` exercises the real keyring only with
+  `WINGBASE_KEYRING=1`; it writes an item labelled "wingbase test" and deletes it.
+  `nix shell nixpkgs#libsecret -c secret-tool search application wingbase` lists what the app
+  stored.
 - **Driving the app from a script.** The app runs on XWayland, so `xdotool key` / `type`
   (with `--window`) and `import -window` work for keyboard-driven checks and screenshots.
   Synthetic mouse clicks do not reach it under Wayland; cover mouse behaviour with widget tests.
+  Keystrokes arrive only while the window has the desktop's focus, which a script cannot
+  force: a run where typing has no effect is not an app bug. Pass a SQLite file or a saved
+  source's name as the argument to start with a console open.
 - **Debugging a hang.** A profile build prints its VM service URL; when no window shows up,
   `ext.flutter.didSendFirstFrameRasterizedEvent` tells whether a frame was ever produced. With
   `kernel.yama.ptrace_scope = 1` gdb cannot attach to a running process, but it can start one:
