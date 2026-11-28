@@ -328,6 +328,20 @@ void main() {
     expect(byName['items_note']!.unique, isFalse);
   }, skip: skip);
 
+  test('a composite primary key keeps its column order', () async {
+    final created = await run(
+      c,
+      'CREATE TABLE pairs (a int, b int, note text, PRIMARY KEY (b, a))',
+    );
+    expect(created.error, isNull, reason: '${created.error}');
+    addTearDown(() => run(c, 'DROP TABLE pairs'));
+    final pairs = await c.describeTable('pairs', schema: db);
+    expect(
+      [for (final col in pairs.columns) (col.name, col.primaryKeyPosition)],
+      [('a', 2), ('b', 1), ('note', 0)],
+    );
+  }, skip: skip);
+
   test('shows the DDL of a table and of a view', () async {
     final table = await c.tableDdl('items', schema: db);
     expect(

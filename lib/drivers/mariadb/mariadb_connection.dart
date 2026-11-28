@@ -88,14 +88,15 @@ class MariaDbConnection extends WorkerConnection {
     final where =
         'TABLE_SCHEMA = ${_schema(schema)} '
         'AND TABLE_NAME = ${dialect.quoteLiteral(name)}';
+    // information_schema is read quickly only when a query names the
+    // schema and table with constants; a condition on another column (a
+    // join, a correlated subquery) opens every table of every database.
+    // So the primary key comes from the index query, not from a join.
     final columns = await queryAll(
       this,
-      'SELECT c.COLUMN_NAME, c.COLUMN_TYPE, c.IS_NULLABLE, c.COLUMN_DEFAULT, '
-      'COALESCE((SELECT s.SEQ_IN_INDEX FROM information_schema.STATISTICS s '
-      'WHERE s.TABLE_SCHEMA = c.TABLE_SCHEMA AND s.TABLE_NAME = c.TABLE_NAME '
-      "AND s.INDEX_NAME = 'PRIMARY' AND s.COLUMN_NAME = c.COLUMN_NAME), 0) "
-      'FROM information_schema.COLUMNS c WHERE c.$where '
-      'ORDER BY c.ORDINAL_POSITION',
+      'SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT '
+      'FROM information_schema.COLUMNS WHERE $where '
+      'ORDER BY ORDINAL_POSITION',
     );
     final indexes = await queryAll(
       this,
@@ -113,6 +114,7 @@ class MariaDbConnection extends WorkerConnection {
           .columns
           .add(indexes.format(r, 2));
     }
+    final primaryKey = byIndex['PRIMARY']?.columns ?? const <String>[];
     return TableDetails(
       name: name,
       columns: [
@@ -125,7 +127,7 @@ class MariaDbConnection extends WorkerConnection {
             defaultValue: columns.isNull(r, 3) || columns.format(r, 3) == 'NULL'
                 ? null
                 : columns.format(r, 3),
-            primaryKeyPosition: int.parse(columns.format(r, 4)),
+            primaryKeyPosition: primaryKey.indexOf(columns.format(r, 0)) + 1,
           ),
       ],
       indexes: [

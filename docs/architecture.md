@@ -150,6 +150,10 @@ MariaDB specifics, as built in M6.5:
   Literals with a backslash are written in hex (`_utf8mb4 X'…'`), which reads the same whether
   or not `NO_BACKSLASH_ESCAPES` is set.
 - Databases are the tree's schemas; the profile's database is the default and may be empty.
+- `information_schema` is read quickly only when a query names the schema and table with
+  constants; a join or a correlated subquery on it opens every table of every database (EXPLAIN
+  says "Scanned all databases"). Metadata queries filter by constants only and combine results
+  in Dart: a table's primary key comes from its index rows.
 - Error positions come from the message's `near '…' at line N`.
 
 SQLite specifics, as built in M2:
