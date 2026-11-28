@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../app/choice_menu.dart';
 import '../../app/controls.dart';
 import '../../app/system_fonts.dart';
 import '../../app/ui_scale.dart';
@@ -130,11 +131,13 @@ List<SettingEntry> _build(AppLocalizations l) => [
     keywords: _words(l.settingLanguageKeywords),
     control: (settings, update) => SelectBox<AppLanguage>(
       value: settings.language,
-      items: [
+      choices: [
         for (final language in AppLanguage.values)
-          DropdownMenuItem(
-            value: language,
-            child: Text(language.nativeName ?? l.systemDefault),
+          Choice(
+            language,
+            language.nativeName ?? l.systemDefault,
+            // The language's name in English and in the interface's.
+            alsoMatches: '${language.name} ${englishStrings.systemDefault}',
           ),
       ],
       onChanged: (v) => update(settings.copyWith(language: v)),
@@ -228,10 +231,7 @@ List<SettingEntry> _build(AppLocalizations l) => [
     keywords: _words(l.settingInterfaceScaleKeywords),
     control: (settings, update) => SelectBox<double>(
       value: UiScale.steps.contains(settings.uiScale) ? settings.uiScale : null,
-      items: [
-        for (final s in UiScale.steps)
-          DropdownMenuItem(value: s, child: Text(_percent(s))),
-      ],
+      choices: [for (final s in UiScale.steps) Choice(s, _percent(s))],
       onChanged: (v) => update(settings.copyWith(uiScale: v)),
     ),
   ),
@@ -301,19 +301,13 @@ List<SettingEntry> _build(AppLocalizations l) => [
     description: l.settingPageSizeDescription,
     options: [for (final rows in AppSettings.pageSizes) _pageSize(l, rows)],
     keywords: _words(l.settingPageSizeKeywords),
-    control: (settings, update) => SelectBox<int>(
-      // The items' values are indexes into the sizes: null, the size of
-      // every row, would mean no item is picked.
-      value: switch (AppSettings.pageSizes.indexOf(settings.pageSize)) {
-        < 0 => null,
-        final index => index,
-      },
-      items: [
-        for (final (i, rows) in AppSettings.pageSizes.indexed)
-          DropdownMenuItem(value: i, child: Text(_pageSize(l, rows))),
+    control: (settings, update) => SelectBox<int?>(
+      value: settings.pageSize,
+      choices: [
+        for (final rows in AppSettings.pageSizes)
+          Choice(rows, _pageSize(l, rows)),
       ],
-      onChanged: (i) =>
-          update(settings.copyWith(pageSize: () => AppSettings.pageSizes[i])),
+      onChanged: (rows) => update(settings.copyWith(pageSize: () => rows)),
     ),
   ),
   SettingEntry(
@@ -380,19 +374,9 @@ class _ColorThemeChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SelectBox<ColorTheme>(
     value: value,
-    items: [
+    choices: [
       for (final t in ColorTheme.of(brightness))
-        DropdownMenuItem(
-          value: t,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _PaletteSample(t.palette),
-              const SizedBox(width: 8),
-              Text(t.label),
-            ],
-          ),
-        ),
+        Choice(t, t.label, leading: _PaletteSample(t.palette)),
     ],
     onChanged: onChanged,
   );
@@ -446,10 +430,7 @@ class _NumberChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SelectBox<double>(
     value: values.contains(value) ? value : null,
-    items: [
-      for (final v in values)
-        DropdownMenuItem(value: v, child: Text('${v.round()}')),
-    ],
+    choices: [for (final v in values) Choice(v, '${v.round()}')],
     onChanged: onChanged,
   );
 }

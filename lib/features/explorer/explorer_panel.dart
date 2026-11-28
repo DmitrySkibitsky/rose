@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../app/choice_menu.dart';
 import '../../app/controls.dart';
 import '../../app/panel.dart';
 import '../../core/fuzzy_match.dart';
@@ -440,26 +441,20 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   /// A menu at [at], a pointer position on the screen.
-  Future<T?> _showMenu<T extends _MenuAction>(Offset at, List<T> items) {
-    final overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-    return showMenu<T>(
-      context: context,
-      // In the overlay's coordinates: the interface scale sits between the
-      // screen and the navigator.
-      position: RelativeRect.fromRect(
-        overlay.globalToLocal(at) & Size.zero,
-        Offset.zero & overlay.size,
-      ),
-      items: [
+  Future<T?> _showMenu<T extends _MenuAction>(Offset at, List<T> items) async {
+    final choice = await showChoiceMenu<T>(
+      context,
+      position: at,
+      choices: [
         for (final item in items)
-          PopupMenuItem(
-            value: item,
-            height: UiFont.of(context).scale(32),
-            child: Text(item.label(context.l10n)),
+          Choice(
+            item,
+            item.label(context.l10n),
+            alsoMatches: item.label(englishStrings),
           ),
       ],
     );
+    return choice?.value;
   }
 
   Future<String?> _askName(String current) {
@@ -509,23 +504,19 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           children: [
             Text(context.l10n.explorerTitle, style: theme.textTheme.titleSmall),
             const Spacer(),
-            PopupMenuButton<DriverKind>(
+            MenuButton<DriverKind>(
               tooltip: context.l10n.addDataSourceTooltip,
-              iconSize: 18,
               icon: const Icon(Icons.add),
               onSelected: (driver) => driver.isServer
                   ? showServerSourceDialog(context, driver: driver)
                   : widget.onOpenFile(),
-              itemBuilder: (_) => [
+              choices: () => [
                 for (final driver in DriverKind.values)
-                  PopupMenuItem(
-                    value: driver,
-                    height: UiFont.of(context).scale(32),
-                    child: Text(
-                      driver.isServer
-                          ? context.l10n.addServerSource(driver.label)
-                          : context.l10n.addFileSource(driver.label),
-                    ),
+                  Choice(
+                    driver,
+                    driver.isServer
+                        ? context.l10n.addServerSource(driver.label)
+                        : context.l10n.addFileSource(driver.label),
                   ),
               ],
             ),

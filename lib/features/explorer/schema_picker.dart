@@ -112,16 +112,21 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
         ),
       ),
     );
+    // Framed like a choice menu (lib/app/choice_menu.dart).
     return Material(
-      elevation: 8,
-      borderRadius: BorderRadius.circular(Corners.control),
-      color: theme.colorScheme.surfaceContainer,
+      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.control),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      color: theme.colorScheme.surfaceContainerLow,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             child: TextField(
               controller: _search,
               autofocus: true,
@@ -130,8 +135,12 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
               decoration: InputDecoration(
                 isDense: true,
                 hintText: l.search,
-                prefixIcon: const Icon(Icons.search, size: 18),
-                prefixIconConstraints: const BoxConstraints(minWidth: 32),
+                prefixIcon: const Icon(Icons.search, size: 16),
+                prefixIconConstraints: const BoxConstraints(minWidth: 28),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 6,
+                ),
               ),
             ),
           ),

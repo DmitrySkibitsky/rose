@@ -137,7 +137,15 @@ void main() {
       await pump(tester, scale: scale, at: at);
       await open(tester);
       expect(
-        tester.widget<TextField>(search()).focusNode!.hasFocus,
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: search(),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .focusNode
+            .hasFocus,
         isTrue,
         reason: 'typing searches each time the list opens',
       );
@@ -150,7 +158,7 @@ void main() {
       } else {
         expect(list.bottom, closeTo(button.top - 4 * scale, 1));
       }
-      expect(list.right, closeTo(button.right, 1));
+      expect(list.left, closeTo(button.left, 1));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
     }

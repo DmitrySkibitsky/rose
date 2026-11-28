@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/choice_menu.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
@@ -223,14 +224,17 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
                   const SizedBox(width: 12),
                 ],
                 Expanded(
-                  child: DropdownButtonFormField<SslMode>(
-                    initialValue: _sslMode,
-                    decoration: InputDecoration(labelText: l.fieldTls),
-                    items: [
-                      for (final mode in SslMode.values)
-                        DropdownMenuItem(value: mode, child: Text(mode.label)),
-                    ],
-                    onChanged: (m) => setState(() => _sslMode = m!),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SelectField<SslMode>(
+                      label: l.fieldTls,
+                      value: _sslMode,
+                      choices: [
+                        for (final mode in SslMode.values)
+                          Choice(mode, mode.label),
+                      ],
+                      onChanged: (m) => setState(() => _sslMode = m),
+                    ),
                   ),
                 ),
               ],

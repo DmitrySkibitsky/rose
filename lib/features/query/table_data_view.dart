@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../app/choice_menu.dart';
 import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
 import '../../app/panel.dart';
@@ -550,6 +551,12 @@ class _Toolbar extends StatelessWidget {
         ),
       );
 
+  static String _modeLabel(AppLocalizations l, TransactionMode mode) =>
+      switch (mode) {
+        TransactionMode.auto => l.transactionAuto,
+        TransactionMode.manual => l.transactionManual,
+      };
+
   static String _interval(AppLocalizations l, Duration d) => d.inMinutes > 0
       ? l.intervalMinutes(d.inMinutes)
       : l.intervalSeconds(d.inSeconds);
@@ -598,26 +605,19 @@ class _Toolbar extends StatelessWidget {
                   ? () => onPage(_offset - size)
                   : null,
             ),
-            PopupMenuButton<VoidCallback>(
+            MenuButton<int?>(
               tooltip: l.pageSize,
-              onSelected: (action) => action(),
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  enabled: false,
-                  height: UiFont.of(context).scale(28),
-                  child: Text(l.pageSize),
-                ),
+              selected: query.pageSize,
+              onSelected: onPageSize,
+              choices: () => [
                 for (final rows in AppSettings.pageSizes)
-                  CheckedPopupMenuItem(
-                    value: () => onPageSize(rows),
-                    checked: query.pageSize == rows,
-                    child: Text(
-                      rows == null ? l.pageSizeAll : groupDigits(rows),
-                    ),
+                  Choice(
+                    rows,
+                    rows == null ? l.pageSizeAll : groupDigits(rows),
                   ),
               ],
               child: Padding(
-                padding: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
                 child: Row(
                   children: [
                     Text(_range(l), style: theme.textTheme.bodySmall),
@@ -659,28 +659,21 @@ class _Toolbar extends StatelessWidget {
             ),
             separator(),
             button(l.reloadTooltip, Icons.refresh, idle ? onReload : null),
-            PopupMenuButton<Duration>(
+            MenuButton<Duration?>(
               tooltip: refreshEvery == null
                   ? l.autoRefresh
                   : l.autoRefreshEvery(_interval(l, refreshEvery!)),
-              iconSize: 18,
+              visualDensity: VisualDensity.compact,
               icon: Icon(
                 Icons.schedule,
                 color: refreshEvery == null ? null : colors.primary,
               ),
-              onSelected: (d) => onAutoRefresh(d == Duration.zero ? null : d),
-              itemBuilder: (_) => [
-                CheckedPopupMenuItem(
-                  value: Duration.zero,
-                  checked: refreshEvery == null,
-                  child: Text(l.autoRefreshOff),
-                ),
+              selected: refreshEvery,
+              onSelected: onAutoRefresh,
+              choices: () => [
+                Choice(null, l.autoRefreshOff),
                 for (final d in _refreshIntervals)
-                  CheckedPopupMenuItem(
-                    value: d,
-                    checked: refreshEvery == d,
-                    child: Text(l.everyInterval(_interval(l, d))),
-                  ),
+                  Choice(d, l.everyInterval(_interval(l, d))),
               ],
             ),
             button(
@@ -736,24 +729,30 @@ class _Toolbar extends StatelessWidget {
               ),
             ),
             separator(),
-            DropdownButton<TransactionMode>(
-              value: editing.mode,
-              isDense: true,
-              underline: const SizedBox(),
-              style: theme.textTheme.bodySmall,
-              items: [
-                DropdownMenuItem(
-                  value: TransactionMode.auto,
-                  child: Text(l.transactionAuto),
-                ),
-                DropdownMenuItem(
-                  value: TransactionMode.manual,
-                  child: Text(l.transactionManual),
-                ),
+            MenuButton<TransactionMode>(
+              selected: editing.mode,
+              enabled: !editing.inTransaction && !editing.busy,
+              onSelected: onMode,
+              choices: () => [
+                for (final mode in TransactionMode.values)
+                  Choice(mode, _modeLabel(l, mode)),
               ],
-              onChanged: editing.inTransaction || editing.busy
-                  ? null
-                  : (m) => onMode(m!),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
+                child: Row(
+                  children: [
+                    Text(
+                      _modeLabel(l, editing.mode),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: editing.inTransaction || editing.busy
+                            ? theme.disabledColor
+                            : null,
+                      ),
+                    ),
+                    const Icon(Icons.arrow_drop_down, size: 18),
+                  ],
+                ),
+              ),
             ),
             if (editing.inTransaction) ...[
               gap,

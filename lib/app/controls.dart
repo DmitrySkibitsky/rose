@@ -3,69 +3,127 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import 'app_theme.dart';
+import 'choice_menu.dart';
 
 /// A drop-down in a rounded frame, which turns the accent colour while it
-/// has the keyboard.
+/// has the keyboard or its list is open. The list is a [showChoiceMenu].
 class SelectBox<T> extends StatefulWidget {
   const SelectBox({
     super.key,
     required this.value,
-    required this.items,
+    required this.choices,
     required this.onChanged,
+    this.searchHint,
+    this.emptyMessage,
+    this.maxWidth = 260,
   });
 
-  /// The chosen item's value; null shows none chosen.
+  /// The chosen item's value; a value no choice has shows none chosen.
   final T? value;
-  final List<DropdownMenuItem<T>> items;
+  final List<Choice<T>> choices;
 
   /// Null disables the drop-down.
   final ValueChanged<T>? onChanged;
+  final String? searchHint;
+
+  /// Shown when no choice matches the search, or there are none.
+  final String? emptyMessage;
+
+  /// The frame's widest, in logical pixels; the text is cut short beyond.
+  final double maxWidth;
 
   @override
   State<SelectBox<T>> createState() => _SelectBoxState<T>();
 }
 
 class _SelectBoxState<T> extends State<SelectBox<T>> {
-  bool _focused = false;
+  final _focus = FocusNode(debugLabel: 'SelectBox');
+  bool _open = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _show(BuildContext context) async {
+    setState(() => _open = true);
+    final choice = await showChoiceMenu(
+      context,
+      choices: widget.choices,
+      selected: widget.value,
+      searchHint: widget.searchHint,
+      emptyMessage: widget.emptyMessage,
+    );
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (choice != null && choice.value != widget.value) {
+      widget.onChanged?.call(choice.value);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final onChanged = widget.onChanged;
     final radius = BorderRadius.circular(Corners.control);
-    // Notified when the drop-down inside takes or loses the keyboard.
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onFocusChange: (focused) => setState(() => _focused = focused),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
+    final chosen = widget.choices
+        .where((c) => c.value == widget.value)
+        .firstOrNull;
+    final enabled = widget.onChanged != null;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: widget.maxWidth),
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: radius,
-          border: Border.all(
-            color: _focused ? colors.primary : colors.outlineVariant,
+          side: BorderSide(
+            color: _focus.hasFocus || _open
+                ? colors.primary
+                : colors.outlineVariant,
           ),
         ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<T>(
-            value: widget.value,
-            items: widget.items,
-            onChanged: onChanged == null
-                ? null
-                : (v) {
-                    if (v != null) onChanged(v);
-                  },
-            isDense: true,
-            padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+        // A Builder: the list opens under the frame.
+        child: Builder(
+          builder: (context) => InkWell(
+            focusNode: _focus,
             borderRadius: radius,
-            focusColor: Colors.transparent,
-            dropdownColor: colors.surfaceContainerLow,
-            style: theme.textTheme.bodyMedium,
-            icon: Icon(
-              Icons.expand_more,
-              size: 18,
-              color: colors.onSurfaceVariant,
+            onTap: enabled ? () => _show(context) : null,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (chosen?.leading case final leading?) ...[
+                    leading,
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      chosen?.label ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium
+                          ?.merge(chosen?.labelStyle)
+                          .copyWith(
+                            color: enabled ? null : theme.disabledColor,
+                          ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.expand_more,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

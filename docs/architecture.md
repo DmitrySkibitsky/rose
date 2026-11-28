@@ -335,6 +335,16 @@ rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows tha
 the keyboard. The settings of a category sit in one bordered group, a row per setting, as
 wide as their pane.
 
+Every list that drops down or pops up is a `showChoiceMenu` (`lib/app/choice_menu.dart`), not
+Material's `PopupMenuButton`, `DropdownButton` or `showMenu`: a toolbar's `MenuButton`, a
+setting's `SelectBox`, a dialog's `SelectField`, the tree's context menus. It opens under the
+widget that asked for it, starting at its left edge (over it when there is more room above,
+moved left at the screen's edge), or at the pointer for a context menu. A search field on top
+has the keyboard as soon as the list opens, so typing narrows it at once; Up and Down move,
+Enter picks, Escape or a click outside closes. Rows are `UiFont.scale(28)` high in the body
+text size, the chosen value ticked, and the list as wide as its longest item. The schema
+picker, which ticks several values, is framed the same way.
+
 Every pane of the workspace is a `Panel` (`lib/app/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
 edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'

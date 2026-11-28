@@ -1,0 +1,589 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/fuzzy_match.dart';
+import '../features/search/speed_search.dart';
+import '../l10n/l10n.dart';
+import 'app_theme.dart';
+import 'controls.dart';
+
+/// An item of a [showChoiceMenu] list.
+class Choice<T> {
+  const Choice(
+    this.value,
+    this.label, {
+    this.leading,
+    this.detail,
+    this.labelStyle,
+    this.alsoMatches = '',
+    this.enabled = true,
+  });
+
+  final T value;
+
+  /// The item's text, which typing searches and marks.
+  final String label;
+
+  /// Before the label, such as an icon or a colour sample.
+  final Widget? leading;
+
+  /// Muted text after the label.
+  final String? detail;
+
+  /// Merged into the label's style, such as a font family to show.
+  final TextStyle? labelStyle;
+
+  /// Text that finds the item without being shown, such as the English
+  /// name of a translated label.
+  final String alsoMatches;
+  final bool enabled;
+}
+
+/// Lists [choices] under the widget of [context] (over it where there is
+/// more room above), or at [position] when given, a pointer position on
+/// the screen. A search field over the items takes the keyboard: typing
+/// narrows the list, Up and Down move, Enter picks, Escape or a click
+/// outside closes. [selected] is ticked and highlighted first.
+///
+/// Returns the picked choice, or null when the list was closed.
+Future<Choice<T>?> showChoiceMenu<T>(
+  BuildContext context, {
+  required List<Choice<T>> choices,
+  T? selected,
+  Offset? position,
+  String? searchHint,
+  String? emptyMessage,
+}) {
+  final navigator = Navigator.of(context);
+  // In the overlay's coordinates: the interface scale sits between the
+  // screen and the navigator.
+  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
+  final Rect anchor;
+  if (position != null) {
+    anchor = overlay.globalToLocal(position) & Size.zero;
+  } else {
+    final box = context.findRenderObject()! as RenderBox;
+    anchor = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+  }
+  return navigator.push(
+    _ChoiceRoute<T>(
+      anchor: anchor,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      builder: (context, room) => _ChoiceList<T>(
+        choices: choices,
+        selected: selected,
+        anchorWidth: anchor.width,
+        maxHeight: room,
+        searchHint: searchHint,
+        emptyMessage: emptyMessage,
+      ),
+    ),
+  );
+}
+
+/// Sizes of the lists, in logical pixels before the interface font scale.
+abstract final class _Metrics {
+  static const gap = 4.0;
+  static const itemHeight = 28.0;
+  static const maxHeight = 360.0;
+  static const minWidth = 160.0;
+  static const maxWidth = 420.0;
+}
+
+class _ChoiceRoute<T> extends PopupRoute<Choice<T>> {
+  _ChoiceRoute({
+    required this.anchor,
+    required this.barrierLabel,
+    required this.builder,
+  });
+
+  final Rect anchor;
+  final Widget Function(BuildContext context, double room) builder;
+
+  @override
+  final String barrierLabel;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => LayoutBuilder(
+    builder: (context, constraints) {
+      final gap = UiFont.of(context).scale(_Metrics.gap);
+      final below = constraints.maxHeight - anchor.bottom - 2 * gap;
+      final above = anchor.top - 2 * gap;
+      final max = UiFont.of(context).scale(_Metrics.maxHeight);
+      final downwards = below >= max || below >= above;
+      return CustomSingleChildLayout(
+        delegate: _Placement(anchor, gap: gap, downwards: downwards),
+        child: builder(context, math.min(max, downwards ? below : above)),
+      );
+    },
+  );
+}
+
+/// Under [anchor] or over it, starting at its left edge, moved left as far
+/// as the list would leave the screen.
+class _Placement extends SingleChildLayoutDelegate {
+  _Placement(this.anchor, {required this.gap, required this.downwards});
+
+  final Rect anchor;
+  final double gap;
+  final bool downwards;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final left = math.max(
+      0.0,
+      math.min(anchor.left, size.width - child.width - gap),
+    );
+    final top = downwards
+        ? anchor.bottom + gap
+        : anchor.top - gap - child.height;
+    return Offset(left, top);
+  }
+
+  @override
+  bool shouldRelayout(_Placement old) =>
+      old.anchor != anchor || old.gap != gap || old.downwards != downwards;
+}
+
+class _ChoiceList<T> extends StatefulWidget {
+  const _ChoiceList({
+    required this.choices,
+    required this.selected,
+    required this.anchorWidth,
+    required this.maxHeight,
+    this.searchHint,
+    this.emptyMessage,
+  });
+
+  final List<Choice<T>> choices;
+  final T? selected;
+  final double anchorWidth;
+  final double maxHeight;
+  final String? searchHint;
+  final String? emptyMessage;
+
+  @override
+  State<_ChoiceList<T>> createState() => _ChoiceListState<T>();
+}
+
+class _ChoiceListState<T> extends State<_ChoiceList<T>> {
+  final _query = TextEditingController();
+  final _scroll = ScrollController();
+
+  /// The shown choices with the positions the query marks in their labels.
+  late List<(Choice<T>, List<int>)> _shown = _filter();
+
+  /// The item Enter picks, an index into [_shown].
+  late int _highlight = _initialHighlight();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  List<(Choice<T>, List<int>)> _filter() {
+    final query = _query.text.trim();
+    return [
+      for (final c in widget.choices)
+        if (_match(query, c) case final marks?) (c, marks),
+    ];
+  }
+
+  static List<int>? _match(String query, Choice<Object?> c) {
+    if (query.isEmpty) return const [];
+    final words = query.toLowerCase().split(RegExp(r'\s+'));
+    final text = '${c.label} ${c.detail ?? ''} ${c.alsoMatches}'.toLowerCase();
+    if (words.every(text.contains)) {
+      return fuzzyMatch(query, c.label) ?? const [];
+    }
+    return fuzzyMatch(query, c.label);
+  }
+
+  int _initialHighlight() {
+    final chosen = _shown.indexWhere(
+      (e) => e.$1.enabled && e.$1.value == widget.selected,
+    );
+    if (chosen >= 0) return chosen;
+    return math.max(0, _shown.indexWhere((e) => e.$1.enabled));
+  }
+
+  double get _itemHeight => UiFont.of(context).scale(_Metrics.itemHeight);
+
+  void _onQuery() => setState(() {
+    _shown = _filter();
+    _highlight = math.max(0, _shown.indexWhere((e) => e.$1.enabled));
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  });
+
+  void _move(int by) {
+    if (_shown.isEmpty) return;
+    var next = _highlight;
+    var left = by.abs();
+    final step = by.sign;
+    // Over disabled items, to the last enabled one in reach.
+    for (var i = _highlight + step; i >= 0 && i < _shown.length; i += step) {
+      if (_shown[i].$1.enabled) {
+        next = i;
+        if (--left == 0) break;
+      }
+    }
+    setState(() => _highlight = next);
+    _reveal();
+  }
+
+  /// Scrolls the highlighted item into view.
+  void _reveal() {
+    if (!mounted || !_scroll.hasClients) return;
+    final top = _highlight * _itemHeight;
+    final position = _scroll.position;
+    final view = position.viewportDimension;
+    if (top < position.pixels) {
+      _scroll.jumpTo(top);
+    } else if (top + _itemHeight > position.pixels + view) {
+      _scroll.jumpTo(
+        math.min(top + _itemHeight - view, position.maxScrollExtent),
+      );
+    }
+  }
+
+  /// Set once the list closes: Enter can arrive both as a key and as the
+  /// field's submit, and a second pop would close the route below.
+  bool _closed = false;
+
+  void _close([Choice<T>? choice]) {
+    if (_closed) return;
+    _closed = true;
+    Navigator.of(context).pop(choice);
+  }
+
+  void _pick(Choice<T> choice) {
+    if (choice.enabled) _close(choice);
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown:
+        _move(1);
+      case LogicalKeyboardKey.arrowUp:
+        _move(-1);
+      case LogicalKeyboardKey.pageDown:
+        _move(10);
+      case LogicalKeyboardKey.pageUp:
+        _move(-10);
+      case LogicalKeyboardKey.escape:
+        _close();
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
+        if (_highlight < _shown.length) _pick(_shown[_highlight].$1);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// Wide enough for the widest item, and at least as wide as the anchor.
+  double _width(BuildContext context, TextStyle? label, TextStyle? muted) {
+    final ui = UiFont.of(context);
+    final direction = Directionality.of(context);
+    double measure(String text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    var widest = 0.0;
+    for (final c in widget.choices) {
+      var w = measure(c.label, label?.merge(c.labelStyle));
+      if (c.detail case final detail?) w += 12 + measure(detail, muted);
+      if (c.leading != null) w += ui.scale(28);
+      widest = math.max(widest, w);
+    }
+    // The tick, the paddings and a scrollbar.
+    widest += ui.scale(22) + 12 + 2 * 6 + 12;
+    return widest
+        .clamp(
+          math.max(widget.anchorWidth, ui.scale(_Metrics.minWidth)),
+          math.max(widget.anchorWidth, ui.scale(_Metrics.maxWidth)),
+        )
+        .toDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final labelStyle = theme.textTheme.bodyMedium;
+    final mutedStyle = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    final width = _width(context, labelStyle, mutedStyle);
+    final itemHeight = _itemHeight;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width, maxHeight: widget.maxHeight),
+      child: SizedBox(
+        width: width,
+        child: Material(
+          color: colors.surfaceContainerLow,
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Corners.control),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(6),
+                child: Focus(
+                  onKeyEvent: _key,
+                  child: TextField(
+                    controller: _query,
+                    autofocus: true,
+                    style: labelStyle,
+                    onChanged: (_) => _onQuery(),
+                    onSubmitted: (_) {
+                      if (_highlight < _shown.length) {
+                        _pick(_shown[_highlight].$1);
+                      }
+                    },
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: widget.searchHint ?? context.l10n.search,
+                      prefixIcon: const Icon(Icons.search, size: 16),
+                      prefixIconConstraints: const BoxConstraints(minWidth: 28),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (_shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                  child: Text(
+                    widget.emptyMessage ?? context.l10n.nothingFound,
+                    textAlign: TextAlign.center,
+                    style: mutedStyle,
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView.builder(
+                    controller: _scroll,
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+                    itemExtent: itemHeight,
+                    itemCount: _shown.length,
+                    itemBuilder: (context, i) => _item(
+                      context,
+                      _shown[i],
+                      highlighted: i == _highlight,
+                      labelStyle: labelStyle,
+                      mutedStyle: mutedStyle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _item(
+    BuildContext context,
+    (Choice<T>, List<int>) entry, {
+    required bool highlighted,
+    required TextStyle? labelStyle,
+    required TextStyle? mutedStyle,
+  }) {
+    final (choice, marks) = entry;
+    final colors = Theme.of(context).colorScheme;
+    final enabled = choice.enabled;
+    final chosen = choice.value == widget.selected;
+    final style = labelStyle
+        ?.merge(choice.labelStyle)
+        .copyWith(
+          color: enabled ? null : colors.onSurface.withValues(alpha: 0.38),
+        );
+    return Material(
+      color: highlighted && enabled ? colors.chosenItem : Colors.transparent,
+      borderRadius: BorderRadius.circular(Corners.item),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Corners.item),
+        onTap: enabled ? () => _pick(choice) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(
+            children: [
+              SizedBox(
+                width: UiFont.of(context).scale(22),
+                child: chosen
+                    ? Icon(Icons.check, size: 16, color: colors.primary)
+                    : null,
+              ),
+              if (choice.leading case final leading?) ...[
+                leading,
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Text.rich(
+                  highlightMatches(choice.label, marks, colors),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+              ),
+              if (choice.detail case final detail?) ...[
+                const SizedBox(width: 12),
+                Text(detail, style: mutedStyle),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A button that opens a [showChoiceMenu] under itself: an icon button
+/// when [icon] is given, otherwise [child] made clickable.
+class MenuButton<T> extends StatelessWidget {
+  const MenuButton({
+    super.key,
+    required this.choices,
+    required this.onSelected,
+    this.selected,
+    this.icon,
+    this.child,
+    this.tooltip,
+    this.enabled = true,
+    this.visualDensity,
+  }) : assert((icon == null) != (child == null));
+
+  /// Built when the list opens, so it shows the current state.
+  final List<Choice<T>> Function() choices;
+  final ValueChanged<T> onSelected;
+  final T? selected;
+  final Widget? icon;
+  final Widget? child;
+  final String? tooltip;
+  final bool enabled;
+  final VisualDensity? visualDensity;
+
+  Future<void> _open(BuildContext context) async {
+    final choice = await showChoiceMenu(
+      context,
+      choices: choices(),
+      selected: selected,
+    );
+    if (choice != null) onSelected(choice.value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // A Builder: the list opens under the button itself.
+    if (icon case final icon?) {
+      return Builder(
+        builder: (context) => IconButton(
+          tooltip: tooltip,
+          iconSize: 18,
+          visualDensity: visualDensity,
+          onPressed: enabled ? () => _open(context) : null,
+          icon: icon,
+        ),
+      );
+    }
+    final button = Builder(
+      builder: (context) => InkWell(
+        borderRadius: BorderRadius.circular(Corners.item),
+        onTap: enabled ? () => _open(context) : null,
+        child: child,
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+  }
+}
+
+/// A form field whose value is picked from a [showChoiceMenu], framed and
+/// labelled like the text fields beside it.
+class SelectField<T> extends StatelessWidget {
+  const SelectField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.choices,
+    required this.onChanged,
+  });
+
+  final String label;
+  final T value;
+  final List<Choice<T>> choices;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final chosen = choices.where((c) => c.value == value).firstOrNull;
+    return Builder(
+      builder: (context) => InkWell(
+        borderRadius: BorderRadius.circular(Corners.control),
+        onTap: () async {
+          final choice = await showChoiceMenu(
+            context,
+            choices: choices,
+            selected: value,
+          );
+          if (choice != null && choice.value != value) onChanged(choice.value);
+        },
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            suffixIcon: const Icon(Icons.expand_more, size: 18),
+          ),
+          child: Text(
+            chosen?.label ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
+  }
+}

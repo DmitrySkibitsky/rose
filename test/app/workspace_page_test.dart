@@ -685,16 +685,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(fake.lastSql, endsWith('\nLIMIT 501'));
 
-      Finder item(String size) => find.ancestor(
-        of: find.text(size),
-        matching: find.byType(CheckedPopupMenuItem<VoidCallback>),
-      );
-      bool checked(String size) =>
-          tester.widget<CheckedPopupMenuItem<VoidCallback>>(item(size)).checked;
+      Finder item(String size) =>
+          find.ancestor(of: find.text(size), matching: find.byType(InkWell));
+      bool checked(String size) => find
+          .descendant(of: item(size).first, matching: find.byIcon(Icons.check))
+          .evaluate()
+          .isNotEmpty;
       await tester.tap(find.byTooltip('Page size'));
       await tester.pumpAndSettle();
       expect(checked('500'), isTrue);
-      await tester.tap(item('10,000'));
+      expect(checked('100'), isFalse);
+      await tester.tap(find.text('10,000'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Page size'));
       await tester.pumpAndSettle();
@@ -1147,7 +1148,16 @@ void main() {
 
       await tester.tap(find.byTooltip('All tabs'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('table_0').last);
+      // The list opens at the active tab; typing finds the first one.
+      await tester.enterText(
+        find.ancestor(
+          of: find.text('Search'),
+          matching: find.byType(TextField),
+        ),
+        'table_0',
+      );
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(
         (container.read(workspaceProvider).active! as TableTab).table,
@@ -1602,14 +1612,7 @@ void main() {
     ) async {
       await tester.tap(button);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find
-            .ancestor(
-              of: find.text(item).last,
-              matching: find.byWidgetPredicate((w) => w is PopupMenuEntry),
-            )
-            .first,
-      );
+      await tester.tap(find.text(item).last);
       await tester.pumpAndSettle();
     }
 
@@ -2672,16 +2675,30 @@ void main() {
         final click = tester.getCenter(inTree('shop.sqlite'));
         await tester.tapAt(click, buttons: kSecondaryMouseButton);
         await tester.pumpAndSettle();
-        final item = tester.getTopLeft(find.text('Open console'));
-        expect((item - click).distance, lessThan(60));
+        final menu = tester.getTopLeft(
+          find.ancestor(
+            of: find.text('Search'),
+            matching: find.byType(TextField),
+          ),
+        );
+        expect((menu - click).distance, lessThan(30));
+        expect(find.text('Open console'), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
 
         final add = tester.getRect(find.byTooltip('Add a data source'));
         await tester.tap(find.byTooltip('Add a data source'));
         await tester.pumpAndSettle();
-        final first = tester.getRect(find.text('PostgreSQL…'));
-        expect((first.topLeft - add.topLeft).distance, lessThan(120));
+        final list = tester.getTopLeft(
+          find.ancestor(
+            of: find.text('Search'),
+            matching: find.byType(TextField),
+          ),
+        );
+        expect(list.dx, closeTo(add.left + 6 * 1.5, 2), reason: 'under it');
+        expect(list.dy, greaterThan(add.bottom));
+        expect(list.dy - add.bottom, lessThan(30));
+        expect(find.text('PostgreSQL…'), findsOneWidget);
       });
 
       testDesktop('typing searches the shown rows loosely', (tester) async {

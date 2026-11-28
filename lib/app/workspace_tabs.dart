@@ -17,6 +17,7 @@ import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'app_theme.dart';
+import 'choice_menu.dart';
 import 'controls.dart';
 import 'panel.dart';
 import 'split_view.dart';
@@ -485,18 +486,13 @@ class _TabRowState extends ConsumerState<_TabRow> {
               ),
             ),
           ),
-          PopupMenuButton<String>(
+          MenuButton<String>(
             tooltip: context.l10n.allTabsTooltip,
-            iconSize: 18,
             icon: const Icon(Icons.expand_more),
+            selected: widget.activeId,
             onSelected: workspace.activate,
-            itemBuilder: (_) => [
-              for (final tab in tabs)
-                CheckedPopupMenuItem(
-                  value: tab.id,
-                  checked: tab.id == widget.activeId,
-                  child: Text(titles[tab.id]!),
-                ),
+            choices: () => [
+              for (final tab in tabs) Choice(tab.id, titles[tab.id]!),
             ],
           ),
           const _SettingsButton(),

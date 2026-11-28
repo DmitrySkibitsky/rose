@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
+import '../../app/choice_menu.dart';
 import '../../app/file_dialogs.dart';
 import '../../core/table_export.dart';
 import '../../l10n/l10n.dart';
@@ -76,19 +76,14 @@ class ExportButton extends StatelessWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<ExportFormat>(
+  Widget build(BuildContext context) => MenuButton<ExportFormat>(
     tooltip: context.l10n.export,
     enabled: enabled,
-    iconSize: 18,
     icon: const Icon(Icons.download),
     onSelected: onExport,
-    itemBuilder: (_) => [
+    choices: () => [
       for (final f in ExportFormat.values)
-        PopupMenuItem(
-          value: f,
-          height: UiFont.of(context).scale(32),
-          child: Text(exportFormatLabel(context.l10n, f)),
-        ),
+        Choice(f, exportFormatLabel(context.l10n, f)),
     ],
   );
 }
