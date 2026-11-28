@@ -25,6 +25,13 @@ void main() {
             .visibleSchemas(listed),
         ['shop', 'staging'],
       );
+      expect(
+        mariadb
+            .copyWith(shownSchemas: () => ['staging', 'analytics'])
+            .visibleSchemas(listed),
+        ['shop', 'analytics', 'staging'],
+        reason: 'the default first, the others in the server\'s order',
+      );
     });
 
     test('without a default every schema is shown until some are picked', () {

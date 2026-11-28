@@ -257,6 +257,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               expanded: schemaExpanded,
               icon: Icons.account_tree_outlined,
               label: schema,
+              detail: schema == profile.defaultSchema ? 'default' : null,
               selected: _selected == schemaKey,
               onToggle: () => _toggle(schemaKey),
               onPointerDown: (e) =>

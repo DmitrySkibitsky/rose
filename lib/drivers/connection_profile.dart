@@ -151,14 +151,16 @@ class ConnectionProfile {
     return [...listed, pinned]..sort();
   }
 
-  /// Which of [choices] the tree shows, in their order.
+  /// Which of [choices] the tree shows: [defaultSchema] first, then the
+  /// others in their order.
   List<String> visibleSchemas(List<String> choices) {
     final pinned = defaultSchema;
     final shown = shownSchemas;
     if (shown == null && pinned == null) return choices;
     return [
+      if (pinned != null && choices.contains(pinned)) pinned,
       for (final s in choices)
-        if (s == pinned || (shown?.contains(s) ?? false)) s,
+        if (s != pinned && (shown?.contains(s) ?? false)) s,
     ];
   }
 

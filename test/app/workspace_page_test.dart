@@ -1120,6 +1120,11 @@ void main() {
         expect(schemaRow('staging'), findsOneWidget);
         expect(schemaRow('analytics'), findsNothing);
         expect(find.text('2 of 3'), findsOneWidget);
+        expect(
+          tester.getTopLeft(schemaRow('shop')).dy,
+          lessThan(tester.getTopLeft(schemaRow('staging')).dy),
+        );
+        expect(schemaRow('default'), findsOneWidget);
       });
 
       testDesktop('the list opens under the count at any interface scale', (
