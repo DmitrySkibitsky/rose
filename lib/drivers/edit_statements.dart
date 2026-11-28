@@ -63,7 +63,7 @@ List<String> editStatements({
           'WHERE ${where(row)}',
     for (final values in edits.inserted)
       if (values.isEmpty)
-        'INSERT INTO $target DEFAULT VALUES'
+        dialect.insertDefaults(target)
       else
         'INSERT INTO $target (${[for (final c in values.keys) column(c)].join(', ')}) '
             'VALUES (${[for (final v in values.values) literal(v)].join(', ')})',

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// What differs between databases when the app writes SQL itself.
 abstract class SqlDialect {
   const SqlDialect();
@@ -16,6 +18,10 @@ abstract class SqlDialect {
   /// A query for every row of [table].
   String selectAll(String table, {String? schema}) =>
       'SELECT * FROM ${qualifiedName(table, schema: schema)}';
+
+  /// An INSERT of one row with every column at its default; [target] is
+  /// already quoted.
+  String insertDefaults(String target) => 'INSERT INTO $target DEFAULT VALUES';
 }
 
 class SqliteDialect extends SqlDialect {
@@ -24,4 +30,22 @@ class SqliteDialect extends SqlDialect {
 
 class PostgresDialect extends SqlDialect {
   const PostgresDialect();
+}
+
+class MariaDbDialect extends SqlDialect {
+  const MariaDbDialect();
+
+  @override
+  String quoteIdentifier(String name) => '`${name.replaceAll('`', '``')}`';
+
+  /// A backslash in a string literal is an escape, unless the session's
+  /// sql_mode has NO_BACKSLASH_ESCAPES: a value with one is written in hex,
+  /// which reads the same in both modes.
+  @override
+  String quoteLiteral(String value) => value.contains(r'\')
+      ? "_utf8mb4 X'${[for (final b in utf8.encode(value)) b.toRadixString(16).padLeft(2, '0')].join()}'"
+      : super.quoteLiteral(value);
+
+  @override
+  String insertDefaults(String target) => 'INSERT INTO $target () VALUES ()';
 }
