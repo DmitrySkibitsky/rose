@@ -213,8 +213,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
           Expanded(
             child: SplitView(
               axis: Axis.vertical,
-              initialFirstSize: 220,
-              minFirstSize: 60,
+              initialSize: 220,
+              minSize: 60,
               first: SqlEditor(
                 controller: _editor,
                 focusNode: _editorFocus,

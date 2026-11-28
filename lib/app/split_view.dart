@@ -4,26 +4,37 @@ import 'package:material_ui/material_ui.dart';
 
 /// Two panes with a draggable divider between them.
 ///
-/// The first pane keeps its size in logical pixels when the window
-/// resizes; the second takes the rest. Both keep at least their minimum.
+/// One pane ([fixedSecond] picks which) keeps its size in logical pixels
+/// when the window resizes; the other takes the rest. Both keep at least
+/// their minimum.
 class SplitView extends StatefulWidget {
   const SplitView({
     super.key,
     required this.axis,
     required this.first,
     required this.second,
-    required this.initialFirstSize,
-    this.minFirstSize = 120,
-    this.minSecondSize = 120,
+    required this.initialSize,
+    this.fixedSecond = false,
+    this.minSize = 120,
+    this.minRestSize = 120,
   });
 
   /// [Axis.horizontal]: side by side; [Axis.vertical]: one above the other.
   final Axis axis;
   final Widget first;
   final Widget second;
-  final double initialFirstSize;
-  final double minFirstSize;
-  final double minSecondSize;
+
+  /// The second pane keeps its size instead of the first.
+  final bool fixedSecond;
+
+  /// Size of the fixed pane until the divider is dragged.
+  final double initialSize;
+
+  /// Smallest size of the fixed pane.
+  final double minSize;
+
+  /// Smallest size of the other pane.
+  final double minRestSize;
 
   @override
   State<SplitView> createState() => _SplitViewState();
@@ -32,7 +43,7 @@ class SplitView extends StatefulWidget {
 class _SplitViewState extends State<SplitView> {
   static const _handle = 6.0;
 
-  late double _firstSize = widget.initialFirstSize;
+  late double _size = widget.initialSize;
   bool _hovered = false;
   bool _dragging = false;
 
@@ -43,11 +54,12 @@ class _SplitViewState extends State<SplitView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final total = horizontal ? constraints.maxWidth : constraints.maxHeight;
-        final maxFirst = math.max(
-          widget.minFirstSize,
-          total - _handle - widget.minSecondSize,
+        final max = math.max(
+          widget.minSize,
+          total - _handle - widget.minRestSize,
         );
-        final first = _firstSize.clamp(widget.minFirstSize, maxFirst);
+        final size = _size.clamp(widget.minSize, max);
+        final sign = widget.fixedSecond ? -1 : 1;
 
         final handle = MouseRegion(
           cursor: horizontal
@@ -60,8 +72,9 @@ class _SplitViewState extends State<SplitView> {
             onPanStart: (_) => setState(() => _dragging = true),
             onPanEnd: (_) => setState(() => _dragging = false),
             onPanUpdate: (details) => setState(() {
-              _firstSize =
-                  first + (horizontal ? details.delta.dx : details.delta.dy);
+              _size =
+                  size +
+                  sign * (horizontal ? details.delta.dx : details.delta.dy);
             }),
             child: SizedBox(
               width: horizontal ? _handle : null,
@@ -79,15 +92,14 @@ class _SplitViewState extends State<SplitView> {
           ),
         );
 
-        final children = [
-          SizedBox(
-            width: horizontal ? first : null,
-            height: horizontal ? null : first,
-            child: widget.first,
-          ),
-          handle,
-          Expanded(child: widget.second),
-        ];
+        Widget fixed(Widget child) => SizedBox(
+          width: horizontal ? size : null,
+          height: horizontal ? null : size,
+          child: child,
+        );
+        final children = widget.fixedSecond
+            ? [Expanded(child: widget.first), handle, fixed(widget.second)]
+            : [fixed(widget.first), handle, Expanded(child: widget.second)];
         return horizontal
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

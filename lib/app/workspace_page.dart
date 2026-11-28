@@ -136,9 +136,9 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
               padding: const EdgeInsets.all(10),
               child: SplitView(
                 axis: Axis.horizontal,
-                initialFirstSize: 280,
-                minFirstSize: 160,
-                minSecondSize: 400,
+                initialSize: 280,
+                minSize: 160,
+                minRestSize: 400,
                 first: ExplorerPanel(onOpenFile: _pickFile),
                 second: const _Tabs(),
               ),
