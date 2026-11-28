@@ -8,6 +8,7 @@ import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/state/query_tab.dart';
 import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
+import 'package:wingbase/state/settings.dart';
 import 'package:wingbase/storage/app_database.dart';
 
 import '../features/query/fake_connection.dart';
@@ -69,6 +70,7 @@ void main() {
   test('a failed open keeps the error and no connection', () async {
     final failing = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         connectionOpenerProvider.overrideWithValue(
           (_, {password}) async => throw const SqlError('unable to open'),
         ),
@@ -166,7 +168,30 @@ void main() {
     fake.emit(const QueryPaused(200000));
     await settle();
     notifier().fetchMore(all: true);
-    expect(fake.fetches, [defaultFetchLimit, null]);
+    expect(fake.fetches, [AppSettings.defaultPageSize, null]);
+  });
+
+  test('a tab follows the page size setting until it picks its own', () async {
+    final settings = container.read(settingsProvider.notifier);
+    void setting(int? rows) => settings.update(
+      container.read(settingsProvider).copyWith(pageSize: () => rows),
+    );
+
+    notifier().run('SELECT 1');
+    expect(fake.lastFetchLimit, 1000);
+    fake.finish();
+    await settle();
+
+    setting(500);
+    expect(read().pageSize, 500);
+    notifier().setPageSize(10000);
+    setting(100);
+    expect(read().pageSize, 10000);
+    expect(
+      container.read(queryTabProvider('other')).pageSize,
+      100,
+      reason: 'another tab still follows the setting',
+    );
   });
 
   test('cancel reaches the connection only while a query runs', () async {

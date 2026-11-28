@@ -306,8 +306,10 @@ without a key are read-only: without a key a row cannot be told apart from its d
 A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
 
 - **Rows**: the row count opens the page size (rows per fetch, `QueryTabState.pageSize`), the
-  next page, all rows and **Count rows**. The count runs on a short-lived connection of its
-  own: the tab's connection may hold a paused result, and counting a large table is slow.
+  next page, all rows and **Count rows**. A tab starts at the **Page size** setting (1,000 rows
+  by default; consoles use it too) and follows it until a size is picked here, for this tab
+  only. The count runs on a short-lived connection of its own: the tab's connection may hold a
+  paused result, and counting a large table is slow.
 - **Reload**, **auto-refresh** (a timer that skips a tick while a query runs or changes are
   pending) and **Stop**.
 - **Editing**: add, delete, revert, preview and submit, and the transaction mode.

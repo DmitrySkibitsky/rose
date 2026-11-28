@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/ui_scale.dart';
 import '../../state/settings.dart';
+import '../query/result_panel.dart';
 
 Future<void> showSettingsDialog(BuildContext context) =>
     showDialog<void>(context: context, builder: (_) => const SettingsDialog());
 
-/// Appearance settings; every change applies and is saved at once.
+/// The app's settings; every change applies and is saved at once.
 class SettingsDialog extends ConsumerWidget {
   const SettingsDialog({super.key});
 
@@ -90,6 +91,42 @@ class SettingsDialog extends ConsumerWidget {
               value: settings.rowHeight,
               values: rowHeights,
               onChanged: (v) => update(settings.copyWith(rowHeight: v)),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                const Expanded(child: Text('Page size')),
+                // The items' values are indexes into the sizes: null, the
+                // size of every row, would mean no item is picked.
+                DropdownButton<int>(
+                  value: switch (AppSettings.pageSizes.indexOf(
+                    settings.pageSize,
+                  )) {
+                    < 0 => null,
+                    final index => index,
+                  },
+                  items: [
+                    for (final (i, rows) in AppSettings.pageSizes.indexed)
+                      DropdownMenuItem(
+                        value: i,
+                        child: Text(rows == null ? 'All' : groupDigits(rows)),
+                      ),
+                  ],
+                  onChanged: (i) {
+                    if (i == null) return;
+                    update(
+                      settings.copyWith(
+                        pageSize: () => AppSettings.pageSizes[i],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+            Text(
+              'Rows a query fetches before it pauses; a table tab can pick '
+              'its own',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),

@@ -422,6 +422,46 @@ void main() {
       expect(db.setting('theme'), 'dark');
     });
 
+    testDesktop('a table tab starts at the page size from the settings and '
+        'can pick its own', (tester) async {
+      final container = await pumpApp(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1,000'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('500').last);
+      await tester.pumpAndSettle();
+      expect(db.setting('page_size'), '500');
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'people');
+      await tester.pumpAndSettle();
+      expect(fake.lastFetchLimit, 500);
+
+      Finder item(String size) => find.ancestor(
+        of: find.text(size),
+        matching: find.byType(CheckedPopupMenuItem<VoidCallback>),
+      );
+      bool checked(String size) =>
+          tester.widget<CheckedPopupMenuItem<VoidCallback>>(item(size)).checked;
+      await tester.tap(find.byTooltip('Page size and row count'));
+      await tester.pumpAndSettle();
+      expect(checked('500'), isTrue);
+      await tester.tap(item('10,000'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Page size and row count'));
+      await tester.pumpAndSettle();
+      expect(checked('10,000'), isTrue);
+      expect(db.setting('page_size'), '500');
+    });
+
     testDesktop('Ctrl+= and Ctrl+- zoom the interface, Ctrl+0 resets', (
       tester,
     ) async {

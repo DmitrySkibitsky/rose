@@ -20,6 +20,7 @@ void main() {
     final first = start();
     expect(first.read(settingsProvider).fontSize, 13);
     expect(first.read(settingsProvider).themeMode, ThemeMode.system);
+    expect(first.read(settingsProvider).pageSize, 1000);
     first
         .read(settingsProvider.notifier)
         .update(
@@ -27,13 +28,31 @@ void main() {
             themeMode: ThemeMode.dark,
             fontSize: 15,
             rowHeight: 32,
+            pageSize: 500,
           ),
         );
 
     final second = start().read(settingsProvider);
     expect(
-      (second.themeMode, second.fontSize, second.rowHeight),
-      (ThemeMode.dark, 15.0, 32.0),
+      (second.themeMode, second.fontSize, second.rowHeight, second.pageSize),
+      (ThemeMode.dark, 15.0, 32.0, 500),
     );
+  });
+
+  test('a page size of every row survives a restart', () {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    ProviderContainer start() {
+      final c = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    start()
+        .read(settingsProvider.notifier)
+        .update(const AppSettings(pageSize: null));
+    expect(start().read(settingsProvider).pageSize, isNull);
   });
 }

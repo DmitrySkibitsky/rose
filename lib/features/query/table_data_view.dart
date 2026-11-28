@@ -12,6 +12,7 @@ import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
 import '../../state/connection_providers.dart';
 import '../../state/query_tab.dart';
+import '../../state/settings.dart';
 import '../../state/table_editor.dart';
 import '../../state/workspace.dart';
 import '../results/export_result.dart';
@@ -333,7 +334,6 @@ class _Toolbar extends StatelessWidget {
   final ValueChanged<ExportFormat> onExport;
   final VoidCallback onImport;
 
-  static const _pageSizes = [100, 500, 1000, 10000, defaultFetchLimit, null];
   static const _refreshIntervals = [
     Duration(seconds: 5),
     Duration(seconds: 10),
@@ -392,7 +392,7 @@ class _Toolbar extends StatelessWidget {
                   height: 28,
                   child: Text('Page size'),
                 ),
-                for (final size in _pageSizes)
+                for (final size in AppSettings.pageSizes)
                   CheckedPopupMenuItem(
                     value: () => onPageSize(size),
                     checked: query.pageSize == size,

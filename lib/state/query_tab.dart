@@ -10,6 +10,7 @@ import '../drivers/sql_dialect.dart';
 import '../storage/app_database.dart';
 import 'connection_providers.dart';
 import 'profiles.dart';
+import 'settings.dart';
 
 enum QueryStatus { idle, running, paused, finished, cancelled, failed }
 
@@ -32,7 +33,7 @@ class QueryTabState {
     this.rowsFetched = 0,
     this.finished,
     this.error,
-    this.pageSize = defaultFetchLimit,
+    this.pageSize = AppSettings.defaultPageSize,
     this.filter = noTableFilter,
   });
 
@@ -118,13 +119,20 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// user did not write (a table tab's SELECT *).
   String? _historySql;
 
+  /// The tab's page size was picked for it ([setPageSize]) and no longer
+  /// follows the setting.
+  bool _ownPageSize = false;
+
   @override
   QueryTabState build() {
     ref.onDispose(() {
       unawaited(_subscription?.cancel());
       unawaited(_connection?.close());
     });
-    return const QueryTabState();
+    ref.listen(settingsProvider.select((s) => s.pageSize), (_, rows) {
+      if (!_ownPageSize) state = state.copyWith(pageSize: () => rows);
+    });
+    return QueryTabState(pageSize: ref.read(settingsProvider).pageSize);
   }
 
   Future<void> open(ConnectionProfile profile) async {
@@ -195,9 +203,12 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// [showTable].
   void setFilter(TableFilter filter) => state = state.copyWith(filter: filter);
 
-  /// Sets the page size (null for every row); takes effect on the next
-  /// query.
-  void setPageSize(int? rows) => state = state.copyWith(pageSize: () => rows);
+  /// Sets this tab's page size (null for every row), which then no longer
+  /// follows the setting; takes effect on the next query.
+  void setPageSize(int? rows) {
+    _ownPageSize = true;
+    state = state.copyWith(pageSize: () => rows);
+  }
 
   /// The SQL dialect of the open connection.
   SqlDialect? get dialect => _connection?.dialect;
