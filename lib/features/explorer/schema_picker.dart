@@ -1,0 +1,215 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../drivers/connection_profile.dart';
+import '../../state/profiles.dart';
+
+/// Opens the list of [choices] under [anchor] (global logical pixels) to
+/// pick the schemas the tree shows for [profileId]. Every change is saved
+/// as it is made.
+Future<void> showSchemaPicker(
+  BuildContext context, {
+  required Rect anchor,
+  required String profileId,
+  required List<String> choices,
+}) => showDialog<void>(
+  context: context,
+  barrierColor: Colors.transparent,
+  builder: (_) => CustomSingleChildLayout(
+    delegate: _BelowAnchor(anchor),
+    child: SchemaPicker(profileId: profileId, choices: choices),
+  ),
+);
+
+class SchemaPicker extends ConsumerStatefulWidget {
+  const SchemaPicker({
+    super.key,
+    required this.profileId,
+    required this.choices,
+  });
+
+  final String profileId;
+  final List<String> choices;
+
+  @override
+  ConsumerState<SchemaPicker> createState() => _SchemaPickerState();
+}
+
+class _SchemaPickerState extends ConsumerState<SchemaPicker> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _set(ConnectionProfile profile, String schema, bool shown) {
+    final visible = profile.visibleSchemas(widget.choices).toSet();
+    shown ? visible.add(schema) : visible.remove(schema);
+    ref.read(profilesProvider.notifier).showSchemas(profile.id, [
+      for (final s in widget.choices)
+        if (visible.contains(s) && s != profile.defaultSchema) s,
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref
+        .watch(profilesProvider)
+        .where((p) => p.id == widget.profileId)
+        .firstOrNull;
+    if (profile == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final visible = profile.visibleSchemas(widget.choices).toSet();
+    final query = _search.text.trim().toLowerCase();
+    final matches = [
+      for (final s in widget.choices)
+        if (s.toLowerCase().contains(query)) s,
+    ];
+    return Material(
+      elevation: 8,
+      borderRadius: BorderRadius.circular(6),
+      color: theme.colorScheme.surfaceContainer,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              controller: _search,
+              autofocus: true,
+              onChanged: (_) => setState(() {}),
+              style: theme.textTheme.bodyMedium,
+              decoration: const InputDecoration(
+                isDense: true,
+                hintText: 'Search',
+                prefixIcon: Icon(Icons.search, size: 18),
+                prefixIconConstraints: BoxConstraints(minWidth: 32),
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+          Flexible(
+            child: matches.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      'Nothing found',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  )
+                : ListView(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    children: [
+                      for (final s in matches)
+                        _SchemaRow(
+                          name: s,
+                          checked: visible.contains(s),
+                          isDefault: s == profile.defaultSchema,
+                          onChanged: (shown) => _set(profile, s, shown),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SchemaRow extends StatelessWidget {
+  const _SchemaRow({
+    required this.name,
+    required this.checked,
+    required this.isDefault,
+    required this.onChanged,
+  });
+
+  final String name;
+  final bool checked;
+
+  /// The profile's default database: always shown, so it cannot be unticked.
+  final bool isDefault;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: isDefault ? null : () => onChanged(!checked),
+      child: SizedBox(
+        height: 28,
+        child: Row(
+          children: [
+            const SizedBox(width: 4),
+            Checkbox(
+              value: checked,
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onChanged: isDefault ? null : (v) => onChanged(v ?? false),
+            ),
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+            if (isDefault) ...[
+              const SizedBox(width: 8),
+              Text(
+                'default',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+            ],
+            const SizedBox(width: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Places the picker under its anchor, inside the window.
+class _BelowAnchor extends SingleChildLayoutDelegate {
+  const _BelowAnchor(this.anchor);
+
+  final Rect anchor;
+
+  static const _width = 280.0;
+  static const _maxHeight = 420.0;
+  static const _margin = 8.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final below = constraints.maxHeight - anchor.bottom - _margin;
+    return BoxConstraints(
+      maxWidth: _width,
+      minWidth: _width,
+      maxHeight: below.clamp(120.0, _maxHeight),
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final left = anchor.left.clamp(
+      _margin,
+      size.width - childSize.width - _margin,
+    );
+    final top = (anchor.bottom + 2).clamp(
+      _margin,
+      size.height - childSize.height - _margin,
+    );
+    return Offset(left, top);
+  }
+
+  @override
+  bool shouldRelayout(_BelowAnchor old) => old.anchor != anchor;
+}

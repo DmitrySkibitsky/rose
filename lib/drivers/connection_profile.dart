@@ -32,6 +32,7 @@ class ConnectionProfile {
     this.user,
     this.sslMode = SslMode.disable,
     this.searchPath,
+    this.shownSchemas,
     this.lastUsed,
   });
 
@@ -62,11 +63,39 @@ class ConnectionProfile {
   /// Schema to put first on the search path of new sessions (PostgreSQL).
   final String? searchPath;
 
+  /// Schemas the tree shows besides [defaultSchema], chosen by the user.
+  /// Null until a choice is made: then the tree shows only [defaultSchema]
+  /// when there is one, every schema otherwise.
+  final List<String>? shownSchemas;
+
   /// When the profile was last opened, for ordering recent sources.
   final DateTime? lastUsed;
 
   /// The keyring entry holding this profile's password.
   String get passwordKey => 'password:$id';
+
+  /// The schema sessions start in, always shown in the tree: MariaDB's
+  /// default database.
+  String? get defaultSchema => driver == DriverKind.mariadb ? database : null;
+
+  /// The schemas to choose from: [listed] plus [defaultSchema], which a
+  /// server may not list (e.g. a system database).
+  List<String> schemaChoices(List<String> listed) {
+    final pinned = defaultSchema;
+    if (pinned == null || listed.contains(pinned)) return listed;
+    return [...listed, pinned]..sort();
+  }
+
+  /// Which of [choices] the tree shows, in their order.
+  List<String> visibleSchemas(List<String> choices) {
+    final pinned = defaultSchema;
+    final shown = shownSchemas;
+    if (shown == null && pinned == null) return choices;
+    return [
+      for (final s in choices)
+        if (s == pinned || (shown?.contains(s) ?? false)) s,
+    ];
+  }
 
   /// A second line for the tree: where the data source is.
   String? get description => switch (driver) {
@@ -84,6 +113,7 @@ class ConnectionProfile {
     String? user,
     SslMode? sslMode,
     String? Function()? searchPath,
+    List<String>? Function()? shownSchemas,
   }) => ConnectionProfile(
     id: id,
     name: name ?? this.name,
@@ -95,6 +125,7 @@ class ConnectionProfile {
     user: user ?? this.user,
     sslMode: sslMode ?? this.sslMode,
     searchPath: searchPath == null ? this.searchPath : searchPath(),
+    shownSchemas: shownSchemas == null ? this.shownSchemas : shownSchemas(),
     lastUsed: lastUsed ?? this.lastUsed,
   );
 
@@ -111,6 +142,7 @@ class ConnectionProfile {
       other.user == user &&
       other.sslMode == sslMode &&
       other.searchPath == searchPath &&
+      _sameList(other.shownSchemas, shownSchemas) &&
       other.lastUsed == lastUsed;
 
   @override
@@ -125,6 +157,16 @@ class ConnectionProfile {
     user,
     sslMode,
     searchPath,
+    shownSchemas == null ? null : Object.hashAll(shownSchemas!),
     lastUsed,
   );
+}
+
+bool _sameList(List<String>? a, List<String>? b) {
+  if (a == null || b == null) return a == b;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }

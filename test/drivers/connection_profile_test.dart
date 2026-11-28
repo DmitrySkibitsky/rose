@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wingbase/drivers/connection_profile.dart';
+
+void main() {
+  const mariadb = ConnectionProfile(
+    id: 'm',
+    name: 'm',
+    driver: DriverKind.mariadb,
+    database: 'shop',
+  );
+  const pg = ConnectionProfile(
+    id: 'p',
+    name: 'p',
+    driver: DriverKind.postgres,
+    database: 'shop',
+  );
+  const listed = ['analytics', 'shop', 'staging'];
+
+  group('shown schemas', () {
+    test('a default database is shown alone until more are picked', () {
+      expect(mariadb.visibleSchemas(listed), ['shop']);
+      expect(
+        mariadb
+            .copyWith(shownSchemas: () => ['staging'])
+            .visibleSchemas(listed),
+        ['shop', 'staging'],
+      );
+    });
+
+    test('without a default every schema is shown until some are picked', () {
+      expect(pg.visibleSchemas(listed), listed);
+      expect(pg.copyWith(shownSchemas: () => []).visibleSchemas(listed), []);
+    });
+
+    test('a default database the server does not list is still a choice', () {
+      final system = mariadb.copyWith(database: 'mysql');
+      final choices = system.schemaChoices(listed);
+      expect(choices, ['analytics', 'mysql', 'shop', 'staging']);
+      expect(system.visibleSchemas(choices), ['mysql']);
+      expect(pg.schemaChoices(listed), listed);
+    });
+
+    test('profiles with different picks differ', () {
+      expect(
+        mariadb.copyWith(shownSchemas: () => ['a']),
+        isNot(mariadb.copyWith(shownSchemas: () => ['b'])),
+      );
+      expect(
+        mariadb.copyWith(shownSchemas: () => ['a']),
+        mariadb.copyWith(shownSchemas: () => ['a']),
+      );
+    });
+  });
+}

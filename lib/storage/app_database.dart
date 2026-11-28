@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqlite3/sqlite3.dart';
 
 import '../drivers/connection_profile.dart';
@@ -70,6 +72,8 @@ class AppDatabase {
     );
     CREATE INDEX history_profile ON history(profile_id, executed_at DESC);
     ''',
+    // A JSON array of names; NULL until the user picks.
+    'ALTER TABLE profiles ADD COLUMN shown_schemas TEXT;',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -89,7 +93,7 @@ class AppDatabase {
   List<ConnectionProfile> profiles() => [
     for (final row in _db.select(
       'SELECT id, name, driver, path, last_used, host, port, database_name, '
-      'username, ssl_mode, search_path FROM profiles '
+      'username, ssl_mode, search_path, shown_schemas FROM profiles '
       'ORDER BY last_used IS NULL, last_used DESC, name',
     ))
       ConnectionProfile(
@@ -105,6 +109,10 @@ class AppDatabase {
             SslMode.values.asNameMap()[row['ssl_mode'] as String?] ??
             SslMode.disable,
         searchPath: row['search_path'] as String?,
+        shownSchemas: switch (row['shown_schemas']) {
+          final String json => (jsonDecode(json) as List).cast<String>(),
+          _ => null,
+        },
         lastUsed: row['last_used'] == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(row['last_used'] as int),
@@ -114,14 +122,15 @@ class AppDatabase {
   void saveProfile(ConnectionProfile profile) {
     _db.execute(
       'INSERT INTO profiles(id, name, driver, path, last_used, host, port, '
-      'database_name, username, ssl_mode, search_path) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'database_name, username, ssl_mode, search_path, shown_schemas) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(id) DO UPDATE SET name = excluded.name, '
       'driver = excluded.driver, path = excluded.path, '
       'last_used = excluded.last_used, host = excluded.host, '
       'port = excluded.port, database_name = excluded.database_name, '
       'username = excluded.username, ssl_mode = excluded.ssl_mode, '
-      'search_path = excluded.search_path',
+      'search_path = excluded.search_path, '
+      'shown_schemas = excluded.shown_schemas',
       [
         profile.id,
         profile.name,
@@ -134,6 +143,10 @@ class AppDatabase {
         profile.user,
         profile.sslMode.name,
         profile.searchPath,
+        switch (profile.shownSchemas) {
+          final shown? => jsonEncode(shown),
+          null => null,
+        },
       ],
     );
   }

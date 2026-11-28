@@ -46,6 +46,15 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
     state = _db.profiles();
   }
 
+  /// Sets the schemas the tree shows for [id] (see
+  /// [ConnectionProfile.shownSchemas]).
+  void showSchemas(String id, List<String> schemas) {
+    final profile = state.where((p) => p.id == id).firstOrNull;
+    if (profile == null) return;
+    _db.saveProfile(profile.copyWith(shownSchemas: () => schemas));
+    state = _db.profiles();
+  }
+
   /// Saves a new or edited data source; a non-null [password] goes to the
   /// keyring (an empty one removes the saved password).
   Future<void> save(ConnectionProfile profile, {String? password}) async {

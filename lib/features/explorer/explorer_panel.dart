@@ -8,6 +8,7 @@ import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/workspace.dart';
 import '../settings/settings_dialog.dart';
+import 'schema_picker.dart';
 import 'server_source_dialog.dart';
 
 /// The database tree: saved data sources, their tables and views, and
@@ -217,6 +218,14 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   void _addProfile(List<Widget> rows, ConnectionProfile profile) {
     final key = 'p:${profile.id}';
     final expanded = _expanded.contains(key);
+    // Schemas are read over the profile's schema connection, so only an
+    // expanded profile knows them.
+    final schemas = expanded ? ref.watch(schemasProvider(profile.id)) : null;
+    final choices = switch (schemas) {
+      AsyncData(:final value) => profile.schemaChoices(value),
+      _ => null,
+    };
+    final visible = choices == null ? null : profile.visibleSchemas(choices);
     rows.add(
       _TreeRow(
         level: 0,
@@ -225,6 +234,13 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             ? Icons.dns_outlined
             : Icons.storage_outlined,
         label: profile.name,
+        trailing: choices == null || choices.isEmpty
+            ? null
+            : _SchemaCount(
+                profile: profile,
+                shown: visible!.length,
+                choices: choices,
+              ),
         detail: profile.description,
         selected: _selected == key,
         onToggle: () => _toggle(key),
@@ -238,11 +254,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     );
     if (!expanded) return;
 
-    switch (ref.watch(schemasProvider(profile.id))) {
-      case AsyncData(:final value) when value.isEmpty:
+    switch (schemas) {
+      case AsyncData() when choices!.isEmpty:
         _addObjects(rows, profile, null, 1);
-      case AsyncData(:final value):
-        for (final schema in value) {
+      case AsyncData():
+        for (final schema in visible!) {
           final schemaKey = '$key/s:$schema';
           final schemaExpanded = _expanded.contains(schemaKey);
           rows.add(
@@ -415,6 +431,7 @@ class _TreeRow extends StatelessWidget {
     required this.onPointerDown,
     this.expanded,
     this.detail,
+    this.trailing,
     this.onToggle,
     this.onSecondaryTap,
   });
@@ -426,6 +443,9 @@ class _TreeRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String? detail;
+
+  /// Shown right after the label.
+  final Widget? trailing;
   final bool selected;
   final VoidCallback? onToggle;
   final void Function(PointerDownEvent event) onPointerDown;
@@ -470,6 +490,7 @@ class _TreeRow extends StatelessWidget {
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
+              if (trailing != null) ...[const SizedBox(width: 6), trailing!],
               if (detail != null && detail!.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 Expanded(
@@ -484,6 +505,50 @@ class _TreeRow extends StatelessWidget {
                 ),
               ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "shown of all" schemas next to a data source; a click opens the picker.
+class _SchemaCount extends StatelessWidget {
+  const _SchemaCount({
+    required this.profile,
+    required this.shown,
+    required this.choices,
+  });
+
+  final ConnectionProfile profile;
+  final int shown;
+  final List<String> choices;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: profile.driver == DriverKind.mariadb
+          ? 'Databases to show'
+          : 'Schemas to show',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: () {
+          final box = context.findRenderObject()! as RenderBox;
+          showSchemaPicker(
+            context,
+            anchor: box.localToGlobal(Offset.zero) & box.size,
+            profileId: profile.id,
+            choices: choices,
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Text(
+            '$shown of ${choices.length}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
           ),
         ),
       ),

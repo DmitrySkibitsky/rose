@@ -7,6 +7,8 @@ import 'package:re_editor/re_editor.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_page.dart';
 import 'package:wingbase/features/editor/sql_editor.dart';
+import 'package:wingbase/features/explorer/explorer_panel.dart';
+import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
@@ -710,6 +712,100 @@ void main() {
       final tab = container.read(workspaceProvider).active! as TableTab;
       expect(tab.title, 'analytics.daily_sales');
       expect(fake.lastSql, 'SELECT * FROM "analytics"."daily_sales"');
+    });
+
+    group('shown schemas', () {
+      const mariadb = ConnectionProfile(
+        id: 'mariadb:1',
+        name: 'shop server',
+        driver: DriverKind.mariadb,
+        host: 'db.local',
+        port: 3306,
+        database: 'shop',
+        user: 'reader',
+      );
+
+      setUp(() {
+        fake
+          ..schemas = const ['analytics', 'shop', 'staging']
+          ..objects = const [
+            SchemaObject('orders', SchemaObjectKind.table, schema: 'shop'),
+          ];
+      });
+
+      Finder schemaRow(String name) => find.descendant(
+        of: find.byType(ExplorerPanel),
+        matching: find.text(name),
+      );
+
+      testDesktop('a default database is the only one shown at first', (
+        tester,
+      ) async {
+        db.saveProfile(mariadb);
+        await pumpApp(tester, database: null);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+        expect(schemaRow('shop'), findsOneWidget);
+        expect(schemaRow('analytics'), findsNothing);
+        expect(find.text('1 of 3'), findsOneWidget);
+      });
+
+      testDesktop('the count opens a searchable list that adds databases', (
+        tester,
+      ) async {
+        db.saveProfile(mariadb);
+        await pumpApp(tester, database: null);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('1 of 3'));
+        await tester.pumpAndSettle();
+
+        final picker = find.byType(SchemaPicker);
+        final boxes = find.descendant(
+          of: picker,
+          matching: find.byType(Checkbox),
+        );
+        expect(boxes, findsNWidgets(3));
+        final shop = tester.widget<Checkbox>(boxes.at(1));
+        expect((shop.value, shop.onChanged), (true, null));
+
+        await tester.enterText(
+          find.descendant(of: picker, matching: find.byType(TextField)),
+          'STA',
+        );
+        await tester.pumpAndSettle();
+        expect(boxes, findsOneWidget);
+        await tester.tap(boxes);
+        await tester.pumpAndSettle();
+        expect(db.profiles().single.shownSchemas, ['staging']);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(picker, findsNothing);
+        expect(schemaRow('staging'), findsOneWidget);
+        expect(schemaRow('analytics'), findsNothing);
+        expect(find.text('2 of 3'), findsOneWidget);
+      });
+
+      testDesktop('without a default database every one is shown', (
+        tester,
+      ) async {
+        db.saveProfile(
+          const ConnectionProfile(
+            id: 'mariadb:2',
+            name: 'any',
+            driver: DriverKind.mariadb,
+            host: 'db.local',
+            port: 3306,
+            user: 'reader',
+          ),
+        );
+        await pumpApp(tester, database: null);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+        expect(schemaRow('analytics'), findsOneWidget);
+        expect(find.text('3 of 3'), findsOneWidget);
+      });
     });
 
     testDesktop('closing a tab closes its connection', (tester) async {

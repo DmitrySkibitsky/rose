@@ -113,6 +113,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
       user: user,
       sslMode: _sslMode,
       searchPath: schema.isEmpty || !_postgres ? null : schema,
+      shownSchemas: widget.existing?.shownSchemas,
       lastUsed: widget.existing?.lastUsed,
     );
   }

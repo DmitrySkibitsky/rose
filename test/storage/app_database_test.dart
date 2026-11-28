@@ -87,6 +87,7 @@ void main() {
         user: 'reader',
         sslMode: SslMode.verifyFull,
         searchPath: 'sales',
+        shownSchemas: ['sales', 'odd "name"'],
       );
       db.saveProfile(pg);
       expect(db.profiles().firstWhere((p) => p.id == 'pg:1'), pg);
