@@ -1148,6 +1148,46 @@ void main() {
         expect(list.top <= first.top, isTrue);
       });
 
+      testDesktop('typing searches the shown rows loosely', (tester) async {
+        fake.objects = const [
+          SchemaObject('order_items', SchemaObjectKind.table),
+          SchemaObject('orders', SchemaObjectKind.table),
+          SchemaObject('people', SchemaObjectKind.table),
+        ];
+        await pumpApp(tester);
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('order_items'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('people'), isTrue);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyO);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
+        await tester.pumpAndSettle();
+        expect(inTree('oi'), findsOneWidget, reason: 'the search shows');
+        // shop.sqlite has an o and then an i too.
+        expect(inTree('2 matches'), findsOneWidget);
+        expect(isSelected('order_items'), isTrue);
+
+        await key(tester, LogicalKeyboardKey.backspace);
+        expect(isSelected('order_items'), isTrue);
+        // Up and down go from match to match: "orders", then "people".
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('orders'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('people'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowUp);
+        expect(isSelected('orders'), isTrue);
+
+        await key(tester, LogicalKeyboardKey.escape);
+        expect(inTree('o'), findsNothing);
+        await key(tester, LogicalKeyboardKey.arrowUp);
+        expect(isSelected('order_items'), isTrue, reason: 'every row again');
+      });
+
       testDesktop('Alt with an arrow still switches tabs from the tree', (
         tester,
       ) async {

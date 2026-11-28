@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/fuzzy_match.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../state/profiles.dart';
@@ -39,6 +40,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// A node expanded from the keyboard, whose first child is selected as
   /// soon as it is loaded.
   String? _descendInto;
+
+  /// What the user typed into the tree: shown rows whose names match it
+  /// loosely ([fuzzyMatch]) are highlighted, and up and down go from one
+  /// to the next. Empty when not searching.
+  String _query = '';
 
   static const _rowHeight = 24.0;
   static const _listPadding = 4.0;
@@ -89,6 +95,28 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     return null;
   }
 
+  bool _matches(int index) {
+    final row = _rows[index];
+    return row is _TreeRow && fuzzyMatch(_query, row.label) != null;
+  }
+
+  /// The first match from [from] in [step] direction, or null.
+  int? _matchFrom(int from, int step) {
+    for (var i = from; i >= 0 && i < _rows.length; i += step) {
+      if (_matches(i)) return i;
+    }
+    return null;
+  }
+
+  /// Sets the query and selects the nearest match from the selection on,
+  /// or before it when none follows.
+  void _search(String query) {
+    setState(() => _query = query);
+    if (query.isEmpty) return;
+    final from = _selectedIndex < 0 ? 0 : _selectedIndex;
+    _select(_matchFrom(from, 1) ?? _matchFrom(from, -1));
+  }
+
   void _select(int? index) {
     if (index == null) return;
     setState(() => _selected = (_rows[index] as _TreeRow).nodeKey);
@@ -128,7 +156,24 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     }
     final index = _selectedIndex;
     final row = index < 0 ? null : _rows[index] as _TreeRow;
+    final character = event.character;
+    final searching = _query.isNotEmpty;
+    if (character != null &&
+        character.isNotEmpty &&
+        character.codeUnitAt(0) >= 0x20 &&
+        character.codeUnitAt(0) != 0x7F) {
+      _search(_query + character);
+      return KeyEventResult.handled;
+    }
     switch (event.logicalKey) {
+      case LogicalKeyboardKey.backspace when searching:
+        _search(_query.substring(0, _query.length - 1));
+      case LogicalKeyboardKey.escape when searching:
+        setState(() => _query = '');
+      case LogicalKeyboardKey.arrowDown when searching:
+        _select(_matchFrom(index + 1, 1));
+      case LogicalKeyboardKey.arrowUp when searching:
+        _select(index < 0 ? null : _matchFrom(index - 1, -1));
       case LogicalKeyboardKey.arrowDown:
         _select(row == null ? _nodeFrom(0, 1) : _nodeFrom(index + 1, 1));
       case LogicalKeyboardKey.arrowUp:
@@ -343,7 +388,10 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                 : Focus(
                     focusNode: _focus,
                     onKeyEvent: _onKey,
-                    onFocusChange: (_) => setState(() {}),
+                    // A search lasts while the tree has the keyboard.
+                    onFocusChange: (focused) => setState(() {
+                      if (!focused) _query = '';
+                    }),
                     child: Listener(
                       // A click anywhere in the tree takes the keyboard. On
                       // release: on press the editor still drops its focus,
@@ -352,14 +400,30 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                       child: _TreeScope(
                         selected: _selected,
                         focused: _focus.hasFocus,
+                        query: _query,
                         onPress: _press,
-                        child: ListView(
-                          controller: _scroll,
-                          itemExtent: _rowHeight,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: _listPadding,
-                          ),
-                          children: rows,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (_query.isNotEmpty)
+                              _SearchBar(
+                                query: _query,
+                                matches: [
+                                  for (var i = 0; i < rows.length; i++)
+                                    if (_matches(i)) i,
+                                ].length,
+                              ),
+                            Expanded(
+                              child: ListView(
+                                controller: _scroll,
+                                itemExtent: _rowHeight,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: _listPadding,
+                                ),
+                                children: rows,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -641,12 +705,16 @@ class _TreeScope extends InheritedWidget {
   const _TreeScope({
     required this.selected,
     required this.focused,
+    required this.query,
     required this.onPress,
     required super.child,
   });
 
   final String? selected;
   final bool focused;
+
+  /// The search typed into the tree; matching letters are highlighted.
+  final String query;
   final void Function(_TreeRow row, PointerDownEvent event) onPress;
 
   static _TreeScope of(BuildContext context) =>
@@ -654,7 +722,7 @@ class _TreeScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_TreeScope old) =>
-      old.selected != selected || old.focused != focused;
+      old.selected != selected || old.focused != focused || old.query != query;
 }
 
 class _TreeRow extends StatelessWidget {
@@ -729,8 +797,12 @@ class _TreeRow extends StatelessWidget {
               Icon(icon, size: 15, color: colors.onSurfaceVariant),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
-                  label,
+                child: Text.rich(
+                  _highlighted(
+                    label,
+                    scope.query.isEmpty ? null : fuzzyMatch(scope.query, label),
+                    colors,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium,
@@ -823,4 +895,71 @@ enum _ObjectAction implements _MenuAction {
 
   @override
   final String label;
+}
+
+/// [text] with the letters at [positions] marked, as a search shows them.
+TextSpan _highlighted(String text, List<int>? positions, ColorScheme colors) {
+  if (positions == null || positions.isEmpty) return TextSpan(text: text);
+  final marked = TextStyle(
+    backgroundColor: colors.tertiaryContainer,
+    color: colors.onTertiaryContainer,
+  );
+  final at = positions.toSet();
+  final spans = <TextSpan>[];
+  var start = 0;
+  for (var i = 1; i <= text.length; i++) {
+    if (i == text.length || at.contains(i) != at.contains(start)) {
+      spans.add(
+        TextSpan(
+          text: text.substring(start, i),
+          style: at.contains(start) ? marked : null,
+        ),
+      );
+      start = i;
+    }
+  }
+  return TextSpan(children: spans);
+}
+
+/// The search typed into the tree, over its rows.
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({required this.query, required this.matches});
+
+  final String query;
+  final int matches;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      color: colors.surfaceContainerHighest,
+      child: Row(
+        children: [
+          Icon(Icons.search, size: 16, color: colors.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              query,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+          Text(
+            matches == 0
+                ? 'No matches'
+                : matches == 1
+                ? '1 match'
+                : '$matches matches',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: matches == 0 ? colors.error : colors.outline,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

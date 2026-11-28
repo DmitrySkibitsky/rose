@@ -88,6 +88,16 @@ the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.
 | Shift+Enter                 | value panel for the current cell (in the grid) |
 | Ctrl+C                      | copy the selected cells as TSV (in the grid) |
 
+In the database tree (a click in it takes the keyboard):
+
+| Key                         | Action |
+|-----------------------------|--------|
+| Up / Down                   | previous / next row |
+| Left                        | close the node and go to its parent |
+| Right                       | open the node and go into it; on a leaf, the next row |
+| Enter                       | what a double click does: open a console or a table, or open/close a folder |
+| typing                      | search the shown rows loosely (`zmem` finds `z_change_log_members`); Up/Down go from match to match, Backspace edits, Escape ends |
+
 In a table tab with a primary key:
 
 | Key                         | Action |
