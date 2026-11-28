@@ -14,6 +14,9 @@ Ground rules, workflow, the definition of done, test rules and the pull request 
 
 On top of it, for agents:
 
+- Commit only when the user explicitly asks for a commit; finishing a task is not a request.
+- Changes that do not depend on each other go into separate commits, even when they were made
+  in one task (a fix found on the way is its own commit).
 - Open the pull request and report; merge only when the user asks.
 - Pull request bodies follow `.github/pull_request_template.md`, every section filled in.
   **AI assistance** names the tool and the exact model ID. No "Generated with …" line and no AI
