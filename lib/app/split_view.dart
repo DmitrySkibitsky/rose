@@ -45,7 +45,18 @@ class _SplitViewState extends State<SplitView> {
 
   late double _size = widget.initialSize;
   bool _hovered = false;
-  bool _dragging = false;
+
+  /// Where in the handle the pointer took it, while dragging.
+  double? _grab;
+
+  /// [global] along the axis in this widget's coordinates, which differ
+  /// from the screen's under the interface scale.
+  double _local(Offset global) {
+    final local = (context.findRenderObject()! as RenderBox).globalToLocal(
+      global,
+    );
+    return widget.axis == Axis.horizontal ? local.dx : local.dy;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +70,7 @@ class _SplitViewState extends State<SplitView> {
           total - _handle - widget.minRestSize,
         );
         final size = _size.clamp(widget.minSize, max);
-        final sign = widget.fixedSecond ? -1 : 1;
+        final handleStart = widget.fixedSecond ? total - size - _handle : size;
 
         final handle = MouseRegion(
           cursor: horizontal
@@ -67,15 +78,26 @@ class _SplitViewState extends State<SplitView> {
               : SystemMouseCursors.resizeRow,
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
-          child: GestureDetector(
+          // The handle is placed where the pointer is, not moved by each
+          // event's delta: deltas of several events in one frame would
+          // add to a stale size, and a clamped size would leave the
+          // pointer ahead of the handle.
+          child: Listener(
             behavior: HitTestBehavior.opaque,
-            onPanStart: (_) => setState(() => _dragging = true),
-            onPanEnd: (_) => setState(() => _dragging = false),
-            onPanUpdate: (details) => setState(() {
-              _size =
-                  size +
-                  sign * (horizontal ? details.delta.dx : details.delta.dy);
-            }),
+            onPointerDown: (e) =>
+                setState(() => _grab = _local(e.position) - handleStart),
+            onPointerMove: (e) {
+              final grab = _grab;
+              if (grab == null) return;
+              final start = _local(e.position) - grab;
+              setState(
+                () => _size = widget.fixedSecond
+                    ? total - _handle - start
+                    : start,
+              );
+            },
+            onPointerUp: (_) => setState(() => _grab = null),
+            onPointerCancel: (_) => setState(() => _grab = null),
             child: SizedBox(
               width: horizontal ? _handle : null,
               height: horizontal ? null : _handle,
@@ -83,7 +105,7 @@ class _SplitViewState extends State<SplitView> {
                 child: Container(
                   width: horizontal ? 1 : null,
                   height: horizontal ? null : 1,
-                  color: _hovered || _dragging
+                  color: _hovered || _grab != null
                       ? colors.primary
                       : colors.outlineVariant,
                 ),
