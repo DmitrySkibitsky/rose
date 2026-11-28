@@ -19,6 +19,9 @@ abstract interface class ResultPanelControls {
   Future<void> previewChanges();
   bool get showValue;
   void toggleValue();
+
+  /// Gives the keyboard to the grid.
+  void focusGrid();
 }
 
 /// The result of a tab's last query: a status line, then the grid (with
@@ -57,6 +60,9 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final key = widget.editor;
     return key == null ? null : ref.read(tableEditorProvider(key).notifier);
   }
+
+  @override
+  void focusGrid() => _grid.currentState?.focus();
 
   @override
   bool get showValue => _showValue;

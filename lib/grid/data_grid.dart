@@ -434,6 +434,9 @@ class DataGridState extends State<DataGrid> {
   // ---------------------------------------------------------------------------
   // Editing
 
+  /// Takes the keyboard.
+  void focus() => _focusNode.requestFocus();
+
   /// Selects [cell] and scrolls it into view.
   void select(CellPosition cell) {
     _selection.value = GridSelection.cell(cell);

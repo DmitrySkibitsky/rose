@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
+import '../../app/tab_focus.dart';
 import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
@@ -60,8 +61,30 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
+  /// The result panel's controls, from its last build.
+  ResultPanelControls? _controls;
+  ValueNotifier<int>? _focusRequests;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final requests = TabFocusScope.of(context)?.contentFocusRequests;
+    if (requests != _focusRequests) {
+      _focusRequests?.removeListener(_takeFocusIfActive);
+      _focusRequests = requests?..addListener(_takeFocusIfActive);
+    }
+  }
+
+  /// Enter in the tab list gives the keyboard to the grid.
+  void _takeFocusIfActive() {
+    if (ref.read(workspaceProvider).activeId == widget.tab.id) {
+      _controls?.focusGrid();
+    }
+  }
+
   @override
   void dispose() {
+    _focusRequests?.removeListener(_takeFocusIfActive);
     _refreshTimer?.cancel();
     _where.dispose();
     _orderBy.dispose();
@@ -227,39 +250,42 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     child: ResultPanel(
       tabId: widget.tab.id,
       editor: _editorKey,
-      toolbar: (controls) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Toolbar(
-            query: ref.watch(queryTabProvider(widget.tab.id)),
-            editing: ref.watch(tableEditorProvider(_editorKey)),
-            controls: controls,
-            total: _total,
-            counting: _counting,
-            refreshEvery: _refreshEvery,
-            onPageSize: _setPageSize,
-            onFetchMore: _query.fetchMore,
-            onCount: _countRows,
-            onReload: _reload,
-            onAutoRefresh: _autoRefresh,
-            onStop: _query.cancel,
-            onRevert: _editor.revert,
-            onSubmit: _editor.submit,
-            onMode: _editor.setMode,
-            onFinish: _editor.finishTransaction,
-            onDdl: () => showDdlDialog(
-              context,
-              profileId: widget.tab.profile.id,
-              schema: widget.tab.schema,
-              table: widget.tab.table,
+      toolbar: (controls) {
+        _controls = controls;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Toolbar(
+              query: ref.watch(queryTabProvider(widget.tab.id)),
+              editing: ref.watch(tableEditorProvider(_editorKey)),
+              controls: controls,
+              total: _total,
+              counting: _counting,
+              refreshEvery: _refreshEvery,
+              onPageSize: _setPageSize,
+              onFetchMore: _query.fetchMore,
+              onCount: _countRows,
+              onReload: _reload,
+              onAutoRefresh: _autoRefresh,
+              onStop: _query.cancel,
+              onRevert: _editor.revert,
+              onSubmit: _editor.submit,
+              onMode: _editor.setMode,
+              onFinish: _editor.finishTransaction,
+              onDdl: () => showDdlDialog(
+                context,
+                profileId: widget.tab.profile.id,
+                schema: widget.tab.schema,
+                table: widget.tab.table,
+              ),
+              onExport: _export,
+              onImport: _import,
             ),
-            onExport: _export,
-            onImport: _import,
-          ),
-          const Divider(height: 1),
-          _FilterBar(where: _where, orderBy: _orderBy, onApply: _reload),
-        ],
-      ),
+            const Divider(height: 1),
+            _FilterBar(where: _where, orderBy: _orderBy, onApply: _reload),
+          ],
+        );
+      },
     ),
   );
 }

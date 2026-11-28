@@ -98,6 +98,10 @@ In the database tree (a click in it takes the keyboard):
 | Enter                       | what a double click does: open a console or a table, or open/close a folder |
 | typing                      | search the shown rows loosely (`zmem` finds `z_change_log_members`); Up/Down go from match to match, Backspace edits, Escape ends |
 
+In the tab list (a click in it takes the keyboard): Up/Down (and Left/Right) switch to the
+previous / next tab, typing searches the titles the same way, and Enter gives the keyboard to the
+tab's editor or grid.
+
 In a table tab with a primary key:
 
 | Key                         | Action |

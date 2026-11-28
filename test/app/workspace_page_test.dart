@@ -663,7 +663,12 @@ void main() {
         'a_table_with_a_name_much_longer_than_the_first_one',
       ]);
       final column = tester.getRect(
-        find.ancestor(of: find.text('people'), matching: find.byType(ListView)),
+        find
+            .ancestor(
+              of: find.text('people'),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
       );
       expect(column.right, visibleArea(tester).right);
       expect(column.width, lessThan(visibleArea(tester).width / 3));
@@ -682,6 +687,78 @@ void main() {
         'a_table_with_a_name_much_longer_than_the_first_one',
       );
     });
+
+    Finder tabText(String text) => find.descendant(
+      of: find.byType(WorkspaceTabs),
+      matching: find.text(text),
+    );
+
+    String? activeTable(ProviderContainer container) =>
+        switch (container.read(workspaceProvider).active) {
+          TableTab(:final table) => table,
+          _ => null,
+        };
+
+    for (final placement in TabPlacement.values) {
+      testDesktop('the tab list takes the keyboard: arrows, search, Enter '
+          '(${placement.name})', (tester) async {
+        db.setSetting('tab_placement', placement.name);
+        final container = await openTables(tester, [
+          'orders',
+          'order_items',
+          'people',
+        ]);
+        await tester.tap(tabText('orders'));
+        await tester.pumpAndSettle();
+        expect(
+          FocusManager.instance.primaryFocus?.debugLabel,
+          'workspace tabs',
+        );
+        expect(activeTable(container), 'orders');
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(activeTable(container), 'order_items');
+        expect(
+          FocusManager.instance.primaryFocus?.debugLabel,
+          'workspace tabs',
+          reason: 'switching keeps the keyboard in the list',
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pumpAndSettle();
+        expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
+
+        // Typing finds a tab; arrows then go from match to match.
+        for (final key in [
+          LogicalKeyboardKey.keyP,
+          LogicalKeyboardKey.keyE,
+          LogicalKeyboardKey.keyO,
+        ]) {
+          await tester.sendKeyEvent(key);
+        }
+        await tester.pumpAndSettle();
+        expect(tabText('peo'), findsOneWidget);
+        expect(activeTable(container), 'people');
+        await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pumpAndSettle();
+        expect(
+          container.read(workspaceProvider).active,
+          isA<ConsoleTab>(),
+          reason: 'shop.sqlite has a p and an e; the order tables have no p',
+        );
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(tabText('pe'), findsNothing);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        final editors = tester.widgetList<CodeEditor>(editor()).toList();
+        expect(editors.single.focusNode!.hasFocus, isTrue);
+      });
+    }
 
     testDesktop('moving the tabs keeps what the console holds', (tester) async {
       final container = await pumpApp(tester);

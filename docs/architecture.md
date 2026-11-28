@@ -209,7 +209,9 @@ builds every tile, so any tab can be scrolled to. The column starts as wide as t
 title needs and cannot be made narrower; longer titles are cut and show in full in a tooltip.
 A table tab names its schema only when its data source shows more than one
 (`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
-The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
+The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
+the titles (`lib/features/search/speed_search.dart`, shared with the tree), Enter hands the
+keyboard to the content. The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
 (an editor's text, a fetched result) instead of rebuilding it.
 
 ## Commands and shortcuts

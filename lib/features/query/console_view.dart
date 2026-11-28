@@ -4,6 +4,7 @@ import 'package:re_editor/re_editor.dart';
 
 import '../../app/commands.dart';
 import '../../app/split_view.dart';
+import '../../app/tab_focus.dart';
 import '../editor/sql_editor.dart';
 import '../editor/text_positions.dart';
 import '../../drivers/connection_profile.dart';
@@ -58,8 +59,28 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _connect());
   }
 
+  ValueNotifier<int>? _focusRequests;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final requests = TabFocusScope.of(context)?.contentFocusRequests;
+    if (requests != _focusRequests) {
+      _focusRequests?.removeListener(_takeFocusIfActive);
+      _focusRequests = requests?..addListener(_takeFocusIfActive);
+    }
+  }
+
+  /// Enter in the tab list gives the keyboard to the active tab.
+  void _takeFocusIfActive() {
+    if (ref.read(workspaceProvider).activeId == widget.tab.id) {
+      _editorFocus.requestFocus();
+    }
+  }
+
   @override
   void dispose() {
+    _focusRequests?.removeListener(_takeFocusIfActive);
     _tables.close();
     _editor.dispose();
     _editorFocus.dispose();
@@ -91,10 +112,11 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   }
 
   /// Start typing right away when the tab comes to the front.
+  /// Not while the tab list has the keyboard: it switched to this tab and
+  /// keeps going.
   void _focusIfActive() {
-    if (ref.read(workspaceProvider).activeId == widget.tab.id) {
-      _editorFocus.requestFocus();
-    }
+    if (TabFocusScope.of(context)?.listFocus.hasFocus ?? false) return;
+    _takeFocusIfActive();
   }
 
   /// Runs the selection if there is one, else the statement at the caret.

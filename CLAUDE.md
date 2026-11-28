@@ -84,7 +84,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   `state` never imports `features`. Providers cannot change while the widget tree builds: start
   work from `initState` in a post-frame callback.
 - Tabs live in an `IndexedStack`; hidden ones are wrapped in `ExcludeFocus`. The active
-  console's editor takes the focus when its tab comes to the front.
+  console's editor takes the focus when its tab comes to the front, unless the tab list has
+  the keyboard (`TabFocusScope`): Enter there hands it to the content.
 - Widget tests that build the SQL editor run with
   `variant: TargetPlatformVariant.only(TargetPlatform.linux)` (`testDesktop` in
   `test/app/workspace_page_test.dart`): `re_editor` picks a mobile code path on the test default

@@ -10,6 +10,7 @@ import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/workspace.dart';
 import '../settings/settings_dialog.dart';
+import '../search/speed_search.dart';
 import 'schema_picker.dart';
 import 'server_source_dialog.dart';
 
@@ -154,31 +155,16 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// parent; right opens a node and goes into it, or on a leaf goes on to
   /// the next row; Enter does what a double click does.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    final keyboard = HardwareKeyboard.instance;
-    // With a modifier they are the window's commands (Alt+arrows switch
-    // tabs).
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent ||
-        keyboard.isAltPressed ||
-        keyboard.isControlPressed ||
-        keyboard.isMetaPressed) {
-      return KeyEventResult.ignored;
+    if (!isListKey(event)) return KeyEventResult.ignored;
+    final query = editSpeedSearch(_query, event);
+    if (query != null) {
+      _search(query);
+      return KeyEventResult.handled;
     }
     final index = _selectedIndex;
     final row = index < 0 ? null : _rows[index] as _TreeRow;
-    final character = event.character;
     final searching = _query.isNotEmpty;
-    if (character != null &&
-        character.isNotEmpty &&
-        character.codeUnitAt(0) >= 0x20 &&
-        character.codeUnitAt(0) != 0x7F) {
-      _search(_query + character);
-      return KeyEventResult.handled;
-    }
     switch (event.logicalKey) {
-      case LogicalKeyboardKey.backspace when searching:
-        _search(_query.substring(0, _query.length - 1));
-      case LogicalKeyboardKey.escape when searching:
-        setState(() => _query = '');
       case LogicalKeyboardKey.arrowDown when searching:
         _select(_matchFrom(index + 1, 1));
       case LogicalKeyboardKey.arrowUp when searching:
@@ -415,7 +401,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (_query.isNotEmpty)
-                              _SearchBar(
+                              SpeedSearchBar(
                                 query: _query,
                                 matches: [
                                   for (var i = 0; i < rows.length; i++)
@@ -810,7 +796,7 @@ class _TreeRow extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text.rich(
-                  _highlighted(
+                  highlightMatches(
                     label,
                     scope.query.isEmpty ? null : fuzzyMatch(scope.query, label),
                     colors,
@@ -907,73 +893,6 @@ enum _ObjectAction implements _MenuAction {
 
   @override
   final String label;
-}
-
-/// [text] with the letters at [positions] marked, as a search shows them.
-TextSpan _highlighted(String text, List<int>? positions, ColorScheme colors) {
-  if (positions == null || positions.isEmpty) return TextSpan(text: text);
-  final marked = TextStyle(
-    backgroundColor: colors.tertiaryContainer,
-    color: colors.onTertiaryContainer,
-  );
-  final at = positions.toSet();
-  final spans = <TextSpan>[];
-  var start = 0;
-  for (var i = 1; i <= text.length; i++) {
-    if (i == text.length || at.contains(i) != at.contains(start)) {
-      spans.add(
-        TextSpan(
-          text: text.substring(start, i),
-          style: at.contains(start) ? marked : null,
-        ),
-      );
-      start = i;
-    }
-  }
-  return TextSpan(children: spans);
-}
-
-/// The search typed into the tree, over its rows.
-class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.query, required this.matches});
-
-  final String query;
-  final int matches;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      color: colors.surfaceContainerHighest,
-      child: Row(
-        children: [
-          Icon(Icons.search, size: 16, color: colors.onSurfaceVariant),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              query,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-          Text(
-            matches == 0
-                ? 'No matches'
-                : matches == 1
-                ? '1 match'
-                : '$matches matches',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: matches == 0 ? colors.error : colors.outline,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// A name as one part of a node key: a slash in it would make the node

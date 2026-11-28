@@ -1,13 +1,17 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/fuzzy_match.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
+import '../features/search/speed_search.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'split_view.dart';
+import 'tab_focus.dart';
 
 /// [tab]'s title as the tabs show it: a table's schema only when its data
 /// source shows several.
@@ -31,8 +35,112 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   /// Moves the tabs' content, with its state, when the placement changes.
   final _content = GlobalKey();
 
+  /// The tab list takes the keyboard when clicked: arrows switch tabs and
+  /// typing searches their titles.
+  final _focus = FocusNode(debugLabel: 'workspace tabs');
+  final _contentFocusRequests = ValueNotifier(0);
+
+  /// The search typed into the tab list; empty when not searching.
+  String _query = '';
+
+  /// The titles shown in the last build, in tab order.
+  List<String> _titles = const [];
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _contentFocusRequests.dispose();
+    super.dispose();
+  }
+
+  bool _matches(int index) =>
+      _query.isEmpty || fuzzyMatch(_query, _titles[index]) != null;
+
+  /// The first tab from [from] in [step] direction that matches the search,
+  /// or null.
+  int? _tabFrom(int from, int step) {
+    for (var i = from; i >= 0 && i < _titles.length; i += step) {
+      if (_matches(i)) return i;
+    }
+    return null;
+  }
+
+  void _activate(int? index) {
+    if (index == null) return;
+    final workspace = ref.read(workspaceProvider.notifier);
+    workspace.activate(ref.read(workspaceProvider).tabs[index].id);
+  }
+
+  /// Arrows go to the previous or next tab (the previous or next match
+  /// while searching), typing searches the titles, Enter gives the
+  /// keyboard to the tab's content.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (!isListKey(event)) return KeyEventResult.ignored;
+    final workspace = ref.read(workspaceProvider);
+    final index = workspace.tabs.indexWhere((t) => t.id == workspace.activeId);
+    final query = editSpeedSearch(_query, event);
+    if (query != null) {
+      setState(() => _query = query);
+      if (query.isNotEmpty) {
+        final from = index < 0 ? 0 : index;
+        _activate(_tabFrom(from, 1) ?? _tabFrom(from, -1));
+      }
+      return KeyEventResult.handled;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowRight:
+        _activate(_tabFrom(index + 1, 1));
+      case LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.arrowLeft:
+        _activate(index < 0 ? null : _tabFrom(index - 1, -1));
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
+        _contentFocusRequests.value++;
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// [list] taking the keyboard on a click, with the search over it.
+  Widget _focusable(Widget list) => Focus(
+    focusNode: _focus,
+    onKeyEvent: _onKey,
+    // A search lasts while the list has the keyboard.
+    onFocusChange: (focused) => setState(() {
+      if (!focused) _query = '';
+    }),
+    child: Listener(
+      // On release: on press the editor still drops its focus, which would
+      // undo the request.
+      onPointerUp: (_) => _focus.requestFocus(),
+      child: Column(
+        // A row of tabs is as high as it is; a column takes its pane.
+        mainAxisSize: list is Expanded ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_query.isNotEmpty)
+            SpeedSearchBar(
+              query: _query,
+              matches: [
+                for (var i = 0; i < _titles.length; i++)
+                  if (_matches(i)) i,
+              ].length,
+            ),
+          list,
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    return TabFocusScope(
+      listFocus: _focus,
+      contentFocusRequests: _contentFocusRequests,
+      child: _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final workspace = ref.watch(workspaceProvider);
     final placement = ref.watch(settingsProvider.select((s) => s.tabPlacement));
     final tabs = workspace.tabs;
@@ -45,6 +153,8 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
         ),
       );
     }
+    _titles = [for (final tab in tabs) tabTitle(ref, tab)];
+    final focused = _focus.hasFocus;
     final active = tabs.indexWhere((t) => t.id == workspace.activeId);
     final content = KeyedSubtree(
       key: _content,
@@ -75,7 +185,14 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _TabRow(tabs: tabs, activeId: workspace.activeId),
+            _focusable(
+              _TabRow(
+                tabs: tabs,
+                activeId: workspace.activeId,
+                query: _query,
+                focused: focused,
+              ),
+            ),
             const Divider(height: 1),
             Expanded(child: content),
           ],
@@ -91,7 +208,19 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
           minSize: width,
           minRestSize: 300,
           first: content,
-          second: _TabColumn(tabs: tabs, activeId: workspace.activeId),
+          second: ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            child: _focusable(
+              Expanded(
+                child: _TabColumn(
+                  tabs: tabs,
+                  activeId: workspace.activeId,
+                  query: _query,
+                  focused: focused,
+                ),
+              ),
+            ),
+          ),
         );
     }
   }
@@ -100,10 +229,19 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
 /// Tabs side by side; the mouse wheel scrolls them, and the active tab is
 /// scrolled into view.
 class _TabRow extends ConsumerStatefulWidget {
-  const _TabRow({required this.tabs, required this.activeId});
+  const _TabRow({
+    required this.tabs,
+    required this.activeId,
+    required this.query,
+    required this.focused,
+  });
 
   final List<WorkspaceTab> tabs;
   final String? activeId;
+  final String query;
+
+  /// The tab list has the keyboard.
+  final bool focused;
 
   @override
   ConsumerState<_TabRow> createState() => _TabRowState();
@@ -192,6 +330,8 @@ class _TabRowState extends ConsumerState<_TabRow> {
                             tab: tab,
                             active: tab.id == widget.activeId,
                             vertical: false,
+                            query: widget.query,
+                            focused: widget.focused,
                           ),
                       ],
                     ),
@@ -220,23 +360,67 @@ class _TabRowState extends ConsumerState<_TabRow> {
   }
 }
 
-/// Tabs one under another, as wide as their column.
-class _TabColumn extends StatelessWidget {
-  const _TabColumn({required this.tabs, required this.activeId});
+/// Tabs one under another, as wide as their column; the active tab is
+/// scrolled into view.
+class _TabColumn extends StatefulWidget {
+  const _TabColumn({
+    required this.tabs,
+    required this.activeId,
+    required this.query,
+    required this.focused,
+  });
 
   final List<WorkspaceTab> tabs;
   final String? activeId;
+  final String query;
+  final bool focused;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: Theme.of(context).colorScheme.surfaceContainerLow,
-    child: ListView(
-      children: [
-        for (final tab in tabs)
-          _TabTile(tab: tab, active: tab.id == activeId, vertical: true),
-      ],
-    ),
-  );
+  State<_TabColumn> createState() => _TabColumnState();
+}
+
+class _TabColumnState extends State<_TabColumn> {
+  final _keys = <String, GlobalKey>{};
+
+  @override
+  void didUpdateWidget(_TabColumn old) {
+    super.didUpdateWidget(old);
+    if (old.activeId != widget.activeId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final context = _keys[widget.activeId]?.currentContext;
+        if (!mounted || context == null) return;
+        for (final policy in const [
+          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ]) {
+          Scrollable.ensureVisible(context, alignmentPolicy: policy);
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = widget.tabs;
+    _keys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
+    // Every tile is built, so any of them can be scrolled to.
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final tab in tabs)
+            _TabTile(
+              key: _keys.putIfAbsent(tab.id, GlobalKey.new),
+              tab: tab,
+              active: tab.id == widget.activeId,
+              vertical: true,
+              query: widget.query,
+              focused: widget.focused,
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _TabTile extends ConsumerWidget {
@@ -245,10 +429,18 @@ class _TabTile extends ConsumerWidget {
     required this.tab,
     required this.active,
     required this.vertical,
+    required this.query,
+    required this.focused,
   });
 
   final WorkspaceTab tab;
   final bool active;
+
+  /// The search typed into the tab list: matching letters are marked.
+  final String query;
+
+  /// The tab list has the keyboard: the active tab shows it.
+  final bool focused;
 
   /// In the column on the right: the title is cut to the column's width.
   final bool vertical;
@@ -286,8 +478,12 @@ class _TabTile extends ConsumerWidget {
     );
     final divider = BorderSide(color: colors.outlineVariant);
     final title = tabTitle(ref, tab);
-    final text = Text(
-      title,
+    final text = Text.rich(
+      highlightMatches(
+        title,
+        query.isEmpty ? null : fuzzyMatch(query, title),
+        colors,
+      ),
       maxLines: 1,
       softWrap: false,
       overflow: vertical ? TextOverflow.ellipsis : TextOverflow.clip,
@@ -323,7 +519,11 @@ class _TabTile extends ConsumerWidget {
             right: 4,
           ),
           decoration: BoxDecoration(
-            color: active ? colors.surface : null,
+            color: !active
+                ? null
+                : focused
+                ? colors.primary.withValues(alpha: 0.16)
+                : colors.surface,
             border: vertical
                 ? Border(left: marker, bottom: divider)
                 : Border(bottom: marker, right: divider),
