@@ -2,8 +2,7 @@
 
 A desktop database client in Flutter, Linux first; the goal is a data grid that stays fast on
 very wide and long result sets. Requirements, commands and environment notes:
-`docs/development.md` and `make help`. Design decisions: `docs/architecture.md`; the plan and
-its task list: `docs/roadmap.md` (tick tasks in the pull request that finishes them).
+`docs/development.md` and `make help`. Design decisions: `docs/architecture.md`.
 
 ## Rules
 
@@ -24,8 +23,6 @@ On top of it, for agents:
 - "Self-contained" also rules out work databases and real credentials.
 - `make bench` opens a window on the user's screen for about half a minute: say so before running
   it.
-- The roadmap has a stop before M7 ("Stop: polish before the release"). Never start M7 or add
-  work to the polish stage on your own; finish M6.5 (MariaDB), report and wait for the owner.
 
 ## Environment facts
 

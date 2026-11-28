@@ -1,8 +1,7 @@
 # Architecture
 
-Decisions that shape the code, with the reason for each. The work order is in
-[roadmap.md](roadmap.md); the rules that follow from these decisions are in
-[CONTRIBUTING.md](../CONTRIBUTING.md).
+Decisions that shape the code, with the reason for each. The rules that follow from these
+decisions are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## UI/UX reference: DataGrip
 
