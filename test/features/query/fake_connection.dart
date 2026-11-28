@@ -36,8 +36,14 @@ class FakeConnection implements DatabaseConnection {
   Future<TableDetails> describeTable(String name, {String? schema}) async =>
       details[schema == null ? name : '$schema.$name']!;
 
+  String ddl = '';
+
+  @override
+  Future<String> tableDdl(String name, {String? schema}) async => ddl;
+
   StreamController<QueryEvent>? query;
   String? lastSql;
+  int? lastFetchLimit;
 
   /// Every statement asked for, in order.
   final executed = <String>[];
@@ -51,6 +57,7 @@ class FakeConnection implements DatabaseConnection {
   @override
   Stream<QueryEvent> execute(String sql, {int fetchLimit = defaultFetchLimit}) {
     lastSql = sql;
+    lastFetchLimit = fetchLimit;
     executed.add(sql);
     final controller = StreamController<QueryEvent>();
     if (changesOneRow?.call(sql) ?? false) {

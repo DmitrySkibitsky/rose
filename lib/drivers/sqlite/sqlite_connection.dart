@@ -3,6 +3,7 @@ import 'dart:ffi';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' hide SqlError;
 
+import '../database_connection.dart';
 import '../query_all.dart';
 import '../schema.dart';
 import '../sql_dialect.dart';
@@ -114,5 +115,18 @@ class SqliteConnection extends WorkerConnection {
           IndexInfo(name: key, unique: value.unique, columns: value.columns),
       ],
     );
+  }
+
+  @override
+  Future<String> tableDdl(String name, {String? schema}) async {
+    final rows = await queryAll(
+      this,
+      'SELECT sql FROM sqlite_master '
+      'WHERE tbl_name = ${dialect.quoteLiteral(name)} AND sql IS NOT NULL '
+      "ORDER BY type NOT IN ('table', 'view'), type, name",
+    );
+    if (rows.rowCount == 0) throw SqlError('No table named $name');
+    return [for (var r = 0; r < rows.rowCount; r++) '${rows.format(r, 0)};']
+        .join('\n\n');
   }
 }

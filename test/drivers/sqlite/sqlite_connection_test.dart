@@ -266,4 +266,14 @@ void main() {
     expect(() => connection.execute('SELECT 1'), throwsStateError);
     await first.drain<void>();
   });
+
+  test('shows the DDL of a table with its indexes', () async {
+    expect(
+      await connection.tableDdl('people'),
+      'CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT, score REAL,\n'
+      '                            photo BLOB, misc);\n'
+      '\n'
+      'CREATE UNIQUE INDEX people_name ON people(name, score);',
+    );
+  });
 }

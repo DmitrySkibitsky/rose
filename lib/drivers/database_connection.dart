@@ -107,6 +107,10 @@ abstract interface class DatabaseConnection {
   /// Columns and indexes of a table or view.
   Future<TableDetails> describeTable(String name, {String? schema});
 
+  /// The statements that create a table or view and its indexes, each
+  /// ending with a semicolon.
+  Future<String> tableDdl(String name, {String? schema});
+
   /// Runs [sql], one or more statements in order. Rows of the last
   /// statement that returns rows are streamed in chunks; after
   /// [fetchLimit] rows the query pauses (see [QueryPaused]).

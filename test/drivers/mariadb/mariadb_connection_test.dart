@@ -327,4 +327,18 @@ void main() {
     expect(byName['items_note']!.columns, ['note', 'active']);
     expect(byName['items_note']!.unique, isFalse);
   }, skip: skip);
+
+  test('shows the DDL of a table and of a view', () async {
+    final table = await c.tableDdl('items', schema: db);
+    expect(
+      table,
+      startsWith('CREATE TABLE `items` (\n  `id` int(11) NOT NULL,'),
+    );
+    expect(table, contains('KEY `items_note` (`note`(10),`active`)'));
+    expect(table, endsWith(';'));
+    expect(
+      await c.tableDdl('active_items', schema: db),
+      allOf(contains('VIEW `active_items` AS select'), endsWith(';')),
+    );
+  }, skip: skip);
 }

@@ -41,6 +41,9 @@ class SchemaReader {
 
   Future<TableDetails> describeTable(String name, {String? schema}) =>
       _serial(() => _connection.describeTable(name, schema: schema));
+
+  Future<String> tableDdl(String name, {String? schema}) =>
+      _serial(() => _connection.tableDdl(name, schema: schema));
 }
 
 final schemaReaderProvider = FutureProvider.autoDispose
@@ -80,4 +83,16 @@ final tableDetailsProvider = FutureProvider.autoDispose
         schemaReaderProvider(key.profileId).future,
       );
       return reader.describeTable(key.table, schema: key.schema);
+    });
+
+/// The statements that create a table or view.
+final tableDdlProvider = FutureProvider.autoDispose
+    .family<String, ({String profileId, String? schema, String table})>((
+      ref,
+      key,
+    ) async {
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
+      );
+      return reader.tableDdl(key.table, schema: key.schema);
     });

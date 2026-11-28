@@ -134,4 +134,14 @@ class MariaDbConnection extends WorkerConnection {
       ],
     );
   }
+
+  @override
+  Future<String> tableDdl(String name, {String? schema}) async {
+    // Column 1 is "Create Table" or, for a view, "Create View".
+    final rows = await queryAll(
+      this,
+      'SHOW CREATE TABLE ${dialect.qualifiedName(name, schema: schema)}',
+    );
+    return '${rows.format(0, 1)};';
+  }
 }

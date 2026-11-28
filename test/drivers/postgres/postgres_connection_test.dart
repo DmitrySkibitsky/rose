@@ -269,4 +269,42 @@ void main() {
     expect(byName['items_pkey']!.unique, isTrue);
     expect(byName['items_note']!.columns, ['lower(note)', 'active']);
   }, skip: skip);
+
+  test('puts together the DDL of a table and of a view', () async {
+    final created = await run(c, '''
+      CREATE TABLE $schema.ddl_parent (
+        id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        code text UNIQUE,
+        price numeric(10, 2) NOT NULL DEFAULT 0 CHECK (price >= 0),
+        doubled numeric GENERATED ALWAYS AS (price * 2) STORED,
+        parent bigint REFERENCES $schema.ddl_parent (id)
+      );
+      CREATE INDEX ddl_parent_price ON $schema.ddl_parent (price);
+    ''');
+    expect(created.error, isNull, reason: '${created.error}');
+    addTearDown(() => run(c, 'DROP TABLE $schema.ddl_parent'));
+    expect(
+      await c.tableDdl('ddl_parent', schema: schema),
+      'CREATE TABLE "$schema"."ddl_parent" (\n'
+      '  "id" bigint GENERATED ALWAYS AS IDENTITY NOT NULL,\n'
+      '  "code" text,\n'
+      '  "price" numeric(10,2) DEFAULT 0 NOT NULL,\n'
+      '  "doubled" numeric GENERATED ALWAYS AS ((price * (2)::numeric)) '
+      'STORED,\n'
+      '  "parent" bigint,\n'
+      '  CONSTRAINT "ddl_parent_pkey" PRIMARY KEY (id),\n'
+      '  CONSTRAINT "ddl_parent_code_key" UNIQUE (code),\n'
+      '  CONSTRAINT "ddl_parent_parent_fkey" FOREIGN KEY (parent) '
+      'REFERENCES ddl_parent(id),\n'
+      '  CONSTRAINT "ddl_parent_price_check" CHECK (price >= 0::numeric)\n'
+      ');\n'
+      '\n'
+      'CREATE INDEX ddl_parent_price ON $schema.ddl_parent '
+      'USING btree (price);',
+    );
+    expect(
+      await c.tableDdl('active_items', schema: schema),
+      'CREATE VIEW "$schema"."active_items" AS\nSELECT id\n   FROM items;',
+    );
+  }, skip: skip);
 }
