@@ -196,6 +196,7 @@ As built in M3 (`lib/state/`):
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
+| `paneSizesProvider` | the sizes the user dragged the panes to ([Pane sizes](#pane-sizes)) |
 
 A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
 connection); schema providers auto-dispose when their branch of the tree collapses.
@@ -205,7 +206,7 @@ connection); schema providers auto-dispose when their branch of the tree collaps
 Tabs sit in a row on top or in a column on the right (a setting). The row scrolls with the
 mouse wheel, brings the active tab into view and lists every tab in a menu at its end; it
 builds every tile, so any tab can be scrolled to. The column starts as wide as the first tab's
-title needs and cannot be made narrower; longer titles are cut and show in full in a tooltip.
+title needs (until it is resized, [Pane sizes](#pane-sizes)) and cannot be made narrower; longer titles are cut and show in full in a tooltip.
 A table tab names its schema only when its data source shows more than one
 (`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
 The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
@@ -237,6 +238,23 @@ mixed from the background, the panel and the text; roles a palette does not name
 scheme seeded with the accent) and hands the syntax colours to the SQL editor as the
 `CodeColors` theme extension. The grid takes its colours from the `ColorScheme`, so it needs
 nothing of its own. A new scheme is a new value of the enum.
+
+## Pane sizes
+
+Every block the user can resize keeps its size between sessions. Today these are the panes
+split by a draggable divider (`SplitView`, `lib/app/split_view.dart`): the explorer's width,
+the console editor's height, the settings' category list and the tab column on the right.
+
+- Each such pane is a value of `Pane` (`lib/state/pane_sizes.dart`), and `SplitView` requires
+  one, so a new divider cannot be added without a saved size. A new resizable block of another
+  kind follows the same rule: a `Pane` value, its size in `paneSizesProvider`.
+- The size is saved in the app database's settings (`pane_size.<name>`, logical pixels) when a
+  drag ends, not on every move. What is saved is the size shown, after the minimums.
+- A pane that was never resized has its default from the call site. The minimums still apply
+  to a saved size, so a size saved in a larger window fits a smaller one without being
+  overwritten.
+- A pane shown in several places at once shares one size: every console's editor takes the
+  height dragged in any of them.
 
 ## Visual style
 

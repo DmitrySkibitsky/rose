@@ -1,0 +1,45 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'profiles.dart';
+
+/// The panes the user resizes with a divider; each keeps its size between
+/// sessions (`docs/architecture.md#pane-sizes`).
+enum Pane {
+  /// The width of the database explorer left of the tabs.
+  explorer,
+
+  /// The height of a console's SQL editor; every console shares it.
+  consoleEditor,
+
+  /// The width of the settings' category list.
+  settingsCategories,
+
+  /// The width of the tab column when the tabs are on the right.
+  tabColumn;
+
+  String get _storageKey => 'pane_size.$name';
+}
+
+/// Sizes the user gave the panes, in logical pixels; a pane missing from
+/// the map was never resized and has its default.
+final paneSizesProvider =
+    NotifierProvider<PaneSizesNotifier, Map<Pane, double>>(
+      PaneSizesNotifier.new,
+    );
+
+class PaneSizesNotifier extends Notifier<Map<Pane, double>> {
+  @override
+  Map<Pane, double> build() {
+    final db = ref.watch(appDatabaseProvider);
+    return {
+      for (final pane in Pane.values)
+        pane: ?double.tryParse(db.setting(pane._storageKey) ?? ''),
+    };
+  }
+
+  void resize(Pane pane, double size) {
+    if (state[pane] == size) return;
+    ref.read(appDatabaseProvider).setSetting(pane._storageKey, '$size');
+    state = {...state, pane: size};
+  }
+}

@@ -1,15 +1,20 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../state/pane_sizes.dart';
 
 /// Two panes with a draggable divider between them.
 ///
 /// One pane ([fixedSecond] picks which) keeps its size in logical pixels
 /// when the window resizes; the other takes the rest. Both keep at least
-/// their minimum.
-class SplitView extends StatefulWidget {
+/// their minimum. The fixed pane's size is saved as [pane]'s when a drag
+/// ends, and every split view of that pane takes it.
+class SplitView extends ConsumerStatefulWidget {
   const SplitView({
     super.key,
+    required this.pane,
     required this.axis,
     required this.first,
     required this.second,
@@ -19,6 +24,8 @@ class SplitView extends StatefulWidget {
     this.minRestSize = 120,
   });
 
+  final Pane pane;
+
   /// [Axis.horizontal]: side by side; [Axis.vertical]: one above the other.
   final Axis axis;
   final Widget first;
@@ -27,7 +34,7 @@ class SplitView extends StatefulWidget {
   /// The second pane keeps its size instead of the first.
   final bool fixedSecond;
 
-  /// Size of the fixed pane until the divider is dragged.
+  /// Size of the fixed pane while [pane] has no saved size.
   final double initialSize;
 
   /// Smallest size of the fixed pane.
@@ -37,17 +44,36 @@ class SplitView extends StatefulWidget {
   final double minRestSize;
 
   @override
-  State<SplitView> createState() => _SplitViewState();
+  ConsumerState<SplitView> createState() => _SplitViewState();
 }
 
-class _SplitViewState extends State<SplitView> {
+class _SplitViewState extends ConsumerState<SplitView> {
   static const _handle = 6.0;
 
-  late double _size = widget.initialSize;
   bool _hovered = false;
 
   /// Where in the handle the pointer took it, while dragging.
   double? _grab;
+
+  /// The size the pointer asks for, while dragging; it is saved only on
+  /// release, so the database is written once per drag.
+  double? _dragged;
+
+  /// The largest size of the fixed pane in the last layout, which leaves
+  /// the other pane its minimum.
+  double _max = double.infinity;
+
+  /// Saves the size shown, after the minimums; the release can come
+  /// before the frame that lays out the last move.
+  void _release() {
+    final dragged = _dragged;
+    setState(() => _grab = _dragged = null);
+    if (dragged != null) {
+      ref
+          .read(paneSizesProvider.notifier)
+          .resize(widget.pane, dragged.clamp(widget.minSize, _max));
+    }
+  }
 
   /// [global] along the axis in this widget's coordinates, which differ
   /// from the screen's under the interface scale.
@@ -62,14 +88,18 @@ class _SplitViewState extends State<SplitView> {
   Widget build(BuildContext context) {
     final horizontal = widget.axis == Axis.horizontal;
     final colors = Theme.of(context).colorScheme;
+    final saved = ref.watch(paneSizesProvider.select((s) => s[widget.pane]));
     return LayoutBuilder(
       builder: (context, constraints) {
         final total = horizontal ? constraints.maxWidth : constraints.maxHeight;
-        final max = math.max(
+        final max = _max = math.max(
           widget.minSize,
           total - _handle - widget.minRestSize,
         );
-        final size = _size.clamp(widget.minSize, max);
+        final size = (_dragged ?? saved ?? widget.initialSize).clamp(
+          widget.minSize,
+          max,
+        );
         final handleStart = widget.fixedSecond ? total - size - _handle : size;
 
         final handle = MouseRegion(
@@ -91,13 +121,13 @@ class _SplitViewState extends State<SplitView> {
               if (grab == null) return;
               final start = _local(e.position) - grab;
               setState(
-                () => _size = widget.fixedSecond
+                () => _dragged = widget.fixedSecond
                     ? total - _handle - start
                     : start,
               );
             },
-            onPointerUp: (_) => setState(() => _grab = null),
-            onPointerCancel: (_) => setState(() => _grab = null),
+            onPointerUp: (_) => _release(),
+            onPointerCancel: (_) => _release(),
             child: SizedBox(
               width: horizontal ? _handle : null,
               height: horizontal ? null : _handle,

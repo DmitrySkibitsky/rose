@@ -10,6 +10,7 @@ import '../editor/text_positions.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/database_connection.dart';
+import '../../state/pane_sizes.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
@@ -234,6 +235,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
           const Divider(height: 1),
           Expanded(
             child: SplitView(
+              pane: Pane.consoleEditor,
               axis: Axis.vertical,
               initialSize: 220,
               minSize: 60,

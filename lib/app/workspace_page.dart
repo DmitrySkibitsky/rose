@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/explorer/explorer_panel.dart';
+import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
@@ -132,6 +133,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
             body: Padding(
               padding: const EdgeInsets.all(5),
               child: SplitView(
+                pane: Pane.explorer,
                 axis: Axis.horizontal,
                 initialSize: 280,
                 minSize: 160,

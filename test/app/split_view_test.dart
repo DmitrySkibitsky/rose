@@ -1,11 +1,31 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wingbase/app/split_view.dart';
+import 'package:wingbase/state/pane_sizes.dart';
+import 'package:wingbase/state/profiles.dart';
+import 'package:wingbase/storage/app_database.dart';
 
 void main() {
   const firstKey = Key('first');
   const secondKey = Key('second');
 
+  late AppDatabase db;
+  setUp(() => db = AppDatabase.inMemory());
+  tearDown(() => db.close());
+
+  Widget split({bool fixedSecond = false}) => SplitView(
+    pane: Pane.explorer,
+    axis: Axis.horizontal,
+    fixedSecond: fixedSecond,
+    initialSize: 200,
+    minSize: 100,
+    minRestSize: 100,
+    first: const SizedBox.expand(key: firstKey),
+    second: const SizedBox.expand(key: secondKey),
+  );
+
+  /// A fresh scope over [db], as at the app's start.
   Future<void> pump(
     WidgetTester tester, {
     bool fixedSecond = false,
@@ -15,23 +35,19 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Align(
-          alignment: Alignment.topLeft,
-          child: Transform.scale(
-            scale: scale,
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          home: Align(
             alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 1000 / scale,
-              height: 600 / scale,
-              child: SplitView(
-                axis: Axis.horizontal,
-                fixedSecond: fixedSecond,
-                initialSize: 200,
-                minSize: 100,
-                minRestSize: 100,
-                first: const SizedBox.expand(key: firstKey),
-                second: const SizedBox.expand(key: secondKey),
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 1000 / scale,
+                height: 600 / scale,
+                child: split(fixedSecond: fixedSecond),
               ),
             ),
           ),
@@ -96,5 +112,64 @@ void main() {
     await tester.pump();
     expect(width(tester, secondKey), 230);
     await drag.up();
+  });
+
+  testWidgets('a dragged size is saved on release and kept by the next '
+      'session', (tester) async {
+    await pump(tester);
+    final drag = await tester.startGesture(tester.getCenter(handle));
+    await drag.moveBy(const Offset(50, 0));
+    await tester.pump();
+    expect(db.setting('pane_size.explorer'), isNull, reason: 'still dragging');
+    await drag.up();
+    await tester.pump();
+    expect(db.setting('pane_size.explorer'), '250.0');
+
+    await pump(tester);
+    expect(width(tester, firstKey), 250);
+  });
+
+  testWidgets('the saved size is the one shown, after the minimum', (
+    tester,
+  ) async {
+    await pump(tester);
+    final drag = await tester.startGesture(tester.getCenter(handle));
+    await drag.moveBy(const Offset(-150, 0));
+    await drag.up();
+    await tester.pump();
+    expect(db.setting('pane_size.explorer'), '100.0');
+  });
+
+  testWidgets('split views of one pane take the size dragged in either', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          home: Column(
+            children: [
+              SizedBox(width: 1000, height: 200, child: split()),
+              SizedBox(
+                width: 1000,
+                height: 200,
+                child: SplitView(
+                  pane: Pane.explorer,
+                  axis: Axis.horizontal,
+                  initialSize: 200,
+                  first: const SizedBox.expand(key: Key('other')),
+                  second: const SizedBox.expand(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final drag = await tester.startGesture(tester.getCenter(handle.first));
+    await drag.moveBy(const Offset(30, 0));
+    await drag.up();
+    await tester.pump();
+    expect(width(tester, const Key('other')), 230);
   });
 }

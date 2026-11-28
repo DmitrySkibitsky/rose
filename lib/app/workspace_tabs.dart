@@ -8,6 +8,7 @@ import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../features/search/speed_search.dart';
 import '../features/settings/settings_page.dart';
+import '../state/pane_sizes.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
@@ -230,6 +231,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
         // titles are cut to the width instead.
         final width = _TabTile.widthFor(context, tabTitle(ref, tabs.first));
         return SplitView(
+          pane: Pane.tabColumn,
           axis: Axis.horizontal,
           fixedSecond: true,
           initialSize: width,

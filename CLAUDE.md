@@ -104,6 +104,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   Test a popup's position at a scale other than 1.
 - `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
+- Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
+  size `paneSizesProvider` saves (`docs/architecture.md#pane-sizes`).
 - `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up
   option such as `WINGBASE_AUTOBENCH`).
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import

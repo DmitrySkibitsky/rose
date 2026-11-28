@@ -9,6 +9,7 @@ import '../../app/app_theme.dart';
 import '../../app/controls.dart';
 import '../../app/split_view.dart';
 import '../../app/tab_focus.dart';
+import '../../state/pane_sizes.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../search/speed_search.dart';
@@ -100,6 +101,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return Material(
       color: theme.colorScheme.surface,
       child: SplitView(
+        pane: Pane.settingsCategories,
         axis: Axis.horizontal,
         initialSize: 240,
         minSize: 160,
