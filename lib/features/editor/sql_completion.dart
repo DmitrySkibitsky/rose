@@ -6,6 +6,8 @@
 /// and forgiving with half-written statements.
 library;
 
+import '../../drivers/sql_dialect.dart';
+
 enum SuggestionKind { keyword, table, column }
 
 class Suggestion {
@@ -140,6 +142,51 @@ List<Suggestion> suggest({
     ...tables,
   ];
 }
+
+/// Columns for the word at [caret] in [text], a WHERE or ORDER BY clause
+/// of one table's query, and where the text they replace starts: an
+/// opening quote before the word is replaced with it. Nothing inside a
+/// string literal.
+({List<Suggestion> suggestions, int start}) suggestColumns(
+  String text,
+  int caret,
+  List<({String name, String type})> columns,
+) {
+  final word = wordAt(text, caret);
+  final before = text.substring(0, word.start);
+  if (_count(before, "'").isOdd) return (suggestions: const [], start: caret);
+  var start = word.start;
+  if (start > 0) {
+    final quote = text[start - 1];
+    if ((quote == '"' || quote == '`') && _count(before, quote).isOdd) {
+      start--;
+    }
+  }
+  final input = word.input.toLowerCase();
+  if (input.isEmpty && start == word.start) {
+    return (suggestions: const [], start: start);
+  }
+  return (
+    suggestions: [
+      for (final c in columns)
+        if (c.name.toLowerCase().startsWith(input) &&
+            c.name.toLowerCase() != input)
+          Suggestion(c.name, SuggestionKind.column, c.type),
+    ],
+    start: start,
+  );
+}
+
+int _count(String text, String char) => char.allMatches(text).length;
+
+/// [name] as it goes into SQL: bare when [dialect] reads it back as the
+/// same name and it is no keyword, quoted otherwise.
+String typedName(String name, SqlDialect dialect) =>
+    dialect.readsBare(name) && !_keywords.contains(name.toUpperCase())
+    ? name
+    : dialect.quoteIdentifier(name);
+
+final _keywords = sqlKeywords.toSet();
 
 /// Whether the text before the word ends where a table name goes.
 bool _expectsTable(String before) {

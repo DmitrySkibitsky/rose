@@ -11,7 +11,10 @@ import 'package:wingbase/app/file_dialogs.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_tabs.dart';
 import 'package:wingbase/app/workspace_page.dart';
+import 'package:wingbase/features/editor/completion_field.dart';
+import 'package:wingbase/features/editor/completion_list.dart';
 import 'package:wingbase/features/editor/sql_editor.dart';
+import 'package:wingbase/features/editor/sql_highlight.dart';
 import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
@@ -929,8 +932,13 @@ void main() {
     Future<ProviderContainer> openPeople(
       WidgetTester tester, {
       List<Override> overrides = const [],
+      double scale = 1,
     }) async {
-      final container = await pumpApp(tester, overrides: overrides);
+      final container = await pumpApp(
+        tester,
+        overrides: overrides,
+        scale: scale,
+      );
       container
           .read(workspaceProvider.notifier)
           .openTable(db.profiles().single, 'people');
@@ -987,6 +995,84 @@ void main() {
         fake.lastSql,
         'SELECT * FROM "people" WHERE id > 1 ORDER BY name DESC',
       );
+    });
+
+    Finder whereField() => find.byType(CompletionField).first;
+    Finder orderByField() => find.byType(CompletionField).last;
+
+    TextEditingController fieldText(WidgetTester tester, Finder field) => tester
+        .widget<TextField>(
+          find.descendant(of: field, matching: find.byType(TextField)),
+        )
+        .controller!;
+
+    Finder suggestion(String word) => find.descendant(
+      of: find.byType(CompletionList),
+      matching: find.text(word),
+    );
+
+    testDesktop('WHERE lists the columns and Enter inserts one', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await tester.enterText(whereField(), 'id > 1 AND na');
+      await tester.pump();
+      expect(suggestion('name'), findsOneWidget);
+      expect(suggestion('TEXT'), findsOneWidget);
+      fake.executed.clear();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(fieldText(tester, whereField()).text, 'id > 1 AND name');
+      expect(find.byType(CompletionList), findsNothing);
+      expect(fake.executed, isEmpty);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(fake.lastSql, 'SELECT * FROM "people" WHERE id > 1 AND name');
+    });
+
+    testDesktop('ORDER BY completes on Tab and Escape closes the list', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await tester.enterText(orderByField(), 'na');
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(fieldText(tester, orderByField()).text, 'name');
+
+      await tester.enterText(orderByField(), 'name DESC, i');
+      await tester.pump();
+      expect(suggestion('id'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.byType(CompletionList), findsNothing);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(fake.lastSql, 'SELECT * FROM "people" ORDER BY name DESC, i');
+    });
+
+    testDesktop('the column list opens under its field at any scale', (
+      tester,
+    ) async {
+      await openPeople(tester, scale: 1.5);
+      await tester.enterText(whereField(), 'n');
+      await tester.pump();
+      final field = tester.getRect(whereField());
+      final list = tester.getRect(find.byType(CompletionList));
+      expect(list.top, closeTo(field.bottom, 1));
+      expect(list.left, closeTo(field.left, 1));
+
+      await tester.tap(suggestion('name'));
+      await tester.pump();
+      expect(fieldText(tester, whereField()).text, 'name');
+    });
+
+    testDesktop('WHERE and ORDER BY highlight SQL', (tester) async {
+      await openPeople(tester);
+      expect(fieldText(tester, whereField()), isA<SqlHighlightController>());
+      expect(fieldText(tester, orderByField()), isA<SqlHighlightController>());
     });
 
     testDesktop('a table without rows shows its columns and says so', (

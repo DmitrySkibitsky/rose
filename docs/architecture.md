@@ -322,7 +322,10 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
 - **Import** reads CSV or TSV with a header naming the columns and adds the rows as pending
   inserts: they are checked and written by Submit like rows added by hand.
 - WHERE and ORDER BY are SQL pasted into the table's SELECT (`QueryTabState.filter`), so a
-  reload after a submit keeps them.
+  reload after a submit keeps them. Both fields highlight SQL with the editor's grammar and
+  complete the table's column names (`CompletionField`, the editor's popup list); a name goes
+  in bare only when the database reads it back unchanged and it is no keyword, so
+  PostgreSQL's `UserId` is inserted as `"UserId"`.
 
 ## Platform
 

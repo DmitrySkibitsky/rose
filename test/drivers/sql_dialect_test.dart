@@ -22,4 +22,11 @@ void main() {
       'SELECT COUNT(*) FROM "t" WHERE a > 1',
     );
   });
+
+  test('PostgreSQL reads a bare name in lower case only', () {
+    expect(d.readsBare('total_2'), isTrue);
+    expect(d.readsBare('Total'), isFalse);
+    expect(const SqliteDialect().readsBare(r'Total$'), isTrue);
+    expect(const MariaDbDialect().readsBare('2nd'), isFalse);
+  });
 }

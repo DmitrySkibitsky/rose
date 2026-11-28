@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wingbase/drivers/sql_dialect.dart';
 import 'package:wingbase/features/editor/sql_completion.dart';
 
 class FakeSchema implements CompletionSource {
@@ -102,5 +103,53 @@ void main() {
     final schema = FakeSchema();
     expect(at('SELECT i.p| FROM order_items i', schema: schema), isEmpty);
     expect(schema.requested, ['order_items']);
+  });
+
+  group('filter fields', () {
+    const columns = [
+      (name: 'id', type: 'bigint'),
+      (name: 'name', type: 'text'),
+      (name: 'UserName', type: 'text'),
+    ];
+
+    /// Columns at the `|` in [text], and where the replaced text starts.
+    (String, int) columnsAt(String text) {
+      final found = suggestColumns(
+        text.replaceFirst('|', ''),
+        text.indexOf('|'),
+        columns,
+      );
+      return (found.suggestions.map((s) => s.word).join(', '), found.start);
+    }
+
+    test('columns starting with the word, in any case', () {
+      expect(columnsAt('id > 1 AND n|'), ('name', 11));
+      expect(columnsAt('N|'), ('name', 0));
+      expect(columnsAt('us|'), ('UserName', 0));
+      expect(columnsAt('name DESC, i| ASC'), ('id', 11));
+    });
+
+    test('nothing before a word, for a whole word or in a string', () {
+      expect(columnsAt('id = |').$1, isEmpty);
+      expect(columnsAt('id|').$1, isEmpty);
+      expect(columnsAt("name = 'na|").$1, isEmpty);
+      expect(columnsAt("name = 'x' AND na|").$1, 'name');
+    });
+
+    test('an opening quote is replaced with the word', () {
+      expect(columnsAt('"Us|'), ('UserName', 0));
+      expect(columnsAt('id = 1 AND `|').$1, 'id, name, UserName');
+      expect(columnsAt('"name" = 1 AND na|'), ('name', 15));
+    });
+
+    test('a name is quoted only when it has to be', () {
+      const pg = PostgresDialect();
+      const maria = MariaDbDialect();
+      expect(typedName('user_id', pg), 'user_id');
+      expect(typedName('UserName', pg), '"UserName"');
+      expect(typedName('UserName', maria), 'UserName');
+      expect(typedName('order', maria), '`order`');
+      expect(typedName('first name', const SqliteDialect()), '"first name"');
+    });
   });
 }

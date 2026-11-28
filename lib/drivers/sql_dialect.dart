@@ -7,6 +7,10 @@ abstract class SqlDialect {
   /// [name] as an identifier, quoted so any name works.
   String quoteIdentifier(String name) => '"${name.replaceAll('"', '""')}"';
 
+  /// Whether [name] written without quotes names the same column or table.
+  /// Keywords are not checked.
+  bool readsBare(String name) => _bareMixedCase.hasMatch(name);
+
   /// [value] as a string literal.
   String quoteLiteral(String value) => "'${value.replaceAll("'", "''")}'";
 
@@ -45,6 +49,10 @@ class SqliteDialect extends SqlDialect {
 
 class PostgresDialect extends SqlDialect {
   const PostgresDialect();
+
+  /// PostgreSQL folds a bare name to lower case.
+  @override
+  bool readsBare(String name) => _bareLowerCase.hasMatch(name);
 }
 
 class MariaDbDialect extends SqlDialect {
@@ -64,3 +72,6 @@ class MariaDbDialect extends SqlDialect {
   @override
   String insertDefaults(String target) => 'INSERT INTO $target () VALUES ()';
 }
+
+final _bareMixedCase = RegExp(r'^[A-Za-z_][A-Za-z0-9_$]*$');
+final _bareLowerCase = RegExp(r'^[a-z_][a-z0-9_$]*$');

@@ -12,9 +12,13 @@ import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
 import '../../state/connection_providers.dart';
 import '../../state/query_tab.dart';
+import '../../state/schema_providers.dart';
 import '../../state/settings.dart';
 import '../../state/table_editor.dart';
 import '../../state/workspace.dart';
+import '../editor/completion_field.dart';
+import '../editor/sql_completion.dart';
+import '../editor/sql_highlight.dart';
 import '../results/export_result.dart';
 import 'ddl_dialog.dart';
 import 'result_panel.dart';
@@ -31,8 +35,8 @@ class TableDataView extends ConsumerStatefulWidget {
 }
 
 class _TableDataViewState extends ConsumerState<TableDataView> {
-  final _where = TextEditingController();
-  final _orderBy = TextEditingController();
+  late final _where = SqlHighlightController(widget.tab.profile.driver);
+  late final _orderBy = SqlHighlightController(widget.tab.profile.driver);
 
   /// Reloads while it is set; see [_autoRefresh].
   Timer? _refreshTimer;
@@ -238,57 +242,82 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
   }
 
+  /// A column name as the filter fields insert it.
+  String _typedColumn(Suggestion column) => switch (_query.dialect) {
+    final dialect? => typedName(column.word, dialect),
+    null => column.word,
+  };
+
   @override
-  Widget build(BuildContext context) => Actions(
-    actions: {
-      RunQueryIntent: CallbackAction<RunQueryIntent>(
-        onInvoke: (_) => _submitOrReload(),
-      ),
-      StopQueryIntent: CallbackAction<StopQueryIntent>(
-        onInvoke: (_) => _query.cancel(),
-      ),
-    },
-    child: ResultPanel(
-      tabId: widget.tab.id,
-      editor: _editorKey,
-      toolbar: (controls) {
-        _controls = controls;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Toolbar(
-              query: ref.watch(queryTabProvider(widget.tab.id)),
-              editing: ref.watch(tableEditorProvider(_editorKey)),
-              controls: controls,
-              total: _total,
-              counting: _counting,
-              refreshEvery: _refreshEvery,
-              onPageSize: _setPageSize,
-              onFetchMore: _query.fetchMore,
-              onCount: _countRows,
-              onReload: _reload,
-              onAutoRefresh: _autoRefresh,
-              onStop: _query.cancel,
-              onRevert: _editor.revert,
-              onSubmit: _editor.submit,
-              onMode: _editor.setMode,
-              onFinish: _editor.finishTransaction,
-              onDdl: () => showDdlDialog(
-                context,
-                profileId: widget.tab.profile.id,
-                schema: widget.tab.schema,
-                table: widget.tab.table,
-              ),
-              onExport: _export,
-              onImport: _import,
-            ),
-            const Divider(height: 1),
-            _FilterBar(where: _where, orderBy: _orderBy, onApply: _reload),
-          ],
-        );
+  Widget build(BuildContext context) {
+    final details = ref.watch(
+      tableDetailsProvider((
+        profileId: widget.tab.profile.id,
+        schema: widget.tab.schema,
+        table: widget.tab.table,
+      )),
+    );
+    final columns = <({String name, String type})>[
+      for (final c in details.value?.columns ?? const [])
+        (name: c.name, type: c.declaredType),
+    ];
+    return Actions(
+      actions: {
+        RunQueryIntent: CallbackAction<RunQueryIntent>(
+          onInvoke: (_) => _submitOrReload(),
+        ),
+        StopQueryIntent: CallbackAction<StopQueryIntent>(
+          onInvoke: (_) => _query.cancel(),
+        ),
       },
-    ),
-  );
+      child: ResultPanel(
+        tabId: widget.tab.id,
+        editor: _editorKey,
+        toolbar: (controls) {
+          _controls = controls;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Toolbar(
+                query: ref.watch(queryTabProvider(widget.tab.id)),
+                editing: ref.watch(tableEditorProvider(_editorKey)),
+                controls: controls,
+                total: _total,
+                counting: _counting,
+                refreshEvery: _refreshEvery,
+                onPageSize: _setPageSize,
+                onFetchMore: _query.fetchMore,
+                onCount: _countRows,
+                onReload: _reload,
+                onAutoRefresh: _autoRefresh,
+                onStop: _query.cancel,
+                onRevert: _editor.revert,
+                onSubmit: _editor.submit,
+                onMode: _editor.setMode,
+                onFinish: _editor.finishTransaction,
+                onDdl: () => showDdlDialog(
+                  context,
+                  profileId: widget.tab.profile.id,
+                  schema: widget.tab.schema,
+                  table: widget.tab.table,
+                ),
+                onExport: _export,
+                onImport: _import,
+              ),
+              const Divider(height: 1),
+              _FilterBar(
+                where: _where,
+                orderBy: _orderBy,
+                columns: columns,
+                insertText: _typedColumn,
+                onApply: _reload,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _Toolbar extends StatelessWidget {
@@ -580,16 +609,21 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
-/// WHERE and ORDER BY of the table's query; Enter applies both.
+/// WHERE and ORDER BY of the table's query, completing the table's
+/// column names; Enter applies both.
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
     required this.where,
     required this.orderBy,
+    required this.columns,
+    required this.insertText,
     required this.onApply,
   });
 
   final TextEditingController where;
   final TextEditingController orderBy;
+  final List<({String name, String type})> columns;
+  final String Function(Suggestion column) insertText;
   final VoidCallback onApply;
 
   @override
@@ -600,8 +634,10 @@ class _FilterBar extends StatelessWidget {
       String hint,
       IconData icon,
     ) => Expanded(
-      child: TextField(
+      child: CompletionField(
         controller: controller,
+        suggest: (text, caret) => suggestColumns(text, caret, columns),
+        insertText: insertText,
         onSubmitted: (_) => onApply(),
         style: theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
         decoration: InputDecoration(
