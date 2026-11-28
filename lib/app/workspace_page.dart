@@ -133,7 +133,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
           autofocus: true,
           child: Scaffold(
             body: Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(5),
               child: SplitView(
                 axis: Axis.horizontal,
                 initialSize: 280,
