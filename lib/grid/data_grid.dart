@@ -255,7 +255,7 @@ class DataGridState extends State<DataGrid> {
         _lastEdgeDown = (column: column, time: event.timeStamp);
         _resize = (
           column: column,
-          startX: event.position.dx,
+          startX: event.localPosition.dx,
           startWidth: _layout.widthOf(column),
         );
         _drag = _Drag.resize;
@@ -307,9 +307,10 @@ class DataGridState extends State<DataGrid> {
         return;
       case _Drag.resize:
         final resize = _resize!;
-        final width = (resize.startWidth + event.position.dx - resize.startX)
-            .roundToDouble()
-            .clamp(ColumnFitter.minWidth, double.infinity);
+        final width =
+            (resize.startWidth + event.localPosition.dx - resize.startX)
+                .roundToDouble()
+                .clamp(ColumnFitter.minWidth, double.infinity);
         _setWidth(resize.column, width);
       case _Drag.cells || _Drag.rows || _Drag.columns:
         final current = _selection.value;

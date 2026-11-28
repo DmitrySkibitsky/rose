@@ -316,6 +316,40 @@ void main() {
     expect(after.widthOf(2), before.widthOf(2));
   });
 
+  testWidgets('a resized edge follows the pointer in a scaled grid', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Transform.scale(
+          scale: 1.5,
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 800,
+            height: 500,
+            child: DataGrid(data: buildSyntheticTable(rows: 20, columns: 5)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final start = headerEdge(tester, 1);
+    final gesture = await tester.startGesture(
+      start,
+      kind: PointerDeviceKind.mouse,
+    );
+    for (final dx in [60.0, -90.0]) {
+      await gesture.moveBy(Offset(dx, 0));
+      await tester.pump();
+      final pointer = start.dx + (dx > 0 ? 60 : -30);
+      expect(headerEdge(tester, 1).dx, closeTo(pointer, 1.5));
+    }
+    await gesture.up();
+  });
+
   testWidgets('rows of the same columns keep the widths', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
