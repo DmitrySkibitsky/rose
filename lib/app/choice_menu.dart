@@ -83,13 +83,175 @@ Future<Choice<T>?> showChoiceMenu<T>(
   );
 }
 
-/// Sizes of the lists, in logical pixels before the interface font scale.
-abstract final class _Metrics {
+/// Sizes of the choice lists and of the completion lists built from
+/// [ChoicePanel] and [ChoiceRow], in logical pixels before the interface
+/// font scale.
+abstract final class ChoiceMetrics {
   static const gap = 4.0;
   static const itemHeight = 28.0;
   static const maxHeight = 360.0;
   static const minWidth = 160.0;
   static const maxWidth = 420.0;
+
+  /// Around the items, inside the panel's frame.
+  static const padding = 6.0;
+}
+
+/// The frame of a list of choices.
+class ChoicePanel extends StatelessWidget {
+  const ChoicePanel({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerLow,
+      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.control),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+}
+
+/// One item of a list of choices: an optional tick, [leading], the label
+/// with the searched characters marked, and muted [detail].
+class ChoiceRow extends StatelessWidget {
+  const ChoiceRow({
+    super.key,
+    required this.label,
+    required this.highlighted,
+    required this.onTap,
+    this.marks = const [],
+    this.chosen,
+    this.leading,
+    this.detail,
+    this.labelStyle,
+    this.enabled = true,
+  });
+
+  final String label;
+
+  /// Positions in [label] that the search matched.
+  final List<int> marks;
+
+  /// The item Enter picks.
+  final bool highlighted;
+  final VoidCallback onTap;
+
+  /// Ticked when true; null leaves out the tick's column.
+  final bool? chosen;
+  final Widget? leading;
+  final String? detail;
+
+  /// Merged into the label's style.
+  final TextStyle? labelStyle;
+  final bool enabled;
+
+  static TextStyle? _label(BuildContext context) =>
+      Theme.of(context).textTheme.bodyMedium;
+
+  static TextStyle? _muted(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+  }
+
+  /// The width of a list showing [rows] whole, between [minWidth] and the
+  /// widest a list gets; it leaves room for the paddings and a scrollbar.
+  static double listWidth(
+    BuildContext context,
+    Iterable<ChoiceRow> rows, {
+    double minWidth = 0,
+  }) {
+    final ui = UiFont.of(context);
+    final direction = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final label = _label(context);
+    final muted = _muted(context);
+    double measure(String text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    var widest = 0.0;
+    for (final row in rows) {
+      var w = measure(row.label, label?.merge(row.labelStyle));
+      if (row.detail case final detail?) w += 12 + measure(detail, muted);
+      if (row.leading != null) w += ui.scale(28);
+      if (row.chosen != null) w += ui.scale(22);
+      widest = math.max(widest, w);
+    }
+    // The paddings of the row and of the list, and a scrollbar.
+    widest += 12 + 2 * ChoiceMetrics.padding + 12;
+    return widest
+        .clamp(
+          math.max(minWidth, ui.scale(ChoiceMetrics.minWidth)),
+          math.max(minWidth, ui.scale(ChoiceMetrics.maxWidth)),
+        )
+        .toDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final style = _label(context)
+        ?.merge(labelStyle)
+        .copyWith(
+          color: enabled ? null : colors.onSurface.withValues(alpha: 0.38),
+        );
+    return Material(
+      color: highlighted && enabled ? colors.chosenItem : Colors.transparent,
+      borderRadius: BorderRadius.circular(Corners.item),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Corners.item),
+        onTap: enabled ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(
+            children: [
+              if (chosen case final chosen?)
+                SizedBox(
+                  width: UiFont.of(context).scale(22),
+                  child: chosen
+                      ? Icon(Icons.check, size: 16, color: colors.primary)
+                      : null,
+                ),
+              if (leading case final leading?) ...[
+                leading,
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Text.rich(
+                  highlightMatches(label, marks, colors),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+              ),
+              if (detail case final detail?) ...[
+                const SizedBox(width: 12),
+                Text(detail, style: _muted(context)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ChoiceRoute<T> extends PopupRoute<Choice<T>> {
@@ -121,10 +283,10 @@ class _ChoiceRoute<T> extends PopupRoute<Choice<T>> {
     Animation<double> secondaryAnimation,
   ) => LayoutBuilder(
     builder: (context, constraints) {
-      final gap = UiFont.of(context).scale(_Metrics.gap);
+      final gap = UiFont.of(context).scale(ChoiceMetrics.gap);
       final below = constraints.maxHeight - anchor.bottom - 2 * gap;
       final above = anchor.top - 2 * gap;
-      final max = UiFont.of(context).scale(_Metrics.maxHeight);
+      final max = UiFont.of(context).scale(ChoiceMetrics.maxHeight);
       final downwards = below >= max || below >= above;
       return CustomSingleChildLayout(
         delegate: _Placement(anchor, gap: gap, downwards: downwards),
@@ -234,7 +396,7 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
     return math.max(0, _shown.indexWhere((e) => e.$1.enabled));
   }
 
-  double get _itemHeight => UiFont.of(context).scale(_Metrics.itemHeight);
+  double get _itemHeight => UiFont.of(context).scale(ChoiceMetrics.itemHeight);
 
   void _onQuery() => setState(() {
     _shown = _filter();
@@ -308,67 +470,42 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
     return KeyEventResult.handled;
   }
 
-  /// Wide enough for the widest item, and at least as wide as the anchor.
-  double _width(BuildContext context, TextStyle? label, TextStyle? muted) {
-    final ui = UiFont.of(context);
-    final direction = Directionality.of(context);
-    double measure(String text, TextStyle? style) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: direction,
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-      return width;
-    }
-
-    var widest = 0.0;
-    for (final c in widget.choices) {
-      var w = measure(c.label, label?.merge(c.labelStyle));
-      if (c.detail case final detail?) w += 12 + measure(detail, muted);
-      if (c.leading != null) w += ui.scale(28);
-      widest = math.max(widest, w);
-    }
-    // The tick, the paddings and a scrollbar.
-    widest += ui.scale(22) + 12 + 2 * 6 + 12;
-    return widest
-        .clamp(
-          math.max(widget.anchorWidth, ui.scale(_Metrics.minWidth)),
-          math.max(widget.anchorWidth, ui.scale(_Metrics.maxWidth)),
-        )
-        .toDouble();
+  ChoiceRow _row((Choice<T>, List<int>) entry, {required bool highlighted}) {
+    final (choice, marks) = entry;
+    return ChoiceRow(
+      label: choice.label,
+      marks: marks,
+      highlighted: highlighted,
+      onTap: () => _pick(choice),
+      chosen: choice.value == widget.selected,
+      leading: choice.leading,
+      detail: choice.detail,
+      labelStyle: choice.labelStyle,
+      enabled: choice.enabled,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final labelStyle = theme.textTheme.bodyMedium;
-    final mutedStyle = theme.textTheme.bodySmall?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
-    final width = _width(context, labelStyle, mutedStyle);
-    final itemHeight = _itemHeight;
+    // Every choice, not only the shown ones: the list keeps its width
+    // while the search narrows it.
+    final width = ChoiceRow.listWidth(context, [
+      for (final c in widget.choices) _row((c, const []), highlighted: false),
+    ], minWidth: widget.anchorWidth);
+    const padding = ChoiceMetrics.padding;
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width, maxHeight: widget.maxHeight),
       child: SizedBox(
         width: width,
-        child: Material(
-          color: colors.surfaceContainerLow,
-          elevation: 3,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Corners.control),
-            side: BorderSide(color: colors.outlineVariant),
-          ),
-          clipBehavior: Clip.antiAlias,
+        child: ChoicePanel(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(padding),
                 child: Focus(
                   onKeyEvent: _key,
                   child: TextField(
@@ -400,7 +537,9 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
                   child: Text(
                     widget.emptyMessage ?? context.l10n.nothingFound,
                     textAlign: TextAlign.center,
-                    style: mutedStyle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 )
               else
@@ -408,73 +547,18 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
                   child: ListView.builder(
                     controller: _scroll,
                     shrinkWrap: true,
-                    padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
-                    itemExtent: itemHeight,
-                    itemCount: _shown.length,
-                    itemBuilder: (context, i) => _item(
-                      context,
-                      _shown[i],
-                      highlighted: i == _highlight,
-                      labelStyle: labelStyle,
-                      mutedStyle: mutedStyle,
+                    padding: const EdgeInsets.fromLTRB(
+                      padding,
+                      0,
+                      padding,
+                      padding,
                     ),
+                    itemExtent: _itemHeight,
+                    itemCount: _shown.length,
+                    itemBuilder: (context, i) =>
+                        _row(_shown[i], highlighted: i == _highlight),
                   ),
                 ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _item(
-    BuildContext context,
-    (Choice<T>, List<int>) entry, {
-    required bool highlighted,
-    required TextStyle? labelStyle,
-    required TextStyle? mutedStyle,
-  }) {
-    final (choice, marks) = entry;
-    final colors = Theme.of(context).colorScheme;
-    final enabled = choice.enabled;
-    final chosen = choice.value == widget.selected;
-    final style = labelStyle
-        ?.merge(choice.labelStyle)
-        .copyWith(
-          color: enabled ? null : colors.onSurface.withValues(alpha: 0.38),
-        );
-    return Material(
-      color: highlighted && enabled ? colors.chosenItem : Colors.transparent,
-      borderRadius: BorderRadius.circular(Corners.item),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Corners.item),
-        onTap: enabled ? () => _pick(choice) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Row(
-            children: [
-              SizedBox(
-                width: UiFont.of(context).scale(22),
-                child: chosen
-                    ? Icon(Icons.check, size: 16, color: colors.primary)
-                    : null,
-              ),
-              if (choice.leading case final leading?) ...[
-                leading,
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: Text.rich(
-                  highlightMatches(choice.label, marks, colors),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: style,
-                ),
-              ),
-              if (choice.detail case final detail?) ...[
-                const SizedBox(width: 12),
-                Text(detail, style: mutedStyle),
-              ],
             ],
           ),
         ),

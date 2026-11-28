@@ -203,20 +203,30 @@ class _SuggestionPrompt extends CodePrompt {
   bool match(String input) => true;
 }
 
+/// The editor places the popup by its preferred size but lays it out with
+/// loose constraints, so the size is also set on the list itself.
 PreferredSizeWidget _completionPopup(
   BuildContext context,
   ValueNotifier<CodeAutocompleteEditingValue> notifier,
   ValueChanged<CodeAutocompleteResult> onSelected,
-) => PreferredSize(
-  preferredSize: CompletionList.sizeFor(notifier.value.prompts.length),
-  child: ValueListenableBuilder(
-    valueListenable: notifier,
-    builder: (context, value, _) => CompletionList(
-      suggestions: [
-        for (final p in value.prompts) (p as _SuggestionPrompt).suggestion,
-      ],
-      selected: value.index,
-      onTap: (i) => onSelected(value.copyWith(index: i).autocomplete),
+) {
+  List<Suggestion> suggestions(CodeAutocompleteEditingValue value) => [
+    for (final p in value.prompts) (p as _SuggestionPrompt).suggestion,
+  ];
+  final size = CompletionList.sizeFor(context, suggestions(notifier.value));
+  return PreferredSize(
+    preferredSize: size,
+    child: ValueListenableBuilder(
+      valueListenable: notifier,
+      builder: (context, value, _) => SizedBox.fromSize(
+        size: size,
+        child: CompletionList(
+          suggestions: suggestions(value),
+          selected: value.index,
+          input: value.input,
+          onTap: (i) => onSelected(value.copyWith(index: i).autocomplete),
+        ),
+      ),
     ),
-  ),
-);
+  );
+}

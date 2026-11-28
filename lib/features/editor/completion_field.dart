@@ -47,6 +47,9 @@ class _CompletionFieldState extends State<CompletionField> {
 
   List<Suggestion> _suggestions = const [];
   int _start = 0;
+
+  /// The typed part of the word, from [_start] to the caret.
+  String _input = '';
   int _selected = 0;
 
   /// The text the suggestions were made for: moving the caret without
@@ -104,6 +107,7 @@ class _CompletionFieldState extends State<CompletionField> {
     setState(() {
       _suggestions = found.suggestions;
       _start = found.start;
+      _input = value.text.substring(found.start, caret);
       _selected = 0;
     });
     _popup.show();
@@ -180,9 +184,10 @@ class _CompletionFieldState extends State<CompletionField> {
       child: TextFieldTapRegion(
         child: ExcludeFocus(
           child: SizedBox.fromSize(
-            size: CompletionList.sizeFor(_suggestions.length),
+            size: CompletionList.sizeFor(context, _suggestions),
             child: CompletionList(
               suggestions: _suggestions,
+              input: _input,
               selected: _selected,
               onTap: _accept,
             ),

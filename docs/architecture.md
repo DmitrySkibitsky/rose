@@ -345,6 +345,12 @@ Enter picks, Escape or a click outside closes. Rows are `UiFont.scale(28)` high 
 text size, the chosen value ticked, and the list as wide as its longest item. The schema
 picker, which ticks several values, is framed the same way.
 
+Completion lists (`CompletionList`: the SQL editor, the WHERE and ORDER BY fields) are built
+from the same `ChoicePanel` and `ChoiceRow`, with the typed part of the word marked, but are
+not a route: the keyboard stays in the text, which keeps taking keys while the list is open.
+A list is as wide as its longest suggestion and up to eight rows high (`CompletionList.sizeFor`);
+the editor's popup must get that size itself, as `re_editor` lays it out with loose constraints.
+
 Every pane of the workspace is a `Panel` (`lib/app/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
 edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'

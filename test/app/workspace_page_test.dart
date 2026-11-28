@@ -152,6 +152,49 @@ void main() {
     await tester.pump();
   }
 
+  /// Types [text] at the editor's caret as the platform's text input does:
+  /// completion opens only for typed text, not for text set in code.
+  Future<void> typeIntoEditor(WidgetTester tester, String text) async {
+    final input = tester.testTextInput;
+    final client = input.log
+        .lastWhere((call) => call.method == 'TextInput.setClient')
+        .arguments[0];
+    final state = Map<String, dynamic>.from(
+      input.log
+              .lastWhere((call) => call.method == 'TextInput.setEditingState')
+              .arguments
+          as Map,
+    );
+    final old = state['text'] as String;
+    final at = state['selectionExtent'] as int;
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.textInput.name,
+      SystemChannels.textInput.codec.encodeMethodCall(
+        MethodCall('TextInputClient.updateEditingStateWithDeltas', [
+          client,
+          {
+            'deltas': [
+              {
+                'oldText': old,
+                'deltaText': text,
+                'deltaStart': at,
+                'deltaEnd': at,
+                'selectionBase': at + text.length,
+                'selectionExtent': at + text.length,
+                'selectionAffinity': 'TextAffinity.downstream',
+                'selectionIsDirectional': false,
+                'composingBase': -1,
+                'composingExtent': -1,
+              },
+            ],
+          },
+        ]),
+      ),
+      (_) {},
+    );
+    await tester.pump();
+  }
+
   Future<void> pressCtrl(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(key);
@@ -167,6 +210,25 @@ void main() {
   }
 
   group('console', () {
+    testDesktop('completions show in a list as large as they need', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      code(tester).text = '';
+      await tester.pump();
+      await typeIntoEditor(tester, 'SEL');
+      await tester.pumpAndSettle();
+      final list = find.byType(CompletionList);
+      expect(list, findsOneWidget);
+      expect(
+        find.descendant(of: list, matching: find.text('SELECT')),
+        findsOneWidget,
+      );
+      final size = tester.getSize(list);
+      expect(size.width, lessThan(450));
+      expect(size.height, lessThan(100));
+    });
+
     testDesktop('a file given on start is saved and opened in a console', (
       tester,
     ) async {
