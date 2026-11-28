@@ -2449,6 +2449,41 @@ void main() {
       expect(find.text('people'), findsWidgets);
     });
 
+    testDesktop('the count of changes leaves the submit icon visible', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await doubleClick(tester, find.text('people'));
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+        ..finish(rows: 2);
+      await tester.pumpAndSettle();
+      tester
+          .state<DataGridState>(
+            find.descendant(
+              of: find.byType(TableDataView),
+              matching: find.byType(DataGrid),
+            ),
+          )
+          .edit((row: 0, column: 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Anna');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      final submit = tester.getRect(find.byIcon(Icons.arrow_upward));
+      final count = tester.getRect(
+        find.descendant(of: find.byType(Badge), matching: find.text('1')),
+      );
+      expect(count.left, greaterThan(submit.center.dx));
+      expect(count.bottom, lessThan(submit.center.dy));
+    });
+
     testDesktop('an edited cell is written with Ctrl+Enter, then reloaded', (
       tester,
     ) async {

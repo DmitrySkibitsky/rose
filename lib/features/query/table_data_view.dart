@@ -745,8 +745,14 @@ class _Toolbar extends ConsumerWidget {
               iconSize: 18,
               visualDensity: VisualDensity.compact,
               onPressed: pending ? onSubmit : null,
+              // Small and past the icon's top right corner: the default
+              // badge covers most of an 18-pixel icon.
               icon: Badge(
                 isLabelVisible: count > 0,
+                largeSize: 11,
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                textStyle: const TextStyle(fontSize: 8, height: 1),
+                offset: const Offset(6, -13),
                 label: Text('$count'),
                 child: const Icon(Icons.arrow_upward),
               ),
