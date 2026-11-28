@@ -3,6 +3,7 @@ import 'package:re_editor/re_editor.dart';
 
 import '../../app/commands.dart';
 import '../../drivers/connection_profile.dart';
+import 'completion_list.dart';
 import 'sql_completion.dart';
 import 'sql_highlight.dart';
 import 'text_positions.dart';
@@ -192,119 +193,16 @@ PreferredSizeWidget _completionPopup(
   BuildContext context,
   ValueNotifier<CodeAutocompleteEditingValue> notifier,
   ValueChanged<CodeAutocompleteResult> onSelected,
-) {
-  const rowHeight = 26.0;
-  final rows = notifier.value.prompts.length.clamp(1, 8);
-  return PreferredSize(
-    preferredSize: Size(360, rows * rowHeight + 8),
-    child: _CompletionList(
-      notifier: notifier,
-      onSelected: onSelected,
-      rowHeight: rowHeight,
+) => PreferredSize(
+  preferredSize: CompletionList.sizeFor(notifier.value.prompts.length),
+  child: ValueListenableBuilder(
+    valueListenable: notifier,
+    builder: (context, value, _) => CompletionList(
+      suggestions: [
+        for (final p in value.prompts) (p as _SuggestionPrompt).suggestion,
+      ],
+      selected: value.index,
+      onTap: (i) => onSelected(value.copyWith(index: i).autocomplete),
     ),
-  );
-}
-
-class _CompletionList extends StatefulWidget {
-  const _CompletionList({
-    required this.notifier,
-    required this.onSelected,
-    required this.rowHeight,
-  });
-
-  final ValueNotifier<CodeAutocompleteEditingValue> notifier;
-  final ValueChanged<CodeAutocompleteResult> onSelected;
-  final double rowHeight;
-
-  @override
-  State<_CompletionList> createState() => _CompletionListState();
-}
-
-class _CompletionListState extends State<_CompletionList> {
-  final ScrollController _scroll = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.notifier.addListener(_keepSelectedVisible);
-  }
-
-  @override
-  void dispose() {
-    widget.notifier.removeListener(_keepSelectedVisible);
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _keepSelectedVisible() {
-    if (!_scroll.hasClients) return;
-    final top = widget.notifier.value.index * widget.rowHeight;
-    final view = _scroll.position.viewportDimension;
-    if (top < _scroll.offset) {
-      _scroll.jumpTo(top);
-    } else if (top + widget.rowHeight > _scroll.offset + view) {
-      _scroll.jumpTo(top + widget.rowHeight - view);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Material(
-      elevation: 6,
-      borderRadius: BorderRadius.circular(6),
-      color: colors.surfaceContainerHigh,
-      child: ValueListenableBuilder(
-        valueListenable: widget.notifier,
-        builder: (context, value, _) => ListView.builder(
-          controller: _scroll,
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          itemExtent: widget.rowHeight,
-          itemCount: value.prompts.length,
-          itemBuilder: (context, i) {
-            final prompt = value.prompts[i] as _SuggestionPrompt;
-            final s = prompt.suggestion;
-            return InkWell(
-              onTap: () =>
-                  widget.onSelected(value.copyWith(index: i).autocomplete),
-              child: Container(
-                color: i == value.index
-                    ? colors.primary.withValues(alpha: 0.18)
-                    : null,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      switch (s.kind) {
-                        SuggestionKind.keyword => Icons.code,
-                        SuggestionKind.table => Icons.table_chart_outlined,
-                        SuggestionKind.column => Icons.view_column_outlined,
-                      },
-                      size: 14,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        s.word,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontFamily: 'monospace'),
-                      ),
-                    ),
-                    Text(
-                      s.detail,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
+  ),
+);
