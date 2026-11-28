@@ -76,6 +76,14 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   work from `initState` in a post-frame callback.
 - Tabs live in an `IndexedStack`; hidden ones are wrapped in `ExcludeFocus`. The active
   console's editor takes the focus when its tab comes to the front.
+- Widget tests that build the SQL editor run with
+  `variant: TargetPlatformVariant.only(TargetPlatform.linux)` (`testDesktop` in
+  `test/app/workspace_page_test.dart`): `re_editor` picks a mobile code path on the test default
+  platform (Android), where Enter handling swallows Ctrl+Enter. Its platform flags are computed
+  once per test isolate, so every editor test in a file must use the variant. `re_editor` draws
+  text itself: assert on `controller.text`, not with `find.text`.
+- The workspace is a `FocusScope` inside its `Shortcuts`: a widget that drops the focus (the
+  editor does on a click elsewhere) must not leave it above the shortcuts.
 - `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
 - `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up

@@ -46,6 +46,7 @@ their own tables. Locally: `make pg-start`, then
 `WINGBASE_PG=postgres://wingbase:wingbase@127.0.0.1:55432/wingbase make test`. CI runs them
 against a `postgres:17` service container.
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
+| `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
 
 Performance numbers only mean something in profile or release mode; the overlay says so in a debug
 build.
@@ -62,7 +63,9 @@ the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.
 | Ctrl+T                      | new console on the current data source |
 | Ctrl+F4, Ctrl+W             | close the tab |
 | Alt+Left/Right, Ctrl+(Shift+)Tab | previous / next tab |
-| Ctrl+Enter                  | run the editor text, or only the selection; reload a table tab |
+| Ctrl+Enter                  | run the selection, else the statement at the caret; reload a table tab |
+| Ctrl+Shift+Enter            | run every statement in the console |
+| Ctrl+H                      | query history of the console's data source (type to search, Enter to insert) |
 | Ctrl+F2                     | stop the running query |
 | Ctrl+F5                     | refresh the schema of the current data source |
 | Ctrl+= / Ctrl+- / Ctrl+0    | zoom the interface / reset to 100% |
@@ -70,7 +73,9 @@ the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.
 | Shift+Enter                 | value panel for the current cell (in the grid) |
 | Ctrl+C                      | copy the selected cells as TSV (in the grid) |
 
-All bindings live in `defaultShortcuts` (`lib/app/commands.dart`).
+All bindings live in `defaultShortcuts` (`lib/app/commands.dart`); they win over the SQL
+editor's own bindings. Completion pops up while typing (tables after FROM/JOIN, columns after
+`alias.`, keywords elsewhere); arrows and Enter pick, Escape closes.
 
 A result pauses after 100,000 rows; **Fetch more** and **Fetch all** continue it, a new run
 closes it.

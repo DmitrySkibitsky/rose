@@ -70,16 +70,16 @@ Goal: the same workflow against a PostgreSQL server.
 - [x] CI service container and driver tests against it
 - [x] Passwords in the desktop keyring (Secret Service over D-Bus)
 
-## M5 — SQL editor
+## M5 — SQL editor ✅
 
 Goal: writing SQL is comfortable.
 
-- [ ] Spike: `re_editor` on a 10,000-line file (typing latency, scrolling); decide or look
-      further
-- [ ] Syntax highlighting for SQLite and PostgreSQL dialects
-- [ ] Completion: keywords, tables, columns, aliases in the current statement
-- [ ] Run the statement under the cursor or the selection
-- [ ] Query history per connection, searchable
+- [x] Spike: `re_editor` on a 10,000-line file (`make bench-editor`); adopted, see
+      architecture.md for the numbers and the open risk
+- [x] Syntax highlighting for SQLite and PostgreSQL dialects
+- [x] Completion: keywords, tables, columns, aliases in the current statement
+- [x] Run the statement under the cursor or the selection
+- [x] Query history per connection, searchable
 
 ## M6 — Editing data
 

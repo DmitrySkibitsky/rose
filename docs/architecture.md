@@ -202,9 +202,16 @@ of SQL): a keystroke in the middle of the script costs about 5 ms of UI time at 
 without highlighting. Known risk: single frames of 0.2–0.6 s after the first edit of a very
 large script (highlighting and layout of the whole text); measure again with the window on
 screen before optimizing. A hidden window gets almost no frames, so frame rates measured then
-mean nothing; UI time per frame still does. Completion begins with tokens and the cached catalog, not
-with a full SQL parser; a real parser (for SQLite, `sqlparser`) comes when completion needs scope
-information.
+mean nothing; UI time per frame still does. Completion (`lib/features/editor/sql_completion.dart`) reads tokens, not a full SQL parser: the
+statement at the caret gives the table references (`FROM a x, b AS y JOIN c`, `UPDATE`,
+`INTO`) and the place of the word decides between tables, an alias's columns, and columns plus
+keywords. Tables come from the profile's default schema; columns load lazily through the queued
+`SchemaReader`. A real parser (for SQLite, `sqlparser`) comes when completion needs scope
+information (subqueries, CTE columns).
+
+Keyboard: the app's commands (`defaultShortcuts`) are removed from the editor's own bindings, so
+Ctrl+Enter runs instead of inserting a line break. The editor lets the focus go on a click
+elsewhere; the workspace is a `FocusScope` inside the shortcuts, so commands keep working.
 
 ## Platform
 
