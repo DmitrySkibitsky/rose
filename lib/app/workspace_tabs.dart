@@ -35,6 +35,11 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   /// Moves the tabs' content, with its state, when the placement changes.
   final _content = GlobalKey();
 
+  /// Keep each tab's content when the tab changes place: [IndexedStack]
+  /// wraps its children in widgets without keys, so a local key would only
+  /// be matched within the same place.
+  final _tabKeys = <String, GlobalKey>{};
+
   /// The tab list takes the keyboard when clicked: arrows switch tabs and
   /// typing searches their titles.
   final _focus = FocusNode(debugLabel: 'workspace tabs');
@@ -144,6 +149,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     final workspace = ref.watch(workspaceProvider);
     final placement = ref.watch(settingsProvider.select((s) => s.tabPlacement));
     final tabs = workspace.tabs;
+    _tabKeys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
     if (tabs.isEmpty) {
       return Center(
         child: Text(
@@ -163,7 +169,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
         children: [
           for (final (i, tab) in tabs.indexed)
             KeyedSubtree(
-              key: ValueKey(tab.id),
+              key: _tabKeys.putIfAbsent(tab.id, GlobalKey.new),
               // Hidden tabs keep their state but must not take focus or
               // keyboard shortcuts.
               child: ExcludeFocus(

@@ -212,7 +212,8 @@ A table tab names its schema only when its data source shows more than one
 The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
 the titles (`lib/features/search/speed_search.dart`, shared with the tree), Enter hands the
 keyboard to the content. The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
-(an editor's text, a fetched result) instead of rebuilding it.
+(an editor's text, a fetched result) instead of rebuilding it; each tab's content has one too,
+so a tab keeps its state when it changes place.
 
 ## Commands and shortcuts
 

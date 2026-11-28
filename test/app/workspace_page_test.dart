@@ -761,6 +761,20 @@ void main() {
       });
     }
 
+    testDesktop('closing a tab keeps what the tabs after it hold', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      final workspace = container.read(workspaceProvider.notifier);
+      final first = container.read(workspaceProvider).tabs.single;
+      workspace.openConsole(db.profiles().single);
+      await tester.pumpAndSettle();
+      await typeSql(tester, 'SELECT 42');
+      workspace.close(first.id);
+      await tester.pumpAndSettle();
+      expect(code(tester).text, 'SELECT 42');
+    });
+
     testDesktop('moving the tabs keeps what the console holds', (tester) async {
       final container = await pumpApp(tester);
       await typeSql(tester, 'SELECT 42');
