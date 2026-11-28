@@ -99,6 +99,12 @@ class ColumnHeaderHit extends GridHit {
   final int column;
 }
 
+/// A column's sort icon, at the right end of its header.
+class ColumnSortHit extends GridHit {
+  const ColumnSortHit(this.column);
+  final int column;
+}
+
 /// The right edge of a column header: dragging it resizes the column.
 class ColumnEdgeHit extends GridHit {
   const ColumnEdgeHit(this.column);

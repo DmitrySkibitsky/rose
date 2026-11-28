@@ -9,6 +9,8 @@ import '../../app/app_theme.dart';
 import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
 import '../../app/tab_focus.dart';
+import '../../core/order_by.dart';
+import '../../core/sorting.dart';
 import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
@@ -283,6 +285,42 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
   }
 
+  /// A click on [column]'s sort icon: the column's next direction goes into
+  /// ORDER BY, alone or, with [add], after the columns sorted already, and
+  /// the first page is read again. The WHERE stays the applied one. Waits
+  /// while changes are pending.
+  Future<void> _sort(String column, {required bool add}) async {
+    final query = ref.read(queryTabProvider(widget.tab.id));
+    if (query.isRunning) return;
+    // The rows read again would drop the pending changes, as paging would.
+    if (ref.read(tableEditorProvider(_editorKey)).hasChanges) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Submit or revert the changes to sort the rows'),
+        ),
+      );
+      return;
+    }
+    final applied = query.filter;
+    final current = parseOrderBy(applied.orderBy)
+        .where((t) => t.sorts(column))
+        .firstOrNull
+        ?.direction;
+    final orderBy = sortColumn(
+      applied.orderBy,
+      column,
+      written: switch (_query.dialect) {
+        final dialect? => typedName(column, dialect),
+        null => column,
+      },
+      direction: SortDirection.after(current),
+      keepOthers: add,
+    );
+    _orderBy.text = orderBy;
+    _query.setFilter((where: applied.where, orderBy: orderBy));
+    await _showPage(0);
+  }
+
   /// A column name as the filter fields insert it.
   String _typedColumn(Suggestion column) => switch (_query.dialect) {
     final dialect? => typedName(column.word, dialect),
@@ -331,6 +369,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       child: ResultPanel(
         tabId: widget.tab.id,
         editor: _editorKey,
+        onSort: _sort,
         toolbar: (controls) {
           _controls = controls;
           return Column(

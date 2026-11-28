@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/sorting.dart';
 import '../core/table_data.dart';
 import '../core/table_edits.dart' show CellChange;
 import '../core/tsv.dart';
@@ -16,6 +17,7 @@ import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'render_data_grid.dart';
 
+export '../core/sorting.dart';
 export '../core/tsv.dart' show TsvCopy;
 export '../core/table_edits.dart' show CellChange;
 export 'grid_selection.dart' show CellPosition, GridSelection, SelectionKind;
@@ -46,6 +48,8 @@ class DataGrid extends StatefulWidget {
     this.canEditColumn,
     this.emptyMessage = 'No rows',
     this.firstRowNumber = 1,
+    this.columnSorts,
+    this.onSort,
   });
 
   final TableData data;
@@ -89,6 +93,14 @@ class DataGrid extends StatefulWidget {
   /// The number shown beside the first row.
   final int firstRowNumber;
 
+  /// How each column is sorted, null for an unsorted one. When set, every
+  /// header shows a sort icon at its right end, which [onSort] answers.
+  final List<ColumnSort?>? columnSorts;
+
+  /// A click on [column]'s sort icon; [add] when Shift was held, to sort on
+  /// the column as well as on the others instead of on it alone.
+  final void Function(int column, {required bool add})? onSort;
+
   @override
   State<DataGrid> createState() => DataGridState();
 }
@@ -114,6 +126,7 @@ class DataGridState extends State<DataGrid> {
 
   _Drag _drag = _Drag.none;
   int? _hoverEdge;
+  bool _hoverSort = false;
   ({int column, double startX, double startWidth})? _resize;
   ({int column, Duration time})? _lastEdgeDown;
   ({CellPosition cell, Duration time})? _lastCellDown;
@@ -273,6 +286,8 @@ class DataGridState extends State<DataGrid> {
           startWidth: _layout.widthOf(column),
         );
         _drag = _Drag.resize;
+      case ColumnSortHit(:final column):
+        widget.onSort?.call(column, add: shift);
       case CellHit(:final cell):
         final last = _lastCellDown;
         if (!shift &&
@@ -352,7 +367,13 @@ class DataGridState extends State<DataGrid> {
   void _handleHover(PointerHoverEvent event) {
     final hit = _renderGrid?.hitAt(event.localPosition);
     final edge = hit is ColumnEdgeHit ? hit.column : null;
-    if (edge != _hoverEdge) setState(() => _hoverEdge = edge);
+    final sort = hit is ColumnSortHit;
+    if (edge != _hoverEdge || sort != _hoverSort) {
+      setState(() {
+        _hoverEdge = edge;
+        _hoverSort = sort;
+      });
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -729,11 +750,16 @@ class DataGridState extends State<DataGrid> {
                     return MouseRegion(
                       cursor: _hoverEdge != null || _drag == _Drag.resize
                           ? SystemMouseCursors.resizeColumn
+                          : _hoverSort
+                          ? SystemMouseCursors.click
                           : MouseCursor.defer,
                       onHover: _handleHover,
                       onExit: (_) {
-                        if (_hoverEdge != null) {
-                          setState(() => _hoverEdge = null);
+                        if (_hoverEdge != null || _hoverSort) {
+                          setState(() {
+                            _hoverEdge = null;
+                            _hoverSort = false;
+                          });
                         }
                       },
                       child: Listener(
@@ -758,6 +784,7 @@ class DataGridState extends State<DataGrid> {
                           stats: widget.stats,
                           cellChange: widget.cellChange,
                           dataRevision: widget.dataRevision,
+                          columnSorts: widget.columnSorts,
                         ),
                       ),
                     );
@@ -788,6 +815,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     this.stats,
     this.cellChange,
     this.dataRevision = 0,
+    this.columnSorts,
   });
 
   final TableData data;
@@ -803,6 +831,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   final GridPaintStats? stats;
   final CellChange Function(int row, int column)? cellChange;
   final int dataRevision;
+  final List<ColumnSort?>? columnSorts;
 
   @override
   RenderDataGrid createRenderObject(BuildContext context) {
@@ -818,6 +847,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       stats: stats,
       cellChange: cellChange,
       firstRowNumber: firstRowNumber,
+      columnSorts: columnSorts,
     )..dataRevision = dataRevision;
   }
 
@@ -836,6 +866,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       ..textMode = textMode
       ..stats = stats
       ..cellChange = cellChange
-      ..dataRevision = dataRevision;
+      ..dataRevision = dataRevision
+      ..columnSorts = columnSorts;
   }
 }

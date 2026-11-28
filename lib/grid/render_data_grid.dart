@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../core/sorting.dart';
 import '../core/table_data.dart';
 import '../core/table_edits.dart' show CellChange;
 import 'column_fitting.dart';
@@ -53,6 +54,7 @@ class RenderDataGrid extends RenderBox {
     this.cellChange,
     this.stats,
     this._firstRowNumber = 1,
+    this._columnSorts,
   }) : _layout = columnLayout,
        _rowCount = _data.rowCount {
     _updateStyleObjects();
@@ -130,6 +132,33 @@ class RenderDataGrid extends RenderBox {
     for (final c in columns) {
       _headerCache.remove(c)?.dispose();
     }
+  }
+
+  /// How each column is sorted, null for an unsorted one; when the list is
+  /// null, headers show no sort icon.
+  List<ColumnSort?>? get columnSorts => _columnSorts;
+  List<ColumnSort?>? _columnSorts;
+  set columnSorts(List<ColumnSort?>? value) {
+    final old = _columnSorts;
+    if (listEquals(value, old)) return;
+    _columnSorts = value;
+    if (value == null || old == null || value.length != old.length) {
+      for (final header in _headerCache.values) {
+        header.dispose();
+      }
+      _headerCache.clear();
+    } else {
+      // A sorted column's header makes room for its order.
+      for (var c = 0; c < value.length; c++) {
+        if (value[c] != old[c]) _headerCache.remove(c)?.dispose();
+      }
+    }
+    markNeedsPaint();
+  }
+
+  ColumnSort? _sortOf(int column) {
+    final sorts = _columnSorts;
+    return sorts != null && column < sorts.length ? sorts[column] : null;
   }
 
   GridStyle get style => _style;
@@ -240,7 +269,7 @@ class RenderDataGrid extends RenderBox {
     capacity: 600,
     onEvict: _disposeParagraph,
   );
-  final Map<int, ui.Paragraph> _headerCache = {};
+  final Map<int, _HeaderText> _headerCache = {};
 
   GlyphAtlas? _atlas;
   late int _cellGlyphStyle;
@@ -263,6 +292,11 @@ class RenderDataGrid extends RenderBox {
   final Paint _selectionBorderPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2;
+  final Paint _sortIconPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
 
   late ui.ParagraphStyle _leftStyle;
   late ui.ParagraphStyle _rightStyle;
@@ -270,6 +304,7 @@ class RenderDataGrid extends RenderBox {
   late ui.TextStyle _nullText;
   late ui.TextStyle _headerNameText;
   late ui.TextStyle _headerTypeText;
+  late ui.TextStyle _sortOrderText;
   late ui.TextStyle _rowNumberText;
   late int _textColor;
   late int _nullColor;
@@ -316,6 +351,12 @@ class RenderDataGrid extends RenderBox {
       color: _style.mutedText,
       fontFamily: _style.fontFamily,
       fontSize: _style.fontSize - 2,
+    );
+    _sortOrderText = ui.TextStyle(
+      color: _style.selectionBorder,
+      fontFamily: _style.fontFamily,
+      fontSize: _style.fontSize - 3,
+      fontFeatures: _tabular,
     );
     _rowNumberText = ui.TextStyle(
       color: _style.mutedText,
@@ -381,20 +422,33 @@ class RenderDataGrid extends RenderBox {
   }
 
   /// A column's name and, after it on the same line, its type in smaller
-  /// muted text; a narrow column cuts the type first.
-  ui.Paragraph _buildHeader(ColumnSpec spec, double width) {
-    final builder = ui.ParagraphBuilder(_leftStyle)
-      ..pushStyle(_headerNameText)
-      ..addText(
-        spec.name.length > maxCellTextLength
-            ? spec.name.substring(0, maxCellTextLength)
-            : spec.name,
-      )
-      ..pop()
-      ..pushStyle(_headerTypeText)
-      ..addText('$headerTypeGap${headerTypeLabel(spec)}');
-    return builder.build()
-      ..layout(ui.ParagraphConstraints(width: math.max(0, width)));
+  /// muted text, in [width]; a narrow column cuts the type first. The name
+  /// stops before the sort icon, when headers show one; the type may run
+  /// under it.
+  _HeaderText _buildHeader(int column, double width) {
+    final spec = _data.columns[column];
+    final order = switch (_sortOf(column)?.order) {
+      final order? => _buildParagraph(_leftStyle, _sortOrderText, '$order', 40),
+      null => null,
+    };
+    final icon = _columnSorts == null
+        ? 0.0
+        : sortIconGap +
+              sortIconWidth(_style) +
+              (order?.maxIntrinsicWidth.ceilToDouble() ?? 0);
+    final name = _buildParagraph(
+      _leftStyle,
+      _headerNameText,
+      spec.name,
+      width - icon,
+    );
+    final type = _buildParagraph(
+      _leftStyle,
+      _headerTypeText,
+      '$headerTypeGap${headerTypeLabel(spec)}',
+      width - name.longestLine,
+    );
+    return _HeaderText(name, type, order);
   }
 
   bool get _overBudget => _textStopwatch.elapsedMicroseconds > textBudgetMicros;
@@ -462,7 +516,13 @@ class RenderDataGrid extends RenderBox {
       final edge = columnEdgeAt(local);
       if (edge != null) return ColumnEdgeHit(edge);
       if (_layout.length == 0 || x >= _layout.totalWidth) return const NoHit();
-      return ColumnHeaderHit(_layout.columnAt(x));
+      final column = _layout.columnAt(x);
+      if (_columnSorts != null &&
+          x >= _sortIconLeft(column) - sortIconGap / 2 &&
+          x < _layout.endOf(column) - _style.cellPadding / 2) {
+        return ColumnSortHit(column);
+      }
+      return ColumnHeaderHit(column);
     }
     final y = local.dy - _style.headerHeight + _verticalOffset.pixels;
     final row = (y / _style.rowHeight).floor();
@@ -963,6 +1023,63 @@ class RenderDataGrid extends RenderBox {
     canvas.restore();
   }
 
+  /// Where [column]'s name ends in its header, in content coordinates;
+  /// null until the header was painted.
+  @visibleForTesting
+  double? headerNameEnd(int column) => switch (_headerCache[column]) {
+    final header? =>
+      _layout.startOf(column) + _style.cellPadding + header.name.longestLine,
+    null => null,
+  };
+
+  @visibleForTesting
+  double sortIconLeft(int column) => _sortIconLeft(column);
+
+  /// Where [column]'s sort icon starts, in content coordinates: at the
+  /// right end of its header, before its order.
+  double _sortIconLeft(int column) =>
+      (_layout.endOf(column) -
+              _style.cellPadding -
+              (_headerCache[column]?.orderWidth ?? 0) -
+              sortIconWidth(_style))
+          .roundToDouble();
+
+  /// An arrow up or down, or a muted pair of chevrons for an unsorted
+  /// column, [size] logical pixels wide, centred on [center].
+  void _paintSortIcon(
+    Canvas canvas,
+    Offset center,
+    double size,
+    ColumnSort? sort,
+  ) {
+    final half = size / 2;
+    final wing = size * 0.35;
+    final path = Path();
+    switch (sort?.direction) {
+      case null:
+        for (final sign in const [-1.0, 1.0]) {
+          path
+            ..moveTo(center.dx - wing, center.dy + sign * size * 0.12)
+            ..lineTo(center.dx, center.dy + sign * half * 0.85)
+            ..lineTo(center.dx + wing, center.dy + sign * size * 0.12);
+        }
+      case final direction:
+        // The arrow points the way the values grow.
+        final sign = direction == SortDirection.ascending ? -1.0 : 1.0;
+        final tip = center.dy + sign * half;
+        path
+          ..moveTo(center.dx, center.dy - sign * half)
+          ..lineTo(center.dx, tip)
+          ..moveTo(center.dx - wing, tip - sign * wing)
+          ..lineTo(center.dx, tip)
+          ..lineTo(center.dx + wing, tip - sign * wing);
+    }
+    _sortIconPaint.color = sort == null
+        ? _style.mutedText
+        : _style.selectionBorder;
+    canvas.drawPath(path, _sortIconPaint);
+  }
+
   void _paintHeader(
     Canvas canvas,
     Rect area,
@@ -986,13 +1103,57 @@ class RenderDataGrid extends RenderBox {
         _fillPaint.color = _style.selectionFill;
         canvas.drawRect(Rect.fromLTWH(x, 0, width, area.height), _fillPaint);
       }
-      final spec = _data.columns[column];
-      final textWidth = width - 2 * padding;
-      final label = _headerCache[column] ??= _buildHeader(spec, textWidth);
-      canvas.drawParagraph(
-        label,
-        Offset(x + padding, ((area.height - label.height) / 2).roundToDouble()),
+      final header = _headerCache[column] ??= _buildHeader(
+        column,
+        width - 2 * padding,
       );
+      final nameTop = ((area.height - header.name.height) / 2).roundToDouble();
+      canvas.drawParagraph(header.name, Offset(x + padding, nameTop));
+      // On the name's baseline.
+      canvas.drawParagraph(
+        header.type,
+        Offset(
+          x + padding + header.name.longestLine,
+          nameTop +
+              header.name.alphabeticBaseline -
+              header.type.alphabeticBaseline,
+        ),
+      );
+      if (_columnSorts != null) {
+        final iconLeft = area.left + _sortIconLeft(column) - scrollX;
+        // Over the type, which may run under the icon.
+        final under = Rect.fromLTRB(
+          iconLeft - sortIconGap / 2,
+          0,
+          x + width - 1,
+          area.height,
+        );
+        _fillPaint.color = _style.header;
+        canvas.drawRect(under, _fillPaint);
+        if (selected != null &&
+            column >= selected.first &&
+            column <= selected.last) {
+          _fillPaint.color = _style.selectionFill;
+          canvas.drawRect(under, _fillPaint);
+        }
+        final size = sortIconWidth(_style);
+        final sort = _sortOf(column);
+        _paintSortIcon(
+          canvas,
+          Offset(iconLeft + size / 2, (area.height / 2).roundToDouble()),
+          size,
+          sort,
+        );
+        if (header.order case final order?) {
+          canvas.drawParagraph(
+            order,
+            Offset(
+              iconLeft + size,
+              nameTop + header.name.height - order.height,
+            ),
+          );
+        }
+      }
       final lineX = (x + width).floorToDouble() - 0.5;
       canvas.drawLine(Offset(lineX, 0), Offset(lineX, area.height), _linePaint);
     }
@@ -1083,5 +1244,24 @@ class _ParagraphList {
         Offset(_positions[i * 2], _positions[i * 2 + 1]),
       );
     }
+  }
+}
+
+/// A column header's text, laid out for the column's width.
+class _HeaderText {
+  _HeaderText(this.name, this.type, this.order);
+
+  final ui.Paragraph name;
+  final ui.Paragraph type;
+
+  /// The column's place among the sorted columns, when there are several.
+  final ui.Paragraph? order;
+
+  double get orderWidth => order?.maxIntrinsicWidth.ceilToDouble() ?? 0;
+
+  void dispose() {
+    name.dispose();
+    type.dispose();
+    order?.dispose();
   }
 }

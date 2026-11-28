@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/order_by.dart';
 import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
@@ -34,6 +35,7 @@ class ResultPanel extends ConsumerStatefulWidget {
     this.sql,
     this.editor,
     this.toolbar,
+    this.onSort,
   });
 
   final String tabId;
@@ -46,6 +48,10 @@ class ResultPanel extends ConsumerStatefulWidget {
 
   /// The executed text, to show an error's line and column.
   final String Function()? sql;
+
+  /// Sorts on a column from its header's sort icon, for a table tab: the
+  /// icons show how the applied ORDER BY sorts each column.
+  final void Function(String column, {required bool add})? onSort;
 
   @override
   ConsumerState<ResultPanel> createState() => _ResultPanelState();
@@ -242,6 +248,18 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
                 : null,
             canEditColumn: _editor?.canEditColumn,
             firstRowNumber: (state.page?.offset ?? 0) + 1,
+            columnSorts: widget.onSort == null
+                ? null
+                : columnSorts(state.filter.orderBy, [
+                    for (final c in table.columns) c.name,
+                  ]),
+            onSort: switch (widget.onSort) {
+              final sort? => (column, {required add}) => sort(
+                table.columns[column].name,
+                add: add,
+              ),
+              null => null,
+            },
             emptyMessage: state.filter.where.trim().isEmpty
                 ? 'No rows'
                 : 'No rows match the filter',

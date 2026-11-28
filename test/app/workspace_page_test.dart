@@ -29,6 +29,7 @@ import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/drivers/schema.dart';
 import 'package:wingbase/grid/data_grid.dart';
+import 'package:wingbase/grid/render_data_grid.dart';
 import 'package:wingbase/main.dart' show WingbaseApp;
 import 'package:wingbase/state/color_themes.dart';
 import 'package:wingbase/state/connection_providers.dart';
@@ -1357,6 +1358,83 @@ void main() {
           find.descendant(of: field, matching: find.byType(TextField)),
         )
         .controller!;
+
+    testDesktop('a sort icon writes ORDER BY and applies it', (tester) async {
+      await openPeople(tester);
+      Future<void> clickSort(int column, {bool shift = false}) async {
+        final render = tester.allRenderObjects
+            .whereType<RenderDataGrid>()
+            .single;
+        if (shift) {
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        }
+        await tester.tapAt(
+          render.localToGlobal(
+            Offset(
+              render.gutterWidth + render.sortIconLeft(column) + 2,
+              render.style.headerHeight / 2,
+            ),
+          ),
+        );
+        if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pump();
+        fake
+          ..emit(const QueryColumns(['id', 'name']))
+          ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+          ..finish(rows: 2);
+        await tester.pumpAndSettle();
+      }
+
+      String orderBy() => fieldText(tester, orderByField()).text;
+
+      await clickSort(1);
+      expect(orderBy(), 'name ASC');
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "people" ORDER BY name ASC\nLIMIT 1001',
+      );
+      await clickSort(0, shift: true);
+      expect(orderBy(), 'name ASC, id ASC');
+      await clickSort(1);
+      expect(orderBy(), 'name DESC', reason: 'without Shift it sorts alone');
+      await clickSort(1);
+      expect(orderBy(), '');
+      expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 1001');
+    });
+
+    testDesktop('a sort icon waits while changes are pending', (tester) async {
+      await openPeople(tester);
+      tester
+          .state<DataGridState>(
+            find.descendant(
+              of: find.byType(TableDataView),
+              matching: find.byType(DataGrid),
+            ),
+          )
+          .edit((row: 0, column: 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Anna');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      final before = fake.executed.length;
+
+      final render = tester.allRenderObjects.whereType<RenderDataGrid>().single;
+      await tester.tapAt(
+        render.localToGlobal(
+          Offset(
+            render.gutterWidth + render.sortIconLeft(1) + 2,
+            render.style.headerHeight / 2,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(fake.executed, hasLength(before));
+      expect(fieldText(tester, orderByField()).text, isEmpty);
+      expect(
+        find.text('Submit or revert the changes to sort the rows'),
+        findsOneWidget,
+      );
+    });
 
     Finder suggestion(String word) => find.descendant(
       of: find.byType(CompletionList),

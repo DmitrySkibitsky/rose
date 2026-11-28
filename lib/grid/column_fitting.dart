@@ -15,8 +15,16 @@ const headerTypeGap = '  ';
 String headerTypeLabel(ColumnSpec spec) =>
     spec.nullable ? '${spec.kind.label} · null' : spec.kind.label;
 
+/// The width of a header's sort icon, in logical pixels.
+double sortIconWidth(GridStyle style) =>
+    (style.fontSize * 0.85).roundToDouble();
+
+/// The space between a column's name and its sort icon, in logical pixels.
+const sortIconGap = 4.0;
+
 /// Sizes columns to their content: the widest of the header and the sampled
-/// values, within [minWidth] and [maxWidth].
+/// values, within [minWidth] and [maxWidth]. A header's sort icon needs no
+/// room of its own: it is narrower than any type, which it may cover.
 class ColumnFitter {
   ColumnFitter(GridStyle style)
     : _padding = style.cellPadding,

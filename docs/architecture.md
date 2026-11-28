@@ -460,6 +460,18 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
   complete the table's column names (`CompletionField`, the editor's popup list); a name goes
   in bare only when the database reads it back unchanged and it is no keyword, so
   PostgreSQL's `UserId` is inserted as `"UserId"`.
+- **Sorting** from the headers: every column header of a table tab has a sort icon at its right
+  end, showing how the applied ORDER BY sorts the column (an arrow up or down, a muted pair of
+  chevrons when it does not; with several sorted columns, its place in ORDER BY). A click goes
+  ascending, descending, unsorted, sorting on that column alone; Shift+click keeps the other
+  terms. The new ORDER BY is written into the field with an explicit `ASC` or `DESC` and
+  applied from the first page, with the WHERE that is applied, not the one typed. Terms the
+  click does not touch stay as written; a term counts as the column's when it is the column's
+  name, maybe qualified, bare in any case or quoted exactly (`lib/core/order_by.dart`), so an
+  ORDER BY typed by hand shows on the icons too. Like paging, sorting waits while changes are
+  pending. The grid knows only each column's `ColumnSort` and reports the click
+  (`DataGrid.columnSorts`, `onSort`); the name stops before the icon, the type may run under
+  it, so the icon takes no width of its own when columns are fitted.
 
 ## Platform
 
