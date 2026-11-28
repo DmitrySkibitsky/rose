@@ -14,6 +14,9 @@ class GridStyle {
     required this.nullText,
     required this.selectionFill,
     required this.selectionBorder,
+    required this.modifiedFill,
+    required this.insertedFill,
+    required this.deletedFill,
     this.rowHeight = 28,
     this.headerHeight = 44,
     this.cellPadding = 8,
@@ -42,6 +45,9 @@ class GridStyle {
       nullText: s.outline,
       selectionFill: s.primary.withValues(alpha: 0.16),
       selectionBorder: s.primary,
+      modifiedFill: const Color(0x4D3D7DFF),
+      insertedFill: const Color(0x4D2EAA4F),
+      deletedFill: const Color(0x40E5484D),
     );
   }
 
@@ -55,6 +61,11 @@ class GridStyle {
   final Color nullText;
   final Color selectionFill;
   final Color selectionBorder;
+
+  /// Backgrounds of cells with changes not written to the database yet.
+  final Color modifiedFill;
+  final Color insertedFill;
+  final Color deletedFill;
 
   final double rowHeight;
   final double headerHeight;
@@ -74,6 +85,9 @@ class GridStyle {
       other.nullText == nullText &&
       other.selectionFill == selectionFill &&
       other.selectionBorder == selectionBorder &&
+      other.modifiedFill == modifiedFill &&
+      other.insertedFill == insertedFill &&
+      other.deletedFill == deletedFill &&
       other.rowHeight == rowHeight &&
       other.headerHeight == headerHeight &&
       other.cellPadding == cellPadding &&
@@ -91,6 +105,9 @@ class GridStyle {
     nullText,
     selectionFill,
     selectionBorder,
+    modifiedFill,
+    insertedFill,
+    deletedFill,
     rowHeight,
     headerHeight,
     cellPadding,

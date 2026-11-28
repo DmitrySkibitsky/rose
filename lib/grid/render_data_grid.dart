@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../core/table_data.dart';
+import '../core/table_edits.dart' show CellChange;
 import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'frame_cache.dart';
@@ -49,6 +50,7 @@ class RenderDataGrid extends RenderBox {
     required this._selection,
     required this._devicePixelRatio,
     this._textMode = GridTextMode.atlas,
+    this.cellChange,
     this.stats,
   }) : _layout = columnLayout,
        _rowCount = _data.rowCount {
@@ -180,6 +182,21 @@ class RenderDataGrid extends RenderBox {
 
   /// Optional sink for paint timings, read by the performance overlay.
   GridPaintStats? stats;
+
+  /// How each cell differs from the database, for tables being edited.
+  CellChange Function(int row, int column)? cellChange;
+
+  /// Changes when values of [data] change in place (edits): the cached
+  /// text of its cells is dropped.
+  int get dataRevision => _dataRevision;
+  int _dataRevision = 0;
+  set dataRevision(int value) {
+    if (value == _dataRevision) return;
+    _dataRevision = value;
+    _cellRuns.clear();
+    _cellParagraphs.clear();
+    markNeedsPaint();
+  }
 
   /// Width of the row-number gutter, wide enough for the largest number.
   double get gutterWidth {
@@ -729,6 +746,55 @@ class RenderDataGrid extends RenderBox {
     }
   }
 
+  /// Tints changed cells and strikes out deleted rows.
+  void _paintChanges(
+    Canvas canvas,
+    CellChange Function(int row, int column) change,
+    Rect area,
+    int firstRow,
+    int lastRow,
+    int firstColumn,
+    int lastColumn,
+    double scrollX,
+    double scrollY,
+  ) {
+    final rowHeight = _style.rowHeight;
+    for (var row = firstRow; row < lastRow; row++) {
+      final y = area.top + row * rowHeight - scrollY;
+      for (var column = firstColumn; column <= lastColumn; column++) {
+        final fill = switch (change(row, column)) {
+          CellChange.none => null,
+          CellChange.modified => _style.modifiedFill,
+          CellChange.inserted => _style.insertedFill,
+          CellChange.deleted => _style.deletedFill,
+        };
+        if (fill == null) continue;
+        _fillPaint.color = fill;
+        canvas.drawRect(
+          Rect.fromLTRB(
+            area.left + _layout.startOf(column) - scrollX,
+            y,
+            area.left + _layout.endOf(column) - scrollX,
+            y + rowHeight,
+          ),
+          _fillPaint,
+        );
+      }
+      if (change(row, firstColumn) == CellChange.deleted) {
+        _fillPaint.color = _style.mutedText;
+        canvas.drawRect(
+          Rect.fromLTRB(
+            area.left,
+            (y + rowHeight / 2).floorToDouble(),
+            math.min(area.right, area.left + _layout.totalWidth - scrollX),
+            (y + rowHeight / 2).floorToDouble() + 1,
+          ),
+          _fillPaint,
+        );
+      }
+    }
+  }
+
   void _paintBody(
     Canvas canvas,
     Rect area,
@@ -753,6 +819,21 @@ class RenderDataGrid extends RenderBox {
           _fillPaint,
         );
       }
+    }
+
+    final change = cellChange;
+    if (change != null) {
+      _paintChanges(
+        canvas,
+        change,
+        area,
+        firstRow,
+        lastRow,
+        firstColumn,
+        lastColumn,
+        scrollX,
+        scrollY,
+      );
     }
 
     final selection = _selection.value;

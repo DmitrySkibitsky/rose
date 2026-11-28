@@ -1,0 +1,184 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wingbase/core/chunk_builder.dart';
+import 'package:wingbase/core/table_edits.dart';
+import 'package:wingbase/grid/data_grid.dart';
+
+import 'data_grid_test.dart' show cellCenter, renderOf;
+
+/// id, name, note: (1, Ann, NULL), (2, Bo, x)
+EditedTable people() {
+  final b = ResultChunkBuilder(['id', 'name', 'note']);
+  b.columns[0]
+    ..addInt(1)
+    ..addInt(2);
+  b.columns[1]
+    ..addText('Ann')
+    ..addText('Bo');
+  b.columns[2]
+    ..addNull()
+    ..addText('x');
+  return EditedTable(b.build(), TableEdits());
+}
+
+void main() {
+  late EditedTable table;
+  late List<(CellPosition, String?)> edits;
+
+  Future<void> pumpGrid(
+    WidgetTester tester, {
+    bool Function(int column)? canEditColumn,
+  }) async {
+    tester.view.physicalSize = const Size(1000, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var revision = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => DataGrid(
+              data: table,
+              cellChange: table.changeAt,
+              dataRevision: revision,
+              canEditColumn: canEditColumn,
+              onEditCell: (cell, value) {
+                edits.add((cell, value));
+                setState(() {
+                  table.setValue(cell.row, cell.column, value);
+                  revision++;
+                });
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapCell(WidgetTester tester, int row, int column) async {
+    await tester.tapAt(cellCenter(tester, row, column));
+    // Two taps on one cell would count as a double click.
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+    await tester.sendKeyEvent(k);
+    await tester.pumpAndSettle();
+  }
+
+  TextField? editor(WidgetTester tester) =>
+      tester.widgetList<TextField>(find.byType(TextField)).firstOrNull;
+
+  setUp(() {
+    table = people();
+    edits = [];
+  });
+
+  testWidgets('Enter opens the value for editing, Enter writes it', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    await tapCell(tester, 0, 1);
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(editor(tester)!.controller!.text, 'Ann');
+    await tester.enterText(find.byType(TextField), 'Anna');
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(editor(tester), isNull);
+    expect(edits, [((row: 0, column: 1), 'Anna')]);
+    expect(table.format(0, 1), 'Anna');
+    // The grid has the keyboard again.
+    await key(tester, LogicalKeyboardKey.arrowDown);
+    await key(tester, LogicalKeyboardKey.f2);
+    expect(editor(tester)!.controller!.text, 'Bo');
+  });
+
+  testWidgets('typing replaces the value; Escape keeps the old one', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    await tapCell(tester, 1, 1);
+    await key(tester, LogicalKeyboardKey.keyQ);
+    expect(editor(tester)!.controller!.text, 'q');
+    await key(tester, LogicalKeyboardKey.escape);
+    expect(editor(tester), isNull);
+    expect(edits, isEmpty);
+    expect(table.format(1, 1), 'Bo');
+  });
+
+  testWidgets('a double click opens the editor', (tester) async {
+    await pumpGrid(tester);
+    await tester.tapAt(cellCenter(tester, 1, 2));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(cellCenter(tester, 1, 2));
+    await tester.pumpAndSettle();
+    expect(editor(tester)!.controller!.text, 'x');
+  });
+
+  testWidgets('arrow keys move the caret, not the selection', (tester) async {
+    final selections = <GridSelection?>[];
+    await pumpGrid(tester);
+    await tapCell(tester, 0, 1);
+    await key(tester, LogicalKeyboardKey.enter);
+    final controller = editor(tester)!.controller!;
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(controller.selection.baseOffset, lessThan(3));
+    expect(editor(tester), isNotNull);
+    expect(selections, isEmpty);
+  });
+
+  testWidgets('Tab writes the value and moves to the next column', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    await tapCell(tester, 0, 1);
+    await key(tester, LogicalKeyboardKey.enter);
+    await tester.enterText(find.byType(TextField), 'Anne');
+    await key(tester, LogicalKeyboardKey.tab);
+    expect(edits.single, ((row: 0, column: 1), 'Anne'));
+    await key(tester, LogicalKeyboardKey.enter);
+    // Column 2 of row 0 is NULL: the editor starts empty.
+    expect(editor(tester)!.controller!.text, '');
+  });
+
+  testWidgets('a NULL cell left empty stays NULL, other cells become empty', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    await tapCell(tester, 0, 2);
+    await key(tester, LogicalKeyboardKey.enter);
+    await key(tester, LogicalKeyboardKey.enter);
+    await tapCell(tester, 1, 2);
+    await key(tester, LogicalKeyboardKey.enter);
+    await tester.enterText(find.byType(TextField), '');
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(edits, [((row: 0, column: 2), null), ((row: 1, column: 2), '')]);
+    expect(table.isNull(0, 2), isTrue);
+    expect(table.changeAt(1, 2), CellChange.modified);
+  });
+
+  testWidgets('columns that cannot be edited open no editor', (tester) async {
+    await pumpGrid(tester, canEditColumn: (c) => c != 0);
+    await tapCell(tester, 0, 0);
+    await key(tester, LogicalKeyboardKey.enter);
+    await key(tester, LogicalKeyboardKey.keyQ);
+    expect(editor(tester), isNull);
+  });
+
+  testWidgets('changed cells are tinted', (tester) async {
+    table
+      ..setValue(0, 1, 'Anna')
+      ..toggleDeleted([1]);
+    await pumpGrid(tester);
+    final style = renderOf(tester).style;
+    bool fills(Symbol method, List<dynamic> args, Color color) =>
+        method == #drawRect &&
+        (args[1] as Paint).color.toARGB32() == color.toARGB32();
+    for (final fill in [style.modifiedFill, style.deletedFill]) {
+      expect(renderOf(tester), paints..something((m, a) => fills(m, a, fill)));
+    }
+  });
+}

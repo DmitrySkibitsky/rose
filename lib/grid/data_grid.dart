@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/table_data.dart';
+import '../core/table_edits.dart' show CellChange;
 import '../core/tsv.dart';
 import 'column_fitting.dart';
 import 'column_layout.dart';
@@ -16,6 +17,7 @@ import 'grid_style.dart';
 import 'render_data_grid.dart';
 
 export '../core/tsv.dart' show TsvCopy;
+export '../core/table_edits.dart' show CellChange;
 export 'grid_selection.dart' show CellPosition, GridSelection, SelectionKind;
 export 'render_data_grid.dart' show GridTextMode;
 
@@ -37,6 +39,10 @@ class DataGrid extends StatefulWidget {
     this.textMode = GridTextMode.atlas,
     this.fontSize = 13,
     this.rowHeight = 28,
+    this.cellChange,
+    this.dataRevision = 0,
+    this.onEditCell,
+    this.canEditColumn,
   });
 
   final TableData data;
@@ -57,14 +63,28 @@ class DataGrid extends StatefulWidget {
   final double fontSize;
   final double rowHeight;
 
+  /// How each cell differs from the database; changed cells are tinted.
+  final CellChange Function(int row, int column)? cellChange;
+
+  /// Bumped when [data]'s values change in place, to repaint them.
+  final int dataRevision;
+
+  /// Makes cells editable: Enter, F2, a double click or typing opens an
+  /// editor over the cell, and Enter or Tab ends it with the new value
+  /// (null for a NULL cell left empty).
+  final void Function(CellPosition cell, String? value)? onEditCell;
+
+  /// Columns that can be edited; all when null.
+  final bool Function(int column)? canEditColumn;
+
   @override
-  State<DataGrid> createState() => _DataGridState();
+  State<DataGrid> createState() => DataGridState();
 }
 
 /// What a pressed mouse button is doing while it moves.
 enum _Drag { none, cells, rows, columns, resize }
 
-class _DataGridState extends State<DataGrid> {
+class DataGridState extends State<DataGrid> {
   final FocusNode _focusNode = FocusNode(debugLabel: 'DataGrid');
   final ValueNotifier<GridSelection?> _selection = ValueNotifier(null);
   final GlobalKey _viewportKey = GlobalKey();
@@ -84,6 +104,11 @@ class _DataGridState extends State<DataGrid> {
   int? _hoverEdge;
   ({int column, double startX, double startWidth})? _resize;
   ({int column, Duration time})? _lastEdgeDown;
+  ({CellPosition cell, Duration time})? _lastCellDown;
+
+  CellPosition? _editing;
+  TextEditingController? _editText;
+  final FocusNode _editFocus = FocusNode(debugLabel: 'Cell editor');
 
   ScrollController get _vertical =>
       widget.verticalController ?? (_ownVertical ??= ScrollController());
@@ -102,6 +127,9 @@ class _DataGridState extends State<DataGrid> {
   void initState() {
     super.initState();
     _selection.addListener(_notifySelection);
+    _editFocus.addListener(() {
+      if (!_editFocus.hasFocus) _finishEdit(commit: true, refocus: false);
+    });
     _watchGrowth();
   }
 
@@ -109,6 +137,7 @@ class _DataGridState extends State<DataGrid> {
   void didUpdateWidget(DataGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.data, widget.data)) {
+      _editing = null;
       _widths = null;
       _selection.value = null;
       _watchGrowth();
@@ -120,6 +149,8 @@ class _DataGridState extends State<DataGrid> {
     _growth?.cancel();
     _selection.dispose();
     _focusNode.dispose();
+    _editFocus.dispose();
+    _editText?.dispose();
     _ownVertical?.dispose();
     _ownHorizontal?.dispose();
     super.dispose();
@@ -207,6 +238,16 @@ class _DataGridState extends State<DataGrid> {
         );
         _drag = _Drag.resize;
       case CellHit(:final cell):
+        final last = _lastCellDown;
+        if (!shift &&
+            last != null &&
+            last.cell == cell &&
+            event.timeStamp - last.time < kDoubleTapTimeout) {
+          _lastCellDown = null;
+          edit(cell);
+          return;
+        }
+        _lastCellDown = (cell: cell, time: event.timeStamp);
         _selection.value = shift && current != null
             ? GridSelection(anchor: current.anchor, focus: cell)
             : GridSelection.cell(cell);
@@ -318,6 +359,25 @@ class _DataGridState extends State<DataGrid> {
       _copySelection();
       return KeyEventResult.handled;
     }
+    if (widget.onEditCell != null && !ctrl && !keyboard.isAltPressed) {
+      final cell = _selection.value?.focus;
+      final character = event.character;
+      if (cell != null &&
+          !shift &&
+          (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.f2)) {
+        edit(cell);
+        return KeyEventResult.handled;
+      }
+      if (cell != null &&
+          character != null &&
+          character.isNotEmpty &&
+          character.codeUnitAt(0) >= 0x20 &&
+          character.codeUnitAt(0) != 0x7F &&
+          !keyboard.isMetaPressed) {
+        edit(cell, typed: character);
+        return KeyEventResult.handled;
+      }
+    }
 
     final current = _selection.value;
     final focus = current?.focus ?? (row: 0, column: 0);
@@ -371,6 +431,142 @@ class _DataGridState extends State<DataGrid> {
     widget.onCopy?.call(copy);
   }
 
+  // ---------------------------------------------------------------------------
+  // Editing
+
+  /// Selects [cell] and scrolls it into view.
+  void select(CellPosition cell) {
+    _selection.value = GridSelection.cell(cell);
+    _ensureVisible(cell);
+    _focusNode.requestFocus();
+  }
+
+  /// Opens the editor over [cell], with its value or with [typed] (the
+  /// first character typed into a cell replaces its value).
+  void edit(CellPosition cell, {String? typed}) {
+    if (widget.onEditCell == null ||
+        !(widget.canEditColumn?.call(cell.column) ?? true) ||
+        cell.row >= _rowCount ||
+        cell.column >= _columnCount) {
+      return;
+    }
+    _finishEdit(commit: true, refocus: false);
+    _selection.value = GridSelection.cell(cell);
+    _ensureVisible(cell);
+    final data = widget.data;
+    final text =
+        typed ??
+        (data.isNull(cell.row, cell.column)
+            ? ''
+            : data.format(cell.row, cell.column));
+    _editText?.dispose();
+    _editText = TextEditingController(text: text)
+      ..selection = typed != null
+          ? TextSelection.collapsed(offset: text.length)
+          : TextSelection(baseOffset: 0, extentOffset: text.length);
+    setState(() => _editing = cell);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_editing == cell) _editFocus.requestFocus();
+    });
+  }
+
+  void _finishEdit({required bool commit, bool refocus = true}) {
+    final cell = _editing;
+    final controller = _editText;
+    if (cell == null || controller == null) return;
+    setState(() => _editing = null);
+    if (commit) {
+      final text = controller.text;
+      // A NULL cell left empty stays NULL; an empty value is ''.
+      final wasNull =
+          cell.row < _rowCount && widget.data.isNull(cell.row, cell.column);
+      widget.onEditCell?.call(cell, text.isEmpty && wasNull ? null : text);
+    }
+    if (refocus) _focusNode.requestFocus();
+  }
+
+  KeyEventResult _handleEditorKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final cell = _editing;
+    if (cell == null) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.escape:
+        _finishEdit(commit: false);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
+        _finishEdit(commit: true);
+        // Ctrl+Enter also goes on to the app's commands (submit).
+        return keyboard.isControlPressed
+            ? KeyEventResult.ignored
+            : KeyEventResult.handled;
+      case LogicalKeyboardKey.tab:
+        _finishEdit(commit: true);
+        final next = (
+          row: cell.row,
+          column: (cell.column + (keyboard.isShiftPressed ? -1 : 1)).clamp(
+            0,
+            _columnCount - 1,
+          ),
+        );
+        select(next);
+        return KeyEventResult.handled;
+      default:
+        return KeyEventResult.ignored;
+    }
+  }
+
+  /// The editor over the cell being edited, following the scroll position.
+  Widget _cellEditor(CellPosition cell, GridStyle style) => ListenableBuilder(
+    listenable: Listenable.merge([_vertical, _horizontal]),
+    builder: (context, _) {
+      final render = _renderGrid;
+      final gutter = render?.gutterWidth ?? 0;
+      final left =
+          gutter +
+          _layout.startOf(cell.column) -
+          (_horizontal.hasClients ? _horizontal.offset : 0);
+      final top =
+          style.headerHeight +
+          cell.row * style.rowHeight -
+          (_vertical.hasClients ? _vertical.offset : 0);
+      final colors = Theme.of(context).colorScheme;
+      return Positioned(
+        left: math.max(gutter, left),
+        top: math.max(style.headerHeight, top),
+        width: math.max(120.0, _layout.widthOf(cell.column)),
+        height: style.rowHeight,
+        child: Focus(
+          onKeyEvent: _handleEditorKey,
+          child: Material(
+            color: colors.surface,
+            child: TextField(
+              controller: _editText,
+              focusNode: _editFocus,
+              style: TextStyle(fontSize: widget.fontSize),
+              cursorHeight: widget.fontSize + 2,
+              decoration: InputDecoration(
+                isCollapsed: true,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: style.cellPadding - 2,
+                  vertical: (style.rowHeight - widget.fontSize * 1.4) / 2,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: colors.primary, width: 2),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: colors.primary, width: 2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
   void _ensureVisible(CellPosition cell) {
     final rowHeight = _renderGrid?.style.rowHeight ?? 28;
     if (_vertical.hasClients) {
@@ -409,6 +605,18 @@ class _DataGridState extends State<DataGrid> {
       _widths = _fitterFor(style).fitAll(widget.data);
       _layout = ColumnLayout(_widths!);
     }
+    final editing = _editing;
+    // The editor sits outside the grid's focus node: key events bubble up
+    // the focus chain, and the grid's arrow keys must not reach it.
+    return Stack(
+      children: [
+        Positioned.fill(child: _grid(context, style)),
+        if (editing != null) _cellEditor(editing, style),
+      ],
+    );
+  }
+
+  Widget _grid(BuildContext context, GridStyle style) {
     return Focus(
       focusNode: _focusNode,
       onKeyEvent: _handleKey,
@@ -457,6 +665,8 @@ class _DataGridState extends State<DataGrid> {
                       devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
                       textMode: widget.textMode,
                       stats: widget.stats,
+                      cellChange: widget.cellChange,
+                      dataRevision: widget.dataRevision,
                     ),
                   ),
                 );
@@ -482,6 +692,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     required this.devicePixelRatio,
     required this.textMode,
     this.stats,
+    this.cellChange,
+    this.dataRevision = 0,
   });
 
   final TableData data;
@@ -494,6 +706,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   final double devicePixelRatio;
   final GridTextMode textMode;
   final GridPaintStats? stats;
+  final CellChange Function(int row, int column)? cellChange;
+  final int dataRevision;
 
   @override
   RenderDataGrid createRenderObject(BuildContext context) {
@@ -507,7 +721,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       devicePixelRatio: devicePixelRatio,
       textMode: textMode,
       stats: stats,
-    );
+      cellChange: cellChange,
+    )..dataRevision = dataRevision;
   }
 
   @override
@@ -522,6 +737,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       ..selection = selection
       ..devicePixelRatio = devicePixelRatio
       ..textMode = textMode
-      ..stats = stats;
+      ..stats = stats
+      ..cellChange = cellChange
+      ..dataRevision = dataRevision;
   }
 }
