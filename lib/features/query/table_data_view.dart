@@ -119,6 +119,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     _loaded = true;
     if (!ref.read(queryTabProvider(widget.tab.id)).connected) {
       await _query.open(widget.tab.profile);
+      // The tab may close while it connects.
+      if (!mounted) return;
     }
     await _reload();
   }
@@ -197,6 +199,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     DatabaseConnection? connection;
     try {
       connection = await ref.read(connectionOpenerProvider)(widget.tab.profile);
+      if (!mounted) return;
       final count = await queryAll(
         connection,
         dialect.countAll(
@@ -238,8 +241,9 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       label: 'CSV and TSV files',
       extensions: const ['csv', 'tsv', 'txt'],
     );
+    if (path == null || !mounted) return;
     final table = ref.read(tableEditorProvider(_editorKey)).table;
-    if (path == null || table == null) return;
+    if (table == null) return;
     final DelimitedRows parsed;
     try {
       parsed = parseDelimited(
@@ -251,6 +255,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     } on FormatException catch (e) {
       return say('Cannot read $path: ${e.message}');
     }
+    if (!mounted) return;
     final byName = {
       for (var c = 0; c < table.columns.length; c++)
         table.columns[c].name.toLowerCase(): c,

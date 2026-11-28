@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
@@ -57,6 +58,9 @@ void main() {
   late AppDatabase db;
   late MemorySecretStore secrets;
 
+  /// While set, connections opened by [pumpApp]'s opener wait for it.
+  Completer<void>? connecting;
+
   setUp(() {
     fake = FakeConnection()
       ..objects = const [
@@ -85,6 +89,7 @@ void main() {
           ],
         ),
       };
+    connecting = null;
     db = AppDatabase.inMemory();
     // Tests that do not choose a placement keep the one they were laid out
     // for, whatever the default.
@@ -108,9 +113,10 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           secretStoreProvider.overrideWithValue(secrets),
-          connectionOpenerProvider.overrideWithValue(
-            (_, {password}) async => fake,
-          ),
+          connectionOpenerProvider.overrideWithValue((_, {password}) async {
+            await connecting?.future;
+            return fake;
+          }),
           ...overrides,
         ],
         child: MaterialApp(
@@ -2114,6 +2120,25 @@ void main() {
       expect(find.text('INTEGER not null'), findsOneWidget);
       expect(find.byIcon(Icons.key), findsOneWidget);
       expect(find.text('indexes'), findsOneWidget);
+    });
+
+    testDesktop('a table tab closed while it connects is left alone', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      final workspace = container.read(workspaceProvider.notifier);
+      connecting = Completer();
+      workspace.openTable(db.profiles().single, 'people');
+      await tester.pump();
+      await tester.pump();
+      final tab = container.read(workspaceProvider).active!;
+      expect(tab, isA<TableTab>());
+      workspace.close(tab.id);
+      await tester.pump();
+
+      connecting!.complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testDesktop('double-clicking a table opens its data in a tab', (

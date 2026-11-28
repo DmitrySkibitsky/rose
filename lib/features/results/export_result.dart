@@ -26,9 +26,11 @@ Future<void> exportResult(
     label: format.label,
     extension: format.extension,
   );
-  if (path == null) return;
+  // The tab may close while the user picks the file or the rows arrive.
+  if (path == null || !context.mounted) return;
   final query = ref.read(queryTabProvider(tabId).notifier);
   await query.fetchAll();
+  if (!context.mounted) return;
   final table = ref.read(queryTabProvider(tabId)).table;
   final dialect = query.dialect;
   if (table == null || dialect == null) return;
