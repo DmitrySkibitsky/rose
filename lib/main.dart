@@ -10,6 +10,7 @@ import 'app/system_fonts.dart';
 import 'app/ui_scale.dart';
 import 'app/window_geometry.dart';
 import 'app/workspace_page.dart';
+import 'l10n/l10n.dart';
 import 'state/profiles.dart';
 import 'state/settings.dart';
 import 'storage/app_database.dart';
@@ -47,11 +48,21 @@ class WingbaseApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final systemFonts = ref.watch(systemFontsProvider);
-    final (mode, uiScale, light, dark, contrast, fontSize, fonts) = ref.watch(
+    final (
+      language,
+      mode,
+      uiScale,
+      light,
+      dark,
+      contrast,
+      fontSize,
+      fonts,
+    ) = ref.watch(
       settingsProvider.select((s) {
         // The grid lab benchmarks a fixed look: no settings apply to it.
         final shown = gridLabRequested ? const AppSettings() : s;
         return (
+          shown.language,
           shown.themeMode,
           shown.uiScale,
           shown.lightColorTheme,
@@ -65,6 +76,12 @@ class WingbaseApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Wingbase',
       debugShowCheckedModeBanner: false,
+      locale: language.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       themeMode: mode,
       // Wraps the navigator, so dialogs and menus scale too.
       builder: (context, child) => UiScale(scale: uiScale, child: child!),

@@ -5,6 +5,14 @@ import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/workspace.dart';
 import 'package:wingbase/storage/app_database.dart';
 
+/// A tab's title; the settings tab's is the interface language's.
+extension on WorkspaceTab {
+  String get title => switch (this) {
+    ConnectionTab(:final title) => title,
+    SettingsTab() => 'Settings',
+  };
+}
+
 void main() {
   late AppDatabase db;
   late ProviderContainer container;

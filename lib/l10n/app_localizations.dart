@@ -1,0 +1,1571 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_uk.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('tr'),
+    Locale('uk'),
+    Locale('zh'),
+  ];
+
+  /// No description provided for @settingsCategoryAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsCategoryAppearance;
+
+  /// No description provided for @settingsCategoryTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get settingsCategoryTabs;
+
+  /// No description provided for @settingsCategoryDataViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Data views'**
+  String get settingsCategoryDataViews;
+
+  /// Settings category of the SQL editor.
+  ///
+  /// In en, this message translates to:
+  /// **'SQL editor'**
+  String get settingsCategoryEditor;
+
+  /// A choice that follows the desktop's own setting: the system's language or font.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get systemDefault;
+
+  /// No description provided for @settingLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingLanguageTitle;
+
+  /// No description provided for @settingLanguageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The language of the interface. System default follows the desktop\'s language.'**
+  String get settingLanguageDescription;
+
+  /// Comma-separated search words that find the setting without being shown. Translate them and add words users of the language would search for.
+  ///
+  /// In en, this message translates to:
+  /// **'locale, translation, localization, interface language'**
+  String get settingLanguageKeywords;
+
+  /// No description provided for @settingThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingThemeTitle;
+
+  /// No description provided for @settingThemeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark colours, or whichever the system uses.'**
+  String get settingThemeDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'color, colour, dark mode, night, scheme'**
+  String get settingThemeKeywords;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
+
+  /// No description provided for @settingLightSchemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light colour scheme'**
+  String get settingLightSchemeTitle;
+
+  /// No description provided for @settingLightSchemeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours of the interface, the data grid and the SQL editor in the light theme.'**
+  String get settingLightSchemeDescription;
+
+  /// No description provided for @settingDarkSchemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark colour scheme'**
+  String get settingDarkSchemeTitle;
+
+  /// No description provided for @settingDarkSchemeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours of the interface, the data grid and the SQL editor in the dark theme.'**
+  String get settingDarkSchemeDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'color, colour, palette, syntax, highlighting'**
+  String get settingSchemeKeywords;
+
+  /// No description provided for @settingHighContrastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get settingHighContrastTitle;
+
+  /// No description provided for @settingHighContrastDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Raises the contrast of text, lines and syntax colours in either colour scheme.'**
+  String get settingHighContrastDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'contrast, accessibility, a11y, readability, color, colour'**
+  String get settingHighContrastKeywords;
+
+  /// No description provided for @settingInterfaceFontTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface font'**
+  String get settingInterfaceFontTitle;
+
+  /// No description provided for @settingInterfaceFontDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Panels, tabs, menus and dialogs. System default is the desktop\'s interface font.'**
+  String get settingInterfaceFontDescription;
+
+  /// Comma-separated search words of every font setting, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'typeface, family, text'**
+  String get settingFontKeywords;
+
+  /// No description provided for @settingInterfaceFontSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface font size'**
+  String get settingInterfaceFontSizeTitle;
+
+  /// No description provided for @settingInterfaceFontSizeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Panels, tabs, menus and dialogs, from {min} to {max}; tables and the SQL editor have their own.'**
+  String settingInterfaceFontSizeDescription(int min, int max);
+
+  /// Comma-separated search words of every font size setting, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'text, typeface, points, bigger, smaller'**
+  String get settingFontSizeKeywords;
+
+  /// No description provided for @settingInterfaceScaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface scale'**
+  String get settingInterfaceScaleTitle;
+
+  /// No description provided for @settingInterfaceScaleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The size of the whole interface. Ctrl+= and Ctrl+- zoom, Ctrl+0 resets.'**
+  String get settingInterfaceScaleDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'zoom, magnify, dpi, bigger, smaller'**
+  String get settingInterfaceScaleKeywords;
+
+  /// No description provided for @settingTabPlacementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab placement'**
+  String get settingTabPlacementTitle;
+
+  /// No description provided for @settingTabPlacementDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A row of tabs over the open tab, or a resizable column on the right.'**
+  String get settingTabPlacementDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'position, layout, side, vertical, horizontal'**
+  String get settingTabPlacementKeywords;
+
+  /// No description provided for @tabPlacementTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get tabPlacementTop;
+
+  /// No description provided for @tabPlacementRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get tabPlacementRight;
+
+  /// The data grid's font, in the Data views category.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get settingGridFontTitle;
+
+  /// No description provided for @settingGridFontDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in the data grid. System default is the desktop\'s interface font.'**
+  String get settingGridFontDescription;
+
+  /// Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'grid, table'**
+  String get settingGridFontKeywords;
+
+  /// No description provided for @settingGridFontSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get settingGridFontSizeTitle;
+
+  /// No description provided for @settingGridFontSizeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in the data grid, from {min} to {max}; the SQL editor uses one point more.'**
+  String settingGridFontSizeDescription(int min, int max);
+
+  /// No description provided for @settingRowHeightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Row height'**
+  String get settingRowHeightTitle;
+
+  /// No description provided for @settingRowHeightDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The height of a data grid row, in logical pixels; never less than the font size needs.'**
+  String get settingRowHeightDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'line, spacing, density, compact'**
+  String get settingRowHeightKeywords;
+
+  /// No description provided for @settingPageSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size'**
+  String get settingPageSizeTitle;
+
+  /// No description provided for @settingPageSizeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows a query fetches before it pauses; a table tab can pick its own.'**
+  String get settingPageSizeDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'limit, fetch, pagination, paging, results'**
+  String get settingPageSizeKeywords;
+
+  /// A page size that fetches every row.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get pageSizeAll;
+
+  /// The SQL editor's font, in the SQL editor category.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get settingEditorFontTitle;
+
+  /// No description provided for @settingEditorFontDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The SQL editor and SQL elsewhere: filters, DDL, values. System default is the desktop\'s monospace font.'**
+  String get settingEditorFontDescription;
+
+  /// Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'console, code, monospace'**
+  String get settingEditorFontKeywords;
+
+  /// No description provided for @settingsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No settings match \"{query}\"'**
+  String settingsNoMatch(String query);
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchHint;
+
+  /// No description provided for @clearSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear (Esc)'**
+  String get clearSearchTooltip;
+
+  /// No description provided for @fontSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search fonts'**
+  String get fontSearchHint;
+
+  /// No description provided for @fontListFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not list the installed fonts.'**
+  String get fontListFailed;
+
+  /// No description provided for @fontNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No fonts match.'**
+  String get fontNoMatch;
+
+  /// No description provided for @tabSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tabs'**
+  String get tabSearchHint;
+
+  /// No description provided for @noTabsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click a data source to open a console, or a table to see its data'**
+  String get noTabsHint;
+
+  /// No description provided for @settingsButtonTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings (Ctrl+Alt+S)'**
+  String get settingsButtonTooltip;
+
+  /// No description provided for @allTabsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'All tabs'**
+  String get allTabsTooltip;
+
+  /// No description provided for @noMatchingTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tabs'**
+  String get noMatchingTabs;
+
+  /// No description provided for @closeTabTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close (Ctrl+F4)'**
+  String get closeTabTooltip;
+
+  /// Tooltip of the button that decreases a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller'**
+  String get numberSmaller;
+
+  /// Tooltip of the button that increases a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger'**
+  String get numberLarger;
+
+  /// No description provided for @fileTypeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All files'**
+  String get fileTypeAll;
+
+  /// No description provided for @fileTypeSqlite.
+  ///
+  /// In en, this message translates to:
+  /// **'SQLite databases'**
+  String get fileTypeSqlite;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @renameDataSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename data source'**
+  String get renameDataSourceTitle;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// Header of the panel with the tree of data sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get explorerTitle;
+
+  /// No description provided for @addDataSourceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a data source'**
+  String get addDataSourceTooltip;
+
+  /// Menu item that adds a data source on a database server; driver is a product name such as PostgreSQL.
+  ///
+  /// In en, this message translates to:
+  /// **'{driver}…'**
+  String addServerSource(String driver);
+
+  /// Menu item that adds a database file; driver is a product name such as SQLite.
+  ///
+  /// In en, this message translates to:
+  /// **'{driver} file…  (Ctrl+O)'**
+  String addFileSource(String driver);
+
+  /// No description provided for @openSqliteFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a SQLite file…'**
+  String get openSqliteFile;
+
+  /// No description provided for @treeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search database'**
+  String get treeSearchHint;
+
+  /// No description provided for @treeNoTables.
+  ///
+  /// In en, this message translates to:
+  /// **'No tables'**
+  String get treeNoTables;
+
+  /// Folder of tables in the database tree; lower case where the language allows.
+  ///
+  /// In en, this message translates to:
+  /// **'tables'**
+  String get treeTables;
+
+  /// Folder of views in the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'views'**
+  String get treeViews;
+
+  /// Folder of functions and procedures in the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'routines'**
+  String get treeRoutines;
+
+  /// Folder of a table's indexes in the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'indexes'**
+  String get treeIndexes;
+
+  /// Shown after a column's type when the column does not accept NULL.
+  ///
+  /// In en, this message translates to:
+  /// **'not null'**
+  String get treeNotNull;
+
+  /// Shown after an index's columns when the index is unique.
+  ///
+  /// In en, this message translates to:
+  /// **'unique'**
+  String get treeUniqueIndex;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @chooseSchemasTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the schemas to show'**
+  String get chooseSchemasTooltip;
+
+  /// No description provided for @chooseDatabasesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the databases to show'**
+  String get chooseDatabasesTooltip;
+
+  /// How many of a data source's schemas the tree shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {all}'**
+  String shownOfAll(int shown, int all);
+
+  /// No description provided for @actionOpenConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Open console'**
+  String get actionOpenConsole;
+
+  /// No description provided for @actionRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get actionRefresh;
+
+  /// No description provided for @actionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit…'**
+  String get actionEdit;
+
+  /// No description provided for @actionRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get actionRename;
+
+  /// No description provided for @actionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get actionRemove;
+
+  /// No description provided for @actionOpenData.
+  ///
+  /// In en, this message translates to:
+  /// **'Open data'**
+  String get actionOpenData;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get nothingFound;
+
+  /// No description provided for @shownSchemas.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown schemas'**
+  String get shownSchemas;
+
+  /// No description provided for @allSchemas.
+  ///
+  /// In en, this message translates to:
+  /// **'All schemas'**
+  String get allSchemas;
+
+  /// No description provided for @shownDatabases.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown databases'**
+  String get shownDatabases;
+
+  /// No description provided for @allDatabases.
+  ///
+  /// In en, this message translates to:
+  /// **'All databases'**
+  String get allDatabases;
+
+  /// The connection dialog's required fields left empty, as a comma-separated list of their labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in: {fields}'**
+  String fillIn(String fields);
+
+  /// No description provided for @connectedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · {driver} {version}'**
+  String connectedTo(String driver, String version);
+
+  /// No description provided for @keyringSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the password in the keyring: {error}'**
+  String keyringSaveFailed(String error);
+
+  /// No description provided for @editSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {driver} source'**
+  String editSourceTitle(String driver);
+
+  /// No description provided for @newSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New {driver} source'**
+  String newSourceTitle(String driver);
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// No description provided for @fieldHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get fieldHost;
+
+  /// No description provided for @fieldPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get fieldPort;
+
+  /// No description provided for @fieldDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get fieldDatabase;
+
+  /// No description provided for @fieldUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get fieldUser;
+
+  /// No description provided for @fieldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get fieldPassword;
+
+  /// No description provided for @fieldDefaultSchema.
+  ///
+  /// In en, this message translates to:
+  /// **'Default schema'**
+  String get fieldDefaultSchema;
+
+  /// No description provided for @fieldTls.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS'**
+  String get fieldTls;
+
+  /// Hint of an empty Database field of a MariaDB source.
+  ///
+  /// In en, this message translates to:
+  /// **'none: name tables with their database'**
+  String get noDatabaseHint;
+
+  /// Hint of the empty password field when editing: the saved password stays.
+  ///
+  /// In en, this message translates to:
+  /// **'unchanged'**
+  String get passwordUnchangedHint;
+
+  /// No description provided for @passwordInKeyring.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is kept in the desktop keyring.'**
+  String get passwordInKeyring;
+
+  /// No description provided for @testConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get testConnection;
+
+  /// size is rows × columns, such as 1000 × 12.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied the first {size} cells of {rows} rows: the selection is larger than the copy limit'**
+  String copiedTruncated(String size, int rows);
+
+  /// size is rows × columns, such as 3 × 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {size} cells'**
+  String copiedCells(String size);
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connecting;
+
+  /// No description provided for @cannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open {name}: {error}'**
+  String cannotOpen(String name, String error);
+
+  /// No description provided for @running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running…'**
+  String get running;
+
+  /// No description provided for @noResultSet.
+  ///
+  /// In en, this message translates to:
+  /// **'The query returned no result set'**
+  String get noResultSet;
+
+  /// No description provided for @runQueryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a query with Ctrl+Enter'**
+  String get runQueryHint;
+
+  /// No description provided for @noRows.
+  ///
+  /// In en, this message translates to:
+  /// **'No rows'**
+  String get noRows;
+
+  /// No description provided for @noRowsMatchFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No rows match the filter'**
+  String get noRowsMatchFilter;
+
+  /// rows is count with its digits grouped.
+  ///
+  /// In en, this message translates to:
+  /// **'Running… {rows} {count, plural, =1{row} other{rows}}'**
+  String runningRows(int count, String rows);
+
+  /// rows is count with its digits grouped.
+  ///
+  /// In en, this message translates to:
+  /// **'{rows} {count, plural, =1{row} other{rows}} fetched, more available'**
+  String rowsFetchedMore(int count, String rows);
+
+  /// rows is count with its digits grouped.
+  ///
+  /// In en, this message translates to:
+  /// **'{rows} {count, plural, =1{row} other{rows}}'**
+  String rowCount(int count, String rows);
+
+  /// rows is count with its digits grouped.
+  ///
+  /// In en, this message translates to:
+  /// **'{rows} {count, plural, =1{row} other{rows}} affected'**
+  String rowsAffected(int count, String rows);
+
+  /// No description provided for @queryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get queryFailed;
+
+  /// Status of a query the user stopped, after its row count.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get queryCancelled;
+
+  /// No description provided for @statementCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 statement} other{{count} statements}}'**
+  String statementCount(int count);
+
+  /// No description provided for @milliseconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String milliseconds(int ms);
+
+  /// No description provided for @fetchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch more'**
+  String get fetchMore;
+
+  /// No description provided for @fetchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch all'**
+  String get fetchAll;
+
+  /// No description provided for @valuePanelTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Value panel (Shift+Enter)'**
+  String get valuePanelTooltip;
+
+  /// No description provided for @errorPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'line {line}, column {column}'**
+  String errorPosition(int line, int column);
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// No description provided for @errorAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Error at {position}'**
+  String errorAt(String position);
+
+  /// No description provided for @cannotCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot count: {error}'**
+  String cannotCount(String error);
+
+  /// No description provided for @fileTypeDelimited.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV and TSV files'**
+  String get fileTypeDelimited;
+
+  /// No description provided for @cannotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read {path}: {reason}'**
+  String cannotRead(String path, String reason);
+
+  /// No description provided for @csvUnclosedQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'a quoted field is not closed'**
+  String get csvUnclosedQuote;
+
+  /// No description provided for @csvQuoteInUnquotedField.
+  ///
+  /// In en, this message translates to:
+  /// **'a quote inside an unquoted field'**
+  String get csvQuoteInUnquotedField;
+
+  /// No description provided for @csvTextAfterQuotedField.
+  ///
+  /// In en, this message translates to:
+  /// **'text after a quoted field'**
+  String get csvTextAfterQuotedField;
+
+  /// No description provided for @fileIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} is empty'**
+  String fileIsEmpty(String path);
+
+  /// No description provided for @noSuchColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'No such columns in {table}: {columns}'**
+  String noSuchColumns(String table, String columns);
+
+  /// No description provided for @importFieldCountMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} has {fields} fields, the header {header}'**
+  String importFieldCountMismatch(int row, int fields, int header);
+
+  /// No description provided for @importedRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count, plural, =1{1 row} other{{count} rows}}: submit them to write them to the table'**
+  String importedRows(int count);
+
+  /// No description provided for @submitBeforeSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit or revert the changes to sort the rows'**
+  String get submitBeforeSorting;
+
+  /// No description provided for @zeroRows.
+  ///
+  /// In en, this message translates to:
+  /// **'0 rows'**
+  String get zeroRows;
+
+  /// After the shown rows' range, such as 1-500, while the rows are counted.
+  ///
+  /// In en, this message translates to:
+  /// **'of …'**
+  String get ofCounting;
+
+  /// After the shown rows' range, such as 1-500; total has its digits grouped.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String ofTotal(String total);
+
+  /// After the shown rows' range when more rows follow; total has its digits grouped.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}+'**
+  String ofAtLeast(String total);
+
+  /// No description provided for @changesNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes were not written'**
+  String get changesNotWritten;
+
+  /// No description provided for @intervalMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String intervalMinutes(int minutes);
+
+  /// No description provided for @intervalSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String intervalSeconds(int seconds);
+
+  /// No description provided for @firstPage.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get firstPage;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @lastPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get lastPage;
+
+  /// No description provided for @pageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size'**
+  String get pageSize;
+
+  /// No description provided for @countRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Count rows'**
+  String get countRows;
+
+  /// No description provided for @reloadTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload (Ctrl+Enter)'**
+  String get reloadTooltip;
+
+  /// No description provided for @autoRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-refresh'**
+  String get autoRefresh;
+
+  /// No description provided for @autoRefreshEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-refresh every {interval}'**
+  String autoRefreshEvery(String interval);
+
+  /// No description provided for @autoRefreshOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get autoRefreshOff;
+
+  /// No description provided for @everyInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {interval}'**
+  String everyInterval(String interval);
+
+  /// No description provided for @stopTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop (Ctrl+F2)'**
+  String get stopTooltip;
+
+  /// No description provided for @addRowTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row (Alt+Insert)'**
+  String get addRowTooltip;
+
+  /// No description provided for @deleteRowsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete or restore the selected rows (Ctrl+Y)'**
+  String get deleteRowsTooltip;
+
+  /// No description provided for @revertTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert the changes (Ctrl+Alt+Z)'**
+  String get revertTooltip;
+
+  /// No description provided for @previewChangesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the changes'**
+  String get previewChangesTooltip;
+
+  /// No description provided for @submitTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit (Ctrl+Enter)'**
+  String get submitTooltip;
+
+  /// Transaction mode: every submit commits at once. Tx is short for transaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Tx: Auto'**
+  String get transactionAuto;
+
+  /// Transaction mode: submits stay in an open transaction until Commit or Rollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Tx: Manual'**
+  String get transactionManual;
+
+  /// No description provided for @commit.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit'**
+  String get commit;
+
+  /// No description provided for @rollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Rollback'**
+  String get rollback;
+
+  /// No description provided for @importTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import rows from a CSV or TSV file'**
+  String get importTooltip;
+
+  /// No description provided for @blockedDefinitionLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the table definition…'**
+  String get blockedDefinitionLoading;
+
+  /// No description provided for @blockedDefinitionUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read the table definition: {error}'**
+  String blockedDefinitionUnreadable(String error);
+
+  /// No description provided for @blockedNoPrimaryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The table has no primary key: rows cannot be told apart, so editing is off.'**
+  String get blockedNoPrimaryKey;
+
+  /// No description provided for @blockedKeyColumnsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The result lacks the key column {columns}.'**
+  String blockedKeyColumnsMissing(String columns);
+
+  /// No description provided for @rowCountMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{statement}\nchanged {changed} rows instead of one, so nothing was written. The row may have changed since it was read: reload and try again.'**
+  String rowCountMismatch(String statement, int changed);
+
+  /// No description provided for @refusedNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get refusedNotConnected;
+
+  /// No description provided for @refusedQueryRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'A query is running'**
+  String get refusedQueryRunning;
+
+  /// No description provided for @runStatementTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the statement at the caret (Ctrl+Enter)'**
+  String get runStatementTooltip;
+
+  /// No description provided for @runAllTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Run all statements (Ctrl+Shift+Enter)'**
+  String get runAllTooltip;
+
+  /// No description provided for @historyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Query history (Ctrl+H)'**
+  String get historyTooltip;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Query history'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No queries run on this data source yet'**
+  String get historyEmpty;
+
+  /// No description provided for @nothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get nothingMatches;
+
+  /// Button that puts a query from the history into the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get insert;
+
+  /// No description provided for @ddlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DDL of {table}'**
+  String ddlTitle(String table);
+
+  /// No description provided for @reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get reading;
+
+  /// No description provided for @pendingChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending changes'**
+  String get pendingChangesTitle;
+
+  /// No description provided for @pendingChangesAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 statement, written in one transaction and committed.} other{{count} statements, written in one transaction and committed.}}'**
+  String pendingChangesAuto(int count);
+
+  /// No description provided for @pendingChangesManual.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 statement, written into the open transaction; commit or roll it back later.} other{{count} statements, written into the open transaction; commit or roll it back later.}}'**
+  String pendingChangesManual(int count);
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @valueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get valueTitle;
+
+  /// No description provided for @selectCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a cell'**
+  String get selectCell;
+
+  /// type is a column type such as int8 or text.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · row {row}'**
+  String valueSubtitle(String type, int row);
+
+  /// No description provided for @characterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 character} other{{count} characters}}'**
+  String characterCount(int count);
+
+  /// No description provided for @showingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'showing the first {count}'**
+  String showingFirst(int count);
+
+  /// No description provided for @formatJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Format JSON'**
+  String get formatJson;
+
+  /// Shows a JSON value as it is stored, unformatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw'**
+  String get rawValue;
+
+  /// No description provided for @cannotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save: {reason}'**
+  String cannotSave(String reason);
+
+  /// No description provided for @savedRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {count, plural, =1{1 row} other{{count} rows}} to {path}'**
+  String savedRows(int count, String path);
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @exportSqlInserts.
+  ///
+  /// In en, this message translates to:
+  /// **'SQL INSERT statements'**
+  String get exportSqlInserts;
+
+  /// No description provided for @matchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No matches} =1{1 match} other{{count} matches}}'**
+  String matchCount(int count);
+
+  /// No description provided for @pickerToggleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the picker (Alt+Down)'**
+  String get pickerToggleTooltip;
+
+  /// No description provided for @pickerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get pickerNow;
+
+  /// No description provided for @pickerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get pickerToday;
+
+  /// No description provided for @pickerCloseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the picker and type the value (Esc)'**
+  String get pickerCloseTooltip;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @previousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get previousYear;
+
+  /// No description provided for @nextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get nextYear;
+
+  /// No description provided for @earlierYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier years'**
+  String get earlierYears;
+
+  /// No description provided for @laterYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Later years'**
+  String get laterYears;
+
+  /// No description provided for @chooseMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a month'**
+  String get chooseMonth;
+
+  /// No description provided for @chooseYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a year'**
+  String get chooseYear;
+
+  /// No description provided for @settingsTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTabTitle;
+
+  /// Why the password was not saved: the user closed the desktop keyring's unlock prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'the keyring prompt was dismissed'**
+  String get keyringDismissed;
+
+  /// Shown next to the schema a data source uses by default.
+  ///
+  /// In en, this message translates to:
+  /// **'default'**
+  String get defaultSchemaTag;
+
+  /// Shown next to a monospace font in the font list; short for monospace.
+  ///
+  /// In en, this message translates to:
+  /// **'mono'**
+  String get monospaceTag;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'ja',
+    'ko',
+    'pl',
+    'pt',
+    'ru',
+    'tr',
+    'uk',
+    'zh',
+  ].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'uk':
+      return AppLocalizationsUk();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

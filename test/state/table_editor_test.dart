@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
+import 'package:wingbase/drivers/edit_statements.dart';
 import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/query_tab.dart';
@@ -71,7 +72,7 @@ void main() {
       return s.table != null &&
           container.read(queryTabProvider('t')).status ==
               QueryStatus.finished &&
-          s.blocked != 'Reading the table definition…';
+          s.blocked is! DefinitionLoading;
     });
     return container.read(tableEditorProvider(key).notifier);
   }
@@ -134,7 +135,7 @@ void main() {
     db.close();
 
     expect(await editor.submit(), isFalse);
-    expect(stateOf(editor).error, contains('changed 0 rows instead of one'));
+    expect('${stateOf(editor).error}', contains('changed 0 rows'));
     expect(stateOf(editor).hasChanges, isTrue);
     expect(rows('SELECT name FROM people ORDER BY id'), [
       ['Ann'],
@@ -147,7 +148,7 @@ void main() {
     final editor = await openTable('people');
     editor.addRow(); // name is NOT NULL
     expect(await editor.submit(), isFalse);
-    expect(stateOf(editor).error, contains('NOT NULL'));
+    expect('${stateOf(editor).error}', contains('NOT NULL'));
     expect(stateOf(editor).hasChanges, isTrue);
     expect(rows('SELECT count(*) FROM people'), [
       [3],
@@ -197,7 +198,7 @@ void main() {
 
   test('a table without a primary key cannot be edited', () async {
     final editor = await openTable('loose');
-    expect(stateOf(editor).blocked, contains('no primary key'));
+    expect(stateOf(editor).blocked, isA<NoPrimaryKey>());
     expect(stateOf(editor).canEdit, isFalse);
     editor.setValue(0, 0, 'changed');
     expect(stateOf(editor).hasChanges, isFalse);

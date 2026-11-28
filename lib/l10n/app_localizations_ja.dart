@@ -1,0 +1,860 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => '外観';
+
+  @override
+  String get settingsCategoryTabs => 'タブ';
+
+  @override
+  String get settingsCategoryDataViews => 'データビュー';
+
+  @override
+  String get settingsCategoryEditor => 'SQL エディター';
+
+  @override
+  String get systemDefault => 'システムのデフォルト';
+
+  @override
+  String get settingLanguageTitle => '言語';
+
+  @override
+  String get settingLanguageDescription =>
+      'インターフェースの言語。「システムのデフォルト」はデスクトップの言語に従います。';
+
+  @override
+  String get settingLanguageKeywords => '言語, ロケール, 翻訳, ローカライズ, 日本語';
+
+  @override
+  String get settingThemeTitle => 'テーマ';
+
+  @override
+  String get settingThemeDescription => 'ライトまたはダーク、あるいはシステムの設定に従います。';
+
+  @override
+  String get settingThemeKeywords => '色, カラー, ダークモード, 夜間, 外観';
+
+  @override
+  String get themeModeSystem => 'システム';
+
+  @override
+  String get themeModeLight => 'ライト';
+
+  @override
+  String get themeModeDark => 'ダーク';
+
+  @override
+  String get settingLightSchemeTitle => 'ライトの配色';
+
+  @override
+  String get settingLightSchemeDescription =>
+      'ライトテーマでのインターフェース、データグリッド、SQL エディターの色。';
+
+  @override
+  String get settingDarkSchemeTitle => 'ダークの配色';
+
+  @override
+  String get settingDarkSchemeDescription =>
+      'ダークテーマでのインターフェース、データグリッド、SQL エディターの色。';
+
+  @override
+  String get settingSchemeKeywords => '色, カラー, 配色, パレット, 構文, ハイライト';
+
+  @override
+  String get settingHighContrastTitle => 'ハイコントラスト';
+
+  @override
+  String get settingHighContrastDescription =>
+      'どちらの配色でも、テキスト、線、構文の色のコントラストを高めます。';
+
+  @override
+  String get settingHighContrastKeywords => 'コントラスト, アクセシビリティ, 見やすさ, 読みやすさ, 色';
+
+  @override
+  String get settingInterfaceFontTitle => 'インターフェースのフォント';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      'パネル、タブ、メニュー、ダイアログ。「システムのデフォルト」はデスクトップのインターフェースフォントです。';
+
+  @override
+  String get settingFontKeywords => 'フォント, 書体, 文字, テキスト';
+
+  @override
+  String get settingInterfaceFontSizeTitle => 'インターフェースのフォントサイズ';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return 'パネル、タブ、メニュー、ダイアログ（$min〜$max）。テーブルと SQL エディターには個別の設定があります。';
+  }
+
+  @override
+  String get settingFontSizeKeywords => '文字サイズ, 大きさ, ポイント, 拡大, 縮小';
+
+  @override
+  String get settingInterfaceScaleTitle => 'インターフェースのスケール';
+
+  @override
+  String get settingInterfaceScaleDescription =>
+      'インターフェース全体のサイズ。Ctrl+= と Ctrl+- で拡大・縮小、Ctrl+0 でリセットします。';
+
+  @override
+  String get settingInterfaceScaleKeywords => 'ズーム, 拡大, 縮小, 倍率, 大きさ';
+
+  @override
+  String get settingTabPlacementTitle => 'タブの位置';
+
+  @override
+  String get settingTabPlacementDescription =>
+      '開いているタブの上にタブを 1 行に並べるか、右側にサイズ変更できる列として並べます。';
+
+  @override
+  String get settingTabPlacementKeywords => '位置, 配置, レイアウト, 縦, 横';
+
+  @override
+  String get tabPlacementTop => '上';
+
+  @override
+  String get tabPlacementRight => '右';
+
+  @override
+  String get settingGridFontTitle => 'フォント';
+
+  @override
+  String get settingGridFontDescription =>
+      'データグリッドのテキスト。「システムのデフォルト」はデスクトップのインターフェースフォントです。';
+
+  @override
+  String get settingGridFontKeywords => 'グリッド, テーブル, 表';
+
+  @override
+  String get settingGridFontSizeTitle => 'フォントサイズ';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return 'データグリッドのテキスト（$min〜$max）。SQL エディターは 1 ポイント大きくなります。';
+  }
+
+  @override
+  String get settingRowHeightTitle => '行の高さ';
+
+  @override
+  String get settingRowHeightDescription =>
+      'データグリッドの行の高さ（論理ピクセル）。フォントサイズに必要な高さより低くはなりません。';
+
+  @override
+  String get settingRowHeightKeywords => '行, 間隔, 密度, コンパクト';
+
+  @override
+  String get settingPageSizeTitle => 'ページサイズ';
+
+  @override
+  String get settingPageSizeDescription =>
+      'クエリが一時停止するまでに取得する行数。テーブルタブでは個別に選べます。';
+
+  @override
+  String get settingPageSizeKeywords => '制限, 取得, ページ, ページング, 結果';
+
+  @override
+  String get pageSizeAll => 'すべて';
+
+  @override
+  String get settingEditorFontTitle => 'フォント';
+
+  @override
+  String get settingEditorFontDescription =>
+      'SQL エディターとその他の SQL（フィルター、DDL、値）。「システムのデフォルト」はデスクトップの等幅フォントです。';
+
+  @override
+  String get settingEditorFontKeywords => 'コンソール, コード, 等幅';
+
+  @override
+  String settingsNoMatch(String query) {
+    return '「$query」に一致する設定はありません';
+  }
+
+  @override
+  String get settingsSearchHint => '設定を検索';
+
+  @override
+  String get clearSearchTooltip => 'クリア (Esc)';
+
+  @override
+  String get fontSearchHint => 'フォントを検索';
+
+  @override
+  String get fontListFailed => 'インストール済みのフォントを一覧表示できませんでした。';
+
+  @override
+  String get fontNoMatch => '一致するフォントはありません。';
+
+  @override
+  String get tabSearchHint => 'タブを検索';
+
+  @override
+  String get noTabsHint => 'データソースをダブルクリックするとコンソールが、テーブルをダブルクリックするとデータが開きます';
+
+  @override
+  String get settingsButtonTooltip => '設定 (Ctrl+Alt+S)';
+
+  @override
+  String get allTabsTooltip => 'すべてのタブ';
+
+  @override
+  String get noMatchingTabs => '一致するタブはありません';
+
+  @override
+  String get closeTabTooltip => '閉じる (Ctrl+F4)';
+
+  @override
+  String get numberSmaller => '小さく';
+
+  @override
+  String get numberLarger => '大きく';
+
+  @override
+  String get fileTypeAll => 'すべてのファイル';
+
+  @override
+  String get fileTypeSqlite => 'SQLite データベース';
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get close => '閉じる';
+
+  @override
+  String get copy => 'コピー';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get search => '検索';
+
+  @override
+  String get renameDataSourceTitle => 'データソースの名前を変更';
+
+  @override
+  String get rename => '名前を変更';
+
+  @override
+  String get explorerTitle => 'データベース';
+
+  @override
+  String get addDataSourceTooltip => 'データソースを追加';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return '$driver ファイル…  (Ctrl+O)';
+  }
+
+  @override
+  String get openSqliteFile => 'SQLite ファイルを開く…';
+
+  @override
+  String get treeSearchHint => 'データベースを検索';
+
+  @override
+  String get treeNoTables => 'テーブルなし';
+
+  @override
+  String get treeTables => 'テーブル';
+
+  @override
+  String get treeViews => 'ビュー';
+
+  @override
+  String get treeRoutines => 'ルーチン';
+
+  @override
+  String get treeIndexes => 'インデックス';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => '一意';
+
+  @override
+  String get loading => '読み込み中…';
+
+  @override
+  String get chooseSchemasTooltip => '表示するスキーマを選択';
+
+  @override
+  String get chooseDatabasesTooltip => '表示するデータベースを選択';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown / $all';
+  }
+
+  @override
+  String get actionOpenConsole => 'コンソールを開く';
+
+  @override
+  String get actionRefresh => '更新';
+
+  @override
+  String get actionEdit => '編集…';
+
+  @override
+  String get actionRename => '名前を変更…';
+
+  @override
+  String get actionRemove => '削除';
+
+  @override
+  String get actionOpenData => 'データを開く';
+
+  @override
+  String get nothingFound => '見つかりません';
+
+  @override
+  String get shownSchemas => '表示するスキーマ';
+
+  @override
+  String get allSchemas => 'すべてのスキーマ';
+
+  @override
+  String get shownDatabases => '表示するデータベース';
+
+  @override
+  String get allDatabases => 'すべてのデータベース';
+
+  @override
+  String fillIn(String fields) {
+    return '入力してください：$fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return '接続済み · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return 'パスワードをキーリングに保存できませんでした：$error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return '$driver データソースを編集';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return '新しい $driver データソース';
+  }
+
+  @override
+  String get fieldName => '名前';
+
+  @override
+  String get fieldHost => 'ホスト';
+
+  @override
+  String get fieldPort => 'ポート';
+
+  @override
+  String get fieldDatabase => 'データベース';
+
+  @override
+  String get fieldUser => 'ユーザー';
+
+  @override
+  String get fieldPassword => 'パスワード';
+
+  @override
+  String get fieldDefaultSchema => 'デフォルトスキーマ';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint => 'なし：テーブル名にデータベース名を付けます';
+
+  @override
+  String get passwordUnchangedHint => '変更なし';
+
+  @override
+  String get passwordInKeyring => 'パスワードはデスクトップのキーリングに保存されます。';
+
+  @override
+  String get testConnection => '接続のテスト';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return '$rows 行のうち最初の $size セルをコピーしました：選択範囲がコピーの上限を超えています';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return '$size セルをコピーしました';
+  }
+
+  @override
+  String get connecting => '接続中…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return '$name を開けません：$error';
+  }
+
+  @override
+  String get running => '実行中…';
+
+  @override
+  String get noResultSet => 'クエリは結果セットを返しませんでした';
+
+  @override
+  String get runQueryHint => 'Ctrl+Enter でクエリを実行';
+
+  @override
+  String get noRows => '行がありません';
+
+  @override
+  String get noRowsMatchFilter => 'フィルターに一致する行はありません';
+
+  @override
+  String runningRows(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+    );
+    return '実行中… $rows $_temp0';
+  }
+
+  @override
+  String rowsFetchedMore(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+    );
+    return '$rows $_temp0を取得、続きがあります';
+  }
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+    );
+    return '$rows $_temp0に影響';
+  }
+
+  @override
+  String get queryFailed => '失敗';
+
+  @override
+  String get queryCancelled => 'キャンセル済み';
+
+  @override
+  String statementCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ステートメント',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get fetchMore => 'さらに取得';
+
+  @override
+  String get fetchAll => 'すべて取得';
+
+  @override
+  String get valuePanelTooltip => '値パネル (Shift+Enter)';
+
+  @override
+  String errorPosition(int line, int column) {
+    return '$line 行目、$column 列目';
+  }
+
+  @override
+  String get error => 'エラー';
+
+  @override
+  String errorAt(String position) {
+    return '$position でエラー';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return 'カウントできません：$error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'CSV および TSV ファイル';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return '$path を読み取れません：$reason';
+  }
+
+  @override
+  String get csvUnclosedQuote => '引用符で囲まれたフィールドが閉じていません';
+
+  @override
+  String get csvQuoteInUnquotedField => '引用符で囲まれていないフィールドに引用符があります';
+
+  @override
+  String get csvTextAfterQuotedField => '引用符で囲まれたフィールドの後にテキストがあります';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path は空です';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return '$table に次の列はありません：$columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return '$row 行目のフィールド数は $fields ですが、ヘッダーは $header です';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0を追加しました：送信するとテーブルに書き込まれます';
+  }
+
+  @override
+  String get submitBeforeSorting => '行を並べ替えるには、変更を送信するか元に戻してください';
+
+  @override
+  String get zeroRows => '0 行';
+
+  @override
+  String get ofCounting => '/ …';
+
+  @override
+  String ofTotal(String total) {
+    return '/ $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return '/ $total+';
+  }
+
+  @override
+  String get changesNotWritten => '変更は書き込まれませんでした';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get firstPage => '最初のページ';
+
+  @override
+  String get previousPage => '前のページ';
+
+  @override
+  String get nextPage => '次のページ';
+
+  @override
+  String get lastPage => '最後のページ';
+
+  @override
+  String get pageSize => 'ページサイズ';
+
+  @override
+  String get countRows => '行数をカウント';
+
+  @override
+  String get reloadTooltip => '再読み込み (Ctrl+Enter)';
+
+  @override
+  String get autoRefresh => '自動更新';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return '$interval ごとに自動更新';
+  }
+
+  @override
+  String get autoRefreshOff => 'オフ';
+
+  @override
+  String everyInterval(String interval) {
+    return '$interval ごと';
+  }
+
+  @override
+  String get stopTooltip => '停止 (Ctrl+F2)';
+
+  @override
+  String get addRowTooltip => '行を追加 (Alt+Insert)';
+
+  @override
+  String get deleteRowsTooltip => '選択した行を削除または復元 (Ctrl+Y)';
+
+  @override
+  String get revertTooltip => '変更を元に戻す (Ctrl+Alt+Z)';
+
+  @override
+  String get previewChangesTooltip => '変更をプレビュー';
+
+  @override
+  String get submitTooltip => '送信 (Ctrl+Enter)';
+
+  @override
+  String get transactionAuto => 'Tx：自動';
+
+  @override
+  String get transactionManual => 'Tx：手動';
+
+  @override
+  String get commit => 'コミット';
+
+  @override
+  String get rollback => 'ロールバック';
+
+  @override
+  String get importTooltip => 'CSV または TSV ファイルから行をインポート';
+
+  @override
+  String get blockedDefinitionLoading => 'テーブル定義を読み取り中…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return 'テーブル定義を読み取れません：$error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey => 'テーブルに主キーがありません：行を区別できないため、編集は無効です。';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return '結果にキー列 $columns がありません。';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\n1 行ではなく $changed 行が変更されるため、何も書き込みませんでした。読み取り後に行が変更された可能性があります：再読み込みしてもう一度お試しください。';
+  }
+
+  @override
+  String get refusedNotConnected => '未接続';
+
+  @override
+  String get refusedQueryRunning => 'クエリを実行中です';
+
+  @override
+  String get runStatementTooltip => 'キャレット位置のステートメントを実行 (Ctrl+Enter)';
+
+  @override
+  String get runAllTooltip => 'すべてのステートメントを実行 (Ctrl+Shift+Enter)';
+
+  @override
+  String get historyTooltip => 'クエリ履歴 (Ctrl+H)';
+
+  @override
+  String get historyTitle => 'クエリ履歴';
+
+  @override
+  String get historyEmpty => 'このデータソースではまだクエリを実行していません';
+
+  @override
+  String get nothingMatches => '一致するものはありません';
+
+  @override
+  String get insert => '挿入';
+
+  @override
+  String ddlTitle(String table) {
+    return '$table の DDL';
+  }
+
+  @override
+  String get reading => '読み取り中…';
+
+  @override
+  String get pendingChangesTitle => '保留中の変更';
+
+  @override
+  String pendingChangesAuto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のステートメントを 1 つのトランザクションで書き込み、コミットします。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChangesManual(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のステートメントを開いているトランザクションに書き込みます。後でコミットまたはロールバックしてください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get submit => '送信';
+
+  @override
+  String get valueTitle => '値';
+
+  @override
+  String get selectCell => 'セルを選択してください';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · $row 行目';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 文字',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return '先頭 $count 文字を表示';
+  }
+
+  @override
+  String get formatJson => 'JSON を整形';
+
+  @override
+  String get rawValue => '未整形';
+
+  @override
+  String cannotSave(String reason) {
+    return '保存できません：$reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0を $path に保存しました';
+  }
+
+  @override
+  String get export => 'エクスポート';
+
+  @override
+  String get exportSqlInserts => 'SQL INSERT 文';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件一致',
+      zero: '一致なし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip => 'ピッカーの表示/非表示 (Alt+Down)';
+
+  @override
+  String get pickerNow => '現在';
+
+  @override
+  String get pickerToday => '今日';
+
+  @override
+  String get pickerCloseTooltip => 'ピッカーを閉じて値を入力 (Esc)';
+
+  @override
+  String get previousMonth => '前月';
+
+  @override
+  String get nextMonth => '翌月';
+
+  @override
+  String get previousYear => '前年';
+
+  @override
+  String get nextYear => '翌年';
+
+  @override
+  String get earlierYears => '以前の年';
+
+  @override
+  String get laterYears => '以降の年';
+
+  @override
+  String get chooseMonth => '月を選択';
+
+  @override
+  String get chooseYear => '年を選択';
+
+  @override
+  String get settingsTabTitle => '設定';
+
+  @override
+  String get keyringDismissed => 'キーリングのプロンプトが閉じられました';
+
+  @override
+  String get defaultSchemaTag => 'デフォルト';
+
+  @override
+  String get monospaceTag => '等幅';
+}

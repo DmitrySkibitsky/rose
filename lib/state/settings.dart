@@ -7,18 +7,43 @@ import 'profiles.dart';
 /// Where the workspace's tabs are.
 enum TabPlacement {
   /// A row of tabs over the open tab.
-  top('Top'),
+  top,
 
   /// A resizable column of tabs right of the open tab.
-  right('Right');
+  right,
+}
 
-  const TabPlacement(this.label);
+/// The language of the interface: the system's, or one the app is
+/// translated into.
+enum AppLanguage {
+  system(null, null),
+  english(Locale('en'), 'English'),
+  german(Locale('de'), 'Deutsch'),
+  spanish(Locale('es'), 'Español'),
+  french(Locale('fr'), 'Français'),
+  italian(Locale('it'), 'Italiano'),
+  portuguese(Locale('pt'), 'Português'),
+  polish(Locale('pl'), 'Polski'),
+  turkish(Locale('tr'), 'Türkçe'),
+  russian(Locale('ru'), 'Русский'),
+  ukrainian(Locale('uk'), 'Українська'),
+  chinese(Locale('zh'), '简体中文'),
+  japanese(Locale('ja'), '日本語'),
+  korean(Locale('ko'), '한국어');
 
-  final String label;
+  const AppLanguage(this.locale, this.nativeName);
+
+  /// Null follows the system's locale.
+  final Locale? locale;
+
+  /// The language's name in itself, the same in every interface language;
+  /// null for [system].
+  final String? nativeName;
 }
 
 class AppSettings {
   const AppSettings({
+    this.language = AppLanguage.system,
     this.themeMode = ThemeMode.system,
     this.lightColorTheme = ColorTheme.wingbaseLight,
     this.darkColorTheme = ColorTheme.wingbaseDark,
@@ -50,6 +75,7 @@ class AppSettings {
   /// every row.
   static const pageSizes = <int?>[100, 500, 1000, 10000, 100000, null];
 
+  final AppLanguage language;
   final ThemeMode themeMode;
 
   /// The colour schemes of the light and the dark theme; each is one for
@@ -84,6 +110,7 @@ class AppSettings {
   final int? pageSize;
 
   AppSettings copyWith({
+    AppLanguage? language,
     ThemeMode? themeMode,
     ColorTheme? lightColorTheme,
     ColorTheme? darkColorTheme,
@@ -98,6 +125,7 @@ class AppSettings {
     TabPlacement? tabPlacement,
     int? Function()? pageSize,
   }) => AppSettings(
+    language: language ?? this.language,
     themeMode: themeMode ?? this.themeMode,
     lightColorTheme: lightColorTheme ?? this.lightColorTheme,
     darkColorTheme: darkColorTheme ?? this.darkColorTheme,
@@ -124,6 +152,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   AppSettings build() {
     final db = ref.watch(appDatabaseProvider);
     return AppSettings(
+      language:
+          AppLanguage.values.asNameMap()[db.setting('language')] ??
+          AppLanguage.system,
       themeMode:
           ThemeMode.values.asNameMap()[db.setting('theme')] ?? ThemeMode.system,
       lightColorTheme: ColorTheme.parse(
@@ -173,6 +204,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   void update(AppSettings settings) {
     ref.read(appDatabaseProvider)
+      ..setSetting('language', settings.language.name)
       ..setSetting('theme', settings.themeMode.name)
       ..setSetting('light_color_theme', settings.lightColorTheme.name)
       ..setSetting('dark_color_theme', settings.darkColorTheme.name)

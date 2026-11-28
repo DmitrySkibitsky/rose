@@ -1,0 +1,899 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => 'Darstellung';
+
+  @override
+  String get settingsCategoryTabs => 'Tabs';
+
+  @override
+  String get settingsCategoryDataViews => 'Datenansichten';
+
+  @override
+  String get settingsCategoryEditor => 'SQL-Editor';
+
+  @override
+  String get systemDefault => 'Systemstandard';
+
+  @override
+  String get settingLanguageTitle => 'Sprache';
+
+  @override
+  String get settingLanguageDescription =>
+      'Die Sprache der Oberfläche. Systemstandard folgt der Sprache des Desktops.';
+
+  @override
+  String get settingLanguageKeywords =>
+      'Sprache, Übersetzung, Lokalisierung, Gebietsschema, Oberflächensprache';
+
+  @override
+  String get settingThemeTitle => 'Design';
+
+  @override
+  String get settingThemeDescription =>
+      'Helle oder dunkle Farben oder die des Systems.';
+
+  @override
+  String get settingThemeKeywords =>
+      'Farbe, Dunkelmodus, dunkler Modus, Nachtmodus, Farbschema, Thema';
+
+  @override
+  String get themeModeSystem => 'System';
+
+  @override
+  String get themeModeLight => 'Hell';
+
+  @override
+  String get themeModeDark => 'Dunkel';
+
+  @override
+  String get settingLightSchemeTitle => 'Helles Farbschema';
+
+  @override
+  String get settingLightSchemeDescription =>
+      'Farben der Oberfläche, des Datenrasters und des SQL-Editors im hellen Design.';
+
+  @override
+  String get settingDarkSchemeTitle => 'Dunkles Farbschema';
+
+  @override
+  String get settingDarkSchemeDescription =>
+      'Farben der Oberfläche, des Datenrasters und des SQL-Editors im dunklen Design.';
+
+  @override
+  String get settingSchemeKeywords =>
+      'Farbe, Palette, Syntax, Hervorhebung, Syntaxhervorhebung';
+
+  @override
+  String get settingHighContrastTitle => 'Hoher Kontrast';
+
+  @override
+  String get settingHighContrastDescription =>
+      'Erhöht den Kontrast von Text, Linien und Syntaxfarben in beiden Farbschemas.';
+
+  @override
+  String get settingHighContrastKeywords =>
+      'Kontrast, Barrierefreiheit, Bedienungshilfen, a11y, Lesbarkeit, Farbe';
+
+  @override
+  String get settingInterfaceFontTitle => 'Schriftart der Oberfläche';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      'Bereiche, Tabs, Menüs und Dialoge. Systemstandard ist die Oberflächenschrift des Desktops.';
+
+  @override
+  String get settingFontKeywords => 'Schrift, Schriftart, Schriftfamilie, Text';
+
+  @override
+  String get settingInterfaceFontSizeTitle => 'Schriftgröße der Oberfläche';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return 'Bereiche, Tabs, Menüs und Dialoge, von $min bis $max; Tabellen und der SQL-Editor haben eigene.';
+  }
+
+  @override
+  String get settingFontSizeKeywords =>
+      'Text, Schrift, Punkt, Schriftgrad, größer, kleiner';
+
+  @override
+  String get settingInterfaceScaleTitle => 'Skalierung der Oberfläche';
+
+  @override
+  String get settingInterfaceScaleDescription =>
+      'Die Größe der gesamten Oberfläche. Ctrl+= und Ctrl+- zoomen, Ctrl+0 setzt zurück.';
+
+  @override
+  String get settingInterfaceScaleKeywords =>
+      'Zoom, Skalierung, vergrößern, Vergrößerung, DPI, größer, kleiner';
+
+  @override
+  String get settingTabPlacementTitle => 'Tab-Position';
+
+  @override
+  String get settingTabPlacementDescription =>
+      'Eine Tab-Leiste über dem offenen Tab oder eine verstellbare Spalte rechts.';
+
+  @override
+  String get settingTabPlacementKeywords =>
+      'Position, Anordnung, Layout, Seite, vertikal, horizontal, Reiter';
+
+  @override
+  String get tabPlacementTop => 'Oben';
+
+  @override
+  String get tabPlacementRight => 'Rechts';
+
+  @override
+  String get settingGridFontTitle => 'Schriftart';
+
+  @override
+  String get settingGridFontDescription =>
+      'Text im Datenraster. Systemstandard ist die Oberflächenschrift des Desktops.';
+
+  @override
+  String get settingGridFontKeywords => 'Raster, Datenraster, Tabelle, Gitter';
+
+  @override
+  String get settingGridFontSizeTitle => 'Schriftgröße';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return 'Text im Datenraster, von $min bis $max; der SQL-Editor nutzt einen Punkt mehr.';
+  }
+
+  @override
+  String get settingRowHeightTitle => 'Zeilenhöhe';
+
+  @override
+  String get settingRowHeightDescription =>
+      'Die Höhe einer Zeile im Datenraster in logischen Pixeln; nie weniger, als die Schriftgröße braucht.';
+
+  @override
+  String get settingRowHeightKeywords =>
+      'Zeile, Abstand, Zeilenabstand, Dichte, kompakt';
+
+  @override
+  String get settingPageSizeTitle => 'Seitengröße';
+
+  @override
+  String get settingPageSizeDescription =>
+      'Zeilen, die eine Abfrage abruft, bevor sie pausiert; ein Tabellen-Tab kann eine eigene wählen.';
+
+  @override
+  String get settingPageSizeKeywords =>
+      'Limit, abrufen, Paginierung, Seiten, Ergebnisse, Blättern';
+
+  @override
+  String get pageSizeAll => 'Alle';
+
+  @override
+  String get settingEditorFontTitle => 'Schriftart';
+
+  @override
+  String get settingEditorFontDescription =>
+      'Der SQL-Editor und SQL an anderen Stellen: Filter, DDL, Werte. Systemstandard ist die Monospace-Schrift des Desktops.';
+
+  @override
+  String get settingEditorFontKeywords =>
+      'Konsole, Code, Monospace, Festbreitenschrift, nichtproportional';
+
+  @override
+  String settingsNoMatch(String query) {
+    return 'Keine Einstellungen passen zu „$query“';
+  }
+
+  @override
+  String get settingsSearchHint => 'Einstellungen durchsuchen';
+
+  @override
+  String get clearSearchTooltip => 'Leeren (Esc)';
+
+  @override
+  String get fontSearchHint => 'Schriftarten suchen';
+
+  @override
+  String get fontListFailed =>
+      'Die installierten Schriftarten konnten nicht aufgelistet werden.';
+
+  @override
+  String get fontNoMatch => 'Keine passenden Schriftarten.';
+
+  @override
+  String get tabSearchHint => 'Tabs suchen';
+
+  @override
+  String get noTabsHint =>
+      'Doppelklicken Sie auf eine Datenquelle, um eine Konsole zu öffnen, oder auf eine Tabelle, um ihre Daten zu sehen';
+
+  @override
+  String get settingsButtonTooltip => 'Einstellungen (Ctrl+Alt+S)';
+
+  @override
+  String get allTabsTooltip => 'Alle Tabs';
+
+  @override
+  String get noMatchingTabs => 'Keine passenden Tabs';
+
+  @override
+  String get closeTabTooltip => 'Schließen (Ctrl+F4)';
+
+  @override
+  String get numberSmaller => 'Kleiner';
+
+  @override
+  String get numberLarger => 'Größer';
+
+  @override
+  String get fileTypeAll => 'Alle Dateien';
+
+  @override
+  String get fileTypeSqlite => 'SQLite-Datenbanken';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get search => 'Suchen';
+
+  @override
+  String get renameDataSourceTitle => 'Datenquelle umbenennen';
+
+  @override
+  String get rename => 'Umbenennen';
+
+  @override
+  String get explorerTitle => 'Datenbank';
+
+  @override
+  String get addDataSourceTooltip => 'Datenquelle hinzufügen';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return '$driver-Datei…  (Ctrl+O)';
+  }
+
+  @override
+  String get openSqliteFile => 'SQLite-Datei öffnen…';
+
+  @override
+  String get treeSearchHint => 'Datenbank durchsuchen';
+
+  @override
+  String get treeNoTables => 'Keine Tabellen';
+
+  @override
+  String get treeTables => 'Tabellen';
+
+  @override
+  String get treeViews => 'Sichten';
+
+  @override
+  String get treeRoutines => 'Routinen';
+
+  @override
+  String get treeIndexes => 'Indizes';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => 'eindeutig';
+
+  @override
+  String get loading => 'Wird geladen…';
+
+  @override
+  String get chooseSchemasTooltip => 'Anzuzeigende Schemas wählen';
+
+  @override
+  String get chooseDatabasesTooltip => 'Anzuzeigende Datenbanken wählen';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown von $all';
+  }
+
+  @override
+  String get actionOpenConsole => 'Konsole öffnen';
+
+  @override
+  String get actionRefresh => 'Aktualisieren';
+
+  @override
+  String get actionEdit => 'Bearbeiten…';
+
+  @override
+  String get actionRename => 'Umbenennen…';
+
+  @override
+  String get actionRemove => 'Entfernen';
+
+  @override
+  String get actionOpenData => 'Daten öffnen';
+
+  @override
+  String get nothingFound => 'Nichts gefunden';
+
+  @override
+  String get shownSchemas => 'Angezeigte Schemas';
+
+  @override
+  String get allSchemas => 'Alle Schemas';
+
+  @override
+  String get shownDatabases => 'Angezeigte Datenbanken';
+
+  @override
+  String get allDatabases => 'Alle Datenbanken';
+
+  @override
+  String fillIn(String fields) {
+    return 'Bitte ausfüllen: $fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return 'Verbunden · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return 'Das Passwort konnte nicht im Schlüsselbund gespeichert werden: $error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return '$driver-Quelle bearbeiten';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return 'Neue $driver-Quelle';
+  }
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldHost => 'Host';
+
+  @override
+  String get fieldPort => 'Port';
+
+  @override
+  String get fieldDatabase => 'Datenbank';
+
+  @override
+  String get fieldUser => 'Benutzer';
+
+  @override
+  String get fieldPassword => 'Passwort';
+
+  @override
+  String get fieldDefaultSchema => 'Standardschema';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint => 'keine: Tabellen mit ihrer Datenbank benennen';
+
+  @override
+  String get passwordUnchangedHint => 'unverändert';
+
+  @override
+  String get passwordInKeyring =>
+      'Das Passwort wird im Schlüsselbund des Desktops aufbewahrt.';
+
+  @override
+  String get testConnection => 'Verbindung testen';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return 'Die ersten $size Zellen von $rows Zeilen kopiert: Die Auswahl überschreitet das Kopierlimit';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return '$size Zellen kopiert';
+  }
+
+  @override
+  String get connecting => 'Verbindung wird hergestellt…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return '$name kann nicht geöffnet werden: $error';
+  }
+
+  @override
+  String get running => 'Wird ausgeführt…';
+
+  @override
+  String get noResultSet => 'Die Abfrage hat keine Ergebnismenge geliefert';
+
+  @override
+  String get runQueryHint => 'Führen Sie eine Abfrage mit Ctrl+Enter aus';
+
+  @override
+  String get noRows => 'Keine Zeilen';
+
+  @override
+  String get noRowsMatchFilter => 'Keine Zeilen entsprechen dem Filter';
+
+  @override
+  String runningRows(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeilen',
+      one: 'Zeile',
+    );
+    return 'Wird ausgeführt… $rows $_temp0';
+  }
+
+  @override
+  String rowsFetchedMore(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeilen',
+      one: 'Zeile',
+    );
+    return '$rows $_temp0 abgerufen, weitere verfügbar';
+  }
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeilen',
+      one: 'Zeile',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeilen',
+      one: 'Zeile',
+    );
+    return '$rows $_temp0 betroffen';
+  }
+
+  @override
+  String get queryFailed => 'Fehlgeschlagen';
+
+  @override
+  String get queryCancelled => 'abgebrochen';
+
+  @override
+  String statementCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Anweisungen',
+      one: '1 Anweisung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get fetchMore => 'Mehr abrufen';
+
+  @override
+  String get fetchAll => 'Alle abrufen';
+
+  @override
+  String get valuePanelTooltip => 'Wertansicht (Shift+Enter)';
+
+  @override
+  String errorPosition(int line, int column) {
+    return 'Zeile $line, Spalte $column';
+  }
+
+  @override
+  String get error => 'Fehler';
+
+  @override
+  String errorAt(String position) {
+    return 'Fehler bei $position';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return 'Zählen nicht möglich: $error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'CSV- und TSV-Dateien';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return '$path kann nicht gelesen werden: $reason';
+  }
+
+  @override
+  String get csvUnclosedQuote =>
+      'ein Feld in Anführungszeichen ist nicht geschlossen';
+
+  @override
+  String get csvQuoteInUnquotedField =>
+      'ein Anführungszeichen in einem Feld ohne Anführungszeichen';
+
+  @override
+  String get csvTextAfterQuotedField =>
+      'Text nach einem Feld in Anführungszeichen';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path ist leer';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return 'Diese Spalten gibt es in $table nicht: $columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return 'Zeile $row hat $fields Felder, die Kopfzeile $header';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen',
+      one: '1 Zeile',
+    );
+    return '$_temp0 hinzugefügt: Übernehmen Sie sie, um sie in die Tabelle zu schreiben';
+  }
+
+  @override
+  String get submitBeforeSorting =>
+      'Übernehmen oder verwerfen Sie die Änderungen, um die Zeilen zu sortieren';
+
+  @override
+  String get zeroRows => '0 Zeilen';
+
+  @override
+  String get ofCounting => 'von …';
+
+  @override
+  String ofTotal(String total) {
+    return 'von $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return 'von $total+';
+  }
+
+  @override
+  String get changesNotWritten => 'Die Änderungen wurden nicht geschrieben';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get firstPage => 'Erste Seite';
+
+  @override
+  String get previousPage => 'Vorherige Seite';
+
+  @override
+  String get nextPage => 'Nächste Seite';
+
+  @override
+  String get lastPage => 'Letzte Seite';
+
+  @override
+  String get pageSize => 'Seitengröße';
+
+  @override
+  String get countRows => 'Zeilen zählen';
+
+  @override
+  String get reloadTooltip => 'Neu laden (Ctrl+Enter)';
+
+  @override
+  String get autoRefresh => 'Auto-Aktualisierung';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return 'Auto-Aktualisierung alle $interval';
+  }
+
+  @override
+  String get autoRefreshOff => 'Aus';
+
+  @override
+  String everyInterval(String interval) {
+    return 'Alle $interval';
+  }
+
+  @override
+  String get stopTooltip => 'Stoppen (Ctrl+F2)';
+
+  @override
+  String get addRowTooltip => 'Zeile hinzufügen (Alt+Insert)';
+
+  @override
+  String get deleteRowsTooltip =>
+      'Ausgewählte Zeilen löschen oder wiederherstellen (Ctrl+Y)';
+
+  @override
+  String get revertTooltip => 'Änderungen verwerfen (Ctrl+Alt+Z)';
+
+  @override
+  String get previewChangesTooltip => 'Vorschau der Änderungen';
+
+  @override
+  String get submitTooltip => 'Übernehmen (Ctrl+Enter)';
+
+  @override
+  String get transactionAuto => 'Tx: Auto';
+
+  @override
+  String get transactionManual => 'Tx: Manuell';
+
+  @override
+  String get commit => 'Commit';
+
+  @override
+  String get rollback => 'Rollback';
+
+  @override
+  String get importTooltip =>
+      'Zeilen aus einer CSV- oder TSV-Datei importieren';
+
+  @override
+  String get blockedDefinitionLoading => 'Tabellendefinition wird gelesen…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return 'Die Tabellendefinition kann nicht gelesen werden: $error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey =>
+      'Die Tabelle hat keinen Primärschlüssel: Zeilen sind nicht unterscheidbar, daher ist das Bearbeiten deaktiviert.';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return 'Dem Ergebnis fehlt die Schlüsselspalte $columns.';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\nhat $changed Zeilen statt einer geändert, daher wurde nichts geschrieben. Die Zeile wurde seit dem Lesen möglicherweise geändert: Laden Sie neu und versuchen Sie es erneut.';
+  }
+
+  @override
+  String get refusedNotConnected => 'Nicht verbunden';
+
+  @override
+  String get refusedQueryRunning => 'Eine Abfrage läuft';
+
+  @override
+  String get runStatementTooltip =>
+      'Anweisung an der Cursorposition ausführen (Ctrl+Enter)';
+
+  @override
+  String get runAllTooltip => 'Alle Anweisungen ausführen (Ctrl+Shift+Enter)';
+
+  @override
+  String get historyTooltip => 'Abfrageverlauf (Ctrl+H)';
+
+  @override
+  String get historyTitle => 'Abfrageverlauf';
+
+  @override
+  String get historyEmpty =>
+      'Auf dieser Datenquelle wurden noch keine Abfragen ausgeführt';
+
+  @override
+  String get nothingMatches => 'Keine Treffer';
+
+  @override
+  String get insert => 'Einfügen';
+
+  @override
+  String ddlTitle(String table) {
+    return 'DDL von $table';
+  }
+
+  @override
+  String get reading => 'Wird gelesen…';
+
+  @override
+  String get pendingChangesTitle => 'Ausstehende Änderungen';
+
+  @override
+  String pendingChangesAuto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Anweisungen, in einer Transaktion geschrieben und committet.',
+      one: '1 Anweisung, in einer Transaktion geschrieben und committet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChangesManual(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Anweisungen, in die offene Transaktion geschrieben; später committen oder zurückrollen.',
+      one: '1 Anweisung, in die offene Transaktion geschrieben; später committen oder zurückrollen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get submit => 'Übernehmen';
+
+  @override
+  String get valueTitle => 'Wert';
+
+  @override
+  String get selectCell => 'Wählen Sie eine Zelle';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · Zeile $row';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeichen',
+      one: '1 Zeichen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return 'die ersten $count werden angezeigt';
+  }
+
+  @override
+  String get formatJson => 'JSON formatieren';
+
+  @override
+  String get rawValue => 'Roh';
+
+  @override
+  String cannotSave(String reason) {
+    return 'Speichern nicht möglich: $reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen',
+      one: '1 Zeile',
+    );
+    return '$_temp0 in $path gespeichert';
+  }
+
+  @override
+  String get export => 'Exportieren';
+
+  @override
+  String get exportSqlInserts => 'SQL-INSERT-Anweisungen';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer',
+      one: '1 Treffer',
+      zero: 'Keine Treffer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip =>
+      'Auswahlhilfe ein- oder ausblenden (Alt+Down)';
+
+  @override
+  String get pickerNow => 'Jetzt';
+
+  @override
+  String get pickerToday => 'Heute';
+
+  @override
+  String get pickerCloseTooltip =>
+      'Auswahlhilfe schließen und den Wert eintippen (Esc)';
+
+  @override
+  String get previousMonth => 'Vorheriger Monat';
+
+  @override
+  String get nextMonth => 'Nächster Monat';
+
+  @override
+  String get previousYear => 'Vorheriges Jahr';
+
+  @override
+  String get nextYear => 'Nächstes Jahr';
+
+  @override
+  String get earlierYears => 'Frühere Jahre';
+
+  @override
+  String get laterYears => 'Spätere Jahre';
+
+  @override
+  String get chooseMonth => 'Monat wählen';
+
+  @override
+  String get chooseYear => 'Jahr wählen';
+
+  @override
+  String get settingsTabTitle => 'Einstellungen';
+
+  @override
+  String get keyringDismissed =>
+      'die Abfrage des Schlüsselbunds wurde geschlossen';
+
+  @override
+  String get defaultSchemaTag => 'Standard';
+
+  @override
+  String get monospaceTag => 'mono';
+}

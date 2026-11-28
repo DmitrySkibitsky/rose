@@ -1,8 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/temporal.dart';
+import '../l10n/l10n.dart';
 import 'grid_style.dart';
 
 /// The panel under a date or time cell's editor: a calendar, the time of
@@ -119,7 +121,9 @@ class _TemporalPickerState extends State<TemporalPicker> {
                       _FlatButton(
                         onTap: () => onChanged(shown.now()),
                         child: Text(
-                          kind.hasTime ? 'Now' : 'Today',
+                          kind.hasTime
+                              ? context.l10n.pickerNow
+                              : context.l10n.pickerToday,
                           style: TextStyle(color: theme.colorScheme.primary),
                         ),
                       ),
@@ -143,7 +147,7 @@ class _TemporalPickerState extends State<TemporalPicker> {
                         const Spacer(),
                       ],
                       _FlatButton(
-                        tooltip: 'Close the picker and type the value (Esc)',
+                        tooltip: context.l10n.pickerCloseTooltip,
                         onTap: widget.onClose,
                         child: const Icon(Icons.close),
                       ),
@@ -227,10 +231,6 @@ class _Calendar extends StatefulWidget {
 }
 
 class _CalendarState extends State<_Calendar> {
-  static const _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
   static const _firstYear = 1;
   static const _lastYear = 9999;
 
@@ -275,6 +275,7 @@ class _CalendarState extends State<_Calendar> {
   Widget build(BuildContext context) {
     final metrics = widget.metrics;
     final localizations = MaterialLocalizations.of(context);
+    final l = context.l10n;
     final (title, up) = switch (_view) {
       _CalendarView.days => (
         localizations.formatMonthYear(_month),
@@ -284,9 +285,9 @@ class _CalendarState extends State<_Calendar> {
       _CalendarView.years => ('$_pageStart – ${_pageStart + 11}', null),
     };
     final (previous, next) = switch (_view) {
-      _CalendarView.days => ('Previous month', 'Next month'),
-      _CalendarView.months => ('Previous year', 'Next year'),
-      _CalendarView.years => ('Earlier years', 'Later years'),
+      _CalendarView.days => (l.previousMonth, l.nextMonth),
+      _CalendarView.months => (l.previousYear, l.nextYear),
+      _CalendarView.years => (l.earlierYears, l.laterYears),
     };
     Widget arrow(
       String tooltip,
@@ -327,7 +328,7 @@ class _CalendarState extends State<_Calendar> {
             Row(
               children: [
                 arrow(
-                  'Previous year',
+                  l.previousYear,
                   Icons.keyboard_double_arrow_left,
                   -12,
                   visible: _view == _CalendarView.days,
@@ -337,8 +338,8 @@ class _CalendarState extends State<_Calendar> {
                   child: _FlatButton(
                     size: Size(double.infinity, metrics.day.height),
                     tooltip: switch (up) {
-                      _CalendarView.months => 'Choose a month',
-                      _CalendarView.years => 'Choose a year',
+                      _CalendarView.months => l.chooseMonth,
+                      _CalendarView.years => l.chooseYear,
                       _ => null,
                     },
                     onTap: up == null ? null : () => setState(() => _view = up),
@@ -347,7 +348,7 @@ class _CalendarState extends State<_Calendar> {
                 ),
                 arrow(next, Icons.chevron_right, _pageMonths),
                 arrow(
-                  'Next year',
+                  l.nextYear,
                   Icons.keyboard_double_arrow_right,
                   12,
                   visible: _view == _CalendarView.days,
@@ -466,10 +467,12 @@ class _CalendarState extends State<_Calendar> {
   Widget _months(BuildContext context) {
     final now = DateTime.now();
     final year = _month.year;
+    // The locale's abbreviated month names.
+    final month = DateFormat.MMM(Localizations.localeOf(context).toString());
     return _twelve(
       (index, size) => _cell(
         size: size,
-        text: _monthNames[index],
+        text: month.format(DateTime(2000, index + 1)),
         chosen:
             widget.selected.year == year && widget.selected.month == index + 1,
         current: now.year == year && now.month == index + 1,

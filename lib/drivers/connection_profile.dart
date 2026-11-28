@@ -1,14 +1,17 @@
 import 'package:path/path.dart' as p;
 
+/// What a kind of database calls the level of names under a data source.
+enum SchemaNoun { schemas, databases }
+
 /// A kind of database, with what the rest of the app needs to know about
 /// it. Code that varies by kind beyond these fields switches over the enum
 /// exhaustively.
 enum DriverKind {
-  sqlite(label: 'SQLite', idPrefix: 'sqlite', schemaNoun: 'schemas'),
+  sqlite(label: 'SQLite', idPrefix: 'sqlite', schemaNoun: SchemaNoun.schemas),
   postgres(
     label: 'PostgreSQL',
     idPrefix: 'pg',
-    schemaNoun: 'schemas',
+    schemaNoun: SchemaNoun.schemas,
     defaultPort: 5432,
     defaultDatabase: 'postgres',
     requiresDatabase: true,
@@ -18,7 +21,7 @@ enum DriverKind {
   mariadb(
     label: 'MariaDB',
     idPrefix: 'mariadb',
-    schemaNoun: 'databases',
+    schemaNoun: SchemaNoun.databases,
     defaultPort: 3306,
     databaseIsSchema: true,
     versionQuery: 'SELECT VERSION()',
@@ -42,8 +45,8 @@ enum DriverKind {
   /// Starts the ids of its profiles (`pg:…`); saved, so it never changes.
   final String idPrefix;
 
-  /// What its schemas are called in the UI, plural and lower case.
-  final String schemaNoun;
+  /// What its schemas are called in the UI.
+  final SchemaNoun schemaNoun;
 
   /// Null for a database in a file.
   final int? defaultPort;

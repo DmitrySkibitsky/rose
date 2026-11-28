@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../l10n/l10n.dart';
 import '../../state/schema_providers.dart';
 
 /// Shows the statements that create a table or view.
@@ -35,7 +36,9 @@ class DdlDialog extends ConsumerWidget {
       tableDdlProvider((profileId: profileId, schema: schema, table: table)),
     );
     return AlertDialog(
-      title: Text('DDL of ${schema == null ? table : '$schema.$table'}'),
+      title: Text(
+        context.l10n.ddlTitle(schema == null ? table : '$schema.$table'),
+      ),
       content: SizedBox(
         width: 760,
         child: switch (ddl) {
@@ -59,7 +62,7 @@ class DdlDialog extends ConsumerWidget {
             '$error',
             style: TextStyle(color: theme.colorScheme.error),
           ),
-          _ => const Text('Reading…'),
+          _ => Text(context.l10n.reading),
         },
       ),
       actions: [
@@ -67,12 +70,12 @@ class DdlDialog extends ConsumerWidget {
           onPressed: ddl.hasValue
               ? () => Clipboard.setData(ClipboardData(text: ddl.value!))
               : null,
-          child: const Text('Copy'),
+          child: Text(context.l10n.copy),
         ),
         FilledButton(
           autofocus: true,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(context.l10n.close),
         ),
       ],
     );

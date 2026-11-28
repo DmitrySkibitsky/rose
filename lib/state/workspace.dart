@@ -10,13 +10,14 @@ sealed class WorkspaceTab {
   const WorkspaceTab({required this.id});
 
   final String id;
-
-  String get title;
 }
 
 /// A tab that works on one data source.
 sealed class ConnectionTab extends WorkspaceTab {
   const ConnectionTab({required super.id, required this.profile});
+
+  /// What the tab is called, in any interface language.
+  String get title;
 
   final ConnectionProfile profile;
 }
@@ -53,9 +54,6 @@ final class TableTab extends ConnectionTab {
 /// The app's settings; at most one is open.
 final class SettingsTab extends WorkspaceTab {
   const SettingsTab({required super.id});
-
-  @override
-  String get title => 'Settings';
 }
 
 class Workspace {

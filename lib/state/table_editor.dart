@@ -46,7 +46,7 @@ class TableEditorState {
   final List<String> keyColumns;
 
   /// Why the rows cannot be edited; null if they can.
-  final String? blocked;
+  final EditingBlocked? blocked;
 
   /// Grows with every change to [table]'s values.
   final int revision;
@@ -59,7 +59,7 @@ class TableEditorState {
   final bool busy;
 
   /// Why the last submit, commit or rollback failed.
-  final String? error;
+  final EditFailure? error;
 
   bool get canEdit => table != null && blocked == null && !busy;
 
@@ -68,12 +68,12 @@ class TableEditorState {
   TableEditorState copyWith({
     EditedTable? Function()? table,
     List<String>? keyColumns,
-    String? Function()? blocked,
+    EditingBlocked? Function()? blocked,
     int? revision,
     TransactionMode? mode,
     bool? inTransaction,
     bool? busy,
-    String? Function()? error,
+    EditFailure? Function()? error,
   }) => TableEditorState(
     table: table == null ? this.table : table(),
     keyColumns: keyColumns ?? this.keyColumns,
@@ -149,8 +149,8 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
       _ => const <String>[],
     };
     final blocked = switch (details) {
-      AsyncError(:final error) => 'Cannot read the table definition: $error',
-      AsyncLoading() => 'Reading the table definition…',
+      AsyncError(:final error) => DefinitionUnreadable(error),
+      AsyncLoading() => const DefinitionLoading(),
       _ when base == null => null,
       _ => editingBlockedReason(keyColumns: keyColumns, columns: base.columns),
     };
@@ -267,23 +267,19 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
       }
       final changed = await _query.execute(statements);
       for (var i = 0; i < statements.length; i++) {
-        if (changed[i] != 1) {
-          throw SqlError(
-            '${statements[i]}\nchanged ${changed[i]} rows instead of one, '
-            'so nothing was written. The row may have changed since it was '
-            'read: reload and try again.',
-          );
-        }
+        if (changed[i] != 1) throw RowCountMismatch(statements[i], changed[i]);
       }
       await _query.execute([
         manual ? 'RELEASE SAVEPOINT $_savepoint' : 'COMMIT',
       ]);
-    } on SqlError catch (e) {
+    } on Object catch (e) {
+      final failure = EditFailure._of(e);
+      if (failure == null) rethrow;
       await _undo(manual: manual, opened: opened);
       state = state.copyWith(
         busy: false,
         inTransaction: manual && !opened ? state.inTransaction : false,
-        error: () => e.message,
+        error: () => failure,
       );
       return false;
     }
@@ -314,11 +310,56 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
       await _query.execute([commit ? 'COMMIT' : 'ROLLBACK']);
       state = state.copyWith(busy: false, inTransaction: false);
     } on SqlError catch (e) {
-      state = state.copyWith(busy: false, error: () => e.message);
+      state = state.copyWith(busy: false, error: () => EditFailure._of(e));
       return;
     }
     if (!commit) await _reload();
   }
 
   Future<void> _reload() => _query.showTable(key.table, schema: key.schema);
+}
+
+/// Why writing a table's changes, or ending its transaction, failed.
+sealed class EditFailure {
+  const EditFailure();
+
+  /// [e] as a failure; null for an error that is not one.
+  static EditFailure? _of(Object e) => switch (e) {
+    final EditFailure f => f,
+    ExecuteRefused(:final reason) => EditRefused(reason),
+    SqlError(:final message) => EditRejected(message),
+    _ => null,
+  };
+}
+
+/// The database refused a statement with [message].
+final class EditRejected extends EditFailure {
+  const EditRejected(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// A statement meant for one row changed [changed] rows, so nothing was
+/// written: the row may have changed since it was read.
+final class RowCountMismatch extends EditFailure {
+  const RowCountMismatch(this.statement, this.changed);
+
+  final String statement;
+  final int changed;
+
+  @override
+  String toString() => '$statement\nchanged $changed rows';
+}
+
+/// The tab ran nothing: it is not connected, or runs a query.
+final class EditRefused extends EditFailure {
+  const EditRefused(this.reason);
+
+  final ExecuteRefusal reason;
+
+  @override
+  String toString() => reason.name;
 }

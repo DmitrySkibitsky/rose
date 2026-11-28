@@ -1,0 +1,889 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => 'Görünüm';
+
+  @override
+  String get settingsCategoryTabs => 'Sekmeler';
+
+  @override
+  String get settingsCategoryDataViews => 'Veri görünümleri';
+
+  @override
+  String get settingsCategoryEditor => 'SQL düzenleyici';
+
+  @override
+  String get systemDefault => 'Sistem varsayılanı';
+
+  @override
+  String get settingLanguageTitle => 'Dil';
+
+  @override
+  String get settingLanguageDescription =>
+      'Arayüzün dili. Sistem varsayılanı masaüstünün dilini izler.';
+
+  @override
+  String get settingLanguageKeywords =>
+      'dil, çeviri, yerelleştirme, arayüz dili, Türkçe';
+
+  @override
+  String get settingThemeTitle => 'Tema';
+
+  @override
+  String get settingThemeDescription =>
+      'Açık veya koyu renkler ya da sistemin kullandığı.';
+
+  @override
+  String get settingThemeKeywords =>
+      'renk, karanlık mod, koyu tema, gece, şema';
+
+  @override
+  String get themeModeSystem => 'Sistem';
+
+  @override
+  String get themeModeLight => 'Açık';
+
+  @override
+  String get themeModeDark => 'Koyu';
+
+  @override
+  String get settingLightSchemeTitle => 'Açık renk şeması';
+
+  @override
+  String get settingLightSchemeDescription =>
+      'Açık temada arayüzün, veri ızgarasının ve SQL düzenleyicinin renkleri.';
+
+  @override
+  String get settingDarkSchemeTitle => 'Koyu renk şeması';
+
+  @override
+  String get settingDarkSchemeDescription =>
+      'Koyu temada arayüzün, veri ızgarasının ve SQL düzenleyicinin renkleri.';
+
+  @override
+  String get settingSchemeKeywords =>
+      'renk, palet, sözdizimi, vurgulama, renklendirme';
+
+  @override
+  String get settingHighContrastTitle => 'Yüksek kontrast';
+
+  @override
+  String get settingHighContrastDescription =>
+      'Her iki renk şemasında metnin, çizgilerin ve sözdizimi renklerinin kontrastını artırır.';
+
+  @override
+  String get settingHighContrastKeywords =>
+      'kontrast, erişilebilirlik, okunabilirlik, renk, görme';
+
+  @override
+  String get settingInterfaceFontTitle => 'Arayüz yazı tipi';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      'Paneller, sekmeler, menüler ve iletişim kutuları. Sistem varsayılanı masaüstünün arayüz yazı tipidir.';
+
+  @override
+  String get settingFontKeywords => 'yazı tipi, font, aile, metin, karakter';
+
+  @override
+  String get settingInterfaceFontSizeTitle => 'Arayüz yazı boyutu';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return 'Paneller, sekmeler, menüler ve iletişim kutuları, $min ile $max arası; tabloların ve SQL düzenleyicinin kendi ayarı var.';
+  }
+
+  @override
+  String get settingFontSizeKeywords =>
+      'boyut, metin, yazı tipi, punto, büyük, küçük';
+
+  @override
+  String get settingInterfaceScaleTitle => 'Arayüz ölçeği';
+
+  @override
+  String get settingInterfaceScaleDescription =>
+      'Tüm arayüzün boyutu. Ctrl+= ve Ctrl+- yakınlaştırır ve uzaklaştırır, Ctrl+0 sıfırlar.';
+
+  @override
+  String get settingInterfaceScaleKeywords =>
+      'yakınlaştırma, büyütme, ölçek, dpi, büyük, küçük';
+
+  @override
+  String get settingTabPlacementTitle => 'Sekme konumu';
+
+  @override
+  String get settingTabPlacementDescription =>
+      'Açık sekmenin üstünde bir sekme satırı veya sağda boyutu değiştirilebilen bir sütun.';
+
+  @override
+  String get settingTabPlacementKeywords =>
+      'konum, yerleşim, taraf, dikey, yatay';
+
+  @override
+  String get tabPlacementTop => 'Üstte';
+
+  @override
+  String get tabPlacementRight => 'Sağda';
+
+  @override
+  String get settingGridFontTitle => 'Yazı tipi';
+
+  @override
+  String get settingGridFontDescription =>
+      'Veri ızgarasındaki metin. Sistem varsayılanı masaüstünün arayüz yazı tipidir.';
+
+  @override
+  String get settingGridFontKeywords => 'ızgara, tablo, veri';
+
+  @override
+  String get settingGridFontSizeTitle => 'Yazı boyutu';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return 'Veri ızgarasındaki metin, $min ile $max arası; SQL düzenleyici bir punto büyüğünü kullanır.';
+  }
+
+  @override
+  String get settingRowHeightTitle => 'Satır yüksekliği';
+
+  @override
+  String get settingRowHeightDescription =>
+      'Veri ızgarasındaki bir satırın yüksekliği, mantıksal piksel olarak; yazı boyutunun gerektirdiğinden asla az değil.';
+
+  @override
+  String get settingRowHeightKeywords =>
+      'satır, aralık, yoğunluk, sıkı, kompakt';
+
+  @override
+  String get settingPageSizeTitle => 'Sayfa boyutu';
+
+  @override
+  String get settingPageSizeDescription =>
+      'Bir sorgunun duraklamadan önce aldığı satırlar; bir tablo sekmesi kendi değerini seçebilir.';
+
+  @override
+  String get settingPageSizeKeywords =>
+      'sınır, limit, getirme, sayfalama, sonuçlar';
+
+  @override
+  String get pageSizeAll => 'Tümü';
+
+  @override
+  String get settingEditorFontTitle => 'Yazı tipi';
+
+  @override
+  String get settingEditorFontDescription =>
+      'SQL düzenleyici ve başka yerlerdeki SQL: filtreler, DDL, değerler. Sistem varsayılanı masaüstünün eş aralıklı yazı tipidir.';
+
+  @override
+  String get settingEditorFontKeywords =>
+      'konsol, kod, eş aralıklı, sabit genişlikli';
+
+  @override
+  String settingsNoMatch(String query) {
+    return '\"$query\" ile eşleşen ayar yok';
+  }
+
+  @override
+  String get settingsSearchHint => 'Ayarlarda ara';
+
+  @override
+  String get clearSearchTooltip => 'Temizle (Esc)';
+
+  @override
+  String get fontSearchHint => 'Yazı tiplerinde ara';
+
+  @override
+  String get fontListFailed => 'Yüklü yazı tipleri listelenemedi.';
+
+  @override
+  String get fontNoMatch => 'Eşleşen yazı tipi yok.';
+
+  @override
+  String get tabSearchHint => 'Sekmelerde ara';
+
+  @override
+  String get noTabsHint =>
+      'Konsol açmak için bir veri kaynağına, verilerini görmek için bir tabloya çift tıklayın';
+
+  @override
+  String get settingsButtonTooltip => 'Ayarlar (Ctrl+Alt+S)';
+
+  @override
+  String get allTabsTooltip => 'Tüm sekmeler';
+
+  @override
+  String get noMatchingTabs => 'Eşleşen sekme yok';
+
+  @override
+  String get closeTabTooltip => 'Kapat (Ctrl+F4)';
+
+  @override
+  String get numberSmaller => 'Azalt';
+
+  @override
+  String get numberLarger => 'Artır';
+
+  @override
+  String get fileTypeAll => 'Tüm dosyalar';
+
+  @override
+  String get fileTypeSqlite => 'SQLite veritabanları';
+
+  @override
+  String get cancel => 'İptal';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get copy => 'Kopyala';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get search => 'Ara';
+
+  @override
+  String get renameDataSourceTitle => 'Veri kaynağını yeniden adlandır';
+
+  @override
+  String get rename => 'Yeniden adlandır';
+
+  @override
+  String get explorerTitle => 'Veritabanı';
+
+  @override
+  String get addDataSourceTooltip => 'Veri kaynağı ekle';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return '$driver dosyası…  (Ctrl+O)';
+  }
+
+  @override
+  String get openSqliteFile => 'SQLite dosyası aç…';
+
+  @override
+  String get treeSearchHint => 'Veritabanında ara';
+
+  @override
+  String get treeNoTables => 'Tablo yok';
+
+  @override
+  String get treeTables => 'tablolar';
+
+  @override
+  String get treeViews => 'görünümler';
+
+  @override
+  String get treeRoutines => 'rutinler';
+
+  @override
+  String get treeIndexes => 'indeksler';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => 'benzersiz';
+
+  @override
+  String get loading => 'Yükleniyor…';
+
+  @override
+  String get chooseSchemasTooltip => 'Gösterilecek şemaları seçin';
+
+  @override
+  String get chooseDatabasesTooltip => 'Gösterilecek veritabanlarını seçin';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown / $all';
+  }
+
+  @override
+  String get actionOpenConsole => 'Konsol aç';
+
+  @override
+  String get actionRefresh => 'Yenile';
+
+  @override
+  String get actionEdit => 'Düzenle…';
+
+  @override
+  String get actionRename => 'Yeniden adlandır…';
+
+  @override
+  String get actionRemove => 'Kaldır';
+
+  @override
+  String get actionOpenData => 'Verileri aç';
+
+  @override
+  String get nothingFound => 'Hiçbir şey bulunamadı';
+
+  @override
+  String get shownSchemas => 'Gösterilen şemalar';
+
+  @override
+  String get allSchemas => 'Tüm şemalar';
+
+  @override
+  String get shownDatabases => 'Gösterilen veritabanları';
+
+  @override
+  String get allDatabases => 'Tüm veritabanları';
+
+  @override
+  String fillIn(String fields) {
+    return 'Doldurun: $fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return 'Bağlandı · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return 'Parola anahtarlığa kaydedilemedi: $error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return '$driver kaynağını düzenle';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return 'Yeni $driver kaynağı';
+  }
+
+  @override
+  String get fieldName => 'Ad';
+
+  @override
+  String get fieldHost => 'Sunucu';
+
+  @override
+  String get fieldPort => 'Port';
+
+  @override
+  String get fieldDatabase => 'Veritabanı';
+
+  @override
+  String get fieldUser => 'Kullanıcı';
+
+  @override
+  String get fieldPassword => 'Parola';
+
+  @override
+  String get fieldDefaultSchema => 'Varsayılan şema';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint =>
+      'yok: tabloları veritabanlarıyla birlikte adlandırın';
+
+  @override
+  String get passwordUnchangedHint => 'değişmedi';
+
+  @override
+  String get passwordInKeyring => 'Parola masaüstü anahtarlığında saklanır.';
+
+  @override
+  String get testConnection => 'Bağlantıyı test et';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return '$rows satırın ilk $size hücresi kopyalandı: seçim kopyalama sınırından büyük';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return '$size hücre kopyalandı';
+  }
+
+  @override
+  String get connecting => 'Bağlanıyor…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return '$name açılamıyor: $error';
+  }
+
+  @override
+  String get running => 'Çalışıyor…';
+
+  @override
+  String get noResultSet => 'Sorgu bir sonuç kümesi döndürmedi';
+
+  @override
+  String get runQueryHint => 'Ctrl+Enter ile bir sorgu çalıştırın';
+
+  @override
+  String get noRows => 'Satır yok';
+
+  @override
+  String get noRowsMatchFilter => 'Filtreyle eşleşen satır yok';
+
+  @override
+  String runningRows(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'satır',
+      one: 'satır',
+    );
+    return 'Çalışıyor… $rows $_temp0';
+  }
+
+  @override
+  String rowsFetchedMore(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'satır',
+      one: 'satır',
+    );
+    return '$rows $_temp0 alındı, daha fazlası var';
+  }
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'satır',
+      one: 'satır',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'satır',
+      one: 'satır',
+    );
+    return '$rows $_temp0 etkilendi';
+  }
+
+  @override
+  String get queryFailed => 'Başarısız';
+
+  @override
+  String get queryCancelled => 'iptal edildi';
+
+  @override
+  String statementCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ifade',
+      one: '1 ifade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get fetchMore => 'Daha fazla getir';
+
+  @override
+  String get fetchAll => 'Tümünü getir';
+
+  @override
+  String get valuePanelTooltip => 'Değer paneli (Shift+Enter)';
+
+  @override
+  String errorPosition(int line, int column) {
+    return 'satır $line, sütun $column';
+  }
+
+  @override
+  String get error => 'Hata';
+
+  @override
+  String errorAt(String position) {
+    return 'Hata: $position';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return 'Sayılamıyor: $error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'CSV ve TSV dosyaları';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return '$path okunamıyor: $reason';
+  }
+
+  @override
+  String get csvUnclosedQuote => 'tırnak içindeki bir alan kapatılmamış';
+
+  @override
+  String get csvQuoteInUnquotedField => 'tırnaksız bir alanın içinde tırnak';
+
+  @override
+  String get csvTextAfterQuotedField =>
+      'tırnak içindeki bir alandan sonra metin';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path boş';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return '$table içinde olmayan sütunlar: $columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return '$row. satırda $fields alan var, başlıkta $header';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count satır eklendi',
+      one: '1 satır eklendi',
+    );
+    return '$_temp0: tabloya yazmak için uygulayın';
+  }
+
+  @override
+  String get submitBeforeSorting =>
+      'Satırları sıralamak için değişiklikleri uygulayın veya geri alın';
+
+  @override
+  String get zeroRows => '0 satır';
+
+  @override
+  String get ofCounting => '/ …';
+
+  @override
+  String ofTotal(String total) {
+    return '/ $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return '/ $total+';
+  }
+
+  @override
+  String get changesNotWritten => 'Değişiklikler yazılmadı';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String get firstPage => 'İlk sayfa';
+
+  @override
+  String get previousPage => 'Önceki sayfa';
+
+  @override
+  String get nextPage => 'Sonraki sayfa';
+
+  @override
+  String get lastPage => 'Son sayfa';
+
+  @override
+  String get pageSize => 'Sayfa boyutu';
+
+  @override
+  String get countRows => 'Satırları say';
+
+  @override
+  String get reloadTooltip => 'Yeniden yükle (Ctrl+Enter)';
+
+  @override
+  String get autoRefresh => 'Otomatik yenileme';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return 'Otomatik yenileme: her $interval';
+  }
+
+  @override
+  String get autoRefreshOff => 'Kapalı';
+
+  @override
+  String everyInterval(String interval) {
+    return 'Her $interval';
+  }
+
+  @override
+  String get stopTooltip => 'Durdur (Ctrl+F2)';
+
+  @override
+  String get addRowTooltip => 'Satır ekle (Alt+Insert)';
+
+  @override
+  String get deleteRowsTooltip =>
+      'Seçili satırları sil veya geri yükle (Ctrl+Y)';
+
+  @override
+  String get revertTooltip => 'Değişiklikleri geri al (Ctrl+Alt+Z)';
+
+  @override
+  String get previewChangesTooltip => 'Değişiklikleri önizle';
+
+  @override
+  String get submitTooltip => 'Uygula (Ctrl+Enter)';
+
+  @override
+  String get transactionAuto => 'Tx: Otomatik';
+
+  @override
+  String get transactionManual => 'Tx: Manuel';
+
+  @override
+  String get commit => 'Commit';
+
+  @override
+  String get rollback => 'Rollback';
+
+  @override
+  String get importTooltip => 'CSV veya TSV dosyasından satır içe aktar';
+
+  @override
+  String get blockedDefinitionLoading => 'Tablo tanımı okunuyor…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return 'Tablo tanımı okunamıyor: $error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey =>
+      'Tablonun birincil anahtarı yok: satırlar birbirinden ayırt edilemiyor, bu yüzden düzenleme kapalı.';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return 'Sonuçta anahtar sütun eksik: $columns.';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\nbir satır yerine $changed satırı değiştirdi, bu yüzden hiçbir şey yazılmadı. Satır okunduktan sonra değişmiş olabilir: yeniden yükleyip tekrar deneyin.';
+  }
+
+  @override
+  String get refusedNotConnected => 'Bağlı değil';
+
+  @override
+  String get refusedQueryRunning => 'Bir sorgu çalışıyor';
+
+  @override
+  String get runStatementTooltip => 'İmleçteki ifadeyi çalıştır (Ctrl+Enter)';
+
+  @override
+  String get runAllTooltip => 'Tüm ifadeleri çalıştır (Ctrl+Shift+Enter)';
+
+  @override
+  String get historyTooltip => 'Sorgu geçmişi (Ctrl+H)';
+
+  @override
+  String get historyTitle => 'Sorgu geçmişi';
+
+  @override
+  String get historyEmpty => 'Bu veri kaynağında henüz sorgu çalıştırılmadı';
+
+  @override
+  String get nothingMatches => 'Eşleşen bir şey yok';
+
+  @override
+  String get insert => 'Ekle';
+
+  @override
+  String ddlTitle(String table) {
+    return 'DDL: $table';
+  }
+
+  @override
+  String get reading => 'Okunuyor…';
+
+  @override
+  String get pendingChangesTitle => 'Bekleyen değişiklikler';
+
+  @override
+  String pendingChangesAuto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ifade, tek bir işlemde yazılır ve commit edilir.',
+      one: '1 ifade, tek bir işlemde yazılır ve commit edilir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChangesManual(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ifade, açık işleme yazılır; daha sonra commit veya rollback yapın.',
+      one: '1 ifade, açık işleme yazılır; daha sonra commit veya rollback yapın.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get submit => 'Uygula';
+
+  @override
+  String get valueTitle => 'Değer';
+
+  @override
+  String get selectCell => 'Bir hücre seçin';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · satır $row';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count karakter',
+      one: '1 karakter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return 'ilk $count gösteriliyor';
+  }
+
+  @override
+  String get formatJson => 'JSON\'u biçimlendir';
+
+  @override
+  String get rawValue => 'Ham';
+
+  @override
+  String cannotSave(String reason) {
+    return 'Kaydedilemiyor: $reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count satır',
+      one: '1 satır',
+    );
+    return '$_temp0 kaydedildi: $path';
+  }
+
+  @override
+  String get export => 'Dışa aktar';
+
+  @override
+  String get exportSqlInserts => 'SQL INSERT ifadeleri';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eşleşme',
+      one: '1 eşleşme',
+      zero: 'Eşleşme yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip => 'Seçiciyi göster veya gizle (Alt+Down)';
+
+  @override
+  String get pickerNow => 'Şimdi';
+
+  @override
+  String get pickerToday => 'Bugün';
+
+  @override
+  String get pickerCloseTooltip => 'Seçiciyi kapatıp değeri yazın (Esc)';
+
+  @override
+  String get previousMonth => 'Önceki ay';
+
+  @override
+  String get nextMonth => 'Sonraki ay';
+
+  @override
+  String get previousYear => 'Önceki yıl';
+
+  @override
+  String get nextYear => 'Sonraki yıl';
+
+  @override
+  String get earlierYears => 'Önceki yıllar';
+
+  @override
+  String get laterYears => 'Sonraki yıllar';
+
+  @override
+  String get chooseMonth => 'Bir ay seçin';
+
+  @override
+  String get chooseYear => 'Bir yıl seçin';
+
+  @override
+  String get settingsTabTitle => 'Ayarlar';
+
+  @override
+  String get keyringDismissed => 'anahtarlık istemi kapatıldı';
+
+  @override
+  String get defaultSchemaTag => 'varsayılan';
+
+  @override
+  String get monospaceTag => 'mono';
+}

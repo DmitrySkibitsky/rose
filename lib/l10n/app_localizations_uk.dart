@@ -1,0 +1,916 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Ukrainian (`uk`).
+class AppLocalizationsUk extends AppLocalizations {
+  AppLocalizationsUk([String locale = 'uk']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => 'Вигляд';
+
+  @override
+  String get settingsCategoryTabs => 'Вкладки';
+
+  @override
+  String get settingsCategoryDataViews => 'Перегляд даних';
+
+  @override
+  String get settingsCategoryEditor => 'Редактор SQL';
+
+  @override
+  String get systemDefault => 'Як у системі';
+
+  @override
+  String get settingLanguageTitle => 'Мова';
+
+  @override
+  String get settingLanguageDescription =>
+      'Мова інтерфейсу. «Як у системі» — мова робочого столу.';
+
+  @override
+  String get settingLanguageKeywords =>
+      'мова, переклад, локалізація, мова інтерфейсу, українська';
+
+  @override
+  String get settingThemeTitle => 'Тема';
+
+  @override
+  String get settingThemeDescription =>
+      'Світлі або темні кольори чи ті, що вибрано в системі.';
+
+  @override
+  String get settingThemeKeywords =>
+      'колір, темна тема, нічний режим, оформлення, світла тема';
+
+  @override
+  String get themeModeSystem => 'Системна';
+
+  @override
+  String get themeModeLight => 'Світла';
+
+  @override
+  String get themeModeDark => 'Темна';
+
+  @override
+  String get settingLightSchemeTitle => 'Світла колірна схема';
+
+  @override
+  String get settingLightSchemeDescription =>
+      'Кольори інтерфейсу, таблиці даних і редактора SQL у світлій темі.';
+
+  @override
+  String get settingDarkSchemeTitle => 'Темна колірна схема';
+
+  @override
+  String get settingDarkSchemeDescription =>
+      'Кольори інтерфейсу, таблиці даних і редактора SQL у темній темі.';
+
+  @override
+  String get settingSchemeKeywords =>
+      'колір, палітра, синтаксис, підсвічування, колірна схема';
+
+  @override
+  String get settingHighContrastTitle => 'Висока контрастність';
+
+  @override
+  String get settingHighContrastDescription =>
+      'Підвищує контрастність тексту, ліній і кольорів синтаксису в будь-якій колірній схемі.';
+
+  @override
+  String get settingHighContrastKeywords =>
+      'контраст, контрастність, доступність, читабельність, колір';
+
+  @override
+  String get settingInterfaceFontTitle => 'Шрифт інтерфейсу';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      'Панелі, вкладки, меню та діалоги. «Як у системі» — шрифт інтерфейсу робочого столу.';
+
+  @override
+  String get settingFontKeywords => 'шрифт, гарнітура, текст, накреслення';
+
+  @override
+  String get settingInterfaceFontSizeTitle => 'Розмір шрифту інтерфейсу';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return 'Панелі, вкладки, меню та діалоги, від $min до $max; у таблиць і редактора SQL свій розмір.';
+  }
+
+  @override
+  String get settingFontSizeKeywords =>
+      'текст, шрифт, кегль, розмір, більше, менше';
+
+  @override
+  String get settingInterfaceScaleTitle => 'Масштаб інтерфейсу';
+
+  @override
+  String get settingInterfaceScaleDescription =>
+      'Розмір усього інтерфейсу. Ctrl+= і Ctrl+- змінюють масштаб, Ctrl+0 скидає.';
+
+  @override
+  String get settingInterfaceScaleKeywords =>
+      'масштаб, збільшення, зум, dpi, більше, менше';
+
+  @override
+  String get settingTabPlacementTitle => 'Розташування вкладок';
+
+  @override
+  String get settingTabPlacementDescription =>
+      'Ряд вкладок над відкритою вкладкою або стовпець праворуч зі змінною шириною.';
+
+  @override
+  String get settingTabPlacementKeywords =>
+      'положення, розташування, бік, вертикально, горизонтально';
+
+  @override
+  String get tabPlacementTop => 'Згори';
+
+  @override
+  String get tabPlacementRight => 'Праворуч';
+
+  @override
+  String get settingGridFontTitle => 'Шрифт';
+
+  @override
+  String get settingGridFontDescription =>
+      'Текст у таблиці даних. «Як у системі» — шрифт інтерфейсу робочого столу.';
+
+  @override
+  String get settingGridFontKeywords => 'таблиця, сітка, дані, грід';
+
+  @override
+  String get settingGridFontSizeTitle => 'Розмір шрифту';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return 'Текст у таблиці даних, від $min до $max; у редакторі SQL на один пункт більше.';
+  }
+
+  @override
+  String get settingRowHeightTitle => 'Висота рядка';
+
+  @override
+  String get settingRowHeightDescription =>
+      'Висота рядка таблиці даних у логічних пікселях; не менша, ніж потрібно шрифту.';
+
+  @override
+  String get settingRowHeightKeywords =>
+      'рядок, інтервал, щільність, компактно';
+
+  @override
+  String get settingPageSizeTitle => 'Розмір сторінки';
+
+  @override
+  String get settingPageSizeDescription =>
+      'Скільки рядків запит отримує до паузи; вкладка таблиці може мати свій розмір.';
+
+  @override
+  String get settingPageSizeKeywords =>
+      'ліміт, вибірка, пагінація, сторінки, результати';
+
+  @override
+  String get pageSizeAll => 'Усі';
+
+  @override
+  String get settingEditorFontTitle => 'Шрифт';
+
+  @override
+  String get settingEditorFontDescription =>
+      'Редактор SQL і SQL в інших місцях: фільтри, DDL, значення. «Як у системі» — моноширинний шрифт робочого столу.';
+
+  @override
+  String get settingEditorFontKeywords =>
+      'консоль, код, моноширинний, редактор';
+
+  @override
+  String settingsNoMatch(String query) {
+    return 'Немає налаштувань за запитом «$query»';
+  }
+
+  @override
+  String get settingsSearchHint => 'Пошук налаштувань';
+
+  @override
+  String get clearSearchTooltip => 'Очистити (Esc)';
+
+  @override
+  String get fontSearchHint => 'Пошук шрифтів';
+
+  @override
+  String get fontListFailed =>
+      'Не вдалося отримати список встановлених шрифтів.';
+
+  @override
+  String get fontNoMatch => 'Шрифтів не знайдено.';
+
+  @override
+  String get tabSearchHint => 'Пошук вкладок';
+
+  @override
+  String get noTabsHint =>
+      'Двічі клацніть джерело даних, щоб відкрити консоль, або таблицю, щоб переглянути її дані';
+
+  @override
+  String get settingsButtonTooltip => 'Налаштування (Ctrl+Alt+S)';
+
+  @override
+  String get allTabsTooltip => 'Усі вкладки';
+
+  @override
+  String get noMatchingTabs => 'Вкладок не знайдено';
+
+  @override
+  String get closeTabTooltip => 'Закрити (Ctrl+F4)';
+
+  @override
+  String get numberSmaller => 'Менше';
+
+  @override
+  String get numberLarger => 'Більше';
+
+  @override
+  String get fileTypeAll => 'Усі файли';
+
+  @override
+  String get fileTypeSqlite => 'Бази даних SQLite';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get close => 'Закрити';
+
+  @override
+  String get copy => 'Копіювати';
+
+  @override
+  String get save => 'Зберегти';
+
+  @override
+  String get search => 'Пошук';
+
+  @override
+  String get renameDataSourceTitle => 'Перейменувати джерело даних';
+
+  @override
+  String get rename => 'Перейменувати';
+
+  @override
+  String get explorerTitle => 'База даних';
+
+  @override
+  String get addDataSourceTooltip => 'Додати джерело даних';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return 'Файл $driver…  (Ctrl+O)';
+  }
+
+  @override
+  String get openSqliteFile => 'Відкрити файл SQLite…';
+
+  @override
+  String get treeSearchHint => 'Пошук у базі даних';
+
+  @override
+  String get treeNoTables => 'Немає таблиць';
+
+  @override
+  String get treeTables => 'таблиці';
+
+  @override
+  String get treeViews => 'представлення';
+
+  @override
+  String get treeRoutines => 'підпрограми';
+
+  @override
+  String get treeIndexes => 'індекси';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => 'унікальний';
+
+  @override
+  String get loading => 'Завантаження…';
+
+  @override
+  String get chooseSchemasTooltip => 'Вибрати схеми для показу';
+
+  @override
+  String get chooseDatabasesTooltip => 'Вибрати бази даних для показу';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown з $all';
+  }
+
+  @override
+  String get actionOpenConsole => 'Відкрити консоль';
+
+  @override
+  String get actionRefresh => 'Оновити';
+
+  @override
+  String get actionEdit => 'Змінити…';
+
+  @override
+  String get actionRename => 'Перейменувати…';
+
+  @override
+  String get actionRemove => 'Вилучити';
+
+  @override
+  String get actionOpenData => 'Відкрити дані';
+
+  @override
+  String get nothingFound => 'Нічого не знайдено';
+
+  @override
+  String get shownSchemas => 'Показані схеми';
+
+  @override
+  String get allSchemas => 'Усі схеми';
+
+  @override
+  String get shownDatabases => 'Показані бази даних';
+
+  @override
+  String get allDatabases => 'Усі бази даних';
+
+  @override
+  String fillIn(String fields) {
+    return 'Заповніть: $fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return 'Підключено · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return 'Не вдалося зберегти пароль у в\'язці ключів: $error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return 'Змінити джерело $driver';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return 'Нове джерело $driver';
+  }
+
+  @override
+  String get fieldName => 'Назва';
+
+  @override
+  String get fieldHost => 'Хост';
+
+  @override
+  String get fieldPort => 'Порт';
+
+  @override
+  String get fieldDatabase => 'База даних';
+
+  @override
+  String get fieldUser => 'Користувач';
+
+  @override
+  String get fieldPassword => 'Пароль';
+
+  @override
+  String get fieldDefaultSchema => 'Схема за замовчуванням';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint => 'немає: вказуйте базу даних в імені таблиці';
+
+  @override
+  String get passwordUnchangedHint => 'без змін';
+
+  @override
+  String get passwordInKeyring =>
+      'Пароль зберігається у в\'язці ключів робочого столу.';
+
+  @override
+  String get testConnection => 'Перевірити підключення';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return 'Скопійовано перші $size клітинок (усього рядків: $rows): виділення перевищує ліміт копіювання';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return 'Скопійовано клітинок: $size';
+  }
+
+  @override
+  String get connecting => 'Підключення…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return 'Не вдається відкрити $name: $error';
+  }
+
+  @override
+  String get running => 'Виконання…';
+
+  @override
+  String get noResultSet => 'Запит не повернув результату';
+
+  @override
+  String get runQueryHint => 'Виконайте запит за допомогою Ctrl+Enter';
+
+  @override
+  String get noRows => 'Немає рядків';
+
+  @override
+  String get noRowsMatchFilter => 'Немає рядків, що відповідають фільтру';
+
+  @override
+  String runningRows(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рядка',
+      many: 'рядків',
+      few: 'рядки',
+      one: 'рядок',
+    );
+    return 'Виконання… $rows $_temp0';
+  }
+
+  @override
+  String rowsFetchedMore(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рядка',
+      many: 'рядків',
+      few: 'рядки',
+      one: 'рядок',
+    );
+    return 'Отримано $rows $_temp0, є ще';
+  }
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рядка',
+      many: 'рядків',
+      few: 'рядки',
+      one: 'рядок',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рядка',
+      many: 'рядків',
+      few: 'рядки',
+      one: 'рядок',
+    );
+    return 'Змінено $rows $_temp0';
+  }
+
+  @override
+  String get queryFailed => 'Помилка';
+
+  @override
+  String get queryCancelled => 'скасовано';
+
+  @override
+  String statementCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count виразу',
+      many: '$count виразів',
+      few: '$count вирази',
+      one: '$count вираз',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms мс';
+  }
+
+  @override
+  String get fetchMore => 'Отримати ще';
+
+  @override
+  String get fetchAll => 'Отримати всі';
+
+  @override
+  String get valuePanelTooltip => 'Панель значення (Shift+Enter)';
+
+  @override
+  String errorPosition(int line, int column) {
+    return 'рядок $line, стовпець $column';
+  }
+
+  @override
+  String get error => 'Помилка';
+
+  @override
+  String errorAt(String position) {
+    return 'Помилка: $position';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return 'Не вдається підрахувати: $error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'Файли CSV і TSV';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return 'Не вдається прочитати $path: $reason';
+  }
+
+  @override
+  String get csvUnclosedQuote => 'поле в лапках не закрито';
+
+  @override
+  String get csvQuoteInUnquotedField => 'лапка всередині поля без лапок';
+
+  @override
+  String get csvTextAfterQuotedField => 'текст після поля в лапках';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path порожній';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return 'У $table немає стовпців: $columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return 'У рядку $row полів: $fields, у заголовку: $header';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рядка',
+      many: '$count рядків',
+      few: '$count рядки',
+      one: '$count рядок',
+    );
+    return 'Додано $_temp0: застосуйте зміни, щоб записати їх у таблицю';
+  }
+
+  @override
+  String get submitBeforeSorting =>
+      'Застосуйте або скасуйте зміни, щоб відсортувати рядки';
+
+  @override
+  String get zeroRows => '0 рядків';
+
+  @override
+  String get ofCounting => 'з …';
+
+  @override
+  String ofTotal(String total) {
+    return 'з $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return 'з $total+';
+  }
+
+  @override
+  String get changesNotWritten => 'Зміни не записано';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes хв';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get firstPage => 'Перша сторінка';
+
+  @override
+  String get previousPage => 'Попередня сторінка';
+
+  @override
+  String get nextPage => 'Наступна сторінка';
+
+  @override
+  String get lastPage => 'Остання сторінка';
+
+  @override
+  String get pageSize => 'Розмір сторінки';
+
+  @override
+  String get countRows => 'Підрахувати рядки';
+
+  @override
+  String get reloadTooltip => 'Перезавантажити (Ctrl+Enter)';
+
+  @override
+  String get autoRefresh => 'Автооновлення';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return 'Автооновлення кожні $interval';
+  }
+
+  @override
+  String get autoRefreshOff => 'Вимк.';
+
+  @override
+  String everyInterval(String interval) {
+    return 'Кожні $interval';
+  }
+
+  @override
+  String get stopTooltip => 'Зупинити (Ctrl+F2)';
+
+  @override
+  String get addRowTooltip => 'Додати рядок (Alt+Insert)';
+
+  @override
+  String get deleteRowsTooltip =>
+      'Видалити або відновити вибрані рядки (Ctrl+Y)';
+
+  @override
+  String get revertTooltip => 'Скасувати зміни (Ctrl+Alt+Z)';
+
+  @override
+  String get previewChangesTooltip => 'Переглянути зміни';
+
+  @override
+  String get submitTooltip => 'Застосувати (Ctrl+Enter)';
+
+  @override
+  String get transactionAuto => 'Tx: Авто';
+
+  @override
+  String get transactionManual => 'Tx: Вручну';
+
+  @override
+  String get commit => 'Зафіксувати';
+
+  @override
+  String get rollback => 'Відкотити';
+
+  @override
+  String get importTooltip => 'Імпортувати рядки з файлу CSV або TSV';
+
+  @override
+  String get blockedDefinitionLoading => 'Читання визначення таблиці…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return 'Не вдається прочитати визначення таблиці: $error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey =>
+      'Таблиця не має первинного ключа: рядки неможливо розрізнити, тому редагування вимкнено.';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return 'У результаті немає ключового стовпця $columns.';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\nзмінено рядків: $changed замість одного, тому нічого не записано. Можливо, рядок змінився після читання: перезавантажте дані й спробуйте знову.';
+  }
+
+  @override
+  String get refusedNotConnected => 'Немає підключення';
+
+  @override
+  String get refusedQueryRunning => 'Виконується запит';
+
+  @override
+  String get runStatementTooltip => 'Виконати вираз під курсором (Ctrl+Enter)';
+
+  @override
+  String get runAllTooltip => 'Виконати всі вирази (Ctrl+Shift+Enter)';
+
+  @override
+  String get historyTooltip => 'Історія запитів (Ctrl+H)';
+
+  @override
+  String get historyTitle => 'Історія запитів';
+
+  @override
+  String get historyEmpty => 'У цьому джерелі даних ще не виконувалися запити';
+
+  @override
+  String get nothingMatches => 'Немає збігів';
+
+  @override
+  String get insert => 'Вставити';
+
+  @override
+  String ddlTitle(String table) {
+    return 'DDL $table';
+  }
+
+  @override
+  String get reading => 'Читання…';
+
+  @override
+  String get pendingChangesTitle => 'Незастосовані зміни';
+
+  @override
+  String pendingChangesAuto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count виразу, виконуються в одній транзакції та фіксуються.',
+      many: '$count виразів, виконуються в одній транзакції та фіксуються.',
+      few: '$count вирази, виконуються в одній транзакції та фіксуються.',
+      one: '$count вираз, виконується в одній транзакції та фіксується.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChangesManual(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count виразу, виконуються у відкритій транзакції; зафіксуйте або відкотіть її пізніше.',
+      many:
+          '$count виразів, виконуються у відкритій транзакції; зафіксуйте або відкотіть її пізніше.',
+      few:
+          '$count вирази, виконуються у відкритій транзакції; зафіксуйте або відкотіть її пізніше.',
+      one:
+          '$count вираз, виконується у відкритій транзакції; зафіксуйте або відкотіть її пізніше.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get submit => 'Застосувати';
+
+  @override
+  String get valueTitle => 'Значення';
+
+  @override
+  String get selectCell => 'Виберіть клітинку';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · рядок $row';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count символу',
+      many: '$count символів',
+      few: '$count символи',
+      one: '$count символ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return 'показано перші $count';
+  }
+
+  @override
+  String get formatJson => 'Форматувати JSON';
+
+  @override
+  String get rawValue => 'Без форматування';
+
+  @override
+  String cannotSave(String reason) {
+    return 'Не вдається зберегти: $reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рядка',
+      many: '$count рядків',
+      few: '$count рядки',
+      one: '$count рядок',
+    );
+    return 'Збережено $_temp0 у $path';
+  }
+
+  @override
+  String get export => 'Експорт';
+
+  @override
+  String get exportSqlInserts => 'Вирази SQL INSERT';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count збігу',
+      many: '$count збігів',
+      few: '$count збіги',
+      one: '$count збіг',
+      zero: 'Немає збігів',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip =>
+      'Показати або сховати панель вибору (Alt+Down)';
+
+  @override
+  String get pickerNow => 'Зараз';
+
+  @override
+  String get pickerToday => 'Сьогодні';
+
+  @override
+  String get pickerCloseTooltip =>
+      'Закрити панель вибору й ввести значення (Esc)';
+
+  @override
+  String get previousMonth => 'Попередній місяць';
+
+  @override
+  String get nextMonth => 'Наступний місяць';
+
+  @override
+  String get previousYear => 'Попередній рік';
+
+  @override
+  String get nextYear => 'Наступний рік';
+
+  @override
+  String get earlierYears => 'Раніші роки';
+
+  @override
+  String get laterYears => 'Пізніші роки';
+
+  @override
+  String get chooseMonth => 'Виберіть місяць';
+
+  @override
+  String get chooseYear => 'Виберіть рік';
+
+  @override
+  String get settingsTabTitle => 'Налаштування';
+
+  @override
+  String get keyringDismissed => 'запит в\'язки ключів було закрито';
+
+  @override
+  String get defaultSchemaTag => 'за замовчуванням';
+
+  @override
+  String get monospaceTag => 'моно';
+}

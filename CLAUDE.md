@@ -115,6 +115,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   `SessionWriter`, which also writes on exit; a restored tab connects when it is first shown.
 - `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up
   option such as `WINGBASE_AUTOBENCH`).
+- Interface text lives in `lib/l10n/app_en.arb` and its translations, read with `context.l10n`;
+  a new string gets a key in every `app_*.arb` (`docs/architecture.md#localization`). Layers
+  below `features` return types, not text, for what the user is told.
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import
   `package:material_ui/material_ui.dart`.
 - The Linux window is shown from the first-frame callback (`my_application.cc`): if no frame is

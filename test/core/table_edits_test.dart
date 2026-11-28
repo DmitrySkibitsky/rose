@@ -89,11 +89,11 @@ void main() {
     final t = people();
     expect(
       editingBlockedReason(keyColumns: const [], columns: t.columns),
-      contains('no primary key'),
+      isA<NoPrimaryKey>(),
     );
     expect(
       editingBlockedReason(keyColumns: const ['uid'], columns: t.columns),
-      contains('uid'),
+      isA<KeyColumnsMissing>().having((b) => b.columns, 'columns', ['uid']),
     );
     expect(
       editingBlockedReason(keyColumns: const ['id'], columns: t.columns),

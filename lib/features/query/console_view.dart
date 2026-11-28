@@ -5,6 +5,7 @@ import 'package:re_editor/re_editor.dart';
 import '../../app/commands.dart';
 import '../../app/split_view.dart';
 import '../../app/tab_focus.dart';
+import '../../l10n/l10n.dart';
 import '../editor/sql_editor.dart';
 import '../editor/text_positions.dart';
 import '../../drivers/connection_profile.dart';
@@ -252,26 +253,26 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
             child: Row(
               children: [
                 IconButton(
-                  tooltip: 'Run the statement at the caret (Ctrl+Enter)',
+                  tooltip: context.l10n.runStatementTooltip,
                   onPressed: !state.connected || state.isRunning ? null : _run,
                   icon: Icon(Icons.play_arrow, color: Colors.green.shade600),
                 ),
                 IconButton(
-                  tooltip: 'Run all statements (Ctrl+Shift+Enter)',
+                  tooltip: context.l10n.runAllTooltip,
                   onPressed: !state.connected || state.isRunning
                       ? null
                       : _runAll,
                   icon: Icon(Icons.fast_forward, color: Colors.green.shade600),
                 ),
                 IconButton(
-                  tooltip: 'Stop (Ctrl+F2)',
+                  tooltip: context.l10n.stopTooltip,
                   onPressed: state.isRunning || state.isPaused
                       ? _query.cancel
                       : null,
                   icon: const Icon(Icons.stop),
                 ),
                 IconButton(
-                  tooltip: 'Query history (Ctrl+H)',
+                  tooltip: context.l10n.historyTooltip,
                   onPressed: _openHistory,
                   icon: const Icon(Icons.history),
                 ),

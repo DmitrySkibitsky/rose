@@ -11,6 +11,7 @@ import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../features/search/speed_search.dart';
 import '../features/settings/settings_page.dart';
+import '../l10n/l10n.dart';
 import '../state/pane_sizes.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
@@ -23,12 +24,14 @@ import 'tab_focus.dart';
 
 /// [tab]'s title as the tabs show it: a table's schema only when its data
 /// source shows several.
-String tabTitle(WidgetRef ref, WorkspaceTab tab) => switch (tab) {
-  TableTab(:final table, schema: _?)
-      when !ref.watch(showsSeveralSchemasProvider(tab.profile.id)) =>
-    table,
-  _ => tab.title,
-};
+String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) =>
+    switch (tab) {
+      TableTab(:final table, schema: _?)
+          when !ref.watch(showsSeveralSchemasProvider(tab.profile.id)) =>
+        table,
+      ConnectionTab(:final title) => title,
+      SettingsTab() => context.l10n.settingsTabTitle,
+    };
 
 /// The open tabs and the active one's content, with the tabs in a row on
 /// top or in a resizable column on the right ([TabPlacement]).
@@ -208,7 +211,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
               child: SearchField(
                 controller: _search,
                 focusNode: _searchFocus,
-                hint: 'Search tabs',
+                hint: context.l10n.tabSearchHint,
                 noMatches: _query.isNotEmpty && _matchCount == 0,
                 onChanged: _setQuery,
               ),
@@ -248,7 +251,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     final placement = ref.watch(settingsProvider.select((s) => s.tabPlacement));
     final tabs = workspace.tabs;
     _tabKeys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
-    _titles = [for (final tab in tabs) tabTitle(ref, tab)];
+    _titles = [for (final tab in tabs) tabTitle(context, ref, tab)];
     final focused = _focus.hasFocus;
     final open = {for (final tab in tabs) tab.id};
     _views.removeWhere((id, _) => !open.contains(id));
@@ -271,8 +274,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
       child: tabs.isEmpty
           ? Center(
               child: Text(
-                'Double-click a data source to open a console, or a table to '
-                'see its data',
+                context.l10n.noTabsHint,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             )
@@ -319,7 +321,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
         final width =
             _TabTile.widthFor(
               context,
-              tabs.isEmpty ? '' : tabTitle(ref, tabs.first),
+              tabs.isEmpty ? '' : tabTitle(context, ref, tabs.first),
             ) +
             2 * _TabColumn.padding;
         return SplitView(
@@ -363,7 +365,7 @@ class _SettingsButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: 'Settings (Ctrl+Alt+S)',
+    tooltip: context.l10n.settingsButtonTooltip,
     iconSize: 18,
     onPressed: () => ref.read(workspaceProvider.notifier).openSettings(),
     icon: const Icon(Icons.settings_outlined),
@@ -447,7 +449,9 @@ class _TabRowState extends ConsumerState<_TabRow> {
     final tabs = widget.tabs;
     _keys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
     final workspace = ref.read(workspaceProvider.notifier);
-    final titles = {for (final tab in tabs) tab.id: tabTitle(ref, tab)};
+    final titles = {
+      for (final tab in tabs) tab.id: tabTitle(context, ref, tab),
+    };
     return SizedBox(
       height: UiFont.of(context).scale(34),
       child: Row(
@@ -482,7 +486,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'All tabs',
+            tooltip: context.l10n.allTabsTooltip,
             iconSize: 18,
             icon: const Icon(Icons.expand_more),
             onSelected: workspace.activate,
@@ -556,7 +560,7 @@ class _TabColumnState extends State<_TabColumn> {
       return Padding(
         padding: const EdgeInsets.all(12),
         child: Text(
-          'No matching tabs',
+          context.l10n.noMatchingTabs,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -906,7 +910,7 @@ class _TabTile extends ConsumerWidget {
           ? BorderSide(color: colors.chosenItemBorder)
           : BorderSide.none,
     );
-    final title = tabTitle(ref, tab);
+    final title = tabTitle(context, ref, tab);
     final text = Text.rich(
       highlightMatches(
         title,
@@ -963,7 +967,7 @@ class _TabTile extends ConsumerWidget {
                   label,
                   const SizedBox(width: 4),
                   IconButton(
-                    tooltip: 'Close (Ctrl+F4)',
+                    tooltip: context.l10n.closeTabTooltip,
                     iconSize: 14,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(

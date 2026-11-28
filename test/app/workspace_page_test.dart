@@ -32,6 +32,7 @@ import 'package:wingbase/drivers/schema.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/grid/render_data_grid.dart';
 import 'package:wingbase/grid/temporal_picker.dart';
+import 'package:wingbase/l10n/l10n.dart';
 import 'package:wingbase/main.dart' show WingbaseApp;
 import 'package:wingbase/state/color_themes.dart';
 import 'package:wingbase/state/connection_providers.dart';
@@ -51,6 +52,14 @@ void testDesktop(String description, WidgetTesterCallback body) => testWidgets(
   body,
   variant: TargetPlatformVariant.only(TargetPlatform.linux),
 );
+
+/// A tab's title; the settings tab's is the interface language's.
+extension on WorkspaceTab {
+  String get title => switch (this) {
+    ConnectionTab(:final title) => title,
+    SettingsTab() => 'Settings',
+  };
+}
 
 void main() {
   late FakeConnection fake;
@@ -872,6 +881,46 @@ void main() {
       );
     });
 
+    testDesktop('the interface follows the system language until the '
+        'settings pick one', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('uk', 'UA')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            secretStoreProvider.overrideWithValue(secrets),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+          ],
+          child: const WingbaseApp(initialDatabase: '/data/shop.sqlite'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(WorkspacePage)),
+      );
+      final ukrainian = lookupAppLocalizations(const Locale('uk'));
+      final russian = lookupAppLocalizations(const Locale('ru'));
+      expect(container.read(settingsProvider).language, AppLanguage.system);
+      expect(find.text(ukrainian.explorerTitle), findsOneWidget);
+
+      container
+          .read(settingsProvider.notifier)
+          .update(const AppSettings(language: AppLanguage.russian));
+      await tester.pumpAndSettle();
+      expect(find.text(russian.explorerTitle), findsOneWidget);
+      expect(
+        Localizations.localeOf(tester.element(find.byType(WorkspacePage))),
+        const Locale('ru'),
+      );
+      expect(db.setting('language'), 'russian');
+    });
+
     testDesktop('a font picked in the settings is saved', (tester) async {
       final container = await pumpApp(
         tester,
@@ -1006,7 +1055,7 @@ void main() {
       await tester.enterText(field('Database'), '');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.text('Fill in: database, user'), findsOneWidget);
+      expect(find.text('Fill in: Database, User'), findsOneWidget);
       expect(db.profiles(), isEmpty);
     });
 
@@ -1968,7 +2017,11 @@ void main() {
         tester,
         overrides: [
           openFileChooserProvider.overrideWithValue(
-            ({required label, required extensions}) async => file.path,
+            ({
+              required label,
+              required extensions,
+              required allFilesLabel,
+            }) async => file.path,
           ),
         ],
       );

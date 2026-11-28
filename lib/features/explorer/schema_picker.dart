@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
 import '../../drivers/connection_profile.dart';
+import '../../l10n/l10n.dart';
 import '../../state/profiles.dart';
 
 /// Opens the list of [choices] under the widget of [context] to pick the
@@ -12,7 +13,7 @@ Future<void> showSchemaPicker(
   BuildContext context, {
   required String profileId,
   required List<String> choices,
-  required String noun,
+  required SchemaNoun noun,
 }) {
   // In the overlay's coordinates: the interface scale sits between the
   // screen and the navigator.
@@ -44,7 +45,7 @@ class SchemaPicker extends ConsumerStatefulWidget {
 
   /// What the choices are called, for the headings
   /// ([DriverKind.schemaNoun]).
-  final String noun;
+  final SchemaNoun noun;
 
   @override
   ConsumerState<SchemaPicker> createState() => _SchemaPickerState();
@@ -81,6 +82,7 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final profile = ref
         .watch(profilesProvider)
         .where((p) => p.id == widget.profileId)
@@ -125,11 +127,11 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
               autofocus: true,
               onChanged: (_) => setState(() {}),
               style: theme.textTheme.bodyMedium,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
-                hintText: 'Search',
-                prefixIcon: Icon(Icons.search, size: 18),
-                prefixIconConstraints: BoxConstraints(minWidth: 32),
+                hintText: l.search,
+                prefixIcon: const Icon(Icons.search, size: 18),
+                prefixIconConstraints: const BoxConstraints(minWidth: 32),
               ),
             ),
           ),
@@ -139,7 +141,7 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
                 ? Padding(
                     padding: const EdgeInsets.all(12),
                     child: Text(
-                      'Nothing found',
+                      l.nothingFound,
                       style: theme.textTheme.bodySmall,
                     ),
                   )
@@ -148,10 +150,16 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     children: [
                       if (shown.isNotEmpty) ...[
-                        heading('Shown ${widget.noun}'),
+                        heading(switch (widget.noun) {
+                          SchemaNoun.schemas => l.shownSchemas,
+                          SchemaNoun.databases => l.shownDatabases,
+                        }),
                         ...shown.map(row),
                         const Divider(height: 9),
-                        heading('All ${widget.noun}'),
+                        heading(switch (widget.noun) {
+                          SchemaNoun.schemas => l.allSchemas,
+                          SchemaNoun.databases => l.allDatabases,
+                        }),
                       ],
                       ...all.map(row),
                     ],
@@ -205,7 +213,7 @@ class _SchemaRow extends StatelessWidget {
             if (isDefault) ...[
               const SizedBox(width: 8),
               Text(
-                'default',
+                context.l10n.defaultSchemaTag,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.outline,
                 ),

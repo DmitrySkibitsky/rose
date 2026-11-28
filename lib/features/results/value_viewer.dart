@@ -4,6 +4,7 @@ import '../../app/app_theme.dart';
 import '../../core/table_data.dart';
 import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
+import '../../l10n/l10n.dart';
 import 'value_presentation.dart';
 
 /// Side panel with the full value of the current cell: long text wraps,
@@ -44,16 +45,19 @@ class _ValueViewerState extends State<ValueViewer> {
         cell.column >= widget.data.columns.length) {
       return _frame(
         context,
-        title: 'Value',
+        title: context.l10n.valueTitle,
         subtitle: '',
         child: Center(
-          child: Text('Select a cell', style: theme.textTheme.bodySmall),
+          child: Text(
+            context.l10n.selectCell,
+            style: theme.textTheme.bodySmall,
+          ),
         ),
       );
     }
 
     final spec = widget.data.columns[cell.column];
-    final subtitle = '${spec.kind.label} · row ${cell.row + 1}';
+    final subtitle = context.l10n.valueSubtitle(spec.kind.label, cell.row + 1);
     if (widget.data.isNull(cell.row, cell.column)) {
       return _frame(
         context,
@@ -74,8 +78,8 @@ class _ValueViewerState extends State<ValueViewer> {
       raw: _raw,
     );
     final footer = [
-      '${value.length} characters',
-      if (value.truncated) 'showing the first ${value.text.length}',
+      context.l10n.characterCount(value.length),
+      if (value.truncated) context.l10n.showingFirst(value.text.length),
     ].join(' · ');
 
     return _frame(
@@ -86,7 +90,7 @@ class _ValueViewerState extends State<ValueViewer> {
         if (value.isJson)
           TextButton(
             onPressed: () => setState(() => _raw = !_raw),
-            child: Text(_raw ? 'Format JSON' : 'Raw'),
+            child: Text(_raw ? context.l10n.formatJson : context.l10n.rawValue),
           ),
       ],
       footer: footer,
@@ -132,7 +136,7 @@ class _ValueViewerState extends State<ValueViewer> {
                 ...actions,
                 if (widget.onClose != null)
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: context.l10n.close,
                     icon: const Icon(Icons.close, size: 18),
                     onPressed: widget.onClose,
                   ),

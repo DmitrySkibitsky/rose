@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../l10n/l10n.dart';
 import '../../state/table_editor.dart';
 
 /// Shows the statements that would write the pending changes; true when
@@ -34,7 +35,7 @@ class ChangesPreviewDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: const Text('Pending changes'),
+      title: Text(context.l10n.pendingChangesTitle),
       content: SizedBox(
         width: 760,
         child: Column(
@@ -42,12 +43,12 @@ class ChangesPreviewDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(switch (mode) {
-              TransactionMode.auto =>
-                '${statements.length} statements, written in one '
-                    'transaction and committed.',
-              TransactionMode.manual =>
-                '${statements.length} statements, written into the open '
-                    'transaction; commit or roll it back later.',
+              TransactionMode.auto => context.l10n.pendingChangesAuto(
+                statements.length,
+              ),
+              TransactionMode.manual => context.l10n.pendingChangesManual(
+                statements.length,
+              ),
             }, style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             ConstrainedBox(
@@ -72,16 +73,16 @@ class ChangesPreviewDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Clipboard.setData(ClipboardData(text: _script)),
-          child: const Text('Copy'),
+          child: Text(context.l10n.copy),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           autofocus: true,
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Submit'),
+          child: Text(context.l10n.submit),
         ),
       ],
     );

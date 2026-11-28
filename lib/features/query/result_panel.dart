@@ -5,6 +5,7 @@ import '../../core/order_by.dart';
 import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
+import '../../l10n/l10n.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../app/app_theme.dart';
@@ -90,9 +91,8 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       SnackBar(
         content: Text(
           copy.truncated
-              ? 'Copied the first $size cells of ${copy.requestedRows} rows: '
-                    'the selection is larger than the copy limit'
-              : 'Copied $size cells',
+              ? context.l10n.copiedTruncated(size, copy.requestedRows)
+              : context.l10n.copiedCells(size),
         ),
       ),
     );
@@ -218,16 +218,17 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     }
     final edited = editing?.table;
     final table = edited ?? state.table;
+    final l = context.l10n;
     if (table == null) {
       final message = state.opening
-          ? 'Connecting…'
+          ? l.connecting
           : state.openError != null
-          ? 'Cannot open ${state.profile?.name}: ${state.openError}'
+          ? l.cannotOpen(state.profile?.name ?? '', state.openError!)
           : state.isRunning
-          ? 'Running…'
+          ? l.running
           : state.finished != null
-          ? 'The query returned no result set'
-          : 'Run a query with Ctrl+Enter';
+          ? l.noResultSet
+          : l.runQueryHint;
       return Center(
         child: Text(message, style: Theme.of(context).textTheme.bodyMedium),
       );
@@ -262,8 +263,8 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
               null => null,
             },
             emptyMessage: state.filter.where.trim().isEmpty
-                ? 'No rows'
-                : 'No rows match the filter',
+                ? l.noRows
+                : l.noRowsMatchFilter,
             fontSize: ref.watch(settingsProvider.select((s) => s.fontSize)),
             fontFamily: AppFonts.of(context).grid,
             rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
@@ -307,22 +308,25 @@ class _StatusLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final finished = state.finished;
-    final rows = groupDigits(state.rowsFetched);
+    final l = context.l10n;
+    final count = state.rowsFetched;
+    final rows = groupDigits(count);
+    final affected = finished?.affectedRows ?? 0;
     final parts = <String>[
       switch (state.status) {
         QueryStatus.idle => '',
-        QueryStatus.running => 'Running… $rows rows',
-        QueryStatus.paused => '$rows rows fetched, more available',
+        QueryStatus.running => l.runningRows(count, rows),
+        QueryStatus.paused => l.rowsFetchedMore(count, rows),
         QueryStatus.finished || QueryStatus.cancelled =>
           state.table != null
-              ? '$rows rows'
-              : '${groupDigits(finished?.affectedRows ?? 0)} rows affected',
-        QueryStatus.failed => 'Failed',
+              ? l.rowCount(count, rows)
+              : l.rowsAffected(affected, groupDigits(affected)),
+        QueryStatus.failed => l.queryFailed,
       },
-      if (state.status == QueryStatus.cancelled) 'cancelled',
+      if (state.status == QueryStatus.cancelled) l.queryCancelled,
       if (finished != null && finished.statements > 1)
-        '${finished.statements} statements',
-      if (finished != null) '${finished.elapsed.inMilliseconds} ms',
+        l.statementCount(finished.statements),
+      if (finished != null) l.milliseconds(finished.elapsed.inMilliseconds),
     ].where((p) => p.isNotEmpty);
 
     return Padding(
@@ -334,13 +338,10 @@ class _StatusLine extends StatelessWidget {
             Text(parts.join(' · '), style: theme.textTheme.bodySmall),
             if (state.isPaused) ...[
               const SizedBox(width: 12),
-              TextButton(
-                onPressed: onFetchMore,
-                child: const Text('Fetch more'),
-              ),
+              TextButton(onPressed: onFetchMore, child: Text(l.fetchMore)),
               TextButton(
                 onPressed: () => onFetchMore(all: true),
-                child: const Text('Fetch all'),
+                child: Text(l.fetchAll),
               ),
             ],
             const Spacer(),
@@ -349,7 +350,7 @@ class _StatusLine extends StatelessWidget {
               onExport: onExport,
             ),
             IconButton(
-              tooltip: 'Value panel (Shift+Enter)',
+              tooltip: l.valuePanelTooltip,
               iconSize: 18,
               isSelected: showValue,
               onPressed: onToggleValue,
@@ -388,7 +389,7 @@ class _ErrorPanel extends StatelessWidget {
       final before = sql.substring(0, offset);
       final line = '\n'.allMatches(before).length + 1;
       final column = offset - (before.lastIndexOf('\n') + 1) + 1;
-      position = 'line $line, column $column';
+      position = context.l10n.errorPosition(line, column);
     }
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -400,7 +401,9 @@ class _ErrorPanel extends StatelessWidget {
               Icon(Icons.error_outline, color: theme.colorScheme.error),
               const SizedBox(width: 8),
               Text(
-                position == null ? 'Error' : 'Error at $position',
+                position == null
+                    ? context.l10n.error
+                    : context.l10n.errorAt(position),
                 style: theme.textTheme.titleSmall,
               ),
             ],

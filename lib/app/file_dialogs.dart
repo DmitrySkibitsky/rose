@@ -12,6 +12,7 @@ typedef SaveFileChooser = Future<String?> Function({
 typedef OpenFileChooser = Future<String?> Function({
   required String label,
   required List<String> extensions,
+  required String allFilesLabel,
 });
 
 /// The platform's save dialog; widget tests replace it.
@@ -29,10 +30,11 @@ final saveFileChooserProvider = Provider<SaveFileChooser>(
 /// The platform's open dialog; widget tests replace it.
 final openFileChooserProvider = Provider<OpenFileChooser>(
   (ref) =>
-      ({required label, required extensions}) async => (await openFile(
-        acceptedTypeGroups: [
-          XTypeGroup(label: label, extensions: extensions),
-          const XTypeGroup(label: 'All files'),
-        ],
-      ))?.path,
+      ({required label, required extensions, required allFilesLabel}) async =>
+          (await openFile(
+            acceptedTypeGroups: [
+              XTypeGroup(label: label, extensions: extensions),
+              XTypeGroup(label: allFilesLabel),
+            ],
+          ))?.path,
 );

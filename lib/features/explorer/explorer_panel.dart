@@ -11,6 +11,7 @@ import '../../app/panel.dart';
 import '../../core/fuzzy_match.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
+import '../../l10n/l10n.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
@@ -455,7 +456,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           PopupMenuItem(
             value: item,
             height: UiFont.of(context).scale(32),
-            child: Text(item.label),
+            child: Text(item.label(context.l10n)),
           ),
       ],
     );
@@ -466,7 +467,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename data source'),
+        title: Text(context.l10n.renameDataSourceTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -475,11 +476,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Rename'),
+            child: Text(context.l10n.rename),
           ),
         ],
       ),
@@ -506,10 +507,10 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       child: Panel(
         header: Row(
           children: [
-            Text('Database', style: theme.textTheme.titleSmall),
+            Text(context.l10n.explorerTitle, style: theme.textTheme.titleSmall),
             const Spacer(),
             PopupMenuButton<DriverKind>(
-              tooltip: 'Add a data source',
+              tooltip: context.l10n.addDataSourceTooltip,
               iconSize: 18,
               icon: const Icon(Icons.add),
               onSelected: (driver) => driver.isServer
@@ -522,8 +523,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                     height: UiFont.of(context).scale(32),
                     child: Text(
                       driver.isServer
-                          ? '${driver.label}…'
-                          : '${driver.label} file…  (Ctrl+O)',
+                          ? context.l10n.addServerSource(driver.label)
+                          : context.l10n.addFileSource(driver.label),
                     ),
                   ),
               ],
@@ -534,7 +535,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             ? Center(
                 child: TextButton(
                   onPressed: widget.onOpenFile,
-                  child: const Text('Open a SQLite file…'),
+                  child: Text(context.l10n.openSqliteFile),
                 ),
               )
             : Focus(
@@ -568,7 +569,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                             squareBottom: _hasStuckRows,
                             controller: _searchText,
                             focusNode: _searchFocus,
-                            hint: 'Search database',
+                            hint: context.l10n.treeSearchHint,
                             noMatches:
                                 _query.isNotEmpty &&
                                 !rows.indexed.any((r) => _matches(r.$1)),
@@ -780,7 +781,9 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               expanded: schemaExpanded,
               icon: Icons.account_tree_outlined,
               label: schema,
-              detail: schema == profile.defaultSchema ? 'default' : null,
+              detail: schema == profile.defaultSchema
+                  ? context.l10n.defaultSchemaTag
+                  : null,
               nodeKey: schemaKey,
               onToggle: () => _toggle(schemaKey),
             ),
@@ -808,20 +811,22 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     );
     switch (objects) {
       case AsyncData(:final value):
-        for (final (kind, label) in const [
-          (SchemaObjectKind.table, 'tables'),
-          (SchemaObjectKind.view, 'views'),
-          (SchemaObjectKind.routine, 'routines'),
+        final l = context.l10n;
+        // The group's key stays English: open nodes are saved by key.
+        for (final (kind, id, label) in [
+          (SchemaObjectKind.table, 'tables', l.treeTables),
+          (SchemaObjectKind.view, 'views', l.treeViews),
+          (SchemaObjectKind.routine, 'routines', l.treeRoutines),
         ]) {
           final group = [
             for (final o in value)
               if (o.kind == kind) o,
           ];
           if (group.isNotEmpty) {
-            _addGroup(rows, parent, profile, label, group, level);
+            _addGroup(rows, parent, profile, id, label, group, level);
           }
         }
-        if (value.isEmpty) rows.add(_message(level, 'No tables'));
+        if (value.isEmpty) rows.add(_message(level, l.treeNoTables));
       case AsyncError(:final error):
         rows.add(_message(level, '$error', isError: true));
       default:
@@ -834,11 +839,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     List<_TreeLine> rows,
     String parent,
     ConnectionProfile profile,
+    String id,
     String label,
     List<SchemaObject> objects,
     int level,
   ) {
-    final key = '$parent/g:$label';
+    final key = '$parent/g:$id';
     final expanded = _expanded.contains(key);
     rows.add(
       _TreeRow(
@@ -926,7 +932,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               label: column.name,
               detail: [
                 if (column.declaredType.isNotEmpty) column.declaredType,
-                if (column.notNull) 'not null',
+                if (column.notNull) context.l10n.treeNotNull,
               ].join(' '),
               nodeKey: columnKey,
             ),
@@ -955,7 +961,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         level: level,
         expanded: expanded,
         icon: Icons.folder_outlined,
-        label: 'indexes',
+        label: context.l10n.treeIndexes,
         detail: '${indexes.length}',
         nodeKey: key,
         onToggle: () => _toggle(key),
@@ -970,7 +976,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           icon: Icons.bolt_outlined,
           label: index.name,
           detail:
-              '(${index.columns.join(', ')})${index.unique ? ' unique' : ''}',
+              '(${index.columns.join(', ')})'
+              '${index.unique ? ' ${context.l10n.treeUniqueIndex}' : ''}',
           nodeKey: indexKey,
         ),
       );
@@ -981,7 +988,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       _TreeMessage(text, level: level, isError: isError);
 
   _TreeLine _loadingMessage(int level) =>
-      _TreeMessage('Loading…', level: level, isLoading: true);
+      _TreeMessage(context.l10n.loading, level: level, isLoading: true);
 }
 
 /// A line that is not a node: loading, empty or an error. One row high,
@@ -1383,8 +1390,12 @@ class _SchemaCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Tooltip(
-      message: 'Choose the ${profile.driver.schemaNoun} to show',
+      message: switch (profile.driver.schemaNoun) {
+        SchemaNoun.schemas => l.chooseSchemasTooltip,
+        SchemaNoun.databases => l.chooseDatabasesTooltip,
+      },
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
         onTap: () => showSchemaPicker(
@@ -1396,7 +1407,7 @@ class _SchemaCount extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: Text(
-            '$shown of ${choices.length}',
+            l.shownOfAll(shown, choices.length),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.primary,
             ),
@@ -1409,30 +1420,35 @@ class _SchemaCount extends StatelessWidget {
 
 /// An item of a context menu.
 abstract interface class _MenuAction {
-  String get label;
+  String label(AppLocalizations l);
 }
 
 enum _ProfileAction implements _MenuAction {
-  console('Open console'),
-  refresh('Refresh'),
-  edit('Edit…'),
-  rename('Rename…'),
-  remove('Remove');
-
-  const _ProfileAction(this.label);
+  console,
+  refresh,
+  edit,
+  rename,
+  remove;
 
   @override
-  final String label;
+  String label(AppLocalizations l) => switch (this) {
+    console => l.actionOpenConsole,
+    refresh => l.actionRefresh,
+    edit => l.actionEdit,
+    rename => l.actionRename,
+    remove => l.actionRemove,
+  };
 }
 
 enum _ObjectAction implements _MenuAction {
-  data('Open data'),
-  console('Open console');
-
-  const _ObjectAction(this.label);
+  data,
+  console;
 
   @override
-  final String label;
+  String label(AppLocalizations l) => switch (this) {
+    data => l.actionOpenData,
+    console => l.actionOpenConsole,
+  };
 }
 
 /// A name as one part of a node key: a slash in it would make the node

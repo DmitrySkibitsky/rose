@@ -1,0 +1,733 @@
+{
+  "@@locale": "en",
+  "settingsCategoryAppearance": "Appearance",
+  "settingsCategoryTabs": "Tabs",
+  "settingsCategoryDataViews": "Data views",
+  "settingsCategoryEditor": "SQL editor",
+  "@settingsCategoryEditor": {
+    "description": "Settings category of the SQL editor."
+  },
+  "systemDefault": "System default",
+  "@systemDefault": {
+    "description": "A choice that follows the desktop's own setting: the system's language or font."
+  },
+  "settingLanguageTitle": "Language",
+  "settingLanguageDescription": "The language of the interface. System default follows the desktop's language.",
+  "settingLanguageKeywords": "locale, translation, localization, interface language",
+  "@settingLanguageKeywords": {
+    "description": "Comma-separated search words that find the setting without being shown. Translate them and add words users of the language would search for."
+  },
+  "settingThemeTitle": "Theme",
+  "settingThemeDescription": "Light or dark colours, or whichever the system uses.",
+  "settingThemeKeywords": "color, colour, dark mode, night, scheme",
+  "@settingThemeKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "themeModeSystem": "System",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "settingLightSchemeTitle": "Light colour scheme",
+  "settingLightSchemeDescription": "Colours of the interface, the data grid and the SQL editor in the light theme.",
+  "settingDarkSchemeTitle": "Dark colour scheme",
+  "settingDarkSchemeDescription": "Colours of the interface, the data grid and the SQL editor in the dark theme.",
+  "settingSchemeKeywords": "color, colour, palette, syntax, highlighting",
+  "@settingSchemeKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingHighContrastTitle": "High contrast",
+  "settingHighContrastDescription": "Raises the contrast of text, lines and syntax colours in either colour scheme.",
+  "settingHighContrastKeywords": "contrast, accessibility, a11y, readability, color, colour",
+  "@settingHighContrastKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingInterfaceFontTitle": "Interface font",
+  "settingInterfaceFontDescription": "Panels, tabs, menus and dialogs. System default is the desktop's interface font.",
+  "settingFontKeywords": "typeface, family, text",
+  "@settingFontKeywords": {
+    "description": "Comma-separated search words of every font setting, see settingLanguageKeywords."
+  },
+  "settingInterfaceFontSizeTitle": "Interface font size",
+  "settingInterfaceFontSizeDescription": "Panels, tabs, menus and dialogs, from {min} to {max}; tables and the SQL editor have their own.",
+  "@settingInterfaceFontSizeDescription": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingFontSizeKeywords": "text, typeface, points, bigger, smaller",
+  "@settingFontSizeKeywords": {
+    "description": "Comma-separated search words of every font size setting, see settingLanguageKeywords."
+  },
+  "settingInterfaceScaleTitle": "Interface scale",
+  "settingInterfaceScaleDescription": "The size of the whole interface. Ctrl+= and Ctrl+- zoom, Ctrl+0 resets.",
+  "settingInterfaceScaleKeywords": "zoom, magnify, dpi, bigger, smaller",
+  "@settingInterfaceScaleKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingTabPlacementTitle": "Tab placement",
+  "settingTabPlacementDescription": "A row of tabs over the open tab, or a resizable column on the right.",
+  "settingTabPlacementKeywords": "position, layout, side, vertical, horizontal",
+  "@settingTabPlacementKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "tabPlacementTop": "Top",
+  "tabPlacementRight": "Right",
+  "settingGridFontTitle": "Font",
+  "@settingGridFontTitle": {
+    "description": "The data grid's font, in the Data views category."
+  },
+  "settingGridFontDescription": "Text in the data grid. System default is the desktop's interface font.",
+  "settingGridFontKeywords": "grid, table",
+  "@settingGridFontKeywords": {
+    "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
+  },
+  "settingGridFontSizeTitle": "Font size",
+  "settingGridFontSizeDescription": "Text in the data grid, from {min} to {max}; the SQL editor uses one point more.",
+  "@settingGridFontSizeDescription": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingRowHeightTitle": "Row height",
+  "settingRowHeightDescription": "The height of a data grid row, in logical pixels; never less than the font size needs.",
+  "settingRowHeightKeywords": "line, spacing, density, compact",
+  "@settingRowHeightKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingPageSizeTitle": "Page size",
+  "settingPageSizeDescription": "Rows a query fetches before it pauses; a table tab can pick its own.",
+  "settingPageSizeKeywords": "limit, fetch, pagination, paging, results",
+  "@settingPageSizeKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "pageSizeAll": "All",
+  "@pageSizeAll": {
+    "description": "A page size that fetches every row."
+  },
+  "settingEditorFontTitle": "Font",
+  "@settingEditorFontTitle": {
+    "description": "The SQL editor's font, in the SQL editor category."
+  },
+  "settingEditorFontDescription": "The SQL editor and SQL elsewhere: filters, DDL, values. System default is the desktop's monospace font.",
+  "settingEditorFontKeywords": "console, code, monospace",
+  "@settingEditorFontKeywords": {
+    "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
+  },
+  "settingsNoMatch": "No settings match \"{query}\"",
+  "@settingsNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchHint": "Search settings",
+  "clearSearchTooltip": "Clear (Esc)",
+  "fontSearchHint": "Search fonts",
+  "fontListFailed": "Could not list the installed fonts.",
+  "fontNoMatch": "No fonts match.",
+  "tabSearchHint": "Search tabs",
+  "noTabsHint": "Double-click a data source to open a console, or a table to see its data",
+  "settingsButtonTooltip": "Settings (Ctrl+Alt+S)",
+  "allTabsTooltip": "All tabs",
+  "noMatchingTabs": "No matching tabs",
+  "closeTabTooltip": "Close (Ctrl+F4)",
+  "numberSmaller": "Smaller",
+  "@numberSmaller": {
+    "description": "Tooltip of the button that decreases a number."
+  },
+  "numberLarger": "Larger",
+  "@numberLarger": {
+    "description": "Tooltip of the button that increases a number."
+  },
+  "fileTypeAll": "All files",
+  "fileTypeSqlite": "SQLite databases",
+  "cancel": "Cancel",
+  "close": "Close",
+  "copy": "Copy",
+  "save": "Save",
+  "search": "Search",
+  "renameDataSourceTitle": "Rename data source",
+  "rename": "Rename",
+  "explorerTitle": "Database",
+  "@explorerTitle": {
+    "description": "Header of the panel with the tree of data sources."
+  },
+  "addDataSourceTooltip": "Add a data source",
+  "addServerSource": "{driver}…",
+  "@addServerSource": {
+    "description": "Menu item that adds a data source on a database server; driver is a product name such as PostgreSQL.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "addFileSource": "{driver} file…  (Ctrl+O)",
+  "@addFileSource": {
+    "description": "Menu item that adds a database file; driver is a product name such as SQLite.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "openSqliteFile": "Open a SQLite file…",
+  "treeSearchHint": "Search database",
+  "treeNoTables": "No tables",
+  "treeTables": "tables",
+  "@treeTables": {
+    "description": "Folder of tables in the database tree; lower case where the language allows."
+  },
+  "treeViews": "views",
+  "@treeViews": {
+    "description": "Folder of views in the database tree."
+  },
+  "treeRoutines": "routines",
+  "@treeRoutines": {
+    "description": "Folder of functions and procedures in the database tree."
+  },
+  "treeIndexes": "indexes",
+  "@treeIndexes": {
+    "description": "Folder of a table's indexes in the database tree."
+  },
+  "treeNotNull": "not null",
+  "@treeNotNull": {
+    "description": "Shown after a column's type when the column does not accept NULL."
+  },
+  "treeUniqueIndex": "unique",
+  "@treeUniqueIndex": {
+    "description": "Shown after an index's columns when the index is unique."
+  },
+  "loading": "Loading…",
+  "chooseSchemasTooltip": "Choose the schemas to show",
+  "chooseDatabasesTooltip": "Choose the databases to show",
+  "shownOfAll": "{shown} of {all}",
+  "@shownOfAll": {
+    "description": "How many of a data source's schemas the tree shows.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "actionOpenConsole": "Open console",
+  "actionRefresh": "Refresh",
+  "actionEdit": "Edit…",
+  "actionRename": "Rename…",
+  "actionRemove": "Remove",
+  "actionOpenData": "Open data",
+  "nothingFound": "Nothing found",
+  "shownSchemas": "Shown schemas",
+  "allSchemas": "All schemas",
+  "shownDatabases": "Shown databases",
+  "allDatabases": "All databases",
+  "fillIn": "Fill in: {fields}",
+  "@fillIn": {
+    "description": "The connection dialog's required fields left empty, as a comma-separated list of their labels.",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "connectedTo": "Connected · {driver} {version}",
+  "@connectedTo": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "keyringSaveFailed": "Could not save the password in the keyring: {error}",
+  "@keyringSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "editSourceTitle": "Edit {driver} source",
+  "@editSourceTitle": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "newSourceTitle": "New {driver} source",
+  "@newSourceTitle": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldName": "Name",
+  "fieldHost": "Host",
+  "fieldPort": "Port",
+  "fieldDatabase": "Database",
+  "fieldUser": "User",
+  "fieldPassword": "Password",
+  "fieldDefaultSchema": "Default schema",
+  "fieldTls": "TLS",
+  "noDatabaseHint": "none: name tables with their database",
+  "@noDatabaseHint": {
+    "description": "Hint of an empty Database field of a MariaDB source."
+  },
+  "passwordUnchangedHint": "unchanged",
+  "@passwordUnchangedHint": {
+    "description": "Hint of the empty password field when editing: the saved password stays."
+  },
+  "passwordInKeyring": "The password is kept in the desktop keyring.",
+  "testConnection": "Test connection",
+  "copiedTruncated": "Copied the first {size} cells of {rows} rows: the selection is larger than the copy limit",
+  "@copiedTruncated": {
+    "description": "size is rows × columns, such as 1000 × 12.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "copiedCells": "Copied {size} cells",
+  "@copiedCells": {
+    "description": "size is rows × columns, such as 3 × 2.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "connecting": "Connecting…",
+  "cannotOpen": "Cannot open {name}: {error}",
+  "@cannotOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "running": "Running…",
+  "noResultSet": "The query returned no result set",
+  "runQueryHint": "Run a query with Ctrl+Enter",
+  "noRows": "No rows",
+  "noRowsMatchFilter": "No rows match the filter",
+  "runningRows": "Running… {rows} {count, plural, =1{row} other{rows}}",
+  "@runningRows": {
+    "description": "rows is count with its digits grouped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "rowsFetchedMore": "{rows} {count, plural, =1{row} other{rows}} fetched, more available",
+  "@rowsFetchedMore": {
+    "description": "rows is count with its digits grouped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "rowCount": "{rows} {count, plural, =1{row} other{rows}}",
+  "@rowCount": {
+    "description": "rows is count with its digits grouped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "rowsAffected": "{rows} {count, plural, =1{row} other{rows}} affected",
+  "@rowsAffected": {
+    "description": "rows is count with its digits grouped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "queryFailed": "Failed",
+  "queryCancelled": "cancelled",
+  "@queryCancelled": {
+    "description": "Status of a query the user stopped, after its row count."
+  },
+  "statementCount": "{count, plural, =1{1 statement} other{{count} statements}}",
+  "@statementCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "milliseconds": "{ms} ms",
+  "@milliseconds": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "fetchMore": "Fetch more",
+  "fetchAll": "Fetch all",
+  "valuePanelTooltip": "Value panel (Shift+Enter)",
+  "errorPosition": "line {line}, column {column}",
+  "@errorPosition": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "error": "Error",
+  "errorAt": "Error at {position}",
+  "@errorAt": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotCount": "Cannot count: {error}",
+  "@cannotCount": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTypeDelimited": "CSV and TSV files",
+  "cannotRead": "Cannot read {path}: {reason}",
+  "@cannotRead": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "csvUnclosedQuote": "a quoted field is not closed",
+  "csvQuoteInUnquotedField": "a quote inside an unquoted field",
+  "csvTextAfterQuotedField": "text after a quoted field",
+  "fileIsEmpty": "{path} is empty",
+  "@fileIsEmpty": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "noSuchColumns": "No such columns in {table}: {columns}",
+  "@noSuchColumns": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      },
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "importFieldCountMismatch": "Row {row} has {fields} fields, the header {header}",
+  "@importFieldCountMismatch": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "fields": {
+        "type": "int"
+      },
+      "header": {
+        "type": "int"
+      }
+    }
+  },
+  "importedRows": "Added {count, plural, =1{1 row} other{{count} rows}}: submit them to write them to the table",
+  "@importedRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submitBeforeSorting": "Submit or revert the changes to sort the rows",
+  "zeroRows": "0 rows",
+  "ofCounting": "of …",
+  "@ofCounting": {
+    "description": "After the shown rows' range, such as 1-500, while the rows are counted."
+  },
+  "ofTotal": "of {total}",
+  "@ofTotal": {
+    "description": "After the shown rows' range, such as 1-500; total has its digits grouped.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "ofAtLeast": "of {total}+",
+  "@ofAtLeast": {
+    "description": "After the shown rows' range when more rows follow; total has its digits grouped.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "changesNotWritten": "The changes were not written",
+  "intervalMinutes": "{minutes} min",
+  "@intervalMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalSeconds": "{seconds} s",
+  "@intervalSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "firstPage": "First page",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "lastPage": "Last page",
+  "pageSize": "Page size",
+  "countRows": "Count rows",
+  "reloadTooltip": "Reload (Ctrl+Enter)",
+  "autoRefresh": "Auto-refresh",
+  "autoRefreshEvery": "Auto-refresh every {interval}",
+  "@autoRefreshEvery": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRefreshOff": "Off",
+  "everyInterval": "Every {interval}",
+  "@everyInterval": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "stopTooltip": "Stop (Ctrl+F2)",
+  "addRowTooltip": "Add row (Alt+Insert)",
+  "deleteRowsTooltip": "Delete or restore the selected rows (Ctrl+Y)",
+  "revertTooltip": "Revert the changes (Ctrl+Alt+Z)",
+  "previewChangesTooltip": "Preview the changes",
+  "submitTooltip": "Submit (Ctrl+Enter)",
+  "transactionAuto": "Tx: Auto",
+  "@transactionAuto": {
+    "description": "Transaction mode: every submit commits at once. Tx is short for transaction."
+  },
+  "transactionManual": "Tx: Manual",
+  "@transactionManual": {
+    "description": "Transaction mode: submits stay in an open transaction until Commit or Rollback."
+  },
+  "commit": "Commit",
+  "rollback": "Rollback",
+  "importTooltip": "Import rows from a CSV or TSV file",
+  "blockedDefinitionLoading": "Reading the table definition…",
+  "blockedDefinitionUnreadable": "Cannot read the table definition: {error}",
+  "@blockedDefinitionUnreadable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedNoPrimaryKey": "The table has no primary key: rows cannot be told apart, so editing is off.",
+  "blockedKeyColumnsMissing": "The result lacks the key column {columns}.",
+  "@blockedKeyColumnsMissing": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "rowCountMismatch": "{statement}\nchanged {changed} rows instead of one, so nothing was written. The row may have changed since it was read: reload and try again.",
+  "@rowCountMismatch": {
+    "placeholders": {
+      "statement": {
+        "type": "String"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
+  "refusedNotConnected": "Not connected",
+  "refusedQueryRunning": "A query is running",
+  "runStatementTooltip": "Run the statement at the caret (Ctrl+Enter)",
+  "runAllTooltip": "Run all statements (Ctrl+Shift+Enter)",
+  "historyTooltip": "Query history (Ctrl+H)",
+  "historyTitle": "Query history",
+  "historyEmpty": "No queries run on this data source yet",
+  "nothingMatches": "Nothing matches",
+  "insert": "Insert",
+  "@insert": {
+    "description": "Button that puts a query from the history into the editor."
+  },
+  "ddlTitle": "DDL of {table}",
+  "@ddlTitle": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "reading": "Reading…",
+  "pendingChangesTitle": "Pending changes",
+  "pendingChangesAuto": "{count, plural, =1{1 statement, written in one transaction and committed.} other{{count} statements, written in one transaction and committed.}}",
+  "@pendingChangesAuto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingChangesManual": "{count, plural, =1{1 statement, written into the open transaction; commit or roll it back later.} other{{count} statements, written into the open transaction; commit or roll it back later.}}",
+  "@pendingChangesManual": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submit": "Submit",
+  "valueTitle": "Value",
+  "selectCell": "Select a cell",
+  "valueSubtitle": "{type} · row {row}",
+  "@valueSubtitle": {
+    "description": "type is a column type such as int8 or text.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count, plural, =1{1 character} other{{count} characters}}",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showingFirst": "showing the first {count}",
+  "@showingFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formatJson": "Format JSON",
+  "rawValue": "Raw",
+  "@rawValue": {
+    "description": "Shows a JSON value as it is stored, unformatted."
+  },
+  "cannotSave": "Cannot save: {reason}",
+  "@cannotSave": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "savedRows": "Saved {count, plural, =1{1 row} other{{count} rows}} to {path}",
+  "@savedRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "export": "Export",
+  "exportSqlInserts": "SQL INSERT statements",
+  "matchCount": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",
+  "@matchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerToggleTooltip": "Show or hide the picker (Alt+Down)",
+  "pickerNow": "Now",
+  "pickerToday": "Today",
+  "pickerCloseTooltip": "Close the picker and type the value (Esc)",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "previousYear": "Previous year",
+  "nextYear": "Next year",
+  "earlierYears": "Earlier years",
+  "laterYears": "Later years",
+  "chooseMonth": "Choose a month",
+  "chooseYear": "Choose a year",
+  "settingsTabTitle": "Settings",
+  "keyringDismissed": "the keyring prompt was dismissed",
+  "@keyringDismissed": {
+    "description": "Why the password was not saved: the user closed the desktop keyring's unlock prompt."
+  },
+  "defaultSchemaTag": "default",
+  "@defaultSchemaTag": {
+    "description": "Shown next to the schema a data source uses by default."
+  },
+  "monospaceTag": "mono",
+  "@monospaceTag": {
+    "description": "Shown next to a monospace font in the font list; short for monospace."
+  }
+}

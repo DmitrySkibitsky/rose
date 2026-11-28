@@ -288,8 +288,12 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// fetch limit is closed first.
   Future<List<int>> execute(List<String> statements) async {
     final connection = _connection;
-    if (connection == null) throw const SqlError('Not connected');
-    if (state.isRunning) throw const SqlError('A query is running');
+    if (connection == null) {
+      throw const ExecuteRefused(ExecuteRefusal.notConnected);
+    }
+    if (state.isRunning) {
+      throw const ExecuteRefused(ExecuteRefusal.queryRunning);
+    }
     if (state.isPaused) {
       final done = _queryDone;
       connection.cancel();
@@ -459,4 +463,16 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       error: () => null,
     );
   }
+}
+
+/// Why [QueryTabNotifier.execute] runs nothing.
+enum ExecuteRefusal { notConnected, queryRunning }
+
+class ExecuteRefused extends SqlError {
+  const ExecuteRefused(this.reason) : super('execute refused');
+
+  final ExecuteRefusal reason;
+
+  @override
+  String toString() => reason.name;
 }

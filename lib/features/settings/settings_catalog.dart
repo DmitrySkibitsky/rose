@@ -5,6 +5,7 @@ import '../../app/app_theme.dart';
 import '../../app/controls.dart';
 import '../../app/system_fonts.dart';
 import '../../app/ui_scale.dart';
+import '../../l10n/l10n.dart';
 import '../../state/color_themes.dart';
 import '../../state/settings.dart';
 import '../query/result_panel.dart';
@@ -12,18 +13,24 @@ import 'font_choice.dart';
 
 /// The groups the settings page lists on its left.
 enum SettingsCategory {
-  appearance('Appearance', Icons.palette_outlined),
-  tabs('Tabs', Icons.tab_outlined),
-  dataViews('Data views', Icons.grid_on_outlined),
-  editor('SQL editor', Icons.code);
+  appearance(Icons.palette_outlined),
+  tabs(Icons.tab_outlined),
+  dataViews(Icons.grid_on_outlined),
+  editor(Icons.code);
 
-  const SettingsCategory(this.label, this.icon);
+  const SettingsCategory(this.icon);
 
-  final String label;
   final IconData icon;
+
+  String label(AppLocalizations l) => switch (this) {
+    appearance => l.settingsCategoryAppearance,
+    tabs => l.settingsCategoryTabs,
+    dataViews => l.settingsCategoryDataViews,
+    editor => l.settingsCategoryEditor,
+  };
 }
 
-/// One setting as the settings page shows and finds it.
+/// One setting as the settings page shows and finds it, in one language.
 class SettingEntry {
   const SettingEntry({
     required this.category,
@@ -51,20 +58,26 @@ class SettingEntry {
   control;
 
   /// Whether every word of [query] occurs in the category, title,
-  /// description, options or keywords, ignoring case. An empty query
+  /// description, options or keywords of this entry or of [alsoIn] (the
+  /// same setting in another language), ignoring case. An empty query
   /// matches.
-  bool matches(String query) {
+  bool matches(String query, AppLocalizations l, {SettingEntry? alsoIn}) {
     final words = searchWords(query);
     if (words.isEmpty) return true;
     final text = [
-      category.label,
-      title,
-      description,
-      ...options,
-      ...keywords,
+      ..._searchText(l),
+      if (alsoIn != null) ...alsoIn._searchText(englishStrings),
     ].join('\n').toLowerCase();
     return words.every(text.contains);
   }
+
+  List<String> _searchText(AppLocalizations l) => [
+    category.label(l),
+    title,
+    description,
+    ...options,
+    ...keywords,
+  ];
 }
 
 /// The lowercase words of a settings search.
@@ -74,25 +87,70 @@ List<String> searchWords(String query) => query
     .where((w) => w.isNotEmpty)
     .toList();
 
+/// The comma-separated search words of a translation.
+List<String> _words(String keywords) => [
+  for (final w in keywords.split(','))
+    if (w.trim().isNotEmpty) w.trim(),
+];
+
 const rowHeights = [22.0, 24.0, 26.0, 28.0, 32.0, 36.0];
 
 String _percent(double scale) => '${(scale * 100).round()}%';
 
-String _pageSize(int? rows) => rows == null ? 'All' : groupDigits(rows);
+String _pageSize(AppLocalizations l, int? rows) =>
+    rows == null ? l.pageSizeAll : groupDigits(rows);
 
-/// Every setting, in the order the page shows them.
-final settingEntries = <SettingEntry>[
+/// The settings found by [query], in the language of [l]. A word matches in
+/// that language or in English: the English names of settings and values
+/// find them in any language.
+List<SettingEntry> findSettings(String query, AppLocalizations l) {
+  final shown = settingEntries(l);
+  final english = settingEntries(englishStrings);
+  return [
+    for (final (i, e) in shown.indexed)
+      if (e.matches(query, l, alsoIn: english[i])) e,
+  ];
+}
+
+/// Every setting in the language of [l], in the order the page shows them.
+List<SettingEntry> settingEntries(AppLocalizations l) =>
+    _entries[l.localeName] ??= _build(l);
+
+final _entries = <String, List<SettingEntry>>{};
+
+List<SettingEntry> _build(AppLocalizations l) => [
   SettingEntry(
     category: SettingsCategory.appearance,
-    title: 'Theme',
-    description: 'Light or dark colours, or whichever the system uses.',
-    options: [for (final mode in ThemeMode.values) _themeLabel(mode)],
-    keywords: const ['color', 'colour', 'dark mode', 'night', 'scheme'],
+    title: l.settingLanguageTitle,
+    description: l.settingLanguageDescription,
+    options: [
+      for (final language in AppLanguage.values)
+        language.nativeName ?? l.systemDefault,
+    ],
+    keywords: _words(l.settingLanguageKeywords),
+    control: (settings, update) => SelectBox<AppLanguage>(
+      value: settings.language,
+      items: [
+        for (final language in AppLanguage.values)
+          DropdownMenuItem(
+            value: language,
+            child: Text(language.nativeName ?? l.systemDefault),
+          ),
+      ],
+      onChanged: (v) => update(settings.copyWith(language: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: l.settingThemeTitle,
+    description: l.settingThemeDescription,
+    options: [for (final mode in ThemeMode.values) _themeLabel(l, mode)],
+    keywords: _words(l.settingThemeKeywords),
     control: (settings, update) => SegmentedButton<ThemeMode>(
       showSelectedIcon: false,
       segments: [
         for (final mode in ThemeMode.values)
-          ButtonSegment(value: mode, label: Text(_themeLabel(mode))),
+          ButtonSegment(value: mode, label: Text(_themeLabel(l, mode))),
       ],
       selected: {settings.themeMode},
       onSelectionChanged: (s) => update(settings.copyWith(themeMode: s.single)),
@@ -101,12 +159,16 @@ final settingEntries = <SettingEntry>[
   for (final brightness in const [Brightness.light, Brightness.dark])
     SettingEntry(
       category: SettingsCategory.appearance,
-      title: '${_brightnessLabel(brightness)} colour scheme',
-      description:
-          'Colours of the interface, the data grid and the SQL editor in the '
-          '${_brightnessLabel(brightness).toLowerCase()} theme.',
+      title: switch (brightness) {
+        Brightness.light => l.settingLightSchemeTitle,
+        Brightness.dark => l.settingDarkSchemeTitle,
+      },
+      description: switch (brightness) {
+        Brightness.light => l.settingLightSchemeDescription,
+        Brightness.dark => l.settingDarkSchemeDescription,
+      },
       options: [for (final t in ColorTheme.of(brightness)) t.label],
-      keywords: const ['color', 'colour', 'palette', 'syntax', 'highlighting'],
+      keywords: _words(l.settingSchemeKeywords),
       control: (settings, update) => _ColorThemeChoice(
         brightness: brightness,
         value: switch (brightness) {
@@ -121,19 +183,10 @@ final settingEntries = <SettingEntry>[
     ),
   SettingEntry(
     category: SettingsCategory.appearance,
-    title: 'High contrast',
-    description:
-        'Raises the contrast of text, lines and syntax colours in either '
-        'colour scheme.',
+    title: l.settingHighContrastTitle,
+    description: l.settingHighContrastDescription,
     options: const [],
-    keywords: const [
-      'contrast',
-      'accessibility',
-      'a11y',
-      'readability',
-      'color',
-      'colour',
-    ],
+    keywords: _words(l.settingHighContrastKeywords),
     control: (settings, update) => Switch(
       value: settings.highContrast,
       onChanged: (v) => update(settings.copyWith(highContrast: v)),
@@ -141,12 +194,10 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.appearance,
-    title: 'Interface font',
-    description:
-        'Panels, tabs, menus and dialogs. System default is the desktop\'s '
-        'interface font.',
-    options: const ['System default'],
-    keywords: _fontKeywords,
+    title: l.settingInterfaceFontTitle,
+    description: l.settingInterfaceFontDescription,
+    options: [l.systemDefault],
+    keywords: _words(l.settingFontKeywords),
     control: (settings, update) => _FontSetting(
       value: settings.interfaceFont,
       system: (fonts) => fonts.interface,
@@ -155,13 +206,13 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.appearance,
-    title: 'Interface font size',
-    description:
-        'Panels, tabs, menus and dialogs, from ${AppSettings.minFontSize} '
-        'to ${AppSettings.maxFontSize}; tables and the SQL editor have their '
-        'own.',
+    title: l.settingInterfaceFontSizeTitle,
+    description: l.settingInterfaceFontSizeDescription(
+      AppSettings.minFontSize,
+      AppSettings.maxFontSize,
+    ),
     options: const [],
-    keywords: const ['text', 'typeface', 'points', 'bigger', 'smaller'],
+    keywords: _words(l.settingFontSizeKeywords),
     control: (settings, update) => NumberBox(
       value: settings.uiFontSize.round(),
       min: AppSettings.minFontSize,
@@ -171,12 +222,10 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.appearance,
-    title: 'Interface scale',
-    description:
-        'The size of the whole interface. Ctrl+= and Ctrl+- zoom, Ctrl+0 '
-        'resets.',
+    title: l.settingInterfaceScaleTitle,
+    description: l.settingInterfaceScaleDescription,
     options: [for (final s in UiScale.steps) _percent(s)],
-    keywords: const ['zoom', 'magnify', 'dpi', 'bigger', 'smaller'],
+    keywords: _words(l.settingInterfaceScaleKeywords),
     control: (settings, update) => SelectBox<double>(
       value: UiScale.steps.contains(settings.uiScale) ? settings.uiScale : null,
       items: [
@@ -188,17 +237,15 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.tabs,
-    title: 'Tab placement',
-    description:
-        'A row of tabs over the open tab, or a resizable column on the '
-        'right.',
-    options: [for (final p in TabPlacement.values) p.label],
-    keywords: const ['position', 'layout', 'side', 'vertical', 'horizontal'],
+    title: l.settingTabPlacementTitle,
+    description: l.settingTabPlacementDescription,
+    options: [for (final p in TabPlacement.values) _placementLabel(l, p)],
+    keywords: _words(l.settingTabPlacementKeywords),
     control: (settings, update) => SegmentedButton<TabPlacement>(
       showSelectedIcon: false,
       segments: [
         for (final p in TabPlacement.values)
-          ButtonSegment(value: p, label: Text(p.label)),
+          ButtonSegment(value: p, label: Text(_placementLabel(l, p))),
       ],
       selected: {settings.tabPlacement},
       onSelectionChanged: (s) =>
@@ -207,12 +254,13 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.dataViews,
-    title: 'Font',
-    description:
-        'Text in the data grid. System default is the desktop\'s interface '
-        'font.',
-    options: const ['System default'],
-    keywords: [..._fontKeywords, 'grid', 'table'],
+    title: l.settingGridFontTitle,
+    description: l.settingGridFontDescription,
+    options: [l.systemDefault],
+    keywords: [
+      ..._words(l.settingFontKeywords),
+      ..._words(l.settingGridFontKeywords),
+    ],
     control: (settings, update) => _FontSetting(
       value: settings.gridFont,
       system: (fonts) => fonts.interface,
@@ -221,12 +269,13 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.dataViews,
-    title: 'Font size',
-    description:
-        'Text in the data grid, from ${AppSettings.minFontSize} to '
-        '${AppSettings.maxFontSize}; the SQL editor uses one point more.',
+    title: l.settingGridFontSizeTitle,
+    description: l.settingGridFontSizeDescription(
+      AppSettings.minFontSize,
+      AppSettings.maxFontSize,
+    ),
     options: const [],
-    keywords: const ['text', 'typeface', 'points', 'bigger', 'smaller'],
+    keywords: _words(l.settingFontSizeKeywords),
     control: (settings, update) => NumberBox(
       value: settings.fontSize.round(),
       min: AppSettings.minFontSize,
@@ -236,12 +285,10 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.dataViews,
-    title: 'Row height',
-    description:
-        'The height of a data grid row, in logical pixels; never less than '
-        'the font size needs.',
+    title: l.settingRowHeightTitle,
+    description: l.settingRowHeightDescription,
     options: [for (final v in rowHeights) '${v.round()}'],
-    keywords: const ['line', 'spacing', 'density', 'compact'],
+    keywords: _words(l.settingRowHeightKeywords),
     control: (settings, update) => _NumberChoice(
       value: settings.rowHeight,
       values: rowHeights,
@@ -250,12 +297,10 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.dataViews,
-    title: 'Page size',
-    description:
-        'Rows a query fetches before it pauses; a table tab can pick its '
-        'own.',
-    options: [for (final rows in AppSettings.pageSizes) _pageSize(rows)],
-    keywords: const ['limit', 'fetch', 'pagination', 'paging', 'results'],
+    title: l.settingPageSizeTitle,
+    description: l.settingPageSizeDescription,
+    options: [for (final rows in AppSettings.pageSizes) _pageSize(l, rows)],
+    keywords: _words(l.settingPageSizeKeywords),
     control: (settings, update) => SelectBox<int>(
       // The items' values are indexes into the sizes: null, the size of
       // every row, would mean no item is picked.
@@ -265,7 +310,7 @@ final settingEntries = <SettingEntry>[
       },
       items: [
         for (final (i, rows) in AppSettings.pageSizes.indexed)
-          DropdownMenuItem(value: i, child: Text(_pageSize(rows))),
+          DropdownMenuItem(value: i, child: Text(_pageSize(l, rows))),
       ],
       onChanged: (i) =>
           update(settings.copyWith(pageSize: () => AppSettings.pageSizes[i])),
@@ -273,12 +318,13 @@ final settingEntries = <SettingEntry>[
   ),
   SettingEntry(
     category: SettingsCategory.editor,
-    title: 'Font',
-    description:
-        'The SQL editor and SQL elsewhere: filters, DDL, values. System '
-        'default is the desktop\'s monospace font.',
-    options: const ['System default'],
-    keywords: [..._fontKeywords, 'console', 'code', 'monospace'],
+    title: l.settingEditorFontTitle,
+    description: l.settingEditorFontDescription,
+    options: [l.systemDefault],
+    keywords: [
+      ..._words(l.settingFontKeywords),
+      ..._words(l.settingEditorFontKeywords),
+    ],
     control: (settings, update) => _FontSetting(
       value: settings.editorFont,
       system: (fonts) => fonts.monospace ?? AppFonts.monospace,
@@ -286,8 +332,6 @@ final settingEntries = <SettingEntry>[
     ),
   ),
 ];
-
-const _fontKeywords = ['typeface', 'family', 'text'];
 
 /// A [FontChoice] that names the family the system's stands for.
 class _FontSetting extends ConsumerWidget {
@@ -309,16 +353,17 @@ class _FontSetting extends ConsumerWidget {
   );
 }
 
-String _themeLabel(ThemeMode mode) => switch (mode) {
-  ThemeMode.system => 'System',
-  ThemeMode.light => 'Light',
-  ThemeMode.dark => 'Dark',
+String _themeLabel(AppLocalizations l, ThemeMode mode) => switch (mode) {
+  ThemeMode.system => l.themeModeSystem,
+  ThemeMode.light => l.themeModeLight,
+  ThemeMode.dark => l.themeModeDark,
 };
 
-String _brightnessLabel(Brightness brightness) => switch (brightness) {
-  Brightness.light => 'Light',
-  Brightness.dark => 'Dark',
-};
+String _placementLabel(AppLocalizations l, TabPlacement placement) =>
+    switch (placement) {
+      TabPlacement.top => l.tabPlacementTop,
+      TabPlacement.right => l.tabPlacementRight,
+    };
 
 /// The colour schemes for [brightness], each with a sample of its colours.
 class _ColorThemeChoice extends StatelessWidget {

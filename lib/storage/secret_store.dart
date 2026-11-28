@@ -13,6 +13,11 @@ abstract interface class SecretStore {
   Future<void> delete(String key);
 }
 
+/// The user closed the keyring's unlock prompt without unlocking it.
+class KeyringDismissed implements Exception {
+  const KeyringDismissed();
+}
+
 /// Secrets in memory, for tests and for systems without a keyring.
 class MemorySecretStore implements SecretStore {
   final Map<String, String> _values = {};
@@ -95,7 +100,7 @@ class SecretServiceStore implements SecretStore {
     ], replySignature: DBusSignature(''));
     final signal = await completed;
     if (signal.values[0].asBoolean()) {
-      throw StateError('the keyring prompt was dismissed');
+      throw const KeyringDismissed();
     }
   }
 

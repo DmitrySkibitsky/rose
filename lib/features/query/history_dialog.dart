@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../l10n/l10n.dart';
 import '../../state/profiles.dart';
 import '../../storage/app_database.dart';
 
@@ -68,7 +69,7 @@ class _HistoryDialogState extends ConsumerState<HistoryDialog> {
         const SingleActivator(LogicalKeyboardKey.enter): _choose,
       },
       child: AlertDialog(
-        title: const Text('Query history'),
+        title: Text(context.l10n.historyTitle),
         contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         content: SizedBox(
           width: 720,
@@ -79,9 +80,9 @@ class _HistoryDialogState extends ConsumerState<HistoryDialog> {
               TextField(
                 controller: _search,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search, size: 18),
-                  hintText: 'Search',
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search, size: 18),
+                  hintText: context.l10n.search,
                   isDense: true,
                 ),
               ),
@@ -91,8 +92,8 @@ class _HistoryDialogState extends ConsumerState<HistoryDialog> {
                     ? Center(
                         child: Text(
                           _search.text.isEmpty
-                              ? 'No queries run on this data source yet'
-                              : 'Nothing matches',
+                              ? context.l10n.historyEmpty
+                              : context.l10n.nothingMatches,
                           style: theme.textTheme.bodyMedium,
                         ),
                       )
@@ -123,7 +124,7 @@ class _HistoryDialogState extends ConsumerState<HistoryDialog> {
                                     ),
                                   ),
                                   Text(
-                                    _summary(entry),
+                                    _summary(context.l10n, entry),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodySmall?.copyWith(
@@ -145,18 +146,18 @@ class _HistoryDialogState extends ConsumerState<HistoryDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: Text(context.l10n.close),
           ),
           FilledButton(
             onPressed: _entries.isEmpty ? null : _choose,
-            child: const Text('Insert'),
+            child: Text(context.l10n.insert),
           ),
         ],
       ),
     );
   }
 
-  static String _summary(HistoryEntry e) {
+  static String _summary(AppLocalizations l, HistoryEntry e) {
     final t = e.executedAt;
     final now = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
@@ -167,8 +168,9 @@ class _HistoryDialogState extends ConsumerState<HistoryDialog> {
     final outcome =
         e.error ??
         [
-          if (e.rows != null) '${e.rows} rows',
-          if (e.duration != null) '${e.duration!.inMilliseconds} ms',
+          if (e.rows case final rows?) l.rowCount(rows, '$rows'),
+          if (e.duration case final duration?)
+            l.milliseconds(duration.inMilliseconds),
         ].join(' · ');
     return outcome.isEmpty ? when : '$when · $outcome';
   }

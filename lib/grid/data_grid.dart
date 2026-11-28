@@ -11,6 +11,7 @@ import '../core/table_data.dart';
 import '../core/table_edits.dart' show CellChange;
 import '../core/temporal.dart';
 import '../core/tsv.dart';
+import '../l10n/l10n.dart';
 import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'grid_paint_stats.dart';
@@ -50,7 +51,7 @@ class DataGrid extends StatefulWidget {
     this.onEditCell,
     this.canEditColumn,
     this.temporalKind,
-    this.emptyMessage = 'No rows',
+    this.emptyMessage,
     this.firstRowNumber = 1,
     this.columnSorts,
     this.onSort,
@@ -95,8 +96,9 @@ class DataGrid extends StatefulWidget {
   /// which Escape closes to type the value, and Alt+Down opens again.
   final TemporalKind? Function(int column)? temporalKind;
 
-  /// Shown under the header when the data ended without a row.
-  final String emptyMessage;
+  /// Shown under the header when the data ended without a row; null shows
+  /// that there are no rows.
+  final String? emptyMessage;
 
   /// The number shown beside the first row.
   final int firstRowNumber;
@@ -722,7 +724,7 @@ class DataGridState extends State<DataGrid> {
               // Not an IconButton: its minimum size takes more room than
               // the icon.
               Tooltip(
-                message: 'Show or hide the picker (Alt+Down)',
+                message: context.l10n.pickerToggleTooltip,
                 child: InkWell(
                   canRequestFocus: false,
                   onTap: () =>
@@ -859,7 +861,7 @@ class DataGridState extends State<DataGrid> {
             top: style.headerHeight + style.rowHeight / 2,
             child: IgnorePointer(
               child: Text(
-                widget.emptyMessage,
+                widget.emptyMessage ?? context.l10n.noRows,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: style.fontFamily,

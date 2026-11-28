@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
+import 'package:wingbase/drivers/edit_statements.dart';
 import 'package:wingbase/drivers/query_all.dart';
 import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
@@ -118,9 +119,7 @@ void main() {
     await query.showTable(table, schema: schema);
     final editor = container.read(tableEditorProvider(key).notifier);
     await until(
-      () =>
-          loaded(editor) &&
-          stateOf(editor).blocked != 'Reading the table definition…',
+      () => loaded(editor) && stateOf(editor).blocked is! DefinitionLoading,
     );
     return editor;
   }
@@ -153,7 +152,7 @@ void main() {
       ..setValue(row, 0, '3')
       ..setValue(row, 1, 'Cy')
       ..setValue(row, 3, '2001-02-03');
-    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
     await until(() => loaded(editor));
     expect(await names(), ['Anna', 'Cy']);
     final t = await queryAll(
@@ -167,11 +166,11 @@ void main() {
     final editor = await openTable('people');
     editor.setValue(0, 3, 'not a date');
     expect(await editor.submit(), isFalse);
-    expect(stateOf(editor).error, contains('date'));
+    expect('${stateOf(editor).error}', contains('date'));
     editor
       ..revert()
       ..setValue(0, 1, 'Anna');
-    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
     expect(await names(), ['Anna', 'Bo']);
   }, skip: skip);
 
@@ -180,7 +179,7 @@ void main() {
     editor
       ..setMode(TransactionMode.manual)
       ..setValue(0, 1, 'Anna');
-    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
     await until(() => loaded(editor));
     expect(await names(), ['Ann', 'Bo'], reason: 'not committed yet');
 
@@ -190,7 +189,7 @@ void main() {
     editor
       ..revert()
       ..setValue(rowOf(editor, 2), 1, 'Bob');
-    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
     await until(() => loaded(editor));
     await editor.finishTransaction(commit: true);
     expect(stateOf(editor).error, isNull);
@@ -206,7 +205,7 @@ void main() {
     final editor = await openTable('big');
     expect(container.read(queryTabProvider(tabId)).isPaused, isTrue);
     editor.setValue(0, 1, 'first');
-    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
     final t = await queryAll(
       check,
       'SELECT name FROM $schema.big WHERE id = 1',

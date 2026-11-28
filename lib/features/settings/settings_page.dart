@@ -10,6 +10,7 @@ import '../../app/controls.dart';
 import '../../app/panel.dart';
 import '../../app/split_view.dart';
 import '../../app/tab_focus.dart';
+import '../../l10n/l10n.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
@@ -86,7 +87,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     void update(AppSettings next) =>
         ref.read(settingsProvider.notifier).update(next);
     final query = _search.text;
-    final found = settingEntries.where((e) => e.matches(query)).toList();
+    final l = context.l10n;
+    final found = findSettings(query, l);
     final categories = [
       for (final c in SettingsCategory.values)
         if (found.any((e) => e.category == c)) c,
@@ -111,7 +113,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         minRestSize: _pageMinWidth(context),
         first: Panel(
           header: Text(
-            shown?.label ?? '',
+            shown?.label(l) ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium?.copyWith(
@@ -121,7 +123,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           body: shown == null
               ? Center(
                   child: Text(
-                    'No settings match "${query.trim()}"',
+                    l.settingsNoMatch(query.trim()),
                     style: theme.textTheme.bodyMedium,
                   ),
                 )
@@ -146,7 +148,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   padding: const EdgeInsets.only(bottom: 2),
                   child: NavItem(
                     icon: c.icon,
-                    label: c.label,
+                    label: c.label(l),
                     selected: c == shown,
                     onTap: () => setState(() => _category = c),
                   ),
@@ -265,11 +267,11 @@ class _SearchField extends StatelessWidget {
     child: SearchField(
       controller: controller,
       focusNode: focusNode,
-      hint: 'Search settings',
+      hint: context.l10n.settingsSearchHint,
       suffix: controller.text.isEmpty
           ? null
           : IconButton(
-              tooltip: 'Clear (Esc)',
+              tooltip: context.l10n.clearSearchTooltip,
               iconSize: 16,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints.tightFor(width: 24, height: 24),

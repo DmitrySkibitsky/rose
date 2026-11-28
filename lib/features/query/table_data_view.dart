@@ -14,7 +14,9 @@ import '../../core/order_by.dart';
 import '../../core/sorting.dart';
 import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
+import '../../drivers/edit_statements.dart';
 import '../../drivers/query_all.dart';
+import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
 import '../../state/query_tab.dart';
 import '../../state/schema_providers.dart';
@@ -210,7 +212,10 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       );
       if (mounted) setState(() => _total = int.tryParse(count.format(0, 0)));
     } on SqlError catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Cannot count: $e')));
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(context.l10n.cannotCount('$e'))),
+      );
     } finally {
       await connection?.close();
       if (mounted) setState(() => _counting = false);
@@ -237,9 +242,11 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     final messenger = ScaffoldMessenger.of(context);
     void say(String message) =>
         messenger.showSnackBar(SnackBar(content: Text(message)));
+    final l = context.l10n;
     final path = await ref.read(openFileChooserProvider)(
-      label: 'CSV and TSV files',
+      label: l.fileTypeDelimited,
       extensions: const ['csv', 'tsv', 'txt'],
+      allFilesLabel: l.fileTypeAll,
     );
     if (path == null || !mounted) return;
     final table = ref.read(tableEditorProvider(_editorKey)).table;
@@ -251,9 +258,15 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
         separator: path.toLowerCase().endsWith('.tsv') ? '\t' : ',',
       );
     } on FileSystemException catch (e) {
-      return say('Cannot read $path: ${e.message}');
-    } on FormatException catch (e) {
-      return say('Cannot read $path: ${e.message}');
+      return say(l.cannotRead(path, e.message));
+    } on DelimitedFormatException catch (e) {
+      return say(
+        l.cannotRead(path, switch (e.problem) {
+          DelimitedProblem.unclosedQuote => l.csvUnclosedQuote,
+          DelimitedProblem.quoteInUnquotedField => l.csvQuoteInUnquotedField,
+          DelimitedProblem.textAfterQuote => l.csvTextAfterQuotedField,
+        }),
+      );
     }
     if (!mounted) return;
     final byName = {
@@ -267,8 +280,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     if (parsed.header.isEmpty || unknown.isNotEmpty) {
       return say(
         parsed.header.isEmpty
-            ? '$path is empty'
-            : 'No such columns in ${widget.tab.table}: ${unknown.join(', ')}',
+            ? l.fileIsEmpty(path)
+            : l.noSuchColumns(widget.tab.table, unknown.join(', ')),
       );
     }
     final columns = [for (final n in parsed.header) byName[n.toLowerCase()]!];
@@ -277,8 +290,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       final fields = parsed.rows[i];
       if (fields.length != columns.length) {
         return say(
-          'Row ${i + 1} has ${fields.length} fields, the header '
-          '${columns.length}',
+          l.importFieldCountMismatch(i + 1, fields.length, columns.length),
         );
       }
       rows.add({
@@ -287,7 +299,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
     final added = _editor.importRows(rows);
     if (added != null) {
-      say('Added $added rows: submit them to write them to the table');
+      say(l.importedRows(added));
     }
   }
 
@@ -300,11 +312,9 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     if (query.isRunning) return;
     // The rows read again would drop the pending changes, as paging would.
     if (ref.read(tableEditorProvider(_editorKey)).hasChanges) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Submit or revert the changes to sort the rows'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.submitBeforeSorting)));
       return;
     }
     final applied = query.filter;
@@ -484,41 +494,65 @@ class _Toolbar extends StatelessWidget {
   int get _shown => query.table?.rowCount ?? 0;
 
   /// The shown rows' numbers: "1-500".
-  String get _range {
+  String _range(AppLocalizations l) {
     final more = query.isRunning ? '…' : '';
-    if (_shown == 0) return query.isRunning ? '…' : '0 rows';
+    if (_shown == 0) return query.isRunning ? '…' : l.zeroRows;
     return '${groupDigits(_offset + 1)}-${groupDigits(_offset + _shown)}$more';
   }
 
   /// How many rows there are, as far as known: "of 742", or "of 501+"
   /// while pages follow; null while unknown.
-  String? get _of {
-    if (counting) return 'of …';
-    if (total case final total?) return 'of ${groupDigits(total)}';
+  String? _of(AppLocalizations l) {
+    if (counting) return l.ofCounting;
+    if (total case final total?) return l.ofTotal(groupDigits(total));
     if (query.hasNextPage) {
-      return 'of ${groupDigits(_offset + query.rowsFetched)}+';
+      return l.ofAtLeast(groupDigits(_offset + query.rowsFetched));
     }
     if (query.isRunning || _shown == 0) return null;
-    return 'of ${groupDigits(_offset + _shown)}';
+    return l.ofTotal(groupDigits(_offset + _shown));
   }
+
+  static String _blocked(AppLocalizations l, EditingBlocked blocked) =>
+      switch (blocked) {
+        DefinitionLoading() => l.blockedDefinitionLoading,
+        DefinitionUnreadable(:final error) => l.blockedDefinitionUnreadable(
+          '$error',
+        ),
+        NoPrimaryKey() => l.blockedNoPrimaryKey,
+        KeyColumnsMissing(:final columns) => l.blockedKeyColumnsMissing(
+          columns.join(', '),
+        ),
+      };
+
+  static String _failure(AppLocalizations l, EditFailure failure) =>
+      switch (failure) {
+        EditRejected(:final message) => message,
+        RowCountMismatch(:final statement, :final changed) =>
+          l.rowCountMismatch(statement, changed),
+        EditRefused(:final reason) => switch (reason) {
+          ExecuteRefusal.notConnected => l.refusedNotConnected,
+          ExecuteRefusal.queryRunning => l.refusedQueryRunning,
+        },
+      };
 
   static Future<void> _showError(BuildContext context, String error) =>
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('The changes were not written'),
+          title: Text(context.l10n.changesNotWritten),
           content: SelectableText(error),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: Text(context.l10n.close),
             ),
           ],
         ),
       );
 
-  static String _interval(Duration d) =>
-      d.inMinutes > 0 ? '${d.inMinutes} min' : '${d.inSeconds} s';
+  static String _interval(AppLocalizations l, Duration d) => d.inMinutes > 0
+      ? l.intervalMinutes(d.inMinutes)
+      : l.intervalSeconds(d.inSeconds);
 
   @override
   Widget build(BuildContext context) {
@@ -527,6 +561,7 @@ class _Toolbar extends StatelessWidget {
     final idle = query.connected && !query.isRunning;
     final edit = editing.canEdit;
     final pending = editing.hasChanges && !editing.busy;
+    final l = context.l10n;
     final count = editing.table?.edits.count ?? 0;
     final size = query.page?.size;
     final total = this.total;
@@ -552,46 +587,48 @@ class _Toolbar extends StatelessWidget {
         child: Row(
           children: [
             button(
-              'First page',
+              l.firstPage,
               Icons.first_page,
               canPage && _offset > 0 ? () => onPage(0) : null,
             ),
             button(
-              'Previous page',
+              l.previousPage,
               Icons.chevron_left,
               canPage && _offset > 0 && size != null
                   ? () => onPage(_offset - size)
                   : null,
             ),
             PopupMenuButton<VoidCallback>(
-              tooltip: 'Page size',
+              tooltip: l.pageSize,
               onSelected: (action) => action(),
               itemBuilder: (_) => [
                 PopupMenuItem(
                   enabled: false,
                   height: UiFont.of(context).scale(28),
-                  child: const Text('Page size'),
+                  child: Text(l.pageSize),
                 ),
                 for (final rows in AppSettings.pageSizes)
                   CheckedPopupMenuItem(
                     value: () => onPageSize(rows),
                     checked: query.pageSize == rows,
-                    child: Text(rows == null ? 'All' : groupDigits(rows)),
+                    child: Text(
+                      rows == null ? l.pageSizeAll : groupDigits(rows),
+                    ),
                   ),
               ],
               child: Padding(
                 padding: const EdgeInsets.only(left: 6),
                 child: Row(
                   children: [
-                    Text(_range, style: theme.textTheme.bodySmall),
+                    Text(_range(l), style: theme.textTheme.bodySmall),
                     const Icon(Icons.arrow_drop_down, size: 18),
                   ],
                 ),
               ),
             ),
-            if (_of case final of?)
+            if (_of(l) case final of?)
               Tooltip(
-                message: 'Count rows',
+                message: l.countRows,
                 child: InkWell(
                   onTap: query.connected && !counting ? onCount : null,
                   child: Padding(
@@ -604,14 +641,14 @@ class _Toolbar extends StatelessWidget {
                 ),
               ),
             button(
-              'Next page',
+              l.nextPage,
               Icons.chevron_right,
               canPage && query.hasNextPage && size != null
                   ? () => onPage(_offset + size)
                   : null,
             ),
             button(
-              'Last page',
+              l.lastPage,
               Icons.last_page,
               canPage &&
                       size != null &&
@@ -621,15 +658,11 @@ class _Toolbar extends StatelessWidget {
                   : null,
             ),
             separator(),
-            button(
-              'Reload (Ctrl+Enter)',
-              Icons.refresh,
-              idle ? onReload : null,
-            ),
+            button(l.reloadTooltip, Icons.refresh, idle ? onReload : null),
             PopupMenuButton<Duration>(
               tooltip: refreshEvery == null
-                  ? 'Auto-refresh'
-                  : 'Auto-refresh every ${_interval(refreshEvery!)}',
+                  ? l.autoRefresh
+                  : l.autoRefreshEvery(_interval(l, refreshEvery!)),
               iconSize: 18,
               icon: Icon(
                 Icons.schedule,
@@ -640,18 +673,18 @@ class _Toolbar extends StatelessWidget {
                 CheckedPopupMenuItem(
                   value: Duration.zero,
                   checked: refreshEvery == null,
-                  child: const Text('Off'),
+                  child: Text(l.autoRefreshOff),
                 ),
                 for (final d in _refreshIntervals)
                   CheckedPopupMenuItem(
                     value: d,
                     checked: refreshEvery == d,
-                    child: Text('Every ${_interval(d)}'),
+                    child: Text(l.everyInterval(_interval(l, d))),
                   ),
               ],
             ),
             button(
-              'Stop (Ctrl+F2)',
+              l.stopTooltip,
               Icons.stop,
               query.isRunning || query.isPaused ? onStop : null,
             ),
@@ -660,16 +693,16 @@ class _Toolbar extends StatelessWidget {
             // be cut off on a narrow window.
             if (editing.error case final error?)
               IconButton(
-                tooltip: error,
+                tooltip: _failure(l, error),
                 iconSize: 18,
                 visualDensity: VisualDensity.compact,
                 color: colors.error,
-                onPressed: () => _showError(context, error),
+                onPressed: () => _showError(context, _failure(l, error)),
                 icon: const Icon(Icons.error_outline),
               )
             else if (editing.blocked case final blocked?)
               Tooltip(
-                message: blocked,
+                message: _blocked(l, blocked),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Icon(
@@ -679,28 +712,20 @@ class _Toolbar extends StatelessWidget {
                   ),
                 ),
               ),
+            button(l.addRowTooltip, Icons.add, edit ? controls.addRow : null),
             button(
-              'Add row (Alt+Insert)',
-              Icons.add,
-              edit ? controls.addRow : null,
-            ),
-            button(
-              'Delete or restore the selected rows (Ctrl+Y)',
+              l.deleteRowsTooltip,
               Icons.remove,
               edit ? controls.deleteSelectedRows : null,
             ),
+            button(l.revertTooltip, Icons.undo, pending ? onRevert : null),
             button(
-              'Revert the changes (Ctrl+Alt+Z)',
-              Icons.undo,
-              pending ? onRevert : null,
-            ),
-            button(
-              'Preview the changes',
+              l.previewChangesTooltip,
               Icons.preview_outlined,
               pending ? controls.previewChanges : null,
             ),
             IconButton(
-              tooltip: 'Submit (Ctrl+Enter)',
+              tooltip: l.submitTooltip,
               iconSize: 18,
               visualDensity: VisualDensity.compact,
               onPressed: pending ? onSubmit : null,
@@ -716,14 +741,14 @@ class _Toolbar extends StatelessWidget {
               isDense: true,
               underline: const SizedBox(),
               style: theme.textTheme.bodySmall,
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: TransactionMode.auto,
-                  child: Text('Tx: Auto'),
+                  child: Text(l.transactionAuto),
                 ),
                 DropdownMenuItem(
                   value: TransactionMode.manual,
-                  child: Text('Tx: Manual'),
+                  child: Text(l.transactionManual),
                 ),
               ],
               onChanged: editing.inTransaction || editing.busy
@@ -734,11 +759,11 @@ class _Toolbar extends StatelessWidget {
               gap,
               TextButton(
                 onPressed: editing.busy ? null : () => onFinish(commit: true),
-                child: const Text('Commit'),
+                child: Text(l.commit),
               ),
               TextButton(
                 onPressed: editing.busy ? null : () => onFinish(commit: false),
-                child: const Text('Rollback'),
+                child: Text(l.rollback),
               ),
             ],
             separator(),
@@ -752,14 +777,10 @@ class _Toolbar extends StatelessWidget {
               enabled: query.table != null && !query.isRunning,
               onExport: onExport,
             ),
-            button(
-              'Import rows from a CSV or TSV file',
-              Icons.upload,
-              edit ? onImport : null,
-            ),
+            button(l.importTooltip, Icons.upload, edit ? onImport : null),
             separator(),
             IconButton(
-              tooltip: 'Value panel (Shift+Enter)',
+              tooltip: l.valuePanelTooltip,
               iconSize: 18,
               visualDensity: VisualDensity.compact,
               isSelected: controls.showValue,

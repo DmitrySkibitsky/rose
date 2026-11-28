@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/explorer/explorer_panel.dart';
+import '../l10n/l10n.dart';
 import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
@@ -83,13 +84,14 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
   }
 
   Future<void> _pickFile() async {
+    final l = context.l10n;
     final file = await openFile(
-      acceptedTypeGroups: const [
+      acceptedTypeGroups: [
         XTypeGroup(
-          label: 'SQLite databases',
-          extensions: ['sqlite', 'sqlite3', 'db', 'db3'],
+          label: l.fileTypeSqlite,
+          extensions: const ['sqlite', 'sqlite3', 'db', 'db3'],
         ),
-        XTypeGroup(label: 'All files'),
+        XTypeGroup(label: l.fileTypeAll),
       ],
     );
     if (file != null && mounted) _openPath(file.path);

@@ -4,14 +4,13 @@ import 'table_data.dart';
 
 /// File formats a result can be saved in.
 enum ExportFormat {
-  csv('CSV', 'csv'),
-  tsv('TSV', 'tsv'),
-  json('JSON', 'json'),
-  sqlInserts('SQL INSERT statements', 'sql');
+  csv('csv'),
+  tsv('tsv'),
+  json('json'),
+  sqlInserts('sql');
 
-  const ExportFormat(this.label, this.extension);
+  const ExportFormat(this.extension);
 
-  final String label;
   final String extension;
 }
 
@@ -129,13 +128,24 @@ String _jsonValue(String? value, ColumnKind kind) => switch (value) {
   final v => jsonEncode(v),
 };
 
+/// What is wrong with CSV or TSV text [parseDelimited] cannot read.
+enum DelimitedProblem { unclosedQuote, quoteInUnquotedField, textAfterQuote }
+
+class DelimitedFormatException extends FormatException {
+  DelimitedFormatException(this.problem, [String? source, int? offset])
+    : super(problem.name, source, offset);
+
+  final DelimitedProblem problem;
+}
+
 /// Rows read from CSV or TSV text: the header, then values with null for
 /// an empty unquoted field.
 typedef DelimitedRows = ({List<String> header, List<List<String?>> rows});
 
 /// Parses CSV (or, with a tab [separator], TSV) as [exportTable] writes it:
 /// quoted fields may hold separators, doubled quotes and line breaks. The
-/// first line is the header. Throws [FormatException] on a stray quote.
+/// first line is the header. Throws [DelimitedFormatException] on a stray
+/// quote.
 DelimitedRows parseDelimited(String text, {String separator = ','}) {
   final sep = separator.codeUnitAt(0);
   const quote = 0x22, cr = 0x0D, lf = 0x0A;
@@ -158,7 +168,7 @@ DelimitedRows parseDelimited(String text, {String separator = ','}) {
       i++;
       while (true) {
         if (i >= text.length) {
-          throw const FormatException('A quoted field is not closed');
+          throw DelimitedFormatException(DelimitedProblem.unclosedQuote);
         }
         final c = text.codeUnitAt(i);
         if (c == quote) {
@@ -180,7 +190,11 @@ DelimitedRows parseDelimited(String text, {String separator = ','}) {
         final c = text.codeUnitAt(i);
         if (c == sep || c == cr || c == lf) break;
         if (c == quote) {
-          throw FormatException('A quote inside an unquoted field', text, i);
+          throw DelimitedFormatException(
+            DelimitedProblem.quoteInUnquotedField,
+            text,
+            i,
+          );
         }
         i++;
       }
@@ -199,7 +213,7 @@ DelimitedRows parseDelimited(String text, {String separator = ','}) {
           : 1;
       endLine();
     } else {
-      throw FormatException('Text after a quoted field', text, i);
+      throw DelimitedFormatException(DelimitedProblem.textAfterQuote, text, i);
     }
   }
   if (!lineStart) endLine();

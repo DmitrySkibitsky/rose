@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wingbase/l10n/l10n.dart';
 import 'package:wingbase/state/color_themes.dart';
 import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/settings.dart';
@@ -72,6 +73,41 @@ void main() {
     expect(
       (second.lightColorTheme, second.darkColorTheme),
       (ColorTheme.solarizedLight, ColorTheme.dracula),
+    );
+  });
+
+  test('the language follows the system by default and survives a '
+      'restart', () {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    ProviderContainer start() {
+      final c = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    expect(start().read(settingsProvider).language, AppLanguage.system);
+    start()
+        .read(settingsProvider.notifier)
+        .update(const AppSettings(language: AppLanguage.japanese));
+    expect(start().read(settingsProvider).language, AppLanguage.japanese);
+    db.setSetting('language', 'klingon');
+    expect(start().read(settingsProvider).language, AppLanguage.system);
+  });
+
+  test('every language but the system\'s has a translation', () {
+    final supported = AppLocalizations.supportedLocales;
+    for (final language in AppLanguage.values) {
+      if (language.locale case final locale?) {
+        expect(supported, contains(locale), reason: language.name);
+      }
+    }
+    expect(
+      supported.length,
+      AppLanguage.values.length - 1,
+      reason: 'every translation is offered',
     );
   });
 

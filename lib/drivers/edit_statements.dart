@@ -2,20 +2,44 @@ import '../core/table_data.dart';
 import '../core/table_edits.dart';
 import 'sql_dialect.dart';
 
-/// Why a table cannot be edited, or null if it can.
-String? editingBlockedReason({
+/// Why a table's rows cannot be edited.
+sealed class EditingBlocked {
+  const EditingBlocked();
+}
+
+/// The table's definition, with its primary key, is still being read.
+final class DefinitionLoading extends EditingBlocked {
+  const DefinitionLoading();
+}
+
+final class DefinitionUnreadable extends EditingBlocked {
+  const DefinitionUnreadable(this.error);
+
+  final Object error;
+}
+
+/// Rows cannot be told apart.
+final class NoPrimaryKey extends EditingBlocked {
+  const NoPrimaryKey();
+}
+
+/// The result leaves out key [columns], so its rows cannot be found.
+final class KeyColumnsMissing extends EditingBlocked {
+  const KeyColumnsMissing(this.columns);
+
+  final List<String> columns;
+}
+
+/// Why rows with [columns] of a table keyed by [keyColumns] cannot be
+/// edited, or null if they can.
+EditingBlocked? editingBlockedReason({
   required List<String> keyColumns,
   required List<ColumnSpec> columns,
 }) {
-  if (keyColumns.isEmpty) {
-    return 'The table has no primary key: rows cannot be told apart, so '
-        'editing is off.';
-  }
+  if (keyColumns.isEmpty) return const NoPrimaryKey();
   final names = {for (final c in columns) c.name};
   final missing = keyColumns.where((k) => !names.contains(k)).toList();
-  if (missing.isNotEmpty) {
-    return 'The result lacks the key column ${missing.join(', ')}.';
-  }
+  if (missing.isNotEmpty) return KeyColumnsMissing(missing);
   return null;
 }
 

@@ -25,7 +25,8 @@ Dependencies point one way only.
 |------------|-----------------------------------------------------------------|------------|
 | `core`     | `TableData`, column vectors, value types, result chunks         | Dart only |
 | `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL and MariaDB drivers | `core`, Dart only |
-| `grid`     | the data grid render object and its text rendering               | `core`, Flutter |
+| `l10n`     | the interface's strings, generated from the ARB files            | Flutter |
+| `grid`     | the data grid render object and its text rendering               | `core`, `l10n`, Flutter |
 | `state`    | Riverpod providers and notifiers                                 | `core`, `drivers` |
 | `features` | screens and panels: connections, schema tree, editor, results    | everything above |
 
@@ -189,7 +190,7 @@ As built in M3 (`lib/state/`):
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
-| `settingsProvider` | theme, the light and dark colour schemes, the high-contrast mode, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
+| `settingsProvider` | interface language, theme, the light and dark colour schemes, the high-contrast mode, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
 | `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
@@ -237,9 +238,10 @@ the chosen category's settings on the left, a search field over the categories o
 by the tabs and the settings button.
 Every change applies and is saved at once. Each setting is a `SettingEntry` in
 `lib/features/settings/settings_catalog.dart`: its category, title, description, the values its
-control offers and keywords it never shows. A search keeps the settings in which every word
-occurs in any of those (or in the category's name), hides the categories left without one and
-marks the words in titles and descriptions; a new setting is an entry there.
+control offers and keywords it never shows, all in the interface language. A search keeps the
+settings in which every word occurs in any of those (or in the category's name), in the
+interface language or in English, hides the categories left without one and marks the words
+in titles and descriptions; a new setting is an entry there.
 
 The light and the dark theme each have a colour scheme of their own; each picker offers only
 the schemes of its brightness. A scheme (`ColorTheme`, `lib/state/color_themes.dart`) is a
@@ -258,6 +260,34 @@ contrast ratio against both: 12:1 for text, 7:1 for muted text, syntax colours a
 4.5:1 for comments and the accent, 3:1 for borders. A colour that already has it stays, so the
 High Contrast schemes barely change. Where a mid-grey panel makes a ratio unreachable, the
 colour ends at black or white.
+
+## Localization
+
+The interface is translated with `gen-l10n` (`l10n.yaml`): `lib/l10n/app_en.arb` is the source,
+with a description for every string whose context is not obvious, and `app_<language>.arb`
+holds each translation. The generated `AppLocalizations` is committed; `flutter pub get` and
+every build regenerate it when an ARB file changes (`flutter gen-l10n` does it by hand).
+Widgets read the strings with `context.l10n` (`lib/l10n/l10n.dart`), which falls back to English
+where the app's localizations are not set up, as in a widget test that pumps a bare widget.
+
+The language is a setting (`AppLanguage`); its default, **System default**, follows the
+desktop's locale, and a language the app has no translation for falls back to English. Each
+language is listed by its own name. Material's own strings and date formats follow through
+`GlobalMaterialLocalizations`.
+
+What is translated and what stays:
+
+- Every string the user reads in the interface goes through the ARB files, with ICU plurals
+  where a number decides the word.
+- Layers below `features` hold no interface text: `core`, `drivers` and `state` report what
+  happened as types (`DelimitedProblem`, `EditingBlocked`, `EditFailure`, `SchemaNoun`), and
+  the widget that shows them switches over them exhaustively for the words.
+- Messages that come from a database server, a database library or a driver's protocol code
+  stay as they arrive, in English or the server's language: they are not the app's text.
+- Product, format and type names (SQLite, CSV, `int8`), SQL keywords, keyboard shortcuts and
+  `<null>` are the same in every language. So are the colour schemes' names and the grid lab.
+- Keys of saved state never use a translated word: an open tree folder is saved under its
+  English id, not under its label.
 
 ## Pane sizes
 

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Typing into a focused list (the database tree, the tabs) to find an
 /// item: the query grows with each printable key, Backspace shortens it,
@@ -89,11 +90,7 @@ class SpeedSearchBar extends StatelessWidget {
             ),
           ),
           Text(
-            matches == 0
-                ? 'No matches'
-                : matches == 1
-                ? '1 match'
-                : '$matches matches',
+            context.l10n.matchCount(matches),
             style: theme.textTheme.bodySmall?.copyWith(
               color: matches == 0 ? colors.error : colors.outline,
             ),

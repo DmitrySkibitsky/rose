@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
+import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
+import '../../storage/secret_store.dart';
 
 /// Adds a data source on a database server of kind [driver], or edits
 /// [existing].
@@ -76,15 +78,16 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
     final port = int.tryParse(_port.text.trim());
     final database = _database.text.trim();
     final user = _user.text.trim();
+    final l = context.l10n;
     final missing = [
-      if (host.isEmpty) 'host',
-      if (port == null) 'port',
+      if (host.isEmpty) l.fieldHost,
+      if (port == null) l.fieldPort,
       // A MariaDB session needs no default database.
-      if (database.isEmpty && _driver.requiresDatabase) 'database',
-      if (user.isEmpty) 'user',
+      if (database.isEmpty && _driver.requiresDatabase) l.fieldDatabase,
+      if (user.isEmpty) l.fieldUser,
     ];
     if (missing.isNotEmpty) {
-      setState(() => _status = (false, 'Fill in: ${missing.join(', ')}'));
+      setState(() => _status = (false, l.fillIn(missing.join(', '))));
       return null;
     }
     final name = _name.text.trim();
@@ -127,7 +130,11 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
         password: _passwordToUse,
       );
       final version = await queryAll(connection, _driver.versionQuery!);
-      _status = (true, 'Connected · ${_driver.label} ${version.format(0, 0)}');
+      if (!mounted) return;
+      _status = (
+        true,
+        context.l10n.connectedTo(_driver.label, version.format(0, 0)),
+      );
     } on SqlError catch (e) {
       _status = (false, e.message);
     } finally {
@@ -151,7 +158,9 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _status = (false, 'Could not save the password in the keyring: $e');
+          final l = context.l10n;
+          final reason = e is KeyringDismissed ? l.keyringDismissed : '$e';
+          _status = (false, l.keyringSaveFailed(reason));
         });
       }
     }
@@ -161,11 +170,12 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final status = _status;
+    final l = context.l10n;
     return AlertDialog(
       title: Text(
         _editing
-            ? 'Edit ${_driver.label} source'
-            : 'New ${_driver.label} source',
+            ? l.editSourceTitle(_driver.label)
+            : l.newSourceTitle(_driver.label),
       ),
       content: SizedBox(
         width: 480,
@@ -173,31 +183,29 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _field(_name, 'Name', hint: 'user@host/database'),
+            _field(_name, l.fieldName, hint: 'user@host/database'),
             Row(
               children: [
-                Expanded(flex: 3, child: _field(_host, 'Host')),
+                Expanded(flex: 3, child: _field(_host, l.fieldHost)),
                 const SizedBox(width: 12),
-                Expanded(child: _field(_port, 'Port')),
+                Expanded(child: _field(_port, l.fieldPort)),
               ],
             ),
             _field(
               _database,
-              'Database',
-              hint: _driver.requiresDatabase
-                  ? null
-                  : 'none: name tables with their database',
+              l.fieldDatabase,
+              hint: _driver.requiresDatabase ? null : l.noDatabaseHint,
             ),
             Row(
               children: [
-                Expanded(child: _field(_user, 'User')),
+                Expanded(child: _field(_user, l.fieldUser)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _field(
                     _password,
-                    'Password',
+                    l.fieldPassword,
                     obscure: true,
-                    hint: _editing ? 'unchanged' : null,
+                    hint: _editing ? l.passwordUnchangedHint : null,
                   ),
                 ),
               ],
@@ -206,14 +214,18 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
               children: [
                 if (_driver.hasSearchPath) ...[
                   Expanded(
-                    child: _field(_schema, 'Default schema', hint: 'public'),
+                    child: _field(
+                      _schema,
+                      l.fieldDefaultSchema,
+                      hint: 'public',
+                    ),
                   ),
                   const SizedBox(width: 12),
                 ],
                 Expanded(
                   child: DropdownButtonFormField<SslMode>(
                     initialValue: _sslMode,
-                    decoration: const InputDecoration(labelText: 'TLS'),
+                    decoration: InputDecoration(labelText: l.fieldTls),
                     items: [
                       for (final mode in SslMode.values)
                         DropdownMenuItem(value: mode, child: Text(mode.label)),
@@ -224,10 +236,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              'The password is kept in the desktop keyring.',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l.passwordInKeyring, style: theme.textTheme.bodySmall),
             if (status != null) ...[
               const SizedBox(height: 12),
               SelectableText(
@@ -245,16 +254,13 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : _test,
-          child: const Text('Test connection'),
+          child: Text(l.testConnection),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
-        FilledButton(
-          onPressed: _busy ? null : _save,
-          child: const Text('Save'),
-        ),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
       ],
     );
   }

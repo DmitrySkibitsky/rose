@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import 'app_theme.dart';
 
 /// A drop-down in a rounded frame, which turns the accent colour while it
@@ -181,7 +182,12 @@ class _NumberBoxState extends State<NumberBox> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button('Smaller', Icons.remove, -1, value > widget.min),
+          button(
+            context.l10n.numberSmaller,
+            Icons.remove,
+            -1,
+            value > widget.min,
+          ),
           SizedBox(
             width: 36,
             child: Focus(
@@ -206,7 +212,7 @@ class _NumberBoxState extends State<NumberBox> {
               ),
             ),
           ),
-          button('Larger', Icons.add, 1, value < widget.max),
+          button(context.l10n.numberLarger, Icons.add, 1, value < widget.max),
         ],
       ),
     );

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_theme.dart';
 import '../../app/controls.dart';
 import '../../app/system_fonts.dart';
+import '../../l10n/l10n.dart';
 
 /// A font family: the system's or an installed one, picked from a list that
 /// drops down from the button and narrows as the user types. Up and Down
@@ -80,7 +81,10 @@ class _FontChoiceState extends ConsumerState<FontChoice> {
     }
 
     return [
-      if (fits('System default ${widget.system ?? ''}'))
+      if (fits(
+        '${context.l10n.systemDefault} ${englishStrings.systemDefault} '
+        '${widget.system ?? ''}',
+      ))
         (family: null, monospace: false),
       for (final f in families)
         if (fits(f.name)) (family: f.name, monospace: f.monospace),
@@ -195,7 +199,7 @@ class _FontChoiceState extends ConsumerState<FontChoice> {
                       Flexible(
                         // The name in its own font shows what it looks like.
                         child: Text(
-                          widget.value ?? 'System default',
+                          widget.value ?? context.l10n.systemDefault,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -275,12 +279,14 @@ class _FontChoiceState extends ConsumerState<FontChoice> {
                             _pick(items[_highlight].family);
                           }
                         },
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
-                          hintText: 'Search fonts',
-                          prefixIcon: Icon(Icons.search, size: 18),
-                          prefixIconConstraints: BoxConstraints(minWidth: 32),
-                          contentPadding: EdgeInsets.symmetric(
+                          hintText: context.l10n.fontSearchHint,
+                          prefixIcon: const Icon(Icons.search, size: 18),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 32,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 8,
                           ),
@@ -308,7 +314,7 @@ class _FontChoiceState extends ConsumerState<FontChoice> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     if (families.hasError && !families.hasValue) {
-      return _message(context, 'Could not list the installed fonts.');
+      return _message(context, context.l10n.fontListFailed);
     }
     final items = _items(families.value ?? const []);
     if (families.isLoading && !families.hasValue) {
@@ -323,7 +329,7 @@ class _FontChoiceState extends ConsumerState<FontChoice> {
         ),
       );
     }
-    if (items.isEmpty) return _message(context, 'No fonts match.');
+    if (items.isEmpty) return _message(context, context.l10n.fontNoMatch);
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: colors.onSurfaceVariant,
     );
@@ -356,7 +362,9 @@ class _FontChoiceState extends ConsumerState<FontChoice> {
                     child: Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(text: item.family ?? 'System default'),
+                          TextSpan(
+                            text: item.family ?? context.l10n.systemDefault,
+                          ),
                           if (item.family == null && widget.system != null)
                             TextSpan(text: '  ${widget.system}', style: muted),
                         ],
@@ -368,7 +376,8 @@ class _FontChoiceState extends ConsumerState<FontChoice> {
                       ),
                     ),
                   ),
-                  if (item.monospace) Text('mono', style: muted),
+                  if (item.monospace)
+                    Text(context.l10n.monospaceTag, style: muted),
                 ],
               ),
             ),
