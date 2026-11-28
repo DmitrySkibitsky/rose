@@ -422,9 +422,9 @@ class RenderDataGrid extends RenderBox {
   }
 
   /// A column's name and, after it on the same line, its type in smaller
-  /// muted text, in [width]; a narrow column cuts the type first. The name
-  /// stops before the sort icon, when headers show one; the type may run
-  /// under it.
+  /// muted text, in [width]; a narrow column cuts the type first. Both stop
+  /// before the sort icon, when headers show one, ending in an ellipsis when
+  /// cut.
   _HeaderText _buildHeader(int column, double width) {
     final spec = _data.columns[column];
     final order = switch (_sortOf(column)?.order) {
@@ -442,7 +442,7 @@ class RenderDataGrid extends RenderBox {
       spec.name,
       width - icon,
     );
-    final room = width - name.longestLine;
+    final room = width - icon - name.longestLine;
     var type = _buildParagraph(
       _leftStyle,
       _headerTypeText,
@@ -1046,6 +1046,15 @@ class RenderDataGrid extends RenderBox {
     null => null,
   };
 
+  /// Whether [column]'s header was cut to its width; null until it was
+  /// painted.
+  @visibleForTesting
+  bool? headerIsCut(int column) => switch (_headerCache[column]) {
+    final header? =>
+      header.name.didExceedMaxLines || header.type.didExceedMaxLines,
+    null => null,
+  };
+
   @visibleForTesting
   double sortIconLeft(int column) => _sortIconLeft(column);
 
@@ -1121,6 +1130,17 @@ class RenderDataGrid extends RenderBox {
         column,
         width - 2 * padding,
       );
+      final sorting = _columnSorts != null;
+      final iconLeft = sorting
+          ? area.left + _sortIconLeft(column) - scrollX
+          : 0.0;
+      // An ellipsis that does not fit either is still drawn, past the width.
+      if (sorting) {
+        canvas.save();
+        canvas.clipRect(
+          Rect.fromLTRB(x, 0, iconLeft - sortIconGap / 2, area.height),
+        );
+      }
       final nameTop = ((area.height - header.name.height) / 2).roundToDouble();
       canvas.drawParagraph(header.name, Offset(x + padding, nameTop));
       // On the name's baseline.
@@ -1133,23 +1153,8 @@ class RenderDataGrid extends RenderBox {
               header.type.alphabeticBaseline,
         ),
       );
-      if (_columnSorts != null) {
-        final iconLeft = area.left + _sortIconLeft(column) - scrollX;
-        // Over the type, which may run under the icon.
-        final under = Rect.fromLTRB(
-          iconLeft - sortIconGap / 2,
-          0,
-          x + width - 1,
-          area.height,
-        );
-        _fillPaint.color = _style.header;
-        canvas.drawRect(under, _fillPaint);
-        if (selected != null &&
-            column >= selected.first &&
-            column <= selected.last) {
-          _fillPaint.color = _style.selectionFill;
-          canvas.drawRect(under, _fillPaint);
-        }
+      if (sorting) {
+        canvas.restore();
         final size = sortIconWidth(_style);
         final sort = _sortOf(column);
         _paintSortIcon(

@@ -491,8 +491,8 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
   name, maybe qualified, bare in any case or quoted exactly (`lib/core/order_by.dart`), so an
   ORDER BY typed by hand shows on the icons too. Like paging, sorting waits while changes are
   pending. The grid knows only each column's `ColumnSort` and reports the click
-  (`DataGrid.columnSorts`, `onSort`); the name stops before the icon, the type may run under
-  it, so the icon takes no width of its own when columns are fitted.
+  (`DataGrid.columnSorts`, `onSort`); the name and the type stop before the icon and end in an
+  ellipsis when cut, so fitted columns make room for the icon (not for the order beside it).
 
 ## Platform
 

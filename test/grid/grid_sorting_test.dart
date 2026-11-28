@@ -89,9 +89,7 @@ void main() {
     expect(selections.single!.kind, SelectionKind.columns);
   });
 
-  testWidgets('a name stops before the icon, in a fitted column too', (
-    tester,
-  ) async {
+  testWidgets('a header\'s name and type stop before the icon', (tester) async {
     final render = await pumpGrid(
       tester,
       sorts: const [
@@ -111,7 +109,40 @@ void main() {
         lessThanOrEqualTo(render.sortIconLeft(c) - sortIconGap),
         reason: 'column $c',
       );
+      expect(
+        render.headerTypeEnd(c),
+        lessThanOrEqualTo(render.sortIconLeft(c) - sortIconGap),
+        reason: 'column $c',
+      );
     }
+    expect(render.headerIsCut(1), isTrue);
+  });
+
+  testWidgets('a fitted column makes room for the icon', (tester) async {
+    final render = await pumpGrid(tester);
+    expect(render.headerIsCut(0), isFalse);
+    expect(render.headerIsCut(2), isFalse);
+    final sortable = render.columnLayout.widthOf(2);
+    await pumpGrid(tester, sorts: null);
+    expect(
+      renderOf(tester).columnLayout.widthOf(2),
+      lessThan(sortable),
+      reason: 'without icons the header needs less',
+    );
+  });
+
+  testWidgets('a narrow column cuts the type before the icon', (tester) async {
+    final render = await pumpGrid(tester);
+    final edge = header(render, render.columnLayout.endOf(2) - 1);
+    final gesture = await tester.startGesture(edge);
+    await gesture.moveBy(const Offset(-30, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(render.headerIsCut(2), isTrue);
+    expect(
+      render.headerTypeEnd(2),
+      lessThanOrEqualTo(render.sortIconLeft(2) - sortIconGap),
+    );
   });
 
   testWidgets('a sorted column shows its order when several are sorted', (

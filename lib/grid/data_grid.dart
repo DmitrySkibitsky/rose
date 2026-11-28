@@ -241,8 +241,11 @@ class DataGridState extends State<DataGrid> {
   // Column widths
 
   ColumnFitter _fitterFor(GridStyle style) {
-    if (_fitter == null || _fitterStyle != style) {
-      _fitter = ColumnFitter(style);
+    final sortIcons = widget.columnSorts != null;
+    if (_fitter == null ||
+        _fitterStyle != style ||
+        _fitter!.sortIcons != sortIcons) {
+      _fitter = ColumnFitter(style, sortIcons: sortIcons);
       _fitterStyle = style;
     }
     return _fitter!;
@@ -829,10 +832,12 @@ class DataGridState extends State<DataGrid> {
       fontFamily: widget.fontFamily,
       rowHeight: widget.rowHeight,
     );
-    // Widths fitted for another font no longer fit.
+    // Widths fitted for another font, or with or without sort icons, no
+    // longer fit.
     if (_widths == null ||
         _fitterStyle?.fontSize != style.fontSize ||
-        _fitterStyle?.fontFamily != style.fontFamily) {
+        _fitterStyle?.fontFamily != style.fontFamily ||
+        _fitter?.sortIcons != (widget.columnSorts != null)) {
       _widths = _fitterFor(style).fitAll(widget.data);
       _layout = ColumnLayout(_widths!);
     }

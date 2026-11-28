@@ -23,11 +23,14 @@ double sortIconWidth(GridStyle style) =>
 const sortIconGap = 4.0;
 
 /// Sizes columns to their content: the widest of the header and the sampled
-/// values, within [minWidth] and [maxWidth]. A header's sort icon needs no
-/// room of its own: it is narrower than any type, which it may cover.
+/// values, within [minWidth] and [maxWidth]. With [sortIcons], a header
+/// makes room for its sort icon, so that a fitted header is not cut; the
+/// order shown beside the icon of one of several sorted columns is not
+/// counted, as columns are not refitted when the sorting changes.
 class ColumnFitter {
-  ColumnFitter(GridStyle style)
+  ColumnFitter(GridStyle style, {this.sortIcons = false})
     : _padding = style.cellPadding,
+      _sortIcon = sortIcons ? sortIconGap + sortIconWidth(style) : 0,
       _cell = TextMeasurer(
         fontSize: style.fontSize,
         fontFamily: style.fontFamily,
@@ -53,7 +56,10 @@ class ColumnFitter {
   /// Rows sampled per column when sizing a whole table.
   static const sampleRows = 200;
 
+  final bool sortIcons;
+
   final double _padding;
+  final double _sortIcon;
   final TextMeasurer _cell;
   final TextMeasurer _null;
   final TextMeasurer _headerName;
@@ -81,7 +87,8 @@ class ColumnFitter {
           _headerType.measure(
             '$headerTypeGap${headerTypeLabel(spec)}',
             limit: limit,
-          ),
+          ) +
+          _sortIcon,
     );
     final end = math.min(data.rowCount, firstRow + rowCount);
     for (var row = math.max(0, firstRow); row < end && widest < limit; row++) {
