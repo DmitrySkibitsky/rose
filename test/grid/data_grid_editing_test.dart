@@ -5,7 +5,7 @@ import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/core/table_edits.dart';
 import 'package:wingbase/grid/data_grid.dart';
 
-import 'data_grid_test.dart' show cellCenter, renderOf;
+import 'data_grid_test.dart' show cellCenter, cellRect, renderOf;
 
 /// id, name, note: (1, Ann, NULL), (2, Bo, x)
 EditedTable people() {
@@ -106,6 +106,38 @@ void main() {
     expect(editor(tester), isNull);
     expect(edits, isEmpty);
     expect(table.format(1, 1), 'Bo');
+  });
+
+  testWidgets('the editor frame covers its cell in a large font', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DataGrid(
+            data: table,
+            fontSize: 20,
+            rowHeight: 44,
+            onEditCell: (cell, value) => edits.add((cell, value)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapCell(tester, 1, 1);
+    await key(tester, LogicalKeyboardKey.enter);
+    final frame = tester.getRect(
+      find
+          .ancestor(of: find.byType(TextField), matching: find.byType(Material))
+          .first,
+    );
+    final cell = cellRect(tester, 1, 1);
+    expect(frame.top, cell.top);
+    expect(frame.height, 44);
+    expect(frame.left, cell.left);
   });
 
   testWidgets('a double click opens the editor', (tester) async {

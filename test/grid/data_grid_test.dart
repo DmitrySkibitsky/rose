@@ -30,6 +30,18 @@ Offset cellCenter(WidgetTester tester, int row, int column) {
   return render.localToGlobal(local);
 }
 
+/// Global rectangle of a cell, assuming it is scrolled into view.
+Rect cellRect(WidgetTester tester, int row, int column) {
+  final render = renderOf(tester);
+  final width = render.columnLayout.widthOf(column);
+  final height = render.style.rowHeight;
+  return Rect.fromCenter(
+    center: cellCenter(tester, row, column),
+    width: width,
+    height: height,
+  );
+}
+
 /// Global position of the right edge of a column's header.
 Offset headerEdge(WidgetTester tester, int column) {
   final render = renderOf(tester);

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/sorting.dart';
 import '../core/table_data.dart';
 import '../core/table_edits.dart' show CellChange;
+import '../core/temporal.dart';
 import '../core/tsv.dart';
 import 'column_fitting.dart';
 import 'column_layout.dart';
@@ -16,10 +17,12 @@ import 'grid_paint_stats.dart';
 import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'render_data_grid.dart';
+import 'temporal_picker.dart';
 
 export '../core/sorting.dart';
 export '../core/tsv.dart' show TsvCopy;
 export '../core/table_edits.dart' show CellChange;
+export '../core/temporal.dart' show TemporalKind;
 export 'grid_selection.dart' show CellPosition, GridSelection, SelectionKind;
 export 'render_data_grid.dart' show GridTextMode;
 
@@ -46,6 +49,7 @@ class DataGrid extends StatefulWidget {
     this.dataRevision = 0,
     this.onEditCell,
     this.canEditColumn,
+    this.temporalKind,
     this.emptyMessage = 'No rows',
     this.firstRowNumber = 1,
     this.columnSorts,
@@ -86,6 +90,10 @@ class DataGrid extends StatefulWidget {
 
   /// Columns that can be edited; all when null.
   final bool Function(int column)? canEditColumn;
+
+  /// Date and time columns: their editor opens with a picker under it,
+  /// which Escape closes to type the value, and Alt+Down opens again.
+  final TemporalKind? Function(int column)? temporalKind;
 
   /// Shown under the header when the data ended without a row.
   final String emptyMessage;
@@ -135,6 +143,19 @@ class DataGridState extends State<DataGrid> {
   TextEditingController? _editText;
   final FocusNode _editFocus = FocusNode(debugLabel: 'Cell editor');
 
+  /// Around the picker, whose time fields take the keyboard from the editor
+  /// without ending the edit.
+  final FocusNode _pickerFocus = FocusNode(
+    debugLabel: 'Cell editor picker',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  TemporalKind? _editKind;
+  double _editorMinWidth = 0;
+  // One per edit: a controller hidden before its portal is attached fails
+  // an assertion, and a new edit starts with the picker open or closed.
+  OverlayPortalController _picker = OverlayPortalController();
+
   ScrollController get _vertical =>
       widget.verticalController ?? (_ownVertical ??= ScrollController());
 
@@ -152,9 +173,8 @@ class DataGridState extends State<DataGrid> {
   void initState() {
     super.initState();
     _selection.addListener(_notifySelection);
-    _editFocus.addListener(() {
-      if (!_editFocus.hasFocus) _finishEdit(commit: true, refocus: false);
-    });
+    _editFocus.addListener(_editorFocusChanged);
+    _pickerFocus.addListener(_editorFocusChanged);
     _watchGrowth();
   }
 
@@ -191,6 +211,7 @@ class DataGridState extends State<DataGrid> {
     _selection.dispose();
     _focusNode.dispose();
     _editFocus.dispose();
+    _pickerFocus.dispose();
     _editText?.dispose();
     _ownVertical?.dispose();
     _ownHorizontal?.dispose();
@@ -525,6 +546,12 @@ class DataGridState extends State<DataGrid> {
       ..selection = typed != null
           ? TextSelection.collapsed(offset: text.length)
           : TextSelection(baseOffset: 0, extentOffset: text.length);
+    _editKind = widget.temporalKind?.call(cell.column);
+    final gridStyle = _renderGrid?.style;
+    _editorMinWidth = gridStyle == null ? 0 : _editorWidthFor(text, gridStyle);
+    _picker = OverlayPortalController();
+    // Typing into the cell is entering the value by hand.
+    if (_editKind != null && typed == null) _picker.show();
     setState(() => _editing = cell);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_editing == cell) _editFocus.requestFocus();
@@ -535,6 +562,7 @@ class DataGridState extends State<DataGrid> {
     final cell = _editing;
     final controller = _editText;
     if (cell == null || controller == null) return;
+    if (_picker.isShowing) _picker.hide();
     setState(() => _editing = null);
     if (commit) {
       final text = controller.text;
@@ -552,8 +580,15 @@ class DataGridState extends State<DataGrid> {
     if (cell == null) return KeyEventResult.ignored;
     final keyboard = HardwareKeyboard.instance;
     switch (event.logicalKey) {
+      case LogicalKeyboardKey.escape when _picker.isShowing:
+        _hidePicker();
+        return KeyEventResult.handled;
       case LogicalKeyboardKey.escape:
         _finishEdit(commit: false);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.arrowDown
+          when keyboard.isAltPressed && _editKind != null:
+        _picker.show();
         return KeyEventResult.handled;
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
         _finishEdit(commit: true);
@@ -591,45 +626,172 @@ class DataGridState extends State<DataGrid> {
           style.headerHeight +
           cell.row * style.rowHeight -
           (_vertical.hasClients ? _vertical.offset : 0);
-      final colors = Theme.of(context).colorScheme;
       return Positioned(
         left: math.max(gutter, left),
         top: math.max(style.headerHeight, top),
-        width: math.max(120.0, _layout.widthOf(cell.column)),
+        width: math.max(
+          math.max(120.0, _layout.widthOf(cell.column)),
+          _editorMinWidth,
+        ),
         height: style.rowHeight,
         child: Focus(
           onKeyEvent: _handleEditorKey,
-          child: Material(
-            color: colors.surface,
-            child: TextField(
-              controller: _editText,
-              focusNode: _editFocus,
-              style: TextStyle(
-                fontSize: widget.fontSize,
-                fontFamily: widget.fontFamily,
-              ),
-              cursorHeight: widget.fontSize + 2,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: style.cellPadding - 2,
-                  vertical: (style.rowHeight - widget.fontSize * 1.4) / 2,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.zero,
-                  borderSide: BorderSide(color: colors.primary, width: 2),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.zero,
-                  borderSide: BorderSide(color: colors.primary, width: 2),
-                ),
+          // Placed in the layout phase, where the editor's position is
+          // known, not with a CompositedTransformFollower: the picker's
+          // tooltips cannot place themselves inside one.
+          child: OverlayPortal.overlayChildLayoutBuilder(
+            controller: _picker,
+            overlayChildBuilder: (context, info) => _temporalPicker(
+              context,
+              style,
+              MatrixUtils.transformRect(
+                info.childPaintTransform,
+                Offset.zero & info.childSize,
               ),
             ),
+            child: _editorField(context, style),
           ),
         ),
       );
     },
   );
+
+  /// Width of the editor's frame, in logical pixels.
+  static const _editorFrame = 2.0;
+
+  double get _editorIconWidth => widget.fontSize + 12;
+
+  /// How wide the editor must be for its value and the picker's icon: the
+  /// icon never covers the value, and the editor is no wider than the cell
+  /// when both fit. Zero without the icon.
+  double _editorWidthFor(String text, GridStyle style) {
+    if (_editKind == null) return 0;
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: _editorTextStyle),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    // The value starts where the cell's text does, the caret takes a few
+    // pixels after it, then the icon and the frame.
+    return (style.cellPadding + width + 4 + _editorIconWidth + _editorFrame)
+        .ceilToDouble();
+  }
+
+  /// The cell's text as the grid draws it: without the theme's letter
+  /// spacing, which makes the value wider in the editor than in the cell.
+  TextStyle get _editorTextStyle => TextStyle(
+    fontSize: widget.fontSize,
+    fontFamily: widget.fontFamily,
+    letterSpacing: 0,
+  );
+
+  /// A frame filling the cell, with the value where the cell shows it.
+  Widget _editorField(BuildContext context, GridStyle style) {
+    final colors = Theme.of(context).colorScheme;
+    final kind = _editKind;
+    return Material(
+      color: colors.surface,
+      shape: Border.all(color: colors.primary, width: _editorFrame),
+      child: Padding(
+        padding: const EdgeInsets.all(_editorFrame),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _editText,
+                focusNode: _editFocus,
+                style: _editorTextStyle,
+                cursorHeight: widget.fontSize + 2,
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  contentPadding: EdgeInsets.only(
+                    left: style.cellPadding - _editorFrame,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                ),
+              ),
+            ),
+            if (kind != null)
+              // Not an IconButton: its minimum size takes more room than
+              // the icon.
+              Tooltip(
+                message: 'Show or hide the picker (Alt+Down)',
+                child: InkWell(
+                  canRequestFocus: false,
+                  onTap: () =>
+                      _picker.isShowing ? _hidePicker() : _picker.show(),
+                  child: SizedBox(
+                    width: _editorIconWidth,
+                    height: double.infinity,
+                    child: Icon(
+                      switch (kind) {
+                        TemporalKind.date ||
+                        TemporalKind.dateTime => Icons.calendar_today_outlined,
+                        TemporalKind.time => Icons.schedule,
+                      },
+                      size: widget.fontSize + 2,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The picker under [editor] (in the overlay's coordinates), or over it
+  /// when the overlay has more room there.
+  Widget _temporalPicker(BuildContext context, GridStyle style, Rect editor) {
+    final kind = _editKind;
+    final controller = _editText;
+    if (kind == null || controller == null) return const SizedBox.shrink();
+    return CustomSingleChildLayout(
+      delegate: _PickerLayout(editor),
+      // A press on the picker is not outside the editor: it keeps the
+      // keyboard and the edit stays open.
+      child: Focus(
+        focusNode: _pickerFocus,
+        child: TextFieldTapRegion(
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => TemporalPicker(
+              kind: kind,
+              value: TemporalValue.parse(controller.text, kind),
+              style: style,
+              onChanged: (value) {
+                final text = value.format(kind);
+                controller.value = TextEditingValue(
+                  text: text,
+                  selection: TextSelection.collapsed(offset: text.length),
+                );
+              },
+              onClose: _hidePicker,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The edit ends when the keyboard leaves both the editor and the picker.
+  void _editorFocusChanged() {
+    if (!_editFocus.hasFocus && !_pickerFocus.hasFocus) {
+      _finishEdit(commit: true, refocus: false);
+    }
+  }
+
+  /// Closes the picker; a time field that had the keyboard hands it back to
+  /// the editor first, so the edit goes on.
+  void _hidePicker() {
+    if (_pickerFocus.hasFocus) _editFocus.requestFocus();
+    if (_picker.isShowing) _picker.hide();
+  }
 
   void _ensureVisible(CellPosition cell) {
     final render = _renderGrid;
@@ -869,4 +1031,34 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       ..dataRevision = dataRevision
       ..columnSorts = columnSorts;
   }
+}
+
+/// Puts the picker 2 pixels under the editor, or over it when there is
+/// more room there, and moves it left to stay inside the overlay.
+class _PickerLayout extends SingleChildLayoutDelegate {
+  _PickerLayout(this.editor);
+
+  /// The editor in the overlay's coordinates.
+  final Rect editor;
+
+  static const _gap = 2.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final below = size.height - editor.bottom - _gap;
+    final above = editor.top - _gap;
+    final top = below >= childSize.height || below >= above
+        ? editor.bottom + _gap
+        : editor.top - _gap - childSize.height;
+    final left = math.min(editor.left, size.width - childSize.width);
+    return Offset(math.max(0, left), math.max(0, top));
+  }
+
+  @override
+  bool shouldRelayout(_PickerLayout oldDelegate) =>
+      oldDelegate.editor != editor;
 }

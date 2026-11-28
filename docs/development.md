@@ -107,6 +107,8 @@ In a table tab with a primary key:
 | Key                         | Action |
 |-----------------------------|--------|
 | Enter, F2, double click, typing | edit the cell; Enter or Tab keeps the value, Escape drops it |
+| Escape, Alt+Down (date or time cell) | close the picker to type the value, open it again |
+| Up, Down, Tab (time field of the picker) | step the value, go to the next field |
 | Alt+Insert                  | add a row |
 | Ctrl+Y                      | delete the selected rows, or restore them |
 | Ctrl+Alt+N                  | set the selected cells to NULL |

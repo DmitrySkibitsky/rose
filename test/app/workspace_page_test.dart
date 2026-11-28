@@ -30,6 +30,7 @@ import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/drivers/schema.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/grid/render_data_grid.dart';
+import 'package:wingbase/grid/temporal_picker.dart';
 import 'package:wingbase/main.dart' show WingbaseApp;
 import 'package:wingbase/state/color_themes.dart';
 import 'package:wingbase/state/connection_providers.dart';
@@ -1936,6 +1937,68 @@ void main() {
         'COMMIT',
         'SELECT * FROM "people"\nLIMIT 1001',
       ]);
+    });
+
+    testDesktop('a date column is edited with a calendar under the cell', (
+      tester,
+    ) async {
+      fake.details = const {
+        'people': TableDetails(
+          name: 'people',
+          columns: [
+            ColumnInfo(
+              name: 'id',
+              declaredType: 'INTEGER',
+              notNull: true,
+              primaryKeyPosition: 1,
+            ),
+            ColumnInfo(
+              name: 'born',
+              declaredType: 'DATE',
+              notNull: false,
+              primaryKeyPosition: 0,
+            ),
+          ],
+          indexes: [],
+        ),
+      };
+      await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await doubleClick(tester, find.text('people'));
+      final rows = ResultChunkBuilder(['id', 'born']);
+      rows.columns[0].addInt(1);
+      rows.columns[1].addText('1990-05-17');
+      fake
+        ..emit(const QueryColumns(['id', 'born']))
+        ..emit(QueryRows(rows.build()))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+
+      final grid = tester.state<DataGridState>(
+        find.descendant(
+          of: find.byType(TableDataView),
+          matching: find.byType(DataGrid),
+        ),
+      );
+      grid.edit((row: 0, column: 0));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Next month'), findsNothing);
+      grid.edit((row: 0, column: 1));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TemporalPicker),
+          matching: find.text('20'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).controller!.text,
+        '1990-05-20',
+      );
     });
 
     testDesktop('a refused change shows its error behind an icon', (

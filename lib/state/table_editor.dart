@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/table_data.dart';
 import '../core/table_edits.dart';
+import '../core/temporal.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/edit_statements.dart';
 import '../drivers/schema.dart';
@@ -166,6 +167,17 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
 
   bool canEditColumn(int column) =>
       state.table?.columns[column].kind != ColumnKind.blob;
+
+  /// Whether [column] holds dates or times, from its declared type: SQLite
+  /// results carry no types, and other drivers' match the declaration.
+  TemporalKind? temporalKind(int column) {
+    final name = state.table?.columns[column].name;
+    final declared = _details.value?.columns
+        .where((c) => c.name == name)
+        .firstOrNull
+        ?.declaredType;
+    return declared == null ? null : TemporalKind.ofDeclaredType(declared);
+  }
 
   void setValue(int row, int column, String? value) {
     final table = state.table;

@@ -247,6 +247,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
                       _editor?.setValue(cell.row, cell.column, value)
                 : null,
             canEditColumn: _editor?.canEditColumn,
+            temporalKind: _editor?.temporalKind,
             firstRowNumber: (state.page?.offset ?? 0) + 1,
             columnSorts: widget.onSort == null
                 ? null

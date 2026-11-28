@@ -418,6 +418,27 @@ toolbar holds no sentences: on a narrow window they would be cut off.
   database converts them: PostgreSQL types the literal by the column, SQLite by its affinity,
   MariaDB converts it to the column's type.
   Blob columns are not editable (the grid shows only a preview of them).
+- **Date and time pickers**: the editor of a date, time or timestamp cell opens with a panel
+  under it (above it when the window has more room there): a calendar, the time of day, or both
+  (`lib/grid/temporal_picker.dart`). The kind comes from the column's declared type
+  (`TemporalKind.ofDeclaredType`), the same for every driver: SQLite results carry no types.
+  - Look: the grid's font, sizes derived from it, the frame of the theme's popup menus (the
+    grid cannot import the app's `Corners`). The calendar's page has one size for days (always
+    six weeks), months and years, so the panel never changes size; its title goes up from a
+    month's days to the year's months to twelve years, and a click on a year or a month comes
+    back down.
+  - Keyboard: only the hours, minutes and seconds fields take it (typed, Up and Down, Tab
+    between them); everything else is clicked, so the value can be typed in the editor while
+    the panel is open. The edit ends when the keyboard leaves both the editor and the panel.
+    Escape or the close button hide the panel and give the keyboard back to the editor;
+    Alt+Down or the icon in the editor bring it back. Typing into a cell opens the editor
+    without the panel.
+  - A pick rewrites only the date or the time: fractional seconds, a zone offset and a `T`
+    separator stay as written. Text the panel cannot read (`infinity`, MariaDB's
+    `0000-00-00`, a time over 24 hours) is left alone until a pick.
+- The cell editor's frame covers its cell exactly and shows the value where the cell does,
+  without the theme's letter spacing. It is as wide as the column, wider only when a date's
+  value and the picker's icon need more room.
 - **Writing** (`TableEditorNotifier.submit`): every UPDATE and DELETE must change exactly one
   row and every INSERT one row, else everything written in this submit is undone and the
   changes stay pending. A row changed or deleted by someone else after it was read thus
