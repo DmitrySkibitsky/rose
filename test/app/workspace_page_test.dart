@@ -24,6 +24,8 @@ import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/drivers/schema.dart';
 import 'package:wingbase/grid/data_grid.dart';
+import 'package:wingbase/main.dart' show WingbaseApp;
+import 'package:wingbase/state/color_themes.dart';
 import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/settings.dart';
@@ -604,6 +606,62 @@ void main() {
       expect((grid.fontSize, grid.rowHeight), (16.0, 36.0));
       final editorStyle = tester.widget<CodeEditor>(editor()).style!;
       expect(editorStyle.fontSize, 17);
+    });
+
+    testDesktop('a colour scheme picker offers the schemes of its theme '
+        'only and saves the choice', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      final latte = find.text('Catppuccin Latte').evaluate().length;
+      final dracula = find.text('Dracula').evaluate().length;
+      await tester.tap(find.text('Wingbase Light'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Catppuccin Latte').evaluate().length,
+        greaterThan(latte),
+      );
+      expect(
+        find.text('Dracula').evaluate().length,
+        dracula,
+        reason: 'the open menu adds no dark scheme',
+      );
+
+      await tester.tap(find.text('Catppuccin Latte').last);
+      await tester.pumpAndSettle();
+      expect(db.setting('light_color_theme'), 'catppuccinLatte');
+      expect(db.setting('dark_color_theme'), 'wingbaseDark');
+    });
+
+    testDesktop('the app takes the colour scheme of the theme in use', (
+      tester,
+    ) async {
+      db
+        ..setSetting('theme', 'dark')
+        ..setSetting('dark_color_theme', 'dracula')
+        ..setSetting('light_color_theme', 'solarizedLight');
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            secretStoreProvider.overrideWithValue(secrets),
+          ],
+          child: const WingbaseApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      BuildContext page() => tester.element(find.byType(WorkspacePage));
+      Color surface() => Theme.of(page()).colorScheme.surface;
+      expect(surface(), ColorTheme.dracula.palette.background);
+
+      final settings = ProviderScope.containerOf(page()).read(settingsProvider);
+      ProviderScope.containerOf(page())
+          .read(settingsProvider.notifier)
+          .update(settings.copyWith(themeMode: ThemeMode.light));
+      await tester.pumpAndSettle();
+      expect(surface(), ColorTheme.solarizedLight.palette.background);
     });
   });
 

@@ -45,10 +45,10 @@ class SqlEditor extends StatelessWidget {
         textColor: colors.onSurface,
         hintTextColor: colors.outline,
         backgroundColor: colors.surface,
-        selectionColor: colors.primary.withValues(alpha: 0.25),
+        selectionColor: theme.textSelectionTheme.selectionColor,
         cursorColor: colors.primary,
         cursorLineColor: colors.primary.withValues(alpha: 0.05),
-        codeTheme: sqlHighlightTheme(driver, theme.brightness),
+        codeTheme: sqlHighlightTheme(driver, context),
       ),
       indicatorBuilder: (context, editing, chunk, notifier) =>
           DefaultCodeLineNumber(

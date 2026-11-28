@@ -189,7 +189,7 @@ As built in M3 (`lib/state/`):
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
-| `settingsProvider` | theme, font size, row height, interface scale, tab placement, page size |
+| `settingsProvider` | theme, the light and dark colour schemes, font size, row height, interface scale, tab placement, page size |
 | `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
@@ -227,6 +227,16 @@ Every change applies and is saved at once. Each setting is a `SettingEntry` in
 control offers and keywords it never shows. A search keeps the settings in which every word
 occurs in any of those (or in the category's name), hides the categories left without one and
 marks the words in titles and descriptions; a new setting is an entry there.
+
+The light and the dark theme each have a colour scheme of their own; each picker offers only
+the schemes of its brightness. A scheme (`ColorTheme`, `lib/state/color_themes.dart`) is a
+`Palette` of a few colours from the scheme's published palette: background, panels, text,
+muted text, borders, accent, selection, error and eight syntax colours. `appTheme`
+(`lib/app/app_theme.dart`) derives the Material `ColorScheme` from it (the surface ladder is
+mixed from the background, the panel and the text; roles a palette does not name come from a
+scheme seeded with the accent) and hands the syntax colours to the SQL editor as the
+`CodeColors` theme extension. The grid takes its colours from the `ColorScheme`, so it needs
+nothing of its own. A new scheme is a new value of the enum.
 
 ## Commands and shortcuts
 

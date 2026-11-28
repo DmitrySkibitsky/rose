@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ui_scale.dart';
+import '../../state/color_themes.dart';
 import '../../state/settings.dart';
 import '../query/result_panel.dart';
 
@@ -91,6 +92,27 @@ final settingEntries = <SettingEntry>[
       onSelectionChanged: (s) => update(settings.copyWith(themeMode: s.single)),
     ),
   ),
+  for (final brightness in const [Brightness.light, Brightness.dark])
+    SettingEntry(
+      category: SettingsCategory.appearance,
+      title: '${_brightnessLabel(brightness)} colour scheme',
+      description:
+          'Colours of the interface, the data grid and the SQL editor in the '
+          '${_brightnessLabel(brightness).toLowerCase()} theme.',
+      options: [for (final t in ColorTheme.of(brightness)) t.label],
+      keywords: const ['color', 'colour', 'palette', 'syntax', 'highlighting'],
+      control: (settings, update) => _ColorThemeChoice(
+        brightness: brightness,
+        value: switch (brightness) {
+          Brightness.light => settings.lightColorTheme,
+          Brightness.dark => settings.darkColorTheme,
+        },
+        onChanged: (t) => update(switch (brightness) {
+          Brightness.light => settings.copyWith(lightColorTheme: t),
+          Brightness.dark => settings.copyWith(darkColorTheme: t),
+        }),
+      ),
+    ),
   SettingEntry(
     category: SettingsCategory.appearance,
     title: 'Interface scale',
@@ -184,6 +206,80 @@ String _themeLabel(ThemeMode mode) => switch (mode) {
   ThemeMode.light => 'Light',
   ThemeMode.dark => 'Dark',
 };
+
+String _brightnessLabel(Brightness brightness) => switch (brightness) {
+  Brightness.light => 'Light',
+  Brightness.dark => 'Dark',
+};
+
+/// The colour schemes for [brightness], each with a sample of its colours.
+class _ColorThemeChoice extends StatelessWidget {
+  const _ColorThemeChoice({
+    required this.brightness,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Brightness brightness;
+  final ColorTheme value;
+  final ValueChanged<ColorTheme> onChanged;
+
+  @override
+  Widget build(BuildContext context) => DropdownButton<ColorTheme>(
+    value: value,
+    items: [
+      for (final t in ColorTheme.of(brightness))
+        DropdownMenuItem(
+          value: t,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _PaletteSample(t.palette),
+              const SizedBox(width: 8),
+              Text(t.label),
+            ],
+          ),
+        ),
+    ],
+    onChanged: (t) {
+      if (t != null) onChanged(t);
+    },
+  );
+}
+
+/// A scheme's background with dots of its accent and syntax colours.
+class _PaletteSample extends StatelessWidget {
+  const _PaletteSample(this.palette);
+
+  final Palette palette;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+    decoration: BoxDecoration(
+      color: palette.background,
+      border: Border.all(color: palette.border),
+      borderRadius: BorderRadius.circular(3),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        for (final color in [
+          palette.accent,
+          palette.keyword,
+          palette.string,
+          palette.number,
+        ])
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+      ],
+    ),
+  );
+}
 
 class _NumberChoice extends StatelessWidget {
   const _NumberChoice({

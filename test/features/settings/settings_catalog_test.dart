@@ -18,7 +18,9 @@ void main() {
   });
 
   test('a search finds a setting by a value it offers', () {
-    expect(found('dark'), ['Theme']);
+    expect(found('dark'), ['Theme', 'Dark colour scheme']);
+    expect(found('dracula'), ['Dark colour scheme']);
+    expect(found('latte'), ['Light colour scheme']);
     expect(found('150%'), ['Interface scale']);
   });
 

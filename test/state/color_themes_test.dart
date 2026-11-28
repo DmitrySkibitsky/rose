@@ -1,0 +1,57 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wingbase/state/color_themes.dart';
+
+/// WCAG contrast ratio of two opaque colours.
+double contrast(Color a, Color b) {
+  final (la, lb) = (a.computeLuminance(), b.computeLuminance());
+  return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
+}
+
+void main() {
+  test('every scheme has a background of its own brightness', () {
+    for (final t in ColorTheme.values) {
+      expect(
+        ThemeData.estimateBrightnessForColor(t.palette.background),
+        t.brightness,
+        reason: t.label,
+      );
+    }
+  });
+
+  test('every scheme has text readable on its background', () {
+    for (final t in ColorTheme.values) {
+      expect(
+        contrast(t.palette.foreground, t.palette.background),
+        greaterThanOrEqualTo(4),
+        reason: t.label,
+      );
+    }
+  });
+
+  test('the schemes of a brightness are only those for it', () {
+    for (final b in Brightness.values) {
+      expect(ColorTheme.of(b), isNotEmpty);
+      expect(ColorTheme.of(b).map((t) => t.brightness), everyElement(b));
+      expect(ColorTheme.of(b), contains(ColorTheme.defaultFor(b)));
+    }
+    expect(
+      ColorTheme.of(Brightness.light),
+      contains(ColorTheme.solarizedLight),
+    );
+    expect(ColorTheme.of(Brightness.dark), contains(ColorTheme.dracula));
+  });
+
+  test('a stored scheme for the other brightness or unknown is the '
+      'default', () {
+    expect(ColorTheme.parse('nord', Brightness.dark), ColorTheme.nord);
+    expect(
+      ColorTheme.parse('nord', Brightness.light),
+      ColorTheme.wingbaseLight,
+    );
+    expect(ColorTheme.parse('gone', Brightness.dark), ColorTheme.wingbaseDark);
+    expect(ColorTheme.parse(null, Brightness.light), ColorTheme.wingbaseLight);
+  });
+}

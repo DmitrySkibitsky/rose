@@ -3,18 +3,17 @@ import 'package:re_editor/re_editor.dart';
 import 'package:re_highlight/languages/pgsql.dart';
 import 'package:re_highlight/languages/sql.dart';
 import 'package:re_highlight/re_highlight.dart';
-import 'package:re_highlight/styles/atom-one-dark.dart';
-import 'package:re_highlight/styles/idea.dart';
 
+import '../../app/app_theme.dart';
 import '../../drivers/connection_profile.dart';
 
-/// Syntax highlighting for the SQL editor: the dialect's grammar, and a
-/// light or dark palette following the app theme.
-CodeHighlightTheme sqlHighlightTheme(DriverKind driver, Brightness brightness) {
+/// Syntax highlighting for the SQL editor: the dialect's grammar, and the
+/// colours of [context]'s theme.
+CodeHighlightTheme sqlHighlightTheme(DriverKind driver, BuildContext context) {
   final (name, mode) = _language(driver);
   return CodeHighlightTheme(
     languages: {name: CodeHighlightThemeMode(mode: mode)},
-    theme: _palette(brightness),
+    theme: CodeColors.stylesOf(context),
   );
 }
 
@@ -22,9 +21,6 @@ CodeHighlightTheme sqlHighlightTheme(DriverKind driver, Brightness brightness) {
   DriverKind.sqlite || DriverKind.mariadb => ('sql', langSql),
   DriverKind.postgres => ('pgsql', langPgsql),
 };
-
-Map<String, TextStyle> _palette(Brightness brightness) =>
-    brightness == Brightness.dark ? atomOneDarkTheme : ideaTheme;
 
 final _highlighter = Highlight()
   ..registerLanguages({
@@ -53,10 +49,7 @@ class SqlHighlightController extends TextEditingController {
         withComposing: withComposing,
       );
     }
-    final renderer = TextSpanRenderer(
-      style,
-      _palette(Theme.of(context).brightness),
-    );
+    final renderer = TextSpanRenderer(style, CodeColors.stylesOf(context));
     _highlighter
         .highlight(code: text, language: _language(driver).$1)
         .render(renderer);

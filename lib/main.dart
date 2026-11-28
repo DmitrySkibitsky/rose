@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'app/app_theme.dart';
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
 import 'app/ui_scale.dart';
@@ -33,31 +34,26 @@ class WingbaseApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const seed = Color(0xFF3B6EA8);
+    final (themeMode, uiScale, light, dark) = ref.watch(
+      settingsProvider.select((s) {
+        // The grid lab benchmarks a fixed look: no settings apply to it.
+        final shown = gridLabRequested ? const AppSettings() : s;
+        return (
+          shown.themeMode,
+          shown.uiScale,
+          shown.lightColorTheme,
+          shown.darkColorTheme,
+        );
+      }),
+    );
     return MaterialApp(
       title: 'Wingbase',
       debugShowCheckedModeBanner: false,
-      themeMode: gridLabRequested
-          ? ThemeMode.system
-          : ref.watch(settingsProvider.select((s) => s.themeMode)),
+      themeMode: themeMode,
       // Wraps the navigator, so dialogs and menus scale too.
-      builder: (context, child) => UiScale(
-        scale: gridLabRequested
-            ? 1
-            : ref.watch(settingsProvider.select((s) => s.uiScale)),
-        child: child!,
-      ),
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: seed),
-        visualDensity: VisualDensity.compact,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-        ),
-        visualDensity: VisualDensity.compact,
-      ),
+      builder: (context, child) => UiScale(scale: uiScale, child: child!),
+      theme: appTheme(light),
+      darkTheme: appTheme(dark),
       home: editorBenchRequested
           ? const EditorBenchPage()
           : gridLabRequested

@@ -1,0 +1,51 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wingbase/app/app_theme.dart';
+import 'package:wingbase/state/color_themes.dart';
+
+void main() {
+  test("a theme takes its scheme's brightness and colours", () {
+    for (final t in ColorTheme.values) {
+      final theme = appTheme(t);
+      final p = t.palette;
+      final colors = theme.colorScheme;
+      expect(theme.brightness, t.brightness, reason: t.label);
+      expect(colors.surface, p.background, reason: t.label);
+      expect(colors.surfaceContainer, p.panel, reason: t.label);
+      expect(colors.onSurface, p.foreground, reason: t.label);
+      expect(colors.onSurfaceVariant, p.muted, reason: t.label);
+      expect(colors.outlineVariant, p.border, reason: t.label);
+      expect(colors.primary, p.accent, reason: t.label);
+      expect(colors.error, p.error, reason: t.label);
+      expect(theme.textSelectionTheme.selectionColor, p.selection);
+      final code = theme.extension<CodeColors>()!.styles;
+      expect(code['keyword']!.color, p.keyword, reason: t.label);
+      expect(code['string']!.color, p.string, reason: t.label);
+      expect(code['comment']!.color, p.comment, reason: t.label);
+    }
+  });
+
+  test('a scheme builds its theme once', () {
+    expect(
+      identical(appTheme(ColorTheme.nord), appTheme(ColorTheme.nord)),
+      isTrue,
+    );
+  });
+
+  testWidgets('a theme without code colours highlights in the default '
+      'scheme of its brightness', (tester) async {
+    late Map<String, TextStyle> styles;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(brightness: Brightness.dark),
+        home: Builder(
+          builder: (context) {
+            styles = CodeColors.stylesOf(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(styles['keyword']!.color, ColorTheme.wingbaseDark.palette.keyword);
+  });
+}

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'color_themes.dart';
 import 'profiles.dart';
 
 /// Where the workspace's tabs are.
@@ -19,6 +20,8 @@ enum TabPlacement {
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
+    this.lightColorTheme = ColorTheme.wingbaseLight,
+    this.darkColorTheme = ColorTheme.wingbaseDark,
     this.fontSize = defaultFontSize,
     this.rowHeight = defaultRowHeight,
     this.uiScale = 1,
@@ -36,6 +39,11 @@ class AppSettings {
 
   final ThemeMode themeMode;
 
+  /// The colour schemes of the light and the dark theme; each is one for
+  /// its theme's brightness.
+  final ColorTheme lightColorTheme;
+  final ColorTheme darkColorTheme;
+
   /// Grid text size; the SQL editor uses one point more.
   final double fontSize;
   final double rowHeight;
@@ -51,6 +59,8 @@ class AppSettings {
 
   AppSettings copyWith({
     ThemeMode? themeMode,
+    ColorTheme? lightColorTheme,
+    ColorTheme? darkColorTheme,
     double? fontSize,
     double? rowHeight,
     double? uiScale,
@@ -58,6 +68,8 @@ class AppSettings {
     int? Function()? pageSize,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
+    lightColorTheme: lightColorTheme ?? this.lightColorTheme,
+    darkColorTheme: darkColorTheme ?? this.darkColorTheme,
     fontSize: fontSize ?? this.fontSize,
     rowHeight: rowHeight ?? this.rowHeight,
     uiScale: uiScale ?? this.uiScale,
@@ -78,6 +90,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
     return AppSettings(
       themeMode:
           ThemeMode.values.asNameMap()[db.setting('theme')] ?? ThemeMode.system,
+      lightColorTheme: ColorTheme.parse(
+        db.setting('light_color_theme'),
+        Brightness.light,
+      ),
+      darkColorTheme: ColorTheme.parse(
+        db.setting('dark_color_theme'),
+        Brightness.dark,
+      ),
       fontSize:
           double.tryParse(db.setting('font_size') ?? '') ??
           AppSettings.defaultFontSize,
@@ -101,6 +121,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void update(AppSettings settings) {
     ref.read(appDatabaseProvider)
       ..setSetting('theme', settings.themeMode.name)
+      ..setSetting('light_color_theme', settings.lightColorTheme.name)
+      ..setSetting('dark_color_theme', settings.darkColorTheme.name)
       ..setSetting('font_size', '${settings.fontSize}')
       ..setSetting('row_height', '${settings.rowHeight}')
       ..setSetting('ui_scale', '${settings.uiScale}')

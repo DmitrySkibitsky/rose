@@ -106,10 +106,7 @@ class _EditorBenchPageState extends State<EditorBenchPage> {
         style: CodeEditorStyle(
           fontSize: 14,
           fontFamily: 'monospace',
-          codeTheme: sqlHighlightTheme(
-            DriverKind.postgres,
-            Theme.of(context).brightness,
-          ),
+          codeTheme: sqlHighlightTheme(DriverKind.postgres, context),
         ),
         indicatorBuilder: (context, editing, chunk, notifier) =>
             DefaultCodeLineNumber(controller: editing, notifier: notifier),

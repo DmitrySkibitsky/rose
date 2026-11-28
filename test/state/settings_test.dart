@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wingbase/state/color_themes.dart';
 import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/settings.dart';
 import 'package:wingbase/storage/app_database.dart';
@@ -36,6 +37,37 @@ void main() {
     expect(
       (second.themeMode, second.fontSize, second.rowHeight, second.pageSize),
       (ThemeMode.dark, 15.0, 32.0, 500),
+    );
+  });
+
+  test('the colour schemes of both themes survive a restart', () {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    ProviderContainer start() {
+      final c = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    final first = start().read(settingsProvider);
+    expect(
+      (first.lightColorTheme, first.darkColorTheme),
+      (ColorTheme.wingbaseLight, ColorTheme.wingbaseDark),
+    );
+    start()
+        .read(settingsProvider.notifier)
+        .update(
+          const AppSettings(
+            lightColorTheme: ColorTheme.solarizedLight,
+            darkColorTheme: ColorTheme.dracula,
+          ),
+        );
+    final second = start().read(settingsProvider);
+    expect(
+      (second.lightColorTheme, second.darkColorTheme),
+      (ColorTheme.solarizedLight, ColorTheme.dracula),
     );
   });
 
