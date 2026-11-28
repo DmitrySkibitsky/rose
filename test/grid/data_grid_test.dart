@@ -264,6 +264,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('row numbers can start past 1, and the gutter fits them', (
+    tester,
+  ) async {
+    final rows = buildSyntheticTable(rows: 5, columns: 3);
+    Future<RenderDataGrid> show(int first) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DataGrid(data: rows, firstRowNumber: first),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return renderOf(tester);
+    }
+
+    final fromOne = (await show(1)).gutterWidth;
+    final render = await show(99996);
+    expect(render.firstRowNumber, 99996);
+    // 1..5 has one digit, 99996..100000 six.
+    expect(render.gutterWidth, fromOne + 5 * 8);
+  });
+
   testWidgets('columns start sized to their content', (tester) async {
     await pumpGrid(tester);
     final layout = renderOf(tester).columnLayout;

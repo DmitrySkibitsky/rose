@@ -44,6 +44,7 @@ class DataGrid extends StatefulWidget {
     this.onEditCell,
     this.canEditColumn,
     this.emptyMessage = 'No rows',
+    this.firstRowNumber = 1,
   });
 
   final TableData data;
@@ -80,6 +81,9 @@ class DataGrid extends StatefulWidget {
 
   /// Shown under the header when the data ended without a row.
   final String emptyMessage;
+
+  /// The number shown beside the first row.
+  final int firstRowNumber;
 
   @override
   State<DataGrid> createState() => DataGridState();
@@ -661,7 +665,10 @@ class DataGridState extends State<DataGrid> {
           data: media.copyWith(
             padding: EdgeInsets.only(
               top: style.headerHeight,
-              left: RenderDataGrid.gutterWidthFor(widget.data.rowCount, style),
+              left: RenderDataGrid.gutterWidthFor(
+                widget.firstRowNumber + widget.data.rowCount - 1,
+                style,
+              ),
             ),
           ),
           child: Scrollbar(
@@ -702,6 +709,7 @@ class DataGridState extends State<DataGrid> {
                           key: _viewportKey,
                           data: widget.data,
                           rowCount: widget.data.rowCount,
+                          firstRowNumber: widget.firstRowNumber,
                           layout: _layout,
                           style: style,
                           verticalOffset: verticalOffset,
@@ -733,6 +741,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     super.key,
     required this.data,
     required this.rowCount,
+    required this.firstRowNumber,
     required this.layout,
     required this.style,
     required this.verticalOffset,
@@ -747,6 +756,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
 
   final TableData data;
   final int rowCount;
+  final int firstRowNumber;
   final ColumnLayout layout;
   final GridStyle style;
   final ViewportOffset verticalOffset;
@@ -771,6 +781,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       textMode: textMode,
       stats: stats,
       cellChange: cellChange,
+      firstRowNumber: firstRowNumber,
     )..dataRevision = dataRevision;
   }
 
@@ -779,6 +790,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     renderObject
       ..data = data
       ..rowCount = rowCount
+      ..firstRowNumber = firstRowNumber
       ..columnLayout = layout
       ..style = style
       ..verticalOffset = verticalOffset

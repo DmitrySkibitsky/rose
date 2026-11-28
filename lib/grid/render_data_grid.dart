@@ -52,6 +52,7 @@ class RenderDataGrid extends RenderBox {
     this._textMode = GridTextMode.atlas,
     this.cellChange,
     this.stats,
+    this._firstRowNumber = 1,
   }) : _layout = columnLayout,
        _rowCount = _data.rowCount {
     _updateStyleObjects();
@@ -86,6 +87,18 @@ class RenderDataGrid extends RenderBox {
       _rowNumberRuns.clear();
       _rowNumberParagraphs.clear();
     }
+    markNeedsLayout();
+  }
+
+  /// The number shown beside the first row: a table page counts from its
+  /// place in the table.
+  int get firstRowNumber => _firstRowNumber;
+  int _firstRowNumber;
+  set firstRowNumber(int value) {
+    if (value == _firstRowNumber) return;
+    _firstRowNumber = value;
+    _rowNumberRuns.clear();
+    _rowNumberParagraphs.clear();
     markNeedsLayout();
   }
 
@@ -198,11 +211,12 @@ class RenderDataGrid extends RenderBox {
   }
 
   /// Width of the row-number gutter, wide enough for the largest number.
-  double get gutterWidth => gutterWidthFor(_rowCount, _style);
+  double get gutterWidth =>
+      gutterWidthFor(_firstRowNumber + _rowCount - 1, _style);
 
-  /// The gutter width, in logical pixels, for [rowCount] rows.
-  static double gutterWidthFor(int rowCount, GridStyle style) {
-    final digits = math.max(1, rowCount).toString().length;
+  /// The gutter width, in logical pixels, for row numbers up to [largest].
+  static double gutterWidthFor(int largest, GridStyle style) {
+    final digits = math.max(1, largest).toString().length;
     return digits * 8.0 + 2 * style.cellPadding + 8;
   }
 
@@ -734,7 +748,7 @@ class RenderDataGrid extends RenderBox {
       if (metrics != null) {
         var run = _rowNumberRuns.lookup(row);
         run ??= buildCellTextRun(
-          text: '${row + 1}',
+          text: '${_firstRowNumber + row}',
           atlas: _glyphs,
           style: _rowNumberGlyphStyle,
           startX: padding,
@@ -756,7 +770,7 @@ class RenderDataGrid extends RenderBox {
         paragraph = _buildParagraph(
           _rightStyle,
           _rowNumberText,
-          '${row + 1}',
+          '${_firstRowNumber + row}',
           textWidth,
         );
         _rowNumberParagraphs.store(row, paragraph);
