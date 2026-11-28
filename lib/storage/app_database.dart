@@ -63,7 +63,15 @@ class AppDatabase {
     _migrate();
   }
 
-  factory AppDatabase.open(String path) => AppDatabase._(sqlite3.open(path));
+  /// The file is written from the UI isolate on every tab change, so commits
+  /// must not wait for the disk: in WAL mode with `synchronous = NORMAL` they
+  /// do not sync (only checkpoints do). A power loss may drop the last
+  /// commits; the file stays consistent.
+  factory AppDatabase.open(String path) => AppDatabase._(
+    sqlite3.open(path)
+      ..execute('PRAGMA journal_mode = WAL')
+      ..execute('PRAGMA synchronous = NORMAL'),
+  );
 
   factory AppDatabase.inMemory() => AppDatabase._(sqlite3.openInMemory());
 

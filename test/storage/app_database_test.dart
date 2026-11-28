@@ -57,6 +57,18 @@ void main() {
     expect(again.profiles().single.path, '/data/a.sqlite');
   });
 
+  test('a file is written ahead of a log, without a sync per commit', () async {
+    final dir = await Directory.systemTemp.createTemp('wingbase_app_');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/app.sqlite';
+    final db = AppDatabase.open(path)..setSetting('theme', 'dark');
+    addTearDown(db.close);
+    final other = sqlite3.open(path);
+    addTearDown(other.close);
+    expect(other.select('PRAGMA journal_mode').single.columnAt(0), 'wal');
+    expect(other.select('SELECT value FROM settings').single['value'], 'dark');
+  });
+
   test(
     'a database from version 1 keeps its profiles after migrating',
     () async {
