@@ -1102,6 +1102,31 @@ void main() {
         expect(find.text('2 of 3'), findsOneWidget);
       });
 
+      testDesktop('a tab names the database only when several are shown', (
+        tester,
+      ) async {
+        db.saveProfile(mariadb);
+        final container = await pumpApp(tester, database: null);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+        container
+            .read(workspaceProvider.notifier)
+            .openTable(db.profiles().single, 'orders', schema: 'shop');
+        await tester.pumpAndSettle();
+        Finder tabText(String text) => find.descendant(
+          of: find.byType(WorkspaceTabs),
+          matching: find.text(text),
+        );
+        expect(tabText('orders'), findsOneWidget);
+        expect(tabText('shop.orders'), findsNothing);
+
+        container.read(profilesProvider.notifier).showSchemas(mariadb.id, [
+          'staging',
+        ]);
+        await tester.pumpAndSettle();
+        expect(tabText('shop.orders'), findsOneWidget);
+      });
+
       testDesktop('without a default database every one is shown', (
         tester,
       ) async {

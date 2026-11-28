@@ -4,9 +4,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
+import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'split_view.dart';
+
+/// [tab]'s title as the tabs show it: a table's schema only when its data
+/// source shows several.
+String tabTitle(WidgetRef ref, WorkspaceTab tab) => switch (tab) {
+  TableTab(:final table, schema: _?)
+      when !ref.watch(showsSeveralSchemasProvider(tab.profile.id)) =>
+    table,
+  _ => tab.title,
+};
 
 /// The open tabs and the active one's content, with the tabs in a row on
 /// top or in a resizable column on the right ([TabPlacement]).
@@ -73,7 +83,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
       case TabPlacement.right:
         // As wide as the first tab's title needs, and never narrower: later
         // titles are cut to the width instead.
-        final width = _TabTile.widthFor(context, tabs.first.title);
+        final width = _TabTile.widthFor(context, tabTitle(ref, tabs.first));
         return SplitView(
           axis: Axis.horizontal,
           fixedSecond: true,
@@ -155,6 +165,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
     final tabs = widget.tabs;
     _keys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
     final workspace = ref.read(workspaceProvider.notifier);
+    final titles = {for (final tab in tabs) tab.id: tabTitle(ref, tab)};
     return SizedBox(
       height: 34,
       child: Row(
@@ -199,7 +210,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
                 CheckedPopupMenuItem(
                   value: tab.id,
                   checked: tab.id == widget.activeId,
-                  child: Text(tab.title),
+                  child: Text(titles[tab.id]!),
                 ),
             ],
           ),
@@ -274,24 +285,25 @@ class _TabTile extends ConsumerWidget {
       color: active ? colors.primary : Colors.transparent,
     );
     final divider = BorderSide(color: colors.outlineVariant);
+    final title = tabTitle(ref, tab);
     final text = Text(
-      tab.title,
+      title,
       maxLines: 1,
       softWrap: false,
       overflow: vertical ? TextOverflow.ellipsis : TextOverflow.clip,
       style: theme.textTheme.bodyMedium,
     );
-    final Widget title = vertical
+    final Widget label = vertical
         ? Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final cut =
-                    widthFor(context, tab.title) -
+                    widthFor(context, title) -
                         _leftPadding -
                         _iconWidth -
                         _closeWidth >
                     constraints.maxWidth;
-                return cut ? Tooltip(message: tab.title, child: text) : text;
+                return cut ? Tooltip(message: title, child: text) : text;
               },
             ),
           )
@@ -324,7 +336,7 @@ class _TabTile extends ConsumerWidget {
                 color: colors.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
-              title,
+              label,
               const SizedBox(width: 4),
               IconButton(
                 tooltip: 'Close (Ctrl+F4)',

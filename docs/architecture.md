@@ -203,6 +203,8 @@ Tabs sit in a row on top or in a column on the right (a setting). The row scroll
 mouse wheel, brings the active tab into view and lists every tab in a menu at its end; it
 builds every tile, so any tab can be scrolled to. The column starts as wide as the first tab's
 title needs and cannot be made narrower; longer titles are cut and show in full in a tooltip.
+A table tab names its schema only when its data source shows more than one
+(`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
 The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
 (an editor's text, a fetched result) instead of rebuilding it.
 

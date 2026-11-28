@@ -96,3 +96,26 @@ final tableDdlProvider = FutureProvider.autoDispose
       );
       return reader.tableDdl(key.table, schema: key.schema);
     });
+
+/// Whether the tree shows more than one schema of [profileId]: only then
+/// does a table's name need its schema to be told apart. Until the schemas
+/// are read, the profile's choice decides.
+final showsSeveralSchemasProvider = Provider.autoDispose.family<bool, String>((
+  ref,
+  profileId,
+) {
+  final profile = ref.watch(
+    profilesProvider.select(
+      (profiles) => profiles.where((p) => p.id == profileId).firstOrNull,
+    ),
+  );
+  if (profile == null) return false;
+  return switch (ref.watch(schemasProvider(profileId))) {
+    AsyncData(:final value) =>
+      profile.visibleSchemas(profile.schemaChoices(value)).length > 1,
+    _ => switch (profile.shownSchemas) {
+      null => profile.defaultSchema == null,
+      final shown => {...shown, ?profile.defaultSchema}.length > 1,
+    },
+  };
+});
