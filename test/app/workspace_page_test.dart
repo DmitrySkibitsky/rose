@@ -16,6 +16,7 @@ import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
 import 'package:wingbase/core/chunk_builder.dart';
+import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/drivers/schema.dart';
@@ -838,6 +839,43 @@ void main() {
         fake.lastSql,
         'SELECT * FROM "people" WHERE id > 1 ORDER BY name DESC',
       );
+    });
+
+    testDesktop('a table without rows shows its columns and says so', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'people');
+      await tester.pumpAndSettle();
+      fake
+        ..emit(
+          const QueryColumns(
+            ['id', 'name'],
+            kinds: [ColumnKind.integer, ColumnKind.text],
+          ),
+        )
+        ..finish();
+      await tester.pumpAndSettle();
+      final grid = find.descendant(
+        of: find.byType(TableDataView),
+        matching: find.byType(DataGrid),
+      );
+      expect(tester.widget<DataGrid>(grid).data.columns.map((c) => c.kind), [
+        ColumnKind.integer,
+        ColumnKind.text,
+      ]);
+      expect(find.text('No rows'), findsOneWidget);
+
+      await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id < 0');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..finish();
+      await tester.pumpAndSettle();
+      expect(find.text('No rows match the filter'), findsOneWidget);
     });
 
     testDesktop('the row count opens the page size', (tester) async {

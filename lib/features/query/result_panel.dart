@@ -225,6 +225,9 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
                       _editor?.setValue(cell.row, cell.column, value)
                 : null,
             canEditColumn: _editor?.canEditColumn,
+            emptyMessage: state.filter.where.trim().isEmpty
+                ? 'No rows'
+                : 'No rows match the filter',
             fontSize: ref.watch(settingsProvider.select((s) => s.fontSize)),
             rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
             onSelectionChanged: (s) => setState(() => _selection = s),

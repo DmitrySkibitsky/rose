@@ -500,7 +500,9 @@ class RenderDataGrid extends RenderBox {
     final scrollX = _horizontalOffset.pixels;
     final scrollY = _verticalOffset.pixels;
 
-    final hasCells = _rowCount > 0 && _layout.length > 0;
+    // Columns show in the header even when there are no rows.
+    final hasColumns = _layout.length > 0;
+    final hasCells = _rowCount > 0 && hasColumns;
     // Visible range: [firstRow, lastRow) and [firstColumn, lastColumn].
     final firstRow = hasCells
         ? (scrollY / rowHeight).floor().clamp(0, _rowCount)
@@ -508,8 +510,8 @@ class RenderDataGrid extends RenderBox {
     final lastRow = hasCells
         ? ((scrollY + bodyHeight) / rowHeight).ceil().clamp(0, _rowCount)
         : 0;
-    final firstColumn = hasCells ? _layout.columnAt(scrollX) : 0;
-    final lastColumn = hasCells ? _layout.columnAt(scrollX + bodyWidth) : -1;
+    final firstColumn = hasColumns ? _layout.columnAt(scrollX) : 0;
+    final lastColumn = hasColumns ? _layout.columnAt(scrollX + bodyWidth) : -1;
 
     // Pass 1: collect the text of every visible cell.
     final origin = _PixelGrid(offset, _devicePixelRatio);

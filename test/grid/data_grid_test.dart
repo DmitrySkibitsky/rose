@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wingbase/core/chunked_table.dart';
 import 'package:wingbase/core/synthetic_table.dart';
+import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/grid/grid_paint_stats.dart';
 import 'package:wingbase/grid/render_data_grid.dart';
@@ -103,6 +104,37 @@ void main() {
       expect(grid.stats.lastDeferredCells, 0);
     });
   }
+
+  testWidgets('a result without rows says so under its header', (tester) async {
+    Future<void> show(TableData data) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DataGrid(data: data, emptyMessage: 'Nothing here'),
+        ),
+      ),
+    );
+    const columns = [ColumnSpec(name: 'id', kind: ColumnKind.integer)];
+
+    final loading = ChunkedTable(columns);
+    await show(loading);
+    expect(find.text('Nothing here'), findsNothing, reason: 'rows may come');
+
+    loading.complete();
+    await show(ChunkedTable(columns)..complete());
+    expect(find.text('Nothing here'), findsOneWidget);
+    // The header still names the column: the only text the grid draws.
+    expect(renderOf(tester), paints..paragraph());
+    final header =
+        renderOf(tester).localToGlobal(Offset.zero).dy +
+        renderOf(tester).style.headerHeight;
+    expect(
+      tester.getTopLeft(find.text('Nothing here')).dy,
+      greaterThan(header),
+    );
+
+    await show(table);
+    expect(find.text('Nothing here'), findsNothing);
+  });
 
   testWidgets('atlas mode draws cell text as glyph sprites', (tester) async {
     final grid = await pumpGrid(tester);

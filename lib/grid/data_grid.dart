@@ -43,6 +43,7 @@ class DataGrid extends StatefulWidget {
     this.dataRevision = 0,
     this.onEditCell,
     this.canEditColumn,
+    this.emptyMessage = 'No rows',
   });
 
   final TableData data;
@@ -76,6 +77,9 @@ class DataGrid extends StatefulWidget {
 
   /// Columns that can be edited; all when null.
   final bool Function(int column)? canEditColumn;
+
+  /// Shown under the header when the data ended without a row.
+  final String emptyMessage;
 
   @override
   State<DataGrid> createState() => DataGridState();
@@ -609,11 +613,32 @@ class DataGridState extends State<DataGrid> {
       _layout = ColumnLayout(_widths!);
     }
     final editing = _editing;
+    final data = widget.data;
+    final empty =
+        data.rowCount == 0 &&
+        data.columns.isNotEmpty &&
+        (data is! GrowingTableData || data.isComplete);
     // The editor sits outside the grid's focus node: key events bubble up
     // the focus chain, and the grid's arrow keys must not reach it.
     return Stack(
       children: [
         Positioned.fill(child: _grid(context, style)),
+        if (empty)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: style.headerHeight + style.rowHeight / 2,
+            child: IgnorePointer(
+              child: Text(
+                widget.emptyMessage,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: style.fontSize - 2,
+                  color: style.mutedText,
+                ),
+              ),
+            ),
+          ),
         if (editing != null) _cellEditor(editing, style),
       ],
     );
