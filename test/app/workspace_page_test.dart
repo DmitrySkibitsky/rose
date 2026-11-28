@@ -13,12 +13,14 @@ import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/settings.dart';
 import 'package:wingbase/state/workspace.dart';
 import 'package:wingbase/storage/app_database.dart';
+import 'package:wingbase/storage/secret_store.dart';
 
 import '../features/query/fake_connection.dart';
 
 void main() {
   late FakeConnection fake;
   late AppDatabase db;
+  late MemorySecretStore secrets;
 
   setUp(() {
     fake = FakeConnection()
@@ -49,6 +51,7 @@ void main() {
         ),
       };
     db = AppDatabase.inMemory();
+    secrets = MemorySecretStore();
   });
 
   tearDown(() => db.close());
@@ -64,7 +67,10 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
-          connectionOpenerProvider.overrideWithValue((_) async => fake),
+          secretStoreProvider.overrideWithValue(secrets),
+          connectionOpenerProvider.overrideWithValue(
+            (_, {password}) async => fake,
+          ),
         ],
         child: MaterialApp(home: WorkspacePage(initialDatabase: database)),
       ),
@@ -300,7 +306,9 @@ void main() {
         ProviderScope(
           overrides: [
             appDatabaseProvider.overrideWithValue(db),
-            connectionOpenerProvider.overrideWithValue((_) async => fake),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
           ],
           child: Consumer(
             builder: (context, ref, _) => MaterialApp(

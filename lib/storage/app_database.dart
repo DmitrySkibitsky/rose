@@ -29,6 +29,14 @@ class AppDatabase {
     );
     CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
     ''',
+    '''
+    ALTER TABLE profiles ADD COLUMN host TEXT;
+    ALTER TABLE profiles ADD COLUMN port INTEGER;
+    ALTER TABLE profiles ADD COLUMN database_name TEXT;
+    ALTER TABLE profiles ADD COLUMN username TEXT;
+    ALTER TABLE profiles ADD COLUMN ssl_mode TEXT;
+    ALTER TABLE profiles ADD COLUMN search_path TEXT;
+    ''',
   ];
 
   void _migrate() {
@@ -44,7 +52,8 @@ class AppDatabase {
   /// Saved profiles, the most recently used first.
   List<ConnectionProfile> profiles() => [
     for (final row in _db.select(
-      'SELECT id, name, driver, path, last_used FROM profiles '
+      'SELECT id, name, driver, path, last_used, host, port, database_name, '
+      'username, ssl_mode, search_path FROM profiles '
       'ORDER BY last_used IS NULL, last_used DESC, name',
     ))
       ConnectionProfile(
@@ -52,6 +61,14 @@ class AppDatabase {
         name: row['name'] as String,
         driver: DriverKind.values.byName(row['driver'] as String),
         path: row['path'] as String?,
+        host: row['host'] as String?,
+        port: row['port'] as int?,
+        database: row['database_name'] as String?,
+        user: row['username'] as String?,
+        sslMode:
+            SslMode.values.asNameMap()[row['ssl_mode'] as String?] ??
+            SslMode.disable,
+        searchPath: row['search_path'] as String?,
         lastUsed: row['last_used'] == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(row['last_used'] as int),
@@ -60,17 +77,27 @@ class AppDatabase {
 
   void saveProfile(ConnectionProfile profile) {
     _db.execute(
-      'INSERT INTO profiles(id, name, driver, path, last_used) '
-      'VALUES (?, ?, ?, ?, ?) '
+      'INSERT INTO profiles(id, name, driver, path, last_used, host, port, '
+      'database_name, username, ssl_mode, search_path) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(id) DO UPDATE SET name = excluded.name, '
       'driver = excluded.driver, path = excluded.path, '
-      'last_used = excluded.last_used',
+      'last_used = excluded.last_used, host = excluded.host, '
+      'port = excluded.port, database_name = excluded.database_name, '
+      'username = excluded.username, ssl_mode = excluded.ssl_mode, '
+      'search_path = excluded.search_path',
       [
         profile.id,
         profile.name,
         profile.driver.name,
         profile.path,
         profile.lastUsed?.millisecondsSinceEpoch,
+        profile.host,
+        profile.port,
+        profile.database,
+        profile.user,
+        profile.sslMode.name,
+        profile.searchPath,
       ],
     );
   }

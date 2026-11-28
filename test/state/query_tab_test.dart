@@ -22,7 +22,9 @@ void main() {
     fake = FakeConnection();
     container = ProviderContainer(
       overrides: [
-        connectionOpenerProvider.overrideWithValue((_) async => fake),
+        connectionOpenerProvider.overrideWithValue(
+          (_, {password}) async => fake,
+        ),
       ],
     );
     // Keep the tab alive the way an open tab's widget does.
@@ -38,7 +40,7 @@ void main() {
     final failing = ProviderContainer(
       overrides: [
         connectionOpenerProvider.overrideWithValue(
-          (_) async => throw const SqlError('unable to open'),
+          (_, {password}) async => throw const SqlError('unable to open'),
         ),
       ],
     );

@@ -1,16 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wingbase/drivers/connection_profile.dart';
+import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
+import 'package:wingbase/storage/secret_store.dart';
 import 'package:wingbase/storage/app_database.dart';
 
 void main() {
   late AppDatabase db;
+  late MemorySecretStore secrets;
   late ProviderContainer container;
 
   setUp(() {
     db = AppDatabase.inMemory();
+    secrets = MemorySecretStore();
     container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        secretStoreProvider.overrideWithValue(secrets),
+      ],
     );
   });
 
@@ -45,5 +53,28 @@ void main() {
     expect(db.profiles().single.name, 'Shop');
     profiles().remove(p.id);
     expect(container.read(profilesProvider), isEmpty);
+  });
+
+  test('a server profile keeps its password in the keyring only', () async {
+    const pg = ConnectionProfile(
+      id: 'pg:1',
+      name: 'prod',
+      driver: DriverKind.postgres,
+      host: 'localhost',
+      port: 5432,
+      database: 'shop',
+      user: 'me',
+    );
+    await profiles().save(pg, password: 'secret');
+    expect(await secrets.read(pg.passwordKey), 'secret');
+    expect(container.read(profilesProvider).single, pg);
+
+    // Saving without a password keeps the stored one.
+    await profiles().save(pg.copyWith(name: 'production'));
+    expect(await secrets.read(pg.passwordKey), 'secret');
+
+    profiles().remove(pg.id);
+    await Future<void>.delayed(Duration.zero);
+    expect(await secrets.read(pg.passwordKey), isNull);
   });
 }

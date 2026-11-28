@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/connection_profile.dart';
 import '../storage/app_database.dart';
+import 'connection_providers.dart';
 
 /// The app database; `main` opens it and overrides this provider.
 final appDatabaseProvider = Provider<AppDatabase>(
@@ -45,8 +46,35 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
     state = _db.profiles();
   }
 
+  /// Saves a new or edited data source; a non-null [password] goes to the
+  /// keyring (an empty one removes the saved password).
+  Future<void> save(ConnectionProfile profile, {String? password}) async {
+    if (password != null) {
+      final secrets = ref.read(secretStoreProvider);
+      if (password.isEmpty) {
+        await secrets.delete(profile.passwordKey);
+      } else {
+        await secrets.write(
+          profile.passwordKey,
+          password,
+          label: 'Wingbase: ${profile.name}',
+        );
+      }
+    }
+    _db.saveProfile(profile);
+    state = _db.profiles();
+  }
+
   void remove(String id) {
+    final profile = state.where((p) => p.id == id).firstOrNull;
     _db.deleteProfile(id);
     state = _db.profiles();
+    if (profile?.driver == DriverKind.postgres) {
+      // Best effort: a keyring that cannot be reached keeps the entry.
+      ref
+          .read(secretStoreProvider)
+          .delete(profile!.passwordKey)
+          .catchError((Object _) {});
+    }
   }
 }
