@@ -22,6 +22,9 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.lightColorTheme = ColorTheme.wingbaseLight,
     this.darkColorTheme = ColorTheme.wingbaseDark,
+    this.interfaceFont,
+    this.gridFont,
+    this.editorFont,
     this.fontSize = defaultFontSize,
     this.uiFontSize = defaultUiFontSize,
     this.rowHeight = defaultRowHeight,
@@ -53,6 +56,13 @@ class AppSettings {
   final ColorTheme lightColorTheme;
   final ColorTheme darkColorTheme;
 
+  /// Font families of the interface, the data grid and the SQL editor;
+  /// null is the system's (the desktop's interface font for the first two,
+  /// its monospace font for the editor).
+  final String? interfaceFont;
+  final String? gridFont;
+  final String? editorFont;
+
   /// Grid text size; the SQL editor uses one point more.
   final double fontSize;
 
@@ -73,6 +83,9 @@ class AppSettings {
     ThemeMode? themeMode,
     ColorTheme? lightColorTheme,
     ColorTheme? darkColorTheme,
+    String? Function()? interfaceFont,
+    String? Function()? gridFont,
+    String? Function()? editorFont,
     double? fontSize,
     double? uiFontSize,
     double? rowHeight,
@@ -83,6 +96,9 @@ class AppSettings {
     themeMode: themeMode ?? this.themeMode,
     lightColorTheme: lightColorTheme ?? this.lightColorTheme,
     darkColorTheme: darkColorTheme ?? this.darkColorTheme,
+    interfaceFont: interfaceFont == null ? this.interfaceFont : interfaceFont(),
+    gridFont: gridFont == null ? this.gridFont : gridFont(),
+    editorFont: editorFont == null ? this.editorFont : editorFont(),
     fontSize: fontSize ?? this.fontSize,
     uiFontSize: uiFontSize ?? this.uiFontSize,
     rowHeight: rowHeight ?? this.rowHeight,
@@ -112,6 +128,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
         db.setting('dark_color_theme'),
         Brightness.dark,
       ),
+      interfaceFont: _family(db.setting('interface_font')),
+      gridFont: _family(db.setting('grid_font')),
+      editorFont: _family(db.setting('editor_font')),
       fontSize: _fontSize(db.setting('font_size'), AppSettings.defaultFontSize),
       uiFontSize: _fontSize(
         db.setting('ui_font_size'),
@@ -138,6 +157,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
         AppSettings.maxFontSize.toDouble(),
       );
 
+  /// A stored font family; the system's is stored as an empty string.
+  static String? _family(String? stored) =>
+      stored == null || stored.isEmpty ? null : stored;
+
   /// How the setting stores a page size of every row.
   static const _everyRow = 'all';
 
@@ -146,6 +169,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
       ..setSetting('theme', settings.themeMode.name)
       ..setSetting('light_color_theme', settings.lightColorTheme.name)
       ..setSetting('dark_color_theme', settings.darkColorTheme.name)
+      ..setSetting('interface_font', settings.interfaceFont ?? '')
+      ..setSetting('grid_font', settings.gridFont ?? '')
+      ..setSetting('editor_font', settings.editorFont ?? '')
       ..setSetting('font_size', '${settings.fontSize}')
       ..setSetting('ui_font_size', '${settings.uiFontSize}')
       ..setSetting('row_height', '${settings.rowHeight}')

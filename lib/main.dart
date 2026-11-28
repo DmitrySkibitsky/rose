@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app/app_theme.dart';
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
+import 'app/system_fonts.dart';
 import 'app/ui_scale.dart';
 import 'app/workspace_page.dart';
 import 'state/profiles.dart';
@@ -19,9 +20,14 @@ Future<void> main(List<String> args) async {
   final dataDir = await getApplicationSupportDirectory();
   await dataDir.create(recursive: true);
   final appDatabase = AppDatabase.open(p.join(dataDir.path, 'wingbase.sqlite'));
+  // Known before the first frame, so the text does not change font after it.
+  final systemFonts = await SystemFonts.load();
   runApp(
     ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(appDatabase)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(appDatabase),
+        systemFontsProvider.overrideWithValue(systemFonts),
+      ],
       child: WingbaseApp(initialDatabase: args.isEmpty ? null : args.first),
     ),
   );
@@ -34,7 +40,8 @@ class WingbaseApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (themeMode, uiScale, light, dark, fontSize) = ref.watch(
+    final systemFonts = ref.watch(systemFontsProvider);
+    final (themeMode, uiScale, light, dark, fontSize, fonts) = ref.watch(
       settingsProvider.select((s) {
         // The grid lab benchmarks a fixed look: no settings apply to it.
         final shown = gridLabRequested ? const AppSettings() : s;
@@ -44,6 +51,7 @@ class WingbaseApp extends ConsumerWidget {
           shown.lightColorTheme,
           shown.darkColorTheme,
           shown.uiFontSize,
+          gridLabRequested ? const AppFonts() : systemFonts.resolve(s),
         );
       }),
     );
@@ -53,8 +61,8 @@ class WingbaseApp extends ConsumerWidget {
       themeMode: themeMode,
       // Wraps the navigator, so dialogs and menus scale too.
       builder: (context, child) => UiScale(scale: uiScale, child: child!),
-      theme: appTheme(light, fontSize: fontSize),
-      darkTheme: appTheme(dark, fontSize: fontSize),
+      theme: appTheme(light, fontSize: fontSize, fonts: fonts),
+      darkTheme: appTheme(dark, fontSize: fontSize, fonts: fonts),
       home: editorBenchRequested
           ? const EditorBenchPage()
           : gridLabRequested

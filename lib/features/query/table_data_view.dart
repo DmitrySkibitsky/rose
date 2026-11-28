@@ -739,7 +739,9 @@ class _FilterBar extends StatelessWidget {
         suggest: (text, caret) => suggestColumns(text, caret, columns),
         insertText: insertText,
         onSubmitted: (_) => onApply(),
-        style: theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontFamily: AppFonts.of(context).code,
+        ),
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,

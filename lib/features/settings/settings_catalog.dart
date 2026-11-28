@@ -1,16 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../app/controls.dart';
+import '../../app/system_fonts.dart';
 import '../../app/ui_scale.dart';
 import '../../state/color_themes.dart';
 import '../../state/settings.dart';
 import '../query/result_panel.dart';
+import 'font_choice.dart';
 
 /// The groups the settings page lists on its left.
 enum SettingsCategory {
   appearance('Appearance', Icons.palette_outlined),
   tabs('Tabs', Icons.tab_outlined),
-  dataViews('Data views', Icons.grid_on_outlined);
+  dataViews('Data views', Icons.grid_on_outlined),
+  editor('SQL editor', Icons.code);
 
   const SettingsCategory(this.label, this.icon);
 
@@ -116,6 +121,20 @@ final settingEntries = <SettingEntry>[
     ),
   SettingEntry(
     category: SettingsCategory.appearance,
+    title: 'Interface font',
+    description:
+        'Panels, tabs, menus and dialogs. System default is the desktop\'s '
+        'interface font.',
+    options: const ['System default'],
+    keywords: _fontKeywords,
+    control: (settings, update) => _FontSetting(
+      value: settings.interfaceFont,
+      system: (fonts) => fonts.interface,
+      onChanged: (f) => update(settings.copyWith(interfaceFont: () => f)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
     title: 'Interface font size',
     description:
         'Panels, tabs, menus and dialogs, from ${AppSettings.minFontSize} '
@@ -164,6 +183,20 @@ final settingEntries = <SettingEntry>[
       selected: {settings.tabPlacement},
       onSelectionChanged: (s) =>
           update(settings.copyWith(tabPlacement: s.single)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: 'Font',
+    description:
+        'Text in the data grid. System default is the desktop\'s interface '
+        'font.',
+    options: const ['System default'],
+    keywords: [..._fontKeywords, 'grid', 'table'],
+    control: (settings, update) => _FontSetting(
+      value: settings.gridFont,
+      system: (fonts) => fonts.interface,
+      onChanged: (f) => update(settings.copyWith(gridFont: () => f)),
     ),
   ),
   SettingEntry(
@@ -218,7 +251,43 @@ final settingEntries = <SettingEntry>[
           update(settings.copyWith(pageSize: () => AppSettings.pageSizes[i])),
     ),
   ),
+  SettingEntry(
+    category: SettingsCategory.editor,
+    title: 'Font',
+    description:
+        'The SQL editor and SQL elsewhere: filters, DDL, values. System '
+        'default is the desktop\'s monospace font.',
+    options: const ['System default'],
+    keywords: [..._fontKeywords, 'console', 'code', 'monospace'],
+    control: (settings, update) => _FontSetting(
+      value: settings.editorFont,
+      system: (fonts) => fonts.monospace ?? AppFonts.monospace,
+      onChanged: (f) => update(settings.copyWith(editorFont: () => f)),
+    ),
+  ),
 ];
+
+const _fontKeywords = ['typeface', 'family', 'text'];
+
+/// A [FontChoice] that names the family the system's stands for.
+class _FontSetting extends ConsumerWidget {
+  const _FontSetting({
+    required this.value,
+    required this.system,
+    required this.onChanged,
+  });
+
+  final String? value;
+  final String? Function(SystemFonts fonts) system;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FontChoice(
+    value: value,
+    system: system(ref.watch(systemFontsProvider)),
+    onChanged: onChanged,
+  );
+}
 
 String _themeLabel(ThemeMode mode) => switch (mode) {
   ThemeMode.system => 'System',

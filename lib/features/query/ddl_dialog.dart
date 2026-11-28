@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../state/schema_providers.dart';
 
 /// Shows the statements that create a table or view.
@@ -49,7 +50,7 @@ class DdlDialog extends ConsumerWidget {
                 padding: const EdgeInsets.all(8),
                 child: SelectableText(
                   value,
-                  style: const TextStyle(fontFamily: 'monospace'),
+                  style: TextStyle(fontFamily: AppFonts.of(context).code),
                 ),
               ),
             ),

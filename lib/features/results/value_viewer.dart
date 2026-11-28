@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../core/table_data.dart';
 import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
@@ -32,7 +33,7 @@ class _ValueViewerState extends State<ValueViewer> {
     final cell = widget.cell;
     final colors = theme.colorScheme;
     final mono = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.of(context).code,
       fontSize: 13,
       height: 1.4,
       color: colors.onSurface,

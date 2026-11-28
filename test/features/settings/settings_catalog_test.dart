@@ -21,7 +21,7 @@ void main() {
     expect(found('dark'), ['Theme', 'Dark colour scheme']);
     expect(found('dracula'), ['Dark colour scheme']);
     expect(found('latte'), ['Light colour scheme']);
-    expect(found('interface font'), ['Interface font size']);
+    expect(found('interface font size'), ['Interface font size']);
     expect(found('150%'), ['Interface scale']);
   });
 
@@ -31,11 +31,26 @@ void main() {
   });
 
   test('a search finds the settings of a category by its name', () {
-    expect(found('data views'), ['Font size', 'Row height', 'Page size']);
+    expect(found('data views'), [
+      'Font',
+      'Font size',
+      'Row height',
+      'Page size',
+    ]);
+  });
+
+  test('a search for the console finds the SQL editor font', () {
+    final console = [
+      for (final e in settingEntries)
+        if (e.matches('console')) e,
+    ];
+    expect(console.map((e) => (e.category, e.title)), [
+      (SettingsCategory.editor, 'Font'),
+    ]);
   });
 
   test('every word of a search must match', () {
-    expect(found('grid text'), ['Font size']);
+    expect(found('grid text'), ['Font', 'Font size']);
     expect(found('grid zoom'), isEmpty);
   });
 

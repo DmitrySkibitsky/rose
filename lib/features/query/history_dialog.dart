@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../state/profiles.dart';
 import '../../storage/app_database.dart';
 
@@ -117,8 +118,8 @@ class _HistoryDialogState extends ConsumerState<HistoryDialog> {
                                     entry.sql.split('\n').first,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
+                                    style: TextStyle(
+                                      fontFamily: AppFonts.of(context).code,
                                     ),
                                   ),
                                   Text(

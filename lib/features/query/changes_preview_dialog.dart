@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../state/table_editor.dart';
 
 /// Shows the statements that would write the pending changes; true when
@@ -60,7 +61,7 @@ class ChangesPreviewDialog extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   child: SelectableText(
                     _script,
-                    style: const TextStyle(fontFamily: 'monospace'),
+                    style: TextStyle(fontFamily: AppFonts.of(context).code),
                   ),
                 ),
               ),

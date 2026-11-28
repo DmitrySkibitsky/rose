@@ -246,6 +246,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
                 ? 'No rows'
                 : 'No rows match the filter',
             fontSize: ref.watch(settingsProvider.select((s) => s.fontSize)),
+            fontFamily: AppFonts.of(context).grid,
             rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
             onSelectionChanged: (s) => setState(() => _selection = s),
             onCopy: _showCopied,
@@ -389,7 +390,7 @@ class _ErrorPanel extends StatelessWidget {
           SelectableText(
             error.message,
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.of(context).code,
               color: theme.colorScheme.error,
             ),
           ),

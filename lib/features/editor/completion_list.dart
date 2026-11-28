@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import 'sql_completion.dart';
 
 /// The list of completions under the caret, shared by the SQL editor and
@@ -100,7 +101,7 @@ class _CompletionListState extends State<CompletionList> {
                     child: Text(
                       s.word,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'monospace'),
+                      style: TextStyle(fontFamily: AppFonts.of(context).code),
                     ),
                   ),
                   Text(

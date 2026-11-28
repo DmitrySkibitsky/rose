@@ -74,6 +74,39 @@ void main() {
     );
   });
 
+  test('the font families survive a restart; the system\'s is null', () {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    ProviderContainer start() {
+      final c = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    final first = start().read(settingsProvider);
+    expect(
+      (first.interfaceFont, first.gridFont, first.editorFont),
+      (null, null, null),
+    );
+    start()
+        .read(settingsProvider.notifier)
+        .update(
+          const AppSettings(gridFont: 'Iosevka', editorFont: 'Fira Code'),
+        );
+    final second = start().read(settingsProvider);
+    expect(
+      (second.interfaceFont, second.gridFont, second.editorFont),
+      (null, 'Iosevka', 'Fira Code'),
+    );
+    expect(
+      second.copyWith(gridFont: () => null).gridFont,
+      isNull,
+      reason: 'a copy can go back to the system font',
+    );
+  });
+
   test('a stored font size outside the range is moved into it', () {
     final db = AppDatabase.inMemory()
       ..setSetting('font_size', '50')

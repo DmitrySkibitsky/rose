@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../../app/app_theme.dart';
 import '../../app/commands.dart';
 import '../../drivers/connection_profile.dart';
 import 'completion_list.dart';
@@ -40,7 +41,7 @@ class SqlEditor extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, top: 8, right: 8, bottom: 8),
       style: CodeEditorStyle(
         fontSize: fontSize,
-        fontFamily: 'monospace',
+        fontFamily: AppFonts.of(context).code,
         fontHeight: 1.45,
         textColor: colors.onSurface,
         hintTextColor: colors.outline,

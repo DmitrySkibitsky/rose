@@ -5,18 +5,26 @@ import '../state/color_themes.dart';
 /// The app's theme in [colorTheme]'s colours. Material roles a palette does
 /// not name come from a scheme seeded with its accent.
 ///
-/// Built once per scheme and size: a new but equal theme on every rebuild
-/// of the app would still differ by its [CodeColors] and rebuild every
-/// widget that reads the theme.
+/// Built once per scheme, size and fonts: a new but equal theme on every
+/// rebuild of the app would still differ by its [CodeColors] and rebuild
+/// every widget that reads the theme.
 ///
 /// [fontSize] is the body text's size in logical pixels; other text keeps
-/// its proportion to it (see [UiFont]).
-ThemeData appTheme(ColorTheme colorTheme, {double fontSize = UiFont.base}) =>
-    _themes[(colorTheme, fontSize)] ??= _build(colorTheme, fontSize);
+/// its proportion to it (see [UiFont]). The interface text is in
+/// [fonts]' interface family.
+ThemeData appTheme(
+  ColorTheme colorTheme, {
+  double fontSize = UiFont.base,
+  AppFonts fonts = const AppFonts(),
+}) => _themes[(colorTheme, fontSize, fonts)] ??= _build(
+  colorTheme,
+  fontSize,
+  fonts,
+);
 
-final _themes = <(ColorTheme, double), ThemeData>{};
+final _themes = <(ColorTheme, double, AppFonts), ThemeData>{};
 
-ThemeData _build(ColorTheme colorTheme, double fontSize) {
+ThemeData _build(ColorTheme colorTheme, double fontSize, AppFonts fonts) {
   final p = colorTheme.palette;
   final brightness = colorTheme.brightness;
   // Dark surfaces need bigger steps to look apart.
@@ -72,6 +80,7 @@ ThemeData _build(ColorTheme colorTheme, double fontSize) {
   );
   final theme = ThemeData(
     colorScheme: colors,
+    fontFamily: fonts.interface,
     visualDensity: VisualDensity.compact,
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: p.accent,
@@ -146,7 +155,7 @@ ThemeData _build(ColorTheme colorTheme, double fontSize) {
       ),
     ),
     dividerTheme: DividerThemeData(color: colors.outlineVariant),
-    extensions: [CodeColors.of(p), UiFont(fontSize)],
+    extensions: [CodeColors.of(p), UiFont(fontSize), fonts],
   );
   // A theme's text styles get their sizes only in Theme.of, merged from the
   // typography's geometry; merged here first, they can be scaled.
@@ -187,6 +196,48 @@ class UiFont extends ThemeExtension<UiFont> {
   @override
   UiFont lerp(UiFont? other, double t) =>
       other == null ? this : UiFont(size + (other.size - size) * t);
+}
+
+/// Font families of the interface, the data grid and SQL text (the editor,
+/// DDL, values), as the settings and the desktop pick them.
+@immutable
+class AppFonts extends ThemeExtension<AppFonts> {
+  const AppFonts({this.interface, this.grid, this.code = monospace});
+
+  /// Fontconfig's alias of the system's default monospace family.
+  static const monospace = 'monospace';
+
+  /// Null is Flutter's default family.
+  final String? interface;
+  final String? grid;
+  final String code;
+
+  /// The families in [context]'s theme; a theme without them (a test's)
+  /// has the defaults.
+  static AppFonts of(BuildContext context) =>
+      Theme.of(context).extension<AppFonts>() ?? const AppFonts();
+
+  @override
+  AppFonts copyWith({String? interface, String? grid, String? code}) =>
+      AppFonts(
+        interface: interface ?? this.interface,
+        grid: grid ?? this.grid,
+        code: code ?? this.code,
+      );
+
+  @override
+  AppFonts lerp(AppFonts? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppFonts &&
+      other.interface == interface &&
+      other.grid == grid &&
+      other.code == code;
+
+  @override
+  int get hashCode => Object.hash(interface, grid, code);
 }
 
 /// Corner radii of the interface, in logical pixels.

@@ -38,6 +38,25 @@ void main() {
     expect(large.extension<UiFont>()!.scale(24), 36);
   });
 
+  test('the interface text takes the interface family', () {
+    const fonts = AppFonts(interface: 'Inter', grid: 'Iosevka');
+    final theme = appTheme(ColorTheme.nord, fonts: fonts);
+    expect(theme.textTheme.bodyMedium!.fontFamily, 'Inter');
+    expect(theme.textTheme.titleSmall!.fontFamily, 'Inter');
+    expect(theme.extension<AppFonts>(), fonts);
+    expect(
+      identical(
+        theme,
+        appTheme(
+          ColorTheme.nord,
+          fonts: const AppFonts(interface: 'Inter', grid: 'Iosevka'),
+        ),
+      ),
+      isTrue,
+      reason: 'equal fonts share the theme',
+    );
+  });
+
   test('a scheme builds its theme once', () {
     expect(
       identical(appTheme(ColorTheme.nord), appTheme(ColorTheme.nord)),

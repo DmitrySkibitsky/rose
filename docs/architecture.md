@@ -189,7 +189,7 @@ As built in M3 (`lib/state/`):
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
-| `settingsProvider` | theme, the light and dark colour schemes, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
+| `settingsProvider` | theme, the light and dark colour schemes, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
 | `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
@@ -255,6 +255,28 @@ The interface font size and the data views' font size are separate settings, eac
 of rows and bars are written for the base size of 14 and pass through `UiFont.scale`, so they grow
 with the text; icons keep their size. A grid row is never lower than its font needs
 (`GridStyle.minRowHeight`), whatever the row height setting says.
+
+### Fonts
+
+The interface, the data grid and the SQL editor each have a font family setting; null, the
+default, is the system's. Flutter's own default on Linux is a fixed list (Roboto, then Ubuntu,
+Cantarell, DejaVu Sans…), not the desktop's font, so the Linux runner answers the
+`wingbase/system_fonts` channel (`linux/runner/system_fonts.cc`): `defaults` reads the
+`font-name` and `monospace-font-name` keys of `org.gnome.desktop.interface`, which desktops
+other than GNOME fill in too, falling back to GTK's `gtk-font-name` for the interface font;
+`families` lists the installed families through Pango, each with whether it is monospaced.
+`main` asks for the defaults before the first frame, so the text never changes font after it;
+the families are listed when the settings first show.
+
+`SystemFonts.resolve` (`lib/app/system_fonts.dart`) turns the settings into `AppFonts`, a theme
+extension: the system default is the desktop's interface font for the interface and the grid,
+and its monospace font for the editor and other SQL text (filters, DDL, value viewer). Without a
+desktop font the interface and the grid keep Flutter's default and SQL text uses fontconfig's
+`monospace` alias. Families are passed to Flutter by name: the engine finds installed fonts
+through fontconfig, and characters a family lacks fall back to other installed fonts. The grid
+takes its family as `GridStyle.fontFamily`, which its glyph atlas and column fitter use.
+`FontChoice` is the picker: a button with the family's name in that family, and a list under it
+that narrows as the user types.
 
 ## Commands and shortcuts
 

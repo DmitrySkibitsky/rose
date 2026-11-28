@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:wingbase/app/controls.dart';
 import 'package:wingbase/app/file_dialogs.dart';
+import 'package:wingbase/app/system_fonts.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_tabs.dart';
 import 'package:wingbase/app/workspace_page.dart';
@@ -19,6 +20,7 @@ import 'package:wingbase/features/editor/sql_highlight.dart';
 import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
+import 'package:wingbase/features/settings/font_choice.dart';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
@@ -666,6 +668,76 @@ void main() {
       expect(
         tester.widget<CodeEditor>(editor()).style!.fontSize,
         AppSettings.defaultFontSize + 1,
+      );
+    });
+
+    testDesktop('the desktop\'s fonts and the chosen ones reach the '
+        'interface, the grid and the editor', (tester) async {
+      db.setSetting('grid_font', 'Iosevka');
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            secretStoreProvider.overrideWithValue(secrets),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+            systemFontsProvider.overrideWithValue(
+              const SystemFonts(interface: 'Inter', monospace: 'Fira Code'),
+            ),
+          ],
+          child: const WingbaseApp(initialDatabase: '/data/shop.sqlite'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await typeSql(tester, 'SELECT * FROM people');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])));
+      fake.finish(rows: 1);
+      await tester.pumpAndSettle();
+
+      final page = tester.element(find.byType(WorkspacePage));
+      expect(Theme.of(page).textTheme.bodyMedium!.fontFamily, 'Inter');
+      expect(
+        tester.widget<DataGrid>(find.byType(DataGrid)).fontFamily,
+        'Iosevka',
+      );
+      expect(
+        tester.widget<CodeEditor>(editor()).style!.fontFamily,
+        'Fira Code',
+      );
+    });
+
+    testDesktop('a font picked in the settings is saved', (tester) async {
+      final container = await pumpApp(
+        tester,
+        overrides: [
+          fontFamiliesProvider.overrideWith(
+            (ref) async => const [
+              FontFamily('DejaVu Sans Mono', monospace: true),
+              FontFamily('Fira Code', monospace: true),
+            ],
+          ),
+        ],
+      );
+      await openSettings(tester);
+      await tester.tap(find.text('SQL editor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FontChoice));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fira Code'));
+      await tester.pumpAndSettle();
+      expect(container.read(settingsProvider).editorFont, 'Fira Code');
+      expect(db.setting('editor_font'), 'Fira Code');
+      expect(
+        container.read(settingsProvider).gridFont,
+        isNull,
+        reason: 'the other fonts stay the system\'s',
       );
     });
 
