@@ -9,7 +9,6 @@ import '../../drivers/schema.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/workspace.dart';
-import '../settings/settings_dialog.dart';
 import '../search/speed_search.dart';
 import 'schema_picker.dart';
 import 'server_source_dialog.dart';
@@ -347,7 +346,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                   IconButton(
                     tooltip: 'Settings (Ctrl+Alt+S)',
                     iconSize: 18,
-                    onPressed: () => showSettingsDialog(context),
+                    onPressed: () =>
+                        ref.read(workspaceProvider.notifier).openSettings(),
                     icon: const Icon(Icons.settings_outlined),
                   ),
                   PopupMenuButton<DriverKind>(

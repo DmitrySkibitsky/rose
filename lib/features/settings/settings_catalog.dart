@@ -1,0 +1,210 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/ui_scale.dart';
+import '../../state/settings.dart';
+import '../query/result_panel.dart';
+
+/// The groups the settings page lists on its left.
+enum SettingsCategory {
+  appearance('Appearance', Icons.palette_outlined),
+  tabs('Tabs', Icons.tab_outlined),
+  dataViews('Data views', Icons.grid_on_outlined);
+
+  const SettingsCategory(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+}
+
+/// One setting as the settings page shows and finds it.
+class SettingEntry {
+  const SettingEntry({
+    required this.category,
+    required this.title,
+    required this.description,
+    required this.options,
+    required this.keywords,
+    required this.control,
+  });
+
+  final SettingsCategory category;
+  final String title;
+  final String description;
+
+  /// The values the control offers, as it shows them: a search for "dark"
+  /// finds the theme.
+  final List<String> options;
+
+  /// Words that find the setting without being shown: "zoom" finds the
+  /// interface scale.
+  final List<String> keywords;
+
+  /// Shows [settings]' value and passes a changed copy to [update].
+  final Widget Function(AppSettings settings, ValueChanged<AppSettings> update)
+  control;
+
+  /// Whether every word of [query] occurs in the category, title,
+  /// description, options or keywords, ignoring case. An empty query
+  /// matches.
+  bool matches(String query) {
+    final words = searchWords(query);
+    if (words.isEmpty) return true;
+    final text = [
+      category.label,
+      title,
+      description,
+      ...options,
+      ...keywords,
+    ].join('\n').toLowerCase();
+    return words.every(text.contains);
+  }
+}
+
+/// The lowercase words of a settings search.
+List<String> searchWords(String query) => query
+    .toLowerCase()
+    .split(RegExp(r'\s+'))
+    .where((w) => w.isNotEmpty)
+    .toList();
+
+const fontSizes = [11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 18.0];
+const rowHeights = [22.0, 24.0, 26.0, 28.0, 32.0, 36.0];
+
+String _percent(double scale) => '${(scale * 100).round()}%';
+
+String _pageSize(int? rows) => rows == null ? 'All' : groupDigits(rows);
+
+/// Every setting, in the order the page shows them.
+final settingEntries = <SettingEntry>[
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: 'Theme',
+    description: 'Light or dark colours, or whichever the system uses.',
+    options: [for (final mode in ThemeMode.values) _themeLabel(mode)],
+    keywords: const ['color', 'colour', 'dark mode', 'night', 'scheme'],
+    control: (settings, update) => SegmentedButton<ThemeMode>(
+      segments: [
+        for (final mode in ThemeMode.values)
+          ButtonSegment(value: mode, label: Text(_themeLabel(mode))),
+      ],
+      selected: {settings.themeMode},
+      onSelectionChanged: (s) => update(settings.copyWith(themeMode: s.single)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: 'Interface scale',
+    description:
+        'The size of the whole interface. Ctrl+= and Ctrl+- zoom, Ctrl+0 '
+        'resets.',
+    options: [for (final s in UiScale.steps) _percent(s)],
+    keywords: const ['zoom', 'magnify', 'dpi', 'bigger', 'smaller'],
+    control: (settings, update) => DropdownButton<double>(
+      value: UiScale.steps.contains(settings.uiScale) ? settings.uiScale : null,
+      items: [
+        for (final s in UiScale.steps)
+          DropdownMenuItem(value: s, child: Text(_percent(s))),
+      ],
+      onChanged: (v) {
+        if (v != null) update(settings.copyWith(uiScale: v));
+      },
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.tabs,
+    title: 'Tab placement',
+    description:
+        'A row of tabs over the open tab, or a resizable column on the '
+        'right.',
+    options: [for (final p in TabPlacement.values) p.label],
+    keywords: const ['position', 'layout', 'side', 'vertical', 'horizontal'],
+    control: (settings, update) => SegmentedButton<TabPlacement>(
+      segments: [
+        for (final p in TabPlacement.values)
+          ButtonSegment(value: p, label: Text(p.label)),
+      ],
+      selected: {settings.tabPlacement},
+      onSelectionChanged: (s) =>
+          update(settings.copyWith(tabPlacement: s.single)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: 'Font size',
+    description: 'Text in the data grid; the SQL editor uses one point more.',
+    options: [for (final v in fontSizes) '${v.round()}'],
+    keywords: const ['text', 'typeface', 'points'],
+    control: (settings, update) => _NumberChoice(
+      value: settings.fontSize,
+      values: fontSizes,
+      onChanged: (v) => update(settings.copyWith(fontSize: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: 'Row height',
+    description: 'The height of a data grid row, in logical pixels.',
+    options: [for (final v in rowHeights) '${v.round()}'],
+    keywords: const ['line', 'spacing', 'density', 'compact'],
+    control: (settings, update) => _NumberChoice(
+      value: settings.rowHeight,
+      values: rowHeights,
+      onChanged: (v) => update(settings.copyWith(rowHeight: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: 'Page size',
+    description:
+        'Rows a query fetches before it pauses; a table tab can pick its '
+        'own.',
+    options: [for (final rows in AppSettings.pageSizes) _pageSize(rows)],
+    keywords: const ['limit', 'fetch', 'pagination', 'paging', 'results'],
+    control: (settings, update) => DropdownButton<int>(
+      // The items' values are indexes into the sizes: null, the size of
+      // every row, would mean no item is picked.
+      value: switch (AppSettings.pageSizes.indexOf(settings.pageSize)) {
+        < 0 => null,
+        final index => index,
+      },
+      items: [
+        for (final (i, rows) in AppSettings.pageSizes.indexed)
+          DropdownMenuItem(value: i, child: Text(_pageSize(rows))),
+      ],
+      onChanged: (i) {
+        if (i == null) return;
+        update(settings.copyWith(pageSize: () => AppSettings.pageSizes[i]));
+      },
+    ),
+  ),
+];
+
+String _themeLabel(ThemeMode mode) => switch (mode) {
+  ThemeMode.system => 'System',
+  ThemeMode.light => 'Light',
+  ThemeMode.dark => 'Dark',
+};
+
+class _NumberChoice extends StatelessWidget {
+  const _NumberChoice({
+    required this.value,
+    required this.values,
+    required this.onChanged,
+  });
+
+  final double value;
+  final List<double> values;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => DropdownButton<double>(
+    value: values.contains(value) ? value : null,
+    items: [
+      for (final v in values)
+        DropdownMenuItem(value: v, child: Text('${v.round()}')),
+    ],
+    onChanged: (v) {
+      if (v != null) onChanged(v);
+    },
+  );
+}

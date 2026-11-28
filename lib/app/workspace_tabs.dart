@@ -7,6 +7,7 @@ import '../core/fuzzy_match.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../features/search/speed_search.dart';
+import '../features/settings/settings_page.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
@@ -179,6 +180,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
                   child: switch (tab) {
                     ConsoleTab() => ConsoleView(tab: tab),
                     TableTab() => TableDataView(tab: tab),
+                    SettingsTab() => SettingsPage(tab: tab),
                   },
                 ),
               ),
@@ -748,7 +750,11 @@ class _TabTile extends ConsumerWidget {
           child: Row(
             children: [
               Icon(
-                tab is TableTab ? Icons.table_chart_outlined : Icons.terminal,
+                switch (tab) {
+                  ConsoleTab() => Icons.terminal,
+                  TableTab() => Icons.table_chart_outlined,
+                  SettingsTab() => Icons.settings_outlined,
+                },
                 size: 15,
                 color: colors.onSurfaceVariant,
               ),

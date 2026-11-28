@@ -166,7 +166,7 @@ void main() {
         ),
       );
       final container = await pumpApp(tester, database: 'prod');
-      expect(container.read(workspaceProvider).active!.profile.id, 'pg:1');
+      expect(container.read(workspaceProvider).activeProfile!.id, 'pg:1');
       expect(db.profiles(), hasLength(1));
     });
 
@@ -411,36 +411,94 @@ void main() {
   });
 
   group('settings', () {
-    testDesktop('Ctrl+Alt+S opens the settings', (tester) async {
-      await pumpApp(tester);
+    Future<void> openSettings(WidgetTester tester) async {
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
-      expect(find.text('Settings'), findsOneWidget);
+    }
+
+    testDesktop('Ctrl+Alt+S opens the settings in a tab of their own', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      container
+          .read(workspaceProvider.notifier)
+          .openConsole(db.profiles().single);
+      await tester.pumpAndSettle();
+      await openSettings(tester);
+      expect(container.read(workspaceProvider).active, isA<SettingsTab>());
+      expect(find.text('Settings'), findsOneWidget, reason: 'the tab');
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
       expect(db.setting('theme'), 'dark');
+
+      container.read(workspaceProvider.notifier).cycle(1);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Settings (Ctrl+Alt+S)'));
+      await tester.pumpAndSettle();
+      final tabs = container.read(workspaceProvider).tabs;
+      expect(tabs.whereType<SettingsTab>(), hasLength(1));
+      expect(container.read(workspaceProvider).active, isA<SettingsTab>());
+    });
+
+    testDesktop('the settings show one category at a time', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      expect(find.text('Theme'), findsOneWidget);
+      expect(find.text('Page size'), findsNothing);
+      await tester.tap(find.text('Data views'));
+      await tester.pumpAndSettle();
+      expect(find.text('Theme'), findsNothing);
+      expect(find.text('Page size'), findsOneWidget);
+    });
+
+    testDesktop('a search keeps the categories and settings that match', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      // A hidden keyword: nothing shown says "zoom".
+      await tester.enterText(find.byType(TextField).last, 'zoom');
+      await tester.pumpAndSettle();
+      expect(find.text('Tabs'), findsNothing);
+      expect(
+        find.textContaining('Interface scale', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Theme', findRichText: true), findsNothing);
+
+      // An option of a setting in another category than the chosen one.
+      await tester.enterText(find.byType(TextField).last, 'Right');
+      await tester.pumpAndSettle();
+      expect(find.text('Appearance'), findsNothing);
+      expect(
+        find.textContaining('Tab placement', findRichText: true),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byType(TextField).last, 'nothing like it');
+      await tester.pumpAndSettle();
+      expect(find.text('No settings match "nothing like it"'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Theme', findRichText: true), findsOneWidget);
     });
 
     testDesktop('a table tab starts at the page size from the settings and '
         'can pick its own', (tester) async {
       final container = await pumpApp(tester);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await openSettings(tester);
+      await tester.tap(find.text('Data views'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('1,000'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('500').last);
       await tester.pumpAndSettle();
       expect(db.setting('page_size'), '500');
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
 
       container
           .read(workspaceProvider.notifier)

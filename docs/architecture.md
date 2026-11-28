@@ -189,8 +189,8 @@ As built in M3 (`lib/state/`):
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
-| `settingsProvider` | theme, font size, row height, interface scale, tab placement |
-| `workspaceProvider` | open tabs (consoles, table data) and the active one |
+| `settingsProvider` | theme, font size, row height, interface scale, tab placement, page size |
+| `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
@@ -217,6 +217,16 @@ Dragging a tab moves it, in the row and in the column: the tab becomes active, a
 follows the pointer above the others, the tabs in between step aside, and the move happens on
 release. A drag starts only after 6 pixels, so a click that shakes a little still activates or
 closes a tab.
+
+## Settings
+
+The settings open in a tab (`SettingsTab`, at most one; Ctrl+Alt+S or the gear over the tree):
+a search field over the categories on the left, the chosen category's settings on the right.
+Every change applies and is saved at once. Each setting is a `SettingEntry` in
+`lib/features/settings/settings_catalog.dart`: its category, title, description, the values its
+control offers and keywords it never shows. A search keeps the settings in which every word
+occurs in any of those (or in the category's name), hides the categories left without one and
+marks the words in titles and descriptions; a new setting is an entry there.
 
 ## Commands and shortcuts
 

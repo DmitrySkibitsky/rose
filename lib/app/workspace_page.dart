@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/explorer/explorer_panel.dart';
-import '../features/settings/settings_dialog.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
@@ -65,7 +64,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
   void _newConsole() {
     final workspace = ref.read(workspaceProvider);
     final profile =
-        workspace.active?.profile ?? ref.read(profilesProvider).firstOrNull;
+        workspace.activeProfile ?? ref.read(profilesProvider).firstOrNull;
     if (profile != null) {
       ref.read(workspaceProvider.notifier).openConsole(profile);
     }
@@ -90,7 +89,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
   }
 
   void _refreshSchema() {
-    final profile = ref.read(workspaceProvider).active?.profile;
+    final profile = ref.read(workspaceProvider).activeProfile;
     if (profile != null) ref.invalidate(schemaConnectionProvider(profile.id));
   }
 
@@ -120,7 +119,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
             onInvoke: (_) => _refreshSchema(),
           ),
           OpenSettingsIntent: CallbackAction<OpenSettingsIntent>(
-            onInvoke: (_) => showSettingsDialog(context),
+            onInvoke: (_) => workspace.openSettings(),
           ),
           ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
         },

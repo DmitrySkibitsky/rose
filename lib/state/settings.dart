@@ -6,10 +6,14 @@ import 'profiles.dart';
 /// Where the workspace's tabs are.
 enum TabPlacement {
   /// A row of tabs over the open tab.
-  top,
+  top('Top'),
 
   /// A resizable column of tabs right of the open tab.
-  right,
+  right('Right');
+
+  const TabPlacement(this.label);
+
+  final String label;
 }
 
 class AppSettings {

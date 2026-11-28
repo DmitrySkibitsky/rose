@@ -3,17 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../drivers/connection_profile.dart';
 import 'query_tab.dart';
 
-/// An open tab: a query console or a table's data, on one profile.
+/// An open tab: a query console, a table's data or the settings.
 sealed class WorkspaceTab {
-  const WorkspaceTab({required this.id, required this.profile});
+  const WorkspaceTab({required this.id});
 
   final String id;
-  final ConnectionProfile profile;
 
   String get title;
 }
 
-final class ConsoleTab extends WorkspaceTab {
+/// A tab that works on one data source.
+sealed class ConnectionTab extends WorkspaceTab {
+  const ConnectionTab({required super.id, required this.profile});
+
+  final ConnectionProfile profile;
+}
+
+final class ConsoleTab extends ConnectionTab {
   const ConsoleTab({
     required super.id,
     required super.profile,
@@ -27,7 +33,7 @@ final class ConsoleTab extends WorkspaceTab {
   String get title => number == 1 ? profile.name : '${profile.name} ($number)';
 }
 
-final class TableTab extends WorkspaceTab {
+final class TableTab extends ConnectionTab {
   const TableTab({
     required super.id,
     required super.profile,
@@ -42,6 +48,14 @@ final class TableTab extends WorkspaceTab {
   String get title => schema == null ? table : '$schema.$table';
 }
 
+/// The app's settings; at most one is open.
+final class SettingsTab extends WorkspaceTab {
+  const SettingsTab({required super.id});
+
+  @override
+  String get title => 'Settings';
+}
+
 class Workspace {
   const Workspace({this.tabs = const [], this.activeId});
 
@@ -49,6 +63,12 @@ class Workspace {
   final String? activeId;
 
   WorkspaceTab? get active => tabs.where((t) => t.id == activeId).firstOrNull;
+
+  /// The data source of the active tab, if it has one.
+  ConnectionProfile? get activeProfile => switch (active) {
+    ConnectionTab(:final profile) => profile,
+    SettingsTab() || null => null,
+  };
 }
 
 final workspaceProvider = NotifierProvider<WorkspaceNotifier, Workspace>(
@@ -98,6 +118,18 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       table: table,
       schema: schema,
     );
+    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    return tab;
+  }
+
+  /// Shows the settings, reusing their tab if it is already open.
+  SettingsTab openSettings() {
+    final existing = state.tabs.whereType<SettingsTab>().firstOrNull;
+    if (existing != null) {
+      activate(existing.id);
+      return existing;
+    }
+    final tab = SettingsTab(id: _nextId());
     state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
