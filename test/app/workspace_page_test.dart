@@ -544,17 +544,9 @@ void main() {
         );
       }
       final body = headers[0].bottom + 1 + Panel.inset;
-      expect(
-        tester.getRect(find.widgetWithText(NavItem, 'Appearance')).top,
-        body,
-      );
-      expect(
-        tester.getRect(find.widgetWithText(TextField, 'Search tabs')).top,
-        body,
-      );
-      final card = tester.getRect(
+      Rect card(Finder content) => tester.getRect(
         find.ancestor(
-          of: find.text('Theme'),
+          of: content,
           matching: find.byWidgetPredicate(
             (w) =>
                 w is DecoratedBox &&
@@ -562,7 +554,13 @@ void main() {
           ),
         ),
       );
-      expect(card.top, body);
+      expect(card(find.widgetWithText(NavItem, 'Appearance')).top, body);
+      expect(
+        tester.getRect(find.widgetWithText(TextField, 'Search tabs')).top,
+        body,
+      );
+      final settings = card(find.text('Theme'));
+      expect(settings.top, body);
       final title = tester.getRect(
         find.ancestor(
           of: find
@@ -574,8 +572,12 @@ void main() {
           matching: find.byType(PanelHeader),
         ),
       );
-      expect(card.left, title.left + Panel.inset);
-      expect(card.right, title.right - Panel.inset, reason: 'the full width');
+      expect(settings.left, title.left + Panel.inset);
+      expect(
+        settings.right,
+        title.right - Panel.inset,
+        reason: 'the full width',
+      );
     });
 
     testDesktop('a narrow page puts the controls under their text', (

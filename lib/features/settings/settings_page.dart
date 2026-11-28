@@ -204,14 +204,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           body: ListView(
             padding: const EdgeInsets.all(Panel.inset),
             children: [
-              for (final c in categories)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: NavItem(
-                    icon: c.icon,
-                    label: c.label(l),
-                    selected: c == shown,
-                    onTap: () => setState(() => _category = c),
+              if (categories.isNotEmpty)
+                _Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Column(
+                      spacing: 2,
+                      children: [
+                        for (final c in categories)
+                          NavItem(
+                            icon: c.icon,
+                            label: c.label(l),
+                            selected: c == shown,
+                            onTap: () => setState(() => _category = c),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -398,12 +406,7 @@ class _CategoryView extends StatelessWidget {
     final page = ListView(
       padding: const EdgeInsets.all(Panel.inset),
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(Corners.card),
-            border: Border.all(color: colors.outlineVariant),
-          ),
+        _Card(
           child: Column(
             children: [
               for (final (i, row) in rows.indexed) ...[
@@ -448,5 +451,26 @@ class _CategoryView extends StatelessWidget {
       }
     }
     return at.toList()..sort();
+  }
+}
+
+/// A group of rows on the panel: the settings of a category, or the
+/// categories.
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(Corners.card),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: child,
+    );
   }
 }
