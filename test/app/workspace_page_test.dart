@@ -1657,7 +1657,9 @@ void main() {
           .ancestor(
             of: inTree(label),
             matching: find.byWidgetPredicate(
-              (w) => w is Container && w.color != null,
+              (w) =>
+                  w is Container &&
+                  (w.decoration as BoxDecoration?)?.color != null,
             ),
           )
           .evaluate()

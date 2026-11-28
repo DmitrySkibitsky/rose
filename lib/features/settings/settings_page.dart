@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
+import '../../app/controls.dart';
 import '../../app/tab_focus.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
@@ -110,15 +112,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
                 Expanded(
                   child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     children: [
                       for (final c in categories)
-                        ListTile(
-                          dense: true,
-                          visualDensity: VisualDensity.compact,
-                          leading: Icon(c.icon, size: 18),
-                          title: Text(c.label),
-                          selected: c == shown,
-                          onTap: () => setState(() => _category = c),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: NavItem(
+                            icon: c.icon,
+                            label: c.label,
+                            selected: c == shown,
+                            onTap: () => setState(() => _category = c),
+                          ),
                         ),
                     ],
                   ),
@@ -179,7 +183,6 @@ class _SearchField extends StatelessWidget {
                 onPressed: controller.clear,
                 icon: const Icon(Icons.close),
               ),
-        border: const OutlineInputBorder(),
       ),
     ),
   );
@@ -208,45 +211,76 @@ class _CategoryView extends StatelessWidget {
     TextSpan marked(String text) =>
         highlightMatches(text, _positions(text, words), colors);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-      children: [
-        Text(category.label, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        for (final entry in entries)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
-                child: Row(
+    final rows = [
+      for (final entry in entries)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text.rich(
-                            marked(entry.title),
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 2),
-                          Text.rich(
-                            marked(entry.description),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                    Text.rich(
+                      marked(entry.title),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    entry.control(settings, update),
+                    const SizedBox(height: 2),
+                    Text.rich(
+                      marked(entry.description),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
+              const SizedBox(width: 16),
+              entry.control(settings, update),
+            ],
+          ),
+        ),
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 10),
+                  child: Text(
+                    category.label,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(Corners.card),
+                    border: Border.all(color: colors.outlineVariant),
+                  ),
+                  child: Column(
+                    children: [
+                      for (final (i, row) in rows.indexed) ...[
+                        if (i > 0)
+                          const Divider(height: 1, indent: 16, endIndent: 16),
+                        row,
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
+        ),
       ],
     );
   }

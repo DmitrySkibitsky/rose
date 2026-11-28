@@ -11,6 +11,8 @@ import '../features/settings/settings_page.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
+import 'app_theme.dart';
+import 'controls.dart';
 import 'split_view.dart';
 import 'tab_focus.dart';
 
@@ -620,6 +622,7 @@ class _TabLineState extends ConsumerState<_TabLine> {
               child: Material(
                 elevation: 4,
                 color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(Corners.item),
                 child: widget.tile(widget.tabs[drag.from]),
               ),
             ),
@@ -664,9 +667,14 @@ class _TabTile extends ConsumerWidget {
   /// In the column on the right: the title is cut to the column's width.
   final bool vertical;
 
-  static const _leftPadding = 12.0;
+  /// Space around a tile, along the line and across it.
+  static const _gap = 3.0;
+  static const _leftPadding = 10.0;
   static const _iconWidth = 15.0 + 6;
   static const _closeWidth = 4.0 + 24 + 4;
+
+  /// A tile's width besides its title's.
+  static const _chrome = 2 * _gap + _leftPadding + _iconWidth + _closeWidth;
 
   /// The width a tile needs to show [title] whole, within limits that keep
   /// a long title from taking the window.
@@ -680,8 +688,7 @@ class _TabTile extends ConsumerWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final width =
-        _leftPadding + _iconWidth + painter.width.ceilToDouble() + _closeWidth;
+    final width = _chrome + painter.width.ceilToDouble();
     painter.dispose();
     return width.clamp(140.0, 420.0);
   }
@@ -691,11 +698,12 @@ class _TabTile extends ConsumerWidget {
     final workspace = ref.read(workspaceProvider.notifier);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final marker = BorderSide(
-      width: 2,
-      color: active ? colors.primary : Colors.transparent,
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Corners.item),
+      side: active && focused
+          ? BorderSide(color: colors.chosenItemBorder)
+          : BorderSide.none,
     );
-    final divider = BorderSide(color: colors.outlineVariant);
     final title = tabTitle(ref, tab);
     final text = Text.rich(
       highlightMatches(
@@ -706,18 +714,17 @@ class _TabTile extends ConsumerWidget {
       maxLines: 1,
       softWrap: false,
       overflow: vertical ? TextOverflow.ellipsis : TextOverflow.clip,
-      style: theme.textTheme.bodyMedium,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: active ? colors.onSurface : colors.onSurfaceVariant,
+        fontWeight: active ? FontWeight.w600 : null,
+      ),
     );
     final Widget label = vertical
         ? Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final cut =
-                    widthFor(context, title) -
-                        _leftPadding -
-                        _iconWidth -
-                        _closeWidth >
-                    constraints.maxWidth;
+                    widthFor(context, title) - _chrome > constraints.maxWidth;
                 return cut ? Tooltip(message: title, child: text) : text;
               },
             ),
@@ -728,51 +735,45 @@ class _TabTile extends ConsumerWidget {
       onPointerDown: (e) {
         if (e.buttons == kMiddleMouseButton) workspace.close(tab.id);
       },
-      child: InkWell(
-        onTap: () => workspace.activate(tab.id),
-        child: Container(
-          height: vertical ? 30 : null,
-          // The left marker of a vertical tab is part of its padding.
-          padding: EdgeInsets.only(
-            left: vertical ? _leftPadding - 2 : _leftPadding,
-            right: 4,
-          ),
-          decoration: BoxDecoration(
-            color: !active
-                ? null
-                : focused
-                ? colors.primary.withValues(alpha: 0.16)
-                : colors.surface,
-            border: vertical
-                ? Border(left: marker, bottom: divider)
-                : Border(bottom: marker, right: divider),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                switch (tab) {
-                  ConsoleTab() => Icons.terminal,
-                  TableTab() => Icons.table_chart_outlined,
-                  SettingsTab() => Icons.settings_outlined,
-                },
-                size: 15,
-                color: colors.onSurfaceVariant,
+      child: Padding(
+        padding: const EdgeInsets.all(_gap),
+        child: Material(
+          color: active ? colors.chosenItem : Colors.transparent,
+          shape: shape,
+          child: InkWell(
+            customBorder: shape,
+            onTap: () => workspace.activate(tab.id),
+            child: Container(
+              height: vertical ? 30 - 2 * _gap : null,
+              padding: const EdgeInsets.only(left: _leftPadding, right: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    switch (tab) {
+                      ConsoleTab() => Icons.terminal,
+                      TableTab() => Icons.table_chart_outlined,
+                      SettingsTab() => Icons.settings_outlined,
+                    },
+                    size: 15,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  label,
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Close (Ctrl+F4)',
+                    iconSize: 14,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 24,
+                      height: 24,
+                    ),
+                    onPressed: () => workspace.close(tab.id),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
-              label,
-              const SizedBox(width: 4),
-              IconButton(
-                tooltip: 'Close (Ctrl+F4)',
-                iconSize: 14,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 24,
-                  height: 24,
-                ),
-                onPressed: () => workspace.close(tab.id),
-                icon: const Icon(Icons.close),
-              ),
-            ],
+            ),
           ),
         ),
       ),

@@ -54,6 +54,19 @@ ThemeData _build(ColorTheme colorTheme) {
         onInverseSurface: p.background,
         surfaceTint: p.accent,
       );
+  final control = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(Corners.control),
+  );
+  final buttons = ButtonStyle(shape: WidgetStatePropertyAll(control));
+  OutlineInputBorder field(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Corners.control),
+        borderSide: BorderSide(color: color, width: width),
+      );
+  final menu = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(Corners.control),
+    side: BorderSide(color: colors.outlineVariant),
+  );
   return ThemeData(
     colorScheme: colors,
     visualDensity: VisualDensity.compact,
@@ -62,8 +75,88 @@ ThemeData _build(ColorTheme colorTheme) {
       selectionColor: p.selection,
       selectionHandleColor: p.accent,
     ),
+    // These borders win over a field's own `border`: a field without a
+    // frame sets `enabledBorder` and `focusedBorder` to InputBorder.none.
+    inputDecorationTheme: InputDecorationThemeData(
+      border: field(colors.outlineVariant),
+      enabledBorder: field(colors.outlineVariant),
+      focusedBorder: field(colors.primary, 1.5),
+      errorBorder: field(colors.error),
+      focusedErrorBorder: field(colors.error, 1.5),
+    ),
+    textButtonTheme: TextButtonThemeData(style: buttons),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: buttons),
+    filledButtonTheme: FilledButtonThemeData(style: buttons),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: buttons),
+    iconButtonTheme: IconButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Corners.item),
+          ),
+        ),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(control),
+        side: WidgetStatePropertyAll(BorderSide(color: colors.outlineVariant)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      shape: menu,
+      color: colors.surfaceContainerLow,
+      elevation: 3,
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        shape: WidgetStatePropertyAll(menu),
+        backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLow),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.card),
+      ),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.card),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.item),
+      ),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: colors.inverseSurface,
+        borderRadius: BorderRadius.circular(Corners.item),
+      ),
+    ),
+    dividerTheme: DividerThemeData(color: colors.outlineVariant),
     extensions: [CodeColors.of(p)],
   );
+}
+
+/// Corner radii of the interface, in logical pixels.
+abstract final class Corners {
+  /// Buttons, fields, drop-downs and menus.
+  static const control = 8.0;
+
+  /// An item of a list: a tab, a tree node, a settings category.
+  static const item = 6.0;
+
+  /// A group of rows, such as the settings of a category, and dialogs.
+  static const card = 10.0;
 }
 
 Color _onColor(Color background) =>

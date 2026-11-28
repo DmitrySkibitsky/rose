@@ -238,6 +238,17 @@ scheme seeded with the accent) and hands the syntax colours to the SQL editor as
 `CodeColors` theme extension. The grid takes its colours from the `ColorScheme`, so it needs
 nothing of its own. A new scheme is a new value of the enum.
 
+## Visual style
+
+Controls are rounded and flat rather than Material's underlined fields and pill buttons:
+`appTheme` (`lib/app/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
+tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups and dialogs).
+`lib/app/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
+that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. The
+chosen item of a list (the active tab, the selected tree node, the settings category shown) is a
+rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has
+the keyboard. The settings of a category sit in one bordered group, a row per setting.
+
 ## Commands and shortcuts
 
 User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Shortcuts`. One

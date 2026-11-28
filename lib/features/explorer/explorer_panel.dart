@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
+import '../../app/controls.dart';
 import '../../core/fuzzy_match.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
@@ -774,13 +776,17 @@ class _TreeRow extends StatelessWidget {
             : (d) => onSecondaryTap!(d.globalPosition),
         child: Container(
           height: 24,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
           // Dimmer while another part of the window has the keyboard.
-          color: !selected
+          decoration: !selected
               ? null
-              : scope.focused
-              ? colors.primary.withValues(alpha: 0.16)
-              : colors.onSurface.withValues(alpha: 0.08),
-          padding: EdgeInsets.only(left: 4.0 + level * 16),
+              : BoxDecoration(
+                  borderRadius: BorderRadius.circular(Corners.item),
+                  color: scope.focused
+                      ? colors.chosenItem
+                      : colors.onSurface.withValues(alpha: 0.08),
+                ),
+          padding: EdgeInsets.only(left: level * 16.0),
           child: Row(
             children: [
               SizedBox(

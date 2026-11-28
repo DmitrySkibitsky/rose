@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/controls.dart';
 import '../../app/ui_scale.dart';
 import '../../state/color_themes.dart';
 import '../../state/settings.dart';
@@ -84,6 +85,7 @@ final settingEntries = <SettingEntry>[
     options: [for (final mode in ThemeMode.values) _themeLabel(mode)],
     keywords: const ['color', 'colour', 'dark mode', 'night', 'scheme'],
     control: (settings, update) => SegmentedButton<ThemeMode>(
+      showSelectedIcon: false,
       segments: [
         for (final mode in ThemeMode.values)
           ButtonSegment(value: mode, label: Text(_themeLabel(mode))),
@@ -121,15 +123,13 @@ final settingEntries = <SettingEntry>[
         'resets.',
     options: [for (final s in UiScale.steps) _percent(s)],
     keywords: const ['zoom', 'magnify', 'dpi', 'bigger', 'smaller'],
-    control: (settings, update) => DropdownButton<double>(
+    control: (settings, update) => SelectBox<double>(
       value: UiScale.steps.contains(settings.uiScale) ? settings.uiScale : null,
       items: [
         for (final s in UiScale.steps)
           DropdownMenuItem(value: s, child: Text(_percent(s))),
       ],
-      onChanged: (v) {
-        if (v != null) update(settings.copyWith(uiScale: v));
-      },
+      onChanged: (v) => update(settings.copyWith(uiScale: v)),
     ),
   ),
   SettingEntry(
@@ -141,6 +141,7 @@ final settingEntries = <SettingEntry>[
     options: [for (final p in TabPlacement.values) p.label],
     keywords: const ['position', 'layout', 'side', 'vertical', 'horizontal'],
     control: (settings, update) => SegmentedButton<TabPlacement>(
+      showSelectedIcon: false,
       segments: [
         for (final p in TabPlacement.values)
           ButtonSegment(value: p, label: Text(p.label)),
@@ -182,7 +183,7 @@ final settingEntries = <SettingEntry>[
         'own.',
     options: [for (final rows in AppSettings.pageSizes) _pageSize(rows)],
     keywords: const ['limit', 'fetch', 'pagination', 'paging', 'results'],
-    control: (settings, update) => DropdownButton<int>(
+    control: (settings, update) => SelectBox<int>(
       // The items' values are indexes into the sizes: null, the size of
       // every row, would mean no item is picked.
       value: switch (AppSettings.pageSizes.indexOf(settings.pageSize)) {
@@ -193,10 +194,8 @@ final settingEntries = <SettingEntry>[
         for (final (i, rows) in AppSettings.pageSizes.indexed)
           DropdownMenuItem(value: i, child: Text(_pageSize(rows))),
       ],
-      onChanged: (i) {
-        if (i == null) return;
-        update(settings.copyWith(pageSize: () => AppSettings.pageSizes[i]));
-      },
+      onChanged: (i) =>
+          update(settings.copyWith(pageSize: () => AppSettings.pageSizes[i])),
     ),
   ),
 ];
@@ -225,7 +224,7 @@ class _ColorThemeChoice extends StatelessWidget {
   final ValueChanged<ColorTheme> onChanged;
 
   @override
-  Widget build(BuildContext context) => DropdownButton<ColorTheme>(
+  Widget build(BuildContext context) => SelectBox<ColorTheme>(
     value: value,
     items: [
       for (final t in ColorTheme.of(brightness))
@@ -241,9 +240,7 @@ class _ColorThemeChoice extends StatelessWidget {
           ),
         ),
     ],
-    onChanged: (t) {
-      if (t != null) onChanged(t);
-    },
+    onChanged: onChanged,
   );
 }
 
@@ -259,7 +256,7 @@ class _PaletteSample extends StatelessWidget {
     decoration: BoxDecoration(
       color: palette.background,
       border: Border.all(color: palette.border),
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(4),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -293,14 +290,12 @@ class _NumberChoice extends StatelessWidget {
   final ValueChanged<double> onChanged;
 
   @override
-  Widget build(BuildContext context) => DropdownButton<double>(
+  Widget build(BuildContext context) => SelectBox<double>(
     value: values.contains(value) ? value : null,
     items: [
       for (final v in values)
         DropdownMenuItem(value: v, child: Text('${v.round()}')),
     ],
-    onChanged: (v) {
-      if (v != null) onChanged(v);
-    },
+    onChanged: onChanged,
   );
 }

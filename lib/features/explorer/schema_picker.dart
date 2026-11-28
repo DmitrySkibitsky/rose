@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../../drivers/connection_profile.dart';
 import '../../state/profiles.dart';
 
@@ -111,7 +112,7 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
     );
     return Material(
       elevation: 8,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(Corners.control),
       color: theme.colorScheme.surfaceContainer,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -129,7 +130,6 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
                 hintText: 'Search',
                 prefixIcon: Icon(Icons.search, size: 18),
                 prefixIconConstraints: BoxConstraints(minWidth: 32),
-                border: OutlineInputBorder(),
               ),
             ),
           ),
