@@ -3,6 +3,7 @@ import 'package:re_editor/re_editor.dart';
 
 import '../../app/commands.dart';
 import '../../drivers/connection_profile.dart';
+import 'sql_completion.dart';
 import 'sql_highlight.dart';
 import 'text_positions.dart';
 
@@ -15,6 +16,7 @@ class SqlEditor extends StatelessWidget {
     required this.focusNode,
     required this.driver,
     required this.fontSize,
+    this.completion,
   });
 
   final CodeLineEditingController controller;
@@ -22,11 +24,14 @@ class SqlEditor extends StatelessWidget {
   final DriverKind driver;
   final double fontSize;
 
+  /// Where completion finds tables and columns; none disables it.
+  final CompletionSource? completion;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return CodeEditor(
+    final editor = CodeEditor(
       controller: controller,
       focusNode: focusNode,
       shortcutsActivatorsBuilder: const _AppFirstShortcuts(),
@@ -54,6 +59,13 @@ class SqlEditor extends StatelessWidget {
               fontSize: fontSize - 1,
             ),
           ),
+    );
+    final source = completion;
+    if (source == null) return editor;
+    return CodeAutocomplete(
+      viewBuilder: _completionPopup,
+      promptsBuilder: SqlPromptsBuilder(controller, driver, source),
+      child: editor,
     );
   }
 }
@@ -117,6 +129,182 @@ extension SqlEditing on CodeLineEditingController {
       baseOffset: from.column,
       extentIndex: to.line,
       extentOffset: to.column,
+    );
+  }
+}
+
+/// Offers completions from [source] for the statement around the caret,
+/// read from the whole editor text (aliases may come after the caret).
+class SqlPromptsBuilder implements CodeAutocompletePromptsBuilder {
+  SqlPromptsBuilder(this.controller, this.driver, this.source);
+
+  final CodeLineEditingController controller;
+  final DriverKind driver;
+  final CompletionSource source;
+
+  @override
+  CodeAutocompleteEditingValue? build(
+    BuildContext context,
+    CodeLine codeLine,
+    CodeLineSelection selection,
+  ) {
+    if (!selection.isCollapsed) return null;
+    final text = controller.text;
+    final caret = controller.caretOffset;
+    final statement = statementAt(splitStatements(driver, text), caret);
+    // A statement being typed after the last one may not be split off yet.
+    final start = statement == null || caret > statement.end
+        ? 0
+        : statement.start;
+    final end = statement == null || caret > statement.end
+        ? text.length
+        : statement.end;
+    final sql = text.substring(start, end);
+    final suggestions = suggest(
+      statement: sql,
+      caret: caret - start,
+      source: source,
+      keywords: sqlKeywords,
+    );
+    if (suggestions.isEmpty) return null;
+    return CodeAutocompleteEditingValue(
+      input: wordAt(sql, caret - start).input,
+      prompts: [for (final s in suggestions.take(50)) _SuggestionPrompt(s)],
+      index: 0,
+    );
+  }
+}
+
+class _SuggestionPrompt extends CodePrompt {
+  _SuggestionPrompt(this.suggestion) : super(word: suggestion.word);
+
+  final Suggestion suggestion;
+
+  @override
+  CodeAutocompleteResult get autocomplete =>
+      CodeAutocompleteResult.fromWord(word);
+
+  @override
+  bool match(String input) => true;
+}
+
+PreferredSizeWidget _completionPopup(
+  BuildContext context,
+  ValueNotifier<CodeAutocompleteEditingValue> notifier,
+  ValueChanged<CodeAutocompleteResult> onSelected,
+) {
+  const rowHeight = 26.0;
+  final rows = notifier.value.prompts.length.clamp(1, 8);
+  return PreferredSize(
+    preferredSize: Size(360, rows * rowHeight + 8),
+    child: _CompletionList(
+      notifier: notifier,
+      onSelected: onSelected,
+      rowHeight: rowHeight,
+    ),
+  );
+}
+
+class _CompletionList extends StatefulWidget {
+  const _CompletionList({
+    required this.notifier,
+    required this.onSelected,
+    required this.rowHeight,
+  });
+
+  final ValueNotifier<CodeAutocompleteEditingValue> notifier;
+  final ValueChanged<CodeAutocompleteResult> onSelected;
+  final double rowHeight;
+
+  @override
+  State<_CompletionList> createState() => _CompletionListState();
+}
+
+class _CompletionListState extends State<_CompletionList> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.notifier.addListener(_keepSelectedVisible);
+  }
+
+  @override
+  void dispose() {
+    widget.notifier.removeListener(_keepSelectedVisible);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _keepSelectedVisible() {
+    if (!_scroll.hasClients) return;
+    final top = widget.notifier.value.index * widget.rowHeight;
+    final view = _scroll.position.viewportDimension;
+    if (top < _scroll.offset) {
+      _scroll.jumpTo(top);
+    } else if (top + widget.rowHeight > _scroll.offset + view) {
+      _scroll.jumpTo(top + widget.rowHeight - view);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Material(
+      elevation: 6,
+      borderRadius: BorderRadius.circular(6),
+      color: colors.surfaceContainerHigh,
+      child: ValueListenableBuilder(
+        valueListenable: widget.notifier,
+        builder: (context, value, _) => ListView.builder(
+          controller: _scroll,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          itemExtent: widget.rowHeight,
+          itemCount: value.prompts.length,
+          itemBuilder: (context, i) {
+            final prompt = value.prompts[i] as _SuggestionPrompt;
+            final s = prompt.suggestion;
+            return InkWell(
+              onTap: () =>
+                  widget.onSelected(value.copyWith(index: i).autocomplete),
+              child: Container(
+                color: i == value.index
+                    ? colors.primary.withValues(alpha: 0.18)
+                    : null,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      switch (s.kind) {
+                        SuggestionKind.keyword => Icons.code,
+                        SuggestionKind.table => Icons.table_chart_outlined,
+                        SuggestionKind.column => Icons.view_column_outlined,
+                      },
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        s.word,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: 'monospace'),
+                      ),
+                    ),
+                    Text(
+                      s.detail,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
