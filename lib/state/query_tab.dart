@@ -13,6 +13,12 @@ import 'profiles.dart';
 
 enum QueryStatus { idle, running, paused, finished, cancelled, failed }
 
+/// What a table tab adds to its SELECT: SQL written by the user, empty for
+/// none.
+typedef TableFilter = ({String where, String orderBy});
+
+const noTableFilter = (where: '', orderBy: '');
+
 /// What a query tab shows: its connection and the result of its last
 /// query.
 class QueryTabState {
@@ -26,6 +32,8 @@ class QueryTabState {
     this.rowsFetched = 0,
     this.finished,
     this.error,
+    this.pageSize = defaultFetchLimit,
+    this.filter = noTableFilter,
   });
 
   final ConnectionProfile? profile;
@@ -44,6 +52,13 @@ class QueryTabState {
   /// The failure of the last query, with offsets in the editor text.
   final SqlError? error;
 
+  /// Rows fetched before a query pauses, and per [QueryTabNotifier.fetchMore];
+  /// null fetches every row.
+  final int? pageSize;
+
+  /// A table tab's WHERE and ORDER BY.
+  final TableFilter filter;
+
   bool get isRunning => status == QueryStatus.running;
   bool get isPaused => status == QueryStatus.paused;
 
@@ -57,6 +72,8 @@ class QueryTabState {
     int? rowsFetched,
     QueryFinished? Function()? finished,
     SqlError? Function()? error,
+    int? Function()? pageSize,
+    TableFilter? filter,
   }) => QueryTabState(
     profile: profile ?? this.profile,
     connected: connected ?? this.connected,
@@ -67,6 +84,8 @@ class QueryTabState {
     rowsFetched: rowsFetched ?? this.rowsFetched,
     finished: finished == null ? this.finished : finished(),
     error: error == null ? this.error : error(),
+    pageSize: pageSize == null ? this.pageSize : pageSize(),
+    filter: filter ?? this.filter,
   );
 }
 
@@ -147,19 +166,37 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     _queryDone = Completer<void>();
     state = state.copyWith(status: QueryStatus.running);
     _subscription = connection
-        .execute(sql)
+        .execute(sql, fetchLimit: state.pageSize ?? _everyRow)
         .listen(_onEvent, onError: _onError, onDone: _onDone);
   }
 
-  /// Shows every row of [table] (paged by the fetch limit).
+  /// A fetch limit no result reaches.
+  static const _everyRow = 1 << 62;
+
+  /// Shows the rows of [table] that pass the tab's [QueryTabState.filter],
+  /// a page at a time.
   Future<void> showTable(String table, {String? schema}) async {
     final connection = _connection;
     if (connection == null) return;
+    final filter = state.filter;
     await run(
-      connection.dialect.selectAll(table, schema: schema),
+      connection.dialect.selectAll(
+        table,
+        schema: schema,
+        where: filter.where,
+        orderBy: filter.orderBy,
+      ),
       record: false,
     );
   }
+
+  /// Sets the WHERE and ORDER BY of [showTable]; takes effect on the next
+  /// [showTable].
+  void setFilter(TableFilter filter) => state = state.copyWith(filter: filter);
+
+  /// Sets the page size (null for every row); takes effect on the next
+  /// query.
+  void setPageSize(int? rows) => state = state.copyWith(pageSize: () => rows);
 
   /// The SQL dialect of the open connection.
   SqlDialect? get dialect => _connection?.dialect;
@@ -196,7 +233,15 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   void fetchMore({bool all = false}) {
     if (!state.isPaused) return;
     state = state.copyWith(status: QueryStatus.running);
-    _connection?.fetchMore(limit: all ? null : defaultFetchLimit);
+    _connection?.fetchMore(limit: all ? null : state.pageSize);
+  }
+
+  /// Fetches the rest of a paused result; completes when the query ends.
+  Future<void> fetchAll() async {
+    final done = _queryDone;
+    if (!state.isPaused || done == null) return;
+    fetchMore(all: true);
+    await done.future;
   }
 
   void _onEvent(QueryEvent event) {

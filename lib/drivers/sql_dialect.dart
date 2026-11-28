@@ -15,9 +15,24 @@ abstract class SqlDialect {
       ? quoteIdentifier(table)
       : '${quoteIdentifier(schema)}.${quoteIdentifier(table)}';
 
-  /// A query for every row of [table].
-  String selectAll(String table, {String? schema}) =>
-      'SELECT * FROM ${qualifiedName(table, schema: schema)}';
+  /// A query for the rows of [table]; [where] and [orderBy] are SQL
+  /// written by the user, empty for none.
+  String selectAll(
+    String table, {
+    String? schema,
+    String where = '',
+    String orderBy = '',
+  }) => [
+    'SELECT * FROM ${qualifiedName(table, schema: schema)}',
+    if (where.trim().isNotEmpty) 'WHERE ${where.trim()}',
+    if (orderBy.trim().isNotEmpty) 'ORDER BY ${orderBy.trim()}',
+  ].join(' ');
+
+  /// A query for the number of rows [selectAll] would return.
+  String countAll(String table, {String? schema, String where = ''}) => [
+    'SELECT COUNT(*) FROM ${qualifiedName(table, schema: schema)}',
+    if (where.trim().isNotEmpty) 'WHERE ${where.trim()}',
+  ].join(' ');
 
   /// An INSERT of one row with every column at its default; [target] is
   /// already quoted.

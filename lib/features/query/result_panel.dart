@@ -1,21 +1,41 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../app/commands.dart';
 import '../../state/table_editor.dart';
+import '../results/export_result.dart';
 import '../results/value_viewer.dart';
 import 'changes_preview_dialog.dart';
+
+/// What a table tab's toolbar asks of the result panel under it.
+abstract interface class ResultPanelControls {
+  void addRow();
+  void deleteSelectedRows();
+  Future<void> previewChanges();
+  bool get showValue;
+  void toggleValue();
+}
 
 /// The result of a tab's last query: a status line, then the grid (with
 /// the value panel) or the error.
 class ResultPanel extends ConsumerStatefulWidget {
-  const ResultPanel({super.key, required this.tabId, this.sql, this.editor});
+  const ResultPanel({
+    super.key,
+    required this.tabId,
+    this.sql,
+    this.editor,
+    this.toolbar,
+  });
 
   final String tabId;
+
+  /// Replaces the status line: a table tab's own controls.
+  final Widget Function(ResultPanelControls controls)? toolbar;
 
   /// Makes the rows editable: a table tab's pending changes.
   final TableEditorKey? editor;
@@ -27,7 +47,8 @@ class ResultPanel extends ConsumerStatefulWidget {
   ConsumerState<ResultPanel> createState() => _ResultPanelState();
 }
 
-class _ResultPanelState extends ConsumerState<ResultPanel> {
+class _ResultPanelState extends ConsumerState<ResultPanel>
+    implements ResultPanelControls {
   GridSelection? _selection;
   bool _showValue = false;
   final GlobalKey<DataGridState> _grid = GlobalKey();
@@ -37,7 +58,11 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
     return key == null ? null : ref.read(tableEditorProvider(key).notifier);
   }
 
-  void _toggleValue() => setState(() => _showValue = !_showValue);
+  @override
+  bool get showValue => _showValue;
+
+  @override
+  void toggleValue() => setState(() => _showValue = !_showValue);
 
   void _showCopied(TsvCopy copy) {
     final size = '${copy.rows} × ${copy.columns}';
@@ -61,7 +86,8 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
     return [for (var r = rows.first; r <= rows.last; r++) r];
   }
 
-  void _addRow() {
+  @override
+  void addRow() {
     final row = _editor?.addRow();
     if (row == null) return;
     WidgetsBinding.instance.addPostFrameCallback(
@@ -69,8 +95,12 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
     );
   }
 
-  void _deleteRows(TableEditorState editing) {
-    _editor?.toggleDeleted(_selectedRows(editing.table?.rowCount ?? 0));
+  @override
+  void deleteSelectedRows() {
+    final key = widget.editor;
+    if (key == null) return;
+    final rows = ref.read(tableEditorProvider(key)).table?.rowCount ?? 0;
+    _editor?.toggleDeleted(_selectedRows(rows));
   }
 
   void _setNull(TableEditorState editing) {
@@ -85,15 +115,17 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
     }
   }
 
-  Future<void> _preview(TableEditorState editing) async {
+  @override
+  Future<void> previewChanges() async {
     final editor = _editor;
-    if (editor == null) return;
+    final key = widget.editor;
+    if (editor == null || key == null) return;
     final statements = editor.statements();
     if (statements.isEmpty) return;
     final submit = await showChangesPreview(
       context,
       statements: statements,
-      mode: editing.mode,
+      mode: ref.read(tableEditorProvider(key)).mode,
     );
     if (submit) await editor.submit();
   }
@@ -107,26 +139,22 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
     final panel = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _StatusLine(
-          state: state,
-          onFetchMore: notifier.fetchMore,
-          showValue: _showValue,
-          onToggleValue: _toggleValue,
-        ),
-        if (editing != null) ...[
-          const Divider(height: 1),
-          _EditBar(
-            state: editing,
-            onAddRow: _addRow,
-            onDeleteRows: () => _deleteRows(editing),
-            onRevert: () => _editor?.revert(),
-            onPreview: () => _preview(editing),
-            onSubmit: () => _editor?.submit(),
-            onMode: (m) => _editor?.setMode(m),
-            onFinish: ({required commit}) =>
-                _editor?.finishTransaction(commit: commit),
-          ),
-        ],
+        widget.toolbar?.call(this) ??
+            _StatusLine(
+              state: state,
+              onFetchMore: notifier.fetchMore,
+              showValue: _showValue,
+              onToggleValue: toggleValue,
+              onExport: (format) => exportResult(
+                context,
+                ref,
+                tabId: widget.tabId,
+                name: 'result',
+                format: format,
+                insertTable:
+                    notifier.dialect?.quoteIdentifier('result') ?? 'result',
+              ),
+            ),
         const Divider(height: 1),
         Expanded(child: _body(context, state, editing)),
       ],
@@ -136,11 +164,9 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
       shortcuts: tableEditingShortcuts,
       child: Actions(
         actions: {
-          AddRowIntent: CallbackAction<AddRowIntent>(
-            onInvoke: (_) => _addRow(),
-          ),
+          AddRowIntent: CallbackAction<AddRowIntent>(onInvoke: (_) => addRow()),
           DeleteRowsIntent: CallbackAction<DeleteRowsIntent>(
-            onInvoke: (_) => _deleteRows(editing),
+            onInvoke: (_) => deleteSelectedRows(),
           ),
           SetNullIntent: CallbackAction<SetNullIntent>(
             onInvoke: (_) => _setNull(editing),
@@ -197,7 +223,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
             rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
             onSelectionChanged: (s) => setState(() => _selection = s),
             onCopy: _showCopied,
-            onOpenValue: _toggleValue,
+            onOpenValue: toggleValue,
           ),
         ),
         if (_showValue) ...[
@@ -207,133 +233,11 @@ class _ResultPanelState extends ConsumerState<ResultPanel> {
             child: ValueViewer(
               data: table,
               cell: _selection?.focus,
-              onClose: _toggleValue,
+              onClose: toggleValue,
             ),
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Editing controls of a table tab: rows, pending changes, transaction.
-class _EditBar extends StatelessWidget {
-  const _EditBar({
-    required this.state,
-    required this.onAddRow,
-    required this.onDeleteRows,
-    required this.onRevert,
-    required this.onPreview,
-    required this.onSubmit,
-    required this.onMode,
-    required this.onFinish,
-  });
-
-  final TableEditorState state;
-  final VoidCallback onAddRow;
-  final VoidCallback onDeleteRows;
-  final VoidCallback onRevert;
-  final VoidCallback onPreview;
-  final VoidCallback onSubmit;
-  final ValueChanged<TransactionMode> onMode;
-  final void Function({required bool commit}) onFinish;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final blocked = state.blocked;
-    final error = state.error;
-    final edit = state.canEdit;
-    final pending = state.hasChanges && !state.busy;
-    final count = state.table?.edits.count ?? 0;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: SizedBox(
-        height: 32,
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: 'Add row (Alt+Insert)',
-              iconSize: 18,
-              onPressed: edit ? onAddRow : null,
-              icon: const Icon(Icons.add),
-            ),
-            IconButton(
-              tooltip: 'Delete or restore the selected rows (Ctrl+Y)',
-              iconSize: 18,
-              onPressed: edit ? onDeleteRows : null,
-              icon: const Icon(Icons.remove),
-            ),
-            IconButton(
-              tooltip: 'Revert the changes (Ctrl+Alt+Z)',
-              iconSize: 18,
-              onPressed: pending ? onRevert : null,
-              icon: const Icon(Icons.undo),
-            ),
-            TextButton(
-              onPressed: pending ? onPreview : null,
-              child: const Text('Preview'),
-            ),
-            TextButton(
-              onPressed: pending ? onSubmit : null,
-              child: Text(count == 0 ? 'Submit' : 'Submit ($count)'),
-            ),
-            const SizedBox(width: 8),
-            DropdownButton<TransactionMode>(
-              value: state.mode,
-              isDense: true,
-              underline: const SizedBox(),
-              style: theme.textTheme.bodySmall,
-              items: const [
-                DropdownMenuItem(
-                  value: TransactionMode.auto,
-                  child: Text('Auto-commit'),
-                ),
-                DropdownMenuItem(
-                  value: TransactionMode.manual,
-                  child: Text('Manual commit'),
-                ),
-              ],
-              onChanged: state.inTransaction || state.busy
-                  ? null
-                  : (m) => onMode(m!),
-            ),
-            if (state.inTransaction) ...[
-              const SizedBox(width: 8),
-              Text(
-                'Transaction open',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.tertiary,
-                ),
-              ),
-              TextButton(
-                onPressed: state.busy ? null : () => onFinish(commit: true),
-                child: const Text('Commit'),
-              ),
-              TextButton(
-                onPressed: state.busy ? null : () => onFinish(commit: false),
-                child: const Text('Rollback'),
-              ),
-            ],
-            const SizedBox(width: 12),
-            if (error != null || blocked != null)
-              Expanded(
-                child: Tooltip(
-                  message: error ?? blocked!,
-                  child: Text(
-                    error ?? blocked!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: error != null ? colors.error : colors.outline,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -344,18 +248,20 @@ class _StatusLine extends StatelessWidget {
     required this.onFetchMore,
     required this.showValue,
     required this.onToggleValue,
+    required this.onExport,
   });
 
   final QueryTabState state;
   final void Function({bool all}) onFetchMore;
   final bool showValue;
   final VoidCallback onToggleValue;
+  final ValueChanged<ExportFormat> onExport;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final finished = state.finished;
-    final rows = _count(state.rowsFetched);
+    final rows = groupDigits(state.rowsFetched);
     final parts = <String>[
       switch (state.status) {
         QueryStatus.idle => '',
@@ -364,7 +270,7 @@ class _StatusLine extends StatelessWidget {
         QueryStatus.finished || QueryStatus.cancelled =>
           state.table != null
               ? '$rows rows'
-              : '${_count(finished?.affectedRows ?? 0)} rows affected',
+              : '${groupDigits(finished?.affectedRows ?? 0)} rows affected',
         QueryStatus.failed => 'Failed',
       },
       if (state.status == QueryStatus.cancelled) 'cancelled',
@@ -392,6 +298,10 @@ class _StatusLine extends StatelessWidget {
               ),
             ],
             const Spacer(),
+            ExportButton(
+              enabled: state.table != null && !state.isRunning,
+              onExport: onExport,
+            ),
             IconButton(
               tooltip: 'Value panel (Shift+Enter)',
               iconSize: 18,
@@ -404,16 +314,17 @@ class _StatusLine extends StatelessWidget {
       ),
     );
   }
+}
 
-  static String _count(int n) {
-    final digits = n.toString();
-    final out = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
-      out.write(digits[i]);
-    }
-    return out.toString();
+/// [n] with thousands separated by commas.
+String groupDigits(int n) {
+  final digits = n.toString();
+  final out = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
+    out.write(digits[i]);
   }
+  return out.toString();
 }
 
 class _ErrorPanel extends StatelessWidget {

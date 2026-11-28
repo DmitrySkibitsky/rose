@@ -278,6 +278,28 @@ without a key are read-only: without a key a row cannot be told apart from its d
 - Statements run on the tab's own connection (`QueryTabNotifier.execute`), which leaves the
   shown result alone; a result paused at the fetch limit is closed first.
 
+### The table toolbar
+
+A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
+
+- **Rows**: the row count opens the page size (rows per fetch, `QueryTabState.pageSize`), the
+  next page, all rows and **Count rows**. The count runs on a short-lived connection of its
+  own: the tab's connection may hold a paused result, and counting a large table is slow.
+- **Reload**, **auto-refresh** (a timer that skips a tick while a query runs or changes are
+  pending) and **Stop**.
+- **Editing**: add, delete, revert, preview and submit, and the transaction mode.
+- **DDL** asks the driver (`DatabaseConnection.tableDdl`). SQLite and MariaDB keep the text;
+  PostgreSQL's is put together from the catalog: columns with defaults, identity and generated
+  expressions, constraints, then indexes not behind a constraint.
+- **Export** (`lib/core/table_export.dart`): CSV, TSV, JSON or INSERT statements, of every row.
+  A paused result is fetched to the end first. NULL is an empty unquoted CSV field and an empty
+  string a quoted one, so the two read back apart. Values are the grid's text, so a SQLite
+  blob exports as its preview.
+- **Import** reads CSV or TSV with a header naming the columns and adds the rows as pending
+  inserts: they are checked and written by Submit like rows added by hand.
+- WHERE and ORDER BY are SQL pasted into the table's SELECT (`QueryTabState.filter`), so a
+  reload after a submit keeps them.
+
 ## Platform
 
 Linux first. The runner works around a Flutter 3.50 Wayland deadlock by preferring X11

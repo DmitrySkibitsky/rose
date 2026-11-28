@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:wingbase/app/file_dialogs.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_page.dart';
 import 'package:wingbase/features/editor/sql_editor.dart';
@@ -74,6 +78,7 @@ void main() {
   Future<ProviderContainer> pumpApp(
     WidgetTester tester, {
     String? database = '/data/shop.sqlite',
+    List<Override> overrides = const [],
   }) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
@@ -86,6 +91,7 @@ void main() {
           connectionOpenerProvider.overrideWithValue(
             (_, {password}) async => fake,
           ),
+          ...overrides,
         ],
         child: MaterialApp(home: WorkspacePage(initialDatabase: database)),
       ),
@@ -581,6 +587,172 @@ void main() {
     });
   });
 
+  group('table toolbar', () {
+    /// Opens the people table in a tab and shows two of its rows.
+    Future<ProviderContainer> openPeople(
+      WidgetTester tester, {
+      List<Override> overrides = const [],
+    }) async {
+      final container = await pumpApp(tester, overrides: overrides);
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'people');
+      await tester.pumpAndSettle();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+        ..finish(rows: 2);
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    Future<void> chooseFromMenu(
+      WidgetTester tester,
+      Finder button,
+      String item,
+    ) async {
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .ancestor(
+              of: find.text(item).last,
+              matching: find.byWidgetPredicate((w) => w is PopupMenuEntry),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// Lets file reads and writes started by the app finish: they complete
+    /// outside the test's fake time, one step per pump.
+    Future<void> realIo(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+    }
+
+    testDesktop('WHERE and ORDER BY go into the query on Enter', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id > 1');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'ORDER BY'),
+        'name DESC',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "people" WHERE id > 1 ORDER BY name DESC',
+      );
+    });
+
+    testDesktop('the row count opens the page size', (tester) async {
+      await openPeople(tester);
+      expect(find.text('2 rows'), findsOneWidget);
+      await chooseFromMenu(tester, find.text('2 rows'), '500');
+      expect(fake.lastSql, 'SELECT * FROM "people"');
+      expect(fake.lastFetchLimit, 500);
+    });
+
+    testDesktop('auto-refresh reloads on schedule until turned off', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await chooseFromMenu(tester, find.byTooltip('Auto-refresh'), 'Every 5 s');
+      fake.executed.clear();
+      await tester.pump(const Duration(seconds: 5));
+      expect(fake.executed, ['SELECT * FROM "people"']);
+      fake.finish(rows: 0);
+      await tester.pumpAndSettle();
+
+      await chooseFromMenu(
+        tester,
+        find.byTooltip('Auto-refresh every 5 s'),
+        'Off',
+      );
+      await tester.pump(const Duration(seconds: 10));
+      expect(fake.executed, hasLength(1));
+    });
+
+    testDesktop('DDL shows the statements that create the table', (
+      tester,
+    ) async {
+      fake.ddl = 'CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT);';
+      await openPeople(tester);
+      await tester.tap(find.text('DDL'));
+      await tester.pumpAndSettle();
+      expect(find.text('DDL of people'), findsOneWidget);
+      expect(find.text(fake.ddl), findsOneWidget);
+    });
+
+    testDesktop('export writes the rows to the chosen file', (tester) async {
+      final dir = Directory.systemTemp.createTempSync('wingbase_export_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      String? suggested;
+      await openPeople(
+        tester,
+        overrides: [
+          saveFileChooserProvider.overrideWithValue(({
+            required suggestedName,
+            required label,
+            required extension,
+          }) async {
+            suggested = suggestedName;
+            return '${dir.path}/$suggestedName';
+          }),
+        ],
+      );
+      await tester.tap(find.byTooltip('Export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CSV'));
+      // The file is written with real I/O.
+      await realIo(tester);
+      await tester.pump();
+      expect(suggested, 'people.csv');
+      expect(
+        File('${dir.path}/people.csv').readAsStringSync(),
+        'id,name\n1,Ann\n2,Bo\n',
+      );
+    });
+
+    testDesktop('import adds the rows of a CSV file as new rows', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('wingbase_import_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/more.csv')
+        ..writeAsStringSync('NAME,id\nCy,3\n,4\n');
+      await openPeople(
+        tester,
+        overrides: [
+          openFileChooserProvider.overrideWithValue(
+            ({required label, required extensions}) async => file.path,
+          ),
+        ],
+      );
+      await tester.tap(find.byTooltip('Import rows from a CSV or TSV file'));
+      await realIo(tester);
+      await tester.pumpAndSettle();
+      final grid = tester.widget<DataGrid>(
+        find.descendant(
+          of: find.byType(TableDataView),
+          matching: find.byType(DataGrid),
+        ),
+      );
+      final data = grid.data;
+      expect(data.rowCount, 4);
+      expect([data.format(2, 0), data.format(2, 1)], ['3', 'Cy']);
+      expect(data.isNull(3, 1), isTrue, reason: 'an empty field is NULL');
+      expect(find.text('2'), findsOneWidget, reason: 'the submit badge');
+    });
+  });
+
   group('explorer and tabs', () {
     testDesktop('expanding a data source lists its tables, columns, indexes', (
       tester,
@@ -640,7 +812,7 @@ void main() {
         ..finish(rows: 2)
         ..changesOneRow = (sql) => !sql.startsWith('SELECT');
       await tester.pumpAndSettle();
-      expect(find.text('Submit'), findsOneWidget);
+      expect(find.byTooltip('Submit (Ctrl+Enter)'), findsOneWidget);
 
       tester
           .state<DataGridState>(

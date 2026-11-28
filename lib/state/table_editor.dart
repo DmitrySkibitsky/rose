@@ -185,6 +185,20 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
     return row;
   }
 
+  /// Adds [rows] as new rows: column index → value, a column without an
+  /// entry left to its default. Returns how many were added, or null if
+  /// the table cannot be edited.
+  int? importRows(List<Map<int, String?>> rows) {
+    final table = state.table;
+    if (!state.canEdit || table == null) return null;
+    for (final values in rows) {
+      final row = table.insertRow();
+      values.forEach((column, value) => table.setValue(row, column, value));
+    }
+    _changed();
+    return rows.length;
+  }
+
   /// Marks [rows] for deletion, or restores them if they already are.
   void toggleDeleted(Iterable<int> rows) {
     final table = state.table;
