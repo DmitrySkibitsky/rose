@@ -1401,6 +1401,43 @@ void main() {
       ]);
     });
 
+    testDesktop('a refused change shows its error behind an icon', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      // The tables folder.
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      await doubleClick(tester, find.text('people'));
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])))
+        ..finish(rows: 1)
+        ..changesOneRow = (sql) => !sql.startsWith('UPDATE');
+      await tester.pumpAndSettle();
+      tester
+          .state<DataGridState>(
+            find.descendant(
+              of: find.byType(TableDataView),
+              matching: find.byType(DataGrid),
+            ),
+          )
+          .edit((row: 0, column: 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Anna');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      fake.fail(const SqlError('CHECK constraint failed: name'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('CHECK constraint'), findsNothing);
+      await tester.tap(find.byTooltip(RegExp('CHECK constraint')));
+      await tester.pumpAndSettle();
+      expect(find.text('CHECK constraint failed: name'), findsOneWidget);
+    });
+
     testDesktop('a table without a primary key says why it is read-only', (
       tester,
     ) async {
@@ -1430,7 +1467,12 @@ void main() {
         ..emit(QueryRows(people([(1, 'Ann')])))
         ..finish(rows: 1);
       await tester.pumpAndSettle();
-      expect(find.textContaining('no primary key'), findsOneWidget);
+      expect(find.byTooltip(RegExp('no primary key')), findsOneWidget);
+      expect(
+        find.textContaining('no primary key'),
+        findsNothing,
+        reason: 'a sentence does not fit the toolbar',
+      );
       final add = tester.widget<IconButton>(
         find.byWidgetPredicate(
           (w) => w is IconButton && w.tooltip == 'Add row (Alt+Insert)',

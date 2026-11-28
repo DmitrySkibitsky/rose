@@ -435,6 +435,21 @@ class _Toolbar extends StatelessWidget {
     return 'of ${groupDigits(_offset + _shown)}';
   }
 
+  static Future<void> _showError(BuildContext context, String error) =>
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('The changes were not written'),
+          content: SelectableText(error),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+
   static String _interval(Duration d) =>
       d.inMinutes > 0 ? '${d.inMinutes} min' : '${d.inSeconds} s';
 
@@ -446,7 +461,6 @@ class _Toolbar extends StatelessWidget {
     final edit = editing.canEdit;
     final pending = editing.hasChanges && !editing.busy;
     final count = editing.table?.edits.count ?? 0;
-    final message = editing.error ?? editing.blocked;
     final size = query.page?.size;
     final total = this.total;
     // Another page would drop the pending changes.
@@ -575,6 +589,29 @@ class _Toolbar extends StatelessWidget {
               query.isRunning || query.isPaused ? onStop : null,
             ),
             separator(),
+            // An icon: the toolbar has no room for a sentence, which would
+            // be cut off on a narrow window.
+            if (editing.error case final error?)
+              IconButton(
+                tooltip: error,
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                color: colors.error,
+                onPressed: () => _showError(context, error),
+                icon: const Icon(Icons.error_outline),
+              )
+            else if (editing.blocked case final blocked?)
+              Tooltip(
+                message: blocked,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(
+                    Icons.edit_off_outlined,
+                    size: 18,
+                    color: colors.outline,
+                  ),
+                ),
+              ),
             button(
               'Add row (Alt+Insert)',
               Icons.add,
@@ -662,25 +699,6 @@ class _Toolbar extends StatelessWidget {
               onPressed: controls.toggleValue,
               icon: const Icon(Icons.vertical_split_outlined),
             ),
-            if (message != null) ...[
-              gap,
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Tooltip(
-                  message: message,
-                  child: Text(
-                    message,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: editing.error != null
-                          ? colors.error
-                          : colors.outline,
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),

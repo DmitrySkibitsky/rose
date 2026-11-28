@@ -278,8 +278,10 @@ elsewhere; the workspace is a `FocusScope` inside the shortcuts, so commands kee
 ## Editing data
 
 A table tab's rows are editable when the table has a primary key and the result holds all of
-its columns; otherwise the edit bar says why and nothing can be changed. Views and tables
-without a key are read-only: without a key a row cannot be told apart from its duplicates.
+its columns; otherwise an icon in the edit bar says why in its tooltip, and nothing can be
+changed. Views and tables without a key are read-only: without a key a row cannot be told apart
+from its duplicates. A failed submit shows a red icon there; a click opens the whole error. The
+toolbar holds no sentences: on a narrow window they would be cut off.
 
 - **Pending changes** (`lib/core/table_edits.dart`) are kept beside the rows, not in them:
   `EditedTable` shows the fetched `TableData` with new values in place, new rows after the
