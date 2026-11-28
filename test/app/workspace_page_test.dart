@@ -80,6 +80,7 @@ void main() {
     WidgetTester tester, {
     String? database = '/data/shop.sqlite',
     List<Override> overrides = const [],
+    double scale = 1,
   }) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
@@ -94,7 +95,10 @@ void main() {
           ),
           ...overrides,
         ],
-        child: MaterialApp(home: WorkspacePage(initialDatabase: database)),
+        child: MaterialApp(
+          builder: (_, child) => UiScale(scale: scale, child: child!),
+          home: WorkspacePage(initialDatabase: database),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -1065,6 +1069,13 @@ void main() {
         expect(find.text('1 of 3'), findsOneWidget);
       });
 
+      Finder picker() => find.byType(SchemaPicker);
+      Finder boxes() =>
+          find.descendant(of: picker(), matching: find.byType(Checkbox));
+      List<bool?> ticks(WidgetTester tester) => [
+        for (final box in tester.widgetList<Checkbox>(boxes())) box.value,
+      ];
+
       testDesktop('the count opens a searchable list that adds databases', (
         tester,
       ) async {
@@ -1075,31 +1086,55 @@ void main() {
         await tester.tap(find.text('1 of 3'));
         await tester.pumpAndSettle();
 
-        final picker = find.byType(SchemaPicker);
-        final boxes = find.descendant(
-          of: picker,
-          matching: find.byType(Checkbox),
-        );
-        expect(boxes, findsNWidgets(3));
-        final shop = tester.widget<Checkbox>(boxes.at(1));
-        expect((shop.value, shop.onChanged), (true, null));
+        // The shown database first, then all of them.
+        expect(find.text('Shown databases'), findsOneWidget);
+        expect(ticks(tester), [true, false, true, false]);
+        final shop = tester.widget<Checkbox>(boxes().first);
+        expect(shop.onChanged, isNull, reason: 'the default stays');
 
         await tester.enterText(
-          find.descendant(of: picker, matching: find.byType(TextField)),
+          find.descendant(of: picker(), matching: find.byType(TextField)),
           'STA',
         );
         await tester.pumpAndSettle();
-        expect(boxes, findsOneWidget);
-        await tester.tap(boxes);
+        expect(boxes(), findsOneWidget);
+        await tester.tap(boxes());
         await tester.pumpAndSettle();
         expect(db.profiles().single.shownSchemas, ['staging']);
 
+        await tester.enterText(
+          find.descendant(of: picker(), matching: find.byType(TextField)),
+          '',
+        );
+        await tester.pumpAndSettle();
+        expect(ticks(tester), [
+          true,
+          false,
+          true,
+          true,
+        ], reason: 'a ticked database keeps its place');
+
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
-        expect(picker, findsNothing);
+        expect(picker(), findsNothing);
         expect(schemaRow('staging'), findsOneWidget);
         expect(schemaRow('analytics'), findsNothing);
         expect(find.text('2 of 3'), findsOneWidget);
+      });
+
+      testDesktop('the list opens under the count at any interface scale', (
+        tester,
+      ) async {
+        db.saveProfile(mariadb);
+        await pumpApp(tester, database: null, scale: 1.5);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+        final count = tester.getRect(find.text('1 of 3'));
+        await tester.tap(find.text('1 of 3'));
+        await tester.pumpAndSettle();
+        final list = tester.getRect(picker());
+        expect(list.top, closeTo(count.bottom, 12));
+        expect(list.left, closeTo(count.left, 12));
       });
 
       testDesktop('a tab names the database only when several are shown', (

@@ -596,15 +596,12 @@ class _SchemaCount extends StatelessWidget {
           : 'Schemas to show',
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
-        onTap: () {
-          final box = context.findRenderObject()! as RenderBox;
-          showSchemaPicker(
-            context,
-            anchor: box.localToGlobal(Offset.zero) & box.size,
-            profileId: profile.id,
-            choices: choices,
-          );
-        },
+        onTap: () => showSchemaPicker(
+          context,
+          profileId: profile.id,
+          choices: choices,
+          noun: profile.driver == DriverKind.mariadb ? 'databases' : 'schemas',
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: Text(

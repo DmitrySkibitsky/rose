@@ -4,32 +4,45 @@ import 'package:material_ui/material_ui.dart';
 import '../../drivers/connection_profile.dart';
 import '../../state/profiles.dart';
 
-/// Opens the list of [choices] under [anchor] (global logical pixels) to
-/// pick the schemas the tree shows for [profileId]. Every change is saved
-/// as it is made.
+/// Opens the list of [choices] under the widget of [context] to pick the
+/// schemas the tree shows for [profileId]. Every change is saved as it is
+/// made.
 Future<void> showSchemaPicker(
   BuildContext context, {
-  required Rect anchor,
   required String profileId,
   required List<String> choices,
-}) => showDialog<void>(
-  context: context,
-  barrierColor: Colors.transparent,
-  builder: (_) => CustomSingleChildLayout(
-    delegate: _BelowAnchor(anchor),
-    child: SchemaPicker(profileId: profileId, choices: choices),
-  ),
-);
+  String noun = 'schemas',
+}) {
+  // In the overlay's coordinates: the interface scale sits between the
+  // screen and the navigator.
+  final overlay =
+      Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+  final box = context.findRenderObject()! as RenderBox;
+  final anchor = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+  return showDialog<void>(
+    context: context,
+    barrierColor: Colors.transparent,
+    useSafeArea: false,
+    builder: (_) => CustomSingleChildLayout(
+      delegate: _BelowAnchor(anchor),
+      child: SchemaPicker(profileId: profileId, choices: choices, noun: noun),
+    ),
+  );
+}
 
 class SchemaPicker extends ConsumerStatefulWidget {
   const SchemaPicker({
     super.key,
     required this.profileId,
     required this.choices,
+    this.noun = 'schemas',
   });
 
   final String profileId;
   final List<String> choices;
+
+  /// What the choices are, for the headings: "schemas" or "databases".
+  final String noun;
 
   @override
   ConsumerState<SchemaPicker> createState() => _SchemaPickerState();
@@ -37,6 +50,17 @@ class SchemaPicker extends ConsumerStatefulWidget {
 
 class _SchemaPickerState extends ConsumerState<SchemaPicker> {
   final _search = TextEditingController();
+
+  /// The schemas shown when the picker opened, listed first. A schema
+  /// ticked or unticked meanwhile keeps its place in both lists, so rows
+  /// never move under the pointer.
+  late final List<String> _shownAtOpen = [
+    ...?ref
+        .read(profilesProvider)
+        .where((p) => p.id == widget.profileId)
+        .firstOrNull
+        ?.visibleSchemas(widget.choices),
+  ];
 
   @override
   void dispose() {
@@ -63,10 +87,27 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
     final theme = Theme.of(context);
     final visible = profile.visibleSchemas(widget.choices).toSet();
     final query = _search.text.trim().toLowerCase();
-    final matches = [
-      for (final s in widget.choices)
-        if (s.toLowerCase().contains(query)) s,
-    ];
+    bool matches(String s) => s.toLowerCase().contains(query);
+    final all = widget.choices.where(matches).toList();
+    // Not worth a list of its own when it holds everything.
+    final shown = _shownAtOpen.length < widget.choices.length
+        ? _shownAtOpen.where(matches).toList()
+        : const <String>[];
+    Widget row(String s) => _SchemaRow(
+      name: s,
+      checked: visible.contains(s),
+      isDefault: s == profile.defaultSchema,
+      onChanged: (on) => _set(profile, s, on),
+    );
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+      child: Text(
+        text,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.outline,
+        ),
+      ),
+    );
     return Material(
       elevation: 8,
       borderRadius: BorderRadius.circular(6),
@@ -93,7 +134,7 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
           ),
           const Divider(height: 1),
           Flexible(
-            child: matches.isEmpty
+            child: all.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.all(12),
                     child: Text(
@@ -105,13 +146,13 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
                     shrinkWrap: true,
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     children: [
-                      for (final s in matches)
-                        _SchemaRow(
-                          name: s,
-                          checked: visible.contains(s),
-                          isDefault: s == profile.defaultSchema,
-                          onChanged: (shown) => _set(profile, s, shown),
-                        ),
+                      if (shown.isNotEmpty) ...[
+                        heading('Shown ${widget.noun}'),
+                        ...shown.map(row),
+                        const Divider(height: 9),
+                        heading('All ${widget.noun}'),
+                      ],
+                      ...all.map(row),
                     ],
                   ),
           ),

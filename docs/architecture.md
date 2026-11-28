@@ -223,7 +223,8 @@ tabs on different servers run in parallel. For a server, the schema tree shows i
 and schemas under the profile.
 
 The tree shows the schemas the user picked: the "shown of all" count next to a profile opens a
-searchable list with checkboxes, and the choice is saved with the profile
+searchable list with checkboxes (the schemas shown when it opened first, then all of them; rows
+keep their places while ticked), and the choice is saved with the profile
 (`ConnectionProfile.shownSchemas`). Until a choice is made a MariaDB profile with a default
 database shows only that database, as a connection to one database is meant to; other profiles
 show every schema. The default database is always shown. Under a schema, objects are grouped
