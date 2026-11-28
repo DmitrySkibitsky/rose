@@ -446,7 +446,7 @@ void main() {
           .read(workspaceProvider.notifier)
           .openTable(db.profiles().single, 'people');
       await tester.pumpAndSettle();
-      expect(fake.lastFetchLimit, 500);
+      expect(fake.lastSql, endsWith('\nLIMIT 501'));
 
       Finder item(String size) => find.ancestor(
         of: find.text(size),
@@ -454,12 +454,12 @@ void main() {
       );
       bool checked(String size) =>
           tester.widget<CheckedPopupMenuItem<VoidCallback>>(item(size)).checked;
-      await tester.tap(find.byTooltip('Page size and row count'));
+      await tester.tap(find.byTooltip('Page size'));
       await tester.pumpAndSettle();
       expect(checked('500'), isTrue);
       await tester.tap(item('10,000'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Page size and row count'));
+      await tester.tap(find.byTooltip('Page size'));
       await tester.pumpAndSettle();
       expect(checked('10,000'), isTrue);
       expect(db.setting('page_size'), '500');
@@ -993,7 +993,7 @@ void main() {
       await tester.pump();
       expect(
         fake.lastSql,
-        'SELECT * FROM "people" WHERE id > 1 ORDER BY name DESC',
+        'SELECT * FROM "people" WHERE id > 1 ORDER BY name DESC\nLIMIT 1001',
       );
     });
 
@@ -1029,7 +1029,10 @@ void main() {
 
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      expect(fake.lastSql, 'SELECT * FROM "people" WHERE id > 1 AND name');
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "people" WHERE id > 1 AND name\nLIMIT 1001',
+      );
     });
 
     testDesktop('ORDER BY completes on Tab and Escape closes the list', (
@@ -1050,7 +1053,10 @@ void main() {
       expect(find.byType(CompletionList), findsNothing);
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      expect(fake.lastSql, 'SELECT * FROM "people" ORDER BY name DESC, i');
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "people" ORDER BY name DESC, i\nLIMIT 1001',
+      );
     });
 
     testDesktop('the column list opens under its field at any scale', (
@@ -1112,12 +1118,110 @@ void main() {
       expect(find.text('No rows match the filter'), findsOneWidget);
     });
 
-    testDesktop('the row count opens the page size', (tester) async {
+    testDesktop('pages go forward and back, and the last one is counted', (
+      tester,
+    ) async {
+      db.setSetting('page_size', '100');
+      final container = await pumpApp(tester);
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'people');
+      await tester.pumpAndSettle();
+      Future<void> page(int from, int rows) async {
+        fake
+          ..emit(const QueryColumns(['id', 'name']))
+          ..emit(
+            QueryRows(
+              people([for (var i = from; i < from + rows; i++) (i, 'p$i')]),
+            ),
+          )
+          ..finish(rows: rows);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> press(String tooltip) async {
+        await tester.tap(find.byTooltip(tooltip));
+        await tester.pumpAndSettle();
+      }
+
+      bool enabled(String tooltip) =>
+          tester
+              .widget<IconButton>(
+                find.ancestor(
+                  of: find.byTooltip(tooltip),
+                  matching: find.byType(IconButton),
+                ),
+              )
+              .onPressed !=
+          null;
+
+      expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 101');
+      await page(1, 101);
+      expect(find.text('1-100'), findsOneWidget);
+      expect(find.text('of 101+'), findsOneWidget);
+      expect(enabled('Previous page'), isFalse);
+
+      await press('Next page');
+      expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 101 OFFSET 100');
+      expect(find.text('Running…'), findsNothing);
+      expect(
+        find.byType(DataGrid),
+        findsOneWidget,
+        reason: 'the shown page stays while the next one loads',
+      );
+      expect(find.text('1-100…'), findsOneWidget);
+      await page(101, 30);
+      expect(find.text('101-130'), findsOneWidget);
+      expect(find.text('of 130'), findsOneWidget);
+      expect(
+        (enabled('Next page'), enabled('Last page')),
+        (false, false),
+        reason: 'this is the last page',
+      );
+
+      await press('First page');
+      expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 101');
+      await page(1, 101);
+      expect(
+        find.text('of 130'),
+        findsOneWidget,
+        reason: 'the row count is known',
+      );
+
+      // A new filter forgets the count; the last page needs one.
+      await tester.enterText(whereField(), 'id > 0');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await page(1, 101);
+      expect(find.text('of 101+'), findsOneWidget);
+      await tester.tap(find.byTooltip('Last page'));
+      await tester.pump();
+      expect(fake.lastSql, 'SELECT COUNT(*) FROM "people" WHERE id > 0');
+      final count = ResultChunkBuilder(['count']);
+      count.columns[0].addInt(250);
+      fake
+        ..emit(const QueryColumns(['count']))
+        ..emit(QueryRows(count.build()))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "people" WHERE id > 0\nLIMIT 101 OFFSET 200',
+      );
+      await page(201, 50);
+      expect(find.text('201-250'), findsOneWidget);
+      expect(find.text('of 250'), findsOneWidget);
+    });
+
+    testDesktop('the range opens the page size, for this tab only', (
+      tester,
+    ) async {
       await openPeople(tester);
-      expect(find.text('2 rows'), findsOneWidget);
-      await chooseFromMenu(tester, find.text('2 rows'), '500');
-      expect(fake.lastSql, 'SELECT * FROM "people"');
-      expect(fake.lastFetchLimit, 500);
+      expect(find.text('1-2'), findsOneWidget);
+      expect(find.text('of 2'), findsOneWidget);
+      await chooseFromMenu(tester, find.text('1-2'), '500');
+      expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 501');
+      expect(db.setting('page_size'), isNull);
     });
 
     testDesktop('auto-refresh reloads on schedule until turned off', (
@@ -1127,7 +1231,7 @@ void main() {
       await chooseFromMenu(tester, find.byTooltip('Auto-refresh'), 'Every 5 s');
       fake.executed.clear();
       await tester.pump(const Duration(seconds: 5));
-      expect(fake.executed, ['SELECT * FROM "people"']);
+      expect(fake.executed, ['SELECT * FROM "people"\nLIMIT 1001']);
       fake.finish(rows: 0);
       await tester.pumpAndSettle();
 
@@ -1252,7 +1356,7 @@ void main() {
 
       final active = container.read(workspaceProvider).active;
       expect(active, isA<TableTab>());
-      expect(fake.lastSql, 'SELECT * FROM "people"');
+      expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 1001');
       expect(find.text('people'), findsWidgets);
     });
 
@@ -1293,7 +1397,7 @@ void main() {
         'BEGIN',
         'UPDATE "people" SET "name" = \'Anna\' WHERE "id" = \'1\'',
         'COMMIT',
-        'SELECT * FROM "people"',
+        'SELECT * FROM "people"\nLIMIT 1001',
       ]);
     });
 
@@ -1362,7 +1466,10 @@ void main() {
       await doubleClick(tester, find.text('daily_sales'));
       final tab = container.read(workspaceProvider).active! as TableTab;
       expect(tab.title, 'analytics.daily_sales');
-      expect(fake.lastSql, 'SELECT * FROM "analytics"."daily_sales"');
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "analytics"."daily_sales"\nLIMIT 1001',
+      );
     });
 
     testDesktop('routines are listed in a folder of their own', (tester) async {

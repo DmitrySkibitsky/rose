@@ -16,6 +16,14 @@ void main() {
     );
   });
 
+  test('a page of rows has a LIMIT, and an OFFSET after the first', () {
+    expect(d.selectAll('t', limit: 10), 'SELECT * FROM "t"\nLIMIT 10');
+    expect(
+      d.selectAll('t', where: 'a > 1 -- why', limit: 10, offset: 20),
+      'SELECT * FROM "t" WHERE a > 1 -- why\nLIMIT 10 OFFSET 20',
+    );
+  });
+
   test('a count keeps the WHERE', () {
     expect(
       d.countAll('t', where: 'a > 1'),

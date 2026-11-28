@@ -20,17 +20,27 @@ abstract class SqlDialect {
       : '${quoteIdentifier(schema)}.${quoteIdentifier(table)}';
 
   /// A query for the rows of [table]; [where] and [orderBy] are SQL
-  /// written by the user, empty for none.
+  /// written by the user, empty for none. [limit] rows at most, after
+  /// skipping [offset].
   String selectAll(
     String table, {
     String? schema,
     String where = '',
     String orderBy = '',
-  }) => [
-    'SELECT * FROM ${qualifiedName(table, schema: schema)}',
-    if (where.trim().isNotEmpty) 'WHERE ${where.trim()}',
-    if (orderBy.trim().isNotEmpty) 'ORDER BY ${orderBy.trim()}',
-  ].join(' ');
+    int? limit,
+    int offset = 0,
+  }) {
+    final select = [
+      'SELECT * FROM ${qualifiedName(table, schema: schema)}',
+      if (where.trim().isNotEmpty) 'WHERE ${where.trim()}',
+      if (orderBy.trim().isNotEmpty) 'ORDER BY ${orderBy.trim()}',
+    ].join(' ');
+    // On a line of its own: a line comment that ends the user's WHERE or
+    // ORDER BY must not swallow it.
+    return limit == null
+        ? select
+        : '$select\nLIMIT $limit${offset > 0 ? ' OFFSET $offset' : ''}';
+  }
 
   /// A query for the number of rows [selectAll] would return.
   String countAll(String table, {String? schema, String where = ''}) => [

@@ -55,6 +55,13 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   GridSelection? _selection;
   bool _showValue = false;
   final GlobalKey<DataGridState> _grid = GlobalKey();
+  final ScrollController _vertical = ScrollController();
+
+  @override
+  void dispose() {
+    _vertical.dispose();
+    super.dispose();
+  }
 
   TableEditorNotifier? get _editor {
     final key = widget.editor;
@@ -139,6 +146,13 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(queryTabProvider(widget.tabId));
+    // Another page starts at its top; a reload of the same page stays put.
+    ref.listen(queryTabProvider(widget.tabId).select((s) => s.page?.offset), (
+      _,
+      _,
+    ) {
+      if (_vertical.hasClients) _vertical.jumpTo(0);
+    });
     final notifier = ref.read(queryTabProvider(widget.tabId).notifier);
     final key = widget.editor;
     final editing = key == null ? null : ref.watch(tableEditorProvider(key));
@@ -218,6 +232,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
           child: DataGrid(
             key: _grid,
             data: table,
+            verticalController: _vertical,
             cellChange: edited?.changeAt,
             dataRevision: editing?.revision ?? 0,
             onEditCell: editing != null && editing.canEdit
@@ -225,6 +240,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
                       _editor?.setValue(cell.row, cell.column, value)
                 : null,
             canEditColumn: _editor?.canEditColumn,
+            firstRowNumber: (state.page?.offset ?? 0) + 1,
             emptyMessage: state.filter.where.trim().isEmpty
                 ? 'No rows'
                 : 'No rows match the filter',

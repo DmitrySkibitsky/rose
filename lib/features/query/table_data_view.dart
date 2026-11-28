@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +43,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   Timer? _refreshTimer;
   Duration? _refreshEvery;
 
-  /// Rows that pass the filter, once counted; reset by a reload.
+  /// Rows that pass the filter, once counted or once the last page was
+  /// read; reset by a reload.
   int? _total;
   bool _counting = false;
 
@@ -103,11 +105,33 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     await _reload();
   }
 
-  /// Reads the rows again with the WHERE and ORDER BY as typed.
-  Future<void> _reload() {
+  /// Where the shown page starts.
+  int get _offset =>
+      ref.read(queryTabProvider(widget.tab.id)).page?.offset ?? 0;
+
+  /// Reads the rows again with the WHERE and ORDER BY as typed, from
+  /// [offset] (the shown page's by default).
+  Future<void> _reload({int? offset}) {
     _query.setFilter((where: _where.text, orderBy: _orderBy.text));
     setState(() => _total = null);
-    return _query.showTable(widget.tab.table, schema: widget.tab.schema);
+    return _showPage(offset ?? _offset);
+  }
+
+  /// Shows the page at [offset] with the applied filter; the count stays.
+  Future<void> _showPage(int offset) => _query.showTable(
+    widget.tab.table,
+    schema: widget.tab.schema,
+    offset: math.max(0, offset),
+  );
+
+  /// Counts the rows if needed, then shows the page that holds the last.
+  Future<void> _lastPage() async {
+    final size = ref.read(queryTabProvider(widget.tab.id)).pageSize;
+    if (size == null) return;
+    if (_total == null) await _countRows();
+    final total = _total;
+    if (total == null || !mounted) return;
+    await _showPage(total == 0 ? 0 : (total - 1) ~/ size * size);
   }
 
   /// Ctrl+Enter writes pending changes; without any it reloads.
@@ -119,9 +143,11 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
   }
 
+  /// A new page size keeps the first shown row on the shown page.
   void _setPageSize(int? rows) {
+    final offset = _offset;
     _query.setPageSize(rows);
-    _reload();
+    _showPage(rows == null ? 0 : offset ~/ rows * rows);
   }
 
   /// Reloads every [every] while the rows are idle and unchanged; null
@@ -261,6 +287,16 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       for (final c in details.value?.columns ?? const [])
         (name: c.name, type: c.declaredType),
     ];
+    // A page with nothing after it tells how many rows there are.
+    ref.listen(queryTabProvider(widget.tab.id), (_, query) {
+      final page = query.page;
+      if (_total == null &&
+          page != null &&
+          query.status == QueryStatus.finished &&
+          !query.hasNextPage) {
+        setState(() => _total = page.offset + (query.table?.rowCount ?? 0));
+      }
+    });
     return Actions(
       actions: {
         RunQueryIntent: CallbackAction<RunQueryIntent>(
@@ -286,7 +322,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
                 counting: _counting,
                 refreshEvery: _refreshEvery,
                 onPageSize: _setPageSize,
-                onFetchMore: _query.fetchMore,
+                onPage: _showPage,
+                onLastPage: _lastPage,
                 onCount: _countRows,
                 onReload: _reload,
                 onAutoRefresh: _autoRefresh,
@@ -310,7 +347,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
                 orderBy: _orderBy,
                 columns: columns,
                 insertText: _typedColumn,
-                onApply: _reload,
+                onApply: () => _reload(offset: 0),
               ),
             ],
           );
@@ -329,7 +366,8 @@ class _Toolbar extends StatelessWidget {
     required this.counting,
     required this.refreshEvery,
     required this.onPageSize,
-    required this.onFetchMore,
+    required this.onPage,
+    required this.onLastPage,
     required this.onCount,
     required this.onReload,
     required this.onAutoRefresh,
@@ -350,7 +388,10 @@ class _Toolbar extends StatelessWidget {
   final bool counting;
   final Duration? refreshEvery;
   final ValueChanged<int?> onPageSize;
-  final void Function({bool all}) onFetchMore;
+
+  /// Shows the page that starts at the given row.
+  final ValueChanged<int> onPage;
+  final VoidCallback onLastPage;
   final VoidCallback onCount;
   final VoidCallback onReload;
   final ValueChanged<Duration?> onAutoRefresh;
@@ -371,14 +412,27 @@ class _Toolbar extends StatelessWidget {
     Duration(minutes: 5),
   ];
 
-  String get _rows {
-    final fetched = groupDigits(query.rowsFetched);
-    return switch (total) {
-      final total? => '$fetched of ${groupDigits(total)} rows',
-      null when query.isPaused => '$fetched+ rows',
-      null when query.isRunning => '$fetched rows…',
-      null => '$fetched rows',
-    };
+  int get _offset => query.page?.offset ?? 0;
+
+  int get _shown => query.table?.rowCount ?? 0;
+
+  /// The shown rows' numbers: "1-500".
+  String get _range {
+    final more = query.isRunning ? '…' : '';
+    if (_shown == 0) return query.isRunning ? '…' : '0 rows';
+    return '${groupDigits(_offset + 1)}-${groupDigits(_offset + _shown)}$more';
+  }
+
+  /// How many rows there are, as far as known: "of 742", or "of 501+"
+  /// while pages follow; null while unknown.
+  String? get _of {
+    if (counting) return 'of …';
+    if (total case final total?) return 'of ${groupDigits(total)}';
+    if (query.hasNextPage) {
+      return 'of ${groupDigits(_offset + query.rowsFetched)}+';
+    }
+    if (query.isRunning || _shown == 0) return null;
+    return 'of ${groupDigits(_offset + _shown)}';
   }
 
   static String _interval(Duration d) =>
@@ -393,6 +447,10 @@ class _Toolbar extends StatelessWidget {
     final pending = editing.hasChanges && !editing.busy;
     final count = editing.table?.edits.count ?? 0;
     final message = editing.error ?? editing.blocked;
+    final size = query.page?.size;
+    final total = this.total;
+    // Another page would drop the pending changes.
+    final canPage = idle && !editing.hasChanges && !counting;
     const gap = SizedBox(width: 4);
     Widget separator() =>
         const SizedBox(height: 20, child: VerticalDivider(width: 12));
@@ -412,8 +470,20 @@ class _Toolbar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           children: [
+            button(
+              'First page',
+              Icons.first_page,
+              canPage && _offset > 0 ? () => onPage(0) : null,
+            ),
+            button(
+              'Previous page',
+              Icons.chevron_left,
+              canPage && _offset > 0 && size != null
+                  ? () => onPage(_offset - size)
+                  : null,
+            ),
             PopupMenuButton<VoidCallback>(
-              tooltip: 'Page size and row count',
+              tooltip: 'Page size',
               onSelected: (action) => action(),
               itemBuilder: (_) => [
                 const PopupMenuItem(
@@ -421,44 +491,53 @@ class _Toolbar extends StatelessWidget {
                   height: 28,
                   child: Text('Page size'),
                 ),
-                for (final size in AppSettings.pageSizes)
+                for (final rows in AppSettings.pageSizes)
                   CheckedPopupMenuItem(
-                    value: () => onPageSize(size),
-                    checked: query.pageSize == size,
-                    child: Text(size == null ? 'All' : groupDigits(size)),
+                    value: () => onPageSize(rows),
+                    checked: query.pageSize == rows,
+                    child: Text(rows == null ? 'All' : groupDigits(rows)),
                   ),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: onFetchMore,
-                  enabled: query.isPaused,
-                  height: 32,
-                  child: const Text('Fetch the next page'),
-                ),
-                PopupMenuItem(
-                  value: () => onFetchMore(all: true),
-                  enabled: query.isPaused,
-                  height: 32,
-                  child: const Text('Fetch all rows'),
-                ),
-                PopupMenuItem(
-                  value: onCount,
-                  enabled: query.connected && !counting,
-                  height: 32,
-                  child: const Text('Count rows'),
-                ),
               ],
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.only(left: 6),
                 child: Row(
                   children: [
-                    Text(
-                      counting ? 'Counting…' : _rows,
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    Text(_range, style: theme.textTheme.bodySmall),
                     const Icon(Icons.arrow_drop_down, size: 18),
                   ],
                 ),
               ),
+            ),
+            if (_of case final of?)
+              Tooltip(
+                message: 'Count rows',
+                child: InkWell(
+                  onTap: query.connected && !counting ? onCount : null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
+                    child: Text(of, style: theme.textTheme.bodySmall),
+                  ),
+                ),
+              ),
+            button(
+              'Next page',
+              Icons.chevron_right,
+              canPage && query.hasNextPage && size != null
+                  ? () => onPage(_offset + size)
+                  : null,
+            ),
+            button(
+              'Last page',
+              Icons.last_page,
+              canPage &&
+                      size != null &&
+                      (query.hasNextPage ||
+                          (total != null && _offset + size < total))
+                  ? onLastPage
+                  : null,
             ),
             separator(),
             button(

@@ -119,8 +119,9 @@ All bindings live in `defaultShortcuts` (`lib/app/commands.dart`); they win over
 editor's own bindings. Completion pops up while typing (tables after FROM/JOIN, columns after
 `alias.`, keywords elsewhere); arrows and Enter pick, Escape closes.
 
-A result pauses after a page of rows (the **Page size** setting, 1,000 by default); **Fetch
-more** and **Fetch all** continue it, a new run closes it.
+A console's result pauses after a page of rows (the **Page size** setting, 1,000 by default);
+**Fetch more** and **Fetch all** continue it, a new run closes it. A table tab shows one page at
+a time and pages with the buttons beside its row range.
 
 ## Grid lab and benchmark
 

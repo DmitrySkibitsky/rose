@@ -171,6 +171,76 @@ void main() {
     expect(fake.fetches, [AppSettings.defaultPageSize, null]);
   });
 
+  test(
+    'a table page hides the row read past it and knows a page follows',
+    () async {
+      notifier().setPageSize(2);
+      await notifier().showTable('people', offset: 4);
+      expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 3 OFFSET 4');
+      expect(read().page, (offset: 4, size: 2));
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(5, 'e'), (6, 'f'), (7, 'g')])))
+        ..finish(rows: 3);
+      await settle();
+      expect(read().table!.rowCount, 2);
+      expect(read().hasNextPage, isTrue);
+
+      await notifier().showTable('people', offset: 6);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(7, 'g')])))
+        ..finish(rows: 1);
+      await settle();
+      expect((read().table!.rowCount, read().hasNextPage), (1, false));
+
+      await notifier().run('SELECT 1');
+      expect(read().page, isNull, reason: 'a console query is not paged');
+    },
+  );
+
+  test('the shown page stays until the next one has arrived', () async {
+    notifier().setPageSize(2);
+    await notifier().showTable('people');
+    fake
+      ..emit(const QueryColumns(['id', 'name']))
+      ..emit(QueryRows(people([(1, 'a'), (2, 'b'), (3, 'c')])))
+      ..finish(rows: 3);
+    await settle();
+    final first = read().table;
+
+    await notifier().showTable('people', offset: 2);
+    fake
+      ..emit(const QueryColumns(['id', 'name']))
+      ..emit(QueryRows(people([(3, 'c')])));
+    await settle();
+    expect(read().isRunning, isTrue);
+    expect((read().table, read().page), (first, (offset: 0, size: 2)));
+    expect(read().hasNextPage, isTrue);
+
+    fake
+      ..emit(QueryRows(people([(4, 'd')])))
+      ..finish(rows: 2);
+    await settle();
+    expect(read().page, (offset: 2, size: 2));
+    expect((read().table!.rowCount, read().hasNextPage), (2, false));
+  });
+
+  test('a failed page replaces the shown one with its error', () async {
+    await notifier().showTable('people');
+    fake
+      ..emit(const QueryColumns(['id', 'name']))
+      ..emit(QueryRows(people([(1, 'a')])))
+      ..finish(rows: 1);
+    await settle();
+
+    await notifier().showTable('people', offset: 1000);
+    fake.fail(const SqlError('no such table'));
+    await settle();
+    expect(read().error?.message, 'no such table');
+    expect(read().page?.offset, 1000);
+  });
+
   test('a tab follows the page size setting until it picks its own', () async {
     final settings = container.read(settingsProvider.notifier);
     void setting(int? rows) => settings.update(

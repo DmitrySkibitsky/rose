@@ -304,11 +304,18 @@ without a key are read-only: without a key a row cannot be told apart from its d
 
 A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
 
-- **Rows**: the row count opens the page size (rows per fetch, `QueryTabState.pageSize`), the
-  next page, all rows and **Count rows**. A tab starts at the **Page size** setting (1,000 rows
-  by default; consoles use it too) and follows it until a size is picked here, for this tab
-  only. The count runs on a short-lived connection of its own: the tab's connection may hold a
-  paused result, and counting a large table is slow.
+- **Pages**: the tab shows one page of rows at a time (`QueryTabState.page`), read with
+  `LIMIT size + 1 OFFSET n`; the extra row, hidden by `FirstRows`, tells that another page
+  follows ("of 501+"). First, previous, next and last page; the range ("1-500") opens the page
+  size (`QueryTabState.pageSize`), which starts at the **Page size** setting (1,000 rows by
+  default; consoles use it too) and follows it until a size is picked here, for this tab only.
+  "of N" counts the rows on a short-lived connection of its own: the tab's connection may hold
+  a paused result, and counting a large table is slow. The last page counts first, and a page
+  with nothing after it gives the count too. Paging waits while changes are pending: another
+  page would drop them. Row numbers count from the page's place in the table; an export writes
+  the shown page. The shown page stays until the next one has arrived and then gives way to it
+  in one frame, at the top, with the column widths kept (the grid keeps widths for rows of the
+  same columns): the grid never blanks between pages.
 - **Reload**, **auto-refresh** (a timer that skips a tick while a query runs or changes are
   pending) and **Stop**.
 - **Editing**: add, delete, revert, preview and submit, and the transaction mode.

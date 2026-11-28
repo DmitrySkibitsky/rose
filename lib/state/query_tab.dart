@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/chunked_table.dart';
+import '../core/first_rows.dart';
 import '../core/table_data.dart';
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
@@ -20,6 +21,10 @@ typedef TableFilter = ({String where, String orderBy});
 
 const noTableFilter = (where: '', orderBy: '');
 
+/// The rows of a table a tab shows: at most [size], after skipping
+/// [offset].
+typedef TablePage = ({int offset, int size});
+
 /// What a query tab shows: its connection and the result of its last
 /// query.
 class QueryTabState {
@@ -35,6 +40,7 @@ class QueryTabState {
     this.error,
     this.pageSize = AppSettings.defaultPageSize,
     this.filter = noTableFilter,
+    this.page,
   });
 
   final ConnectionProfile? profile;
@@ -60,6 +66,16 @@ class QueryTabState {
   /// A table tab's WHERE and ORDER BY.
   final TableFilter filter;
 
+  /// The page of the table [QueryTabNotifier.showTable] shows; null when it
+  /// reads every row, and for a console's queries.
+  final TablePage? page;
+
+  /// Whether rows follow the shown [page]: it reads one row past its end.
+  bool get hasNextPage => switch (page) {
+    (:final size, offset: _) => rowsFetched > size,
+    null => false,
+  };
+
   bool get isRunning => status == QueryStatus.running;
   bool get isPaused => status == QueryStatus.paused;
 
@@ -75,6 +91,7 @@ class QueryTabState {
     SqlError? Function()? error,
     int? Function()? pageSize,
     TableFilter? filter,
+    TablePage? Function()? page,
   }) => QueryTabState(
     profile: profile ?? this.profile,
     connected: connected ?? this.connected,
@@ -87,6 +104,7 @@ class QueryTabState {
     error: error == null ? this.error : error(),
     pageSize: pageSize == null ? this.pageSize : pageSize(),
     filter: filter ?? this.filter,
+    page: page == null ? this.page : page(),
   );
 }
 
@@ -123,6 +141,15 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// follows the setting.
   bool _ownPageSize = false;
 
+  /// The page the running query reads; [QueryTabState.page] is the shown
+  /// one.
+  TablePage? _page;
+
+  /// The running query's rows are not shown yet: the previous result stays
+  /// on screen until [_release] replaces it in one frame, so paging through
+  /// a table does not blank the grid.
+  bool _holding = false;
+
   @override
   QueryTabState build() {
     ref.onDispose(() {
@@ -157,10 +184,22 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   ///
   /// A result still paused at the fetch limit is closed first: its
   /// remaining rows are not fetched.
-  Future<void> run(
+  Future<void> run(String sql, {int offsetInEditor = 0}) => _run(
+    sql,
+    offsetInEditor: offsetInEditor,
+    record: true,
+    fetchLimit: state.pageSize ?? _everyRow,
+    page: null,
+    keepShown: false,
+  );
+
+  Future<void> _run(
     String sql, {
     int offsetInEditor = 0,
-    bool record = true,
+    required bool record,
+    required int fetchLimit,
+    required TablePage? page,
+    required bool keepShown,
   }) async {
     final connection = _connection;
     if (connection == null || state.isRunning || sql.trim().isEmpty) return;
@@ -169,33 +208,52 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       connection.cancel();
       await done?.future;
     }
-    _resetResult();
+    _page = page;
+    _holding = keepShown && state.table != null && state.error == null;
+    if (_holding) {
+      _table = null;
+      _columnNames = null;
+      _columnKinds = null;
+      state = state.copyWith(status: QueryStatus.running);
+    } else {
+      _resetResult();
+      state = state.copyWith(status: QueryStatus.running, page: () => page);
+    }
     _sqlOffset = offsetInEditor;
     _historySql = record ? sql.trim() : null;
     _queryDone = Completer<void>();
-    state = state.copyWith(status: QueryStatus.running);
     _subscription = connection
-        .execute(sql, fetchLimit: state.pageSize ?? _everyRow)
+        .execute(sql, fetchLimit: fetchLimit)
         .listen(_onEvent, onError: _onError, onDone: _onDone);
   }
 
   /// A fetch limit no result reaches.
   static const _everyRow = 1 << 62;
 
-  /// Shows the rows of [table] that pass the tab's [QueryTabState.filter],
-  /// a page at a time.
-  Future<void> showTable(String table, {String? schema}) async {
+  /// Shows the page of [table] at [offset]: the rows that pass the tab's
+  /// [QueryTabState.filter], [QueryTabState.pageSize] of them.
+  Future<void> showTable(String table, {String? schema, int offset = 0}) async {
     final connection = _connection;
     if (connection == null) return;
     final filter = state.filter;
-    await run(
+    final size = state.pageSize;
+    final page = size == null ? null : (offset: offset, size: size);
+    await _run(
       connection.dialect.selectAll(
         table,
         schema: schema,
         where: filter.where,
         orderBy: filter.orderBy,
+        // One row more tells whether another page follows.
+        limit: page == null ? null : page.size + 1,
+        offset: page?.offset ?? 0,
       ),
       record: false,
+      // Should the LIMIT not apply (SQL in the WHERE that ends it), the
+      // result still pauses instead of reading the whole table.
+      fetchLimit: page == null ? _everyRow : page.size + 2,
+      page: page,
+      keepShown: true,
     );
   }
 
@@ -263,12 +321,22 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         _table = null;
         _columnNames = names;
         _columnKinds = kinds;
-        state = state.copyWith(table: () => null, rowsFetched: 0);
+        if (!_holding) {
+          state = state.copyWith(table: () => null, rowsFetched: 0);
+        }
       case QueryRows(:final chunk):
         final table = _table ??= ChunkedTable(chunk.columns);
         table.append(chunk);
-        state = state.copyWith(table: () => table, rowsFetched: table.rowCount);
+        // A page is short: it is shown whole. Every row of a table may be
+        // many, so they are shown as they arrive.
+        if (_holding && _page == null) _release();
+        if (_holding) return;
+        state = state.copyWith(
+          table: () => _shown(table),
+          rowsFetched: table.rowCount,
+        );
       case QueryPaused():
+        _release();
         state = state.copyWith(status: QueryStatus.paused);
       case QueryFinished():
         _record(
@@ -285,9 +353,10 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
               ColumnSpec(name: name, kind: kinds?[i] ?? ColumnKind.text),
           ])..complete();
         }
+        _release();
         state = state.copyWith(
           finished: () => event,
-          table: () => _table,
+          table: () => _shown(_table),
           status: event.cancelled
               ? QueryStatus.cancelled
               : QueryStatus.finished,
@@ -299,6 +368,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     final e = error is SqlError ? error : SqlError('$error');
     _record(error: e.message);
     _table?.complete(e);
+    _release();
     state = state.copyWith(
       status: QueryStatus.failed,
       error: () => SqlError(
@@ -340,10 +410,37 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     _queryDone = null;
     final table = _table;
     if (table != null && !table.isComplete) table.complete();
+    _release();
     if (state.isRunning) state = state.copyWith(status: QueryStatus.finished);
   }
 
+  /// Shows the running query's rows in place of the held result.
+  void _release() {
+    if (!_holding) return;
+    _holding = false;
+    state = state.copyWith(
+      page: () => _page,
+      table: () => _shown(_table),
+      rowsFetched: _table?.rowCount ?? 0,
+      finished: () => null,
+    );
+  }
+
+  /// [table] as the tab shows it: a page hides the row read past its end.
+  TableData? _shown(ChunkedTable? table) {
+    final size = _page?.size;
+    if (table == null || size == null) return table;
+    final rows = _pageRows;
+    // The same object for the same result: the table editor keeps its
+    // changes while the result it edits stays.
+    if (rows != null && identical(rows.base, table)) return rows;
+    return _pageRows = FirstRows(table, size);
+  }
+
+  FirstRows? _pageRows;
+
   void _resetResult() {
+    _holding = false;
     _table = null;
     _columnNames = null;
     _columnKinds = null;
