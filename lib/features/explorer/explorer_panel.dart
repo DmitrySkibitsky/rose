@@ -12,6 +12,7 @@ import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
+import '../../state/session.dart';
 import '../../state/workspace.dart';
 import '../search/speed_search.dart';
 import 'schema_picker.dart';
@@ -58,11 +59,86 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   int _stickyLimit(double viewport) =>
       math.min(5, math.max(1, viewport ~/ (3 * _rowHeight)));
 
+  /// The open nodes, the selection and the scroll are those of the last
+  /// session (`docs/architecture.md#session`).
+  late final TreeSessionStore _session = ref.read(treeSessionProvider);
+
+  /// The scroll of the last session, until it is reached: the rows above
+  /// it load one level at a time. Null once reached, and as soon as the
+  /// user moves through the tree.
+  TreeSession? _pendingScroll;
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = _session.load();
+    final roots = {
+      for (final profile in ref.read(profilesProvider)) _profileKey(profile),
+    };
+    // Nodes of data sources removed since are forgotten.
+    _expanded.addAll(
+      saved.expanded.where((key) => roots.contains(key.split('/').first)),
+    );
+    _selected = saved.selected;
+    if (saved.pixels > 0) _pendingScroll = saved;
+    _scroll.addListener(_saveSession);
+  }
+
   @override
   void dispose() {
+    // The write reads the scroll position, which goes now.
+    _session.flush();
     _focus.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _saveSession() => _session.schedule(_currentSession);
+
+  TreeSession _currentSession() {
+    final pending = _pendingScroll;
+    final pixels = _scroll.hasClients ? _scroll.position.pixels : 0.0;
+    var top = -1;
+    if (pending == null) {
+      final tops = _layout.tops;
+      for (var i = 0; i < tops.length && tops[i] <= pixels; i++) {
+        if (_rows[i] is _TreeRow) top = i;
+      }
+    }
+    return TreeSession(
+      expanded: {..._expanded},
+      selected: _selected,
+      topKey: pending != null
+          ? pending.topKey
+          : top < 0
+          ? null
+          : (_rows[top] as _TreeRow).nodeKey,
+      topOffset:
+          pending?.topOffset ?? (top < 0 ? 0 : pixels - _layout.tops[top]),
+      pixels: pending?.pixels ?? pixels,
+    );
+  }
+
+  /// Scrolls to [_pendingScroll] as far as the loaded rows allow; it is
+  /// reached when nothing above its row is loading any more and the list
+  /// is long enough, or when nothing loads and its row is gone.
+  void _restoreScroll() {
+    final pending = _pendingScroll;
+    if (pending == null || !mounted || !_scroll.hasClients) return;
+    final anchor = pending.topKey == null
+        ? -1
+        : _rows.indexWhere((r) => r is _TreeRow && r.nodeKey == pending.topKey);
+    bool loading(Iterable<_TreeLine> rows) =>
+        rows.any((r) => r is _TreeMessage && r.isLoading);
+    final target = anchor < 0
+        ? pending.pixels
+        : _layout.tops[anchor] + pending.topOffset;
+    _scrollTo(target);
+    final reached = anchor < 0
+        ? !loading(_rows)
+        : !loading(_rows.take(anchor)) &&
+              (target <= _scroll.position.maxScrollExtent || !loading(_rows));
+    if (reached) _pendingScroll = null;
   }
 
   void _toggle(String key) => setState(() {
@@ -172,6 +248,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// the next row; Enter does what a double click does.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!isListKey(event)) return KeyEventResult.ignored;
+    _pendingScroll = null;
     final query = editSpeedSearch(_query, event);
     if (query != null) {
       _search(query);
@@ -352,6 +429,10 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     _rows = rows;
     final layout = _layout = _TreeLayout(rows, _rowHeight);
     _descendWhenLoaded();
+    _saveSession();
+    if (_pendingScroll != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
+    }
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
@@ -417,6 +498,9 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                       // release: on press the editor still drops its focus,
                       // which would undo the request.
                       onPointerUp: (_) => _focus.requestFocus(),
+                      // The user takes over the scroll.
+                      onPointerDown: (_) => _pendingScroll = null,
+                      onPointerSignal: (_) => _pendingScroll = null,
                       child: _TreeScope(
                         selected: _selected,
                         focused: _focus.hasFocus,
@@ -535,8 +619,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     );
   }
 
+  static String _profileKey(ConnectionProfile profile) =>
+      'p:${_segment(profile.id)}';
+
   void _addProfile(List<_TreeLine> rows, ConnectionProfile profile) {
-    final key = 'p:${_segment(profile.id)}';
+    final key = _profileKey(profile);
     final expanded = _expanded.contains(key);
     // Schemas are read over the profile's schema connection, so only an
     // expanded profile knows them.
@@ -595,7 +682,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case AsyncError(:final error):
         rows.add(_message(1, '$error', isError: true));
       default:
-        rows.add(_message(1, 'Loading…'));
+        rows.add(_loadingMessage(1));
     }
   }
 
@@ -628,7 +715,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case AsyncError(:final error):
         rows.add(_message(level, '$error', isError: true));
       default:
-        rows.add(_message(level, 'Loading…'));
+        rows.add(_loadingMessage(level));
     }
   }
 
@@ -741,7 +828,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case AsyncError(:final error):
         rows.add(_message(level + 1, '$error', isError: true));
       default:
-        rows.add(_message(level + 1, 'Loading…'));
+        rows.add(_loadingMessage(level + 1));
     }
   }
 
@@ -782,15 +869,26 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 
   _TreeLine _message(int level, String text, {bool isError = false}) =>
       _TreeMessage(text, level: level, isError: isError);
+
+  _TreeLine _loadingMessage(int level) =>
+      _TreeMessage('Loading…', level: level, isLoading: true);
 }
 
 /// A line that is not a node: loading, empty or an error. One row high,
 /// like the nodes; an error too long for it shows whole in a tooltip.
 class _TreeMessage extends _TreeLine {
-  const _TreeMessage(this.text, {required super.level, this.isError = false});
+  const _TreeMessage(
+    this.text, {
+    required super.level,
+    this.isError = false,
+    this.isLoading = false,
+  });
 
   final String text;
   final bool isError;
+
+  /// Rows will take its place.
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {

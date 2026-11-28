@@ -197,6 +197,8 @@ As built in M3 (`lib/state/`):
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
 | `paneSizesProvider` | the sizes the user dragged the panes to ([Pane sizes](#pane-sizes)) |
+| `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
+| `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |
 
 A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
 connection); schema providers auto-dispose when their branch of the tree collapses.
@@ -319,6 +321,31 @@ User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Sho
 action serves the menu, the keyboard and, later, a command palette, and the key map can become
 user-configurable without touching the actions.
 
+## Session
+
+The app opens as it was closed: the same tabs in the same order, the same one active, each
+console with its text and selection, and the database tree with the same nodes open, the same
+one selected and scrolled to the same place.
+
+- The tabs are saved in the app database (`session_tabs`, the active one in the settings as
+  `session.active_tab`) on every change of the tab list, by `WorkspaceNotifier`; a tab keeps its
+  id, so a console's text stays with its row. Tabs of a data source removed since are dropped.
+- A console's text and selection, and the tree's state (`session.tree`, JSON) change on every
+  key or scroll step, so they go through `SessionWriter`: written once they rest for 500 ms,
+  and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
+  Linux embedder calls on the window's `delete-event`) and when a console's tab closes.
+- A saved console never starts with the example query, even when its saved text is empty.
+- Restored tabs connect when they are first shown, not on start: ten tabs left open on servers
+  would otherwise open ten connections at once and query every table tab's table. Results are
+  not saved: a table tab reads its first page again, a console shows no result until it runs.
+- The tree's scroll is saved as the node at the top of the list and how far the list was
+  scrolled past it, with the pixel offset for when the node is gone. Open nodes load one level
+  at a time, so the tree scrolls to it again on every frame until nothing above the node is
+  loading and the list is long enough; a click, the wheel or a key in the tree stops that.
+  Restoring open nodes opens the schema connections of their data sources on start.
+- A start-up argument naming a data source with a console left open shows that console instead
+  of opening another, so a launcher that always passes the same file does not pile them up.
+
 ## Connections and profiles
 
 The app works with many data sources at once: SQLite files and database servers side by side
@@ -338,10 +365,10 @@ routines list without extension-owned PostgreSQL functions, which belong to the 
 
 ## Local storage
 
-- Connection profiles, query history and settings: a local SQLite database through the same
-  `sqlite3` package (no second storage technology). Its schema changes through numbered
-  migrations tracked by `PRAGMA user_version`, applied on start, so new profile fields (e.g. for
-  PostgreSQL) keep the profiles users already saved.
+- Connection profiles, query history, settings and the session ([Session](#session)): a local
+  SQLite database through the same `sqlite3` package (no second storage technology). Its schema
+  changes through numbered migrations tracked by `PRAGMA user_version`, applied on start, so new
+  profile fields (e.g. for PostgreSQL) keep the profiles users already saved.
 - Passwords: the desktop keyring, never in the local database. The app speaks the freedesktop
   Secret Service API over D-Bus itself (`package:dbus`, `lib/storage/secret_store.dart`), which
   gnome-keyring and KWallet both provide. `flutter_secure_storage` was the first choice; it

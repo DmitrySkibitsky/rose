@@ -1,15 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
+import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/workspace.dart';
+import 'package:wingbase/storage/app_database.dart';
 
 void main() {
+  late AppDatabase db;
   late ProviderContainer container;
   final shop = ConnectionProfile.sqliteFile('/data/shop.sqlite');
   final crm = ConnectionProfile.sqliteFile('/data/crm.sqlite');
 
-  setUp(() => container = ProviderContainer());
-  tearDown(() => container.dispose());
+  ProviderContainer newContainer() =>
+      ProviderContainer(overrides: [appDatabaseProvider.overrideWithValue(db)]);
+
+  setUp(() {
+    db = AppDatabase.inMemory()
+      ..saveProfile(shop)
+      ..saveProfile(crm);
+    container = newContainer();
+  });
+  tearDown(() {
+    container.dispose();
+    db.close();
+  });
 
   WorkspaceNotifier workspace() => container.read(workspaceProvider.notifier);
   Workspace state() => container.read(workspaceProvider);
@@ -74,5 +88,69 @@ void main() {
     expect(state().activeId, a.id);
     workspace().cycle(-1);
     expect(state().activeId, b.id);
+  });
+
+  group('the next session', () {
+    test('opens the tabs again, in order, with the same one active', () {
+      final console = workspace().openConsole(shop);
+      final second = workspace().openConsole(shop);
+      final table = workspace().openTable(crm, 'orders', schema: 'main');
+      workspace()
+        ..openSettings()
+        ..move(table.id, 0)
+        ..activate(console.id);
+      final before = [for (final t in state().tabs) (t.id, t.title)];
+
+      container.dispose();
+      container = newContainer();
+
+      expect([for (final t in state().tabs) (t.id, t.title)], before);
+      expect(state().activeId, console.id);
+      final restored = state().tabs[0] as TableTab;
+      expect(restored.profile.id, crm.id);
+      expect(restored.schema, 'main');
+      expect((state().tabs[2] as ConsoleTab).number, second.number);
+    });
+
+    test('new tabs get ids the restored ones do not have', () {
+      final a = workspace().openConsole(shop);
+      container.dispose();
+      container = newContainer();
+      final b = workspace().openConsole(shop);
+      expect(b.id, isNot(a.id));
+      expect(b.title, 'shop.sqlite (2)');
+    });
+
+    test('closed tabs and tabs of removed data sources stay closed', () {
+      final closed = workspace().openConsole(shop);
+      workspace()
+        ..openConsole(crm)
+        ..openTable(shop, 'orders')
+        ..close(closed.id);
+      container.read(profilesProvider.notifier).remove(crm.id);
+
+      container.dispose();
+      container = newContainer();
+
+      expect([for (final t in state().tabs) t.title], ['orders']);
+      expect(state().activeId, state().tabs.single.id);
+    });
+
+    test("a console's draft is kept until its tab closes", () {
+      final tab = workspace().openConsole(shop);
+      db.saveConsoleDraft(tab.id, (
+        sql: 'SELECT 1;',
+        selectionStart: 7,
+        selectionEnd: 8,
+      ));
+      workspace().openConsole(shop);
+      expect(db.consoleDraft(tab.id), (
+        sql: 'SELECT 1;',
+        selectionStart: 7,
+        selectionEnd: 8,
+      ));
+      workspace().close(tab.id);
+      expect(db.consoleDraft(tab.id), isNull);
+    });
   });
 }

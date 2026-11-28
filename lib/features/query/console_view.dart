@@ -11,10 +11,13 @@ import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/database_connection.dart';
 import '../../state/pane_sizes.dart';
+import '../../state/profiles.dart';
 import '../../state/query_tab.dart';
+import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../../state/schema_providers.dart';
+import '../../storage/app_database.dart';
 import 'history_dialog.dart';
 import 'result_panel.dart';
 import 'schema_completion.dart';
@@ -41,9 +44,31 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   QueryTabNotifier get _query =>
       ref.read(queryTabProvider(widget.tab.id).notifier);
 
+  /// The text was saved in an earlier session: the console does not start
+  /// with an example query, even when the saved text is empty.
+  bool _restored = false;
+
+  /// The console connects when it is first shown: tabs opened again on
+  /// start connect one at a time, as the user comes to them.
+  bool _started = false;
+
+  // Read once: the last draft is saved from dispose, without the ref.
+  late final SessionWriter _writer = ref.read(sessionWriterProvider);
+  late final AppDatabase _db = ref.read(appDatabaseProvider);
+
   @override
   void initState() {
     super.initState();
+    final draft = _db.consoleDraft(widget.tab.id);
+    if (draft != null) {
+      _restored = true;
+      _editor.text = draft.sql;
+      _editor.selectRange(
+        draft.selectionStart.clamp(0, draft.sql.length),
+        draft.selectionEnd.clamp(0, draft.sql.length),
+      );
+    }
+    _editor.addListener(_saveDraft);
     // Keeps the profile's schema connection open and the table list fresh.
     _tables = ref.listenManual(
       schemaObjectsProvider((
@@ -57,8 +82,27 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
       fireImmediately: true,
     );
     // Providers cannot change while the tree builds: connect after the frame.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _connect());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_restored) _editor.makeCursorVisible();
+      if (ref.read(workspaceProvider).activeId == widget.tab.id) _start();
+    });
   }
+
+  void _start() {
+    if (_started) return;
+    _started = true;
+    _connect();
+  }
+
+  void _saveDraft() => _writer.schedule(
+    (ConsoleView, widget.tab.id),
+    () => _db.saveConsoleDraft(widget.tab.id, (
+      sql: _editor.text,
+      selectionStart: _editor.selectedRange?.start ?? _editor.caretOffset,
+      selectionEnd: _editor.selectedRange?.end ?? _editor.caretOffset,
+    )),
+  );
 
   ValueNotifier<int>? _focusRequests;
 
@@ -83,6 +127,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   void dispose() {
     _focusRequests?.removeListener(_takeFocusIfActive);
     _tables.close();
+    // The write reads the editor, which goes now.
+    _writer.flush((ConsoleView, widget.tab.id));
     _editor.dispose();
     _editorFocus.dispose();
     super.dispose();
@@ -93,6 +139,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     await _query.open(widget.tab.profile);
     if (!mounted) return;
     if (ref.read(queryTabProvider(widget.tab.id)).connected &&
+        !_restored &&
         _editor.text.isEmpty) {
       _editor.text = switch (widget.tab.profile.driver) {
         DriverKind.sqlite =>
@@ -177,7 +224,11 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     ref.listen(workspaceProvider.select((w) => w.activeId), (_, active) {
       // After the frame: the tab must be visible before it takes the focus.
       if (active == widget.tab.id) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _focusIfActive());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _start();
+          _focusIfActive();
+        });
       }
     });
     return Actions(

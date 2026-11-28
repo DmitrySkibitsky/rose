@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/connection_profile.dart';
+import '../storage/app_database.dart';
+import 'profiles.dart';
 import 'query_tab.dart';
 
 /// An open tab: a query console, a table's data or the settings.
@@ -75,11 +77,83 @@ final workspaceProvider = NotifierProvider<WorkspaceNotifier, Workspace>(
   WorkspaceNotifier.new,
 );
 
+/// The open tabs are saved on every change and opened again in the next
+/// session (`docs/architecture.md#session`).
 class WorkspaceNotifier extends Notifier<Workspace> {
   int _lastId = 0;
 
+  static const _activeKey = 'session.active_tab';
+
+  AppDatabase get _db => ref.read(appDatabaseProvider);
+
   @override
-  Workspace build() => const Workspace();
+  Workspace build() {
+    final profiles = {for (final p in ref.read(profilesProvider)) p.id: p};
+    final tabs = [
+      for (final saved in _db.sessionTabs()) ?_restore(saved, profiles),
+    ];
+    for (final tab in tabs) {
+      final n = int.tryParse(tab.id.substring(_idPrefix.length)) ?? 0;
+      if (n > _lastId) _lastId = n;
+    }
+    final active = _db.setting(_activeKey);
+    listenSelf((_, workspace) => _save(workspace));
+    return Workspace(
+      tabs: tabs,
+      activeId: tabs.any((t) => t.id == active) ? active : tabs.firstOrNull?.id,
+    );
+  }
+
+  /// [saved] as a tab, or null when its data source was removed.
+  WorkspaceTab? _restore(
+    SessionTab saved,
+    Map<String, ConnectionProfile> profiles,
+  ) {
+    if (!saved.id.startsWith(_idPrefix)) return null;
+    final profile = profiles[saved.profileId];
+    return switch (saved.kind) {
+      SessionTabKind.console when profile != null => ConsoleTab(
+        id: saved.id,
+        profile: profile,
+        number: saved.number ?? 1,
+      ),
+      SessionTabKind.table when profile != null && saved.table != null =>
+        TableTab(
+          id: saved.id,
+          profile: profile,
+          table: saved.table!,
+          schema: saved.schema,
+        ),
+      SessionTabKind.settings => SettingsTab(id: saved.id),
+      SessionTabKind.console || SessionTabKind.table => null,
+    };
+  }
+
+  void _save(Workspace workspace) {
+    _db.saveSessionTabs([
+      for (final tab in workspace.tabs)
+        switch (tab) {
+          ConsoleTab(:final profile, :final number) => SessionTab(
+            id: tab.id,
+            kind: SessionTabKind.console,
+            profileId: profile.id,
+            number: number,
+          ),
+          TableTab(:final profile, :final table, :final schema) => SessionTab(
+            id: tab.id,
+            kind: SessionTabKind.table,
+            profileId: profile.id,
+            table: table,
+            schema: schema,
+          ),
+          SettingsTab() => SessionTab(
+            id: tab.id,
+            kind: SessionTabKind.settings,
+          ),
+        },
+    ]);
+    _db.setSetting(_activeKey, workspace.activeId ?? '');
+  }
 
   ConsoleTab openConsole(ConnectionProfile profile) {
     final number =
@@ -176,5 +250,7 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     activate(tabs[next < 0 ? next + tabs.length : next].id);
   }
 
-  String _nextId() => 'tab-${++_lastId}';
+  static const _idPrefix = 'tab-';
+
+  String _nextId() => '$_idPrefix${++_lastId}';
 }

@@ -25,7 +25,36 @@ class HistoryEntry {
   final String? error;
 }
 
-/// The app's own small database: saved connection profiles and settings.
+enum SessionTabKind { console, table, settings }
+
+/// A tab left open, to open again in the next session. A console's text is
+/// saved apart from it ([AppDatabase.saveConsoleDraft]), as it changes on
+/// every key.
+class SessionTab {
+  const SessionTab({
+    required this.id,
+    required this.kind,
+    this.profileId,
+    this.number,
+    this.table,
+    this.schema,
+  });
+
+  final String id;
+  final SessionTabKind kind;
+  final String? profileId;
+
+  /// A console's number among those on its profile.
+  final int? number;
+  final String? table;
+  final String? schema;
+}
+
+/// A console's text and selection, as character offsets in [sql].
+typedef ConsoleDraft = ({String sql, int selectionStart, int selectionEnd});
+
+/// The app's own small database: saved connection profiles, settings and
+/// what was open when the app closed.
 ///
 /// Used synchronously from the UI isolate: every call reads or writes a
 /// handful of rows. Query results never go here, and neither do passwords.
@@ -74,6 +103,21 @@ class AppDatabase {
     ''',
     // A JSON array of names; NULL until the user picks.
     'ALTER TABLE profiles ADD COLUMN shown_schemas TEXT;',
+    // sql is NULL until a console's text is first saved.
+    '''
+    CREATE TABLE session_tabs(
+      id TEXT PRIMARY KEY,
+      position INTEGER NOT NULL,
+      kind TEXT NOT NULL,
+      profile_id TEXT,
+      number INTEGER,
+      table_name TEXT,
+      schema_name TEXT,
+      sql TEXT,
+      selection_start INTEGER,
+      selection_end INTEGER
+    );
+    ''',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -215,6 +259,85 @@ class AppDatabase {
         error: row['error'] as String?,
       ),
   ];
+
+  /// The tabs left open, in their order; kinds this version does not know
+  /// are skipped.
+  List<SessionTab> sessionTabs() => [
+    for (final row in _db.select(
+      'SELECT id, kind, profile_id, number, table_name, schema_name '
+      'FROM session_tabs ORDER BY position',
+    ))
+      if (SessionTabKind.values.asNameMap()[row['kind']] case final kind?)
+        SessionTab(
+          id: row['id'] as String,
+          kind: kind,
+          profileId: row['profile_id'] as String?,
+          number: row['number'] as int?,
+          table: row['table_name'] as String?,
+          schema: row['schema_name'] as String?,
+        ),
+  ];
+
+  /// Saves [tabs] as the open ones: the others are forgotten with their
+  /// drafts, the drafts of these are kept.
+  void saveSessionTabs(List<SessionTab> tabs) {
+    final open = {for (final tab in tabs) tab.id};
+    _db.execute('BEGIN');
+    try {
+      for (final row in _db.select('SELECT id FROM session_tabs')) {
+        final id = row['id'] as String;
+        if (!open.contains(id)) {
+          _db.execute('DELETE FROM session_tabs WHERE id = ?', [id]);
+        }
+      }
+      for (final (position, tab) in tabs.indexed) {
+        _db.execute(
+          'INSERT INTO session_tabs(id, position, kind, profile_id, number, '
+          'table_name, schema_name) VALUES (?, ?, ?, ?, ?, ?, ?) '
+          'ON CONFLICT(id) DO UPDATE SET position = excluded.position, '
+          'kind = excluded.kind, profile_id = excluded.profile_id, '
+          'number = excluded.number, table_name = excluded.table_name, '
+          'schema_name = excluded.schema_name',
+          [
+            tab.id,
+            position,
+            tab.kind.name,
+            tab.profileId,
+            tab.number,
+            tab.table,
+            tab.schema,
+          ],
+        );
+      }
+      _db.execute('COMMIT');
+    } catch (_) {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
+
+  /// The text saved for console [tabId], or null if none was.
+  ConsoleDraft? consoleDraft(String tabId) {
+    final rows = _db.select(
+      'SELECT sql, selection_start, selection_end FROM session_tabs '
+      'WHERE id = ? AND sql IS NOT NULL',
+      [tabId],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return (
+      sql: row['sql'] as String,
+      selectionStart: row['selection_start'] as int? ?? 0,
+      selectionEnd: row['selection_end'] as int? ?? 0,
+    );
+  }
+
+  /// Saves console [tabId]'s text; does nothing once the tab is closed.
+  void saveConsoleDraft(String tabId, ConsoleDraft draft) => _db.execute(
+    'UPDATE session_tabs SET sql = ?, selection_start = ?, selection_end = ? '
+    'WHERE id = ?',
+    [draft.sql, draft.selectionStart, draft.selectionEnd, tabId],
+  );
 
   String? setting(String key) {
     final rows = _db.select('SELECT value FROM settings WHERE key = ?', [key]);

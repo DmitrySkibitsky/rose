@@ -66,8 +66,16 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   void initState() {
     super.initState();
     // Providers cannot change while the tree builds: load after the frame.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(workspaceProvider).activeId == widget.tab.id) {
+        _load();
+      }
+    });
   }
+
+  /// The rows are read when the tab is first shown: tabs opened again on
+  /// start do not all query their tables at once.
+  bool _loaded = false;
 
   /// The result panel's controls, from its last build.
   ResultPanelControls? _controls;
@@ -100,6 +108,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   }
 
   Future<void> _load() async {
+    if (_loaded) return;
+    _loaded = true;
     if (!ref.read(queryTabProvider(widget.tab.id)).connected) {
       await _query.open(widget.tab.profile);
     }
@@ -288,6 +298,13 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       for (final c in details.value?.columns ?? const [])
         (name: c.name, type: c.declaredType),
     ];
+    ref.listen(workspaceProvider.select((w) => w.activeId), (_, active) {
+      if (active == widget.tab.id) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _load();
+        });
+      }
+    });
     // A page with nothing after it tells how many rows there are.
     ref.listen(queryTabProvider(widget.tab.id), (_, query) {
       final page = query.page;

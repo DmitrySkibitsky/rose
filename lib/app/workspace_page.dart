@@ -1,3 +1,5 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import '../features/explorer/explorer_panel.dart';
 import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
+import '../state/session.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
@@ -26,19 +29,38 @@ class WorkspacePage extends ConsumerStatefulWidget {
 }
 
 class _WorkspacePageState extends ConsumerState<WorkspacePage> {
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    // Saves what is still waiting to be saved before the window closes.
+    _lifecycle = AppLifecycleListener(
+      onExitRequested: () async {
+        ref.read(sessionWriterProvider).flush();
+        return AppExitResponse.exit;
+      },
+    );
     final path = widget.initialDatabase;
     // Providers cannot change while the tree builds: open after the frame.
     if (path != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _openPath(path));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _openPath(path, reuse: true),
+      );
     }
   }
 
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   /// Opens a console on a saved data source named [source] (its name or
-  /// id), or on [source] as a SQLite file.
-  void _openPath(String source) {
+  /// id), or on [source] as a SQLite file. With [reuse], a console already
+  /// open on it is shown instead: the one the last session left open for
+  /// the same start-up argument.
+  void _openPath(String source, {bool reuse = false}) {
     final profiles = ref.read(profilesProvider.notifier);
     final saved = ref
         .read(profilesProvider)
@@ -46,7 +68,18 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
         .firstOrNull;
     final profile = saved ?? profiles.addSqliteFile(source);
     if (saved != null) profiles.markUsed(saved.id);
-    ref.read(workspaceProvider.notifier).openConsole(profile);
+    final workspace = ref.read(workspaceProvider.notifier);
+    final open = ref
+        .read(workspaceProvider)
+        .tabs
+        .whereType<ConsoleTab>()
+        .where((t) => t.profile.id == profile.id)
+        .firstOrNull;
+    if (reuse && open != null) {
+      workspace.activate(open.id);
+    } else {
+      workspace.openConsole(profile);
+    }
   }
 
   Future<void> _pickFile() async {

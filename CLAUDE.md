@@ -107,6 +107,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
   size `paneSizesProvider` saves; the main window's geometry goes through `WindowGeometry`
   (`docs/architecture.md#pane-sizes`).
+- The tabs, each console's text and the tree's open nodes and scroll are restored on start
+  (`docs/architecture.md#session`). What changes on every key or scroll step is written through
+  `SessionWriter`, which also writes on exit; a restored tab connects when it is first shown.
 - `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up
   option such as `WINGBASE_AUTOBENCH`).
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import
