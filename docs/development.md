@@ -31,6 +31,7 @@ Without Nix:
 | `make format`       | formats `lib/` and `test/`                                      |
 | `make build`        | profile build of the Linux app                                  |
 | `make run`          | runs the app in profile mode                                    |
+| `make dev`          | runs the app in debug mode with hot reload (see below)          |
 | `make run-demo`     | runs the app on the demo database (generated on first use)      |
 | `make demo-db`      | regenerates `build/demo.sqlite`: a shop with 1M+ rows, JSON, blobs, a 300-column table |
 | `make lab`          | runs the grid lab (synthetic data, statistics, benchmark button) |
@@ -59,6 +60,10 @@ CI runs them against `postgres:17` and `mariadb:11.4` service containers.
 
 Performance numbers only mean something in profile or release mode; the overlay says so in a debug
 build.
+
+`make dev` is for working on the interface: `r` in its terminal reloads the changed code into the
+running window and `R` restarts it. It writes its process id to `build/flutter.pid`, so a script
+or an agent can reload it too: `kill -USR1 $(cat build/flutter.pid)` (`-USR2` restarts).
 
 ## Workspace
 

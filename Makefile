@@ -4,7 +4,7 @@
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/wingbase
 
-.PHONY: help format format-check analyze test check build run run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo
+.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -28,6 +28,9 @@ build: ## Profile build of the Linux app
 
 run: ## Run the app in profile mode
 	flutter run --profile -d linux
+
+dev: ## Run the app in debug mode with hot reload (r in the terminal, or kill -USR1 $$(cat build/flutter.pid))
+	flutter run -d linux --pid-file build/flutter.pid
 
 run-demo: build/demo.sqlite ## Run the app on the demo database
 	flutter run --profile -d linux --dart-entrypoint-args build/demo.sqlite
