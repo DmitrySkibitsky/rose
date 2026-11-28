@@ -21,3 +21,7 @@ abstract class SqlDialect {
 class SqliteDialect extends SqlDialect {
   const SqliteDialect();
 }
+
+class PostgresDialect extends SqlDialect {
+  const PostgresDialect();
+}

@@ -1,0 +1,129 @@
+import '../query_all.dart';
+import '../schema.dart';
+import '../sql_dialect.dart';
+import '../worker/worker_connection.dart';
+import 'pg_worker.dart';
+
+export 'pg_worker.dart' show PgTarget;
+
+/// A PostgreSQL database, connected from a background isolate.
+///
+/// The worker reads messages while a statement runs on the server, so
+/// cancelling needs nothing from this isolate: the worker asks the server
+/// to stop the statement.
+class PostgresConnection extends WorkerConnection {
+  PostgresConnection._(super.worker, this.name) {
+    attach();
+  }
+
+  static Future<PostgresConnection> open(PgTarget target) async {
+    final worker = await WorkerConnection.spawn(
+      postgresWorkerMain,
+      target,
+      debugName: 'postgres ${target.host}/${target.database}',
+    );
+    return PostgresConnection._(
+      worker,
+      '${target.user}@${target.host}/${target.database}',
+    );
+  }
+
+  @override
+  final String name;
+
+  @override
+  SqlDialect get dialect => const PostgresDialect();
+
+  String _literal(String value) => dialect.quoteLiteral(value);
+
+  @override
+  Future<List<String>> listSchemas() async {
+    final rows = await queryAll(
+      this,
+      'SELECT nspname FROM pg_namespace '
+      "WHERE nspname NOT IN ('pg_catalog', 'information_schema') "
+      r"AND nspname NOT LIKE 'pg\_toast%' AND nspname NOT LIKE 'pg\_temp\_%' "
+      'ORDER BY nspname',
+    );
+    return [for (var r = 0; r < rows.rowCount; r++) rows.format(r, 0)];
+  }
+
+  @override
+  Future<List<SchemaObject>> listObjects({String? schema}) async {
+    final rows = await queryAll(
+      this,
+      'SELECT c.relname, c.relkind FROM pg_class c '
+      'JOIN pg_namespace n ON n.oid = c.relnamespace '
+      "WHERE n.nspname = ${_literal(schema ?? 'public')} "
+      "AND c.relkind IN ('r', 'p', 'v', 'm', 'f') ORDER BY c.relname",
+    );
+    return [
+      for (var r = 0; r < rows.rowCount; r++)
+        SchemaObject(
+          rows.format(r, 0),
+          const {'v', 'm'}.contains(rows.format(r, 1))
+              ? SchemaObjectKind.view
+              : SchemaObjectKind.table,
+          schema: schema,
+        ),
+    ];
+  }
+
+  @override
+  Future<TableDetails> describeTable(String name, {String? schema}) async {
+    final relation =
+        "(SELECT c.oid FROM pg_class c JOIN pg_namespace n "
+        "ON n.oid = c.relnamespace WHERE n.nspname = "
+        "${_literal(schema ?? 'public')} AND c.relname = ${_literal(name)})";
+    final columns = await queryAll(
+      this,
+      'SELECT a.attname, format_type(a.atttypid, a.atttypmod), a.attnotnull, '
+      'pg_get_expr(d.adbin, d.adrelid), '
+      // indkey is an int2vector, numbered from 0; ORDINALITY counts from 1.
+      '(SELECT coalesce(min(k.ord), 0) FROM unnest(i.indkey) '
+      'WITH ORDINALITY AS k(attnum, ord) WHERE k.attnum = a.attnum) '
+      'FROM pg_attribute a '
+      'LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum '
+      'LEFT JOIN pg_index i ON i.indrelid = a.attrelid AND i.indisprimary '
+      'WHERE a.attrelid = $relation AND a.attnum > 0 AND NOT a.attisdropped '
+      'ORDER BY a.attnum',
+    );
+    final indexes = await queryAll(
+      this,
+      'SELECT ic.relname, ix.indisunique, '
+      'coalesce(a.attname, pg_get_indexdef(ix.indexrelid, k.ord::int, true)) '
+      'FROM pg_index ix JOIN pg_class ic ON ic.oid = ix.indexrelid '
+      'CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum, ord) '
+      'LEFT JOIN pg_attribute a ON a.attrelid = ix.indrelid '
+      'AND a.attnum = k.attnum AND k.attnum > 0 '
+      'WHERE ix.indrelid = $relation ORDER BY ic.relname, k.ord',
+    );
+    final byIndex = <String, ({bool unique, List<String> columns})>{};
+    for (var r = 0; r < indexes.rowCount; r++) {
+      byIndex
+          .putIfAbsent(
+            indexes.format(r, 0),
+            () => (unique: indexes.format(r, 1) == 'true', columns: <String>[]),
+          )
+          .columns
+          .add(indexes.format(r, 2));
+    }
+    return TableDetails(
+      name: name,
+      columns: [
+        for (var r = 0; r < columns.rowCount; r++)
+          ColumnInfo(
+            name: columns.format(r, 0),
+            declaredType: columns.format(r, 1),
+            notNull: columns.format(r, 2) == 'true',
+            defaultValue: columns.isNull(r, 3) ? null : columns.format(r, 3),
+            primaryKeyPosition: int.parse(columns.format(r, 4)),
+          ),
+      ],
+      indexes: [
+        for (final MapEntry(:key, :value) in byIndex.entries)
+          IndexInfo(name: key, unique: value.unique, columns: value.columns),
+      ],
+    );
+  }
+}

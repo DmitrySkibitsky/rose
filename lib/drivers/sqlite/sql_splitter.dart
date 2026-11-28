@@ -1,6 +1,6 @@
-/// Character range of one statement in a script: `[start, end)`, from its
-/// first token to its terminating `;` (or the end of the text).
-typedef StatementRange = ({int start, int end});
+import '../statement_range.dart';
+
+export '../statement_range.dart';
 
 /// Splits a script into statements the way SQLite reads them, so each can
 /// be prepared only after the previous one ran (a `CREATE TABLE` must
