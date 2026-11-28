@@ -503,7 +503,7 @@ toolbar holds no sentences: on a narrow window they would be cut off.
 
 - **Pending changes** (`lib/core/table_edits.dart`) are kept beside the rows, not in them:
   `EditedTable` shows the fetched `TableData` with new values in place, new rows after the
-  fetched ones and deleted rows struck out. Values are text as the grid shows it; an edit set
+  fetched ones and deleted rows kept in place, tinted red. Values are text as the grid shows it; an edit set
   back to the original value disappears. The grid only tints cells (`cellChange`) and opens an
   editor over a cell (`onEditCell`); it knows nothing about databases.
 - **Statements** (`lib/drivers/edit_statements.dart`): deletes, then updates, then inserts.

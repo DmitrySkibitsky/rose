@@ -864,7 +864,7 @@ class RenderDataGrid extends RenderBox {
     }
   }
 
-  /// Tints changed cells and strikes out deleted rows.
+  /// Tints changed cells: modified, inserted and deleted.
   void _paintChanges(
     Canvas canvas,
     CellChange Function(int row, int column) change,
@@ -894,18 +894,6 @@ class RenderDataGrid extends RenderBox {
             y,
             area.left + _layout.endOf(column) - scrollX,
             y + rowHeight,
-          ),
-          _fillPaint,
-        );
-      }
-      if (change(row, firstColumn) == CellChange.deleted) {
-        _fillPaint.color = _style.mutedText;
-        canvas.drawRect(
-          Rect.fromLTRB(
-            area.left,
-            (y + rowHeight / 2).floorToDouble(),
-            math.min(area.right, area.left + _layout.totalWidth - scrollX),
-            (y + rowHeight / 2).floorToDouble() + 1,
           ),
           _fillPaint,
         );

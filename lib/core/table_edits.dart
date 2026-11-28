@@ -35,7 +35,7 @@ enum CellChange { none, modified, inserted, deleted }
 
 /// [base] with [edits] applied, as the grid shows it while editing: new
 /// values in place, new rows after the existing ones, deleted rows still
-/// there (so they can be shown struck out and restored).
+/// there (so they can be shown tinted and restored).
 class EditedTable implements GrowingTableData {
   EditedTable(this.base, this.edits);
 

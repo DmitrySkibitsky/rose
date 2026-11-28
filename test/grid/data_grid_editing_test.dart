@@ -213,4 +213,21 @@ void main() {
       expect(renderOf(tester), paints..something((m, a) => fills(m, a, fill)));
     }
   });
+
+  testWidgets('a deleted row is tinted, not struck out', (tester) async {
+    table.toggleDeleted([1]);
+    await pumpGrid(tester);
+    final style = renderOf(tester).style;
+    expect(
+      renderOf(tester),
+      isNot(
+        paints..something(
+          (m, a) =>
+              m == #drawRect &&
+              (a[0] as Rect).height == 1 &&
+              (a[1] as Paint).color.toARGB32() == style.mutedText.toARGB32(),
+        ),
+      ),
+    );
+  });
 }
