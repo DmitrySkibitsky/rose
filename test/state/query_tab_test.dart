@@ -7,21 +7,27 @@ import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/state/query_tab.dart';
 import 'package:wingbase/state/connection_providers.dart';
+import 'package:wingbase/state/profiles.dart';
+import 'package:wingbase/storage/app_database.dart';
 
 import '../features/query/fake_connection.dart';
 
 void main() {
   late FakeConnection fake;
+  late AppDatabase db;
   late ProviderContainer container;
   final profile = ConnectionProfile.sqliteFile('/data/fake.sqlite');
 
   QueryTabNotifier notifier() => container.read(queryTabProvider('t').notifier);
   QueryTabState read() => container.read(queryTabProvider('t'));
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   setUp(() async {
     fake = FakeConnection();
+    db = AppDatabase.inMemory();
     container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         connectionOpenerProvider.overrideWithValue(
           (_, {password}) async => fake,
         ),
@@ -32,9 +38,33 @@ void main() {
     await notifier().open(profile);
   });
 
-  tearDown(() => container.dispose());
+  tearDown(() {
+    container.dispose();
+    db.close();
+  });
 
-  Future<void> settle() => Future<void>.delayed(Duration.zero);
+  test(
+    'finished and failed queries are recorded, table tabs are not',
+    () async {
+      unawaited(notifier().run('SELECT 1'));
+      fake.emit(const QueryColumns(['?column?']));
+      fake.finish(rows: 1);
+      await settle();
+      unawaited(notifier().run('SELEC 2'));
+      fake.fail(const SqlError('syntax error'));
+      await settle();
+      unawaited(notifier().showTable('people'));
+      await settle();
+      fake.finish(rows: 3);
+      await settle();
+
+      final history = db.history(profile.id);
+      expect(history.map((e) => (e.sql, e.rows, e.error)), [
+        ('SELEC 2', null, 'syntax error'),
+        ('SELECT 1', 1, null),
+      ]);
+    },
+  );
 
   test('a failed open keeps the error and no connection', () async {
     final failing = ProviderContainer(

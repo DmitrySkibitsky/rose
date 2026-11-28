@@ -35,6 +35,11 @@ class RunScriptIntent extends Intent {
   const RunScriptIntent();
 }
 
+/// Shows the console's query history.
+class OpenHistoryIntent extends Intent {
+  const OpenHistoryIntent();
+}
+
 class StopQueryIntent extends Intent {
   const StopQueryIntent();
 }
@@ -70,6 +75,7 @@ const defaultShortcuts = <ShortcutActivator, Intent>{
   SingleActivator(LogicalKeyboardKey.enter, control: true, shift: true):
       RunScriptIntent(),
   SingleActivator(LogicalKeyboardKey.f2, control: true): StopQueryIntent(),
+  SingleActivator(LogicalKeyboardKey.keyH, control: true): OpenHistoryIntent(),
   SingleActivator(LogicalKeyboardKey.f5, control: true): RefreshSchemaIntent(),
   SingleActivator(LogicalKeyboardKey.keyS, control: true, alt: true):
       OpenSettingsIntent(),

@@ -92,4 +92,58 @@ void main() {
       expect(db.profiles().firstWhere((p) => p.id == 'pg:1'), pg);
     },
   );
+
+  group('history', () {
+    HistoryEntry entry(String sql, {String profile = 'p', int minute = 0}) =>
+        HistoryEntry(
+          profileId: profile,
+          sql: sql,
+          executedAt: DateTime(2026, 1, 1, 12, minute),
+          rows: 1,
+        );
+
+    test('newest first, per profile, searchable ignoring case', () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      db
+        ..addHistory(entry('SELECT * FROM orders', minute: 1))
+        ..addHistory(entry('DELETE FROM carts', minute: 2))
+        ..addHistory(entry('SELECT 1', profile: 'other', minute: 3));
+      expect(db.history('p').map((e) => e.sql), [
+        'DELETE FROM carts',
+        'SELECT * FROM orders',
+      ]);
+      expect(
+        db.history('p', search: 'ORDERS').single.sql,
+        'SELECT * FROM orders',
+      );
+    });
+
+    test('running the same SQL again moves it up instead of repeating it', () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      db
+        ..addHistory(entry('SELECT 1', minute: 1))
+        ..addHistory(entry('SELECT 1', minute: 5));
+      final only = db.history('p').single;
+      expect(only.executedAt, DateTime(2026, 1, 1, 12, 5));
+    });
+
+    test('old entries beyond the limit are dropped', () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      for (var i = 0; i < AppDatabase.historyLimit + 5; i++) {
+        db.addHistory(
+          HistoryEntry(
+            profileId: 'p',
+            sql: 'SELECT $i',
+            executedAt: DateTime(2026).add(Duration(seconds: i)),
+          ),
+        );
+      }
+      final all = db.history('p', limit: 5000);
+      expect(all, hasLength(AppDatabase.historyLimit));
+      expect(all.last.sql, 'SELECT 5');
+    });
+  });
 }

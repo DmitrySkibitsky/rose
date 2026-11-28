@@ -2,6 +2,27 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../drivers/connection_profile.dart';
 
+/// A query run from a console.
+class HistoryEntry {
+  const HistoryEntry({
+    required this.profileId,
+    required this.sql,
+    required this.executedAt,
+    this.duration,
+    this.rows,
+    this.error,
+  });
+
+  final String profileId;
+  final String sql;
+  final DateTime executedAt;
+  final Duration? duration;
+
+  /// Rows returned (or changed), when it succeeded.
+  final int? rows;
+  final String? error;
+}
+
 /// The app's own small database: saved connection profiles and settings.
 ///
 /// Used synchronously from the UI isolate: every call reads or writes a
@@ -37,7 +58,22 @@ class AppDatabase {
     ALTER TABLE profiles ADD COLUMN ssl_mode TEXT;
     ALTER TABLE profiles ADD COLUMN search_path TEXT;
     ''',
+    '''
+    CREATE TABLE history(
+      id INTEGER PRIMARY KEY,
+      profile_id TEXT NOT NULL,
+      sql TEXT NOT NULL,
+      executed_at INTEGER NOT NULL,
+      duration_ms INTEGER,
+      row_count INTEGER,
+      error TEXT
+    );
+    CREATE INDEX history_profile ON history(profile_id, executed_at DESC);
+    ''',
   ];
+
+  /// Entries kept per profile; older ones are dropped.
+  static const historyLimit = 1000;
 
   void _migrate() {
     final version = _db.select('PRAGMA user_version').first.columnAt(0) as int;
@@ -104,6 +140,68 @@ class AppDatabase {
 
   void deleteProfile(String id) =>
       _db.execute('DELETE FROM profiles WHERE id = ?', [id]);
+
+  /// Records a query run on [profileId]. Running the same SQL again moves
+  /// its entry to the top instead of adding another one.
+  void addHistory(HistoryEntry entry) {
+    final last = _db.select(
+      'SELECT id, sql FROM history WHERE profile_id = ? '
+      'ORDER BY executed_at DESC, id DESC LIMIT 1',
+      [entry.profileId],
+    );
+    final values = [
+      entry.executedAt.millisecondsSinceEpoch,
+      entry.duration?.inMilliseconds,
+      entry.rows,
+      entry.error,
+    ];
+    if (last.isNotEmpty && last.first['sql'] == entry.sql) {
+      _db.execute(
+        'UPDATE history SET executed_at = ?, duration_ms = ?, row_count = ?, '
+        'error = ? WHERE id = ?',
+        [...values, last.first['id']],
+      );
+      return;
+    }
+    _db.execute(
+      'INSERT INTO history(profile_id, sql, executed_at, duration_ms, '
+      'row_count, error) VALUES (?, ?, ?, ?, ?, ?)',
+      [entry.profileId, entry.sql, ...values],
+    );
+    _db.execute(
+      'DELETE FROM history WHERE profile_id = ? AND id NOT IN ('
+      'SELECT id FROM history WHERE profile_id = ? '
+      'ORDER BY executed_at DESC, id DESC LIMIT $historyLimit)',
+      [entry.profileId, entry.profileId],
+    );
+  }
+
+  /// Queries run on [profileId], newest first; [search] matches anywhere in
+  /// the SQL, ignoring case.
+  List<HistoryEntry> history(
+    String profileId, {
+    String search = '',
+    int limit = 200,
+  }) => [
+    for (final row in _db.select(
+      'SELECT profile_id, sql, executed_at, duration_ms, row_count, error '
+      'FROM history WHERE profile_id = ? AND instr(lower(sql), lower(?)) > 0 '
+      'ORDER BY executed_at DESC, id DESC LIMIT ?',
+      [profileId, search, limit],
+    ))
+      HistoryEntry(
+        profileId: row['profile_id'] as String,
+        sql: row['sql'] as String,
+        executedAt: DateTime.fromMillisecondsSinceEpoch(
+          row['executed_at'] as int,
+        ),
+        duration: row['duration_ms'] == null
+            ? null
+            : Duration(milliseconds: row['duration_ms'] as int),
+        rows: row['row_count'] as int?,
+        error: row['error'] as String?,
+      ),
+  ];
 
   String? setting(String key) {
     final rows = _db.select('SELECT value FROM settings WHERE key = ?', [key]);

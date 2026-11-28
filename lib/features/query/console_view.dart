@@ -13,6 +13,7 @@ import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../../state/schema_providers.dart';
+import 'history_dialog.dart';
 import 'result_panel.dart';
 import 'schema_completion.dart';
 
@@ -105,6 +106,13 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     );
   }
 
+  Future<void> _openHistory() async {
+    final sql = await showHistoryDialog(context, widget.tab.profile.id);
+    if (sql == null || !mounted) return;
+    _editor.replaceSelection(sql);
+    _editorFocus.requestFocus();
+  }
+
   /// Runs every statement in the editor.
   void _runAll() => _query.run(_editor.text);
 
@@ -148,6 +156,9 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         RunScriptIntent: CallbackAction<RunScriptIntent>(
           onInvoke: (_) => _runAll(),
         ),
+        OpenHistoryIntent: CallbackAction<OpenHistoryIntent>(
+          onInvoke: (_) => _openHistory(),
+        ),
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
         ),
@@ -177,6 +188,11 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                       ? _query.cancel
                       : null,
                   icon: const Icon(Icons.stop),
+                ),
+                IconButton(
+                  tooltip: 'Query history (Ctrl+H)',
+                  onPressed: _openHistory,
+                  icon: const Icon(Icons.history),
                 ),
                 const SizedBox(width: 8),
                 Text(

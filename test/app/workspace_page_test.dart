@@ -234,6 +234,28 @@ void main() {
       );
     });
 
+    testDesktop('Ctrl+H finds a past query and inserts it', (tester) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people WHERE id = 7');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake.finish();
+      await tester.pumpAndSettle();
+      await typeSql(tester, '');
+
+      await pressCtrl(tester, LogicalKeyboardKey.keyH);
+      await tester.pumpAndSettle();
+      expect(find.text('Query history'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Search'),
+        'id = 7',
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Query history'), findsNothing);
+      expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
+    });
+
     testDesktop('a paused result offers to fetch more', (tester) async {
       await pumpApp(tester);
       await pressCtrl(tester, LogicalKeyboardKey.enter);

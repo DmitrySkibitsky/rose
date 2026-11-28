@@ -6,7 +6,9 @@ import '../core/chunked_table.dart';
 import '../core/table_data.dart';
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
+import '../storage/app_database.dart';
 import 'connection_providers.dart';
+import 'profiles.dart';
 
 enum QueryStatus { idle, running, paused, finished, cancelled, failed }
 
@@ -91,6 +93,10 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// run alone), to place error offsets in the editor.
   int _sqlOffset = 0;
 
+  /// The query to record in the history when it ends; null for queries the
+  /// user did not write (a table tab's SELECT *).
+  String? _historySql;
+
   @override
   QueryTabState build() {
     ref.onDispose(() {
@@ -122,7 +128,11 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   ///
   /// A result still paused at the fetch limit is closed first: its
   /// remaining rows are not fetched.
-  Future<void> run(String sql, {int offsetInEditor = 0}) async {
+  Future<void> run(
+    String sql, {
+    int offsetInEditor = 0,
+    bool record = true,
+  }) async {
     final connection = _connection;
     if (connection == null || state.isRunning || sql.trim().isEmpty) return;
     if (state.isPaused) {
@@ -132,6 +142,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     }
     _resetResult();
     _sqlOffset = offsetInEditor;
+    _historySql = record ? sql.trim() : null;
     _queryDone = Completer<void>();
     state = state.copyWith(status: QueryStatus.running);
     _subscription = connection
@@ -143,7 +154,10 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   Future<void> showTable(String table, {String? schema}) async {
     final connection = _connection;
     if (connection == null) return;
-    await run(connection.dialect.selectAll(table, schema: schema));
+    await run(
+      connection.dialect.selectAll(table, schema: schema),
+      record: false,
+    );
   }
 
   void cancel() {
@@ -171,6 +185,11 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       case QueryPaused():
         state = state.copyWith(status: QueryStatus.paused);
       case QueryFinished():
+        _record(
+          // Rows returned by a query, rows changed by anything else.
+          rows: _columnNames != null ? event.rows : event.affectedRows,
+          duration: event.elapsed,
+        );
         final names = _columnNames;
         if (_table == null && names != null) {
           // An empty result still shows its column headers.
@@ -191,6 +210,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
 
   void _onError(Object error) {
     final e = error is SqlError ? error : SqlError('$error');
+    _record(error: e.message);
     _table?.complete(e);
     state = state.copyWith(
       status: QueryStatus.failed,
@@ -206,6 +226,25 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         code: e.code,
       ),
     );
+  }
+
+  void _record({int? rows, Duration? duration, String? error}) {
+    final sql = _historySql;
+    final profile = state.profile;
+    if (sql == null || profile == null) return;
+    _historySql = null;
+    ref
+        .read(appDatabaseProvider)
+        .addHistory(
+          HistoryEntry(
+            profileId: profile.id,
+            sql: sql,
+            executedAt: DateTime.now(),
+            duration: duration,
+            rows: rows,
+            error: error,
+          ),
+        );
   }
 
   void _onDone() {
