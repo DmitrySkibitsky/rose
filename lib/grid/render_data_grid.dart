@@ -442,12 +442,18 @@ class RenderDataGrid extends RenderBox {
       spec.name,
       width - icon,
     );
-    final type = _buildParagraph(
+    final room = width - name.longestLine;
+    var type = _buildParagraph(
       _leftStyle,
       _headerTypeText,
       '$headerTypeGap${headerTypeLabel(spec)}',
-      width - name.longestLine,
+      room,
     );
+    // Where not even the ellipsis fits, it would be drawn past the room.
+    if (type.longestLine > room) {
+      type.dispose();
+      type = _buildParagraph(_leftStyle, _headerTypeText, '', 0);
+    }
     return _HeaderText(name, type, order);
   }
 
@@ -1029,6 +1035,14 @@ class RenderDataGrid extends RenderBox {
   double? headerNameEnd(int column) => switch (_headerCache[column]) {
     final header? =>
       _layout.startOf(column) + _style.cellPadding + header.name.longestLine,
+    null => null,
+  };
+
+  /// Where [column]'s type ends in its header, in content coordinates;
+  /// null until the header was painted.
+  @visibleForTesting
+  double? headerTypeEnd(int column) => switch (_headerCache[column]) {
+    final header? => headerNameEnd(column)! + header.type.longestLine,
     null => null,
   };
 

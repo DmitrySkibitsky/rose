@@ -327,6 +327,27 @@ void main() {
     }
   });
 
+  testWidgets('a header cut by its name draws no type past the column', (
+    tester,
+  ) async {
+    final table = ChunkedTable([
+      ColumnSpec(name: 'a_rather_long_column_name' * 20, kind: ColumnKind.text),
+    ])..complete();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: DataGrid(data: table)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final render = renderOf(tester);
+    expect(
+      render.headerTypeEnd(0),
+      lessThanOrEqualTo(
+        render.columnLayout.endOf(0) - render.style.cellPadding,
+      ),
+    );
+  });
+
   testWidgets('dragging a header edge resizes only that column', (
     tester,
   ) async {
