@@ -10,7 +10,8 @@ import 'state/profiles.dart';
 import 'state/settings.dart';
 import 'storage/app_database.dart';
 
-/// `wingbase [database.sqlite]`: opens the file in the query console.
+/// `wingbase [file.sqlite | saved data source name]`: opens a console on
+/// it.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   final dataDir = await getApplicationSupportDirectory();

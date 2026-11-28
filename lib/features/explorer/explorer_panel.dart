@@ -8,6 +8,7 @@ import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/workspace.dart';
 import '../settings/settings_dialog.dart';
+import 'postgres_source_dialog.dart';
 
 /// The database tree: saved data sources, their tables and views, and
 /// each table's columns and indexes, loaded as nodes are expanded.
@@ -46,14 +47,17 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
-    final choice = await _showMenu(at, const [
+    final choice = await _showMenu(at, [
       ('console', 'Open console'),
       ('refresh', 'Refresh'),
+      if (profile.driver == DriverKind.postgres) ('edit', 'Edit…'),
       ('rename', 'Rename…'),
       ('remove', 'Remove'),
     ]);
     if (!mounted) return;
     switch (choice) {
+      case 'edit':
+        await showPostgresSourceDialog(context, existing: profile);
       case 'console':
         ref.read(workspaceProvider.notifier).openConsole(profile);
       case 'refresh':
@@ -155,11 +159,25 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                     onPressed: () => showSettingsDialog(context),
                     icon: const Icon(Icons.settings_outlined),
                   ),
-                  IconButton(
-                    tooltip: 'Open SQLite file (Ctrl+O)',
+                  PopupMenuButton<String>(
+                    tooltip: 'Add a data source',
                     iconSize: 18,
-                    onPressed: widget.onOpenFile,
                     icon: const Icon(Icons.add),
+                    onSelected: (choice) => choice == 'sqlite'
+                        ? widget.onOpenFile()
+                        : showPostgresSourceDialog(context),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'sqlite',
+                        height: 32,
+                        child: Text('SQLite file…  (Ctrl+O)'),
+                      ),
+                      PopupMenuItem(
+                        value: 'postgres',
+                        height: 32,
+                        child: Text('PostgreSQL…'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -191,7 +209,9 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       _TreeRow(
         level: 0,
         expanded: expanded,
-        icon: Icons.storage_outlined,
+        icon: profile.driver == DriverKind.postgres
+            ? Icons.dns_outlined
+            : Icons.storage_outlined,
         label: profile.name,
         detail: profile.description,
         selected: _selected == key,

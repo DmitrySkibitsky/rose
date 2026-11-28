@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_page.dart';
+import 'package:wingbase/core/chunk_builder.dart';
+import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
 import 'package:wingbase/drivers/schema.dart';
 import 'package:wingbase/grid/data_grid.dart';
@@ -113,6 +115,23 @@ void main() {
     ) async {
       await pumpApp(tester);
       expect(tester.widget<TextField>(editor()).focusNode!.hasFocus, isTrue);
+    });
+
+    testWidgets('a saved data source can be named on start', (tester) async {
+      db.saveProfile(
+        const ConnectionProfile(
+          id: 'pg:1',
+          name: 'prod',
+          driver: DriverKind.postgres,
+          host: 'h',
+          port: 5432,
+          database: 'd',
+          user: 'u',
+        ),
+      );
+      final container = await pumpApp(tester, database: 'prod');
+      expect(container.read(workspaceProvider).active!.profile.id, 'pg:1');
+      expect(db.profiles(), hasLength(1));
     });
 
     testWidgets('Ctrl+Enter runs the editor text and shows the rows', (
@@ -249,6 +268,36 @@ void main() {
       expect(fake.schemaReads, reads + 1);
     });
 
+    testWidgets('commands work with no tab open inside the app scale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      db.saveProfile(ConnectionProfile.sqliteFile('/data/crm.sqlite'));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            secretStoreProvider.overrideWithValue(secrets),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+          ],
+          child: MaterialApp(
+            builder: (context, child) => UiScale(scale: 1, child: child!),
+            home: const WorkspacePage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(WorkspacePage)),
+      );
+      await press(tester, LogicalKeyboardKey.keyT, control: true);
+      expect(container.read(workspaceProvider).active?.title, 'crm.sqlite');
+    });
+
     testWidgets('commands work with no tab open', (tester) async {
       final container = await pumpApp(tester, database: null);
       ProfilesNotifier profiles() => container.read(profilesProvider.notifier);
@@ -353,6 +402,60 @@ void main() {
       expect((grid.fontSize, grid.rowHeight), (16.0, 36.0));
       final editorStyle = tester.widget<TextField>(editor()).style!;
       expect(editorStyle.fontSize, 17);
+    });
+  });
+
+  group('PostgreSQL sources', () {
+    Finder field(String label) => find.widgetWithText(TextField, label);
+
+    testWidgets('a new source is tested, saved and shown in the tree', (
+      tester,
+    ) async {
+      await pumpApp(tester, database: null);
+      await tester.tap(find.byTooltip('Add a data source'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('PostgreSQL…'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(field('Host'), 'db.local');
+      await tester.enterText(field('Database'), 'shop');
+      await tester.enterText(field('User'), 'reader');
+      await tester.enterText(field('Password'), 'secret');
+      await tester.tap(find.text('Test connection'));
+      await tester.pump();
+      expect(fake.lastSql, 'SHOW server_version');
+      final version = ResultChunkBuilder(['server_version']);
+      version.columns[0].addText('17.12');
+      fake
+        ..emit(const QueryColumns(['server_version']))
+        ..emit(QueryRows(version.build()));
+      fake.finish(rows: 1);
+      await tester.pumpAndSettle();
+      expect(find.text('Connected · PostgreSQL 17.12'), findsOneWidget);
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final saved = db.profiles().single;
+      expect(
+        (saved.driver, saved.host, saved.port, saved.database, saved.user),
+        (DriverKind.postgres, 'db.local', 5432, 'shop', 'reader'),
+      );
+      expect(await secrets.read(saved.passwordKey), 'secret');
+      expect(find.text('reader@db.local/shop'), findsOneWidget);
+      expect(find.text('reader@db.local:5432/shop'), findsOneWidget);
+    });
+
+    testWidgets('missing fields are named instead of saving', (tester) async {
+      await pumpApp(tester, database: null);
+      await tester.tap(find.byTooltip('Add a data source'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('PostgreSQL…'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field('Database'), '');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Fill in: database, user'), findsOneWidget);
+      expect(db.profiles(), isEmpty);
     });
   });
 

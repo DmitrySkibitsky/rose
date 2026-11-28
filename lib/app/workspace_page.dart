@@ -19,7 +19,8 @@ import 'ui_scale.dart';
 class WorkspacePage extends ConsumerStatefulWidget {
   const WorkspacePage({super.key, this.initialDatabase});
 
-  /// A database file to open in a console on start.
+  /// A saved data source (name or id) or a SQLite file to open in a
+  /// console on start.
   final String? initialDatabase;
 
   @override
@@ -37,8 +38,16 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
     }
   }
 
-  void _openPath(String path) {
-    final profile = ref.read(profilesProvider.notifier).addSqliteFile(path);
+  /// Opens a console on a saved data source named [source] (its name or
+  /// id), or on [source] as a SQLite file.
+  void _openPath(String source) {
+    final profiles = ref.read(profilesProvider.notifier);
+    final saved = ref
+        .read(profilesProvider)
+        .where((p) => p.id == source || p.name == source)
+        .firstOrNull;
+    final profile = saved ?? profiles.addSqliteFile(source);
+    if (saved != null) profiles.markUsed(saved.id);
     ref.read(workspaceProvider.notifier).openConsole(profile);
   }
 

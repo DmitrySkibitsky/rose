@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/commands.dart';
 import '../../app/split_view.dart';
+import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
@@ -46,8 +47,15 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     if (!mounted) return;
     if (ref.read(queryTabProvider(widget.tab.id)).connected &&
         _editor.text.isEmpty) {
-      _editor.text =
-          'SELECT name, type FROM sqlite_master ORDER BY type, name;';
+      _editor.text = switch (widget.tab.profile.driver) {
+        DriverKind.sqlite =>
+          'SELECT name, type FROM sqlite_master ORDER BY type, name;',
+        DriverKind.postgres =>
+          'SELECT table_schema, table_name, table_type\n'
+              'FROM information_schema.tables\n'
+              "WHERE table_schema NOT IN ('pg_catalog', 'information_schema')\n"
+              'ORDER BY 1, 2;',
+      };
     }
   }
 
