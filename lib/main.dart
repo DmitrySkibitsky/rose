@@ -8,6 +8,7 @@ import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
 import 'app/system_fonts.dart';
 import 'app/ui_scale.dart';
+import 'app/window_geometry.dart';
 import 'app/workspace_page.dart';
 import 'state/profiles.dart';
 import 'state/settings.dart';
@@ -22,6 +23,11 @@ Future<void> main(List<String> args) async {
   final appDatabase = AppDatabase.open(p.join(dataDir.path, 'wingbase.sqlite'));
   // Known before the first frame, so the text does not change font after it.
   final systemFonts = await SystemFonts.load();
+  // The lab and the benchmarks keep the default window, so their reports
+  // compare.
+  if (!gridLabRequested && !editorBenchRequested) {
+    await WindowGeometry.restore(appDatabase);
+  }
   runApp(
     ProviderScope(
       overrides: [

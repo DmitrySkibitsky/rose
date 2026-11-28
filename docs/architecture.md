@@ -241,9 +241,10 @@ nothing of its own. A new scheme is a new value of the enum.
 
 ## Pane sizes
 
-Every block the user can resize keeps its size between sessions. Today these are the panes
-split by a draggable divider (`SplitView`, `lib/app/split_view.dart`): the explorer's width,
-the console editor's height, the settings' category list and the tab column on the right.
+Every block the user can resize keeps its size between sessions, the main window included.
+Inside the window these are the panes split by a draggable divider (`SplitView`,
+`lib/app/split_view.dart`): the explorer's width, the console editor's height, the settings'
+category list and the tab column on the right.
 
 - Each such pane is a value of `Pane` (`lib/state/pane_sizes.dart`), and `SplitView` requires
   one, so a new divider cannot be added without a saved size. A new resizable block of another
@@ -255,6 +256,22 @@ the console editor's height, the settings' category list and the tab column on t
   overwritten.
 - A pane shown in several places at once shares one size: every console's editor takes the
   height dragged in any of them.
+
+The main window keeps its size, position and maximized state the same way
+(`lib/app/window_geometry.dart`, `linux/runner/window_geometry.cc`):
+
+- Before `runApp`, the app hands the saved geometry to the runner over `wingbase/window`. The
+  window is shown only on the first frame (`my_application.cc`), so it opens in place. The grid
+  lab and the benchmarks skip this and keep the default 1280×720, so their reports compare.
+- The runner reports a change once the window has rested for 300 ms, and at once when the
+  window is closed; the app saves it in the settings (`window_x`, `window_y`, `window_width`,
+  `window_height`, `window_maximized`), in the desktop's window coordinates.
+- While the desktop places the window (maximized, tiled, full screen), only the maximized flag
+  is reported: the last size of its own stays saved to restore when the window is restored.
+- A saved position is used only when at least 100×50 of the window falls on a monitor's work
+  area, so a window saved on a monitor that is gone does not open out of reach.
+- The desktop has the last word: a tiling compositor (niri, for one) gives the window its
+  column's size whatever is restored, and under XWayland it never sees a position.
 
 ## Visual style
 
