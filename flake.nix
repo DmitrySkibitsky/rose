@@ -12,6 +12,20 @@
         "aarch64-linux"
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # Framework fixes Flutter has not released yet; each patch says why and when to drop it.
+      flutterFor =
+        pkgs:
+        pkgs.flutter.override {
+          flutter = pkgs.flutter.unwrapped.overrideAttrs (
+            final: old: {
+              patches = old.patches ++ [ ./nix/flutter-semantics-deferred-geometry.patch ];
+              # The wrapper links the SDK from passthru.sdk, which still names the unpatched build.
+              passthru = old.passthru // {
+                sdk = final.finalPackage;
+              };
+            }
+          );
+        };
     in
     {
       devShells = forAllSystems (pkgs: {
@@ -19,7 +33,7 @@
         # build uses the clang below.
         default = pkgs.mkShellNoCC {
           packages = [
-            pkgs.flutter
+            (flutterFor pkgs)
             # The Flutter wrapper appends its toolchain to PATH, so a clang from another nixpkgs
             # earlier in PATH would win and link against an older glibc. Put this one first.
             pkgs.clang
@@ -38,7 +52,7 @@
 
           shellHook = ''
             # The tool and the SDK must come from the same package.
-            export FLUTTER_ROOT=${pkgs.flutter}
+            export FLUTTER_ROOT=${flutterFor pkgs}
 
             # FHS sandboxes (e.g. a terminal inside an AppImage) export -L/usr/lib and friends
             # pointing at their own libraries, and a global LD_LIBRARY_PATH overrides the app's

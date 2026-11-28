@@ -16,10 +16,15 @@ The shell also clears variables that break native builds when they leak in from 
 sandbox. `nix flake update` moves Flutter forward; keep `FLUTTER_VERSION` in
 `.github/workflows/ci.yml` in step with `flutter --version`.
 
+The flake's Flutter carries framework fixes that are not released yet, as patches in `nix/`;
+each one names its upstream pull request. After a `nix flake update`, drop the patches that the
+new Flutter already contains (a patch that no longer applies fails the shell's build).
+
 Without Nix:
 
 - Flutter **3.50.1** (stable). CI pins the same version (`FLUTTER_VERSION` in
-  `.github/workflows/ci.yml`).
+  `.github/workflows/ci.yml`). A stock SDK lacks the patches in `nix/`: the app builds and
+  runs, but every frame costs more with many tabs open while accessibility is on.
 - The Linux desktop toolchain: clang, CMake, Ninja, pkg-config and GTK 3 headers
   (`flutter doctor` checks them).
 
