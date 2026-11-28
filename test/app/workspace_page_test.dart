@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:re_editor/re_editor.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_page.dart';
+import 'package:wingbase/features/editor/sql_editor.dart';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/drivers/database_connection.dart';
@@ -18,6 +20,14 @@ import 'package:wingbase/storage/app_database.dart';
 import 'package:wingbase/storage/secret_store.dart';
 
 import '../features/query/fake_connection.dart';
+
+/// The app runs on Linux, and the SQL editor takes another code path on
+/// mobile platforms (the test default), so these tests run as desktop.
+void testDesktop(String description, WidgetTesterCallback body) => testWidgets(
+  description,
+  body,
+  variant: TargetPlatformVariant.only(TargetPlatform.linux),
+);
 
 void main() {
   late FakeConnection fake;
@@ -83,7 +93,15 @@ void main() {
     );
   }
 
-  Finder editor() => find.byType(TextField);
+  Finder editor() => find.byType(CodeEditor);
+
+  CodeLineEditingController code(WidgetTester tester) =>
+      tester.widget<CodeEditor>(editor()).controller!;
+
+  Future<void> typeSql(WidgetTester tester, String sql) async {
+    code(tester).text = sql;
+    await tester.pump();
+  }
 
   Future<void> pressCtrl(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -100,24 +118,24 @@ void main() {
   }
 
   group('console', () {
-    testWidgets('a file given on start is saved and opened in a console', (
+    testDesktop('a file given on start is saved and opened in a console', (
       tester,
     ) async {
       final container = await pumpApp(tester);
       expect(db.profiles().single.path, '/data/shop.sqlite');
       expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
-      expect(find.textContaining('sqlite_master'), findsOneWidget);
+      expect(code(tester).text, contains('sqlite_master'));
       expect(find.text('Run a query with Ctrl+Enter'), findsOneWidget);
     });
 
-    testWidgets('the first console takes the keyboard on start', (
+    testDesktop('the first console takes the keyboard on start', (
       tester,
     ) async {
       await pumpApp(tester);
-      expect(tester.widget<TextField>(editor()).focusNode!.hasFocus, isTrue);
+      expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
     });
 
-    testWidgets('a saved data source can be named on start', (tester) async {
+    testDesktop('a saved data source can be named on start', (tester) async {
       db.saveProfile(
         const ConnectionProfile(
           id: 'pg:1',
@@ -134,11 +152,11 @@ void main() {
       expect(db.profiles(), hasLength(1));
     });
 
-    testWidgets('Ctrl+Enter runs the editor text and shows the rows', (
+    testDesktop('Ctrl+Enter runs the editor text and shows the rows', (
       tester,
     ) async {
       await pumpApp(tester);
-      await tester.enterText(editor(), 'SELECT * FROM people');
+      await typeSql(tester, 'SELECT * FROM people');
       await pressCtrl(tester, LogicalKeyboardKey.enter);
       expect(fake.lastSql, 'SELECT * FROM people');
 
@@ -151,38 +169,72 @@ void main() {
       expect(find.textContaining('2 rows'), findsOneWidget);
     });
 
-    testWidgets('only the selection runs when there is one', (tester) async {
+    testDesktop('only the selection runs when there is one', (tester) async {
       await pumpApp(tester);
-      await tester.enterText(editor(), 'SELECT 1; SELECT 2;');
-      tester.widget<TextField>(editor()).controller!.selection =
-          const TextSelection(baseOffset: 10, extentOffset: 19);
+      await typeSql(tester, 'SELECT 1; SELECT 2; SELECT 3;');
+      code(tester).selectRange(10, 19);
       await pressCtrl(tester, LogicalKeyboardKey.enter);
       expect(fake.lastSql, 'SELECT 2;');
     });
 
-    testWidgets('an error shows its position and selects the token', (
+    testDesktop('without a selection the statement at the caret runs', (
       tester,
     ) async {
       await pumpApp(tester);
-      await tester.enterText(editor(), 'SELECT 1;\nSELEC 2;');
+      await typeSql(tester, 'SELECT 1;\nSELECT 2;\nSELECT 3;');
+      code(tester).selection = const CodeLineSelection.collapsed(
+        index: 1,
+        offset: 3,
+      );
       await pressCtrl(tester, LogicalKeyboardKey.enter);
+      expect(fake.lastSql, 'SELECT 2;');
+    });
+
+    testDesktop('Ctrl+Shift+Enter runs the whole script', (tester) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT 1;\nSELECT 2;');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(fake.lastSql, 'SELECT 1;\nSELECT 2;');
+    });
+
+    testDesktop('an error shows its position and selects the token', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT 1;\nSELEC 2;');
+      code(tester).selection = const CodeLineSelection.collapsed(
+        index: 1,
+        offset: 0,
+      );
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      expect(fake.lastSql, 'SELEC 2;');
+      // Offsets are in the executed statement, which starts at 10.
       fake.fail(
         const SqlError(
           'near "SELEC": syntax error',
-          offset: 10,
-          statementStart: 10,
-          statementEnd: 18,
+          offset: 0,
+          statementStart: 0,
+          statementEnd: 8,
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Error at line 2, column 1'), findsOneWidget);
       expect(
-        tester.widget<TextField>(editor()).controller!.selection,
-        const TextSelection(baseOffset: 10, extentOffset: 15),
+        code(tester).selection,
+        const CodeLineSelection(
+          baseIndex: 1,
+          baseOffset: 0,
+          extentIndex: 1,
+          extentOffset: 5,
+        ),
       );
     });
 
-    testWidgets('a paused result offers to fetch more', (tester) async {
+    testDesktop('a paused result offers to fetch more', (tester) async {
       await pumpApp(tester);
       await pressCtrl(tester, LogicalKeyboardKey.enter);
       fake
@@ -195,7 +247,7 @@ void main() {
       expect(fake.fetches, [null]);
     });
 
-    testWidgets('Ctrl+F2 stops a running query', (tester) async {
+    testDesktop('Ctrl+F2 stops a running query', (tester) async {
       await pumpApp(tester);
       await pressCtrl(tester, LogicalKeyboardKey.enter);
       await pressCtrl(tester, LogicalKeyboardKey.f2);
@@ -224,7 +276,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Ctrl+T opens another console on the same data source', (
+    testDesktop('Ctrl+T opens another console on the same data source', (
       tester,
     ) async {
       final container = await pumpApp(tester);
@@ -234,7 +286,7 @@ void main() {
       expect(container.read(workspaceProvider).activeId, tabs.last.id);
     });
 
-    testWidgets('Alt+arrows switch tabs and Ctrl+F4 closes one', (
+    testDesktop('Alt+arrows switch tabs and Ctrl+F4 closes one', (
       tester,
     ) async {
       final container = await pumpApp(tester);
@@ -248,16 +300,16 @@ void main() {
       expect(container.read(workspaceProvider).tabs.single.id, tabs.first.id);
     });
 
-    testWidgets('the active console takes the keyboard', (tester) async {
+    testDesktop('the active console takes the keyboard', (tester) async {
       await pumpApp(tester);
       await press(tester, LogicalKeyboardKey.keyT, control: true);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyX);
       await tester.pump();
-      final editors = tester.widgetList<TextField>(editor()).toList();
+      final editors = tester.widgetList<CodeEditor>(editor()).toList();
       expect(editors.last.focusNode!.hasFocus, isTrue);
     });
 
-    testWidgets('Ctrl+F5 reloads the schema of the current data source', (
+    testDesktop('Ctrl+F5 reloads the schema of the current data source', (
       tester,
     ) async {
       await pumpApp(tester);
@@ -268,7 +320,17 @@ void main() {
       expect(fake.schemaReads, reads + 1);
     });
 
-    testWidgets('commands work with no tab open inside the app scale', (
+    testDesktop('commands keep working after a click outside the editor', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      await tester.tap(find.text('Database'));
+      await tester.pump();
+      await press(tester, LogicalKeyboardKey.keyT, control: true);
+      expect(container.read(workspaceProvider).tabs, hasLength(2));
+    });
+
+    testDesktop('commands work with no tab open inside the app scale', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1600, 1000);
@@ -298,7 +360,7 @@ void main() {
       expect(container.read(workspaceProvider).active?.title, 'crm.sqlite');
     });
 
-    testWidgets('commands work with no tab open', (tester) async {
+    testDesktop('commands work with no tab open', (tester) async {
       final container = await pumpApp(tester, database: null);
       ProfilesNotifier profiles() => container.read(profilesProvider.notifier);
       profiles().addSqliteFile('/data/crm.sqlite');
@@ -309,7 +371,7 @@ void main() {
   });
 
   group('settings', () {
-    testWidgets('Ctrl+Alt+S opens the settings', (tester) async {
+    testDesktop('Ctrl+Alt+S opens the settings', (tester) async {
       await pumpApp(tester);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
@@ -323,7 +385,7 @@ void main() {
       expect(db.setting('theme'), 'dark');
     });
 
-    testWidgets('Ctrl+= and Ctrl+- zoom the interface, Ctrl+0 resets', (
+    testDesktop('Ctrl+= and Ctrl+- zoom the interface, Ctrl+0 resets', (
       tester,
     ) async {
       final container = await pumpApp(tester);
@@ -345,7 +407,7 @@ void main() {
       expect(scale(), 1);
     });
 
-    testWidgets('zooming keeps the console and its keyboard focus', (
+    testDesktop('zooming keeps the console and its keyboard focus', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1600, 1000);
@@ -371,20 +433,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.enterText(editor(), 'SELECT 42');
+      await typeSql(tester, 'SELECT 42');
+      tester.widget<CodeEditor>(editor()).focusNode!.requestFocus();
+      await tester.pump();
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.equal);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
 
-      final field = tester.widget<TextField>(editor());
+      final field = tester.widget<CodeEditor>(editor());
       expect(field.controller!.text, 'SELECT 42');
       expect(field.focusNode!.hasFocus, isTrue);
     });
 
-    testWidgets('font size and row height reach the grid', (tester) async {
+    testDesktop('font size and row height reach the grid', (tester) async {
       final container = await pumpApp(tester);
-      await tester.enterText(editor(), 'SELECT * FROM people');
+      await typeSql(tester, 'SELECT * FROM people');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
@@ -400,7 +464,7 @@ void main() {
       await tester.pumpAndSettle();
       final grid = tester.widget<DataGrid>(find.byType(DataGrid));
       expect((grid.fontSize, grid.rowHeight), (16.0, 36.0));
-      final editorStyle = tester.widget<TextField>(editor()).style!;
+      final editorStyle = tester.widget<CodeEditor>(editor()).style!;
       expect(editorStyle.fontSize, 17);
     });
   });
@@ -408,7 +472,7 @@ void main() {
   group('PostgreSQL sources', () {
     Finder field(String label) => find.widgetWithText(TextField, label);
 
-    testWidgets('a new source is tested, saved and shown in the tree', (
+    testDesktop('a new source is tested, saved and shown in the tree', (
       tester,
     ) async {
       await pumpApp(tester, database: null);
@@ -445,7 +509,7 @@ void main() {
       expect(find.text('reader@db.local:5432/shop'), findsOneWidget);
     });
 
-    testWidgets('missing fields are named instead of saving', (tester) async {
+    testDesktop('missing fields are named instead of saving', (tester) async {
       await pumpApp(tester, database: null);
       await tester.tap(find.byTooltip('Add a data source'));
       await tester.pumpAndSettle();
@@ -460,7 +524,7 @@ void main() {
   });
 
   group('explorer and tabs', () {
-    testWidgets('expanding a data source lists its tables, columns, indexes', (
+    testDesktop('expanding a data source lists its tables, columns, indexes', (
       tester,
     ) async {
       await pumpApp(tester);
@@ -477,7 +541,7 @@ void main() {
       expect(find.text('indexes'), findsOneWidget);
     });
 
-    testWidgets('double-clicking a table opens its data in a tab', (
+    testDesktop('double-clicking a table opens its data in a tab', (
       tester,
     ) async {
       final container = await pumpApp(tester);
@@ -492,7 +556,7 @@ void main() {
       expect(find.text('people'), findsWidgets);
     });
 
-    testWidgets('databases with schemas show them as a level of the tree', (
+    testDesktop('databases with schemas show them as a level of the tree', (
       tester,
     ) async {
       fake
@@ -519,7 +583,7 @@ void main() {
       expect(fake.lastSql, 'SELECT * FROM "analytics"."daily_sales"');
     });
 
-    testWidgets('closing a tab closes its connection', (tester) async {
+    testDesktop('closing a tab closes its connection', (tester) async {
       final container = await pumpApp(tester);
       await tester.tap(find.byTooltip('Close (Ctrl+F4)'));
       await tester.pumpAndSettle();
@@ -527,7 +591,7 @@ void main() {
       expect(fake.closed, isTrue);
     });
 
-    testWidgets('middle-clicking a tab closes it', (tester) async {
+    testDesktop('middle-clicking a tab closes it', (tester) async {
       final container = await pumpApp(tester);
       final gesture = await tester.startGesture(
         tester.getCenter(find.byIcon(Icons.terminal)),

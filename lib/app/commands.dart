@@ -30,6 +30,11 @@ class RunQueryIntent extends Intent {
   const RunQueryIntent();
 }
 
+/// Runs every statement in the console.
+class RunScriptIntent extends Intent {
+  const RunScriptIntent();
+}
+
 class StopQueryIntent extends Intent {
   const StopQueryIntent();
 }
@@ -62,6 +67,8 @@ const defaultShortcuts = <ShortcutActivator, Intent>{
   SingleActivator(LogicalKeyboardKey.tab, control: true, shift: true):
       PreviousTabIntent(),
   SingleActivator(LogicalKeyboardKey.enter, control: true): RunQueryIntent(),
+  SingleActivator(LogicalKeyboardKey.enter, control: true, shift: true):
+      RunScriptIntent(),
   SingleActivator(LogicalKeyboardKey.f2, control: true): StopQueryIntent(),
   SingleActivator(LogicalKeyboardKey.f5, control: true): RefreshSchemaIntent(),
   SingleActivator(LogicalKeyboardKey.keyS, control: true, alt: true):

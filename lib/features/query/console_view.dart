@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:re_editor/re_editor.dart';
 
 import '../../app/commands.dart';
 import '../../app/split_view.dart';
+import '../editor/sql_editor.dart';
+import '../editor/text_positions.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../state/query_tab.dart';
@@ -21,7 +24,7 @@ class ConsoleView extends ConsumerStatefulWidget {
 }
 
 class _ConsoleViewState extends ConsumerState<ConsoleView> {
-  final TextEditingController _editor = TextEditingController();
+  final CodeLineEditingController _editor = CodeLineEditingController();
   final FocusNode _editorFocus = FocusNode(debugLabel: 'SQL editor');
 
   QueryTabNotifier get _query =>
@@ -66,39 +69,42 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     }
   }
 
-  /// Runs the selection if there is one, else everything.
+  /// Runs the selection if there is one, else the statement at the caret.
   void _run() {
-    final selection = _editor.selection;
     final text = _editor.text;
-    if (selection.isValid && !selection.isCollapsed) {
-      _query.run(selection.textInside(text), offsetInEditor: selection.start);
-    } else {
-      _query.run(text);
-    }
+    final range =
+        _editor.selectedRange ??
+        statementAt(
+          splitStatements(widget.tab.profile.driver, text),
+          _editor.caretOffset,
+        );
+    if (range == null) return;
+    _query.run(
+      text.substring(range.start, range.end),
+      offsetInEditor: range.start,
+    );
   }
+
+  /// Runs every statement in the editor.
+  void _runAll() => _query.run(_editor.text);
 
   /// Selects the token the error points at, or the failing statement.
   void _revealError(SqlError error) {
     final text = _editor.text;
     final offset = error.offset;
-    TextSelection? selection;
     if (offset != null && offset <= text.length) {
       // A qualified name (o.total) is one token for the reader.
       final token = RegExp(r'[\w.$]+').matchAsPrefix(text, offset);
-      selection = TextSelection(
-        baseOffset: offset,
-        extentOffset: token?.end ?? offset,
-      );
+      _editor.selectRange(offset, token?.end ?? offset);
     } else if (error.statementStart != null && error.statementEnd != null) {
-      selection = TextSelection(
-        baseOffset: error.statementStart!,
-        extentOffset: error.statementEnd!.clamp(0, text.length),
+      _editor.selectRange(
+        error.statementStart!,
+        error.statementEnd!.clamp(0, text.length),
       );
+    } else {
+      return;
     }
-    if (selection != null) {
-      _editor.selection = selection;
-      _editorFocus.requestFocus();
-    }
+    _editorFocus.requestFocus();
   }
 
   @override
@@ -116,10 +122,12 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         WidgetsBinding.instance.addPostFrameCallback((_) => _focusIfActive());
       }
     });
-    final colors = Theme.of(context).colorScheme;
     return Actions(
       actions: {
         RunQueryIntent: CallbackAction<RunQueryIntent>(onInvoke: (_) => _run()),
+        RunScriptIntent: CallbackAction<RunScriptIntent>(
+          onInvoke: (_) => _runAll(),
+        ),
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
         ),
@@ -132,9 +140,16 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
             child: Row(
               children: [
                 IconButton(
-                  tooltip: 'Run (Ctrl+Enter)',
+                  tooltip: 'Run the statement at the caret (Ctrl+Enter)',
                   onPressed: !state.connected || state.isRunning ? null : _run,
                   icon: Icon(Icons.play_arrow, color: Colors.green.shade600),
+                ),
+                IconButton(
+                  tooltip: 'Run all statements (Ctrl+Shift+Enter)',
+                  onPressed: !state.connected || state.isRunning
+                      ? null
+                      : _runAll,
+                  icon: Icon(Icons.fast_forward, color: Colors.green.shade600),
                 ),
                 IconButton(
                   tooltip: 'Stop (Ctrl+F2)',
@@ -157,28 +172,12 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
               axis: Axis.vertical,
               initialFirstSize: 220,
               minFirstSize: 60,
-              first: ColoredBox(
-                color: colors.surface,
-                child: TextField(
-                  controller: _editor,
-                  focusNode: _editorFocus,
-                  maxLines: null,
-                  expands: true,
-                  textAlignVertical: TextAlignVertical.top,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize:
-                        ref.watch(settingsProvider.select((s) => s.fontSize)) +
-                        1,
-                    height: 1.45,
-                    color: colors.onSurface,
-                  ),
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.all(12),
-                    hintText: 'SQL',
-                  ),
-                ),
+              first: SqlEditor(
+                controller: _editor,
+                focusNode: _editorFocus,
+                driver: widget.tab.profile.driver,
+                fontSize:
+                    ref.watch(settingsProvider.select((s) => s.fontSize)) + 1,
               ),
               second: ResultPanel(
                 tabId: widget.tab.id,

@@ -126,8 +126,10 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
           ),
           ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
         },
-        // Commands work before anything inside has the focus.
-        child: Focus(
+        // A scope of its own, inside the shortcuts: when a widget lets the
+        // focus go (the editor does on a click elsewhere), it falls back
+        // here and commands keep working.
+        child: FocusScope(
           autofocus: true,
           child: Scaffold(
             body: SplitView(
