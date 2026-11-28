@@ -1297,6 +1297,25 @@ void main() {
         expect(inTree('people'), findsNothing);
       });
 
+      testDesktop('menus open where they are asked for at any scale', (
+        tester,
+      ) async {
+        await pumpApp(tester, scale: 1.5);
+        final click = tester.getCenter(inTree('shop.sqlite'));
+        await tester.tapAt(click, buttons: kSecondaryMouseButton);
+        await tester.pumpAndSettle();
+        final item = tester.getTopLeft(find.text('Open console'));
+        expect((item - click).distance, lessThan(60));
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+
+        final add = tester.getRect(find.byTooltip('Add a data source'));
+        await tester.tap(find.byTooltip('Add a data source'));
+        await tester.pumpAndSettle();
+        final first = tester.getRect(find.text('PostgreSQL…'));
+        expect((first.topLeft - add.topLeft).distance, lessThan(120));
+      });
+
       testDesktop('typing searches the shown rows loosely', (tester) async {
         fake.objects = const [
           SchemaObject('order_items', SchemaObjectKind.table),

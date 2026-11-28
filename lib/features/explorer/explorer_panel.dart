@@ -277,13 +277,16 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     }
   }
 
+  /// A menu at [at], a pointer position on the screen.
   Future<T?> _showMenu<T extends _MenuAction>(Offset at, List<T> items) {
     final overlay =
         Overlay.of(context).context.findRenderObject()! as RenderBox;
     return showMenu<T>(
       context: context,
+      // In the overlay's coordinates: the interface scale sits between the
+      // screen and the navigator.
       position: RelativeRect.fromRect(
-        at & Size.zero,
+        overlay.globalToLocal(at) & Size.zero,
         Offset.zero & overlay.size,
       ),
       items: [
