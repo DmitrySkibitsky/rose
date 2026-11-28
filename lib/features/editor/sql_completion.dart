@@ -47,9 +47,10 @@ abstract interface class CompletionSource {
   String? qualifier;
   if (start > 0 && text.codeUnitAt(start - 1) == 0x2E) {
     var q = start - 1;
-    if (q > 0 && text.codeUnitAt(q - 1) == 0x22) {
-      // "quoted name".
-      final open = text.lastIndexOf('"', q - 2);
+    final quote = q > 0 ? text.codeUnitAt(q - 1) : 0;
+    if (quote == 0x22 || quote == 0x60) {
+      // "quoted name" or `quoted name`.
+      final open = text.lastIndexOf(String.fromCharCode(quote), q - 2);
       if (open >= 0) qualifier = text.substring(open + 1, q - 1);
     } else {
       while (q > 0 && _isIdentifierPart(text.codeUnitAt(q - 1))) {
@@ -209,13 +210,15 @@ const _notAliases = {
 
 bool _isName(String token) =>
     token.isNotEmpty &&
-    (token.startsWith('"') || _isIdentifierStart(token.codeUnitAt(0))) &&
+    (token.startsWith('"') ||
+        token.startsWith('`') ||
+        _isIdentifierStart(token.codeUnitAt(0))) &&
     !_notAliases.contains(token.toUpperCase());
 
-String _unquote(String name) => name.replaceAll('"', '');
+String _unquote(String name) => name.replaceAll(RegExp('["`]'), '');
 
-/// Identifiers (with `.` parts and "quotes"), commas and parentheses;
-/// strings and comments are skipped.
+/// Identifiers (with `.` parts, "quotes" and `backticks`), commas and
+/// parentheses; strings and comments are skipped.
 List<String> _tokens(String sql) => [
   for (final m in _tokenPattern.allMatches(sql))
     if (m.group(1) != null) m.group(1)!,
@@ -223,8 +226,8 @@ List<String> _tokens(String sql) => [
 
 final _tokenPattern = RegExp(
   r"'(?:[^']|'')*'|--[^\n]*|/\*[\s\S]*?\*/"
-  r'|((?:"[^"]*"|[A-Za-z_\u0080-￿][\w$\u0080-￿]*)'
-  r'(?:\.(?:"[^"]*"|[A-Za-z_\u0080-￿][\w$\u0080-￿]*))*|[(),;])',
+  r'|((?:"[^"]*"|`[^`]*`|[A-Za-z_\u0080-￿][\w$\u0080-￿]*)'
+  r'(?:\.(?:"[^"]*"|`[^`]*`|[A-Za-z_\u0080-￿][\w$\u0080-￿]*))*|[(),;])',
 );
 
 bool _isIdentifierStart(int c) =>

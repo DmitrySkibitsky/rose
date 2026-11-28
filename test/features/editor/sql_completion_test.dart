@@ -43,6 +43,7 @@ void main() {
   test('the word at the caret and its qualifier', () {
     expect(wordAt('SELECT o.to', 11), (input: 'to', qualifier: 'o', start: 9));
     expect(wordAt('SELECT "my t".na', 16).qualifier, 'my t');
+    expect(wordAt('SELECT `my t`.na', 16).qualifier, 'my t');
     expect(wordAt('SELECT x', 7), (input: '', qualifier: null, start: 7));
   });
 
@@ -67,6 +68,10 @@ void main() {
     expect(
       tableReferences("SELECT 'FROM x' FROM \"Odd Name\" t")['t'],
       'Odd Name',
+    );
+    expect(
+      tableReferences('SELECT * FROM `shop`.`Odd Name` t')['t'],
+      'shop.Odd Name',
     );
   });
 
