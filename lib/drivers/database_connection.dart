@@ -1,4 +1,5 @@
 import '../core/columnar_table.dart';
+import '../core/table_data.dart';
 import 'schema.dart';
 import 'sql_dialect.dart';
 
@@ -44,9 +45,14 @@ sealed class QueryEvent {
 /// The result's columns, sent before its rows, also when there are none.
 /// A script sends this for its last statement that returns rows.
 final class QueryColumns extends QueryEvent {
-  const QueryColumns(this.names);
+  const QueryColumns(this.names, {this.kinds});
 
   final List<String> names;
+
+  /// How the columns show, when the driver knows before any row arrives
+  /// (an empty result keeps its types); null when it does not (SQLite
+  /// types values, not columns).
+  final List<ColumnKind>? kinds;
 }
 
 final class QueryRows extends QueryEvent {

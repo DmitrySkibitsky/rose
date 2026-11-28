@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:postgres/postgres.dart';
 
 import '../../core/chunk_codec.dart';
+import '../../core/table_data.dart';
 import '../database_connection.dart';
 import '../statement_range.dart';
 import '../worker/worker_protocol.dart';
@@ -258,7 +259,7 @@ class _PgWorker {
           'FETCH FORWARD $fetch FROM $_cursor',
         );
         if (first) {
-          replies.send(ColumnsReply(id, _names(page)));
+          replies.send(ColumnsReply(id, _names(page), _kinds(page)));
           first = false;
         }
         if (page.isNotEmpty) {
@@ -308,7 +309,7 @@ class _PgWorker {
 
   /// Sends an in-memory result in chunks, pausing at the fetch limit.
   Future<int> _sendResult(int id, Result result, int limit) async {
-    replies.send(ColumnsReply(id, _names(result)));
+    replies.send(ColumnsReply(id, _names(result), _kinds(result)));
     var sent = 0;
     var budget = limit;
     while (sent < result.length && !_cancelled) {
@@ -340,6 +341,10 @@ class _PgWorker {
     replies.send(RowsReply(id, encodeChunk(builder.build())));
   }
 }
+
+List<ColumnKind> _kinds(Result result) => [
+  for (final c in result.schema.columns) kindOf(c.typeOid),
+];
 
 List<String> _names(Result result) => [
   for (final (i, c) in result.schema.columns.indexed)

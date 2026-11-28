@@ -1,6 +1,7 @@
 import 'dart:isolate';
 
 import '../../core/chunk_codec.dart';
+import '../../core/table_data.dart';
 import '../database_connection.dart';
 import 'worker_connection.dart';
 
@@ -66,9 +67,12 @@ sealed class QueryReply extends WorkerReply {
 }
 
 final class ColumnsReply extends QueryReply {
-  const ColumnsReply(super.id, this.names);
+  const ColumnsReply(super.id, this.names, [this.kinds]);
 
   final List<String> names;
+
+  /// See [QueryColumns.kinds].
+  final List<ColumnKind>? kinds;
 }
 
 final class RowsReply extends QueryReply {

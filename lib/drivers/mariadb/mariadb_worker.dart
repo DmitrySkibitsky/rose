@@ -225,7 +225,13 @@ class _MariaDbWorker {
     List<MariaDbColumn> columns,
     int limit,
   ) async {
-    replies.send(ColumnsReply(id, [for (final c in columns) c.name]));
+    replies.send(
+      ColumnsReply(
+        id,
+        [for (final c in columns) c.name],
+        [for (final c in columns) kindOf(c)],
+      ),
+    );
     var builder = MariaDbChunkBuilder(columns);
     var chunkRows = _firstChunk;
     var sent = 0;

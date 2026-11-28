@@ -355,4 +355,11 @@ void main() {
       allOf(contains('VIEW `active_items` AS select'), endsWith(';')),
     );
   }, skip: skip);
+
+  test('an empty result keeps its column types', () async {
+    final result = await run(c, 'SELECT id, note FROM items WHERE id < 0');
+    final columns = result.events.whereType<QueryColumns>().single;
+    expect(columns.kinds, [ColumnKind.integer, ColumnKind.text]);
+    expect(result.finished.rows, 0);
+  }, skip: skip);
 }

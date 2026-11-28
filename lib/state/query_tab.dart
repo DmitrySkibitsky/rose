@@ -108,6 +108,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   Completer<void>? _queryDone;
   ChunkedTable? _table;
   List<String>? _columnNames;
+  List<ColumnKind>? _columnKinds;
 
   /// Where the executed SQL starts in the editor text (a selection may be
   /// run alone), to place error offsets in the editor.
@@ -246,10 +247,11 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
 
   void _onEvent(QueryEvent event) {
     switch (event) {
-      case QueryColumns(:final names):
+      case QueryColumns(:final names, :final kinds):
         // A script's later statement replaces an earlier result.
         _table = null;
         _columnNames = names;
+        _columnKinds = kinds;
         state = state.copyWith(table: () => null, rowsFetched: 0);
       case QueryRows(:final chunk):
         final table = _table ??= ChunkedTable(chunk.columns);
@@ -266,9 +268,10 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         final names = _columnNames;
         if (_table == null && names != null) {
           // An empty result still shows its column headers.
+          final kinds = _columnKinds;
           _table = ChunkedTable([
-            for (final name in names)
-              ColumnSpec(name: name, kind: ColumnKind.text),
+            for (final (i, name) in names.indexed)
+              ColumnSpec(name: name, kind: kinds?[i] ?? ColumnKind.text),
           ])..complete();
         }
         state = state.copyWith(
@@ -332,6 +335,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   void _resetResult() {
     _table = null;
     _columnNames = null;
+    _columnKinds = null;
     state = state.copyWith(
       status: QueryStatus.idle,
       table: () => null,

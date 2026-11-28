@@ -307,4 +307,11 @@ void main() {
       'CREATE VIEW "$schema"."active_items" AS\nSELECT id\n   FROM items;',
     );
   }, skip: skip);
+
+  test('an empty result keeps its column types', () async {
+    final result = await run(c, 'SELECT id, note FROM items WHERE id < 0');
+    final columns = result.events.whereType<QueryColumns>().single;
+    expect(columns.kinds, [ColumnKind.integer, ColumnKind.text]);
+    expect(result.finished.rows, 0);
+  }, skip: skip);
 }

@@ -126,8 +126,8 @@ abstract class WorkerConnection implements DatabaseConnection {
     }
     final events = active.events;
     switch (reply) {
-      case ColumnsReply(:final names):
-        events.add(QueryColumns(names));
+      case ColumnsReply(:final names, :final kinds):
+        events.add(QueryColumns(names, kinds: kinds));
       case RowsReply(:final chunk):
         events.add(QueryRows(decodeChunk(chunk)));
       case PausedReply(:final rows):
