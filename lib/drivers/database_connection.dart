@@ -100,7 +100,8 @@ abstract interface class DatabaseConnection {
   /// queries.
   Future<List<String>> listSchemas();
 
-  /// Tables and views of [schema] (or of the database), sorted by name.
+  /// Tables and views of [schema] (or of the database) sorted by name,
+  /// then its routines sorted by name.
   Future<List<SchemaObject>> listObjects({String? schema});
 
   /// Columns and indexes of a table or view.

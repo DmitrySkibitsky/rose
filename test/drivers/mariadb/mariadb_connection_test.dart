@@ -277,17 +277,37 @@ void main() {
     );
   }, skip: skip);
 
-  test('lists databases, tables and views', () async {
+  test('lists databases, tables, views and routines', () async {
+    final created = await run(c, '''
+      CREATE FUNCTION touch(n int) RETURNS int RETURN n;
+      CREATE PROCEDURE touch() SELECT 1;
+    ''');
+    expect(created.error, isNull, reason: '${created.error}');
+    addTearDown(() => run(c, 'DROP FUNCTION touch; DROP PROCEDURE touch'));
     final schemas = await c.listSchemas();
     expect(schemas, contains(db));
     expect(schemas, isNot(contains('mysql')));
     expect(await c.listObjects(schema: db), [
       SchemaObject('active_items', SchemaObjectKind.view, schema: db),
       SchemaObject('items', SchemaObjectKind.table, schema: db),
+      SchemaObject(
+        'touch',
+        SchemaObjectKind.routine,
+        schema: db,
+        detail: 'function',
+      ),
+      SchemaObject(
+        'touch',
+        SchemaObjectKind.routine,
+        schema: db,
+        detail: 'procedure',
+      ),
     ]);
     expect((await c.listObjects()).map((o) => o.name), [
       'active_items',
       'items',
+      'touch',
+      'touch',
     ], reason: 'the default database');
   }, skip: skip);
 

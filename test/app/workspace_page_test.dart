@@ -588,8 +588,15 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.byIcon(Icons.chevron_right).first);
       await tester.pumpAndSettle();
+      expect(find.text('tables'), findsOneWidget);
+      expect(find.text('views'), findsOneWidget);
+      expect(find.text('routines'), findsNothing, reason: 'there are none');
+      expect(find.text('people'), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
       expect(find.text('people'), findsOneWidget);
-      expect(find.text('top_people'), findsOneWidget);
+      expect(find.text('top_people'), findsNothing);
 
       await tester.tap(find.byIcon(Icons.chevron_right).first);
       await tester.pumpAndSettle();
@@ -606,6 +613,9 @@ void main() {
       // Let the console tab finish its default query first.
       await tester.tap(find.byIcon(Icons.chevron_right).first);
       await tester.pumpAndSettle();
+      // The tables folder.
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
 
       final active = container.read(workspaceProvider).active;
@@ -618,6 +628,9 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      // The tables folder.
       await tester.tap(find.byIcon(Icons.chevron_right).first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
@@ -672,6 +685,9 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.byIcon(Icons.chevron_right).first);
       await tester.pumpAndSettle();
+      // The tables folder.
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
       fake
         ..emit(const QueryColumns(['id', 'name']))
@@ -708,10 +724,30 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.chevron_right).first);
       await tester.pumpAndSettle();
+      // The tables folder.
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
       await doubleClick(tester, find.text('daily_sales'));
       final tab = container.read(workspaceProvider).active! as TableTab;
       expect(tab.title, 'analytics.daily_sales');
       expect(fake.lastSql, 'SELECT * FROM "analytics"."daily_sales"');
+    });
+
+    testDesktop('routines are listed in a folder of their own', (tester) async {
+      fake.objects = const [
+        SchemaObject('people', SchemaObjectKind.table),
+        SchemaObject('touch', SchemaObjectKind.routine, detail: 'procedure'),
+        SchemaObject('touch', SchemaObjectKind.routine, detail: 'function'),
+      ];
+      await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.pumpAndSettle();
+      expect(find.text('views'), findsNothing);
+      await tester.tap(find.byIcon(Icons.chevron_right).last);
+      await tester.pumpAndSettle();
+      expect(find.text('touch'), findsNWidgets(2));
+      expect(find.text('procedure'), findsOneWidget);
+      expect(find.byIcon(Icons.functions), findsNWidgets(2));
     });
 
     group('shown schemas', () {

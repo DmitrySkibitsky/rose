@@ -49,7 +49,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         schema: _completion.defaultSchema,
       )),
       (_, objects) => _completion.tables = [
-        for (final o in objects.value ?? const <SchemaObject>[]) o.name,
+        for (final o in objects.value ?? const <SchemaObject>[])
+          if (o.kind != SchemaObjectKind.routine) o.name,
       ],
       fireImmediately: true,
     );

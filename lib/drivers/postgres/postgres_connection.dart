@@ -50,12 +50,24 @@ class PostgresConnection extends WorkerConnection {
 
   @override
   Future<List<SchemaObject>> listObjects({String? schema}) async {
+    final namespace = _literal(schema ?? 'public');
     final rows = await queryAll(
       this,
       'SELECT c.relname, c.relkind FROM pg_class c '
       'JOIN pg_namespace n ON n.oid = c.relnamespace '
-      "WHERE n.nspname = ${_literal(schema ?? 'public')} "
+      'WHERE n.nspname = $namespace '
       "AND c.relkind IN ('r', 'p', 'v', 'm', 'f') ORDER BY c.relname",
+    );
+    // Functions an extension installed belong to the extension, not to the
+    // schema's own code.
+    final routines = await queryAll(
+      this,
+      'SELECT p.proname, pg_get_function_identity_arguments(p.oid) '
+      'FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace '
+      "WHERE n.nspname = $namespace AND p.prokind IN ('f', 'p') "
+      'AND NOT EXISTS (SELECT 1 FROM pg_depend d '
+      "WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid "
+      "AND d.deptype = 'e') ORDER BY 1, 2",
     );
     return [
       for (var r = 0; r < rows.rowCount; r++)
@@ -65,6 +77,13 @@ class PostgresConnection extends WorkerConnection {
               ? SchemaObjectKind.view
               : SchemaObjectKind.table,
           schema: schema,
+        ),
+      for (var r = 0; r < routines.rowCount; r++)
+        SchemaObject(
+          routines.format(r, 0),
+          SchemaObjectKind.routine,
+          schema: schema,
+          detail: '(${routines.format(r, 1)})',
         ),
     ];
   }

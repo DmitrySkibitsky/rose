@@ -191,7 +191,7 @@ As built in M3 (`lib/state/`):
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
-| `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, columns, indexes |
+| `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
 
 A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
@@ -210,6 +210,14 @@ in one list. A **profile** is a saved data source (a SQLite file, or a server wi
 port, user and options); each query tab opens its own connection to one profile, so several
 tabs on different servers run in parallel. For a server, the schema tree shows its databases
 and schemas under the profile.
+
+The tree shows the schemas the user picked: the "shown of all" count next to a profile opens a
+searchable list with checkboxes, and the choice is saved with the profile
+(`ConnectionProfile.shownSchemas`). Until a choice is made a MariaDB profile with a default
+database shows only that database, as a connection to one database is meant to; other profiles
+show every schema. The default database is always shown. Under a schema, objects are grouped
+in `tables`, `views` and `routines` folders, each only when the schema has such objects;
+routines list without extension-owned PostgreSQL functions, which belong to the extension.
 
 ## Local storage
 

@@ -58,6 +58,12 @@ class MariaDbConnection extends WorkerConnection {
       'SELECT TABLE_NAME, TABLE_TYPE FROM information_schema.TABLES '
       'WHERE TABLE_SCHEMA = ${_schema(schema)} ORDER BY TABLE_NAME',
     );
+    final routines = await queryAll(
+      this,
+      'SELECT ROUTINE_NAME, ROUTINE_TYPE FROM information_schema.ROUTINES '
+      'WHERE ROUTINE_SCHEMA = ${_schema(schema)} '
+      'ORDER BY ROUTINE_NAME, ROUTINE_TYPE',
+    );
     return [
       for (var r = 0; r < rows.rowCount; r++)
         SchemaObject(
@@ -66,6 +72,13 @@ class MariaDbConnection extends WorkerConnection {
               ? SchemaObjectKind.view
               : SchemaObjectKind.table,
           schema: schema,
+        ),
+      for (var r = 0; r < routines.rowCount; r++)
+        SchemaObject(
+          routines.format(r, 0),
+          SchemaObjectKind.routine,
+          schema: schema,
+          detail: routines.format(r, 1).toLowerCase(),
         ),
     ];
   }

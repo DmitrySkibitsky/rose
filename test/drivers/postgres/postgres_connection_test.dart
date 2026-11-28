@@ -214,11 +214,44 @@ void main() {
     );
   }, skip: skip);
 
-  test('lists schemas, tables and views', () async {
+  test('lists schemas, tables, views and routines', () async {
+    final created = await run(c, '''
+      CREATE FUNCTION $schema.twice(n integer) RETURNS integer
+        LANGUAGE sql AS 'SELECT n * 2';
+      CREATE FUNCTION $schema.twice(s text) RETURNS text
+        LANGUAGE sql AS 'SELECT s || s';
+      CREATE PROCEDURE $schema.touch() LANGUAGE sql AS 'SELECT 1';
+    ''');
+    expect(created.error, isNull, reason: '${created.error}');
+    addTearDown(
+      () => run(
+        c,
+        'DROP FUNCTION $schema.twice(integer); '
+        'DROP FUNCTION $schema.twice(text); DROP PROCEDURE $schema.touch()',
+      ),
+    );
     expect(await c.listSchemas(), contains(schema));
     expect(await c.listObjects(schema: schema), [
       SchemaObject('active_items', SchemaObjectKind.view, schema: schema),
       SchemaObject('items', SchemaObjectKind.table, schema: schema),
+      SchemaObject(
+        'touch',
+        SchemaObjectKind.routine,
+        schema: schema,
+        detail: '()',
+      ),
+      SchemaObject(
+        'twice',
+        SchemaObjectKind.routine,
+        schema: schema,
+        detail: '(n integer)',
+      ),
+      SchemaObject(
+        'twice',
+        SchemaObjectKind.routine,
+        schema: schema,
+        detail: '(s text)',
+      ),
     ]);
   }, skip: skip);
 

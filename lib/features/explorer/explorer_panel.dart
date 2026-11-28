@@ -293,8 +293,18 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     );
     switch (objects) {
       case AsyncData(:final value):
-        for (final object in value) {
-          _addObject(rows, profile, object, level);
+        for (final (kind, label) in const [
+          (SchemaObjectKind.table, 'tables'),
+          (SchemaObjectKind.view, 'views'),
+          (SchemaObjectKind.routine, 'routines'),
+        ]) {
+          final group = [
+            for (final o in value)
+              if (o.kind == kind) o,
+          ];
+          if (group.isNotEmpty) {
+            _addGroup(rows, profile, schema, label, group, level);
+          }
         }
         if (value.isEmpty) rows.add(_message(level, 'No tables'));
       case AsyncError(:final error):
@@ -302,6 +312,59 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       default:
         rows.add(_message(level, 'Loading…'));
     }
+  }
+
+  /// A folder of one kind of object; only kinds the schema has get one.
+  void _addGroup(
+    List<Widget> rows,
+    ConnectionProfile profile,
+    String? schema,
+    String label,
+    List<SchemaObject> objects,
+    int level,
+  ) {
+    final key = 'g:${profile.id}/$schema/$label';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      _TreeRow(
+        level: level,
+        expanded: expanded,
+        icon: Icons.folder_outlined,
+        label: label,
+        detail: '${objects.length}',
+        selected: _selected == key,
+        onToggle: () => _toggle(key),
+        onPointerDown: (e) => _press(key, e, () => _toggle(key)),
+      ),
+    );
+    if (!expanded) return;
+    for (final object in objects) {
+      if (object.kind == SchemaObjectKind.routine) {
+        _addRoutine(rows, profile, object, level + 1);
+      } else {
+        _addObject(rows, profile, object, level + 1);
+      }
+    }
+  }
+
+  void _addRoutine(
+    List<Widget> rows,
+    ConnectionProfile profile,
+    SchemaObject routine,
+    int level,
+  ) {
+    final key =
+        'r:${profile.id}/${routine.schema}/${routine.name}${routine.detail}';
+    rows.add(
+      _TreeRow(
+        level: level,
+        icon: Icons.functions,
+        label: routine.name,
+        detail: routine.detail,
+        selected: _selected == key,
+        onPointerDown: (e) => _press(key, e, () {}),
+      ),
+    );
   }
 
   void _addObject(

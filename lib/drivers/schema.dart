@@ -1,8 +1,8 @@
 /// Database objects as the schema tree shows them.
-enum SchemaObjectKind { table, view }
+enum SchemaObjectKind { table, view, routine }
 
 class SchemaObject {
-  const SchemaObject(this.name, this.kind, {this.schema});
+  const SchemaObject(this.name, this.kind, {this.schema, this.detail});
 
   final String name;
   final SchemaObjectKind kind;
@@ -10,19 +10,25 @@ class SchemaObject {
   /// The schema it belongs to, for databases that have schemas.
   final String? schema;
 
+  /// What tells same-named routines apart in the tree: their arguments, or
+  /// whether it is a procedure or a function.
+  final String? detail;
+
   @override
   bool operator ==(Object other) =>
       other is SchemaObject &&
       other.name == name &&
       other.kind == kind &&
-      other.schema == schema;
+      other.schema == schema &&
+      other.detail == detail;
 
   @override
-  int get hashCode => Object.hash(name, kind, schema);
+  int get hashCode => Object.hash(name, kind, schema, detail);
 
   @override
   String toString() =>
-      '${kind.name} ${schema == null ? name : '$schema.$name'}';
+      '${kind.name} ${schema == null ? name : '$schema.$name'}'
+      '${detail == null ? '' : ' $detail'}';
 }
 
 class ColumnInfo {
