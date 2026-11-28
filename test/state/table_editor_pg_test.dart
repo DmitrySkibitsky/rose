@@ -1,0 +1,216 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wingbase/drivers/connection_profile.dart';
+import 'package:wingbase/drivers/database_connection.dart';
+import 'package:wingbase/drivers/query_all.dart';
+import 'package:wingbase/state/connection_providers.dart';
+import 'package:wingbase/state/profiles.dart';
+import 'package:wingbase/state/query_tab.dart';
+import 'package:wingbase/state/table_editor.dart';
+import 'package:wingbase/storage/app_database.dart';
+import 'package:wingbase/storage/secret_store.dart';
+
+/// Server for these tests, e.g. from `make pg-start`; they are skipped
+/// without it.
+final _url = Platform.environment['WINGBASE_PG'];
+
+void main() {
+  final skip = _url == null ? 'set WINGBASE_PG to run (make pg-start)' : null;
+  final schema = 'wb_edit_${Random().nextInt(1 << 30)}';
+  late ConnectionProfile profile;
+  late String password;
+  late DatabaseConnection check;
+  late AppDatabase appDb;
+  late ProviderContainer container;
+  var tabId = '';
+
+  setUpAll(() async {
+    if (_url == null) return;
+    final uri = Uri.parse(_url!);
+    final user = uri.userInfo.split(':');
+    password = user.length > 1 ? user[1] : '';
+    profile = ConnectionProfile(
+      id: 'pg:edit-test',
+      name: 'edit test',
+      driver: DriverKind.postgres,
+      host: uri.host,
+      port: uri.port,
+      database: uri.pathSegments.first,
+      user: user.first,
+      searchPath: schema,
+    );
+    check = await openConnection(
+      profile,
+      secrets: MemorySecretStore(),
+      password: password,
+    );
+    await queryAll(check, 'CREATE SCHEMA $schema');
+  });
+
+  tearDownAll(() async {
+    if (_url == null) return;
+    await queryAll(check, 'DROP SCHEMA $schema CASCADE');
+    await check.close();
+  });
+
+  setUp(() async {
+    if (_url == null) return;
+    await queryAll(check, '''
+      DROP TABLE IF EXISTS $schema.people;
+      CREATE TABLE $schema.people (
+        id integer PRIMARY KEY,
+        name text NOT NULL,
+        active boolean,
+        born date
+      );
+      INSERT INTO $schema.people VALUES
+        (1, 'Ann', true, '1990-01-02'), (2, 'Bo', false, NULL);
+    ''');
+    appDb = AppDatabase.inMemory();
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(appDb),
+        secretStoreProvider.overrideWithValue(MemorySecretStore()),
+      ],
+    );
+    await container
+        .read(profilesProvider.notifier)
+        .save(profile, password: password);
+    tabId = 't${DateTime.now().microsecondsSinceEpoch}';
+  });
+
+  tearDown(() async {
+    if (_url == null) return;
+    container.dispose();
+    appDb.close();
+  });
+
+  Future<void> until(bool Function() done) async {
+    final watch = Stopwatch()..start();
+    while (!done()) {
+      if (watch.elapsed > const Duration(seconds: 20)) fail('timed out');
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+
+  TableEditorState stateOf(TableEditorNotifier n) =>
+      container.read(tableEditorProvider(n.key));
+
+  bool loaded(TableEditorNotifier n) =>
+      container.read(queryTabProvider(tabId)).status != QueryStatus.running &&
+      stateOf(n).table != null &&
+      !stateOf(n).busy;
+
+  Future<TableEditorNotifier> openTable(String table) async {
+    final key = (
+      tabId: tabId,
+      profileId: profile.id,
+      schema: schema,
+      table: table,
+    );
+    container.listen(queryTabProvider(tabId), (_, _) {});
+    container.listen(tableEditorProvider(key), (_, _) {});
+    final query = container.read(queryTabProvider(tabId).notifier);
+    await query.open(profile);
+    await query.showTable(table, schema: schema);
+    final editor = container.read(tableEditorProvider(key).notifier);
+    await until(
+      () =>
+          loaded(editor) &&
+          stateOf(editor).blocked != 'Reading the table definition…',
+    );
+    return editor;
+  }
+
+  /// The grid row of [id]: without ORDER BY, PostgreSQL returns an
+  /// updated row in another place.
+  int rowOf(TableEditorNotifier n, int id) {
+    final t = stateOf(n).table!;
+    return [for (var r = 0; r < t.rowCount; r++) r]
+        .firstWhere((r) => t.format(r, 0) == '$id');
+  }
+
+  Future<List<String>> names() async {
+    final t = await queryAll(
+      check,
+      'SELECT name FROM $schema.people ORDER BY id',
+    );
+    return [for (var r = 0; r < t.rowCount; r++) t.format(r, 0)];
+  }
+
+  test('changes are written to the schema-qualified table', () async {
+    final editor = await openTable('people');
+    expect(stateOf(editor).blocked, isNull);
+    editor
+      ..setValue(0, 1, 'Anna')
+      ..setValue(0, 2, 'false')
+      ..toggleDeleted([1]);
+    final row = editor.addRow()!;
+    editor
+      ..setValue(row, 0, '3')
+      ..setValue(row, 1, 'Cy')
+      ..setValue(row, 3, '2001-02-03');
+    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    await until(() => loaded(editor));
+    expect(await names(), ['Anna', 'Cy']);
+    final t = await queryAll(
+      check,
+      'SELECT active::text, born::text FROM $schema.people ORDER BY id',
+    );
+    expect([t.format(0, 0), t.format(1, 1)], ['false', '2001-02-03']);
+  }, skip: skip);
+
+  test('a failed submit leaves the connection usable', () async {
+    final editor = await openTable('people');
+    editor.setValue(0, 3, 'not a date');
+    expect(await editor.submit(), isFalse);
+    expect(stateOf(editor).error, contains('date'));
+    editor
+      ..revert()
+      ..setValue(0, 1, 'Anna');
+    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    expect(await names(), ['Anna', 'Bo']);
+  }, skip: skip);
+
+  test('in a manual transaction a failed submit undoes only itself', () async {
+    final editor = await openTable('people');
+    editor
+      ..setMode(TransactionMode.manual)
+      ..setValue(0, 1, 'Anna');
+    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    await until(() => loaded(editor));
+    expect(await names(), ['Ann', 'Bo'], reason: 'not committed yet');
+
+    editor.setValue(rowOf(editor, 2), 3, 'not a date');
+    expect(await editor.submit(), isFalse);
+    expect(stateOf(editor).inTransaction, isTrue);
+    editor
+      ..revert()
+      ..setValue(rowOf(editor, 2), 1, 'Bob');
+    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    await until(() => loaded(editor));
+    await editor.finishTransaction(commit: true);
+    expect(stateOf(editor).error, isNull);
+    expect(await names(), ['Anna', 'Bob']);
+  }, skip: skip);
+
+  test('a result paused at the fetch limit can still be edited', () async {
+    await queryAll(check, '''
+      CREATE TABLE IF NOT EXISTS $schema.big AS
+        SELECT g AS id, 'row ' || g AS name FROM generate_series(1, 100010) g;
+      ALTER TABLE $schema.big ADD PRIMARY KEY (id);
+    ''');
+    final editor = await openTable('big');
+    expect(container.read(queryTabProvider(tabId)).isPaused, isTrue);
+    editor.setValue(0, 1, 'first');
+    expect(await editor.submit(), isTrue, reason: stateOf(editor).error);
+    final t = await queryAll(
+      check,
+      'SELECT name FROM $schema.big WHERE id = 1',
+    );
+    expect(t.format(0, 0), 'first');
+  }, skip: skip);
+}
