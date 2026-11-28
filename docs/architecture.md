@@ -196,8 +196,13 @@ and schemas under the profile.
 
 ## SQL editor
 
-The riskiest component: a Flutter text field is not a code editor. Milestone 5 starts with a spike
-of `re_editor` on a 10,000-line file. Completion begins with tokens and the cached catalog, not
+The riskiest component: a Flutter text field is not a code editor. The editor is `re_editor` with
+`re_highlight` grammars (`sql`, `pgsql`), chosen after a spike (`make bench-editor`, 10,000 lines
+of SQL): a keystroke in the middle of the script costs about 5 ms of UI time at p90, with or
+without highlighting. Known risk: single frames of 0.2–0.6 s after the first edit of a very
+large script (highlighting and layout of the whole text); measure again with the window on
+screen before optimizing. A hidden window gets almost no frames, so frame rates measured then
+mean nothing; UI time per frame still does. Completion begins with tokens and the cached catalog, not
 with a full SQL parser; a real parser (for SQLite, `sqlparser`) comes when completion needs scope
 information.
 

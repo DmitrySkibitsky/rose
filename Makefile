@@ -4,7 +4,7 @@
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/wingbase
 
-.PHONY: help format format-check analyze test check build run run-demo lab bench demo-db pg-start pg-stop pg-demo
+.PHONY: help format format-check analyze test check build run run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -37,6 +37,10 @@ lab: ## Run the grid lab (synthetic data, statistics, benchmark button)
 
 bench: ## Scripted scroll benchmark (opens a window, prints a report)
 	flutter build linux --profile --dart-define=WINGBASE_AUTOBENCH=true --dart-define=WINGBASE_PRESET=$(PRESET)
+	$(BUNDLE)
+
+bench-editor: ## SQL editor benchmark on a 10,000-line script (opens a window)
+	flutter build linux --profile --dart-define=WINGBASE_EDITOR_BENCH=true
 	$(BUNDLE)
 
 demo-db: ## Generate the demo SQLite database (build/demo.sqlite)

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
 import 'app/ui_scale.dart';
 import 'app/workspace_page.dart';
@@ -57,7 +58,9 @@ class WingbaseApp extends ConsumerWidget {
         ),
         visualDensity: VisualDensity.compact,
       ),
-      home: gridLabRequested
+      home: editorBenchRequested
+          ? const EditorBenchPage()
+          : gridLabRequested
           ? const GridLabPage()
           : WorkspacePage(initialDatabase: initialDatabase),
     );
