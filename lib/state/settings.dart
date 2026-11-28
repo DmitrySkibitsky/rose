@@ -29,7 +29,7 @@ class AppSettings {
     this.uiFontSize = defaultUiFontSize,
     this.rowHeight = defaultRowHeight,
     this.uiScale = 1,
-    this.tabPlacement = TabPlacement.top,
+    this.tabPlacement = TabPlacement.right,
     this.pageSize = defaultPageSize,
   });
 
@@ -142,7 +142,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       uiScale: double.tryParse(db.setting('ui_scale') ?? '') ?? 1,
       tabPlacement:
           TabPlacement.values.asNameMap()[db.setting('tab_placement')] ??
-          TabPlacement.top,
+          const AppSettings().tabPlacement,
       pageSize: switch (db.setting('page_size')) {
         _everyRow => null,
         final rows => int.tryParse(rows ?? '') ?? AppSettings.defaultPageSize,

@@ -23,6 +23,7 @@ void main() {
     expect(first.read(settingsProvider).uiFontSize, 14);
     expect(first.read(settingsProvider).themeMode, ThemeMode.system);
     expect(first.read(settingsProvider).pageSize, 1000);
+    expect(first.read(settingsProvider).tabPlacement, TabPlacement.right);
     first
         .read(settingsProvider.notifier)
         .update(

@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +17,7 @@ import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'app_theme.dart';
 import 'controls.dart';
+import 'panel.dart';
 import 'split_view.dart';
 import 'tab_focus.dart';
 
@@ -59,11 +63,20 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   /// The search typed into the tab list; empty when not searching.
   String _query = '';
 
+  /// The tab column's search field, which shows [_query] and edits it.
+  final _search = TextEditingController();
+  late final _searchFocus = FocusNode(
+    debugLabel: 'tab search',
+    onKeyEvent: _onSearchKey,
+  );
+
   /// The titles shown in the last build, in tab order.
   List<String> _titles = const [];
 
   @override
   void dispose() {
+    _search.dispose();
+    _searchFocus.dispose();
     _focus.dispose();
     _contentFocusRequests.dispose();
     super.dispose();
@@ -87,27 +100,50 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     workspace.activate(ref.read(workspaceProvider).tabs[index].id);
   }
 
+  int get _activeIndex {
+    final workspace = ref.read(workspaceProvider);
+    return workspace.tabs.indexWhere((t) => t.id == workspace.activeId);
+  }
+
+  /// Searches for [query], going to the nearest matching tab.
+  void _setQuery(String query) {
+    setState(() => _query = query);
+    if (_search.text != query) {
+      _search.value = TextEditingValue(
+        text: query,
+        selection: TextSelection.collapsed(offset: query.length),
+      );
+    }
+    if (query.isEmpty) return;
+    final from = math.max(0, _activeIndex);
+    _activate(_tabFrom(from, 1) ?? _tabFrom(from, -1));
+  }
+
+  void _previous() {
+    final index = _activeIndex;
+    _activate(index < 0 ? null : _tabFrom(index - 1, -1));
+  }
+
+  void _next() => _activate(_tabFrom(_activeIndex + 1, 1));
+
   /// Arrows go to the previous or next tab (the previous or next match
   /// while searching), typing searches the titles, Enter gives the
   /// keyboard to the tab's content.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!isListKey(event)) return KeyEventResult.ignored;
-    final workspace = ref.read(workspaceProvider);
-    final index = workspace.tabs.indexWhere((t) => t.id == workspace.activeId);
+    // The search field edits the query itself, and its keys bubble up here.
+    if (_searchFocus.hasPrimaryFocus || !isListKey(event)) {
+      return KeyEventResult.ignored;
+    }
     final query = editSpeedSearch(_query, event);
     if (query != null) {
-      setState(() => _query = query);
-      if (query.isNotEmpty) {
-        final from = index < 0 ? 0 : index;
-        _activate(_tabFrom(from, 1) ?? _tabFrom(from, -1));
-      }
+      _setQuery(query);
       return KeyEventResult.handled;
     }
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowRight:
-        _activate(_tabFrom(index + 1, 1));
+        _next();
       case LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.arrowLeft:
-        _activate(index < 0 ? null : _tabFrom(index - 1, -1));
+        _previous();
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
         _contentFocusRequests.value++;
       default:
@@ -116,34 +152,85 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     return KeyEventResult.handled;
   }
 
-  /// [list] taking the keyboard on a click, with the search over it.
-  Widget _focusable(Widget list) => Focus(
+  /// In the search field, Up and Down go from match to match, Enter gives
+  /// the keyboard to the tab's content and Escape clears the search; the
+  /// other keys edit the text.
+  KeyEventResult _onSearchKey(FocusNode node, KeyEvent event) {
+    if (!isListKey(event)) return KeyEventResult.ignored;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown:
+        _next();
+      case LogicalKeyboardKey.arrowUp:
+        _previous();
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
+        _contentFocusRequests.value++;
+      case LogicalKeyboardKey.escape when _query.isNotEmpty:
+        _setQuery('');
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  int get _matchCount => [
+    for (var i = 0; i < _titles.length; i++)
+      if (_matches(i)) i,
+  ].length;
+
+  /// [list] taking the keyboard on a click, with the search over it: a
+  /// field in the column on the right, which then shows only the matching
+  /// tabs, a bar over the row while searching.
+  Widget _focusable(Widget list, {required bool column}) => Focus(
     focusNode: _focus,
     onKeyEvent: _onKey,
-    // A search lasts while the list has the keyboard.
-    onFocusChange: (focused) => setState(() {
-      if (!focused) _query = '';
-    }),
-    child: Listener(
-      // On release: on press the editor still drops its focus, which would
-      // undo the request.
-      onPointerUp: (_) => _focus.requestFocus(),
-      child: Column(
-        // A row of tabs is as high as it is; a column takes its pane.
-        mainAxisSize: list is Expanded ? MainAxisSize.max : MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_query.isNotEmpty)
-            SpeedSearchBar(
-              query: _query,
-              matches: [
-                for (var i = 0; i < _titles.length; i++)
-                  if (_matches(i)) i,
-              ].length,
+    // A search lasts while the list (or its field) has the keyboard.
+    onFocusChange: (focused) {
+      // The active tab shows whether the list has the keyboard.
+      setState(() {});
+      if (!focused && _query.isNotEmpty) _setQuery('');
+    },
+    child: Column(
+      // A row of tabs is as high as it is; a column takes its pane.
+      mainAxisSize: column ? MainAxisSize.max : MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (column)
+          Padding(
+            // The tiles under it add their own gap.
+            padding: const EdgeInsets.fromLTRB(
+              Panel.inset,
+              Panel.inset,
+              Panel.inset,
+              Panel.inset - _TabTile._gap,
             ),
-          list,
-        ],
-      ),
+            child: SizedBox(
+              height: Panel.fieldHeight(context),
+              child: SearchField(
+                controller: _search,
+                focusNode: _searchFocus,
+                hint: 'Search tabs',
+                noMatches: _query.isNotEmpty && _matchCount == 0,
+                onChanged: _setQuery,
+              ),
+            ),
+          )
+        else if (_query.isNotEmpty)
+          SpeedSearchBar(query: _query, matches: _matchCount),
+        Flexible(
+          fit: column ? FlexFit.tight : FlexFit.loose,
+          // A press on the tabs does not take the keyboard from the search
+          // field, which would end the search and show every tab under the
+          // pointer; the list takes it on release.
+          child: TextFieldTapRegion(
+            child: Listener(
+              // On release: on press the editor still drops its focus, which
+              // would undo the request.
+              onPointerUp: (_) => _focus.requestFocus(),
+              child: list,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 
@@ -161,15 +248,6 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     final placement = ref.watch(settingsProvider.select((s) => s.tabPlacement));
     final tabs = workspace.tabs;
     _tabKeys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
-    if (tabs.isEmpty) {
-      return Center(
-        child: Text(
-          'Double-click a data source to open a console, or a table to see '
-          'its data',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      );
-    }
     _titles = [for (final tab in tabs) tabTitle(ref, tab)];
     final focused = _focus.hasFocus;
     final open = {for (final tab in tabs) tab.id};
@@ -190,24 +268,32 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     final active = order.indexOf(workspace.activeId ?? '');
     final content = KeyedSubtree(
       key: _content,
-      child: IndexedStack(
-        index: active < 0 ? 0 : active,
-        children: [
-          for (final (i, id) in order.indexed)
-            KeyedSubtree(
-              key: _tabKeys.putIfAbsent(id, GlobalKey.new),
-              // Hidden tabs keep their state but must not take focus or
-              // keyboard shortcuts.
-              child: ExcludeFocus(
-                excluding: i != active,
-                child: TickerMode(
-                  enabled: i == active,
-                  child: _views[id]!.view,
-                ),
+      child: tabs.isEmpty
+          ? Center(
+              child: Text(
+                'Double-click a data source to open a console, or a table to '
+                'see its data',
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
+            )
+          : IndexedStack(
+              index: active < 0 ? 0 : active,
+              children: [
+                for (final (i, id) in order.indexed)
+                  KeyedSubtree(
+                    key: _tabKeys.putIfAbsent(id, GlobalKey.new),
+                    // Hidden tabs keep their state but must not take focus or
+                    // keyboard shortcuts.
+                    child: ExcludeFocus(
+                      excluding: i != active,
+                      child: TickerMode(
+                        enabled: i == active,
+                        child: _views[id]!.view,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-        ],
-      ),
     );
     switch (placement) {
       case TabPlacement.top:
@@ -221,6 +307,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
                 query: _query,
                 focused: focused,
               ),
+              column: false,
             ),
             const Divider(height: 1),
             Expanded(child: content),
@@ -229,7 +316,12 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
       case TabPlacement.right:
         // As wide as the first tab's title needs, and never narrower: later
         // titles are cut to the width instead.
-        final width = _TabTile.widthFor(context, tabTitle(ref, tabs.first));
+        final width =
+            _TabTile.widthFor(
+              context,
+              tabs.isEmpty ? '' : tabTitle(ref, tabs.first),
+            ) +
+            2 * _TabColumn.padding;
         return SplitView(
           pane: Pane.tabColumn,
           axis: Axis.horizontal,
@@ -240,20 +332,42 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
           first: content,
           second: ColoredBox(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
-            child: _focusable(
-              Expanded(
-                child: _TabColumn(
-                  tabs: tabs,
+            child: Panel(
+              header: const Align(
+                alignment: Alignment.centerRight,
+                child: _SettingsButton(),
+              ),
+              body: _focusable(
+                _TabColumn(
+                  tabs: _query.isEmpty
+                      ? tabs
+                      : [
+                          for (final (i, tab) in tabs.indexed)
+                            if (_matches(i)) tab,
+                        ],
                   activeId: workspace.activeId,
                   query: _query,
                   focused: focused,
                 ),
+                column: true,
               ),
             ),
           ),
         );
     }
   }
+}
+
+class _SettingsButton extends ConsumerWidget {
+  const _SettingsButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    tooltip: 'Settings (Ctrl+Alt+S)',
+    iconSize: 18,
+    onPressed: () => ref.read(workspaceProvider.notifier).openSettings(),
+    icon: const Icon(Icons.settings_outlined),
+  );
 }
 
 /// Tabs side by side; the mouse wheel scrolls them, and the active tab is
@@ -381,6 +495,8 @@ class _TabRowState extends ConsumerState<_TabRow> {
                 ),
             ],
           ),
+          const _SettingsButton(),
+          const SizedBox(width: 4),
         ],
       ),
     );
@@ -401,6 +517,10 @@ class _TabColumn extends StatefulWidget {
   final String? activeId;
   final String query;
   final bool focused;
+
+  /// From the column's sides to the tiles' own gap, so that the tiles keep
+  /// [Panel.inset] from them.
+  static const padding = Panel.inset - _TabTile._gap;
 
   @override
   State<_TabColumn> createState() => _TabColumnState();
@@ -430,8 +550,23 @@ class _TabColumnState extends State<_TabColumn> {
   Widget build(BuildContext context) {
     final tabs = widget.tabs;
     _keys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
+    if (tabs.isEmpty) {
+      if (widget.query.isEmpty) return const SizedBox.shrink();
+      final theme = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          'No matching tabs',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
     // Every tile is built, so any of them can be scrolled to.
     return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: _TabColumn.padding),
       child: _TabLine(
         axis: Axis.vertical,
         tabs: tabs,
@@ -581,7 +716,7 @@ class _TabLineState extends ConsumerState<_TabLine> {
   void didUpdateWidget(_TabLine old) {
     super.didUpdateWidget(old);
     // The measured places are wrong once a tab opens, closes or moves.
-    if (!identical(old.tabs, widget.tabs)) _drag = null;
+    if (!listEquals(old.tabs, widget.tabs)) _drag = null;
     _drag?.copy = null;
     _tiles = _buildTiles();
   }
@@ -635,9 +770,15 @@ class _TabLineState extends ConsumerState<_TabLine> {
     if (drag == null) return;
     setState(() => _drag = null);
     if (drag.target != drag.from) {
+      // Into the place of the tab it was dropped on: a line that shows
+      // only some of the tabs counts them differently from the workspace.
+      final target = widget.tabs[drag.target].id;
       ref
           .read(workspaceProvider.notifier)
-          .move(widget.tabs[drag.from].id, drag.target);
+          .move(
+            widget.tabs[drag.from].id,
+            ref.read(workspaceProvider).tabs.indexWhere((t) => t.id == target),
+          );
     }
   }
 

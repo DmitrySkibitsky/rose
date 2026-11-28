@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_theme.dart';
 import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
+import '../../app/panel.dart';
 import '../../app/tab_focus.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
@@ -538,10 +539,8 @@ class _Toolbar extends StatelessWidget {
           icon: Icon(icon),
         );
 
-    // The colour of the side panels' headers.
-    return Container(
-      height: UiFont.of(context).scale(34),
-      color: colors.surfaceContainerLow,
+    return PanelHeader(
+      padding: EdgeInsets.zero,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 4),

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:wingbase/app/controls.dart';
 import 'package:wingbase/app/file_dialogs.dart';
+import 'package:wingbase/app/panel.dart';
 import 'package:wingbase/app/system_fonts.dart';
 import 'package:wingbase/app/ui_scale.dart';
 import 'package:wingbase/app/workspace_tabs.dart';
@@ -85,6 +86,9 @@ void main() {
         ),
       };
     db = AppDatabase.inMemory();
+    // Tests that do not choose a placement keep the one they were laid out
+    // for, whatever the default.
+    db.setSetting('tab_placement', TabPlacement.top.name);
     secrets = MemorySecretStore();
   });
 
@@ -410,6 +414,20 @@ void main() {
       expect(container.read(workspaceProvider).active?.title, 'crm.sqlite');
     });
 
+    for (final placement in TabPlacement.values) {
+      testDesktop('the settings button is there with no tab open '
+          '(${placement.name})', (tester) async {
+        db.setSetting('tab_placement', placement.name);
+        final container = await pumpApp(tester, database: null);
+        expect(container.read(workspaceProvider).tabs, isEmpty);
+        expect(find.textContaining('Double-click a data source'), findsOne);
+        expect(find.text('No matching tabs'), findsNothing);
+        await tester.tap(find.byTooltip('Settings (Ctrl+Alt+S)'));
+        await tester.pumpAndSettle();
+        expect(container.read(workspaceProvider).active, isA<SettingsTab>());
+      });
+    }
+
     testDesktop('commands work with no tab open', (tester) async {
       final container = await pumpApp(tester, database: null);
       ProfilesNotifier profiles() => container.read(profilesProvider.notifier);
@@ -460,27 +478,88 @@ void main() {
       expect(container.read(workspaceProvider).active, isA<SettingsTab>());
     });
 
-    testDesktop('dragging the divider resizes the categories', (tester) async {
+    testDesktop(
+      'the categories are on the right, and the divider resizes them',
+      (tester) async {
+        await pumpApp(tester);
+        await openSettings(tester);
+        final handle = find.descendant(
+          of: find.byType(SettingsPage),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn,
+          ),
+        );
+        double categories() =>
+            tester.getSize(find.widgetWithText(NavItem, 'Appearance')).width;
+        final before = categories();
+        final drag = await tester.startGesture(
+          tester.getCenter(handle),
+          kind: PointerDeviceKind.mouse,
+        );
+        await drag.moveBy(const Offset(-80, 0));
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(categories(), before + 80);
+        expect(
+          tester.getRect(find.widgetWithText(NavItem, 'Appearance')).left,
+          greaterThan(tester.getRect(find.text('Theme')).right),
+          reason: 'the categories are right of their settings',
+        );
+      },
+    );
+
+    testDesktop('the panes share their header height and inset', (
+      tester,
+    ) async {
+      db.setSetting('tab_placement', 'right');
       await pumpApp(tester);
       await openSettings(tester);
-      final handle = find.descendant(
-        of: find.byType(SettingsPage),
-        matching: find.byWidgetPredicate(
-          (w) =>
-              w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn,
+      final headers = [
+        for (final element in find.byType(PanelHeader).evaluate())
+          tester.getRect(find.byElementPredicate((e) => e == element)),
+      ];
+      // The tree, the settings' title and search, the tab column.
+      expect(headers, hasLength(4));
+      for (final header in headers) {
+        expect(
+          (header.top, header.bottom),
+          (headers[0].top, headers[0].bottom),
+        );
+      }
+      final body = headers[0].bottom + 1 + Panel.inset;
+      expect(
+        tester.getRect(find.widgetWithText(NavItem, 'Appearance')).top,
+        body,
+      );
+      expect(
+        tester.getRect(find.widgetWithText(TextField, 'Search tabs')).top,
+        body,
+      );
+      final card = tester.getRect(
+        find.ancestor(
+          of: find.text('Theme'),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                (w.decoration as BoxDecoration?)?.border != null,
+          ),
         ),
       );
-      double categories() =>
-          tester.getSize(find.widgetWithText(NavItem, 'Appearance')).width;
-      final before = categories();
-      final drag = await tester.startGesture(
-        tester.getCenter(handle),
-        kind: PointerDeviceKind.mouse,
+      expect(card.top, body);
+      final title = tester.getRect(
+        find.ancestor(
+          of: find
+              .descendant(
+                of: find.byType(SettingsPage),
+                matching: find.text('Appearance'),
+              )
+              .first,
+          matching: find.byType(PanelHeader),
+        ),
       );
-      await drag.moveBy(const Offset(80, 0));
-      await drag.up();
-      await tester.pumpAndSettle();
-      expect(categories(), before + 80);
+      expect(card.left, title.left + Panel.inset);
+      expect(card.right, title.right - Panel.inset, reason: 'the full width');
     });
 
     testDesktop('a narrow page puts the controls under their text', (
@@ -511,7 +590,7 @@ void main() {
         ),
         kind: PointerDeviceKind.mouse,
       );
-      await drag.moveBy(const Offset(2000, 0));
+      await drag.moveBy(const Offset(-2000, 0));
       await drag.up();
       await tester.pumpAndSettle();
       expect(rect('System').top, greaterThan(rect(description).bottom));
@@ -1128,6 +1207,163 @@ void main() {
         expect(editors.single.focusNode!.hasFocus, isTrue);
       });
     }
+
+    Finder tabSearch() => find.widgetWithText(TextField, 'Search tabs');
+
+    Finder settingsButton() => find.byTooltip('Settings (Ctrl+Alt+S)');
+
+    testDesktop('tabs on the right have the settings over them, in line with '
+        'the toolbar, and a search field under it', (tester) async {
+      db.setSetting('tab_placement', 'right');
+      await openTables(tester, ['orders']);
+      final header = tester.getRect(
+        find.ancestor(of: settingsButton(), matching: find.byType(PanelHeader)),
+      );
+      final toolbarLine = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(TableDataView),
+              matching: find.byType(Divider),
+            )
+            .first,
+      );
+      expect(header.bottom, toolbarLine.top);
+      expect(header.right, tester.getRect(find.byType(WorkspaceTabs)).right);
+      expect(
+        tester.getRect(settingsButton()).right,
+        greaterThan(header.right - 8),
+        reason: 'at the right end',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ExplorerPanel),
+          matching: settingsButton(),
+        ),
+        findsNothing,
+      );
+
+      final field = tester.getRect(tabSearch());
+      expect(field.top, header.bottom + 1 + Panel.inset, reason: 'under it');
+      expect(field.left, header.left + Panel.inset);
+      expect(field.right, header.right - Panel.inset);
+      final tab = tester.getRect(
+        find
+            .ancestor(
+              of: tabText('shop.sqlite'),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(tab.left, field.left, reason: 'the tiles line up with it');
+      expect(tab.top - field.bottom, Panel.inset);
+      final text = tester.getRect(
+        find.descendant(of: tabSearch(), matching: find.byType(EditableText)),
+      );
+      expect(
+        text.center.dy,
+        moreOrLessEquals(field.center.dy, epsilon: 1),
+        reason: 'the frame is as high as the field, the text in its middle',
+      );
+    });
+
+    testDesktop('the search field finds tabs and keeps the keyboard', (
+      tester,
+    ) async {
+      db.setSetting('tab_placement', 'right');
+      final container = await openTables(tester, [
+        'orders',
+        'order_items',
+        'people',
+      ]);
+      await tester.tap(tabSearch());
+      await tester.enterText(tabSearch(), 'ord');
+      await tester.pumpAndSettle();
+      expect(
+        activeTable(container),
+        'order_items',
+        reason: 'the match nearest to people, the active tab',
+      );
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        'tab search',
+        reason: 'a tab that comes to the front does not take the keyboard',
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      expect(activeTable(container), 'orders');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(activeTable(container), 'order_items');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(tabSearch()).controller!.text, isEmpty);
+
+      // Typing into the list shows in the field.
+      await tester.tap(tabText('people'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyO);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(tabSearch()).controller!.text, 'o');
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'workspace tabs');
+
+      // The console opened on start.
+      await tester.enterText(tabSearch(), 'shop');
+      await tester.pumpAndSettle();
+      expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
+      expect(
+        tester.widget<TextField>(tabSearch()).controller!.text,
+        isEmpty,
+        reason: 'the search ends with the keyboard leaving the tabs',
+      );
+    });
+
+    testDesktop('the search field shows only the matching tabs', (
+      tester,
+    ) async {
+      db.setSetting('tab_placement', 'right');
+      final container = await openTables(tester, [
+        'orders',
+        'people',
+        'order_items',
+      ]);
+      List<String> order() => [
+        for (final tab in container.read(workspaceProvider).tabs) tab.title,
+      ];
+      await tester.enterText(tabSearch(), 'ord');
+      await tester.pumpAndSettle();
+      expect(tabText('people'), findsNothing);
+      expect(tabText('shop.sqlite'), findsNothing);
+      expect(find.text('No matching tabs'), findsNothing);
+
+      // Dropped on orders: before it in the workspace too, not first.
+      final drag = await tester.startGesture(
+        tester.getCenter(tabText('order_items')),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var step = 1; step <= 10; step++) {
+        await drag.moveBy(const Offset(0, -6));
+        await tester.pump();
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(order(), ['shop.sqlite', 'order_items', 'orders', 'people']);
+      expect(tabText('people'), findsNothing, reason: 'still searching');
+
+      await tester.enterText(tabSearch(), 'nothing like it');
+      await tester.pumpAndSettle();
+      expect(find.text('No matching tabs'), findsOneWidget);
+
+      await tester.enterText(tabSearch(), '');
+      await tester.pumpAndSettle();
+      for (final title in order()) {
+        expect(tabText(title), findsOneWidget, reason: title);
+      }
+    });
 
     testDesktop('moving or switching tabs leaves their views as they are', (
       tester,

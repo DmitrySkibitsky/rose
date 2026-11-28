@@ -1,0 +1,80 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'app_theme.dart';
+
+/// The layout every pane of the workspace shares: a header band, a line
+/// under it, and the body.
+///
+/// Bands of panes side by side are equally high, so their lines meet; the
+/// body keeps its content [inset] from the pane's edges and from the line,
+/// so the first items of neighbouring panes are level too.
+class Panel extends StatelessWidget {
+  const Panel({
+    super.key,
+    required this.header,
+    required this.body,
+    this.headerPadding = PanelHeader.titlePadding,
+  });
+
+  /// Space between a pane's edges (or its line) and the content of its
+  /// body, and between cards in it, in logical pixels. Content that scrolls
+  /// takes it as the scroll view's padding.
+  static const inset = 6.0;
+
+  /// The height of a field in a band, such as a search field: the band's
+  /// less [PanelHeader.fieldMargin] above and below. Fields of the same
+  /// kind in a body are as high.
+  static double fieldHeight(BuildContext context) =>
+      PanelHeader.height(context) - 2 * PanelHeader.fieldMargin;
+
+  final Widget header;
+  final Widget body;
+  final EdgeInsets headerPadding;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PanelHeader(padding: headerPadding, child: header),
+      const Divider(height: 1),
+      Expanded(child: body),
+    ],
+  );
+}
+
+/// A pane's header band: its title and buttons, a table's toolbar or a
+/// search field. Draws no line; [Panel] adds it.
+class PanelHeader extends StatelessWidget {
+  const PanelHeader({
+    super.key,
+    required this.child,
+    this.padding = titlePadding,
+  });
+
+  /// Text from the left edge, buttons from the right one.
+  static const titlePadding = EdgeInsets.only(left: 12, right: 4);
+
+  /// A field that fills a band: [Panel.inset] from its sides, so that it
+  /// lines up with the body's items, and close to its top and bottom.
+  static const fieldPadding = EdgeInsets.symmetric(
+    horizontal: Panel.inset,
+    vertical: fieldMargin,
+  );
+
+  /// Above and below a field in a band, in logical pixels.
+  static const fieldMargin = 3.0;
+
+  static double height(BuildContext context) => UiFont.of(context).scale(34);
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: height(context),
+    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    padding: padding,
+    alignment: Alignment.centerLeft,
+    child: child,
+  );
+}

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
 import '../../app/controls.dart';
+import '../../app/panel.dart';
 import '../../core/fuzzy_match.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
@@ -435,147 +436,128 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     }
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 12, right: 4),
-            child: SizedBox(
-              height: UiFont.of(context).scale(36),
-              child: Row(
-                children: [
-                  Text('Database', style: theme.textTheme.titleSmall),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'Settings (Ctrl+Alt+S)',
-                    iconSize: 18,
-                    onPressed: () =>
-                        ref.read(workspaceProvider.notifier).openSettings(),
-                    icon: const Icon(Icons.settings_outlined),
-                  ),
-                  PopupMenuButton<DriverKind>(
-                    tooltip: 'Add a data source',
-                    iconSize: 18,
-                    icon: const Icon(Icons.add),
-                    onSelected: (driver) => driver.isServer
-                        ? showServerSourceDialog(context, driver: driver)
-                        : widget.onOpenFile(),
-                    itemBuilder: (_) => [
-                      for (final driver in DriverKind.values)
-                        PopupMenuItem(
-                          value: driver,
-                          height: UiFont.of(context).scale(32),
-                          child: Text(
-                            driver.isServer
-                                ? '${driver.label}…'
-                                : '${driver.label} file…  (Ctrl+O)',
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: profiles.isEmpty
-                ? Center(
-                    child: TextButton(
-                      onPressed: widget.onOpenFile,
-                      child: const Text('Open a SQLite file…'),
+      child: Panel(
+        header: Row(
+          children: [
+            Text('Database', style: theme.textTheme.titleSmall),
+            const Spacer(),
+            PopupMenuButton<DriverKind>(
+              tooltip: 'Add a data source',
+              iconSize: 18,
+              icon: const Icon(Icons.add),
+              onSelected: (driver) => driver.isServer
+                  ? showServerSourceDialog(context, driver: driver)
+                  : widget.onOpenFile(),
+              itemBuilder: (_) => [
+                for (final driver in DriverKind.values)
+                  PopupMenuItem(
+                    value: driver,
+                    height: UiFont.of(context).scale(32),
+                    child: Text(
+                      driver.isServer
+                          ? '${driver.label}…'
+                          : '${driver.label} file…  (Ctrl+O)',
                     ),
-                  )
-                : Focus(
-                    focusNode: _focus,
-                    onKeyEvent: _onKey,
-                    // A search lasts while the tree has the keyboard.
-                    onFocusChange: (focused) => setState(() {
-                      if (!focused) _query = '';
-                    }),
-                    child: Listener(
-                      // A click anywhere in the tree takes the keyboard. On
-                      // release: on press the editor still drops its focus,
-                      // which would undo the request.
-                      onPointerUp: (_) => _focus.requestFocus(),
-                      // The user takes over the scroll.
-                      onPointerDown: (_) => _pendingScroll = null,
-                      onPointerSignal: (_) => _pendingScroll = null,
-                      child: _TreeScope(
-                        selected: _selected,
-                        focused: _focus.hasFocus,
-                        query: _query,
-                        onPress: _press,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_query.isNotEmpty)
-                              ListenableBuilder(
-                                listenable: _scroll,
-                                builder: (context, _) => SpeedSearchBar(
-                                  // In line with the cards; rows stuck under
-                                  // it join it, with no corners between.
-                                  margin: const EdgeInsets.fromLTRB(
-                                    _cardMargin,
-                                    _cardGap,
-                                    _cardMargin,
-                                    0,
-                                  ),
-                                  borderRadius: _hasStuckRows
-                                      ? const BorderRadius.vertical(
-                                          top: Radius.circular(Corners.control),
-                                        )
-                                      : BorderRadius.circular(Corners.control),
-                                  query: _query,
-                                  matches: [
-                                    for (var i = 0; i < rows.length; i++)
-                                      if (_matches(i)) i,
-                                  ].length,
-                                ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        body: profiles.isEmpty
+            ? Center(
+                child: TextButton(
+                  onPressed: widget.onOpenFile,
+                  child: const Text('Open a SQLite file…'),
+                ),
+              )
+            : Focus(
+                focusNode: _focus,
+                onKeyEvent: _onKey,
+                // A search lasts while the tree has the keyboard.
+                onFocusChange: (focused) => setState(() {
+                  if (!focused) _query = '';
+                }),
+                child: Listener(
+                  // A click anywhere in the tree takes the keyboard. On
+                  // release: on press the editor still drops its focus,
+                  // which would undo the request.
+                  onPointerUp: (_) => _focus.requestFocus(),
+                  // The user takes over the scroll.
+                  onPointerDown: (_) => _pendingScroll = null,
+                  onPointerSignal: (_) => _pendingScroll = null,
+                  child: _TreeScope(
+                    selected: _selected,
+                    focused: _focus.hasFocus,
+                    query: _query,
+                    onPress: _press,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_query.isNotEmpty)
+                          ListenableBuilder(
+                            listenable: _scroll,
+                            builder: (context, _) => SpeedSearchBar(
+                              // In line with the cards; rows stuck under
+                              // it join it, with no corners between.
+                              margin: const EdgeInsets.fromLTRB(
+                                _cardMargin,
+                                _cardGap,
+                                _cardMargin,
+                                0,
                               ),
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, constraints) => Stack(
+                              borderRadius: _hasStuckRows
+                                  ? const BorderRadius.vertical(
+                                      top: Radius.circular(Corners.control),
+                                    )
+                                  : BorderRadius.circular(Corners.control),
+                              query: _query,
+                              matches: [
+                                for (var i = 0; i < rows.length; i++)
+                                  if (_matches(i)) i,
+                              ].length,
+                            ),
+                          ),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => Stack(
+                              children: [
+                                ListView(
+                                  controller: _scroll,
+                                  itemExtentBuilder: (i, _) =>
+                                      i < layout.extents.length
+                                      ? layout.extents[i]
+                                      : null,
+                                  padding: const EdgeInsets.only(
+                                    bottom: _cardGap,
+                                  ),
                                   children: [
-                                    ListView(
-                                      controller: _scroll,
-                                      itemExtentBuilder: (i, _) =>
-                                          i < layout.extents.length
-                                          ? layout.extents[i]
-                                          : null,
-                                      padding: const EdgeInsets.only(
-                                        bottom: _cardGap,
+                                    for (var i = 0; i < rows.length; i++)
+                                      _CardSlice(
+                                        gap: layout.gapAbove(i),
+                                        first: rows[i].level == 0,
+                                        last: layout.isCardLast(i),
+                                        child: rows[i],
                                       ),
-                                      children: [
-                                        for (var i = 0; i < rows.length; i++)
-                                          _CardSlice(
-                                            gap: layout.gapAbove(i),
-                                            first: rows[i].level == 0,
-                                            last: layout.isCardLast(i),
-                                            child: rows[i],
-                                          ),
-                                      ],
-                                    ),
-                                    Positioned.fill(
-                                      child: ListenableBuilder(
-                                        listenable: _scroll,
-                                        builder: (context, _) => _stickyRows(
-                                          layout,
-                                          _stickyLimit(constraints.maxHeight),
-                                        ),
-                                      ),
-                                    ),
                                   ],
                                 ),
-                              ),
+                                Positioned.fill(
+                                  child: ListenableBuilder(
+                                    listenable: _scroll,
+                                    builder: (context, _) => _stickyRows(
+                                      layout,
+                                      _stickyLimit(constraints.maxHeight),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-          ),
-        ],
+                ),
+              ),
       ),
     );
   }
@@ -1058,10 +1040,10 @@ class _TreeRow extends _TreeLine {
 
 /// Space above each data source's card, and below the last, in logical
 /// pixels.
-const _cardGap = 6.0;
+const _cardGap = Panel.inset;
 
 /// From the panel's sides to a card, in logical pixels.
-const _cardMargin = 6.0;
+const _cardMargin = Panel.inset;
 
 /// From a card's edges to its rows, in logical pixels.
 const _cardPadding = 3.0;

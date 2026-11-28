@@ -205,15 +205,21 @@ connection); schema providers auto-dispose when their branch of the tree collaps
 
 ## Tabs
 
-Tabs sit in a row on top or in a column on the right (a setting). The row scrolls with the
-mouse wheel, brings the active tab into view and lists every tab in a menu at its end; it
-builds every tile, so any tab can be scrolled to. The column starts as wide as the first tab's
+Tabs sit in a column on the right (the default) or in a row on top (a setting). The row
+scrolls with the mouse wheel, brings the active tab into view and ends in a menu of every tab
+and the settings button, which tabs that do not fit pass under; it builds every tile, so any
+tab can be scrolled to. Over the column, a block as high as a table tab's toolbar, so that
+their lines meet, holds the settings button at its right end; the block stays when no tab is
+open. The column starts as wide as the first tab's
 title needs (until it is resized, [Pane sizes](#pane-sizes)) and cannot be made narrower; longer titles are cut and show in full in a tooltip.
 A table tab names its schema only when its data source shows more than one
 (`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
 The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
 the titles (`lib/features/search/speed_search.dart`, shared with the tree), Enter hands the
-keyboard to the content. The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
+keyboard to the content. The column's tabs have a search field over them; it shows the same
+search, and Up, Down, Enter and Escape work in it as in the list. While it searches, the column shows only the matching tabs;
+a tab dragged among them takes the place of the one it is dropped on. A search ends when the
+keyboard leaves the tabs. The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
 (an editor's text, a fetched result) instead of rebuilding it; each tab's content has one too,
 so a tab keeps its state when it changes place.
 Dragging a tab moves it, in the row and in the column: the tab becomes active, a copy of it
@@ -223,8 +229,9 @@ closes a tab.
 
 ## Settings
 
-The settings open in a tab (`SettingsTab`, at most one; Ctrl+Alt+S or the gear over the tree):
-a search field over the categories on the left, the chosen category's settings on the right.
+The settings open in a tab (`SettingsTab`, at most one; Ctrl+Alt+S or the gear by the tabs):
+the chosen category's settings on the left, a search field over the categories on the right,
+by the tabs and the settings button.
 Every change applies and is saved at once. Each setting is a `SettingEntry` in
 `lib/features/settings/settings_catalog.dart`: its category, title, description, the values its
 control offers and keywords it never shows. A search keeps the settings in which every word
@@ -284,7 +291,15 @@ tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups
 that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. The
 chosen item of a list (the active tab, the selected tree node, the settings category shown) is a
 rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has
-the keyboard. The settings of a category sit in one bordered group, a row per setting.
+the keyboard. The settings of a category sit in one bordered group, a row per setting, as
+wide as their pane.
+
+Every pane of the workspace is a `Panel` (`lib/app/panel.dart`): a `PanelHeader` band, a line,
+the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
+edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'
+title and search, the tab column) have their lines and their first items level. A field in a
+band or a body is `Panel.fieldHeight` high; a search field is a `SearchField`. A new pane is
+built from these rather than with its own heights and paddings.
 
 The interface font size and the data views' font size are separate settings, each typed into a
 `NumberBox` and kept within the same bounds. The interface size scales the theme's text styles

@@ -104,6 +104,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   Test a popup's position at a scale other than 1.
 - `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
+- Every pane is a `Panel` (`lib/app/panel.dart`): header band, line, body with `Panel.inset`.
+  Build new panes and toolbars from it instead of setting heights and paddings by hand, so that
+  lines and first items of neighbouring panes stay level (`docs/architecture.md#visual-style`).
 - Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
   size `paneSizesProvider` saves; the main window's geometry goes through `WindowGeometry`
   (`docs/architecture.md#pane-sizes`).

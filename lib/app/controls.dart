@@ -284,3 +284,64 @@ class NavItem extends StatelessWidget {
     );
   }
 }
+
+/// A search field that fills the height it is given ([Panel.fieldHeight]
+/// in a band or a body), its text in the middle.
+class SearchField extends StatelessWidget {
+  const SearchField({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.hint,
+    this.noMatches = false,
+    this.onChanged,
+    this.suffix,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final String hint;
+
+  /// The search finds nothing: its text turns red.
+  final bool noMatches;
+
+  final ValueChanged<String>? onChanged;
+
+  /// At the field's end, such as a button that clears it.
+  final Widget? suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final text = theme.textTheme.bodyMedium;
+    // Expanding: a decorator under a taller constraint draws its frame only
+    // as high as the text, at the top.
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      onChanged: onChanged,
+      expands: true,
+      maxLines: null,
+      keyboardType: TextInputType.text,
+      textInputAction: TextInputAction.done,
+      inputFormatters: [FilteringTextInputFormatter.deny('\n')],
+      textAlignVertical: TextAlignVertical.center,
+      style: text?.copyWith(color: noMatches ? colors.error : null),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: colors.surface,
+        hintText: hint,
+        hintStyle: text?.copyWith(color: colors.onSurfaceVariant),
+        // The theme's compact density moves centred text down.
+        visualDensity: VisualDensity.standard,
+        contentPadding: EdgeInsets.zero,
+        prefixIcon: const Icon(Icons.search, size: 16),
+        prefixIconConstraints: const BoxConstraints(minWidth: 30),
+        suffixIcon: suffix,
+        suffixIconConstraints: const BoxConstraints(minWidth: 30),
+      ),
+    );
+  }
+}
