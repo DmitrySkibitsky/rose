@@ -67,7 +67,8 @@ or an agent can reload it too: `kill -USR1 $(cat build/flutter.pid)` (`-USR2` re
 
 ## Workspace
 
-The database tree is on the left, tabs on the right. `wingbase path/to/file.sqlite` (or
+The database tree is on the left, tabs on the right of it (their row can move to a column at
+the right edge in the settings). `wingbase path/to/file.sqlite` (or
 `make run-demo`) adds the file to the tree and opens a console on it. Data sources, settings and
 the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.sqlite`.
 

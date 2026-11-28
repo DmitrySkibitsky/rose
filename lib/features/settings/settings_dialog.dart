@@ -66,6 +66,18 @@ class SettingsDialog extends ConsumerWidget {
                   update(settings.copyWith(themeMode: s.single)),
             ),
             const SizedBox(height: 20),
+            const Text('Tabs'),
+            const SizedBox(height: 8),
+            SegmentedButton<TabPlacement>(
+              segments: const [
+                ButtonSegment(value: TabPlacement.top, label: Text('Top')),
+                ButtonSegment(value: TabPlacement.right, label: Text('Right')),
+              ],
+              selected: {settings.tabPlacement},
+              onSelectionChanged: (s) =>
+                  update(settings.copyWith(tabPlacement: s.single)),
+            ),
+            const SizedBox(height: 20),
             _Choice(
               label: 'Font size',
               value: settings.fontSize,

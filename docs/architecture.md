@@ -186,7 +186,7 @@ As built in M3 (`lib/state/`):
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
-| `settingsProvider` | theme, font size, row height, interface scale |
+| `settingsProvider` | theme, font size, row height, interface scale, tab placement |
 | `workspaceProvider` | open tabs (consoles, table data) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
@@ -196,6 +196,15 @@ As built in M3 (`lib/state/`):
 
 A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
 connection); schema providers auto-dispose when their branch of the tree collapses.
+
+## Tabs
+
+Tabs sit in a row on top or in a column on the right (a setting). The row scrolls with the
+mouse wheel, brings the active tab into view and lists every tab in a menu at its end; it
+builds every tile, so any tab can be scrolled to. The column starts as wide as the first tab's
+title needs and cannot be made narrower; longer titles are cut and show in full in a tooltip.
+The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
+(an editor's text, a fetched result) instead of rebuilding it.
 
 ## Commands and shortcuts
 

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:wingbase/app/file_dialogs.dart';
 import 'package:wingbase/app/ui_scale.dart';
+import 'package:wingbase/app/workspace_tabs.dart';
 import 'package:wingbase/app/workspace_page.dart';
 import 'package:wingbase/features/editor/sql_editor.dart';
 import 'package:wingbase/features/explorer/explorer_panel.dart';
@@ -584,6 +585,112 @@ void main() {
         (DriverKind.mariadb, 3306, null, null),
       );
       expect(find.text('reader@db.local:3306'), findsOneWidget);
+    });
+  });
+
+  group('tabs', () {
+    Future<ProviderContainer> openTables(
+      WidgetTester tester,
+      List<String> names,
+    ) async {
+      final container = await pumpApp(tester);
+      final workspace = container.read(workspaceProvider.notifier);
+      final profile = db.profiles().single;
+      for (final name in names) {
+        workspace.openTable(profile, name);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    Rect visibleArea(WidgetTester tester) =>
+        tester.getRect(find.byType(WorkspaceTabs));
+
+    testDesktop('a row of many tabs scrolls to the active one and by wheel', (
+      tester,
+    ) async {
+      final names = [for (var i = 0; i < 40; i++) 'table_$i'];
+      final container = await openTables(tester, names);
+      final strip = visibleArea(tester);
+      expect(
+        strip.contains(tester.getCenter(find.text('table_39'))),
+        isTrue,
+        reason: 'the active tab is scrolled into view',
+      );
+      expect(find.text('table_0').hitTestable(), findsNothing);
+
+      final list = find
+          .ancestor(
+            of: find.text('table_39'),
+            matching: find.byType(SingleChildScrollView),
+          )
+          .first;
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(of: list, matching: find.byType(Scrollable)),
+      );
+      final before = scrollable.position.pixels;
+      tester.binding.handlePointerEvent(
+        PointerScrollEvent(
+          position: tester.getCenter(find.text('table_39')),
+          scrollDelta: const Offset(0, -300),
+        ),
+      );
+      await tester.pump();
+      expect(scrollable.position.pixels, before - 300);
+
+      await tester.tap(find.byTooltip('All tabs'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('table_0').last);
+      await tester.pumpAndSettle();
+      expect(
+        (container.read(workspaceProvider).active! as TableTab).table,
+        'table_0',
+      );
+      expect(strip.contains(tester.getCenter(find.text('table_0'))), isTrue);
+    });
+
+    testDesktop('tabs on the right are as wide as the first one needs', (
+      tester,
+    ) async {
+      db.setSetting('tab_placement', 'right');
+      await openTables(tester, [
+        'people',
+        'a_table_with_a_name_much_longer_than_the_first_one',
+      ]);
+      final column = tester.getRect(
+        find.ancestor(of: find.text('people'), matching: find.byType(ListView)),
+      );
+      expect(column.right, visibleArea(tester).right);
+      expect(column.width, lessThan(visibleArea(tester).width / 3));
+
+      Finder tip(String text) =>
+          find.ancestor(of: find.text(text), matching: find.byType(Tooltip));
+      // The first tab is the console opened on start.
+      expect(tip('shop.sqlite'), findsNothing);
+      expect(tip('people'), findsNothing);
+      expect(
+        tester
+            .widget<Tooltip>(
+              tip('a_table_with_a_name_much_longer_than_the_first_one'),
+            )
+            .message,
+        'a_table_with_a_name_much_longer_than_the_first_one',
+      );
+    });
+
+    testDesktop('moving the tabs keeps what the console holds', (tester) async {
+      final container = await pumpApp(tester);
+      await typeSql(tester, 'SELECT 42');
+      final settings = container.read(settingsProvider.notifier);
+      settings.update(
+        container
+            .read(settingsProvider)
+            .copyWith(tabPlacement: TabPlacement.right),
+      );
+      await tester.pumpAndSettle();
+      expect(code(tester).text, 'SELECT 42');
+      expect(db.setting('tab_placement'), 'right');
     });
   });
 
