@@ -11,21 +11,28 @@ import '../state/color_themes.dart';
 ///
 /// [fontSize] is the body text's size in logical pixels; other text keeps
 /// its proportion to it (see [UiFont]). The interface text is in
-/// [fonts]' interface family.
+/// [fonts]' interface family. [highContrast] uses [Palette.contrasted].
 ThemeData appTheme(
   ColorTheme colorTheme, {
   double fontSize = UiFont.base,
   AppFonts fonts = const AppFonts(),
-}) => _themes[(colorTheme, fontSize, fonts)] ??= _build(
+  bool highContrast = false,
+}) => _themes[(colorTheme, fontSize, fonts, highContrast)] ??= _build(
   colorTheme,
   fontSize,
   fonts,
+  highContrast,
 );
 
-final _themes = <(ColorTheme, double, AppFonts), ThemeData>{};
+final _themes = <(ColorTheme, double, AppFonts, bool), ThemeData>{};
 
-ThemeData _build(ColorTheme colorTheme, double fontSize, AppFonts fonts) {
-  final p = colorTheme.palette;
+ThemeData _build(
+  ColorTheme colorTheme,
+  double fontSize,
+  AppFonts fonts,
+  bool highContrast,
+) {
+  final p = highContrast ? colorTheme.palette.contrasted() : colorTheme.palette;
   final brightness = colorTheme.brightness;
   // Dark surfaces need bigger steps to look apart.
   final step = switch (brightness) {

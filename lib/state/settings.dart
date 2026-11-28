@@ -22,6 +22,7 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.lightColorTheme = ColorTheme.wingbaseLight,
     this.darkColorTheme = ColorTheme.wingbaseDark,
+    this.highContrast = false,
     this.interfaceFont,
     this.gridFont,
     this.editorFont,
@@ -56,6 +57,9 @@ class AppSettings {
   final ColorTheme lightColorTheme;
   final ColorTheme darkColorTheme;
 
+  /// Whether both schemes are shown with [Palette.contrasted].
+  final bool highContrast;
+
   /// Font families of the interface, the data grid and the SQL editor;
   /// null is the system's (the desktop's interface font for the first two,
   /// its monospace font for the editor).
@@ -83,6 +87,7 @@ class AppSettings {
     ThemeMode? themeMode,
     ColorTheme? lightColorTheme,
     ColorTheme? darkColorTheme,
+    bool? highContrast,
     String? Function()? interfaceFont,
     String? Function()? gridFont,
     String? Function()? editorFont,
@@ -96,6 +101,7 @@ class AppSettings {
     themeMode: themeMode ?? this.themeMode,
     lightColorTheme: lightColorTheme ?? this.lightColorTheme,
     darkColorTheme: darkColorTheme ?? this.darkColorTheme,
+    highContrast: highContrast ?? this.highContrast,
     interfaceFont: interfaceFont == null ? this.interfaceFont : interfaceFont(),
     gridFont: gridFont == null ? this.gridFont : gridFont(),
     editorFont: editorFont == null ? this.editorFont : editorFont(),
@@ -128,6 +134,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
         db.setting('dark_color_theme'),
         Brightness.dark,
       ),
+      highContrast: db.setting('high_contrast') == 'true',
       interfaceFont: _family(db.setting('interface_font')),
       gridFont: _family(db.setting('grid_font')),
       editorFont: _family(db.setting('editor_font')),
@@ -169,6 +176,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       ..setSetting('theme', settings.themeMode.name)
       ..setSetting('light_color_theme', settings.lightColorTheme.name)
       ..setSetting('dark_color_theme', settings.darkColorTheme.name)
+      ..setSetting('high_contrast', '${settings.highContrast}')
       ..setSetting('interface_font', settings.interfaceFont ?? '')
       ..setSetting('grid_font', settings.gridFont ?? '')
       ..setSetting('editor_font', settings.editorFont ?? '')

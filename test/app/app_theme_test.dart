@@ -25,6 +25,21 @@ void main() {
     }
   });
 
+  test('a high-contrast theme takes the contrasted palette', () {
+    for (final t in [ColorTheme.wingbaseLight, ColorTheme.wingbaseDark]) {
+      final theme = appTheme(t, highContrast: true);
+      final p = t.palette.contrasted();
+      expect(theme.colorScheme.onSurface, p.foreground, reason: t.label);
+      expect(theme.colorScheme.outlineVariant, p.border, reason: t.label);
+      expect(
+        theme.extension<CodeColors>()!.styles['keyword']!.color,
+        p.keyword,
+        reason: t.label,
+      );
+      expect(appTheme(t), isNot(same(theme)), reason: t.label);
+    }
+  });
+
   test('the interface font size scales text and fixed heights', () {
     final usual = appTheme(ColorTheme.nord);
     final large = appTheme(ColorTheme.nord, fontSize: 21);

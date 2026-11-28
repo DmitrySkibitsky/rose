@@ -75,6 +75,25 @@ void main() {
     );
   });
 
+  test('the high-contrast mode is off by default and survives a '
+      'restart', () {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    ProviderContainer start() {
+      final c = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    expect(start().read(settingsProvider).highContrast, isFalse);
+    start()
+        .read(settingsProvider.notifier)
+        .update(const AppSettings(highContrast: true));
+    expect(start().read(settingsProvider).highContrast, isTrue);
+  });
+
   test('the font families survive a restart; the system\'s is null', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);

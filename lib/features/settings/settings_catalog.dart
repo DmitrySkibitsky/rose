@@ -121,6 +121,26 @@ final settingEntries = <SettingEntry>[
     ),
   SettingEntry(
     category: SettingsCategory.appearance,
+    title: 'High contrast',
+    description:
+        'Raises the contrast of text, lines and syntax colours in either '
+        'colour scheme.',
+    options: const [],
+    keywords: const [
+      'contrast',
+      'accessibility',
+      'a11y',
+      'readability',
+      'color',
+      'colour',
+    ],
+    control: (settings, update) => Switch(
+      value: settings.highContrast,
+      onChanged: (v) => update(settings.copyWith(highContrast: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
     title: 'Interface font',
     description:
         'Panels, tabs, menus and dialogs. System default is the desktop\'s '

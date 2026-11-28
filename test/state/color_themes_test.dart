@@ -1,14 +1,6 @@
-import 'dart:math';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wingbase/state/color_themes.dart';
-
-/// WCAG contrast ratio of two opaque colours.
-double contrast(Color a, Color b) {
-  final (la, lb) = (a.computeLuminance(), b.computeLuminance());
-  return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
-}
 
 void main() {
   test('every scheme has a background of its own brightness', () {
@@ -24,7 +16,7 @@ void main() {
   test('every scheme has text readable on its background', () {
     for (final t in ColorTheme.values) {
       expect(
-        contrast(t.palette.foreground, t.palette.background),
+        contrastRatio(t.palette.foreground, t.palette.background),
         greaterThanOrEqualTo(4),
         reason: t.label,
       );
@@ -53,5 +45,50 @@ void main() {
     );
     expect(ColorTheme.parse('gone', Brightness.dark), ColorTheme.wingbaseDark);
     expect(ColorTheme.parse(null, Brightness.light), ColorTheme.wingbaseLight);
+  });
+
+  test('the high-contrast palette reaches the ratio of each role against '
+      'the background and the panel', () {
+    for (final t in ColorTheme.values) {
+      final p = t.palette.contrasted();
+      expect(p.background, t.palette.background, reason: t.label);
+      expect(p.panel, t.palette.panel, reason: t.label);
+      for (final (color, ratio) in [
+        (p.foreground, 12.0),
+        (p.muted, 7.0),
+        (p.keyword, 7.0),
+        (p.string, 7.0),
+        (p.comment, 4.5),
+        (p.accent, 4.5),
+        (p.border, 3.0),
+      ]) {
+        // Some ratios cannot be reached on a mid-grey panel: the colour is
+        // then as far from it as it goes.
+        final lightness = HSLColor.fromColor(color).lightness;
+        if (lightness == 0 || lightness == 1) continue;
+        for (final back in [p.background, p.panel]) {
+          expect(
+            contrastRatio(color, back),
+            greaterThanOrEqualTo(ratio - 0.01),
+            reason: '${t.label}: $color on $back',
+          );
+        }
+      }
+    }
+  });
+
+  test('the high-contrast palette keeps colours that already contrast and '
+      'the hue of those it changes', () {
+    final dark = ColorTheme.highContrastDark.palette;
+    expect(dark.contrasted().foreground, dark.foreground);
+    expect(dark.contrasted().string, dark.string);
+
+    final light = ColorTheme.solarizedLight.palette;
+    final keyword = light.contrasted().keyword;
+    expect(keyword, isNot(light.keyword));
+    expect(
+      HSLColor.fromColor(keyword).hue,
+      closeTo(HSLColor.fromColor(light.keyword).hue, 1),
+    );
   });
 }

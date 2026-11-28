@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// The colours a [ColorTheme] is built from; `app/app_theme.dart` derives
@@ -52,6 +54,76 @@ class Palette {
   /// NULL, TRUE, FALSE.
   final Color constant;
   final Color operator;
+
+  /// This palette for the high-contrast mode: the backgrounds stay, every
+  /// colour drawn on them moves away from them in lightness, keeping its
+  /// hue, until it has at least the WCAG contrast ratio its role needs
+  /// against both the background and the panel. A colour that already has
+  /// it is kept, so a high-contrast scheme changes little.
+  Palette contrasted() {
+    // The ratios: 7 is WCAG AAA for text, 4.5 AA, 3 for lines and controls.
+    Color text(Color c, double ratio) =>
+        _withContrast(c, [background, panel], ratio);
+    return Palette(
+      background: background,
+      panel: panel,
+      foreground: text(foreground, 12),
+      muted: text(muted, 7),
+      border: text(border, 3),
+      accent: text(accent, 4.5),
+      selection: selection,
+      error: text(error, 7),
+      keyword: text(keyword, 7),
+      string: text(string, 7),
+      number: text(number, 7),
+      comment: text(comment, 4.5),
+      function: text(function, 7),
+      type: text(type, 7),
+      constant: text(constant, 7),
+      operator: text(operator, 7),
+    );
+  }
+
+  /// [color] with the lightness closest to its own at which its contrast
+  /// against each of [backgrounds] is at least [ratio]; black or white when
+  /// none reaches it.
+  static Color _withContrast(
+    Color color,
+    List<Color> backgrounds,
+    double ratio,
+  ) {
+    double worst(Color c) =>
+        backgrounds.map((b) => contrastRatio(c, b)).reduce(min);
+    if (worst(color) >= ratio) return color;
+    final hsl = HSLColor.fromColor(color);
+    // Away from the backgrounds: darker on a light theme, lighter on a
+    // dark one.
+    final target = switch (ThemeData.estimateBrightnessForColor(
+      backgrounds.first,
+    )) {
+      Brightness.light => 0.0,
+      Brightness.dark => 1.0,
+    };
+    final extreme = hsl.withLightness(target).toColor();
+    if (worst(extreme) < ratio) return extreme;
+    // Contrast grows monotonically on the way to the extreme.
+    var (near, far) = (hsl.lightness, target);
+    for (var i = 0; i < 20; i++) {
+      final mid = (near + far) / 2;
+      if (worst(hsl.withLightness(mid).toColor()) >= ratio) {
+        far = mid;
+      } else {
+        near = mid;
+      }
+    }
+    return hsl.withLightness(far).toColor();
+  }
+}
+
+/// WCAG contrast ratio of two opaque colours, from 1 to 21.
+double contrastRatio(Color a, Color b) {
+  final (la, lb) = (a.computeLuminance(), b.computeLuminance());
+  return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
 }
 
 /// The colour schemes the settings offer, each for the light or the dark

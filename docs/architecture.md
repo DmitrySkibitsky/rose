@@ -189,7 +189,7 @@ As built in M3 (`lib/state/`):
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
-| `settingsProvider` | theme, the light and dark colour schemes, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
+| `settingsProvider` | theme, the light and dark colour schemes, the high-contrast mode, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
 | `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
@@ -250,6 +250,14 @@ mixed from the background, the panel and the text; roles a palette does not name
 scheme seeded with the accent) and hands the syntax colours to the SQL editor as the
 `CodeColors` theme extension. The grid takes its colours from the `ColorScheme`, so it needs
 nothing of its own. A new scheme is a new value of the enum.
+
+The **High contrast** switch applies to whichever schemes are picked, instead of being a
+scheme of its own: `Palette.contrasted` keeps the background and the panel and moves every
+colour drawn on them away from them in lightness, with its hue, until it reaches a WCAG
+contrast ratio against both: 12:1 for text, 7:1 for muted text, syntax colours and errors,
+4.5:1 for comments and the accent, 3:1 for borders. A colour that already has it stays, so the
+High Contrast schemes barely change. Where a mid-grey panel makes a ratio unreachable, the
+colour ends at black or white.
 
 ## Pane sizes
 
