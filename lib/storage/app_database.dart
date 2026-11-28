@@ -25,7 +25,15 @@ class HistoryEntry {
   final String? error;
 }
 
-enum SessionTabKind { console, table, settings }
+enum SessionTabKind {
+  console,
+  table,
+  settings,
+
+  /// A console opened for [SessionTab.table]: its DDL, its pending changes.
+  ddlConsole,
+  changesConsole,
+}
 
 /// A tab left open, to open again in the next session. A console's text is
 /// saved apart from it ([AppDatabase.saveConsoleDraft]), as it changes on

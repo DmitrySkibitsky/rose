@@ -14,13 +14,11 @@ import '../../app/commands.dart';
 import '../../state/table_editor.dart';
 import '../results/export_result.dart';
 import '../results/value_viewer.dart';
-import 'changes_preview_dialog.dart';
 
 /// What a table tab's toolbar asks of the result panel under it.
 abstract interface class ResultPanelControls {
   void addRow();
   void deleteSelectedRows();
-  Future<void> previewChanges();
   bool get showValue;
   void toggleValue();
 
@@ -134,21 +132,6 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
         _editor?.setValue(row, c, null);
       }
     }
-  }
-
-  @override
-  Future<void> previewChanges() async {
-    final editor = _editor;
-    final key = widget.editor;
-    if (editor == null || key == null) return;
-    final statements = editor.statements();
-    if (statements.isEmpty) return;
-    final submit = await showChangesPreview(
-      context,
-      statements: statements,
-      mode: ref.read(tableEditorProvider(key)).mode,
-    );
-    if (submit) await editor.submit();
   }
 
   @override

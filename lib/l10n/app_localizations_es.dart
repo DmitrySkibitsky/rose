@@ -685,6 +685,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get previewChangesTooltip => 'Vista previa de los cambios';
 
   @override
+  String ddlConsoleTitle(String table) {
+    return '$table DDL';
+  }
+
+  @override
+  String changesConsoleTitle(String table) {
+    return '$table: cambios';
+  }
+
+  @override
   String get submitTooltip => 'Enviar';
 
   @override
@@ -751,43 +761,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insert => 'Insertar';
-
-  @override
-  String ddlTitle(String table) {
-    return 'DDL de $table';
-  }
-
-  @override
-  String get reading => 'Leyendo…';
-
-  @override
-  String get pendingChangesTitle => 'Cambios pendientes';
-
-  @override
-  String pendingChangesAuto(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sentencias, escritas en una transacción y confirmadas.',
-      one: '1 sentencia, escrita en una transacción y confirmada.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String pendingChangesManual(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count sentencias, escritas en la transacción abierta; confírmela o reviértala más tarde.',
-      one: '1 sentencia, escrita en la transacción abierta; confírmela o reviértala más tarde.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get submit => 'Enviar';
 
   @override
   String get valueTitle => 'Valor';

@@ -75,7 +75,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
         .read(workspaceProvider)
         .tabs
         .whereType<ConsoleTab>()
-        .where((t) => t.profile.id == profile.id)
+        .where((t) => t.profile.id == profile.id && t.target == null)
         .firstOrNull;
     if (reuse && open != null) {
       workspace.activate(open.id);

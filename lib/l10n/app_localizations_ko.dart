@@ -657,6 +657,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get previewChangesTooltip => '변경 사항 미리 보기';
 
   @override
+  String ddlConsoleTitle(String table) {
+    return '$table DDL';
+  }
+
+  @override
+  String changesConsoleTitle(String table) {
+    return '$table 변경 사항';
+  }
+
+  @override
   String get submitTooltip => '제출';
 
   @override
@@ -721,40 +731,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get insert => '삽입';
-
-  @override
-  String ddlTitle(String table) {
-    return '$table의 DDL';
-  }
-
-  @override
-  String get reading => '읽는 중…';
-
-  @override
-  String get pendingChangesTitle => '보류 중인 변경 사항';
-
-  @override
-  String pendingChangesAuto(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '문 $count개를 하나의 트랜잭션으로 기록하고 커밋합니다.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String pendingChangesManual(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '문 $count개를 열린 트랜잭션에 기록합니다. 나중에 커밋하거나 롤백하세요.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get submit => '제출';
 
   @override
   String get valueTitle => '값';

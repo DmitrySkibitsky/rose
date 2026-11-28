@@ -690,6 +690,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get previewChangesTooltip => 'Podgląd zmian';
 
   @override
+  String ddlConsoleTitle(String table) {
+    return '$table DDL';
+  }
+
+  @override
+  String changesConsoleTitle(String table) {
+    return '$table: zmiany';
+  }
+
+  @override
   String get submitTooltip => 'Zastosuj';
 
   @override
@@ -756,54 +766,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get insert => 'Wstaw';
-
-  @override
-  String ddlTitle(String table) {
-    return 'DDL $table';
-  }
-
-  @override
-  String get reading => 'Odczytywanie…';
-
-  @override
-  String get pendingChangesTitle => 'Oczekujące zmiany';
-
-  @override
-  String pendingChangesAuto(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count instrukcji zostanie wykonanych w jednej transakcji i zatwierdzonych.',
-      many:
-          '$count instrukcji zostanie wykonanych w jednej transakcji i zatwierdzonych.',
-      few:
-          '$count instrukcje zostaną wykonane w jednej transakcji i zatwierdzone.',
-      one:
-          '$count instrukcja zostanie wykonana w jednej transakcji i zatwierdzona.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String pendingChangesManual(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count instrukcji zostanie wykonanych w otwartej transakcji; zatwierdź lub wycofaj transakcję później.',
-      many:
-          '$count instrukcji zostanie wykonanych w otwartej transakcji; zatwierdź lub wycofaj transakcję później.',
-      few:
-          '$count instrukcje zostaną wykonane w otwartej transakcji; zatwierdź lub wycofaj transakcję później.',
-      one:
-          '$count instrukcja zostanie wykonana w otwartej transakcji; zatwierdź lub wycofaj transakcję później.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get submit => 'Zastosuj';
 
   @override
   String get valueTitle => 'Wartość';

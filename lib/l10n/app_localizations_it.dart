@@ -682,6 +682,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get previewChangesTooltip => 'Anteprima delle modifiche';
 
   @override
+  String ddlConsoleTitle(String table) {
+    return '$table DDL';
+  }
+
+  @override
+  String changesConsoleTitle(String table) {
+    return '$table: modifiche';
+  }
+
+  @override
   String get submitTooltip => 'Applica';
 
   @override
@@ -749,44 +759,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insert => 'Inserisci';
-
-  @override
-  String ddlTitle(String table) {
-    return 'DDL di $table';
-  }
-
-  @override
-  String get reading => 'Lettura…';
-
-  @override
-  String get pendingChangesTitle => 'Modifiche in sospeso';
-
-  @override
-  String pendingChangesAuto(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count istruzioni, scritte in un\'unica transazione e confermate.',
-      one: '1 istruzione, scritta in un\'unica transazione e confermata.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String pendingChangesManual(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count istruzioni, scritte nella transazione aperta; esegui commit o rollback in seguito.',
-      one: '1 istruzione, scritta nella transazione aperta; esegui commit o rollback in seguito.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get submit => 'Applica';
 
   @override
   String get valueTitle => 'Valore';

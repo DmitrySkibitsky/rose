@@ -690,6 +690,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get previewChangesTooltip => 'Просмотреть изменения';
 
   @override
+  String ddlConsoleTitle(String table) {
+    return '$table DDL';
+  }
+
+  @override
+  String changesConsoleTitle(String table) {
+    return '$table: изменения';
+  }
+
+  @override
   String get submitTooltip => 'Применить';
 
   @override
@@ -756,50 +766,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insert => 'Вставить';
-
-  @override
-  String ddlTitle(String table) {
-    return 'DDL $table';
-  }
-
-  @override
-  String get reading => 'Чтение…';
-
-  @override
-  String get pendingChangesTitle => 'Ожидающие изменения';
-
-  @override
-  String pendingChangesAuto(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count выражения, выполняются в одной транзакции и фиксируются.',
-      many: '$count выражений, выполняются в одной транзакции и фиксируются.',
-      few: '$count выражения, выполняются в одной транзакции и фиксируются.',
-      one: '$count выражение, выполняется в одной транзакции и фиксируется.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String pendingChangesManual(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count выражения, выполняются в открытой транзакции; зафиксируйте или откатите её позже.',
-      many:
-          '$count выражений, выполняются в открытой транзакции; зафиксируйте или откатите её позже.',
-      few:
-          '$count выражения, выполняются в открытой транзакции; зафиксируйте или откатите её позже.',
-      one:
-          '$count выражение, выполняется в открытой транзакции; зафиксируйте или откатите её позже.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get submit => 'Применить';
 
   @override
   String get valueTitle => 'Значение';

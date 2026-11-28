@@ -657,6 +657,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get previewChangesTooltip => '変更をプレビュー';
 
   @override
+  String ddlConsoleTitle(String table) {
+    return '$table DDL';
+  }
+
+  @override
+  String changesConsoleTitle(String table) {
+    return '$table の変更';
+  }
+
+  @override
   String get submitTooltip => '送信';
 
   @override
@@ -721,40 +731,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insert => '挿入';
-
-  @override
-  String ddlTitle(String table) {
-    return '$table の DDL';
-  }
-
-  @override
-  String get reading => '読み取り中…';
-
-  @override
-  String get pendingChangesTitle => '保留中の変更';
-
-  @override
-  String pendingChangesAuto(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個のステートメントを 1 つのトランザクションで書き込み、コミットします。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String pendingChangesManual(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個のステートメントを開いているトランザクションに書き込みます。後でコミットまたはロールバックしてください。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get submit => '送信';
 
   @override
   String get valueTitle => '値';

@@ -1186,6 +1186,18 @@ abstract class AppLocalizations {
   /// **'Preview the changes'**
   String get previewChangesTooltip;
 
+  /// A console tab holding the statements that create a table.
+  ///
+  /// In en, this message translates to:
+  /// **'{table} DDL'**
+  String ddlConsoleTitle(String table);
+
+  /// A console tab holding the statements that write a table's pending changes.
+  ///
+  /// In en, this message translates to:
+  /// **'{table} changes'**
+  String changesConsoleTitle(String table);
+
   /// No description provided for @submitTooltip.
   ///
   /// In en, this message translates to:
@@ -1305,42 +1317,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insert'**
   String get insert;
-
-  /// No description provided for @ddlTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'DDL of {table}'**
-  String ddlTitle(String table);
-
-  /// No description provided for @reading.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading…'**
-  String get reading;
-
-  /// No description provided for @pendingChangesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending changes'**
-  String get pendingChangesTitle;
-
-  /// No description provided for @pendingChangesAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 statement, written in one transaction and committed.} other{{count} statements, written in one transaction and committed.}}'**
-  String pendingChangesAuto(int count);
-
-  /// No description provided for @pendingChangesManual.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 statement, written into the open transaction; commit or roll it back later.} other{{count} statements, written into the open transaction; commit or roll it back later.}}'**
-  String pendingChangesManual(int count);
-
-  /// No description provided for @submit.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit'**
-  String get submit;
 
   /// No description provided for @valueTitle.
   ///

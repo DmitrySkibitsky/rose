@@ -584,6 +584,24 @@
   "deleteRowsTooltip": "Delete or restore the selected rows",
   "revertTooltip": "Revert the changes",
   "previewChangesTooltip": "Preview the changes",
+  "ddlConsoleTitle": "{table} DDL",
+  "@ddlConsoleTitle": {
+    "description": "A console tab holding the statements that create a table.",
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "changesConsoleTitle": "{table} changes",
+  "@changesConsoleTitle": {
+    "description": "A console tab holding the statements that write a table's pending changes.",
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
   "submitTooltip": "Submit",
   "transactionAuto": "Tx: Auto",
   "@transactionAuto": {
@@ -637,33 +655,6 @@
   "@insert": {
     "description": "Button that puts a query from the history into the editor."
   },
-  "ddlTitle": "DDL of {table}",
-  "@ddlTitle": {
-    "placeholders": {
-      "table": {
-        "type": "String"
-      }
-    }
-  },
-  "reading": "Reading…",
-  "pendingChangesTitle": "Pending changes",
-  "pendingChangesAuto": "{count, plural, =1{1 statement, written in one transaction and committed.} other{{count} statements, written in one transaction and committed.}}",
-  "@pendingChangesAuto": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "pendingChangesManual": "{count, plural, =1{1 statement, written into the open transaction; commit or roll it back later.} other{{count} statements, written into the open transaction; commit or roll it back later.}}",
-  "@pendingChangesManual": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "submit": "Submit",
   "valueTitle": "Value",
   "selectCell": "Select a cell",
   "valueSubtitle": "{type} · row {row}",

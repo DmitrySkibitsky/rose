@@ -42,6 +42,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     widget.tab.profile,
   );
   late final ProviderSubscription<AsyncValue<List<SchemaObject>>> _tables;
+  ProviderSubscription<AsyncValue<String>>? _ddl;
 
   QueryTabNotifier get _query =>
       ref.read(queryTabProvider(widget.tab.id).notifier);
@@ -83,12 +84,43 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
       ],
       fireImmediately: true,
     );
+    if (draft == null) {
+      switch (widget.tab.target) {
+        case (kind: TableConsole.ddl, :final table, :final schema):
+          _readDdl(table, schema);
+        case (kind: TableConsole.changes, table: _, schema: _) || null:
+      }
+    }
     // Providers cannot change while the tree builds: connect after the frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (_restored) _editor.makeCursorVisible();
       if (ref.read(workspaceProvider).activeId == widget.tab.id) _start();
     });
+  }
+
+  /// Puts the statements that create [table] into the empty editor, once.
+  void _readDdl(String table, String? schema) {
+    var shown = false;
+    _ddl = ref.listenManual(
+      tableDdlProvider((
+        profileId: widget.tab.profile.id,
+        schema: schema,
+        table: table,
+      )),
+      (_, ddl) {
+        final text = switch (ddl) {
+          AsyncData(:final value) => value,
+          AsyncError(:final error) =>
+            '$error'.split('\n').map((line) => '-- $line').join('\n'),
+          _ => null,
+        };
+        if (text == null || shown) return;
+        shown = true;
+        if (_editor.text.isEmpty) _editor.text = text;
+      },
+      fireImmediately: true,
+    );
   }
 
   void _start() {
@@ -129,6 +161,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   void dispose() {
     _focusRequests?.removeListener(_takeFocusIfActive);
     _tables.close();
+    _ddl?.close();
     // The write reads the editor, which goes now.
     _writer.flush((ConsoleView, widget.tab.id));
     _editor.dispose();
@@ -142,6 +175,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     if (!mounted) return;
     if (ref.read(queryTabProvider(widget.tab.id)).connected &&
         !_restored &&
+        widget.tab.target == null &&
         _editor.text.isEmpty) {
       _editor.text = switch (widget.tab.profile.driver) {
         DriverKind.sqlite =>
@@ -225,6 +259,34 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     ) {
       if (error != null) _revealError(error);
     });
+    if (widget.tab.target case (:final kind, :final table, :final schema)
+        when kind.writesTable) {
+      ref.listen(queryTabProvider(widget.tab.id).select((s) => s.status), (
+        before,
+        status,
+      ) {
+        // A failed script may have written its first statements.
+        final ended = switch (status) {
+          QueryStatus.finished ||
+          QueryStatus.cancelled ||
+          QueryStatus.failed => true,
+          QueryStatus.idle ||
+          QueryStatus.running ||
+          QueryStatus.paused => false,
+        };
+        if (ended && before == QueryStatus.running) {
+          ref
+              .read(
+                tableWritesProvider((
+                  profileId: widget.tab.profile.id,
+                  schema: schema,
+                  table: table,
+                )).notifier,
+              )
+              .wrote();
+        }
+      });
+    }
     ref.listen(workspaceProvider.select((w) => w.activeId), (_, active) {
       // After the frame: the tab must be visible before it takes the focus.
       if (active == widget.tab.id) {

@@ -41,6 +41,7 @@ import 'package:wingbase/state/connection_providers.dart';
 import 'package:wingbase/state/profiles.dart';
 import 'package:wingbase/state/query_tab.dart';
 import 'package:wingbase/state/settings.dart';
+import 'package:wingbase/state/table_editor.dart';
 import 'package:wingbase/state/workspace.dart';
 import 'package:wingbase/storage/app_database.dart';
 import 'package:wingbase/storage/secret_store.dart';
@@ -2133,15 +2134,71 @@ void main() {
       expect(fake.executed, hasLength(1));
     });
 
-    testDesktop('DDL shows the statements that create the table', (
+    testDesktop('DDL opens a console with the statements, once per table', (
       tester,
     ) async {
       fake.ddl = 'CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT);';
-      await openPeople(tester);
+      final container = await openPeople(tester);
       await tester.tap(find.text('DDL'));
       await tester.pumpAndSettle();
-      expect(find.text('DDL of people'), findsOneWidget);
-      expect(find.text(fake.ddl), findsOneWidget);
+      expect(find.text('people DDL'), findsOneWidget);
+      expect(code(tester).text, fake.ddl);
+      final tabs = container.read(workspaceProvider).tabs;
+
+      await tester.tap(find.text('people'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('DDL'));
+      await tester.pumpAndSettle();
+      expect(container.read(workspaceProvider).tabs, tabs);
+      expect(find.text('people DDL'), findsOneWidget);
+    });
+
+    testDesktop('the changes open in a console that reloads the table', (
+      tester,
+    ) async {
+      final container = await openPeople(tester);
+      final table = container.read(workspaceProvider).active!;
+      void rename(String name) => container
+          .read(
+            tableEditorProvider((
+              tabId: table.id,
+              profileId: db.profiles().single.id,
+              schema: null,
+              table: 'people',
+            )).notifier,
+          )
+          .setValue(0, 1, name);
+      rename('Anna');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Preview the changes'));
+      await tester.pumpAndSettle();
+      expect(find.text('people changes'), findsOneWidget);
+      const update =
+          'UPDATE "people" SET "name" = \'Anna\' WHERE "id" = \'1\';';
+      expect(code(tester).text, update);
+
+      fake.executed.clear();
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pumpAndSettle();
+      expect(fake.executed, [update]);
+      fake.finish(affected: 1);
+      await tester.pumpAndSettle();
+      expect(fake.executed, [update, 'SELECT * FROM "people"\nLIMIT 1001']);
+
+      // A new preview replaces the console's text.
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Anna'), (2, 'Bo')])))
+        ..finish(rows: 2);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('people'));
+      await tester.pumpAndSettle();
+      rename('Ann');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Preview the changes'));
+      await tester.pumpAndSettle();
+      expect(find.text('people changes'), findsOneWidget);
+      expect(code(tester).text, contains("'Ann'"));
     });
 
     testDesktop('export writes the rows to the chosen file', (tester) async {

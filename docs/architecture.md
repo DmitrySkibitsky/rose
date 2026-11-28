@@ -423,6 +423,8 @@ database tree with the same nodes open, the same one selected and scrolled to th
 - The tabs are saved in the app database (`session_tabs`, the active one in the settings as
   `session.active_tab`) on every change of the tab list, by `WorkspaceNotifier`; a tab keeps its
   id, so a console's text stays with its row. Tabs of a data source removed since are dropped.
+  A console opened for a table keeps the table and what it holds (`ddlConsole`,
+  `changesConsole`).
 - A console's text and selection, and the tree's state (`session.tree`, JSON) change on every
   key or scroll step, so they go through `SessionWriter`: written once they rest for 500 ms,
   and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
@@ -560,9 +562,19 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
 - **Reload**, **auto-refresh** (a timer that skips a tick while a query runs or changes are
   pending) and **Stop**.
 - **Editing**: add, delete, revert, preview and submit, and the transaction mode.
-- **DDL** asks the driver (`DatabaseConnection.tableDdl`). SQLite and MariaDB keep the text;
-  PostgreSQL's is put together from the catalog: columns with defaults, identity and generated
-  expressions, constraints, then indexes not behind a constraint.
+- **Consoles for the table** (`ConsoleTab.target`, `WorkspaceNotifier.openTableConsole`):
+  the preview and the DDL are tabs, not dialogs, so the text can be edited and run, and kept
+  open beside the data. One per table and kind, named after the table ("people DDL",
+  "people changes"). They are consoles like any other, on a connection of their own.
+  - **Preview** puts the statements of the pending changes into its console; a later preview
+    opens it again in its place with the new statements. A run there is outside the table
+    tab's transaction and has no one-row check (that is **Submit**). When a run ends, failed
+    ones too (a script may have written its first statements), the table tab reads its page
+    again (`tableWritesProvider`), which drops the pending changes.
+  - **DDL** reads the statements once into an empty console, from the driver
+    (`DatabaseConnection.tableDdl`); an open DDL console is shown as it is. SQLite and MariaDB
+    keep the text; PostgreSQL's is put together from the catalog: columns with defaults,
+    identity and generated expressions, constraints, then indexes not behind a constraint.
 - **Export** (`lib/core/table_export.dart`): CSV, TSV, JSON or INSERT statements, of every row.
   A paused result is fetched to the end first. NULL is an empty unquoted CSV field and an empty
   string a quoted one, so the two read back apart. Values are the grid's text, so a SQLite

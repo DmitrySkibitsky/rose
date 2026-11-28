@@ -650,6 +650,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get previewChangesTooltip => '预览更改';
 
   @override
+  String ddlConsoleTitle(String table) {
+    return '$table DDL';
+  }
+
+  @override
+  String changesConsoleTitle(String table) {
+    return '$table 的更改';
+  }
+
+  @override
   String get submitTooltip => '提交';
 
   @override
@@ -714,40 +724,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insert => '插入';
-
-  @override
-  String ddlTitle(String table) {
-    return '$table 的 DDL';
-  }
-
-  @override
-  String get reading => '正在读取…';
-
-  @override
-  String get pendingChangesTitle => '待提交的更改';
-
-  @override
-  String pendingChangesAuto(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条语句，在一个事务中写入并提交。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String pendingChangesManual(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条语句，写入当前打开的事务；稍后再提交事务或回滚。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get submit => '提交';
 
   @override
   String get valueTitle => '值';

@@ -27,14 +27,23 @@ import 'tab_focus.dart';
 
 /// [tab]'s title as the tabs show it: a table's schema only when its data
 /// source shows several.
-String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) =>
-    switch (tab) {
-      TableTab(:final table, schema: _?)
-          when !ref.watch(showsSeveralSchemasProvider(tab.profile.id)) =>
-        table,
-      ConnectionTab(:final title) => title,
-      SettingsTab() => context.l10n.settingsTabTitle,
-    };
+String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
+  String table(ConnectionTab tab, String name, String? schema) =>
+      schema == null || !ref.watch(showsSeveralSchemasProvider(tab.profile.id))
+      ? name
+      : '$schema.$name';
+  final l = context.l10n;
+  return switch (tab) {
+    TableTab(table: final name, :final schema) => table(tab, name, schema),
+    ConsoleTab(target: (:final kind, table: final name, :final schema)?) =>
+      switch (kind) {
+        TableConsole.ddl => l.ddlConsoleTitle(table(tab, name, schema)),
+        TableConsole.changes => l.changesConsoleTitle(table(tab, name, schema)),
+      },
+    ConsoleTab(:final title) => title,
+    SettingsTab() => l.settingsTabTitle,
+  };
+}
 
 /// The open tabs and the active one's content, with the tabs in a row on
 /// top or in a resizable column on the right ([TabPlacement]).

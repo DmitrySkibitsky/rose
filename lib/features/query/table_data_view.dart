@@ -29,7 +29,6 @@ import '../editor/completion_field.dart';
 import '../editor/sql_completion.dart';
 import '../editor/sql_highlight.dart';
 import '../results/export_result.dart';
-import 'ddl_dialog.dart';
 import 'result_panel.dart';
 
 /// A table's rows in their own tab, fetched page by page, with a toolbar
@@ -139,6 +138,26 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     _query.setFilter((where: _where.text, orderBy: _orderBy.text));
     setState(() => _total = null);
     return _showPage(offset ?? _offset);
+  }
+
+  /// Opens the console for this table that holds [kind]'s statements.
+  void _openConsole(TableConsole kind, {String? sql}) => ref
+      .read(workspaceProvider.notifier)
+      .openTableConsole(
+        widget.tab.profile,
+        kind,
+        widget.tab.table,
+        schema: widget.tab.schema,
+        sql: sql,
+      );
+
+  void _previewChanges() {
+    final statements = _editor.statements();
+    if (statements.isEmpty) return;
+    _openConsole(
+      TableConsole.changes,
+      sql: statements.map((s) => '$s;').join('\n'),
+    );
   }
 
   /// Shows the page at [offset] with the applied filter; the count stays.
@@ -347,6 +366,20 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
 
   @override
   Widget build(BuildContext context) {
+    // A console wrote to the table: the shown page, with the applied
+    // filter, is read again.
+    ref.listen(
+      tableWritesProvider((
+        profileId: widget.tab.profile.id,
+        schema: widget.tab.schema,
+        table: widget.tab.table,
+      )),
+      (_, _) {
+        if (!_loaded) return;
+        setState(() => _total = null);
+        _showPage(_offset);
+      },
+    );
     final details = ref.watch(
       tableDetailsProvider((
         profileId: widget.tab.profile.id,
@@ -411,12 +444,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
                 onSubmit: _editor.submit,
                 onMode: _editor.setMode,
                 onFinish: _editor.finishTransaction,
-                onDdl: () => showDdlDialog(
-                  context,
-                  profileId: widget.tab.profile.id,
-                  schema: widget.tab.schema,
-                  table: widget.tab.table,
-                ),
+                onPreview: _previewChanges,
+                onDdl: () => _openConsole(TableConsole.ddl),
                 onExport: _export,
                 onImport: _import,
               ),
@@ -455,6 +484,7 @@ class _Toolbar extends ConsumerWidget {
     required this.onSubmit,
     required this.onMode,
     required this.onFinish,
+    required this.onPreview,
     required this.onDdl,
     required this.onExport,
     required this.onImport,
@@ -479,6 +509,7 @@ class _Toolbar extends ConsumerWidget {
   final VoidCallback onSubmit;
   final ValueChanged<TransactionMode> onMode;
   final void Function({required bool commit}) onFinish;
+  final VoidCallback onPreview;
   final VoidCallback onDdl;
   final ValueChanged<ExportFormat> onExport;
   final VoidCallback onImport;
@@ -735,7 +766,7 @@ class _Toolbar extends ConsumerWidget {
             button(
               l.previewChangesTooltip,
               Icons.preview_outlined,
-              pending ? controls.previewChanges : null,
+              pending ? onPreview : null,
             ),
             IconButton(
               tooltip: l.withShortcut(
@@ -797,7 +828,11 @@ class _Toolbar extends ConsumerWidget {
             separator(),
             TextButton(
               onPressed: onDdl,
-              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              // The colour of the toolbar's icons, not the accent.
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                foregroundColor: colors.onSurfaceVariant,
+              ),
               child: const Text('DDL'),
             ),
             separator(),
