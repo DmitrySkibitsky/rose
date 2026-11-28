@@ -1,4 +1,5 @@
 import '../../drivers/connection_profile.dart';
+import '../../drivers/mariadb/mariadb_splitter.dart';
 import '../../drivers/postgres/pg_splitter.dart';
 import '../../drivers/sqlite/sql_splitter.dart';
 
@@ -35,6 +36,7 @@ List<StatementRange> splitStatements(DriverKind driver, String sql) =>
     switch (driver) {
       DriverKind.sqlite => splitSqliteStatements(sql),
       DriverKind.postgres => splitPostgresStatements(sql),
+      DriverKind.mariadb => splitMariaDbStatements(sql),
     };
 
 /// The statement the caret at [offset] belongs to: the one it is in or

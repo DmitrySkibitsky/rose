@@ -492,7 +492,7 @@ void main() {
     });
   });
 
-  group('PostgreSQL sources', () {
+  group('server sources', () {
     Finder field(String label) => find.widgetWithText(TextField, label);
 
     testDesktop('a new source is tested, saved and shown in the tree', (
@@ -543,6 +543,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Fill in: database, user'), findsOneWidget);
       expect(db.profiles(), isEmpty);
+    });
+
+    testDesktop('a MariaDB source needs no database', (tester) async {
+      await pumpApp(tester, database: null);
+      await tester.tap(find.byTooltip('Add a data source'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('MariaDB…'));
+      await tester.pumpAndSettle();
+      expect(find.text('New MariaDB source'), findsOneWidget);
+      expect(field('Default schema'), findsNothing);
+
+      await tester.enterText(field('Host'), 'db.local');
+      await tester.enterText(field('User'), 'reader');
+      await tester.tap(find.text('Test connection'));
+      await tester.pump();
+      expect(fake.lastSql, 'SELECT VERSION()');
+      final version = ResultChunkBuilder(['VERSION()']);
+      version.columns[0].addText('11.4.13-MariaDB');
+      fake
+        ..emit(const QueryColumns(['VERSION()']))
+        ..emit(QueryRows(version.build()));
+      fake.finish(rows: 1);
+      await tester.pumpAndSettle();
+      expect(find.text('Connected · MariaDB 11.4.13-MariaDB'), findsOneWidget);
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final saved = db.profiles().single;
+      expect(
+        (saved.driver, saved.port, saved.database, saved.searchPath),
+        (DriverKind.mariadb, 3306, null, null),
+      );
+      expect(find.text('reader@db.local:3306'), findsOneWidget);
     });
   });
 

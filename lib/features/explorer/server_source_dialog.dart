@@ -8,35 +8,48 @@ import '../../state/connection_providers.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 
-/// Adds a PostgreSQL data source, or edits [existing].
-Future<void> showPostgresSourceDialog(
+/// Adds a data source on a database server of kind [driver], or edits
+/// [existing].
+Future<void> showServerSourceDialog(
   BuildContext context, {
+  required DriverKind driver,
   ConnectionProfile? existing,
 }) => showDialog<void>(
   context: context,
-  builder: (_) => PostgresSourceDialog(existing: existing),
+  builder: (_) => ServerSourceDialog(driver: driver, existing: existing),
 );
 
-class PostgresSourceDialog extends ConsumerStatefulWidget {
-  const PostgresSourceDialog({super.key, this.existing});
+/// The product name of a server kind, as the UI shows it.
+String serverProductName(DriverKind driver) => switch (driver) {
+  DriverKind.sqlite => 'SQLite',
+  DriverKind.postgres => 'PostgreSQL',
+  DriverKind.mariadb => 'MariaDB',
+};
 
+class ServerSourceDialog extends ConsumerStatefulWidget {
+  const ServerSourceDialog({super.key, required this.driver, this.existing});
+
+  final DriverKind driver;
   final ConnectionProfile? existing;
 
   @override
-  ConsumerState<PostgresSourceDialog> createState() =>
-      _PostgresSourceDialogState();
+  ConsumerState<ServerSourceDialog> createState() => _ServerSourceDialogState();
 }
 
-class _PostgresSourceDialogState extends ConsumerState<PostgresSourceDialog> {
+class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
+  bool get _postgres => widget.driver == DriverKind.postgres;
+
+  String get _product => serverProductName(widget.driver);
+
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _host = TextEditingController(
     text: widget.existing?.host ?? 'localhost',
   );
   late final _port = TextEditingController(
-    text: '${widget.existing?.port ?? 5432}',
+    text: '${widget.existing?.port ?? (_postgres ? 5432 : 3306)}',
   );
   late final _database = TextEditingController(
-    text: widget.existing?.database ?? 'postgres',
+    text: widget.existing?.database ?? (_postgres ? 'postgres' : null),
   );
   late final _user = TextEditingController(text: widget.existing?.user);
   final _password = TextEditingController();
@@ -75,7 +88,8 @@ class _PostgresSourceDialogState extends ConsumerState<PostgresSourceDialog> {
     final missing = [
       if (host.isEmpty) 'host',
       if (port == null) 'port',
-      if (database.isEmpty) 'database',
+      // A MariaDB session needs no default database.
+      if (database.isEmpty && _postgres) 'database',
       if (user.isEmpty) 'user',
     ];
     if (missing.isNotEmpty) {
@@ -85,15 +99,20 @@ class _PostgresSourceDialogState extends ConsumerState<PostgresSourceDialog> {
     final name = _name.text.trim();
     final schema = _schema.text.trim();
     return ConnectionProfile(
-      id: widget.existing?.id ?? 'pg:${DateTime.now().microsecondsSinceEpoch}',
-      name: name.isEmpty ? '$user@$host/$database' : name,
-      driver: DriverKind.postgres,
+      id:
+          widget.existing?.id ??
+          '${_postgres ? 'pg' : widget.driver.name}:'
+              '${DateTime.now().microsecondsSinceEpoch}',
+      name: name.isEmpty
+          ? '$user@$host${database.isEmpty ? '' : '/$database'}'
+          : name,
+      driver: widget.driver,
       host: host,
       port: port,
-      database: database,
+      database: database.isEmpty ? null : database,
       user: user,
       sslMode: _sslMode,
-      searchPath: schema.isEmpty ? null : schema,
+      searchPath: schema.isEmpty || !_postgres ? null : schema,
       lastUsed: widget.existing?.lastUsed,
     );
   }
@@ -115,8 +134,11 @@ class _PostgresSourceDialogState extends ConsumerState<PostgresSourceDialog> {
         profile,
         password: _passwordToUse,
       );
-      final version = await queryAll(connection, 'SHOW server_version');
-      _status = (true, 'Connected · PostgreSQL ${version.format(0, 0)}');
+      final version = await queryAll(
+        connection,
+        _postgres ? 'SHOW server_version' : 'SELECT VERSION()',
+      );
+      _status = (true, 'Connected · $_product ${version.format(0, 0)}');
     } on SqlError catch (e) {
       _status = (false, e.message);
     } finally {
@@ -151,9 +173,7 @@ class _PostgresSourceDialogState extends ConsumerState<PostgresSourceDialog> {
     final theme = Theme.of(context);
     final status = _status;
     return AlertDialog(
-      title: Text(
-        _editing ? 'Edit PostgreSQL source' : 'New PostgreSQL source',
-      ),
+      title: Text(_editing ? 'Edit $_product source' : 'New $_product source'),
       content: SizedBox(
         width: 480,
         child: Column(
@@ -168,7 +188,11 @@ class _PostgresSourceDialogState extends ConsumerState<PostgresSourceDialog> {
                 Expanded(child: _field(_port, 'Port')),
               ],
             ),
-            _field(_database, 'Database'),
+            _field(
+              _database,
+              'Database',
+              hint: _postgres ? null : 'none: name tables with their database',
+            ),
             Row(
               children: [
                 Expanded(child: _field(_user, 'User')),
@@ -185,10 +209,12 @@ class _PostgresSourceDialogState extends ConsumerState<PostgresSourceDialog> {
             ),
             Row(
               children: [
-                Expanded(
-                  child: _field(_schema, 'Default schema', hint: 'public'),
-                ),
-                const SizedBox(width: 12),
+                if (_postgres) ...[
+                  Expanded(
+                    child: _field(_schema, 'Default schema', hint: 'public'),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: DropdownButtonFormField<SslMode>(
                     initialValue: _sslMode,

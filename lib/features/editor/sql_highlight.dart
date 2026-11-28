@@ -11,7 +11,7 @@ import '../../drivers/connection_profile.dart';
 /// light or dark palette following the app theme.
 CodeHighlightTheme sqlHighlightTheme(DriverKind driver, Brightness brightness) {
   final language = switch (driver) {
-    DriverKind.sqlite => 'sql',
+    DriverKind.sqlite || DriverKind.mariadb => 'sql',
     DriverKind.postgres => 'pgsql',
   };
   return CodeHighlightTheme(

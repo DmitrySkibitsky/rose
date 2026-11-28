@@ -69,11 +69,11 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
     final profile = state.where((p) => p.id == id).firstOrNull;
     _db.deleteProfile(id);
     state = _db.profiles();
-    if (profile?.driver == DriverKind.postgres) {
+    if (profile != null && profile.driver != DriverKind.sqlite) {
       // Best effort: a keyring that cannot be reached keeps the entry.
       ref
           .read(secretStoreProvider)
-          .delete(profile!.passwordKey)
+          .delete(profile.passwordKey)
           .catchError((Object _) {});
     }
   }

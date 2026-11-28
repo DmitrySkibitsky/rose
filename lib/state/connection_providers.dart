@@ -3,6 +3,7 @@ import 'package:postgres/postgres.dart' as pg;
 
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
+import '../drivers/mariadb/mariadb_connection.dart';
 import '../drivers/postgres/postgres_connection.dart';
 import '../drivers/sqlite/sqlite_connection.dart';
 import '../storage/secret_store.dart';
@@ -48,6 +49,17 @@ Future<DatabaseConnection> openConnection(
             SslMode.verifyFull => pg.SslMode.verifyFull,
           },
           searchPath: profile.searchPath,
+        ),
+      );
+    case DriverKind.mariadb:
+      return MariaDbConnection.open(
+        MariaDbTarget(
+          host: profile.host!,
+          port: profile.port ?? 3306,
+          database: profile.database,
+          user: profile.user!,
+          password: password ?? await _savedPassword(secrets, profile),
+          sslMode: profile.sslMode,
         ),
       );
   }

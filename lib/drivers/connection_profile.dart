@@ -1,8 +1,8 @@
 import 'package:path/path.dart' as p;
 
-enum DriverKind { sqlite, postgres }
+enum DriverKind { sqlite, postgres, mariadb }
 
-/// How a PostgreSQL connection uses TLS.
+/// How a connection to a database server uses TLS.
 enum SslMode {
   /// No TLS; fine for localhost.
   disable('disable'),
@@ -51,14 +51,15 @@ class ConnectionProfile {
   /// The database file, for SQLite.
   final String? path;
 
-  /// Server, database and role, for PostgreSQL.
+  /// Server, database and user, for database servers. MariaDB may have
+  /// no default [database].
   final String? host;
   final int? port;
   final String? database;
   final String? user;
   final SslMode sslMode;
 
-  /// Schema to put first on the search path of new sessions.
+  /// Schema to put first on the search path of new sessions (PostgreSQL).
   final String? searchPath;
 
   /// When the profile was last opened, for ordering recent sources.
@@ -70,7 +71,8 @@ class ConnectionProfile {
   /// A second line for the tree: where the data source is.
   String? get description => switch (driver) {
     DriverKind.sqlite => path,
-    DriverKind.postgres => '$user@$host:$port/$database',
+    DriverKind.postgres || DriverKind.mariadb =>
+      '$user@$host:$port${database == null ? '' : '/$database'}',
   };
 
   ConnectionProfile copyWith({

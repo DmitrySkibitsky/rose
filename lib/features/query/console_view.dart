@@ -79,6 +79,12 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
               'FROM information_schema.tables\n'
               "WHERE table_schema NOT IN ('pg_catalog', 'information_schema')\n"
               'ORDER BY 1, 2;',
+        DriverKind.mariadb =>
+          'SELECT table_schema, table_name, table_type\n'
+              'FROM information_schema.tables\n'
+              "WHERE table_schema NOT IN ('information_schema', 'mysql',\n"
+              "  'performance_schema', 'sys')\n"
+              'ORDER BY 1, 2;',
       };
     }
   }

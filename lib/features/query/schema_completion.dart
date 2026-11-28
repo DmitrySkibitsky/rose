@@ -22,6 +22,7 @@ class SchemaCompletionSource implements CompletionSource {
   String? get defaultSchema => switch (profile.driver) {
     DriverKind.sqlite => null,
     DriverKind.postgres => profile.searchPath ?? 'public',
+    DriverKind.mariadb => profile.database,
   };
 
   @override
