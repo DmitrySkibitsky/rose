@@ -43,6 +43,13 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   /// be matched within the same place.
   final _tabKeys = <String, GlobalKey>{};
 
+  /// Each open tab's view, in the order the tabs were opened. The content
+  /// keeps that order, not the tab list's: [IndexedStack] matches children
+  /// by position, so a moved tab would move every view it passed to another
+  /// parent, and rebuild it. A view is kept while its tab is the same
+  /// object, so that switching tabs does not rebuild the hidden ones.
+  final _views = <String, ({WorkspaceTab tab, Widget view})>{};
+
   /// The tab list takes the keyboard when clicked: arrows switch tabs and
   /// typing searches their titles.
   final _focus = FocusNode(debugLabel: 'workspace tabs');
@@ -164,26 +171,37 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     }
     _titles = [for (final tab in tabs) tabTitle(ref, tab)];
     final focused = _focus.hasFocus;
-    final active = tabs.indexWhere((t) => t.id == workspace.activeId);
+    final open = {for (final tab in tabs) tab.id};
+    _views.removeWhere((id, _) => !open.contains(id));
+    for (final tab in tabs) {
+      if (!identical(_views[tab.id]?.tab, tab)) {
+        _views[tab.id] = (
+          tab: tab,
+          view: switch (tab) {
+            ConsoleTab() => ConsoleView(tab: tab),
+            TableTab() => TableDataView(tab: tab),
+            SettingsTab() => SettingsPage(tab: tab),
+          },
+        );
+      }
+    }
+    final order = _views.keys.toList();
+    final active = order.indexOf(workspace.activeId ?? '');
     final content = KeyedSubtree(
       key: _content,
       child: IndexedStack(
         index: active < 0 ? 0 : active,
         children: [
-          for (final (i, tab) in tabs.indexed)
+          for (final (i, id) in order.indexed)
             KeyedSubtree(
-              key: _tabKeys.putIfAbsent(tab.id, GlobalKey.new),
+              key: _tabKeys.putIfAbsent(id, GlobalKey.new),
               // Hidden tabs keep their state but must not take focus or
               // keyboard shortcuts.
               child: ExcludeFocus(
                 excluding: i != active,
                 child: TickerMode(
                   enabled: i == active,
-                  child: switch (tab) {
-                    ConsoleTab() => ConsoleView(tab: tab),
-                    TableTab() => TableDataView(tab: tab),
-                    SettingsTab() => SettingsPage(tab: tab),
-                  },
+                  child: _views[id]!.view,
                 ),
               ),
             ),
@@ -338,13 +356,9 @@ class _TabRowState extends ConsumerState<_TabRow> {
                         for (final tab in tabs)
                           tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
                       },
-                      tile: (tab) => _TabTile(
-                        tab: tab,
-                        active: tab.id == widget.activeId,
-                        vertical: false,
-                        query: widget.query,
-                        focused: widget.focused,
-                      ),
+                      activeId: widget.activeId,
+                      query: widget.query,
+                      focused: widget.focused,
                     ),
                   ),
                 ),
@@ -423,13 +437,9 @@ class _TabColumnState extends State<_TabColumn> {
           for (final tab in tabs)
             tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
         },
-        tile: (tab) => _TabTile(
-          tab: tab,
-          active: tab.id == widget.activeId,
-          vertical: true,
-          query: widget.query,
-          focused: widget.focused,
-        ),
+        activeId: widget.activeId,
+        query: widget.query,
+        focused: widget.focused,
       ),
     );
   }
@@ -445,7 +455,9 @@ class _TabLine extends ConsumerStatefulWidget {
     required this.axis,
     required this.tabs,
     required this.keys,
-    required this.tile,
+    required this.activeId,
+    required this.query,
+    required this.focused,
   });
 
   final Axis axis;
@@ -455,7 +467,11 @@ class _TabLine extends ConsumerStatefulWidget {
   /// view with them.
   final Map<String, GlobalKey> keys;
 
-  final Widget Function(WorkspaceTab tab) tile;
+  final String? activeId;
+
+  /// See [_TabTile.query] and [_TabTile.focused].
+  final String query;
+  final bool focused;
 
   @override
   ConsumerState<_TabLine> createState() => _TabLineState();
@@ -466,6 +482,10 @@ class _TabDrag {
   _TabDrag(this.from, this.slots, this.grab) : target = from;
 
   final int from;
+
+  /// The copy of the dragged tile that follows the pointer, kept until the
+  /// line changes.
+  Widget? copy;
 
   /// Every tile's place when the drag started.
   final List<Rect> slots;
@@ -482,6 +502,58 @@ class _TabDrag {
 
 class _TabLineState extends ConsumerState<_TabLine> {
   _TabDrag? _drag;
+
+  /// The tiles with their drag handlers, built when the line changes: a
+  /// drag only moves them, and must not rebuild every tile on each pointer
+  /// move.
+  late List<Widget> _tiles = _buildTiles();
+
+  /// Each tab's tile, kept while it would be built the same: switching or
+  /// moving a tab rebuilds only the tiles that change.
+  final _tileOf = <String, _TabTile>{};
+
+  _TabTile _tile(WorkspaceTab tab) {
+    final active = tab.id == widget.activeId;
+    final kept = _tileOf[tab.id];
+    if (kept != null &&
+        identical(kept.tab, tab) &&
+        kept.active == active &&
+        kept.query == widget.query &&
+        kept.focused == widget.focused) {
+      return kept;
+    }
+    return _tileOf[tab.id] = _TabTile(
+      tab: tab,
+      active: active,
+      vertical: !_horizontal,
+      query: widget.query,
+      focused: widget.focused,
+    );
+  }
+
+  List<Widget> _buildTiles() {
+    final open = {for (final tab in widget.tabs) tab.id};
+    _tileOf.removeWhere((id, _) => !open.contains(id));
+    return [
+      for (final (i, tab) in widget.tabs.indexed)
+        RawGestureDetector(
+          gestures: {
+            _TabDragRecognizer:
+                GestureRecognizerFactoryWithHandlers<_TabDragRecognizer>(
+                  _TabDragRecognizer.new,
+                  (recognizer) => recognizer
+                    // The tile follows the point it was grabbed by.
+                    ..dragStartBehavior = DragStartBehavior.down
+                    ..onStart = ((details) => _onStart(i, details))
+                    ..onUpdate = _onUpdate
+                    ..onEnd = ((_) => _onEnd())
+                    ..onCancel = _onEnd,
+                ),
+          },
+          child: _tile(tab),
+        ),
+    ];
+  }
 
   bool get _horizontal => widget.axis == Axis.horizontal;
 
@@ -508,6 +580,8 @@ class _TabLineState extends ConsumerState<_TabLine> {
     super.didUpdateWidget(old);
     // The measured places are wrong once a tab opens, closes or moves.
     if (!identical(old.tabs, widget.tabs)) _drag = null;
+    _drag?.copy = null;
+    _tiles = _buildTiles();
   }
 
   void _onStart(int index, DragStartDetails details) {
@@ -587,22 +661,7 @@ class _TabLineState extends ConsumerState<_TabLine> {
             child: Opacity(
               // The copy above the line shows the dragged tile.
               opacity: i == drag?.from ? 0 : 1,
-              child: RawGestureDetector(
-                gestures: {
-                  _TabDragRecognizer:
-                      GestureRecognizerFactoryWithHandlers<_TabDragRecognizer>(
-                        _TabDragRecognizer.new,
-                        (recognizer) => recognizer
-                          // The tile follows the point it was grabbed by.
-                          ..dragStartBehavior = DragStartBehavior.down
-                          ..onStart = ((details) => _onStart(i, details))
-                          ..onUpdate = _onUpdate
-                          ..onEnd = ((_) => _onEnd())
-                          ..onCancel = _onEnd,
-                      ),
-                },
-                child: widget.tile(tab),
-              ),
+              child: _tiles[i],
             ),
           ),
         ),
@@ -618,12 +677,12 @@ class _TabLineState extends ConsumerState<_TabLine> {
         if (drag != null)
           Positioned.fromRect(
             rect: drag.slots[drag.from].shift(_along(drag.delta)),
-            child: IgnorePointer(
+            child: drag.copy ??= IgnorePointer(
               child: Material(
                 elevation: 4,
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(Corners.item),
-                child: widget.tile(widget.tabs[drag.from]),
+                child: _tile(widget.tabs[drag.from]),
               ),
             ),
           ),

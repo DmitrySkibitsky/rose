@@ -1055,6 +1055,36 @@ void main() {
       });
     }
 
+    testDesktop('moving or switching tabs leaves their views as they are', (
+      tester,
+    ) async {
+      final container = await openTables(tester, ['orders', 'people']);
+      List<Widget> views() => tester
+          .widgetList(find.byType(TableDataView, skipOffstage: false))
+          .toList();
+      final before = views();
+      final workspace = container.read(workspaceProvider.notifier);
+      final tabs = container.read(workspaceProvider).tabs;
+      workspace.move(tabs.last.id, 0);
+      await tester.pumpAndSettle();
+      workspace.activate(tabs.first.id);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(workspaceProvider).tabs.first.title,
+        'people',
+        reason: 'the tab moved',
+      );
+      final after = views();
+      expect(after, hasLength(before.length));
+      for (final (i, view) in after.indexed) {
+        expect(
+          identical(view, before[i]),
+          isTrue,
+          reason: 'the same view in the same place: not rebuilt, not moved',
+        );
+      }
+    });
+
     for (final placement in TabPlacement.values) {
       testDesktop('dragging a tab moves it (${placement.name})', (
         tester,
