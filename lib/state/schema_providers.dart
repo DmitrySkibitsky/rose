@@ -19,13 +19,42 @@ final schemaConnectionProvider = FutureProvider.autoDispose
       return connection;
     });
 
+/// Reads the schema over one connection, one request at a time: the tree
+/// and completion ask concurrently, and a connection runs one query at a
+/// time.
+class SchemaReader {
+  SchemaReader(this._connection);
+
+  final DatabaseConnection _connection;
+  Future<void> _last = Future.value();
+
+  Future<T> _serial<T>(Future<T> Function() task) {
+    final result = _last.then((_) => task());
+    _last = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  Future<List<String>> listSchemas() => _serial(_connection.listSchemas);
+
+  Future<List<SchemaObject>> listObjects({String? schema}) =>
+      _serial(() => _connection.listObjects(schema: schema));
+
+  Future<TableDetails> describeTable(String name, {String? schema}) =>
+      _serial(() => _connection.describeTable(name, schema: schema));
+}
+
+final schemaReaderProvider = FutureProvider.autoDispose
+    .family<SchemaReader, String>(
+      (ref, profileId) async => SchemaReader(
+        await ref.watch(schemaConnectionProvider(profileId).future),
+      ),
+    );
+
 /// Schemas of a profile; empty for databases without schemas.
 final schemasProvider = FutureProvider.autoDispose.family<List<String>, String>(
   (ref, profileId) async {
-    final connection = await ref.watch(
-      schemaConnectionProvider(profileId).future,
-    );
-    return connection.listSchemas();
+    final reader = await ref.watch(schemaReaderProvider(profileId).future);
+    return reader.listSchemas();
   },
 );
 
@@ -35,10 +64,10 @@ final schemaObjectsProvider = FutureProvider.autoDispose
       ref,
       key,
     ) async {
-      final connection = await ref.watch(
-        schemaConnectionProvider(key.profileId).future,
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
       );
-      return connection.listObjects(schema: key.schema);
+      return reader.listObjects(schema: key.schema);
     });
 
 /// Columns and indexes of a table or view.
@@ -47,8 +76,8 @@ final tableDetailsProvider = FutureProvider.autoDispose
       ref,
       key,
     ) async {
-      final connection = await ref.watch(
-        schemaConnectionProvider(key.profileId).future,
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
       );
-      return connection.describeTable(key.table, schema: key.schema);
+      return reader.describeTable(key.table, schema: key.schema);
     });
