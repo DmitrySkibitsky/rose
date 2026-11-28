@@ -132,13 +132,16 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
         child: FocusScope(
           autofocus: true,
           child: Scaffold(
-            body: SplitView(
-              axis: Axis.horizontal,
-              initialFirstSize: 280,
-              minFirstSize: 160,
-              minSecondSize: 400,
-              first: ExplorerPanel(onOpenFile: _pickFile),
-              second: const _Tabs(),
+            body: Padding(
+              padding: const EdgeInsets.all(10),
+              child: SplitView(
+                axis: Axis.horizontal,
+                initialFirstSize: 280,
+                minFirstSize: 160,
+                minSecondSize: 400,
+                first: ExplorerPanel(onOpenFile: _pickFile),
+                second: const _Tabs(),
+              ),
             ),
           ),
         ),
