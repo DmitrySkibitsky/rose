@@ -22,6 +22,7 @@ import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
 import 'package:wingbase/features/search/speed_search.dart';
 import 'package:wingbase/features/settings/font_choice.dart';
+import 'package:wingbase/features/settings/settings_page.dart';
 import 'package:wingbase/core/chunk_builder.dart';
 import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
@@ -454,6 +455,76 @@ void main() {
       final tabs = container.read(workspaceProvider).tabs;
       expect(tabs.whereType<SettingsTab>(), hasLength(1));
       expect(container.read(workspaceProvider).active, isA<SettingsTab>());
+    });
+
+    testDesktop('dragging the divider resizes the categories', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      final handle = find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn,
+        ),
+      );
+      double categories() =>
+          tester.getSize(find.widgetWithText(NavItem, 'Appearance')).width;
+      final before = categories();
+      final drag = await tester.startGesture(
+        tester.getCenter(handle),
+        kind: PointerDeviceKind.mouse,
+      );
+      await drag.moveBy(const Offset(80, 0));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(categories(), before + 80);
+    });
+
+    testDesktop('a narrow page puts the controls under their text', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      Rect rect(String text) => tester.getRect(find.text(text));
+      final description =
+          'Light or dark colours, or whichever the system '
+          'uses.';
+      expect(
+        rect('System').center.dy,
+        lessThan(rect(description).bottom),
+        reason: 'beside the text',
+      );
+
+      final drag = await tester.startGesture(
+        tester.getCenter(
+          find.descendant(
+            of: find.byType(SettingsPage),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is MouseRegion &&
+                  w.cursor == SystemMouseCursors.resizeColumn,
+            ),
+          ),
+        ),
+        kind: PointerDeviceKind.mouse,
+      );
+      await drag.moveBy(const Offset(2000, 0));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(rect('System').top, greaterThan(rect(description).bottom));
+      final card = find.ancestor(
+        of: find.text('Theme'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              (w.decoration as BoxDecoration?)?.border != null,
+        ),
+      );
+      expect(
+        tester.getSize(card).width,
+        greaterThanOrEqualTo(420),
+        reason: 'the card keeps its smallest width',
+      );
     });
 
     testDesktop('the settings show one category at a time', (tester) async {

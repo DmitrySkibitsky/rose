@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
 import '../../app/controls.dart';
+import '../../app/split_view.dart';
 import '../../app/tab_focus.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
@@ -95,65 +99,151 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     // A Material, not a ColoredBox: the category tiles paint on it.
     return Material(
       color: theme.colorScheme.surface,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 240,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: _SearchField(
-                    controller: _search,
-                    focusNode: _searchFocus,
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    children: [
-                      for (final c in categories)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 2),
-                          child: NavItem(
-                            icon: c.icon,
-                            label: c.label,
-                            selected: c == shown,
-                            onTap: () => setState(() => _category = c),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+      child: SplitView(
+        axis: Axis.horizontal,
+        initialSize: 240,
+        minSize: 160,
+        minRestSize: _pageMinWidth(context),
+        first: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: _SearchField(controller: _search, focusNode: _searchFocus),
             ),
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: shown == null
-                ? Center(
-                    child: Text(
-                      'No settings match "${query.trim()}"',
-                      style: theme.textTheme.bodyMedium,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                children: [
+                  for (final c in categories)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: NavItem(
+                        icon: c.icon,
+                        label: c.label,
+                        selected: c == shown,
+                        onTap: () => setState(() => _category = c),
+                      ),
                     ),
-                  )
-                : _CategoryView(
-                    category: shown,
-                    entries: [
-                      for (final e in found)
-                        if (e.category == shown) e,
-                    ],
-                    query: query,
-                    settings: settings,
-                    update: update,
-                  ),
-          ),
-        ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        second: shown == null
+            ? Center(
+                child: Text(
+                  'No settings match "${query.trim()}"',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              )
+            : _CategoryView(
+                category: shown,
+                entries: [
+                  for (final e in found)
+                    if (e.category == shown) e,
+                ],
+                query: query,
+                settings: settings,
+                update: update,
+              ),
       ),
     );
   }
+}
+
+const _pagePadding = EdgeInsets.fromLTRB(24, 20, 24, 24);
+
+/// The narrowest a category's page gets, in logical pixels: its card stays
+/// wide enough for the widest control with some text beside or above it.
+double _pageMinWidth(BuildContext context) =>
+    UiFont.of(context).scale(420) + _pagePadding.horizontal;
+
+/// A setting's text and its control: side by side while the text keeps at
+/// least [minTextWidth] logical pixels beside the control, and the control
+/// under the text otherwise.
+class _SettingLayout extends MultiChildRenderObjectWidget {
+  _SettingLayout({
+    required Widget text,
+    required Widget control,
+    required this.minTextWidth,
+  }) : super(children: [text, control]);
+
+  final double minTextWidth;
+
+  @override
+  _RenderSettingLayout createRenderObject(BuildContext context) =>
+      _RenderSettingLayout(minTextWidth);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSettingLayout renderObject,
+  ) => renderObject.minTextWidth = minTextWidth;
+}
+
+class _SettingParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderSettingLayout extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _SettingParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _SettingParentData> {
+  _RenderSettingLayout(this._minTextWidth);
+
+  /// Between the text and the control beside it, and above the control
+  /// under it, in logical pixels.
+  static const _besideGap = 16.0;
+  static const _belowGap = 10.0;
+
+  double _minTextWidth;
+  set minTextWidth(double value) {
+    if (value == _minTextWidth) return;
+    _minTextWidth = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _SettingParentData) {
+      child.parentData = _SettingParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final text = firstChild!;
+    final control = childAfter(text)!;
+    final width = constraints.maxWidth;
+    control.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
+    final beside = width - control.size.width - _besideGap;
+    final textAt = text.parentData! as _SettingParentData;
+    final controlAt = control.parentData! as _SettingParentData;
+    if (beside >= _minTextWidth) {
+      text.layout(BoxConstraints(maxWidth: beside), parentUsesSize: true);
+      final height = math.max(text.size.height, control.size.height);
+      textAt.offset = Offset(0, (height - text.size.height) / 2);
+      controlAt.offset = Offset(
+        width - control.size.width,
+        (height - control.size.height) / 2,
+      );
+      size = constraints.constrain(Size(width, height));
+    } else {
+      text.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
+      textAt.offset = Offset.zero;
+      controlAt.offset = Offset(0, text.size.height + _belowGap);
+      size = constraints.constrain(
+        Size(width, controlAt.offset.dy + control.size.height),
+      );
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 class _SearchField extends StatelessWidget {
@@ -215,36 +305,33 @@ class _CategoryView extends StatelessWidget {
       for (final entry in entries)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text.rich(
-                      marked(entry.title),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      marked(entry.description),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+          child: _SettingLayout(
+            minTextWidth: UiFont.of(context).scale(200),
+            text: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  marked(entry.title),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              entry.control(settings, update),
-            ],
+                const SizedBox(height: 2),
+                Text.rich(
+                  marked(entry.description),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            control: entry.control(settings, update),
           ),
         ),
     ];
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+    final list = ListView(
+      padding: _pagePadding,
       children: [
         Center(
           child: ConstrainedBox(
@@ -282,6 +369,21 @@ class _CategoryView extends StatelessWidget {
           ),
         ),
       ],
+    );
+    // Narrower than the settings stay readable, the page scrolls sideways.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final min = _pageMinWidth(context);
+        if (constraints.maxWidth >= min) return list;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: min,
+            height: constraints.maxHeight,
+            child: list,
+          ),
+        );
+      },
     );
   }
 
