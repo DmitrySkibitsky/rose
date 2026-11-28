@@ -1148,6 +1148,40 @@ void main() {
         expect(list.top <= first.top, isTrue);
       });
 
+      testDesktop('closing a node closes everything open inside it', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+        // Open the data source, its tables and the people table.
+        for (var i = 0; i < 3; i++) {
+          await key(tester, LogicalKeyboardKey.arrowRight);
+        }
+        expect(inTree('id'), findsOneWidget);
+
+        // Back up to the data source and close it from the keyboard...
+        for (var i = 0; i < 3; i++) {
+          await key(tester, LogicalKeyboardKey.arrowLeft);
+        }
+        expect(isSelected('shop.sqlite'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(inTree('tables'), findsNothing);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(inTree('tables'), findsOneWidget);
+        expect(inTree('people'), findsNothing, reason: 'tables stays closed');
+
+        // ...and with the mouse.
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(inTree('people'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.expand_more).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.pumpAndSettle();
+        expect(inTree('tables'), findsOneWidget);
+        expect(inTree('people'), findsNothing);
+      });
+
       testDesktop('typing searches the shown rows loosely', (tester) async {
         fake.objects = const [
           SchemaObject('order_items', SchemaObjectKind.table),

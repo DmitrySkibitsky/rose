@@ -57,8 +57,17 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   void _toggle(String key) => setState(() {
-    if (!_expanded.remove(key)) _expanded.add(key);
+    if (_expanded.contains(key)) {
+      _collapse(key);
+    } else {
+      _expanded.add(key);
+    }
   });
+
+  /// Closes [key] and everything open inside it, so that opening it again
+  /// shows only its children. A node's key starts with its parent's.
+  void _collapse(String key) =>
+      _expanded.removeWhere((k) => k == key || k.startsWith('$key/'));
 
   /// Selects [row]; a second click soon after counts as a double click.
   void _press(_TreeRow row, PointerDownEvent event) {
@@ -179,7 +188,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case LogicalKeyboardKey.arrowUp:
         _select(row == null ? _nodeFrom(0, 1) : _nodeFrom(index - 1, -1));
       case LogicalKeyboardKey.arrowLeft when row != null:
-        if (row.expanded ?? false) _expanded.remove(row.nodeKey);
+        if (row.expanded ?? false) _collapse(row.nodeKey);
         var parent = index - 1;
         while (parent >= 0 &&
             (_rows[parent] is! _TreeRow ||
@@ -435,7 +444,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   }
 
   void _addProfile(List<Widget> rows, ConnectionProfile profile) {
-    final key = 'p:${profile.id}';
+    final key = 'p:${_segment(profile.id)}';
     final expanded = _expanded.contains(key);
     // Schemas are read over the profile's schema connection, so only an
     // expanded profile knows them.
@@ -471,10 +480,10 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 
     switch (schemas) {
       case AsyncData() when choices!.isEmpty:
-        _addObjects(rows, profile, null, 1);
+        _addObjects(rows, key, profile, null, 1);
       case AsyncData():
         for (final schema in visible!) {
-          final schemaKey = '$key/s:$schema';
+          final schemaKey = '$key/s:${_segment(schema)}';
           final schemaExpanded = _expanded.contains(schemaKey);
           rows.add(
             _TreeRow(
@@ -487,7 +496,9 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               onToggle: () => _toggle(schemaKey),
             ),
           );
-          if (schemaExpanded) _addObjects(rows, profile, schema, 2);
+          if (schemaExpanded) {
+            _addObjects(rows, schemaKey, profile, schema, 2);
+          }
         }
       case AsyncError(:final error):
         rows.add(_message(1, '$error', isError: true));
@@ -498,6 +509,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 
   void _addObjects(
     List<Widget> rows,
+    String parent,
     ConnectionProfile profile,
     String? schema,
     int level,
@@ -517,7 +529,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               if (o.kind == kind) o,
           ];
           if (group.isNotEmpty) {
-            _addGroup(rows, profile, schema, label, group, level);
+            _addGroup(rows, parent, profile, label, group, level);
           }
         }
         if (value.isEmpty) rows.add(_message(level, 'No tables'));
@@ -531,13 +543,13 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   /// A folder of one kind of object; only kinds the schema has get one.
   void _addGroup(
     List<Widget> rows,
+    String parent,
     ConnectionProfile profile,
-    String? schema,
     String label,
     List<SchemaObject> objects,
     int level,
   ) {
-    final key = 'g:${profile.id}/$schema/$label';
+    final key = '$parent/g:$label';
     final expanded = _expanded.contains(key);
     rows.add(
       _TreeRow(
@@ -553,21 +565,20 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     if (!expanded) return;
     for (final object in objects) {
       if (object.kind == SchemaObjectKind.routine) {
-        _addRoutine(rows, profile, object, level + 1);
+        _addRoutine(rows, key, object, level + 1);
       } else {
-        _addObject(rows, profile, object, level + 1);
+        _addObject(rows, key, profile, object, level + 1);
       }
     }
   }
 
   void _addRoutine(
     List<Widget> rows,
-    ConnectionProfile profile,
+    String parent,
     SchemaObject routine,
     int level,
   ) {
-    final key =
-        'r:${profile.id}/${routine.schema}/${routine.name}${routine.detail}';
+    final key = '$parent/r:${_segment('${routine.name} ${routine.detail}')}';
     rows.add(
       _TreeRow(
         level: level,
@@ -581,11 +592,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 
   void _addObject(
     List<Widget> rows,
+    String parent,
     ConnectionProfile profile,
     SchemaObject object,
     int level,
   ) {
-    final key = 't:${profile.id}/${object.schema}/${object.name}';
+    final key = '$parent/t:${_segment(object.name)}';
     final expanded = _expanded.contains(key);
     rows.add(
       _TreeRow(
@@ -615,7 +627,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     switch (details) {
       case AsyncData(:final value):
         for (final column in value.columns) {
-          final columnKey = '$key/c:${column.name}';
+          final columnKey = '$key/c:${_segment(column.name)}';
           rows.add(
             _TreeRow(
               level: level + 1,
@@ -662,7 +674,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     );
     if (!expanded) return;
     for (final index in indexes) {
-      final indexKey = '$key/${index.name}';
+      final indexKey = '$key/i:${_segment(index.name)}';
       rows.add(
         _TreeRow(
           level: level + 1,
@@ -963,3 +975,7 @@ class _SearchBar extends StatelessWidget {
     );
   }
 }
+
+/// A name as one part of a node key: a slash in it would make the node
+/// look like a child of another.
+String _segment(String name) => Uri.encodeComponent(name);
