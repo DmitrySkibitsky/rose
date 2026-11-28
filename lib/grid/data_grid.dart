@@ -388,7 +388,7 @@ class DataGridState extends State<DataGrid> {
     final page = _vertical.hasClients
         ? math.max(
             1,
-            (_vertical.position.viewportDimension /
+            ((_renderGrid?.bodyHeight ?? 0) /
                     (_renderGrid?.style.rowHeight ?? 28))
                 .floor(),
           )
@@ -575,15 +575,17 @@ class DataGridState extends State<DataGrid> {
   );
 
   void _ensureVisible(CellPosition cell) {
-    final rowHeight = _renderGrid?.style.rowHeight ?? 28;
+    final render = _renderGrid;
+    if (render == null) return;
+    final rowHeight = render.style.rowHeight;
     if (_vertical.hasClients) {
       final p = _vertical.position;
       final top = cell.row * rowHeight;
       final bottom = top + rowHeight;
       if (top < p.pixels) {
         _vertical.jumpTo(top);
-      } else if (bottom > p.pixels + p.viewportDimension) {
-        _vertical.jumpTo(bottom - p.viewportDimension);
+      } else if (bottom > p.pixels + render.bodyHeight) {
+        _vertical.jumpTo(bottom - render.bodyHeight);
       }
     }
     if (_horizontal.hasClients) {
@@ -592,8 +594,8 @@ class DataGridState extends State<DataGrid> {
       final right = _layout.endOf(cell.column);
       if (left < p.pixels) {
         _horizontal.jumpTo(left);
-      } else if (right > p.pixels + p.viewportDimension) {
-        _horizontal.jumpTo(math.min(left, right - p.viewportDimension));
+      } else if (right > p.pixels + render.bodyWidth) {
+        _horizontal.jumpTo(math.min(left, right - render.bodyWidth));
       }
     }
   }
@@ -645,60 +647,79 @@ class DataGridState extends State<DataGrid> {
   }
 
   Widget _grid(BuildContext context, GridStyle style) {
+    final media = MediaQuery.of(context);
     return Focus(
       focusNode: _focusNode,
       onKeyEvent: _handleKey,
       child: ScrollConfiguration(
         // Scrollbars are added explicitly below, one per axis.
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-        child: Scrollbar(
-          controller: _vertical,
-          thumbVisibility: true,
-          notificationPredicate: (n) => n.metrics.axis == Axis.vertical,
+        // A scrollbar's track starts after the media padding: here past the
+        // header and the gutter, so it spans the body
+        // (`RenderDataGrid.performLayout`).
+        child: MediaQuery(
+          data: media.copyWith(
+            padding: EdgeInsets.only(
+              top: style.headerHeight,
+              left: RenderDataGrid.gutterWidthFor(widget.data.rowCount, style),
+            ),
+          ),
           child: Scrollbar(
-            controller: _horizontal,
+            controller: _vertical,
             thumbVisibility: true,
-            notificationPredicate: (n) => n.metrics.axis == Axis.horizontal,
-            child: TwoDimensionalScrollable(
-              verticalDetails: ScrollableDetails.vertical(
-                controller: _vertical,
-              ),
-              horizontalDetails: ScrollableDetails.horizontal(
-                controller: _horizontal,
-              ),
-              diagonalDragBehavior: DiagonalDragBehavior.free,
-              viewportBuilder: (context, verticalOffset, horizontalOffset) {
-                return MouseRegion(
-                  cursor: _hoverEdge != null || _drag == _Drag.resize
-                      ? SystemMouseCursors.resizeColumn
-                      : MouseCursor.defer,
-                  onHover: _handleHover,
-                  onExit: (_) {
-                    if (_hoverEdge != null) setState(() => _hoverEdge = null);
-                  },
-                  child: Listener(
-                    onPointerDown: _handlePointerDown,
-                    onPointerMove: _handlePointerMove,
-                    onPointerUp: _endDrag,
-                    onPointerCancel: _endDrag,
-                    child: _DataGridViewport(
-                      key: _viewportKey,
-                      data: widget.data,
-                      rowCount: widget.data.rowCount,
-                      layout: _layout,
-                      style: style,
-                      verticalOffset: verticalOffset,
-                      horizontalOffset: horizontalOffset,
-                      selection: _selection,
-                      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-                      textMode: widget.textMode,
-                      stats: widget.stats,
-                      cellChange: widget.cellChange,
-                      dataRevision: widget.dataRevision,
-                    ),
+            notificationPredicate: (n) => n.metrics.axis == Axis.vertical,
+            child: Scrollbar(
+              controller: _horizontal,
+              thumbVisibility: true,
+              notificationPredicate: (n) => n.metrics.axis == Axis.horizontal,
+              child: MediaQuery(
+                data: media,
+                child: TwoDimensionalScrollable(
+                  verticalDetails: ScrollableDetails.vertical(
+                    controller: _vertical,
                   ),
-                );
-              },
+                  horizontalDetails: ScrollableDetails.horizontal(
+                    controller: _horizontal,
+                  ),
+                  diagonalDragBehavior: DiagonalDragBehavior.free,
+                  viewportBuilder: (context, verticalOffset, horizontalOffset) {
+                    return MouseRegion(
+                      cursor: _hoverEdge != null || _drag == _Drag.resize
+                          ? SystemMouseCursors.resizeColumn
+                          : MouseCursor.defer,
+                      onHover: _handleHover,
+                      onExit: (_) {
+                        if (_hoverEdge != null) {
+                          setState(() => _hoverEdge = null);
+                        }
+                      },
+                      child: Listener(
+                        onPointerDown: _handlePointerDown,
+                        onPointerMove: _handlePointerMove,
+                        onPointerUp: _endDrag,
+                        onPointerCancel: _endDrag,
+                        child: _DataGridViewport(
+                          key: _viewportKey,
+                          data: widget.data,
+                          rowCount: widget.data.rowCount,
+                          layout: _layout,
+                          style: style,
+                          verticalOffset: verticalOffset,
+                          horizontalOffset: horizontalOffset,
+                          selection: _selection,
+                          devicePixelRatio: MediaQuery.devicePixelRatioOf(
+                            context,
+                          ),
+                          textMode: widget.textMode,
+                          stats: widget.stats,
+                          cellChange: widget.cellChange,
+                          dataRevision: widget.dataRevision,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),

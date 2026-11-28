@@ -7,6 +7,7 @@ import 'package:wingbase/core/synthetic_table.dart';
 import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/grid/data_grid.dart';
 import 'package:wingbase/grid/grid_paint_stats.dart';
+import 'package:wingbase/grid/grid_style.dart';
 import 'package:wingbase/grid/render_data_grid.dart';
 
 RenderDataGrid renderOf(WidgetTester tester) =>
@@ -156,11 +157,49 @@ void main() {
     expect(grid.stats.paintCount, greaterThanOrEqualTo(paintsAfterJump));
   });
 
+  testWidgets('a scrollbar thumb at the end of its range reaches the end '
+      'of the grid', (tester) async {
+    final grid = await pumpGrid(tester);
+    final size = tester.getSize(find.byType(DataGrid));
+    final painters = [
+      for (final paint in tester.widgetList<CustomPaint>(
+        find.descendant(
+          of: find.byType(DataGrid),
+          matching: find.byType(CustomPaint),
+        ),
+      ))
+        if (paint.foregroundPainter case final ScrollbarPainter painter)
+          painter,
+    ];
+    expect(painters, hasLength(2));
+    // The far corner of the grid, where each thumb ends at the end of its
+    // range; the other thumb stays at its start, out of the way. Desktop:
+    // elsewhere a scrollbar takes no pointer, so hit tests find nothing.
+    final corner = Offset(size.width - 3, size.height - 3);
+    bool thumbAtCorner() => painters.any(
+      (p) => p.hitTestOnlyThumbInteractive(corner, PointerDeviceKind.mouse),
+    );
+
+    await tester.pumpAndSettle();
+    expect(thumbAtCorner(), isFalse);
+    grid.vertical.jumpTo(grid.vertical.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(thumbAtCorner(), isTrue, reason: 'the vertical thumb');
+
+    grid.vertical.jumpTo(0);
+    grid.horizontal.jumpTo(grid.horizontal.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(thumbAtCorner(), isTrue, reason: 'the horizontal thumb');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
   testWidgets('scroll extents match the content size', (tester) async {
     final grid = await pumpGrid(tester);
     const style = 28.0; // default row height
     final v = grid.vertical.position;
-    expect(v.maxScrollExtent, closeTo(10000 * style - v.viewportDimension, 1));
+    final body =
+        tester.getSize(find.byType(DataGrid)).height -
+        GridStyle.fromTheme(ThemeData()).headerHeight;
+    expect(v.maxScrollExtent, closeTo(10000 * style - body, 1));
     expect(grid.horizontal.position.maxScrollExtent, greaterThan(30000));
 
     grid.vertical.jumpTo(v.maxScrollExtent);

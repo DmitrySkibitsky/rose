@@ -198,10 +198,19 @@ class RenderDataGrid extends RenderBox {
   }
 
   /// Width of the row-number gutter, wide enough for the largest number.
-  double get gutterWidth {
-    final digits = math.max(1, _rowCount).toString().length;
-    return digits * 8.0 + 2 * _style.cellPadding + 8;
+  double get gutterWidth => gutterWidthFor(_rowCount, _style);
+
+  /// The gutter width, in logical pixels, for [rowCount] rows.
+  static double gutterWidthFor(int rowCount, GridStyle style) {
+    final digits = math.max(1, rowCount).toString().length;
+    return digits * 8.0 + 2 * style.cellPadding + 8;
   }
+
+  /// The height of the cells' area, below the header, in logical pixels.
+  double get bodyHeight => math.max(0.0, size.height - _style.headerHeight);
+
+  /// The width of the cells' area, right of the gutter, in logical pixels.
+  double get bodyWidth => math.max(0.0, size.width - gutterWidth);
 
   double get contentHeight => _rowCount * _style.rowHeight;
 
@@ -400,13 +409,15 @@ class RenderDataGrid extends RenderBox {
 
   @override
   void performLayout() {
-    final bodyHeight = math.max(0.0, size.height - _style.headerHeight);
-    final bodyWidth = math.max(0.0, size.width - gutterWidth);
+    // The viewports are the whole grid, header and gutter included: a
+    // scrollbar takes the viewport for the length of its track, and its
+    // track spans the grid (`DataGrid` pads it past the header and gutter).
+    // The scroll ranges are those of the body.
     _verticalOffset
-      ..applyViewportDimension(bodyHeight)
+      ..applyViewportDimension(size.height)
       ..applyContentDimensions(0, math.max(0, contentHeight - bodyHeight));
     _horizontalOffset
-      ..applyViewportDimension(bodyWidth)
+      ..applyViewportDimension(size.width)
       ..applyContentDimensions(0, math.max(0, _layout.totalWidth - bodyWidth));
   }
 
@@ -461,7 +472,6 @@ class RenderDataGrid extends RenderBox {
 
   /// Rows at least partly visible: `[first, end)`.
   ({int first, int end}) get visibleRows {
-    final bodyHeight = math.max(0.0, size.height - _style.headerHeight);
     final scrollY = _verticalOffset.pixels;
     return (
       first: (scrollY / _style.rowHeight).floor().clamp(0, _rowCount),
