@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,23 +29,165 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   String? _selected;
   ({String key, Duration time})? _lastDown;
 
+  /// The tree takes the keyboard when clicked: arrows move through it.
+  final _focus = FocusNode(debugLabel: 'database tree');
+  final _scroll = ScrollController();
+
+  /// The rows of the last build, in order: [_TreeRow]s and messages.
+  List<Widget> _rows = const [];
+
+  /// A node expanded from the keyboard, whose first child is selected as
+  /// soon as it is loaded.
+  String? _descendInto;
+
+  static const _rowHeight = 24.0;
+  static const _listPadding = 4.0;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
   void _toggle(String key) => setState(() {
     if (!_expanded.remove(key)) _expanded.add(key);
   });
 
-  /// Selects [key]; a second click soon after counts as a double click.
-  void _press(String key, PointerDownEvent event, VoidCallback onDouble) {
+  /// Selects [row]; a second click soon after counts as a double click.
+  void _press(_TreeRow row, PointerDownEvent event) {
     if (event.buttons != kPrimaryButton) return;
     final last = _lastDown;
     if (last != null &&
-        last.key == key &&
+        last.key == row.nodeKey &&
         event.timeStamp - last.time < kDoubleTapTimeout) {
       _lastDown = null;
-      onDouble();
+      _open(row);
     } else {
-      _lastDown = (key: key, time: event.timeStamp);
+      _lastDown = (key: row.nodeKey, time: event.timeStamp);
     }
-    setState(() => _selected = key);
+    setState(() => _selected = row.nodeKey);
+  }
+
+  /// Double click or Enter: the row's action, or else opening or closing it.
+  void _open(_TreeRow row) {
+    if (row.onOpen != null) {
+      row.onOpen!();
+    } else if (row.expanded != null) {
+      _toggle(row.nodeKey);
+    }
+  }
+
+  int get _selectedIndex =>
+      _rows.indexWhere((r) => r is _TreeRow && r.nodeKey == _selected);
+
+  /// The first node from [from] in [step] direction, or null.
+  int? _nodeFrom(int from, int step) {
+    for (var i = from; i >= 0 && i < _rows.length; i += step) {
+      if (_rows[i] is _TreeRow) return i;
+    }
+    return null;
+  }
+
+  void _select(int? index) {
+    if (index == null) return;
+    setState(() => _selected = (_rows[index] as _TreeRow).nodeKey);
+    _reveal(index);
+  }
+
+  /// Scrolls the list just enough to show row [index].
+  void _reveal(int index) {
+    if (!_scroll.hasClients) return;
+    final position = _scroll.position;
+    final top = _listPadding + index * _rowHeight;
+    final bottom = top + _rowHeight;
+    if (top < position.pixels) {
+      _scroll.jumpTo(top - _listPadding);
+    } else if (bottom > position.pixels + position.viewportDimension) {
+      _scroll.jumpTo(
+        (bottom + _listPadding - position.viewportDimension).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+    }
+  }
+
+  /// Up and down move through the rows; left closes a node and goes to its
+  /// parent; right opens a node and goes into it, or on a leaf goes on to
+  /// the next row; Enter does what a double click does.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    // With a modifier they are the window's commands (Alt+arrows switch
+    // tabs).
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent ||
+        keyboard.isAltPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final index = _selectedIndex;
+    final row = index < 0 ? null : _rows[index] as _TreeRow;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown:
+        _select(row == null ? _nodeFrom(0, 1) : _nodeFrom(index + 1, 1));
+      case LogicalKeyboardKey.arrowUp:
+        _select(row == null ? _nodeFrom(0, 1) : _nodeFrom(index - 1, -1));
+      case LogicalKeyboardKey.arrowLeft when row != null:
+        if (row.expanded ?? false) _expanded.remove(row.nodeKey);
+        var parent = index - 1;
+        while (parent >= 0 &&
+            (_rows[parent] is! _TreeRow ||
+                (_rows[parent] as _TreeRow).level >= row.level)) {
+          parent--;
+        }
+        if (parent >= 0) {
+          _select(parent);
+        } else {
+          setState(() {});
+        }
+      case LogicalKeyboardKey.arrowRight when row != null:
+        switch (row.expanded) {
+          case null:
+            _select(_nodeFrom(index + 1, 1));
+          case false:
+            setState(() {
+              _expanded.add(row.nodeKey);
+              _descendInto = row.nodeKey;
+            });
+          case true:
+            final next = _nodeFrom(index + 1, 1);
+            if (next != null && (_rows[next] as _TreeRow).level > row.level) {
+              _select(next);
+            }
+        }
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter
+          when row != null:
+        _open(row);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// Selects the first child of [_descendInto] once it has one; gives up
+  /// when the node turns out empty.
+  void _descendWhenLoaded() {
+    final key = _descendInto;
+    if (key == null) return;
+    final index = _rows.indexWhere((r) => r is _TreeRow && r.nodeKey == key);
+    if (index < 0 || index + 1 >= _rows.length) {
+      _descendInto = null;
+      return;
+    }
+    final next = _rows[index + 1];
+    if (next is! _TreeRow) return; // still loading
+    _descendInto = null;
+    if (next.level > (_rows[index] as _TreeRow).level) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _select(index + 1);
+      });
+    }
   }
 
   Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
@@ -143,6 +286,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     for (final profile in profiles) {
       _addProfile(rows, profile);
     }
+    _rows = rows;
+    _descendWhenLoaded();
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
@@ -195,9 +340,29 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                       child: const Text('Open a SQLite file…'),
                     ),
                   )
-                : ListView(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    children: rows,
+                : Focus(
+                    focusNode: _focus,
+                    onKeyEvent: _onKey,
+                    onFocusChange: (_) => setState(() {}),
+                    child: Listener(
+                      // A click anywhere in the tree takes the keyboard. On
+                      // release: on press the editor still drops its focus,
+                      // which would undo the request.
+                      onPointerUp: (_) => _focus.requestFocus(),
+                      child: _TreeScope(
+                        selected: _selected,
+                        focused: _focus.hasFocus,
+                        onPress: _press,
+                        child: ListView(
+                          controller: _scroll,
+                          itemExtent: _rowHeight,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: _listPadding,
+                          ),
+                          children: rows,
+                        ),
+                      ),
+                    ),
                   ),
           ),
         ],
@@ -232,13 +397,9 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                 choices: choices,
               ),
         detail: profile.description,
-        selected: _selected == key,
+        nodeKey: key,
         onToggle: () => _toggle(key),
-        onPointerDown: (e) => _press(
-          key,
-          e,
-          () => ref.read(workspaceProvider.notifier).openConsole(profile),
-        ),
+        onOpen: () => ref.read(workspaceProvider.notifier).openConsole(profile),
         onSecondaryTap: (at) => _profileMenu(at, profile),
       ),
     );
@@ -258,10 +419,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               icon: Icons.account_tree_outlined,
               label: schema,
               detail: schema == profile.defaultSchema ? 'default' : null,
-              selected: _selected == schemaKey,
+              nodeKey: schemaKey,
               onToggle: () => _toggle(schemaKey),
-              onPointerDown: (e) =>
-                  _press(schemaKey, e, () => _toggle(schemaKey)),
             ),
           );
           if (schemaExpanded) _addObjects(rows, profile, schema, 2);
@@ -323,9 +482,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         icon: Icons.folder_outlined,
         label: label,
         detail: '${objects.length}',
-        selected: _selected == key,
+        nodeKey: key,
         onToggle: () => _toggle(key),
-        onPointerDown: (e) => _press(key, e, () => _toggle(key)),
       ),
     );
     if (!expanded) return;
@@ -352,8 +510,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         icon: Icons.functions,
         label: routine.name,
         detail: routine.detail,
-        selected: _selected == key,
-        onPointerDown: (e) => _press(key, e, () {}),
+        nodeKey: key,
       ),
     );
   }
@@ -374,15 +531,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             ? Icons.visibility_outlined
             : Icons.table_chart_outlined,
         label: object.name,
-        selected: _selected == key,
+        nodeKey: key,
         onToggle: () => _toggle(key),
-        onPointerDown: (e) => _press(
-          key,
-          e,
-          () => ref
-              .read(workspaceProvider.notifier)
-              .openTable(profile, object.name, schema: object.schema),
-        ),
+        onOpen: () => ref
+            .read(workspaceProvider.notifier)
+            .openTable(profile, object.name, schema: object.schema),
         onSecondaryTap: (at) => _objectMenu(at, profile, object),
       ),
     );
@@ -410,8 +563,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                 if (column.declaredType.isNotEmpty) column.declaredType,
                 if (column.notNull) 'not null',
               ].join(' '),
-              selected: _selected == columnKey,
-              onPointerDown: (e) => _press(columnKey, e, () {}),
+              nodeKey: columnKey,
             ),
           );
         }
@@ -440,9 +592,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         icon: Icons.folder_outlined,
         label: 'indexes',
         detail: '${indexes.length}',
-        selected: _selected == key,
+        nodeKey: key,
         onToggle: () => _toggle(key),
-        onPointerDown: (e) => _press(key, e, () => _toggle(key)),
       ),
     );
     if (!expanded) return;
@@ -455,34 +606,64 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           label: index.name,
           detail:
               '(${index.columns.join(', ')})${index.unique ? ' unique' : ''}',
-          selected: _selected == indexKey,
-          onPointerDown: (e) => _press(indexKey, e, () {}),
+          nodeKey: indexKey,
         ),
       );
     }
   }
 
+  /// A line that is not a node: loading, empty or an error. One row high,
+  /// like the nodes; an error too long for it shows whole in a tooltip.
   Widget _message(int level, String text, {bool isError = false}) {
     final theme = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.only(left: 12.0 + level * 16 + 20, top: 4, bottom: 4),
-      child: Text(
-        text,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: isError ? theme.colorScheme.error : null,
+      padding: EdgeInsets.only(left: 12.0 + level * 16 + 20),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Tooltip(
+          message: isError ? text : '',
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: isError ? theme.colorScheme.error : null,
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
+/// The tree's selection and focus, and its handler of clicks on rows.
+class _TreeScope extends InheritedWidget {
+  const _TreeScope({
+    required this.selected,
+    required this.focused,
+    required this.onPress,
+    required super.child,
+  });
+
+  final String? selected;
+  final bool focused;
+  final void Function(_TreeRow row, PointerDownEvent event) onPress;
+
+  static _TreeScope of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TreeScope>()!;
+
+  @override
+  bool updateShouldNotify(_TreeScope old) =>
+      old.selected != selected || old.focused != focused;
+}
+
 class _TreeRow extends StatelessWidget {
   const _TreeRow({
+    required this.nodeKey,
     required this.level,
     required this.icon,
     required this.label,
-    required this.selected,
-    required this.onPointerDown,
+    this.onOpen,
     this.expanded,
     this.detail,
     this.trailing,
@@ -490,6 +671,8 @@ class _TreeRow extends StatelessWidget {
     this.onSecondaryTap,
   });
 
+  /// Identifies the node across rebuilds, for the selection.
+  final String nodeKey;
   final int level;
 
   /// Null for a leaf.
@@ -500,9 +683,11 @@ class _TreeRow extends StatelessWidget {
 
   /// Shown right after the label.
   final Widget? trailing;
-  final bool selected;
   final VoidCallback? onToggle;
-  final void Function(PointerDownEvent event) onPointerDown;
+
+  /// What a double click or Enter does; without it they open or close the
+  /// node.
+  final VoidCallback? onOpen;
   final void Function(Offset globalPosition)? onSecondaryTap;
 
   @override
@@ -510,15 +695,22 @@ class _TreeRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final expanded = this.expanded;
+    final scope = _TreeScope.of(context);
+    final selected = scope.selected == nodeKey;
     return Listener(
-      onPointerDown: onPointerDown,
+      onPointerDown: (e) => scope.onPress(this, e),
       child: GestureDetector(
         onSecondaryTapDown: onSecondaryTap == null
             ? null
             : (d) => onSecondaryTap!(d.globalPosition),
         child: Container(
           height: 24,
-          color: selected ? colors.primary.withValues(alpha: 0.16) : null,
+          // Dimmer while another part of the window has the keyboard.
+          color: !selected
+              ? null
+              : scope.focused
+              ? colors.primary.withValues(alpha: 0.16)
+              : colors.onSurface.withValues(alpha: 0.08),
           padding: EdgeInsets.only(left: 4.0 + level * 16),
           child: Row(
             children: [

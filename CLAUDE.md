@@ -93,6 +93,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   text itself: assert on `controller.text`, not with `find.text`.
 - The workspace is a `FocusScope` inside its `Shortcuts`: a widget that drops the focus (the
   editor does on a click elsewhere) must not leave it above the shortcuts.
+- The editor drops its focus on a pointer press outside it, after anything that requested the
+  focus on the same press: a panel that takes the keyboard on a click requests it on release
+  (the database tree does).
 - `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
 - `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up

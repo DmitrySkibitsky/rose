@@ -1033,6 +1033,139 @@ void main() {
       expect(find.byIcon(Icons.functions), findsNWidgets(2));
     });
 
+    group('keyboard in the tree', () {
+      Finder inTree(String label) => find.descendant(
+        of: find.byType(ExplorerPanel),
+        matching: find.text(label),
+      );
+
+      bool isSelected(String label) => find
+          .ancestor(
+            of: inTree(label),
+            matching: find.byWidgetPredicate(
+              (w) => w is Container && w.color != null,
+            ),
+          )
+          .evaluate()
+          .isNotEmpty;
+
+      Future<void> key(WidgetTester tester, LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      testDesktop('a click in the tree takes the keyboard from the editor', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        expect(
+          FocusManager.instance.primaryFocus?.debugLabel,
+          isNot('database tree'),
+        );
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
+      });
+
+      testDesktop('arrows walk the tree, opening and closing nodes', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+
+        // Right opens a node and goes into it.
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('tables'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('people'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('id'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('indexes'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('people_name'), isTrue);
+
+        // Left goes to the parent, closing each node it leaves.
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(isSelected('indexes'), isTrue);
+        expect(inTree('people_name'), findsOneWidget);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(isSelected('people'), isTrue);
+        expect(inTree('people_name'), findsNothing);
+        expect(inTree('id'), findsOneWidget);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(isSelected('tables'), isTrue);
+        expect(inTree('id'), findsNothing);
+
+        // On a leaf, right goes on to the next row.
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('people'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('views'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowUp);
+        await key(tester, LogicalKeyboardKey.arrowUp);
+        expect(isSelected('tables'), isTrue);
+
+        // Enter does what a double click does.
+        await key(tester, LogicalKeyboardKey.enter);
+        expect(inTree('people'), findsNothing);
+      });
+
+      testDesktop('the list scrolls to the selected row', (tester) async {
+        fake.objects = [
+          for (var i = 0; i < 80; i++)
+            SchemaObject('table_$i', SchemaObjectKind.table),
+        ];
+        await pumpApp(tester);
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        for (var i = 0; i < 79; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        expect(isSelected('table_79'), isTrue);
+        final list = tester.getRect(
+          find.descendant(
+            of: find.byType(ExplorerPanel),
+            matching: find.byType(ListView),
+          ),
+        );
+        final row = tester.getRect(inTree('table_79'));
+        expect(list.top <= row.top && row.bottom <= list.bottom, isTrue);
+
+        for (var i = 0; i < 79; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        expect(isSelected('table_0'), isTrue);
+        final first = tester.getRect(inTree('table_0'));
+        expect(list.top <= first.top, isTrue);
+      });
+
+      testDesktop('Alt with an arrow still switches tabs from the tree', (
+        tester,
+      ) async {
+        final container = await pumpApp(tester);
+        container
+            .read(workspaceProvider.notifier)
+            .openTable(db.profiles().single, 'people');
+        await tester.pumpAndSettle();
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await tester.pumpAndSettle();
+        expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
+      });
+    });
+
     group('shown schemas', () {
       const mariadb = ConnectionProfile(
         id: 'mariadb:1',
