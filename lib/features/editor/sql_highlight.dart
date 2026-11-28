@@ -10,16 +10,12 @@ import '../../drivers/connection_profile.dart';
 /// Syntax highlighting for the SQL editor: the dialect's grammar, and a
 /// light or dark palette following the app theme.
 CodeHighlightTheme sqlHighlightTheme(DriverKind driver, Brightness brightness) {
-  final language = switch (driver) {
-    DriverKind.sqlite || DriverKind.mariadb => 'sql',
-    DriverKind.postgres => 'pgsql',
+  final (name, mode) = switch (driver) {
+    DriverKind.sqlite || DriverKind.mariadb => ('sql', langSql),
+    DriverKind.postgres => ('pgsql', langPgsql),
   };
   return CodeHighlightTheme(
-    languages: {
-      language: CodeHighlightThemeMode(
-        mode: driver == DriverKind.postgres ? langPgsql : langSql,
-      ),
-    },
+    languages: {name: CodeHighlightThemeMode(mode: mode)},
     theme: brightness == Brightness.dark ? atomOneDarkTheme : ideaTheme,
   );
 }

@@ -51,4 +51,14 @@ void main() {
       );
     });
   });
+
+  test('every server kind can be tested, and ids never collide', () {
+    for (final driver in DriverKind.values.where((d) => d.isServer)) {
+      expect(driver.versionQuery, isNotNull, reason: driver.label);
+    }
+    expect(
+      DriverKind.values.map((d) => d.idPrefix).toSet(),
+      hasLength(DriverKind.values.length),
+    );
+  });
 }

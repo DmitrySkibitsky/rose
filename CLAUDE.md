@@ -102,6 +102,18 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - The Linux window is shown from the first-frame callback (`my_application.cc`): if no frame is
   produced, no window appears.
 
+## Enums, not strings
+
+- A closed set of values (database kinds, menu actions, modes, formats) is an `enum`, never
+  string or int constants compared by value.
+- What belongs to each value (a label, a default, a flag such as `DriverKind.isServer`) is a
+  field of an enhanced enum, declared once with the value. No `driver == X ? 'a' : 'b'` and no
+  maps from values to data elsewhere.
+- Code in another layer that varies by value switches over the enum exhaustively (the analyzer
+  then flags a new value), instead of comparing with one value.
+- Strings stay only at the boundaries: text the user reads, SQL, what a server returns, and
+  storage (`enum.name`, parsed back with `values.asNameMap()`).
+
 ## Comments
 
 - A comment says **why**: a constraint, a workaround, a non-obvious invariant, a link to a bug or

@@ -39,7 +39,7 @@ Future<DatabaseConnection> openConnection(
       return PostgresConnection.open(
         PgTarget(
           host: profile.host!,
-          port: profile.port ?? 5432,
+          port: profile.port ?? profile.driver.defaultPort!,
           database: profile.database!,
           user: profile.user!,
           password: password ?? await _savedPassword(secrets, profile),
@@ -55,7 +55,7 @@ Future<DatabaseConnection> openConnection(
       return MariaDbConnection.open(
         MariaDbTarget(
           host: profile.host!,
-          port: profile.port ?? 3306,
+          port: profile.port ?? profile.driver.defaultPort!,
           database: profile.database,
           user: profile.user!,
           password: password ?? await _savedPassword(secrets, profile),

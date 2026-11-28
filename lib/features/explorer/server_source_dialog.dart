@@ -19,13 +19,6 @@ Future<void> showServerSourceDialog(
   builder: (_) => ServerSourceDialog(driver: driver, existing: existing),
 );
 
-/// The product name of a server kind, as the UI shows it.
-String serverProductName(DriverKind driver) => switch (driver) {
-  DriverKind.sqlite => 'SQLite',
-  DriverKind.postgres => 'PostgreSQL',
-  DriverKind.mariadb => 'MariaDB',
-};
-
 class ServerSourceDialog extends ConsumerStatefulWidget {
   const ServerSourceDialog({super.key, required this.driver, this.existing});
 
@@ -37,19 +30,17 @@ class ServerSourceDialog extends ConsumerStatefulWidget {
 }
 
 class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
-  bool get _postgres => widget.driver == DriverKind.postgres;
-
-  String get _product => serverProductName(widget.driver);
+  DriverKind get _driver => widget.driver;
 
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _host = TextEditingController(
     text: widget.existing?.host ?? 'localhost',
   );
   late final _port = TextEditingController(
-    text: '${widget.existing?.port ?? (_postgres ? 5432 : 3306)}',
+    text: '${widget.existing?.port ?? _driver.defaultPort}',
   );
   late final _database = TextEditingController(
-    text: widget.existing?.database ?? (_postgres ? 'postgres' : null),
+    text: widget.existing?.database ?? _driver.defaultDatabase,
   );
   late final _user = TextEditingController(text: widget.existing?.user);
   final _password = TextEditingController();
@@ -89,7 +80,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
       if (host.isEmpty) 'host',
       if (port == null) 'port',
       // A MariaDB session needs no default database.
-      if (database.isEmpty && _postgres) 'database',
+      if (database.isEmpty && _driver.requiresDatabase) 'database',
       if (user.isEmpty) 'user',
     ];
     if (missing.isNotEmpty) {
@@ -101,7 +92,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
     return ConnectionProfile(
       id:
           widget.existing?.id ??
-          '${_postgres ? 'pg' : widget.driver.name}:'
+          '${_driver.idPrefix}:'
               '${DateTime.now().microsecondsSinceEpoch}',
       name: name.isEmpty
           ? '$user@$host${database.isEmpty ? '' : '/$database'}'
@@ -112,7 +103,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
       database: database.isEmpty ? null : database,
       user: user,
       sslMode: _sslMode,
-      searchPath: schema.isEmpty || !_postgres ? null : schema,
+      searchPath: schema.isEmpty || !_driver.hasSearchPath ? null : schema,
       shownSchemas: widget.existing?.shownSchemas,
       lastUsed: widget.existing?.lastUsed,
     );
@@ -135,11 +126,8 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
         profile,
         password: _passwordToUse,
       );
-      final version = await queryAll(
-        connection,
-        _postgres ? 'SHOW server_version' : 'SELECT VERSION()',
-      );
-      _status = (true, 'Connected · $_product ${version.format(0, 0)}');
+      final version = await queryAll(connection, _driver.versionQuery!);
+      _status = (true, 'Connected · ${_driver.label} ${version.format(0, 0)}');
     } on SqlError catch (e) {
       _status = (false, e.message);
     } finally {
@@ -174,7 +162,11 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
     final theme = Theme.of(context);
     final status = _status;
     return AlertDialog(
-      title: Text(_editing ? 'Edit $_product source' : 'New $_product source'),
+      title: Text(
+        _editing
+            ? 'Edit ${_driver.label} source'
+            : 'New ${_driver.label} source',
+      ),
       content: SizedBox(
         width: 480,
         child: Column(
@@ -192,7 +184,9 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
             _field(
               _database,
               'Database',
-              hint: _postgres ? null : 'none: name tables with their database',
+              hint: _driver.requiresDatabase
+                  ? null
+                  : 'none: name tables with their database',
             ),
             Row(
               children: [
@@ -210,7 +204,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
             ),
             Row(
               children: [
-                if (_postgres) ...[
+                if (_driver.hasSearchPath) ...[
                   Expanded(
                     child: _field(_schema, 'Default schema', hint: 'public'),
                   ),

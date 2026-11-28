@@ -1,6 +1,71 @@
 import 'package:path/path.dart' as p;
 
-enum DriverKind { sqlite, postgres, mariadb }
+/// A kind of database, with what the rest of the app needs to know about
+/// it. Code that varies by kind beyond these fields switches over the enum
+/// exhaustively.
+enum DriverKind {
+  sqlite(label: 'SQLite', idPrefix: 'sqlite', schemaNoun: 'schemas'),
+  postgres(
+    label: 'PostgreSQL',
+    idPrefix: 'pg',
+    schemaNoun: 'schemas',
+    defaultPort: 5432,
+    defaultDatabase: 'postgres',
+    requiresDatabase: true,
+    hasSearchPath: true,
+    versionQuery: 'SHOW server_version',
+  ),
+  mariadb(
+    label: 'MariaDB',
+    idPrefix: 'mariadb',
+    schemaNoun: 'databases',
+    defaultPort: 3306,
+    databaseIsSchema: true,
+    versionQuery: 'SELECT VERSION()',
+  );
+
+  const DriverKind({
+    required this.label,
+    required this.idPrefix,
+    required this.schemaNoun,
+    this.defaultPort,
+    this.defaultDatabase,
+    this.requiresDatabase = false,
+    this.hasSearchPath = false,
+    this.databaseIsSchema = false,
+    this.versionQuery,
+  });
+
+  /// The product name, as the UI shows it.
+  final String label;
+
+  /// Starts the ids of its profiles (`pg:…`); saved, so it never changes.
+  final String idPrefix;
+
+  /// What its schemas are called in the UI, plural and lower case.
+  final String schemaNoun;
+
+  /// Null for a database in a file.
+  final int? defaultPort;
+
+  /// The database a new data source suggests.
+  final String? defaultDatabase;
+
+  /// A session cannot start without a database.
+  final bool requiresDatabase;
+
+  /// A profile can name a schema to put first on the search path.
+  final bool hasSearchPath;
+
+  /// Its databases are the tree's schemas, the profile's one the default.
+  final bool databaseIsSchema;
+
+  /// A query for the server's version, to test a connection.
+  final String? versionQuery;
+
+  /// Reached over the network, with a host, a user and a password.
+  bool get isServer => defaultPort != null;
+}
 
 /// How a connection to a database server uses TLS.
 enum SslMode {
@@ -39,7 +104,7 @@ class ConnectionProfile {
   /// A profile for a SQLite file, named after it.
   factory ConnectionProfile.sqliteFile(String path, {String? id}) =>
       ConnectionProfile(
-        id: id ?? 'sqlite:$path',
+        id: id ?? '${DriverKind.sqlite.idPrefix}:$path',
         name: p.basename(path),
         driver: DriverKind.sqlite,
         path: path,
@@ -76,7 +141,7 @@ class ConnectionProfile {
 
   /// The schema sessions start in, always shown in the tree: MariaDB's
   /// default database.
-  String? get defaultSchema => driver == DriverKind.mariadb ? database : null;
+  String? get defaultSchema => driver.databaseIsSchema ? database : null;
 
   /// The schemas to choose from: [listed] plus [defaultSchema], which a
   /// server may not list (e.g. a system database).

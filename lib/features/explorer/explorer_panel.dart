@@ -49,30 +49,29 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 
   Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
     final choice = await _showMenu(at, [
-      ('console', 'Open console'),
-      ('refresh', 'Refresh'),
-      if (profile.driver != DriverKind.sqlite) ('edit', 'Edit…'),
-      ('rename', 'Rename…'),
-      ('remove', 'Remove'),
+      for (final action in _ProfileAction.values)
+        if (action != _ProfileAction.edit || profile.driver.isServer) action,
     ]);
     if (!mounted) return;
     switch (choice) {
-      case 'edit':
+      case null:
+        break;
+      case _ProfileAction.edit:
         await showServerSourceDialog(
           context,
           driver: profile.driver,
           existing: profile,
         );
-      case 'console':
+      case _ProfileAction.console:
         ref.read(workspaceProvider.notifier).openConsole(profile);
-      case 'refresh':
+      case _ProfileAction.refresh:
         ref.invalidate(schemaConnectionProvider(profile.id));
-      case 'rename':
+      case _ProfileAction.rename:
         final name = await _askName(profile.name);
         if (name != null) {
           ref.read(profilesProvider.notifier).rename(profile.id, name);
         }
-      case 'remove':
+      case _ProfileAction.remove:
         ref.read(profilesProvider.notifier).remove(profile.id);
     }
   }
@@ -82,32 +81,31 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     ConnectionProfile profile,
     SchemaObject object,
   ) async {
-    final choice = await _showMenu(at, const [
-      ('data', 'Open data'),
-      ('console', 'Open console'),
-    ]);
+    final choice = await _showMenu(at, _ObjectAction.values);
     if (!mounted) return;
     final workspace = ref.read(workspaceProvider.notifier);
     switch (choice) {
-      case 'data':
+      case null:
+        break;
+      case _ObjectAction.data:
         workspace.openTable(profile, object.name, schema: object.schema);
-      case 'console':
+      case _ObjectAction.console:
         workspace.openConsole(profile);
     }
   }
 
-  Future<String?> _showMenu(Offset at, List<(String, String)> items) {
+  Future<T?> _showMenu<T extends _MenuAction>(Offset at, List<T> items) {
     final overlay =
         Overlay.of(context).context.findRenderObject()! as RenderBox;
-    return showMenu<String>(
+    return showMenu<T>(
       context: context,
       position: RelativeRect.fromRect(
         at & Size.zero,
         Offset.zero & overlay.size,
       ),
       items: [
-        for (final (value, label) in items)
-          PopupMenuItem(value: value, height: 32, child: Text(label)),
+        for (final item in items)
+          PopupMenuItem(value: item, height: 32, child: Text(item.label)),
       ],
     );
   }
@@ -164,32 +162,24 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                     onPressed: () => showSettingsDialog(context),
                     icon: const Icon(Icons.settings_outlined),
                   ),
-                  PopupMenuButton<String>(
+                  PopupMenuButton<DriverKind>(
                     tooltip: 'Add a data source',
                     iconSize: 18,
                     icon: const Icon(Icons.add),
-                    onSelected: (choice) => choice == 'sqlite'
-                        ? widget.onOpenFile()
-                        : showServerSourceDialog(
-                            context,
-                            driver: DriverKind.values.byName(choice),
+                    onSelected: (driver) => driver.isServer
+                        ? showServerSourceDialog(context, driver: driver)
+                        : widget.onOpenFile(),
+                    itemBuilder: (_) => [
+                      for (final driver in DriverKind.values)
+                        PopupMenuItem(
+                          value: driver,
+                          height: 32,
+                          child: Text(
+                            driver.isServer
+                                ? '${driver.label}…'
+                                : '${driver.label} file…  (Ctrl+O)',
                           ),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'sqlite',
-                        height: 32,
-                        child: Text('SQLite file…  (Ctrl+O)'),
-                      ),
-                      PopupMenuItem(
-                        value: 'postgres',
-                        height: 32,
-                        child: Text('PostgreSQL…'),
-                      ),
-                      PopupMenuItem(
-                        value: 'mariadb',
-                        height: 32,
-                        child: Text('MariaDB…'),
-                      ),
+                        ),
                     ],
                   ),
                 ],
@@ -230,7 +220,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       _TreeRow(
         level: 0,
         expanded: expanded,
-        icon: profile.driver != DriverKind.sqlite
+        icon: profile.driver.isServer
             ? Icons.dns_outlined
             : Icons.storage_outlined,
         label: profile.name,
@@ -591,16 +581,14 @@ class _SchemaCount extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Tooltip(
-      message: profile.driver == DriverKind.mariadb
-          ? 'Databases to show'
-          : 'Schemas to show',
+      message: 'Choose the ${profile.driver.schemaNoun} to show',
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
         onTap: () => showSchemaPicker(
           context,
           profileId: profile.id,
           choices: choices,
-          noun: profile.driver == DriverKind.mariadb ? 'databases' : 'schemas',
+          noun: profile.driver.schemaNoun,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -614,4 +602,32 @@ class _SchemaCount extends StatelessWidget {
       ),
     );
   }
+}
+
+/// An item of a context menu.
+abstract interface class _MenuAction {
+  String get label;
+}
+
+enum _ProfileAction implements _MenuAction {
+  console('Open console'),
+  refresh('Refresh'),
+  edit('Edit…'),
+  rename('Rename…'),
+  remove('Remove');
+
+  const _ProfileAction(this.label);
+
+  @override
+  final String label;
+}
+
+enum _ObjectAction implements _MenuAction {
+  data('Open data'),
+  console('Open console');
+
+  const _ObjectAction(this.label);
+
+  @override
+  final String label;
 }

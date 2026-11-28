@@ -11,7 +11,7 @@ Future<void> showSchemaPicker(
   BuildContext context, {
   required String profileId,
   required List<String> choices,
-  String noun = 'schemas',
+  required String noun,
 }) {
   // In the overlay's coordinates: the interface scale sits between the
   // screen and the navigator.
@@ -35,13 +35,14 @@ class SchemaPicker extends ConsumerStatefulWidget {
     super.key,
     required this.profileId,
     required this.choices,
-    this.noun = 'schemas',
+    required this.noun,
   });
 
   final String profileId;
   final List<String> choices;
 
-  /// What the choices are, for the headings: "schemas" or "databases".
+  /// What the choices are called, for the headings
+  /// ([DriverKind.schemaNoun]).
   final String noun;
 
   @override
