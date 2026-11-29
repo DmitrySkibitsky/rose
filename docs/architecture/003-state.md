@@ -111,6 +111,12 @@ category list and the tab column on the right.
   overwritten.
 - A pane shown in several places at once shares one size: every console's editor takes the
   height dragged in any of them.
+- The explorer and the tab column can also be hidden with a toggle in their band
+  (`PaneToggle`, `lib/app/pane_toggle.dart`) or a command (Alt+1, Alt+2 by default). The set
+  is saved as `pane_hidden.<name>` (`hiddenPanesProvider`). A hidden pane keeps its size and
+  slides under the window's edge: its inner edge stays in sight, toggle included, works as
+  before (tabs can be clicked by their icons), and casts a shadow over its neighbour. The
+  toggle therefore sits at the pane's inner edge of the band.
 
 The main window keeps its size, position and maximized state the same way
 (`lib/app/window_geometry.dart`, `linux/runner/window_geometry.cc`):

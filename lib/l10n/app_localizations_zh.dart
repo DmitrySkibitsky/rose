@@ -208,6 +208,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsButtonTooltip => '设置';
 
   @override
+  String get hideExplorerTooltip => '隐藏数据库树';
+
+  @override
+  String get showExplorerTooltip => '显示数据库树';
+
+  @override
+  String get hideTabColumnTooltip => '隐藏标签页';
+
+  @override
+  String get showTabColumnTooltip => '显示标签页';
+
+  @override
   String get allTabsTooltip => '所有标签页';
 
   @override
@@ -928,6 +940,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => '打开设置。';
+
+  @override
+  String get commandToggleExplorerTitle => '隐藏或显示数据库树';
+
+  @override
+  String get commandToggleExplorerDescription => '隐藏数据库树并保留其边缘可见，或重新显示。';
+
+  @override
+  String get commandToggleTabColumnTitle => '隐藏或显示标签页';
+
+  @override
+  String get commandToggleTabColumnDescription => '隐藏标签页列并保留其边缘可见，或重新显示。';
 
   @override
   String get commandZoomInTitle => '放大';

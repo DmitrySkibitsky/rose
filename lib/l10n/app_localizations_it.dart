@@ -230,6 +230,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsButtonTooltip => 'Impostazioni';
 
   @override
+  String get hideExplorerTooltip => 'Nascondi l’albero dei database';
+
+  @override
+  String get showExplorerTooltip => 'Mostra l’albero dei database';
+
+  @override
+  String get hideTabColumnTooltip => 'Nascondi le schede';
+
+  @override
+  String get showTabColumnTooltip => 'Mostra le schede';
+
+  @override
   String get allTabsTooltip => 'Tutte le schede';
 
   @override
@@ -974,6 +986,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Apre le impostazioni.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Nascondi o mostra l’albero dei database';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Nasconde l’albero dei database lasciandone visibile il bordo, o lo mostra di nuovo.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Nascondi o mostra le schede';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Nasconde la colonna delle schede lasciandone visibile il bordo, o la mostra di nuovo.';
 
   @override
   String get commandZoomInTitle => 'Ingrandisci';

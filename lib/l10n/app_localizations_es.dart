@@ -229,6 +229,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsButtonTooltip => 'Ajustes';
 
   @override
+  String get hideExplorerTooltip => 'Ocultar el árbol de bases de datos';
+
+  @override
+  String get showExplorerTooltip => 'Mostrar el árbol de bases de datos';
+
+  @override
+  String get hideTabColumnTooltip => 'Ocultar las pestañas';
+
+  @override
+  String get showTabColumnTooltip => 'Mostrar las pestañas';
+
+  @override
   String get allTabsTooltip => 'Todas las pestañas';
 
   @override
@@ -977,6 +989,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Abre los ajustes.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Ocultar o mostrar el árbol de bases de datos';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Oculta el árbol de bases de datos dejando visible su borde, o lo vuelve a mostrar.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Ocultar o mostrar las pestañas';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Oculta la columna de pestañas dejando visible su borde, o la vuelve a mostrar.';
 
   @override
   String get commandZoomInTitle => 'Acercar';

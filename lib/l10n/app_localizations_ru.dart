@@ -228,6 +228,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsButtonTooltip => 'Настройки';
 
   @override
+  String get hideExplorerTooltip => 'Скрыть дерево баз данных';
+
+  @override
+  String get showExplorerTooltip => 'Показать дерево баз данных';
+
+  @override
+  String get hideTabColumnTooltip => 'Скрыть вкладки';
+
+  @override
+  String get showTabColumnTooltip => 'Показать вкладки';
+
+  @override
   String get allTabsTooltip => 'Все вкладки';
 
   @override
@@ -981,6 +993,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Открывает настройки.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Скрыть или показать дерево баз данных';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Скрывает дерево баз данных, оставляя его край на виду, или показывает его снова.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Скрыть или показать вкладки';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Скрывает колонку вкладок, оставляя её край на виду, или показывает её снова.';
 
   @override
   String get commandZoomInTitle => 'Увеличить';

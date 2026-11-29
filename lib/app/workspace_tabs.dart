@@ -21,6 +21,7 @@ import 'app_theme.dart';
 import 'choice_menu.dart';
 import 'commands.dart';
 import 'controls.dart';
+import 'pane_toggle.dart';
 import 'panel.dart';
 import 'split_view.dart';
 import 'tab_focus.dart';
@@ -351,12 +352,13 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
           minSize: width,
           minRestSize: 300,
           first: content,
+          hiddenSize: PaneToggle.hiddenWidth,
           second: ColoredBox(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
             child: Panel(
-              header: const Align(
-                alignment: Alignment.centerRight,
-                child: _SettingsButton(),
+              headerPadding: const EdgeInsets.symmetric(horizontal: 4),
+              header: const Row(
+                children: [PaneToggle.tabColumn(), Spacer(), _SettingsButton()],
               ),
               body: _focusable(
                 _TabColumn(

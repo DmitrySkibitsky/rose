@@ -14,6 +14,7 @@ import '../state/session.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
+import 'pane_toggle.dart';
 import 'split_view.dart';
 import 'ui_scale.dart';
 import 'workspace_tabs.dart';
@@ -159,6 +160,10 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
             onInvoke: (_) => workspace.openSettings(),
           ),
           ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
+          TogglePaneIntent: CallbackAction<TogglePaneIntent>(
+            onInvoke: (intent) =>
+                ref.read(hiddenPanesProvider.notifier).toggle(intent.pane),
+          ),
         },
         // A scope of its own, inside the shortcuts: when a widget lets the
         // focus go (the editor does on a click elsewhere), it falls back
@@ -175,6 +180,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
                 minSize: 160,
                 minRestSize: 400,
                 first: ExplorerPanel(onOpenFile: _pickFile),
+                hiddenSize: PaneToggle.hiddenWidth,
                 second: const WorkspaceTabs(),
               ),
             ),

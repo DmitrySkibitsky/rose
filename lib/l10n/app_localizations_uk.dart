@@ -228,6 +228,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsButtonTooltip => 'Налаштування';
 
   @override
+  String get hideExplorerTooltip => 'Сховати дерево баз даних';
+
+  @override
+  String get showExplorerTooltip => 'Показати дерево баз даних';
+
+  @override
+  String get hideTabColumnTooltip => 'Сховати вкладки';
+
+  @override
+  String get showTabColumnTooltip => 'Показати вкладки';
+
+  @override
   String get allTabsTooltip => 'Усі вкладки';
 
   @override
@@ -979,6 +991,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Відкриває налаштування.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Сховати або показати дерево баз даних';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Ховає дерево баз даних, залишаючи його край на виду, або показує його знову.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Сховати або показати вкладки';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Ховає колонку вкладок, залишаючи її край на виду, або показує її знову.';
 
   @override
   String get commandZoomInTitle => 'Збільшити';

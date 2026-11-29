@@ -34,6 +34,8 @@ enum Pane {
   resultSidePanel;
 
   String get _storageKey => 'pane_size.$name';
+
+  String get _hiddenKey => 'pane_hidden.$name';
 }
 
 /// Sizes the user gave the panes, in logical pixels; a pane missing from
@@ -57,5 +59,28 @@ class PaneSizesNotifier extends Notifier<Map<Pane, double>> {
     if (state[pane] == size) return;
     ref.read(appDatabaseProvider).setSetting(pane._storageKey, '$size');
     state = {...state, pane: size};
+  }
+}
+
+/// Panes the user hid with their toggle; a hidden pane leaves a strip with
+/// the button that shows it again, and keeps its size for then.
+final hiddenPanesProvider = NotifierProvider<HiddenPanesNotifier, Set<Pane>>(
+  HiddenPanesNotifier.new,
+);
+
+class HiddenPanesNotifier extends Notifier<Set<Pane>> {
+  @override
+  Set<Pane> build() {
+    final db = ref.watch(appDatabaseProvider);
+    return {
+      for (final pane in Pane.values)
+        if (db.setting(pane._hiddenKey) == 'true') pane,
+    };
+  }
+
+  void toggle(Pane pane) {
+    final hidden = !state.contains(pane);
+    ref.read(appDatabaseProvider).setSetting(pane._hiddenKey, '$hidden');
+    state = hidden ? {...state, pane} : ({...state}..remove(pane));
   }
 }

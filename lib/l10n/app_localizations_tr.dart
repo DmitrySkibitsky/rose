@@ -227,6 +227,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsButtonTooltip => 'Ayarlar';
 
   @override
+  String get hideExplorerTooltip => 'Veritabanı ağacını gizle';
+
+  @override
+  String get showExplorerTooltip => 'Veritabanı ağacını göster';
+
+  @override
+  String get hideTabColumnTooltip => 'Sekmeleri gizle';
+
+  @override
+  String get showTabColumnTooltip => 'Sekmeleri göster';
+
+  @override
   String get allTabsTooltip => 'Tüm sekmeler';
 
   @override
@@ -965,6 +977,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Ayarları açar.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Veritabanı ağacını gizle veya göster';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Veritabanı ağacını kenarı görünür kalacak şekilde gizler veya yeniden gösterir.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Sekmeleri gizle veya göster';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Sekme sütununu kenarı görünür kalacak şekilde gizler veya yeniden gösterir.';
 
   @override
   String get commandZoomInTitle => 'Yakınlaştır';

@@ -227,6 +227,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsButtonTooltip => 'Ustawienia';
 
   @override
+  String get hideExplorerTooltip => 'Ukryj drzewo baz danych';
+
+  @override
+  String get showExplorerTooltip => 'Pokaż drzewo baz danych';
+
+  @override
+  String get hideTabColumnTooltip => 'Ukryj karty';
+
+  @override
+  String get showTabColumnTooltip => 'Pokaż karty';
+
+  @override
   String get allTabsTooltip => 'Wszystkie karty';
 
   @override
@@ -979,6 +991,20 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Otwiera ustawienia.';
+
+  @override
+  String get commandToggleExplorerTitle => 'Ukryj lub pokaż drzewo baz danych';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Ukrywa drzewo baz danych, zostawiając widoczną jego krawędź, lub pokazuje je ponownie.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Ukryj lub pokaż karty';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Ukrywa kolumnę kart, zostawiając widoczną jej krawędź, lub pokazuje ją ponownie.';
 
   @override
   String get commandZoomInTitle => 'Powiększ';

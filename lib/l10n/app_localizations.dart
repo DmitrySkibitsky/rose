@@ -490,6 +490,30 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsButtonTooltip;
 
+  /// No description provided for @hideExplorerTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the database tree'**
+  String get hideExplorerTooltip;
+
+  /// No description provided for @showExplorerTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the database tree'**
+  String get showExplorerTooltip;
+
+  /// No description provided for @hideTabColumnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the tabs'**
+  String get hideTabColumnTooltip;
+
+  /// No description provided for @showTabColumnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the tabs'**
+  String get showTabColumnTooltip;
+
   /// No description provided for @allTabsTooltip.
   ///
   /// In en, this message translates to:
@@ -1695,6 +1719,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens the settings.'**
   String get commandOpenSettingsDescription;
+
+  /// No description provided for @commandToggleExplorerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide or show the database tree'**
+  String get commandToggleExplorerTitle;
+
+  /// No description provided for @commandToggleExplorerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides the database tree, leaving its edge in sight, or shows it again.'**
+  String get commandToggleExplorerDescription;
+
+  /// No description provided for @commandToggleTabColumnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide or show the tabs'**
+  String get commandToggleTabColumnTitle;
+
+  /// No description provided for @commandToggleTabColumnDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides the tab column, leaving its edge in sight, or shows it again.'**
+  String get commandToggleTabColumnDescription;
 
   /// No description provided for @commandZoomInTitle.
   ///

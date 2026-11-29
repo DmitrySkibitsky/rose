@@ -215,6 +215,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsButtonTooltip => '설정';
 
   @override
+  String get hideExplorerTooltip => '데이터베이스 트리 숨기기';
+
+  @override
+  String get showExplorerTooltip => '데이터베이스 트리 표시';
+
+  @override
+  String get hideTabColumnTooltip => '탭 숨기기';
+
+  @override
+  String get showTabColumnTooltip => '탭 표시';
+
+  @override
   String get allTabsTooltip => '모든 탭';
 
   @override
@@ -937,6 +949,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => '설정을 엽니다.';
+
+  @override
+  String get commandToggleExplorerTitle => '데이터베이스 트리 숨기기/표시';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      '데이터베이스 트리를 가장자리만 남기고 숨기거나 다시 표시합니다.';
+
+  @override
+  String get commandToggleTabColumnTitle => '탭 숨기기/표시';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      '탭 열을 가장자리만 남기고 숨기거나 다시 표시합니다.';
 
   @override
   String get commandZoomInTitle => '확대';

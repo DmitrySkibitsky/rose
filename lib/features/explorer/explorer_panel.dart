@@ -10,6 +10,7 @@ import '../../app/app_theme.dart';
 import '../../app/branding.dart';
 import '../../app/choice_menu.dart';
 import '../../app/controls.dart';
+import '../../app/pane_toggle.dart';
 import '../../app/panel.dart';
 import '../../core/fuzzy_match.dart';
 import '../../drivers/connection_profile.dart';
@@ -545,6 +546,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                   ),
               ],
             ),
+            const PaneToggle.explorer(),
           ],
         ),
         body: profiles.isEmpty

@@ -228,6 +228,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsButtonTooltip => 'Paramètres';
 
   @override
+  String get hideExplorerTooltip => 'Masquer l’arborescence des bases';
+
+  @override
+  String get showExplorerTooltip => 'Afficher l’arborescence des bases';
+
+  @override
+  String get hideTabColumnTooltip => 'Masquer les onglets';
+
+  @override
+  String get showTabColumnTooltip => 'Afficher les onglets';
+
+  @override
   String get allTabsTooltip => 'Tous les onglets';
 
   @override
@@ -975,6 +987,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Ouvre les paramètres.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Masquer ou afficher l’arborescence des bases';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Masque l’arborescence des bases en laissant son bord visible, ou l’affiche à nouveau.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Masquer ou afficher les onglets';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Masque la colonne des onglets en laissant son bord visible, ou l’affiche à nouveau.';
 
   @override
   String get commandZoomInTitle => 'Zoom avant';

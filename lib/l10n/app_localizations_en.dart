@@ -225,6 +225,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsButtonTooltip => 'Settings';
 
   @override
+  String get hideExplorerTooltip => 'Hide the database tree';
+
+  @override
+  String get showExplorerTooltip => 'Show the database tree';
+
+  @override
+  String get hideTabColumnTooltip => 'Hide the tabs';
+
+  @override
+  String get showTabColumnTooltip => 'Show the tabs';
+
+  @override
   String get allTabsTooltip => 'All tabs';
 
   @override
@@ -963,6 +975,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Opens the settings.';
+
+  @override
+  String get commandToggleExplorerTitle => 'Hide or show the database tree';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Hides the database tree, leaving its edge in sight, or shows it again.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Hide or show the tabs';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Hides the tab column, leaving its edge in sight, or shows it again.';
 
   @override
   String get commandZoomInTitle => 'Zoom in';

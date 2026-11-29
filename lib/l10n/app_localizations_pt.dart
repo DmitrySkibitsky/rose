@@ -226,6 +226,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsButtonTooltip => 'Configurações';
 
   @override
+  String get hideExplorerTooltip => 'Ocultar a árvore de bancos de dados';
+
+  @override
+  String get showExplorerTooltip => 'Mostrar a árvore de bancos de dados';
+
+  @override
+  String get hideTabColumnTooltip => 'Ocultar as abas';
+
+  @override
+  String get showTabColumnTooltip => 'Mostrar as abas';
+
+  @override
   String get allTabsTooltip => 'Todas as abas';
 
   @override
@@ -966,6 +978,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Abre as configurações.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Ocultar ou mostrar a árvore de bancos de dados';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Oculta a árvore de bancos de dados deixando a borda visível, ou a mostra novamente.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Ocultar ou mostrar as abas';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Oculta a coluna de abas deixando a borda visível, ou a mostra novamente.';
 
   @override
   String get commandZoomInTitle => 'Aumentar zoom';

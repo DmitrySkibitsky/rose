@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
+import '../state/pane_sizes.dart';
 
 /// User commands. Widgets bind them to behaviour with [Actions]; the keys
 /// come from the [Keymap] through [shortcutsOf], so one command serves the
@@ -75,6 +76,13 @@ class OpenSettingsIntent extends Intent {
   const OpenSettingsIntent();
 }
 
+/// Hides [pane], or shows it again.
+class TogglePaneIntent extends Intent {
+  const TogglePaneIntent(this.pane);
+
+  final Pane pane;
+}
+
 /// Makes the whole interface larger (`+1`), smaller (`-1`) or resets it
 /// (`0`).
 class ZoomIntent extends Intent {
@@ -96,6 +104,8 @@ Intent intentOf(Command command) => switch (command) {
   Command.openHistory => const OpenHistoryIntent(),
   Command.refreshSchema => const RefreshSchemaIntent(),
   Command.openSettings => const OpenSettingsIntent(),
+  Command.toggleExplorer => const TogglePaneIntent(Pane.explorer),
+  Command.toggleTabColumn => const TogglePaneIntent(Pane.tabColumn),
   Command.zoomIn => const ZoomIntent(1),
   Command.zoomOut => const ZoomIntent(-1),
   Command.zoomReset => const ZoomIntent(0),

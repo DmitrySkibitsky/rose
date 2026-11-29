@@ -338,6 +338,12 @@ enum Command {
   openSettings(CommandScope.workspace, [
     KeyCombo(ShortcutKey.s, control: true, alt: true),
   ]),
+  toggleExplorer(CommandScope.workspace, [
+    KeyCombo(ShortcutKey.digit1, alt: true),
+  ]),
+  toggleTabColumn(CommandScope.workspace, [
+    KeyCombo(ShortcutKey.digit2, alt: true),
+  ]),
   zoomIn(CommandScope.workspace, [
     KeyCombo(ShortcutKey.equal, control: true),
     KeyCombo(ShortcutKey.equal, control: true, shift: true),

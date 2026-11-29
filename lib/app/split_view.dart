@@ -22,6 +22,7 @@ class SplitView extends ConsumerStatefulWidget {
     this.fixedSecond = false,
     this.minSize = 120,
     this.minRestSize = 120,
+    this.hiddenSize,
   });
 
   final Pane pane;
@@ -42,6 +43,11 @@ class SplitView extends ConsumerStatefulWidget {
 
   /// Smallest size of the other pane.
   final double minRestSize;
+
+  /// How much of the fixed pane stays in sight while [pane] is hidden
+  /// (`hiddenPanesProvider`), in logical pixels; null for a pane that
+  /// cannot be hidden.
+  final double? hiddenSize;
 
   @override
   ConsumerState<SplitView> createState() => _SplitViewState();
@@ -89,6 +95,10 @@ class _SplitViewState extends ConsumerState<SplitView> {
     final horizontal = widget.axis == Axis.horizontal;
     final colors = Theme.of(context).colorScheme;
     final saved = ref.watch(paneSizesProvider.select((s) => s[widget.pane]));
+    final strip =
+        ref.watch(hiddenPanesProvider.select((s) => s.contains(widget.pane)))
+        ? widget.hiddenSize
+        : null;
     return LayoutBuilder(
       builder: (context, constraints) {
         final total = horizontal ? constraints.maxWidth : constraints.maxHeight;
@@ -144,14 +154,47 @@ class _SplitViewState extends ConsumerState<SplitView> {
           ),
         );
 
+        // A hidden pane keeps its size and slides under the window's edge:
+        // the strip left in sight is its edge next to the other pane, and
+        // works as the pane does. Only what is in sight takes the pointer.
+        // The tree has the same structure either way, so the pane keeps its
+        // state.
         Widget fixed(Widget child) => SizedBox(
-          width: horizontal ? size : null,
-          height: horizontal ? null : size,
-          child: child,
+          width: horizontal ? strip ?? size : null,
+          height: horizontal ? null : strip ?? size,
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: switch ((horizontal, widget.fixedSecond)) {
+                (true, false) => Alignment.centerRight,
+                (true, true) => Alignment.centerLeft,
+                (false, false) => Alignment.bottomCenter,
+                (false, true) => Alignment.topCenter,
+              },
+              minWidth: horizontal ? size : null,
+              maxWidth: horizontal ? size : null,
+              minHeight: horizontal ? null : size,
+              maxHeight: horizontal ? null : size,
+              child: child,
+            ),
+          ),
         );
+        Widget rest(Widget child) => Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              child,
+              if (strip != null)
+                _HiddenPaneShadow(
+                  axis: widget.axis,
+                  fromEnd: widget.fixedSecond,
+                ),
+            ],
+          ),
+        );
+        final between = strip == null ? handle : const SizedBox.shrink();
         final children = widget.fixedSecond
-            ? [Expanded(child: widget.first), handle, fixed(widget.second)]
-            : [fixed(widget.first), handle, Expanded(child: widget.second)];
+            ? [rest(widget.first), between, fixed(widget.second)]
+            : [fixed(widget.first), between, rest(widget.second)];
         return horizontal
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,6 +205,52 @@ class _SplitViewState extends ConsumerState<SplitView> {
                 children: children,
               );
       },
+    );
+  }
+}
+
+/// A shadow cast over the other pane by the strip of a hidden pane, which
+/// tells that something is folded away at that edge.
+class _HiddenPaneShadow extends StatelessWidget {
+  const _HiddenPaneShadow({required this.axis, required this.fromEnd});
+
+  static const _depth = 10.0;
+
+  final Axis axis;
+
+  /// The strip is after the pane: right of it or below it.
+  final bool fromEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final horizontal = axis == Axis.horizontal;
+    final shadow = Theme.of(context).colorScheme.shadow;
+    final edge = switch ((horizontal, fromEnd)) {
+      (true, false) => Alignment.centerLeft,
+      (true, true) => Alignment.centerRight,
+      (false, false) => Alignment.topCenter,
+      (false, true) => Alignment.bottomCenter,
+    };
+    return IgnorePointer(
+      child: Align(
+        alignment: edge,
+        child: SizedBox(
+          width: horizontal ? _depth : double.infinity,
+          height: horizontal ? double.infinity : _depth,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: edge,
+                end: Alignment(-edge.x, -edge.y),
+                colors: [
+                  shadow.withValues(alpha: 0.35),
+                  shadow.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
