@@ -515,8 +515,14 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               excludeFromSemantics: true,
             ),
             const SizedBox(width: 8),
-            Text(appName, style: theme.textTheme.titleSmall),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                appName,
+                style: theme.textTheme.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             MenuButton<DriverKind>(
               tooltip: context.l10n.addDataSourceTooltip,
               icon: const Icon(Icons.add),
