@@ -1,0 +1,159 @@
+# App state
+
+Part of the [architecture notes](README.md).
+
+## State: Riverpod
+
+The app state lives in Riverpod providers.
+
+- Resources form a dependency graph: profile → connection → catalog → table data. Providers with
+  `family` model it directly (`catalogProvider(connectionId)`), `AsyncValue` covers loading and
+  errors, and auto-dispose closes a connection nobody uses any more.
+- Notifiers hold behaviour (`QueryTabNotifier.run()`); widgets only `ref.watch` and call methods.
+- Providers are written by hand, without code generation, until the boilerplate becomes a
+  problem; adding `riverpod_generator` later is a mechanical change.
+- `core`, `drivers` and `grid` never import Riverpod. The grid takes its data and controllers
+  as constructor arguments, as it does now.
+- Tests override providers (`ProviderContainer(overrides: …)`) with fakes instead of mocking
+  drivers.
+
+As built in M3 (`lib/state/`):
+
+| Provider | Holds |
+|----------|-------|
+| `appDatabaseProvider` | the local app database; `main` overrides it |
+| `profilesProvider` | saved data sources, most recently used first |
+| `settingsProvider` | interface language, theme, the light and dark colour schemes, the high-contrast mode, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
+| `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
+| `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
+| `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
+| `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
+| `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
+| `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
+| `paneSizesProvider` | the sizes the user dragged the panes to ([Pane sizes](#pane-sizes)) |
+| `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
+| `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |
+
+A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
+connection); schema providers auto-dispose when their branch of the tree collapses.
+
+## Tabs
+
+Tabs sit in a column on the right (the default) or in a row on top (a setting). The row
+scrolls with the mouse wheel, brings the active tab into view and ends in a menu of every tab
+and the settings button, which tabs that do not fit pass under; it builds every tile, so any
+tab can be scrolled to. Over the column, a block as high as a table tab's toolbar, so that
+their lines meet, holds the settings button at its right end; the block stays when no tab is
+open. The column starts as wide as the first tab's
+title needs (until it is resized, [Pane sizes](#pane-sizes)) and cannot be made narrower; longer titles are cut and show in full in a tooltip.
+A table tab names its schema only when its data source shows more than one
+(`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
+The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
+the titles (`lib/features/search/speed_search.dart`, shared with the tree), Enter hands the
+keyboard to the content. The column's tabs, like the tree, have a search field over them,
+always shown; it shows the same search, and Up, Down, Enter and Escape work in it as in the
+list, which a press on does not end the search. While they search, the column shows only the matching tabs and the tree only the matching
+rows among those loaded, with the nodes they are in; rows that stick at the top of the tree
+join its field, which loses its bottom corners;
+a tab dragged among them takes the place of the one it is dropped on. A search ends when the
+keyboard leaves the tabs. The tabs' content sits under a `GlobalKey`, so switching the placement moves it with its state
+(an editor's text, a fetched result) instead of rebuilding it; each tab's content has one too,
+so a tab keeps its state when it changes place.
+Dragging a tab moves it, in the row and in the column: the tab becomes active, a copy of it
+follows the pointer above the others, the tabs in between step aside, and the move happens on
+release. A drag starts only after 6 pixels, so a click that shakes a little still activates or
+closes a tab.
+
+## Session
+
+The app opens as it was closed: the same tabs in the same order, the same one active, each
+console with its text and selection, each table tab with its WHERE and ORDER BY, and the
+database tree with the same nodes open, the same one selected and scrolled to the same place.
+
+- The tabs are saved in the app database (`session_tabs`, the active one in the settings as
+  `session.active_tab`) on every change of the tab list, by `WorkspaceNotifier`; a tab keeps its
+  id, so a console's text stays with its row. Tabs of a data source removed since are dropped.
+  A table's query console keeps its table (`queryConsole`). A table tab's panel and what it
+  showed are not kept.
+- A console's text and selection, and the tree's state (`session.tree`, JSON) change on every
+  key or scroll step, so they go through `SessionWriter`: written once they rest for 500 ms,
+  and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
+  Linux embedder calls on the window's `delete-event`) and when a console's tab closes.
+- A saved console never starts with the example query, even when its saved text is empty.
+- A table tab keeps the WHERE and ORDER BY it last applied (`QueryTabNotifier.setFilter`), not
+  text typed and never applied: the tab opens showing the rows it showed, and a half-written
+  condition does not fail the first query.
+- Restored tabs connect when they are first shown, not on start: ten tabs left open on servers
+  would otherwise open ten connections at once and query every table tab's table. Results are
+  not saved: a table tab reads its first page again, a console shows no result until it runs.
+- The tree's scroll is saved as the node at the top of the list and how far the list was
+  scrolled past it, with the pixel offset for when the node is gone. Open nodes load one level
+  at a time, so the tree scrolls to it again on every frame until nothing above the node is
+  loading and the list is long enough; a click, the wheel or a key in the tree stops that.
+  Restoring open nodes opens the schema connections of their data sources on start.
+- A start-up argument naming a data source with a console left open shows that console instead
+  of opening another, so a launcher that always passes the same file does not pile them up.
+
+## Pane sizes
+
+Every block the user can resize keeps its size between sessions, the main window included.
+Inside the window these are the panes split by a draggable divider (`SplitView`,
+`lib/app/split_view.dart`): the explorer's width, the console editor's height, the settings'
+category list and the tab column on the right.
+
+- Each such pane is a value of `Pane` (`lib/state/pane_sizes.dart`), and `SplitView` requires
+  one, so a new divider cannot be added without a saved size. A new resizable block of another
+  kind follows the same rule: a `Pane` value, its size in `paneSizesProvider`.
+- The size is saved in the app database's settings (`pane_size.<name>`, logical pixels) when a
+  drag ends, not on every move. What is saved is the size shown, after the minimums.
+- A pane that was never resized has its default from the call site. The minimums still apply
+  to a saved size, so a size saved in a larger window fits a smaller one without being
+  overwritten.
+- A pane shown in several places at once shares one size: every console's editor takes the
+  height dragged in any of them.
+
+The main window keeps its size, position and maximized state the same way
+(`lib/app/window_geometry.dart`, `linux/runner/window_geometry.cc`):
+
+- Before `runApp`, the app hands the saved geometry to the runner over `rosebase/window`. The
+  window is shown only on the first frame (`my_application.cc`), so it opens in place. The grid
+  lab and the benchmarks skip this and keep the default 1280×720, so their reports compare.
+- The runner reports a change once the window has rested for 300 ms, and at once when the
+  window is closed; the app saves it in the settings (`window_x`, `window_y`, `window_width`,
+  `window_height`, `window_maximized`), in the desktop's window coordinates.
+- While the desktop places the window (maximized, tiled, full screen), only the maximized flag
+  is reported: the last size of its own stays saved to restore when the window is restored.
+- A saved position is used only when at least 100×50 of the window falls on a monitor's work
+  area, so a window saved on a monitor that is gone does not open out of reach.
+- The desktop has the last word: a tiling compositor (niri, for one) gives the window its
+  column's size whatever is restored, and under XWayland it never sees a position.
+
+## Settings
+
+The settings open in a tab (`SettingsTab`, at most one; Ctrl+Alt+S or the gear by the tabs):
+the chosen category's settings on the left, a search field over the categories on the right,
+by the tabs and the settings button.
+Every change applies and is saved at once. Each setting is a `SettingEntry` in
+`lib/features/settings/settings_catalog.dart`: its category, title, description, the values its
+control offers and keywords it never shows, all in the interface language. A search keeps the
+settings in which every word occurs in any of those (or in the category's name), in the
+interface language or in English, hides the categories left without one and marks the words
+in titles and descriptions; a new setting is an entry there.
+
+The light and the dark theme each have a colour scheme of their own; each picker offers only
+the schemes of its brightness. A scheme (`ColorTheme`, `lib/state/color_themes.dart`) is a
+`Palette` of a few colours from the scheme's published palette: background, panels, text,
+muted text, borders, accent, selection, error and eight syntax colours. `appTheme`
+(`lib/app/app_theme.dart`) derives the Material `ColorScheme` from it (the surface ladder is
+mixed from the background, the panel and the text; roles a palette does not name come from a
+scheme seeded with the accent) and hands the syntax colours to the SQL editor as the
+`CodeColors` theme extension. The grid takes its colours from the `ColorScheme`, so it needs
+nothing of its own. A new scheme is a new value of the enum.
+
+The **High contrast** switch applies to whichever schemes are picked, instead of being a
+scheme of its own: `Palette.contrasted` keeps the background and the panel and moves every
+colour drawn on them away from them in lightness, with its hue, until it reaches a WCAG
+contrast ratio against both: 12:1 for text, 7:1 for muted text, syntax colours and errors,
+4.5:1 for comments and the accent, 3:1 for borders. A colour that already has it stays, so the
+High Contrast schemes barely change. Where a mid-grey panel makes a ratio unreachable, the
+colour ends at black or white.

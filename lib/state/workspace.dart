@@ -166,7 +166,7 @@ final workspaceProvider = NotifierProvider<WorkspaceNotifier, Workspace>(
 );
 
 /// The open tabs are saved on every change and opened again in the next
-/// session (`docs/architecture.md#session`).
+/// session (`docs/architecture/003-state.md#session`).
 class WorkspaceNotifier extends Notifier<Workspace> {
   int _lastId = 0;
 

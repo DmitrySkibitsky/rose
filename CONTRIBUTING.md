@@ -13,7 +13,7 @@ Requirements, commands and environment notes are in [docs/development.md](docs/d
   the visible range and creates no widget per cell.
 - **The grid knows only `TableData`.** Nothing under `lib/grid/` depends on a database driver;
   `lib/core/` imports no Flutter. The design behind these rules is in
-  [docs/architecture.md](docs/architecture.md).
+  [docs/architecture/](docs/architecture/README.md).
 
 ## Workflow
 

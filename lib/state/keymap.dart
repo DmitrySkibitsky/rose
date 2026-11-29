@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart' show ShortcutActivator;
 
 /// A key a shortcut can end with. Shortcuts match the key's position
 /// ([physical]), and every key is named by its US-layout label, whatever
-/// layout is active (`docs/architecture.md#commands-and-shortcuts`).
+/// layout is active (`docs/architecture/004-interface.md#commands-and-shortcuts`).
 enum ShortcutKey {
   a(PhysicalKeyboardKey.keyA, LogicalKeyboardKey.keyA, 'A'),
   b(PhysicalKeyboardKey.keyB, LogicalKeyboardKey.keyB, 'B'),

@@ -2,7 +2,7 @@
 
 A desktop database client in Flutter, Linux first; the goal is a data grid that stays fast on
 very wide and long result sets. Requirements, commands and environment notes:
-`docs/development.md` and `make help`. Design decisions: `docs/architecture.md`.
+`docs/development.md` and `make help`. Design decisions: `docs/architecture/` (index in `README.md`).
 
 ## Rules
 
@@ -64,7 +64,7 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   proportional spacing.
 - Pending edits live beside the rows (`EditedTable` in `lib/core/table_edits.dart`), never in
   the fetched columns; the grid only tints cells and opens a cell editor. Design and the
-  one-row-per-statement rule: `docs/architecture.md#editing-data`.
+  one-row-per-statement rule: `docs/architecture/005-editing.md#editing-data`.
 - The cell editor is outside the grid's `Focus`: key events bubble up the focus chain, and the
   grid's arrow keys would otherwise take them from the text field.
 - `paints` matchers: a `Paint` keeps its colour as float32, so compare `color.toARGB32()`, not
@@ -79,8 +79,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   port directly, the receiving UI isolate would copy every list and string.
 - Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
   statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
-  errors) are in `docs/architecture.md#drivers`.
-- App state is in Riverpod providers under `lib/state/` (table in `docs/architecture.md`).
+  errors) are in `docs/architecture/002-drivers.md#drivers`.
+- App state is in Riverpod providers under `lib/state/` (table in `docs/architecture/003-state.md`).
   `state` never imports `features`. Providers cannot change while the widget tree builds: start
   work from `initState` in a post-frame callback.
 - Tabs live in an `IndexedStack`; hidden ones are wrapped in `ExcludeFocus`. The active
@@ -107,27 +107,27 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Every drop-down, popup or context menu is a `showChoiceMenu` (`MenuButton`, `SelectBox`,
   `SelectField` in `lib/app/choice_menu.dart`), never `PopupMenuButton`, `DropdownButton` or
   `showMenu`: it opens under its widget and searches as the user types
-  (`docs/architecture.md#visual-style`).
+  (`docs/architecture/004-interface.md#visual-style`).
 - Every error, warning or notice the user is shown is an `Alert` (`lib/app/alert.dart`): in
   place, `dense` in a list row, or `showAlert` instead of a plain `SnackBar`; never text in the
-  error colour (`docs/architecture.md#visual-style`).
+  error colour (`docs/architecture/004-interface.md#visual-style`).
 - Every pane is a `Panel` (`lib/app/panel.dart`): header band, line, body with `Panel.inset`.
   Build new panes and toolbars from it instead of setting heights and paddings by hand, so that
-  lines and first items of neighbouring panes stay level (`docs/architecture.md#visual-style`).
+  lines and first items of neighbouring panes stay level (`docs/architecture/004-interface.md#visual-style`).
 - Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
   size `paneSizesProvider` saves; the main window's geometry goes through `WindowGeometry`
-  (`docs/architecture.md#pane-sizes`).
+  (`docs/architecture/003-state.md#pane-sizes`).
 - The tabs, each console's text and the tree's open nodes and scroll are restored on start
-  (`docs/architecture.md#session`). What changes on every key or scroll step is written through
+  (`docs/architecture/003-state.md#session`). What changes on every key or scroll step is written through
   `SessionWriter`, which also writes on exit; a restored tab connects when it is first shown.
-- Shortcuts come from the keymap (`lib/state/keymap.dart`, `docs/architecture.md#commands-and-shortcuts`):
+- Shortcuts come from the keymap (`lib/state/keymap.dart`, `docs/architecture/004-interface.md#commands-and-shortcuts`):
   a command is a `Command` value with its defaults, matched by physical key and named by
   its US-layout keys. Never write a command's keys into an interface string or a
   `SingleActivator`; tooltips take them from `keymapProvider`.
 - `main.dart` opens the workspace; the grid lab needs `ROSEBASE_LAB=true` (or a lab start-up
   option such as `ROSEBASE_AUTOBENCH`).
 - Interface text lives in `lib/l10n/app_en.arb` and its translations, read with `context.l10n`;
-  a new string gets a key in every `app_*.arb` (`docs/architecture.md#localization`). Layers
+  a new string gets a key in every `app_*.arb` (`docs/architecture/004-interface.md#localization`). Layers
   below `features` return types, not text, for what the user is told.
 - `package:flutter/material.dart` is deprecated since Flutter 3.47: import
   `package:material_ui/material_ui.dart`.
@@ -151,7 +151,7 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - A comment says **why**: a constraint, a workaround, a non-obvious invariant, a link to a bug or
   spec. If the name and the type already say it, write no comment.
 - No references to DataGrip (or any other product) in code, comments or tests: it is the UI/UX
-  reference for design decisions, recorded in `docs/architecture.md`, not a justification in
+  reference for design decisions, recorded in `docs/architecture/README.md`, not a justification in
   the code.
 - No history: no "stage N", "previously", "now", "fixed", "new". Git keeps history.
 - One explanation, one place. A decision is explained where it is made, not in every file it

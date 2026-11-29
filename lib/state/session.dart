@@ -9,7 +9,7 @@ import 'profiles.dart';
 /// Writes what changes often (a console's text, the tree's scroll) to the
 /// app database once it has rested for [delay], and everything still
 /// pending on [flush]: when the app exits and when the provider is
-/// disposed (`docs/architecture.md#session`).
+/// disposed (`docs/architecture/003-state.md#session`).
 final sessionWriterProvider = Provider<SessionWriter>((ref) {
   final writer = SessionWriter();
   ref.onDispose(writer.flush);

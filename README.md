@@ -8,6 +8,6 @@ streamed into the grid, settings including an interface scale.
 
 Quick start with Nix: `direnv allow` (or `nix develop`), then `make run-demo`.
 
-- Architecture: [docs/architecture.md](docs/architecture.md)
+- Architecture: [docs/architecture/](docs/architecture/README.md)
 - Development, commands and benchmark: [docs/development.md](docs/development.md)
 - Rules for changes and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)

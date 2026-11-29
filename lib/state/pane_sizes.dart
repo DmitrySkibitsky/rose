@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'profiles.dart';
 
 /// The panes the user resizes with a divider; each keeps its size between
-/// sessions (`docs/architecture.md#pane-sizes`).
+/// sessions (`docs/architecture/003-state.md#pane-sizes`).
 enum Pane {
   /// The width of the database explorer left of the tabs.
   explorer,

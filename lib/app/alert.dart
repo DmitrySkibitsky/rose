@@ -23,7 +23,7 @@ enum AlertKind {
 
 /// A message to the user in a rounded frame tinted by its [kind], with the
 /// kind's icon: every error, warning and notice the app shows is one
-/// (`docs/architecture.md#visual-style`).
+/// (`docs/architecture/004-interface.md#visual-style`).
 ///
 /// [dense] fits a line of a list, such as a row of the database tree: one
 /// line, cut with an ellipsis, the whole message in a tooltip.

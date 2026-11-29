@@ -69,7 +69,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   @override
   void initState() {
     super.initState();
-    // The filter applied in the last session (`docs/architecture.md#session`).
+    // The filter applied in the last session
+    // (`docs/architecture/003-state.md#session`).
     final filter = ref.read(queryTabProvider(widget.tab.id)).filter;
     _where.text = filter.where;
     _orderBy.text = filter.orderBy;

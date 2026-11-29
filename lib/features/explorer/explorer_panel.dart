@@ -75,7 +75,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       math.min(5, math.max(1, viewport ~/ (3 * _rowHeight)));
 
   /// The open nodes, the selection and the scroll are those of the last
-  /// session (`docs/architecture.md#session`).
+  /// session (`docs/architecture/003-state.md#session`).
   late final TreeSessionStore _session = ref.read(treeSessionProvider);
 
   /// The scroll of the last session, until it is reached: the rows above

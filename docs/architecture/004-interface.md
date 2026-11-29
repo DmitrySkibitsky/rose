@@ -1,0 +1,174 @@
+# Interface
+
+Part of the [architecture notes](README.md).
+
+## Visual style
+
+Controls are rounded and flat rather than Material's underlined fields and pill buttons:
+`appTheme` (`lib/app/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
+tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups and dialogs).
+`lib/app/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
+that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. The
+chosen item of a list (the active tab, the selected tree node, the settings category shown) is a
+rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has
+the keyboard. The settings of a category sit in one bordered group, a row per setting, as
+wide as their pane.
+
+Every list that drops down or pops up is a `showChoiceMenu` (`lib/app/choice_menu.dart`), not
+Material's `PopupMenuButton`, `DropdownButton` or `showMenu`: a toolbar's `MenuButton`, a
+setting's `SelectBox`, a dialog's `SelectField`, the tree's context menus. It opens under the
+widget that asked for it, starting at its left edge (over it when there is more room above,
+moved left at the screen's edge), or at the pointer for a context menu. A search field on top
+has the keyboard as soon as the list opens, so typing narrows it at once; Up and Down move,
+Enter picks, Escape or a click outside closes. Rows are `UiFont.scale(28)` high in the body
+text size, the chosen value ticked, and the list as wide as its longest item. The schema
+picker, which ticks several values, is framed the same way.
+
+Completion lists (`CompletionList`: the SQL editor, the WHERE and ORDER BY fields) are built
+from the same `ChoicePanel` and `ChoiceRow`, with the typed part of the word marked, but are
+not a route: the keyboard stays in the text, which keeps taking keys while the list is open.
+A list is as wide as its longest suggestion and up to eight rows high (`CompletionList.sizeFor`);
+the editor's popup must get that size itself, as `re_editor` lays it out with loose constraints.
+
+Everything the app tells the user about how something went, an error above all, is an `Alert`
+(`lib/app/alert.dart`): the kind's icon and the message in a rounded frame (`Corners.card`)
+tinted with the kind's colour, the message selectable. The kinds are an `AlertKind`: info in
+the accent, success, warning and error in `StatusColors`, which the palette fills (a scheme
+without its own warning or success gets an amber or a green for its brightness, made to
+contrast like the other colours in the high-contrast mode). A failed query, a data source
+that cannot be opened and a connection test show one in place; a row of the database tree
+shows a dense one, a line high with the whole message in a tooltip; and what used to be a
+snack bar is one too, floating at the bottom (`showAlert`). Coloured text alone does not
+report a failure, except where a field or a mark shows its own state (a search without
+matches, an invalid date, a failed statement's gutter mark, the history's status line).
+
+Every pane of the workspace is a `Panel` (`lib/app/panel.dart`): a `PanelHeader` band, a line,
+the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
+edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'
+title and search, the tab column) have their lines and their first items level. A field in a
+band or a body is `Panel.fieldHeight` high; a search field is a `SearchField`. A new pane is
+built from these rather than with its own heights and paddings.
+
+The interface font size and the data views' font size are separate settings, each typed into a
+`NumberBox` and kept within the same bounds. The interface size scales the theme's text styles
+(`appTheme`), so the grid and the SQL editor, which set their own sizes, keep theirs. Fixed heights
+of rows and bars are written for the base size of 14 and pass through `UiFont.scale`, so they grow
+with the text; icons keep their size. A grid row is never lower than its font needs
+(`GridStyle.minRowHeight`), whatever the row height setting says.
+
+### Fonts
+
+The interface, the data grid and the SQL editor each have a font family setting; null, the
+default, is the system's. Flutter's own default on Linux is a fixed list (Roboto, then Ubuntu,
+Cantarell, DejaVu Sans…), not the desktop's font, so the Linux runner answers the
+`rosebase/system_fonts` channel (`linux/runner/system_fonts.cc`): `defaults` reads the
+`font-name` and `monospace-font-name` keys of `org.gnome.desktop.interface`, which desktops
+other than GNOME fill in too, falling back to GTK's `gtk-font-name` for the interface font;
+`families` lists the installed families through Pango, each with whether it is monospaced.
+`main` asks for the defaults before the first frame, so the text never changes font after it;
+the families are listed when the settings first show.
+
+`SystemFonts.resolve` (`lib/app/system_fonts.dart`) turns the settings into `AppFonts`, a theme
+extension: the system default is the desktop's interface font for the interface and the grid,
+and its monospace font for the editor and other SQL text (filters, DDL, value viewer). Without a
+desktop font the interface and the grid keep Flutter's default and SQL text uses fontconfig's
+`monospace` alias. Families are passed to Flutter by name: the engine finds installed fonts
+through fontconfig, and characters a family lacks fall back to other installed fonts. The grid
+takes its family as `GridStyle.fontFamily`, which its glyph atlas and column fitter use.
+`FontChoice` is the picker: a button with the family's name in that family, and a list under it
+that narrows as the user types.
+
+## Localization
+
+The interface is translated with `gen-l10n` (`l10n.yaml`): `lib/l10n/app_en.arb` is the source,
+with a description for every string whose context is not obvious, and `app_<language>.arb`
+holds each translation. The generated `AppLocalizations` is committed; `flutter pub get` and
+every build regenerate it when an ARB file changes (`flutter gen-l10n` does it by hand).
+Widgets read the strings with `context.l10n` (`lib/l10n/l10n.dart`), which falls back to English
+where the app's localizations are not set up, as in a widget test that pumps a bare widget.
+
+The language is a setting (`AppLanguage`); its default, **System default**, follows the
+desktop's locale, and a language the app has no translation for falls back to English. Each
+language is listed by its own name. Material's own strings and date formats follow through
+`GlobalMaterialLocalizations`.
+
+What is translated and what stays:
+
+- Every string the user reads in the interface goes through the ARB files, with ICU plurals
+  where a number decides the word.
+- Layers below `features` hold no interface text: `core`, `drivers` and `state` report what
+  happened as types (`DelimitedProblem`, `EditingBlocked`, `EditFailure`, `SchemaNoun`), and
+  the widget that shows them switches over them exhaustively for the words.
+- Messages that come from a database server, a database library or a driver's protocol code
+  stay as they arrive, in English or the server's language: they are not the app's text.
+- Product, format and type names (SQLite, CSV, `int8`), SQL keywords, keyboard shortcuts and
+  `<null>` are the same in every language. So are the colour schemes' names and the grid lab.
+- Keys of saved state never use a translated word: an open tree folder is saved under its
+  English id, not under its label.
+
+## Commands and shortcuts
+
+User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Shortcuts`. One
+action serves the menu, the keyboard and, later, a command palette.
+
+The keys come from the keymap (`lib/state/keymap.dart`), which the user edits in the settings:
+
+- Each command with a shortcut is a value of `Command`, with its scope (the workspace, or a
+  table tab being edited, whose shortcuts win there) and its default shortcuts.
+  `intentOf` (`lib/app/commands.dart`) gives its intent and `shortcutsOf` builds the
+  `Shortcuts` of a scope. A new command is a new value, its intent and its title and
+  description in the ARB files.
+- A shortcut (`KeyCombo`) is a key and the modifiers held with it. It matches the key's
+  position (`PhysicalKeyboardKey`), not what the key types, and is named by its US-layout label
+  (`Ctrl+Alt+S`): a shortcut stays on the same keys and has the same name under a Russian, a
+  German or a Dvorak layout, and in every interface language.
+- `Keymap` stores only the commands the user changed, as JSON in the `keymap` setting; the
+  others follow their defaults, so a default changed in a later version reaches them.
+- A shortcut belongs to one command at most, across scopes: a table tab's would hide the
+  workspace's. Recording one that another command has is refused with that command's name,
+  and **Reassign** moves it. A shortcut needs Ctrl, Alt or Super unless its key types nothing
+  by itself (F1–F12).
+- The SQL editor drops its own bindings that a workspace command uses (Ctrl+Enter runs a
+  query); a table tab's shortcuts do not take its keys (Ctrl+Y stays the editor's).
+- Tooltips and hints show a command's first shortcut from the keymap (`withShortcut`); no
+  interface string spells a command's keys. Keys that belong to a widget, not to a command
+  (the grid's arrows, Shift+Enter, Alt+Down, Escape in a field), are fixed.
+
+The keymap is a settings category with an entry per command: its shortcuts can be removed,
+added by pressing them, and reset to the defaults. The settings search finds a command by its
+title, description or shortcuts; the keyboard button next to it searches by a pressed shortcut
+instead and shows the command bound to it.
+
+## SQL editor
+
+The riskiest component: a Flutter text field is not a code editor. The editor is `re_editor` with
+`re_highlight` grammars (`sql` for SQLite and MariaDB, `pgsql`), chosen after a spike (`make bench-editor`, 10,000 lines
+of SQL): a keystroke in the middle of the script costs about 5 ms of UI time at p90, with or
+without highlighting. Known risk: single frames of 0.2–0.6 s after the first edit of a very
+large script (highlighting and layout of the whole text); measure again with the window on
+screen before optimizing. A hidden window gets almost no frames, so frame rates measured then
+mean nothing; UI time per frame still does.
+
+The gutter is the line numbers (right-aligned in room for three digits), a gap as wide as the
+two digits left free before short line numbers, and a column for statement outcomes. Times are
+painted over the editor after the text of a statement's last line: `re_editor` reports its
+visible lines (with their offsets, scrolling applied) only to the indicator builder, so the
+painter takes them from there and starts at the gutter's right edge.
+
+Completion (`lib/features/editor/sql_completion.dart`) reads tokens, not a full SQL parser: the
+statement at the caret gives the table references (`FROM a x, b AS y JOIN c`, `UPDATE`,
+`INTO`) and the place of the word decides between tables, an alias's columns, and columns plus
+keywords. Unqualified tables come from the profile's default schema. The schemas (MariaDB's
+databases) the tree shows (`visibleSchemasProvider`) are offered with the tables, and
+`schema.` lists that schema's tables, for queries across databases; they come from the tree's
+own `schemaObjectsProvider`s, kept open while a console is, so `schema.` has them as the dot
+is typed. `schema.table.` and `table.` give that table's columns even when the statement does
+not refer to it yet. Columns load lazily through the queued `SchemaReader`. A suggestion
+matches when the parts typed start words of it (`z_mems` finds `z_members_scopes`, as the
+tree's and the lists' searches do, but without their letters-in-order fallback, which would
+match nearly everything while typing); the closest matches (fewest separate runs) come first. A real parser (for SQLite, `sqlparser`) comes when completion needs scope
+information (subqueries, CTE columns).
+
+Keyboard: the app's commands (`defaultShortcuts`) are removed from the editor's own bindings, so
+Ctrl+Enter runs instead of inserting a line break. The editor lets the focus go on a click
+elsewhere; the workspace is a `FocusScope` inside the shortcuts, so commands keep working.
