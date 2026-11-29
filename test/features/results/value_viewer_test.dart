@@ -37,13 +37,48 @@ void main() {
 
   testWidgets('shows JSON formatted and toggles to raw', (tester) async {
     await pumpViewer(tester, _Row(['{"a":1}']), 0);
-    expect(find.text('{\n  "a": 1\n}'), findsOneWidget);
+    expect(find.text('{\n  "a": 1\n}', findRichText: true), findsOneWidget);
     expect(find.text('col0'), findsOneWidget);
     expect(find.text('7 characters'), findsOneWidget);
 
     await tester.tap(find.text('Raw'));
     await tester.pump();
-    expect(find.text('{"a":1}'), findsOneWidget);
+    expect(find.text('{"a":1}', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('colours JSON keys and values, formatted and raw', (
+    tester,
+  ) async {
+    Set<Color?> colors() {
+      final span = tester
+          .widget<SelectableText>(find.byType(SelectableText))
+          .textSpan!;
+      final found = <Color?>{};
+      span.visitChildren((s) {
+        if (s is TextSpan && (s.text?.trim().isNotEmpty ?? false)) {
+          found.add(s.style?.color);
+        }
+        return true;
+      });
+      return found;
+    }
+
+    await pumpViewer(tester, _Row(['{"a":"b","n":1,"t":true}']), 0);
+    final formatted = colors();
+    // Keys, strings, numbers, literals and the punctuation's plain colour.
+    expect(formatted.length, greaterThanOrEqualTo(4));
+
+    await tester.tap(find.text('Raw'));
+    await tester.pump();
+    expect(colors(), formatted);
+  });
+
+  testWidgets('shows plain text uncoloured', (tester) async {
+    await pumpViewer(tester, _Row(['{not json']), 0);
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      '{not json',
+    );
   });
 
   testWidgets('shows NULL for a null cell', (tester) async {

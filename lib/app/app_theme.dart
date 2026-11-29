@@ -265,8 +265,8 @@ Color _onColor(Color background) =>
       Brightness.dark => Colors.white,
     };
 
-/// Syntax highlighting styles of the SQL editor, keyed by the highlighter's
-/// scope names.
+/// Syntax highlighting styles of the SQL editor and of JSON values, keyed
+/// by the highlighter's scope names.
 @immutable
 class CodeColors extends ThemeExtension<CodeColors> {
   const CodeColors(this.styles);
@@ -279,6 +279,8 @@ class CodeColors extends ThemeExtension<CodeColors> {
       'doctag': c(p.keyword),
       'string': c(p.string),
       'symbol': c(p.string),
+      // JSON object keys.
+      'attr': c(p.keyword),
       'number': c(p.number),
       'comment': TextStyle(color: p.comment, fontStyle: FontStyle.italic),
       'built_in': c(p.function),

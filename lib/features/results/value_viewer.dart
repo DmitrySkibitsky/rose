@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:re_highlight/languages/json.dart';
+import 'package:re_highlight/re_highlight.dart';
 
 import '../../app/app_theme.dart';
 import '../../core/table_data.dart';
@@ -8,7 +10,7 @@ import '../../l10n/l10n.dart';
 import 'value_presentation.dart';
 
 /// Side panel with the full value of the current cell: long text wraps,
-/// JSON is pretty-printed.
+/// JSON is pretty-printed and highlighted.
 class ValueViewer extends StatefulWidget {
   const ValueViewer({
     super.key,
@@ -27,6 +29,29 @@ class ValueViewer extends StatefulWidget {
 
 class _ValueViewerState extends State<ValueViewer> {
   bool _raw = false;
+
+  /// The last highlighted text: the panel rebuilds on every selection
+  /// change, mostly with the same value.
+  ({
+    String text,
+    TextStyle style,
+    Map<String, TextStyle> colors,
+    TextSpan span,
+  })?
+  _highlighted;
+
+  TextSpan _json(BuildContext context, String text, TextStyle style) {
+    final colors = CodeColors.stylesOf(context);
+    if (_highlighted case final h?
+        when h.text == text && h.style == style && h.colors == colors) {
+      return h.span;
+    }
+    final renderer = TextSpanRenderer(style, colors);
+    _jsonHighlighter.highlight(code: text, language: 'json').render(renderer);
+    final span = renderer.span ?? TextSpan(text: text, style: style);
+    _highlighted = (text: text, style: style, colors: colors, span: span);
+    return span;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +121,9 @@ class _ValueViewerState extends State<ValueViewer> {
       footer: footer,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
-        child: SelectableText(value.text, style: mono),
+        child: value.isJson
+            ? SelectableText.rich(_json(context, value.text, mono))
+            : SelectableText(value.text, style: mono),
       ),
     );
   }
@@ -157,3 +184,5 @@ class _ValueViewerState extends State<ValueViewer> {
     );
   }
 }
+
+final _jsonHighlighter = Highlight()..registerLanguage('json', langJson);
