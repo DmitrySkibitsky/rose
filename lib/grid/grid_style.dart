@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/table_edits.dart';
+
 /// Colors and metrics of the data grid.
 @immutable
 class GridStyle {
@@ -83,6 +85,15 @@ class GridStyle {
   final Color modifiedFill;
   final Color insertedFill;
   final Color deletedFill;
+
+  /// The background of a cell with [change], wherever the cell is shown;
+  /// null without one.
+  Color? changeFill(CellChange change) => switch (change) {
+    CellChange.none => null,
+    CellChange.modified => modifiedFill,
+    CellChange.inserted => insertedFill,
+    CellChange.deleted => deletedFill,
+  };
 
   final double rowHeight;
   final double headerHeight;

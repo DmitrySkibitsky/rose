@@ -1122,12 +1122,7 @@ class RenderDataGrid extends RenderBox {
     for (var row = firstRow; row < lastRow; row++) {
       final y = area.top + row * rowHeight - scrollY;
       for (var column = firstColumn; column <= lastColumn; column++) {
-        final fill = switch (change(row, column)) {
-          CellChange.none => null,
-          CellChange.modified => _style.modifiedFill,
-          CellChange.inserted => _style.insertedFill,
-          CellChange.deleted => _style.deletedFill,
-        };
+        final fill = _style.changeFill(change(row, column));
         if (fill == null) continue;
         _fillPaint.color = fill;
         canvas.drawRect(
