@@ -11,45 +11,53 @@ import '../../l10n/l10n.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
 import '../../state/query_tab.dart';
-import '../../state/workspace.dart';
+import '../../drivers/connection_profile.dart';
 import '../../storage/app_database.dart';
 import '../editor/sql_highlight.dart';
 
-/// Which queries a console's history lists.
+/// Which queries a history lists.
 enum HistoryScope {
-  /// The queries run in this console, kept with it between sessions.
-  console,
+  /// The queries run in its tab, kept with it between sessions.
+  tab,
 
   /// Every query run on the console's data source.
   dataSource,
 }
 
-/// A console's history: its queries, newest first, with a search; the
-/// chosen one whole beside the list, to read, copy or put into the editor.
-class ConsoleHistory extends ConsumerStatefulWidget {
-  const ConsoleHistory({
+/// The queries a tab ran, newest first, with a search; the chosen one whole
+/// beside the list, to read, copy, or put into a console's editor.
+class QueryHistory extends ConsumerStatefulWidget {
+  const QueryHistory({
     super.key,
-    required this.tab,
+    required this.profile,
+    required this.tabId,
     required this.searchFocus,
-    required this.onInsert,
+    this.onInsert,
+    this.onToConsole,
   });
 
-  final ConsoleTab tab;
+  final ConnectionProfile profile;
+
+  /// The tab whose queries it lists: a console, or a table tab.
+  final String tabId;
 
   /// The search field's focus, which the history command requests.
   final FocusNode searchFocus;
 
-  /// Puts a query into the editor.
-  final ValueChanged<String> onInsert;
+  /// Puts a query into the editor; null where there is none.
+  final ValueChanged<String>? onInsert;
+
+  /// Puts a query into a console of its own; null leaves the button out.
+  final ValueChanged<String>? onToConsole;
 
   @override
-  ConsumerState<ConsoleHistory> createState() => _ConsoleHistoryState();
+  ConsumerState<QueryHistory> createState() => _QueryHistoryState();
 }
 
-class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
+class _QueryHistoryState extends ConsumerState<QueryHistory> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
-  HistoryScope _scope = HistoryScope.console;
+  HistoryScope _scope = HistoryScope.tab;
   List<HistoryEntry> _entries = const [];
   int _selected = 0;
 
@@ -71,9 +79,9 @@ class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
     final entries = ref
         .read(appDatabaseProvider)
         .history(
-          widget.tab.profile.id,
+          widget.profile.id,
           tabId: switch (_scope) {
-            HistoryScope.console => widget.tab.id,
+            HistoryScope.tab => widget.tabId,
             HistoryScope.dataSource => null,
           },
           search: _search.text,
@@ -93,12 +101,12 @@ class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
       _selected < _entries.length ? _entries[_selected] : null;
 
   void _insert() {
-    if (_chosen case final entry?) widget.onInsert(entry.sql);
+    if (_chosen case final entry?) widget.onInsert?.call(entry.sql);
   }
 
   static String _scopeLabel(AppLocalizations l, HistoryScope scope) =>
       switch (scope) {
-        HistoryScope.console => l.historyScopeConsole,
+        HistoryScope.tab => l.historyScopeTab,
         HistoryScope.dataSource => l.historyScopeDataSource,
       };
 
@@ -178,7 +186,7 @@ class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
           _search.text.isNotEmpty
               ? l.nothingMatches
               : switch (_scope) {
-                  HistoryScope.console => l.historyEmptyConsole,
+                  HistoryScope.tab => l.historyEmptyTab,
                   HistoryScope.dataSource => l.historyEmpty,
                 },
           style: theme.textTheme.bodyMedium,
@@ -200,7 +208,10 @@ class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
           child: InkWell(
             borderRadius: BorderRadius.circular(Corners.item),
             onTap: () => setState(() => _selected = i),
-            onDoubleTap: () => widget.onInsert(entry.sql),
+            onDoubleTap: switch (widget.onInsert) {
+              final insert? => () => insert(entry.sql),
+              null => null,
+            },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: Column(
@@ -211,7 +222,7 @@ class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
                   Text.rich(
                     highlightSql(
                       context,
-                      widget.tab.profile.driver,
+                      widget.profile.driver,
                       entry.sql.trim().replaceAll(RegExp(r'\s+'), ' '),
                       style: code,
                     ),
@@ -247,15 +258,29 @@ class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
                 : () => Clipboard.setData(ClipboardData(text: entry.sql)),
             icon: const Icon(Icons.copy),
           ),
-          TextButton(
-            onPressed: entry == null ? null : _insert,
-            // The colour of the band's icons, not the accent.
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              foregroundColor: theme.colorScheme.onSurfaceVariant,
+          if (widget.onToConsole case final toConsole?)
+            Tooltip(
+              message: l.toConsoleTooltip,
+              child: TextButton(
+                onPressed: entry == null ? null : () => toConsole(entry.sql),
+                // The colour of the band's icons, not the accent.
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  foregroundColor: theme.colorScheme.onSurfaceVariant,
+                ),
+                child: Text(l.toConsole),
+              ),
             ),
-            child: Text(l.insert),
-          ),
+          if (widget.onInsert != null)
+            TextButton(
+              onPressed: entry == null ? null : _insert,
+              // The colour of the band's icons, not the accent.
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                foregroundColor: theme.colorScheme.onSurfaceVariant,
+              ),
+              child: Text(l.insert),
+            ),
         ],
       ),
       body: entry == null
@@ -265,7 +290,7 @@ class _ConsoleHistoryState extends ConsumerState<ConsoleHistory> {
               child: SelectableText.rich(
                 highlightSql(
                   context,
-                  widget.tab.profile.driver,
+                  widget.profile.driver,
                   entry.sql,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontFamily: AppFonts.of(context).code,

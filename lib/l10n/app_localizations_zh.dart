@@ -608,14 +608,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get previewChangesTooltip => '预览更改';
 
   @override
-  String ddlConsoleTitle(String table) {
-    return '$table DDL';
+  String get tablePanelChanges => '更改';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table 的控制台';
   }
 
   @override
-  String changesConsoleTitle(String table) {
-    return '$table 的更改';
-  }
+  String get toConsole => '到控制台';
+
+  @override
+  String get toConsoleTooltip => '将查询添加到该表控制台的末尾';
 
   @override
   String get submitTooltip => '提交';
@@ -675,7 +679,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyEmpty => '尚未在此数据源上运行过查询';
 
   @override
-  String get historyEmptyConsole => '此控制台尚未运行任何查询';
+  String get historyEmptyTab => '此标签页尚未运行任何查询';
 
   @override
   String get nothingMatches => '没有匹配项';
@@ -962,7 +966,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consoleHistoryTab => '历史';
 
   @override
-  String get historyScopeConsole => '此控制台';
+  String get historyScopeTab => '此标签页';
 
   @override
   String get historyScopeDataSource => '整个数据源';

@@ -615,14 +615,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get previewChangesTooltip => '변경 사항 미리 보기';
 
   @override
-  String ddlConsoleTitle(String table) {
-    return '$table DDL';
+  String get tablePanelChanges => '변경 사항';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table 콘솔';
   }
 
   @override
-  String changesConsoleTitle(String table) {
-    return '$table 변경 사항';
-  }
+  String get toConsole => '콘솔로';
+
+  @override
+  String get toConsoleTooltip => '쿼리를 테이블 콘솔 끝에 추가합니다';
 
   @override
   String get submitTooltip => '제출';
@@ -682,7 +686,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get historyEmpty => '이 데이터 소스에서 아직 실행한 쿼리가 없습니다';
 
   @override
-  String get historyEmptyConsole => '이 콘솔에서 아직 실행한 쿼리가 없습니다';
+  String get historyEmptyTab => '이 탭에서 아직 실행한 쿼리가 없습니다';
 
   @override
   String get nothingMatches => '일치하는 항목 없음';
@@ -970,7 +974,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consoleHistoryTab => '기록';
 
   @override
-  String get historyScopeConsole => '이 콘솔';
+  String get historyScopeTab => '이 탭';
 
   @override
   String get historyScopeDataSource => '전체 데이터 소스';

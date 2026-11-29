@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wingbase/drivers/connection_profile.dart';
 import 'package:wingbase/state/profiles.dart';
+import 'package:wingbase/state/query_tab.dart';
 import 'package:wingbase/state/workspace.dart';
 import 'package:wingbase/storage/app_database.dart';
 
@@ -59,58 +60,48 @@ void main() {
     expect(state().tabs, hasLength(3));
   });
 
-  group('a console for a table', () {
-    test('opens once per table and kind', () {
+  group('a table\'s query console', () {
+    test('opens once per table, and takes queries in turn', () {
+      final first = workspace().appendToTableConsole(
+        shop,
+        'people',
+        'SELECT 1',
+      );
       workspace().openTable(shop, 'people');
-      final ddl = workspace().openTableConsole(
+      final again = workspace().appendToTableConsole(
         shop,
-        TableConsole.ddl,
         'people',
+        'SELECT 2',
       );
-      workspace().openTableConsole(shop, TableConsole.ddl, 'jobs');
-      final again = workspace().openTableConsole(
-        shop,
-        TableConsole.ddl,
-        'people',
-      );
-      expect(again.id, ddl.id);
-      expect(state().activeId, ddl.id);
-      workspace()
-        ..openTableConsole(shop, TableConsole.changes, 'people', sql: 'X;')
-        ..openTableConsole(crm, TableConsole.ddl, 'people');
-      expect(state().tabs, hasLength(5));
-      expect(ddl.target, (
-        kind: TableConsole.ddl,
+      expect(again.id, first.id);
+      expect(again.target, (
+        kind: TableConsole.queries,
         table: 'people',
         schema: null,
       ));
+      expect(again.title, 'people');
+      expect(state().activeId, first.id);
+      expect(container.read(consoleAppendsProvider(first.id)), [
+        (sql: 'SELECT 1', replace: false),
+        (sql: 'SELECT 2', replace: false),
+      ]);
+      expect(
+        workspace().appendToTableConsole(shop, 'jobs', 'SELECT 3').id,
+        isNot(first.id),
+      );
+      expect(workspace().openTableConsole(crm, 'people').id, isNot(first.id));
     });
 
     test('does not count among the numbered consoles', () {
-      workspace().openTableConsole(shop, TableConsole.ddl, 'people');
+      workspace().openTableConsole(shop, 'people');
       expect(workspace().openConsole(shop).title, 'shop.sqlite');
     });
+  });
 
-    test('given new text, opens again in its place with it', () {
-      final first = workspace().openTableConsole(
-        shop,
-        TableConsole.changes,
-        'people',
-        sql: 'DELETE FROM people;',
-      );
-      final table = workspace().openTable(shop, 'people');
-      final second = workspace().openTableConsole(
-        shop,
-        TableConsole.changes,
-        'people',
-        sql: 'UPDATE people SET name = 1;',
-      );
-      expect(second.id, isNot(first.id));
-      expect([for (final t in state().tabs) t.id], [second.id, table.id]);
-      expect(state().activeId, second.id);
-      expect(db.consoleDraft(first.id), isNull);
-      expect(db.consoleDraft(second.id)?.sql, 'UPDATE people SET name = 1;');
-    });
+  test('the consoles of a tab\'s panels record into its history', () {
+    final id = panelQueryTabId('tab-3', TableConsole.changes);
+    expect(historyTabOf(id), 'tab-3');
+    expect(historyTabOf('tab-3'), 'tab-3');
   });
 
   test('closing the active tab activates its left neighbour', () {
@@ -174,29 +165,20 @@ void main() {
       expect((state().tabs[2] as ConsoleTab).number, second.number);
     });
 
-    test('opens the consoles for tables for the same tables', () {
-      final ddl = workspace().openTableConsole(
+    test('opens a table\'s query console for the same table', () {
+      final console = workspace().openTableConsole(
         shop,
-        TableConsole.ddl,
         'people',
         schema: 'main',
-      );
-      final changes = workspace().openTableConsole(
-        crm,
-        TableConsole.changes,
-        'jobs',
-        sql: 'DELETE FROM jobs;',
       );
 
       container.dispose();
       container = newContainer();
 
-      final [restoredDdl, restoredChanges] = state().tabs.cast<ConsoleTab>();
-      expect(restoredDdl.id, ddl.id);
-      expect(restoredDdl.profile.id, shop.id);
-      expect(restoredDdl.target, ddl.target);
-      expect(restoredChanges.target, changes.target);
-      expect(db.consoleDraft(changes.id)?.sql, 'DELETE FROM jobs;');
+      final restored = state().tabs.single as ConsoleTab;
+      expect(restored.id, console.id);
+      expect(restored.profile.id, shop.id);
+      expect(restored.target, console.target);
     });
 
     test('new tabs get ids the restored ones do not have', () {

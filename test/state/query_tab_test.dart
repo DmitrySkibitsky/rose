@@ -45,7 +45,7 @@ void main() {
   });
 
   test(
-    'finished and failed queries are recorded, table tabs are not',
+    'finished and failed queries are recorded, a table tab\'s too',
     () async {
       unawaited(notifier().run('SELECT 1'));
       fake.emit(const QueryColumns(['?column?']));
@@ -61,10 +61,11 @@ void main() {
 
       final history = db.history(profile.id, tabId: 't');
       expect(history.map((e) => (e.sql, e.rows, e.error)), [
+        ('SELECT * FROM "people"\nLIMIT 1001', 0, null),
         ('SELEC 2', null, 'syntax error'),
         ('SELECT 1', 1, null),
       ]);
-      expect(container.read(historyRevisionProvider), 2);
+      expect(container.read(historyRevisionProvider), 3);
     },
   );
 
@@ -197,6 +198,16 @@ void main() {
     expect(read().statementRuns.map((r) => (r.start, r.sql)), [
       (10, 'SELECT 1;'),
       (20, 'SELECT 2;'),
+    ]);
+  });
+
+  test('statements run for a table tab\'s edits are in its history', () async {
+    fake.changesOneRow = (_) => true;
+    await notifier().execute(['BEGIN', "UPDATE t SET a = 'x'", 'COMMIT']);
+    expect(db.history(profile.id, tabId: 't').map((e) => (e.sql, e.rows)), [
+      ('COMMIT', 1),
+      ("UPDATE t SET a = 'x'", 1),
+      ('BEGIN', 1),
     ]);
   });
 

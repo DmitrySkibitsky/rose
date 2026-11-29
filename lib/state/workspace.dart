@@ -22,13 +22,18 @@ sealed class ConnectionTab extends WorkspaceTab {
   final ConnectionProfile profile;
 }
 
-/// What a console opened from a table tab holds.
+/// What a console opened for a table holds. The DDL and the changes are
+/// panels of the table tab ([panelQueryTabId]); the queries a tab of their
+/// own.
 enum TableConsole {
   /// The statements that create the table.
   ddl(writesTable: false),
 
   /// The statements that write the table tab's pending changes.
-  changes(writesTable: true);
+  changes(writesTable: true),
+
+  /// Queries on the table, taken from its history.
+  queries(writesTable: false);
 
   const TableConsole({required this.writesTable});
 
@@ -79,9 +84,46 @@ final class TableTab extends ConnectionTab {
   String get title => schema == null ? table : '$schema.$table';
 }
 
+/// The id of the query tab ([queryTabProvider]) of a console that is a
+/// panel of tab [tabId]: its queries go into that tab's history
+/// ([historyTabOf]), and closing the tab closes its connection.
+String panelQueryTabId(String tabId, TableConsole kind) =>
+    '$tabId$panelSeparator${kind.name}';
+
 /// The app's settings; at most one is open.
 final class SettingsTab extends WorkspaceTab {
   const SettingsTab({required super.id});
+}
+
+/// Text for a console's editor: added at its end, or put in place of its
+/// text.
+typedef ConsoleEdit = ({String sql, bool replace});
+
+/// Edits waiting for a console's editor, by console id; the console takes
+/// them as soon as it is built.
+final consoleAppendsProvider =
+    NotifierProvider.family<ConsoleAppends, List<ConsoleEdit>, String>(
+      ConsoleAppends.new,
+    );
+
+class ConsoleAppends extends Notifier<List<ConsoleEdit>> {
+  ConsoleAppends(this.tabId);
+
+  final String tabId;
+
+  @override
+  List<ConsoleEdit> build() => const [];
+
+  void append(String sql) => state = [...state, (sql: sql, replace: false)];
+
+  void replace(String sql) => state = [...state, (sql: sql, replace: true)];
+
+  /// The waiting edits, which are no longer waiting.
+  List<ConsoleEdit> take() {
+    final taken = state;
+    state = const [];
+    return taken;
+  }
 }
 
 /// A table of a data source.
@@ -157,22 +199,22 @@ class WorkspaceNotifier extends Notifier<Workspace> {
   ) {
     if (!saved.id.startsWith(_idPrefix)) return null;
     final profile = profiles[saved.profileId];
-    ConsoleTab target(TableConsole kind) => ConsoleTab(
-      id: saved.id,
-      profile: profile!,
-      target: (kind: kind, table: saved.table!, schema: saved.schema),
-    );
     return switch (saved.kind) {
       SessionTabKind.console when profile != null => ConsoleTab(
         id: saved.id,
         profile: profile,
         number: saved.number ?? 1,
       ),
-      SessionTabKind.ddlConsole when profile != null && saved.table != null =>
-        target(TableConsole.ddl),
-      SessionTabKind.changesConsole
-          when profile != null && saved.table != null =>
-        target(TableConsole.changes),
+      SessionTabKind.queryConsole when profile != null && saved.table != null =>
+        ConsoleTab(
+          id: saved.id,
+          profile: profile,
+          target: (
+            kind: TableConsole.queries,
+            table: saved.table!,
+            schema: saved.schema,
+          ),
+        ),
       SessionTabKind.table when profile != null && saved.table != null =>
         TableTab(
           id: saved.id,
@@ -183,15 +225,14 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       SessionTabKind.settings => SettingsTab(id: saved.id),
       SessionTabKind.console ||
       SessionTabKind.table ||
-      SessionTabKind.ddlConsole ||
-      SessionTabKind.changesConsole => null,
+      SessionTabKind.queryConsole => null,
     };
   }
 
   void _save(Workspace workspace) {
     _db.saveSessionTabs([
       for (final tab in workspace.tabs)
-        switch (tab) {
+        ?switch (tab) {
           ConsoleTab(:final profile, :final number, target: null) => SessionTab(
             id: tab.id,
             kind: SessionTabKind.console,
@@ -202,16 +243,17 @@ class WorkspaceNotifier extends Notifier<Workspace> {
             :final profile,
             target: (:final kind, :final table, :final schema)?,
           ) =>
-            SessionTab(
-              id: tab.id,
-              kind: switch (kind) {
-                TableConsole.ddl => SessionTabKind.ddlConsole,
-                TableConsole.changes => SessionTabKind.changesConsole,
-              },
-              profileId: profile.id,
-              table: table,
-              schema: schema,
-            ),
+            switch (kind) {
+              TableConsole.queries => SessionTab(
+                id: tab.id,
+                kind: SessionTabKind.queryConsole,
+                profileId: profile.id,
+                table: table,
+                schema: schema,
+              ),
+              // Panels of a table tab, never tabs.
+              TableConsole.ddl || TableConsole.changes => null,
+            },
           TableTab(:final profile, :final table, :final schema) => SessionTab(
             id: tab.id,
             kind: SessionTabKind.table,
@@ -269,49 +311,36 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     return tab;
   }
 
-  /// Opens a console on [profile] for [table] that holds [kind]'s
-  /// statements, one per table and kind. An open one is shown as it is,
-  /// unless [sql] is given: it opens again in its place with that text.
-  ///
-  /// Without [sql] a new console starts empty; a DDL console then reads the
-  /// table's.
+  /// Shows the query console of [table], opening it if it is not.
   ConsoleTab openTableConsole(
     ConnectionProfile profile,
-    TableConsole kind,
     String table, {
     String? schema,
-    String? sql,
   }) {
-    final target = (kind: kind, table: table, schema: schema);
-    final index = state.tabs.indexWhere(
-      (t) =>
-          t is ConsoleTab && t.profile.id == profile.id && t.target == target,
-    );
-    if (index >= 0 && sql == null) {
-      final existing = state.tabs[index] as ConsoleTab;
+    final target = (kind: TableConsole.queries, table: table, schema: schema);
+    final existing = state.tabs
+        .whereType<ConsoleTab>()
+        .where((t) => t.profile.id == profile.id && t.target == target)
+        .firstOrNull;
+    if (existing != null) {
       activate(existing.id);
       return existing;
     }
     final tab = ConsoleTab(id: _nextId(), profile: profile, target: target);
-    final tabs = [...state.tabs];
-    if (index >= 0) {
-      // A new id gives the tab a new view, which reads the new text, and
-      // closes the old one's connection.
-      final old = tabs[index].id;
-      tabs[index] = tab;
-      state = Workspace(tabs: tabs, activeId: tab.id);
-      ref.invalidate(queryTabProvider(old));
-    } else {
-      state = Workspace(tabs: [...tabs, tab], activeId: tab.id);
-    }
-    // The tab's row exists now: the session was saved on the change.
-    if (sql != null) {
-      _db.saveConsoleDraft(tab.id, (
-        sql: sql,
-        selectionStart: 0,
-        selectionEnd: 0,
-      ));
-    }
+    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    return tab;
+  }
+
+  /// Puts [sql] at the end of the query console of [table], opening the
+  /// console if it is not; the console comes to the front.
+  ConsoleTab appendToTableConsole(
+    ConnectionProfile profile,
+    String table,
+    String sql, {
+    String? schema,
+  }) {
+    final tab = openTableConsole(profile, table, schema: schema);
+    ref.read(consoleAppendsProvider(tab.id).notifier).append(sql);
     return tab;
   }
 
@@ -346,6 +375,9 @@ class WorkspaceNotifier extends Notifier<Workspace> {
         : tabs[index == 0 ? 0 : index - 1].id;
     state = Workspace(tabs: tabs, activeId: activeId);
     ref.invalidate(queryTabProvider(id));
+    for (final kind in TableConsole.values) {
+      ref.invalidate(queryTabProvider(panelQueryTabId(id, kind)));
+    }
   }
 
   /// Moves a tab so that it ends at [index] in the tab order.

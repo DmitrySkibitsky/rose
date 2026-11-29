@@ -73,6 +73,7 @@ class RowsToolbar extends ConsumerWidget {
     required this.onExport,
     this.reloadCommand,
     this.editing,
+    this.onHistory,
   });
 
   final QueryTabState query;
@@ -99,6 +100,9 @@ class RowsToolbar extends ConsumerWidget {
   final VoidCallback onStop;
   final ValueChanged<ExportFormat> onExport;
   final RowsEditing? editing;
+
+  /// Shows the queries the tab ran; null leaves the button out.
+  final VoidCallback? onHistory;
 
   static const _refreshIntervals = [
     Duration(seconds: 5),
@@ -307,6 +311,17 @@ class RowsToolbar extends ConsumerWidget {
               query.isRunning || query.isPaused ? onStop : null,
             ),
             if (edits != null) ..._editing(context, ref, edits),
+            if (onHistory case final onHistory?) ...[
+              separator(),
+              button(
+                l.withShortcut(
+                  l.historyTooltip,
+                  keymap.primary(Command.openHistory),
+                ),
+                Icons.history,
+                onHistory,
+              ),
+            ],
             separator(),
             ExportButton(
               enabled: query.table != null && !query.isRunning,

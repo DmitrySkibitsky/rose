@@ -633,14 +633,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get previewChangesTooltip => 'Değişiklikleri önizle';
 
   @override
-  String ddlConsoleTitle(String table) {
-    return '$table DDL';
+  String get tablePanelChanges => 'Değişiklikler';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table konsolu';
   }
 
   @override
-  String changesConsoleTitle(String table) {
-    return '$table değişiklikleri';
-  }
+  String get toConsole => 'Konsola';
+
+  @override
+  String get toConsoleTooltip => 'Sorguyu tablonun konsolunun sonuna ekler';
 
   @override
   String get submitTooltip => 'Uygula';
@@ -701,7 +705,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyEmpty => 'Bu veri kaynağında henüz sorgu çalıştırılmadı';
 
   @override
-  String get historyEmptyConsole => 'Bu konsolda henüz sorgu çalıştırılmadı';
+  String get historyEmptyTab => 'Bu sekmede henüz sorgu çalıştırılmadı';
 
   @override
   String get nothingMatches => 'Eşleşen bir şey yok';
@@ -1000,7 +1004,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consoleHistoryTab => 'Geçmiş';
 
   @override
-  String get historyScopeConsole => 'Bu konsol';
+  String get historyScopeTab => 'Bu sekme';
 
   @override
   String get historyScopeDataSource => 'Tüm veri kaynağı';

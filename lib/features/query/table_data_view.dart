@@ -26,6 +26,7 @@ import '../editor/sql_highlight.dart';
 import '../results/export_result.dart';
 import 'result_panel.dart';
 import 'rows_toolbar.dart';
+import 'table_panel.dart';
 
 /// A table's rows in their own tab, fetched page by page, with a toolbar
 /// to page, filter, sort, edit, export and import them.
@@ -110,6 +111,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     _refreshTimer?.cancel();
     _where.dispose();
     _orderBy.dispose();
+    _historySearch.dispose();
     super.dispose();
   }
 
@@ -136,24 +138,47 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     return _showPage(offset ?? _offset);
   }
 
-  /// Opens the console for this table that holds [kind]'s statements.
-  void _openConsole(TableConsole kind, {String? sql}) => ref
-      .read(workspaceProvider.notifier)
-      .openTableConsole(
-        widget.tab.profile,
-        kind,
-        widget.tab.table,
-        schema: widget.tab.schema,
-        sql: sql,
-      );
+  /// What the panel over the grid shows; null while it is closed.
+  TablePanel? _panel;
+  final _historySearch = FocusNode(debugLabel: 'history search');
 
-  void _previewChanges() {
-    final statements = _editor.statements();
-    if (statements.isEmpty) return;
-    _openConsole(
-      TableConsole.changes,
-      sql: statements.map((s) => '$s;').join('\n'),
-    );
+  void _showPanel(TablePanel? panel) {
+    setState(() => _panel = panel);
+    _syncChanges();
+  }
+
+  /// Shows the queries this tab ran, the keyboard in their search.
+  void _openHistory() {
+    _showPanel(TablePanel.history);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _historySearch.requestFocus();
+    });
+  }
+
+  void _previewChanges() => _showPanel(TablePanel.changes);
+
+  /// The script the changes console last got.
+  String? _changesScript;
+
+  /// Keeps the changes console's text the statements of the pending
+  /// changes while the panel is open: it is a preview of them, so each
+  /// change to them replaces it, also with nothing once none are pending.
+  void _syncChanges() {
+    if (_panel == null) {
+      // A panel opened again starts its consoles anew.
+      _changesScript = null;
+      return;
+    }
+    final script = _editor.statements().map((s) => '$s;').join('\n');
+    if (script == _changesScript) return;
+    _changesScript = script;
+    ref
+        .read(
+          consoleAppendsProvider(
+            panelQueryTabId(widget.tab.id, TableConsole.changes),
+          ).notifier,
+        )
+        .replace(script);
   }
 
   /// Shows the page at [offset] with the applied filter; the count stays.
@@ -215,19 +240,20 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     if (dialect == null || _counting) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _counting = true);
+    final sql = dialect.countAll(
+      TableSource(widget.tab.table, schema: widget.tab.schema),
+      where: ref.read(queryTabProvider(widget.tab.id)).filter.where,
+    );
     DatabaseConnection? connection;
+    final watch = Stopwatch()..start();
     try {
       connection = await ref.read(connectionOpenerProvider)(widget.tab.profile);
       if (!mounted) return;
-      final count = await queryAll(
-        connection,
-        dialect.countAll(
-          TableSource(widget.tab.table, schema: widget.tab.schema),
-          where: ref.read(queryTabProvider(widget.tab.id)).filter.where,
-        ),
-      );
+      final count = await queryAll(connection, sql);
+      _query.recordHistory(sql, rows: 1, duration: watch.elapsed);
       if (mounted) setState(() => _total = int.tryParse(count.format(0, 0)));
     } on SqlError catch (e) {
+      _query.recordHistory(sql, error: e.message);
       if (!mounted) return;
       messenger.showSnackBar(
         SnackBar(content: Text(context.l10n.cannotCount('$e'))),
@@ -375,6 +401,10 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
         _showPage(_offset);
       },
     );
+    ref.listen(
+      tableEditorProvider(_editorKey).select((e) => e.revision),
+      (_, _) => _syncChanges(),
+    );
     final details = ref.watch(
       tableDetailsProvider((
         profileId: widget.tab.profile.id,
@@ -411,62 +441,96 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
         ),
+        OpenHistoryIntent: CallbackAction<OpenHistoryIntent>(
+          onInvoke: (_) => _openHistory(),
+        ),
       },
-      child: ResultPanel(
-        tabId: widget.tab.id,
-        editor: _editorKey,
-        onSort: _sort,
-        toolbar: (controls) {
-          _controls = controls;
-          final query = ref.watch(queryTabProvider(widget.tab.id));
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              RowsToolbar(
-                query: query,
-                page: (
-                  offset: query.page?.offset ?? 0,
-                  size: query.page?.size,
-                  shown: query.table?.rowCount ?? 0,
-                  hasNext: query.hasNextPage,
-                  atLeast: (query.page?.offset ?? 0) + query.rowsFetched,
-                ),
-                controls: controls,
-                total: _total,
-                counting: _counting,
-                refreshEvery: _refreshEvery,
-                onPageSize: _setPageSize,
-                onPage: _showPage,
-                onLastPage: _lastPage,
-                onCount: _countRows,
-                onReload: _reload,
-                reloadCommand: Command.runQuery,
-                onAutoRefresh: _autoRefresh,
-                onStop: _query.cancel,
-                onExport: _export,
-                editing: RowsEditing(
-                  state: ref.watch(tableEditorProvider(_editorKey)),
-                  onRevert: _editor.revert,
-                  onSubmit: _editor.submit,
-                  onMode: _editor.setMode,
-                  onFinish: _editor.finishTransaction,
-                  onPreview: _previewChanges,
-                  onDdl: () => _openConsole(TableConsole.ddl),
-                  onImport: _import,
+      child: Stack(
+        children: [
+          Positioned.fill(child: _rows(context, columns)),
+          if (_panel case final panel?)
+            // Only the panel depends on the tab's size: a LayoutBuilder over
+            // the rows would build them again on every step of a resize,
+            // in every table tab, the hidden ones too.
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Align(
+                  alignment: Alignment.bottomCenter,
+                  child: TableToolPanel(
+                    tab: widget.tab,
+                    shown: panel,
+                    // The toolbar and the filter stay in view.
+                    maxHeight: constraints.maxHeight - 120,
+                    historySearch: _historySearch,
+                    onShow: _showPanel,
+                    onClose: () => _showPanel(null),
+                  ),
                 ),
               ),
-              const Divider(height: 1),
-              FilterBar(
-                where: _where,
-                orderBy: _orderBy,
-                columns: columns,
-                insertText: _typedColumn,
-                onApply: () => _reload(offset: 0),
-              ),
-            ],
-          );
-        },
+            ),
+        ],
       ),
     );
   }
+
+  /// The toolbar, the filter and the grid.
+  Widget _rows(
+    BuildContext context,
+    List<({String name, String type})> columns,
+  ) => ResultPanel(
+    tabId: widget.tab.id,
+    editor: _editorKey,
+    onSort: _sort,
+    toolbar: (controls) {
+      _controls = controls;
+      final query = ref.watch(queryTabProvider(widget.tab.id));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RowsToolbar(
+            query: query,
+            page: (
+              offset: query.page?.offset ?? 0,
+              size: query.page?.size,
+              shown: query.table?.rowCount ?? 0,
+              hasNext: query.hasNextPage,
+              atLeast: (query.page?.offset ?? 0) + query.rowsFetched,
+            ),
+            controls: controls,
+            total: _total,
+            counting: _counting,
+            refreshEvery: _refreshEvery,
+            onPageSize: _setPageSize,
+            onPage: _showPage,
+            onLastPage: _lastPage,
+            onCount: _countRows,
+            onReload: _reload,
+            reloadCommand: Command.runQuery,
+            onAutoRefresh: _autoRefresh,
+            onStop: _query.cancel,
+            onExport: _export,
+            onHistory: _openHistory,
+            editing: RowsEditing(
+              state: ref.watch(tableEditorProvider(_editorKey)),
+              onRevert: _editor.revert,
+              onSubmit: _editor.submit,
+              onMode: _editor.setMode,
+              onFinish: _editor.finishTransaction,
+              onPreview: _previewChanges,
+              onDdl: () => _showPanel(TablePanel.ddl),
+              onImport: _import,
+            ),
+          ),
+          const Divider(height: 1),
+          FilterBar(
+            where: _where,
+            orderBy: _orderBy,
+            columns: columns,
+            insertText: _typedColumn,
+            onApply: () => _reload(offset: 0),
+          ),
+        ],
+      );
+    },
+  );
 }

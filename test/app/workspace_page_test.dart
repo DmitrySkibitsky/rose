@@ -22,7 +22,9 @@ import 'package:wingbase/features/editor/sql_highlight.dart';
 import 'package:wingbase/features/editor/statement_marks.dart';
 import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
+import 'package:wingbase/features/query/rows_toolbar.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
+import 'package:wingbase/features/query/table_panel.dart';
 import 'package:wingbase/features/settings/font_choice.dart';
 import 'package:wingbase/features/settings/settings_catalog.dart';
 import 'package:wingbase/features/settings/settings_page.dart';
@@ -2371,26 +2373,246 @@ void main() {
       expect(fake.executed, hasLength(1));
     });
 
-    testDesktop('DDL opens a console with the statements, once per table', (
+    Finder panel() => find.byType(TableToolPanel);
+
+    /// The editor of the console shown in the table tab's panel.
+    CodeLineEditingController panelCode(WidgetTester tester) => tester
+        .widget<CodeEditor>(
+          find.descendant(of: panel(), matching: find.byType(CodeEditor)),
+        )
+        .controller!;
+
+    testDesktop('DDL opens over the grid with the statements, in no new tab', (
       tester,
     ) async {
       fake.ddl = 'CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT);';
       final container = await openPeople(tester);
-      await tester.tap(find.text('DDL'));
-      await tester.pumpAndSettle();
-      expect(find.text('people DDL'), findsOneWidget);
-      expect(code(tester).text, fake.ddl);
       final tabs = container.read(workspaceProvider).tabs;
-
-      await tester.tap(find.text('people'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('DDL'));
       await tester.pumpAndSettle();
+      expect(panel(), findsOneWidget);
+      expect(panelCode(tester).text, fake.ddl);
       expect(container.read(workspaceProvider).tabs, tabs);
-      expect(find.text('people DDL'), findsOneWidget);
+      // Over the grid, as wide as it: the grid keeps its height.
+      expect(
+        tester.getRect(panel()).overlaps(tester.getRect(find.byType(DataGrid))),
+        isTrue,
+      );
+      expect(
+        tester.getSize(panel()).width,
+        tester.getSize(find.byType(DataGrid)).width,
+      );
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(panel(), findsNothing);
     });
 
-    testDesktop('the changes open in a console that reloads the table', (
+    testDesktop('a width change lays the table tab out without building it', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      var toolbarBuilds = 0;
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element.widget is RowsToolbar) toolbarBuilds++;
+      };
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+      for (var width = 1500.0; width > 1400; width -= 20) {
+        tester.view.physicalSize = Size(width, 1000);
+        await tester.pump();
+      }
+      expect(toolbarBuilds, 0);
+    });
+
+    testDesktop('the panel grows only once the pointer is back at its edge', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await tester.tap(find.text('DDL'));
+      await tester.pumpAndSettle();
+      final top = tester.getRect(panel()).top;
+      final drag = await tester.startGesture(Offset(400, top + 2));
+      // Far below the smallest height: the panel stops there.
+      await drag.moveBy(const Offset(0, 300));
+      await tester.pump();
+      await drag.moveBy(const Offset(0, 300));
+      await tester.pump();
+      final lowest = tester.getRect(panel()).top;
+      // Back up, but still below the edge: the panel stays.
+      await drag.moveBy(const Offset(0, -100));
+      await tester.pump();
+      expect(tester.getRect(panel()).top, lowest);
+      // Above the edge it follows the pointer.
+      await drag.moveTo(Offset(400, lowest - 50 + 2));
+      await tester.pump();
+      expect(tester.getRect(panel()).top, closeTo(lowest - 50, 1));
+      await drag.up();
+      await tester.pumpAndSettle();
+    });
+
+    testDesktop('the history opens over the grid, also with Ctrl+H', (
+      tester,
+    ) async {
+      final container = await openPeople(tester);
+      final tabs = container.read(workspaceProvider).tabs;
+      await tester.tap(find.byTooltip('Query history (Ctrl+H)'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: panel(),
+          matching: find.text('SELECT * FROM "people" LIMIT 1001'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(DataGrid));
+      await tester.pumpAndSettle();
+      await pressCtrl(tester, LogicalKeyboardKey.keyH);
+      await tester.pumpAndSettle();
+      expect(panel(), findsOneWidget);
+      expect(container.read(workspaceProvider).tabs, tabs);
+    });
+
+    testDesktop('a tooltip goes when its button switches the tab', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await tester.tap(find.byTooltip('Query history (Ctrl+H)'));
+      await tester.pumpAndSettle();
+      const tooltip = "Adds the query at the end of the table's console";
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      final button = find.text('To console');
+      await mouse.addPointer(location: tester.getCenter(button));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text(tooltip), findsOneWidget);
+
+      await mouse.down(tester.getCenter(button));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(find.text('people console'), findsOneWidget);
+      // The tooltip is in the overlay, under the hidden tab in the tree: a
+      // finder that skips hidden widgets would miss it while it shows.
+      expect(find.text(tooltip, skipOffstage: false), findsNothing);
+    });
+
+    testDesktop('a query from the table\'s history goes to its console', (
+      tester,
+    ) async {
+      final container = await openPeople(tester);
+      await tester.tap(find.byTooltip('Query history (Ctrl+H)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('To console'));
+      await tester.pumpAndSettle();
+      expect(find.text('people console'), findsOneWidget);
+      expect(code(tester).text, 'SELECT * FROM "people"\nLIMIT 1001;');
+
+      // Typed text without a semicolon is closed with one; the query goes
+      // on a new line after it.
+      await typeSql(tester, 'SELECT 1');
+      await tester.tap(find.text('people'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('To console'));
+      await tester.pumpAndSettle();
+      expect(
+        code(tester).text,
+        'SELECT 1;\nSELECT * FROM "people"\nLIMIT 1001;',
+      );
+      expect(
+        container
+            .read(workspaceProvider)
+            .tabs
+            .whereType<ConsoleTab>()
+            .where((t) => t.target?.kind == TableConsole.queries),
+        hasLength(1),
+      );
+    });
+
+    testDesktop('the changes panel follows the pending changes', (
+      tester,
+    ) async {
+      final container = await openPeople(tester);
+      final table = container.read(workspaceProvider).active!;
+      final editor = container.read(
+        tableEditorProvider((
+          tabId: table.id,
+          profileId: db.profiles().single.id,
+          schema: null,
+          table: 'people',
+        )).notifier,
+      );
+      await tester.tap(find.text('DDL'));
+      await tester.pumpAndSettle();
+      editor.toggleDeleted([0]);
+      await tester.pumpAndSettle();
+      // Shown from the panel's own strip, without Preview.
+      await tester.tap(
+        find.descendant(of: panel(), matching: find.text('Changes')),
+      );
+      await tester.pumpAndSettle();
+      const deleteAnn = 'DELETE FROM "people" WHERE "id" = \'1\';';
+      expect(panelCode(tester).text, deleteAnn);
+
+      editor.toggleDeleted([1]);
+      await tester.pumpAndSettle();
+      expect(
+        panelCode(tester).text,
+        '$deleteAnn\nDELETE FROM "people" WHERE "id" = \'2\';',
+      );
+      editor.revert();
+      await tester.pumpAndSettle();
+      expect(panelCode(tester).text, isEmpty);
+    });
+
+    testDesktop('changes that fail to run stay, with the rows', (tester) async {
+      // A low panel, which a long error does not fit.
+      db.setSetting('pane_size.tablePanel', '280');
+      final container = await openPeople(tester);
+      final table = container.read(workspaceProvider).active!;
+      container
+          .read(
+            tableEditorProvider((
+              tabId: table.id,
+              profileId: db.profiles().single.id,
+              schema: null,
+              table: 'people',
+            )).notifier,
+          )
+          .toggleDeleted([0]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Preview the changes'));
+      await tester.pumpAndSettle();
+      const delete = 'DELETE FROM "people" WHERE "id" = \'1\';';
+      expect(panelCode(tester).text, delete);
+
+      fake.executed.clear();
+      await tester.tap(
+        find.descendant(of: panel(), matching: find.byIcon(Icons.fast_forward)),
+      );
+      await tester.pump();
+      final message = [
+        'a foreign key constraint fails',
+        for (var i = 0; i < 20; i++) 'detail $i',
+      ].join('\n');
+      fake.fail(
+        SqlError(message, statementStart: 0, statementEnd: delete.length),
+      );
+      await tester.pumpAndSettle();
+      expect(fake.executed, [delete], reason: 'the rows are not read again');
+      expect(panelCode(tester).text, delete);
+      expect(find.text(message), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // The error's start is in view: the editor gave way, not the result.
+      expect(
+        tester.getRect(find.text(message)).top,
+        lessThan(tester.getRect(panel()).bottom - 40),
+      );
+    });
+
+    testDesktop('the changes open over the grid, and running them reloads', (
       tester,
     ) async {
       final container = await openPeople(tester);
@@ -2409,18 +2631,24 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Preview the changes'));
       await tester.pumpAndSettle();
-      expect(find.text('people changes'), findsOneWidget);
       const update =
           'UPDATE "people" SET "name" = \'Anna\' WHERE "id" = \'1\';';
-      expect(code(tester).text, update);
+      expect(panelCode(tester).text, update);
 
       fake.executed.clear();
-      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.tap(
+        find.descendant(of: panel(), matching: find.byIcon(Icons.fast_forward)),
+      );
       await tester.pumpAndSettle();
       expect(fake.executed, [update]);
       fake.finish(affected: 1);
       await tester.pumpAndSettle();
       expect(fake.executed, [update, 'SELECT * FROM "people"\nLIMIT 1001']);
+      // Recorded in the table tab's history.
+      expect(
+        db.history(db.profiles().single.id, tabId: table.id).first.sql,
+        update,
+      );
 
       // A new preview replaces the console's text.
       fake
@@ -2428,14 +2656,12 @@ void main() {
         ..emit(QueryRows(people([(1, 'Anna'), (2, 'Bo')])))
         ..finish(rows: 2);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('people'));
-      await tester.pumpAndSettle();
       rename('Ann');
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Preview the changes'));
       await tester.pumpAndSettle();
-      expect(find.text('people changes'), findsOneWidget);
-      expect(code(tester).text, contains("'Ann'"));
+      expect(panelCode(tester).text, contains("'Ann'"));
+      expect(panelCode(tester).text, isNot(contains("'Anna'")));
     });
 
     testDesktop('export writes the rows to the chosen file', (tester) async {

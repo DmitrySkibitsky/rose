@@ -180,8 +180,8 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// run alone), to place error offsets in the editor.
   int _sqlOffset = 0;
 
-  /// The query to record in the history when it ends; null for queries the
-  /// user did not write (a table tab's SELECT *).
+  /// The query to record in the history at its first pause or its end;
+  /// null for a console's [requery].
   String? _historySql;
 
   /// Times the running query, for a history entry recorded while it is
@@ -251,6 +251,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         sql,
         offsetInEditor: offsetInEditor,
         record: true,
+        history: true,
         fetchLimit: state.pageSize ?? _everyRow,
         page: null,
         keepShown: false,
@@ -264,6 +265,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   Future<void> requery(String sql, {int? rows}) => _run(
     sql,
     record: false,
+    history: false,
     fetchLimit: rows ?? state.pageSize ?? _everyRow,
     page: null,
     keepShown: true,
@@ -273,6 +275,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     String sql, {
     int offsetInEditor = 0,
     required bool record,
+    required bool history,
     required int fetchLimit,
     required TablePage? page,
     required bool keepShown,
@@ -297,7 +300,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       state = state.copyWith(status: QueryStatus.running, page: () => page);
     }
     _sqlOffset = offsetInEditor;
-    _historySql = record ? sql.trim() : null;
+    _historySql = history ? sql.trim() : null;
     _runSql = record ? sql : null;
     if (record) {
       final end = offsetInEditor + sql.length;
@@ -340,6 +343,8 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         offset: page?.offset ?? 0,
       ),
       record: false,
+      // Every query a table tab sends is in its history.
+      history: true,
       // Should the LIMIT not apply (SQL in the WHERE that ends it), the
       // result still pauses instead of reading the whole table.
       fetchLimit: page == null ? _everyRow : page.size + 2,
@@ -390,9 +395,16 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     final changed = <int>[];
     for (final sql in statements) {
       var rows = 0;
-      await for (final event in connection.execute(sql)) {
-        if (event is QueryFinished) rows = event.affectedRows;
+      final watch = Stopwatch()..start();
+      try {
+        await for (final event in connection.execute(sql)) {
+          if (event is QueryFinished) rows = event.affectedRows;
+        }
+      } on SqlError catch (e) {
+        recordHistory(sql, error: e.message);
+        rethrow;
       }
+      recordHistory(sql, rows: rows, duration: watch.elapsed);
       changed.add(rows);
     }
     return changed;
@@ -516,18 +528,31 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     );
   }
 
+  /// Records the running query in the history, once.
   void _record({int? rows, Duration? duration, String? error}) {
     final sql = _historySql;
-    final profile = state.profile;
-    if (sql == null || profile == null) return;
+    if (sql == null) return;
     _historySql = null;
+    recordHistory(sql, rows: rows, duration: duration, error: error);
+  }
+
+  /// Records [sql], which this tab ran, in its history: also a statement
+  /// the tab runs on a connection of its own, such as a count.
+  void recordHistory(
+    String sql, {
+    int? rows,
+    Duration? duration,
+    String? error,
+  }) {
+    final profile = state.profile;
+    if (profile == null) return;
     ref
         .read(appDatabaseProvider)
         .addHistory(
           HistoryEntry(
             profileId: profile.id,
-            tabId: tabId,
-            sql: sql,
+            tabId: historyTabOf(tabId),
+            sql: sql.trim(),
             executedAt: DateTime.now(),
             duration: duration,
             rows: rows,
@@ -586,6 +611,15 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     );
   }
 }
+
+/// Separates a tab's id from the name of one of its panels in the id of
+/// the panel's query tab.
+const panelSeparator = '/';
+
+/// The tab whose history the queries of query tab [queryTabId] go into:
+/// the tab itself, or the tab a panel belongs to.
+String historyTabOf(String queryTabId) =>
+    queryTabId.split(panelSeparator).first;
 
 /// Grows each time a query is recorded in the history, so that open lists
 /// of it read it again.

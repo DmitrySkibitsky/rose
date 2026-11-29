@@ -2,9 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
-import '../../app/app_theme.dart';
 import '../../app/commands.dart';
-import '../../app/controls.dart';
 import '../../app/panel.dart';
 import '../../app/split_view.dart';
 import '../../app/tab_focus.dart';
@@ -24,15 +22,23 @@ import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../../state/schema_providers.dart';
 import '../../storage/app_database.dart';
-import 'console_history.dart';
 import 'console_result.dart';
+import 'query_history.dart';
 import 'schema_completion.dart';
 
-/// A query console tab: an SQL editor over the result.
+/// A query console: an SQL editor over the result, in a tab of its own or
+/// [embedded] in a panel of a table tab.
 class ConsoleView extends ConsumerStatefulWidget {
-  const ConsoleView({super.key, required this.tab});
+  const ConsoleView({super.key, required this.tab, this.embedded = false});
 
+  /// For an embedded console, a tab that is not in the workspace: its id
+  /// is a panel's ([panelQueryTabId]).
   final ConsoleTab tab;
+
+  /// In a panel of the tab that shows it: it connects and takes the
+  /// keyboard when it is built, and its history is the tab's, shown by the
+  /// tab.
+  final bool embedded;
 
   @override
   ConsumerState<ConsoleView> createState() => _ConsoleViewState();
@@ -51,6 +57,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   );
   late final ProviderSubscription<AsyncValue<List<SchemaObject>>> _tables;
   late final ProviderSubscription<List<String>?> _schemas;
+  late final ProviderSubscription<List<ConsoleEdit>> _appends;
   ProviderSubscription<AsyncValue<String>>? _ddl;
 
   QueryTabNotifier get _query =>
@@ -93,6 +100,15 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
       ],
       fireImmediately: true,
     );
+    _appends = ref.listenManual(consoleAppendsProvider(widget.tab.id), (
+      _,
+      waiting,
+    ) {
+      // Taking the text changes the provider: not while the tree builds.
+      if (waiting.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _takeAppends());
+      }
+    }, fireImmediately: true);
     _schemas = ref.listenManual(
       visibleSchemasProvider(widget.tab.profile.id),
       (_, schemas) => _completion.schemas = schemas ?? const [],
@@ -102,14 +118,22 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
       switch (widget.tab.target) {
         case (kind: TableConsole.ddl, :final table, :final schema):
           _readDdl(table, schema);
-        case (kind: TableConsole.changes, table: _, schema: _) || null:
+        case (
+              kind: TableConsole.changes || TableConsole.queries,
+              table: _,
+              schema: _,
+            ) ||
+            null:
       }
     }
     // Providers cannot change while the tree builds: connect after the frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (_restored) _editor.makeCursorVisible();
-      if (ref.read(workspaceProvider).activeId == widget.tab.id) _start();
+      if (widget.embedded ||
+          ref.read(workspaceProvider).activeId == widget.tab.id) {
+        _start();
+      }
     });
   }
 
@@ -137,6 +161,41 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     );
   }
 
+  void _takeAppends() {
+    if (!mounted) return;
+    final notifier = ref.read(consoleAppendsProvider(widget.tab.id).notifier);
+    for (final edit in notifier.take()) {
+      if (edit.replace) {
+        _editor
+          ..selectRange(0, _editor.text.length)
+          ..replaceSelection(edit.sql);
+        _editor.selectRange(0, 0);
+      } else {
+        _append(edit.sql);
+      }
+    }
+  }
+
+  /// Adds [sql] as the last statement, on a line of its own, with the
+  /// caret after it. Both it and the text before it end with a semicolon,
+  /// so that they stay apart as statements; the edit can be undone.
+  void _append(String sql) {
+    final statement = sql.trim();
+    if (statement.isEmpty) return;
+    final piece = statement.endsWith(';') ? statement : '$statement;';
+    final text = _editor.text;
+    final content = text.trimRight();
+    final separator = content.isEmpty
+        ? ''
+        : content.endsWith(';')
+        ? '\n'
+        : ';\n';
+    _editor
+      ..selectRange(content.length, text.length)
+      ..replaceSelection('$separator$piece');
+    _editor.makeCursorVisible();
+  }
+
   void _start() {
     if (_started) return;
     _started = true;
@@ -157,6 +216,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The tab around an embedded console decides where its keyboard goes.
+    if (widget.embedded) return;
     final requests = TabFocusScope.of(context)?.contentFocusRequests;
     if (requests != _focusRequests) {
       _focusRequests?.removeListener(_takeFocusIfActive);
@@ -177,6 +238,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     _focusRequests?.removeListener(_takeFocusIfActive);
     _tables.close();
     _schemas.close();
+    _appends.close();
     _completion.dispose();
     _ddl?.close();
     // The write reads the editor, which goes now.
@@ -216,6 +278,10 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   /// Not while the tab list has the keyboard: it switched to this tab and
   /// keeps going.
   void _focusIfActive() {
+    if (widget.embedded) {
+      _editorFocus.requestFocus();
+      return;
+    }
     if (TabFocusScope.of(context)?.listFocus.hasFocus ?? false) return;
     _takeFocusIfActive();
   }
@@ -299,11 +365,13 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         before,
         status,
       ) {
-        // A failed script may have written its first statements.
+        // Not after a failure: reading the rows again drops the pending
+        // changes, and with them this console's statements, the failed one
+        // too. They stay to be fixed and run again; the editor marks the
+        // statements that did run.
         final ended = switch (status) {
-          QueryStatus.finished ||
-          QueryStatus.cancelled ||
-          QueryStatus.failed => true,
+          QueryStatus.finished || QueryStatus.cancelled => true,
+          QueryStatus.failed ||
           QueryStatus.idle ||
           QueryStatus.running ||
           QueryStatus.paused => false,
@@ -323,7 +391,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     }
     ref.listen(workspaceProvider.select((w) => w.activeId), (_, active) {
       // After the frame: the tab must be visible before it takes the focus.
-      if (active == widget.tab.id) {
+      if (active == widget.tab.id && !widget.embedded) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           _start();
@@ -337,9 +405,10 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         RunScriptIntent: CallbackAction<RunScriptIntent>(
           onInvoke: (_) => _runAll(),
         ),
-        OpenHistoryIntent: CallbackAction<OpenHistoryIntent>(
-          onInvoke: (_) => _openHistory(),
-        ),
+        if (!widget.embedded)
+          OpenHistoryIntent: CallbackAction<OpenHistoryIntent>(
+            onInvoke: (_) => _openHistory(),
+          ),
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
         ),
@@ -387,16 +456,17 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                       : null,
                   icon: const Icon(Icons.stop),
                 ),
-                IconButton(
-                  iconSize: 18,
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l.withShortcut(
-                    l.historyTooltip,
-                    keymap.primary(Command.openHistory),
+                if (!widget.embedded)
+                  IconButton(
+                    iconSize: 18,
+                    visualDensity: VisualDensity.compact,
+                    tooltip: l.withShortcut(
+                      l.historyTooltip,
+                      keymap.primary(Command.openHistory),
+                    ),
+                    onPressed: _openHistory,
+                    icon: const Icon(Icons.history),
                   ),
-                  onPressed: _openHistory,
-                  icon: const Icon(Icons.history),
-                ),
                 const SizedBox(width: 8),
                 Text(
                   widget.tab.profile.name,
@@ -408,10 +478,14 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
           const Divider(height: 1),
           Expanded(
             child: SplitView(
-              pane: Pane.consoleEditor,
+              // In a panel the result keeps its height and the editor gives
+              // way when the panel is lowered: an error stays in view.
+              pane: widget.embedded ? Pane.panelResult : Pane.consoleEditor,
               axis: Axis.vertical,
-              initialSize: 220,
-              minSize: 60,
+              fixedSecond: widget.embedded,
+              initialSize: widget.embedded ? 140 : 220,
+              minSize: widget.embedded ? 100 : 60,
+              minRestSize: widget.embedded ? 60 : 120,
               first: SqlEditor(
                 controller: _editor,
                 focusNode: _editorFocus,
@@ -421,47 +495,51 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                 fontSize:
                     ref.watch(settingsProvider.select((s) => s.fontSize)) + 1,
               ),
-              second: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PanelHeader(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Row(
+              second: widget.embedded
+                  ? ConsoleResult(tab: widget.tab, sql: () => _editor.text)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final tab in ConsoleBottom.values)
-                          _BottomTab(
-                            label: switch (tab) {
-                              ConsoleBottom.output => l.consoleOutputTab,
-                              ConsoleBottom.history => l.consoleHistoryTab,
-                            },
-                            selected: tab == _bottom,
-                            onTap: () => setState(() => _bottom = tab),
+                        PanelHeader(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Row(
+                            children: [
+                              for (final tab in ConsoleBottom.values)
+                                PanelTab(
+                                  label: switch (tab) {
+                                    ConsoleBottom.output => l.consoleOutputTab,
+                                    ConsoleBottom.history =>
+                                      l.consoleHistoryTab,
+                                  },
+                                  selected: tab == _bottom,
+                                  onTap: () => setState(() => _bottom = tab),
+                                ),
+                            ],
                           ),
+                        ),
+                        const Divider(height: 1),
+                        Expanded(
+                          child: IndexedStack(
+                            index: _bottom.index,
+                            children: [
+                              for (final tab in ConsoleBottom.values)
+                                switch (tab) {
+                                  ConsoleBottom.output => ConsoleResult(
+                                    tab: widget.tab,
+                                    sql: () => _editor.text,
+                                  ),
+                                  ConsoleBottom.history => QueryHistory(
+                                    profile: widget.tab.profile,
+                                    tabId: widget.tab.id,
+                                    searchFocus: _historySearch,
+                                    onInsert: _insert,
+                                  ),
+                                },
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: IndexedStack(
-                      index: _bottom.index,
-                      children: [
-                        for (final tab in ConsoleBottom.values)
-                          switch (tab) {
-                            ConsoleBottom.output => ConsoleResult(
-                              tab: widget.tab,
-                              sql: () => _editor.text,
-                            ),
-                            ConsoleBottom.history => ConsoleHistory(
-                              tab: widget.tab,
-                              searchFocus: _historySearch,
-                              onInsert: _insert,
-                            ),
-                          },
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ],
@@ -472,40 +550,3 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
 
 /// The tabs under a console's editor.
 enum ConsoleBottom { output, history }
-
-/// A tab of the strip under the editor: its title, highlighted when shown.
-class _BottomTab extends StatelessWidget {
-  const _BottomTab({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-      child: Material(
-        color: selected ? colors.chosenItem : Colors.transparent,
-        borderRadius: BorderRadius.circular(Corners.item),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Corners.item),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Center(
-              widthFactor: 1,
-              child: Text(label, style: theme.textTheme.bodySmall),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

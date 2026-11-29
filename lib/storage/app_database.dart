@@ -36,9 +36,8 @@ enum SessionTabKind {
   table,
   settings,
 
-  /// A console opened for [SessionTab.table]: its DDL, its pending changes.
-  ddlConsole,
-  changesConsole,
+  /// The query console of [SessionTab.table].
+  queryConsole,
 }
 
 /// A tab left open, to open again in the next session. A console's text is
@@ -149,6 +148,8 @@ class AppDatabase {
     ALTER TABLE history ADD COLUMN tab_id TEXT;
     CREATE INDEX history_tab ON history(tab_id, executed_at DESC);
     ''',
+    // Unused: databases it ran on keep their migration count in step.
+    'ALTER TABLE session_tabs ADD COLUMN owner_tab TEXT;',
   ];
 
   /// Entries kept per profile; older ones are dropped.

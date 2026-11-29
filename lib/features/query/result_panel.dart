@@ -331,7 +331,9 @@ class _ErrorPanel extends StatelessWidget {
       final column = offset - (before.lastIndexOf('\n') + 1) + 1;
       position = context.l10n.errorPosition(line, column);
     }
-    return Padding(
+    // Scrolls: a long message does not fit a low result, such as a
+    // console's in a table tab's panel.
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

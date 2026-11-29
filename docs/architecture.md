@@ -439,8 +439,8 @@ database tree with the same nodes open, the same one selected and scrolled to th
 - The tabs are saved in the app database (`session_tabs`, the active one in the settings as
   `session.active_tab`) on every change of the tab list, by `WorkspaceNotifier`; a tab keeps its
   id, so a console's text stays with its row. Tabs of a data source removed since are dropped.
-  A console opened for a table keeps the table and what it holds (`ddlConsole`,
-  `changesConsole`).
+  A table's query console keeps its table (`queryConsole`). A table tab's panel and what it
+  showed are not kept.
 - A console's text and selection, and the tree's state (`session.tree`, JSON) change on every
   key or scroll step, so they go through `SessionWriter`: written once they rest for 500 ms,
   and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
@@ -591,19 +591,28 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
 - **Reload**, **auto-refresh** (a timer that skips a tick while a query runs or changes are
   pending) and **Stop**.
 - **Editing**: add, delete, revert, preview and submit, and the transaction mode.
-- **Consoles for the table** (`ConsoleTab.target`, `WorkspaceNotifier.openTableConsole`):
-  the preview and the DDL are tabs, not dialogs, so the text can be edited and run, and kept
-  open beside the data. One per table and kind, named after the table ("people DDL",
-  "people changes"). They are consoles like any other, on a connection of their own.
-  - **Preview** puts the statements of the pending changes into its console; a later preview
-    opens it again in its place with the new statements. A run there is outside the table
-    tab's transaction and has no one-row check (that is **Submit**). When a run ends, failed
-    ones too (a script may have written its first statements), the table tab reads its page
-    again (`tableWritesProvider`), which drops the pending changes.
-  - **DDL** reads the statements once into an empty console, from the driver
-    (`DatabaseConnection.tableDdl`); an open DDL console is shown as it is. SQLite and MariaDB
-    keep the text; PostgreSQL's is put together from the catalog: columns with defaults,
-    identity and generated expressions, constraints, then indexes not behind a constraint.
+- **The panel over the grid** (`TableToolPanel`, `lib/features/query/table_panel.dart`):
+  **Preview**, **DDL** and the history button open it, on Changes, DDL or History. It covers
+  the lower part of the grid instead of taking height from it, its top edge sets its height
+  (`Pane.tablePanel`, shared by every table tab), and it closes with its own button. Panels
+  shown once keep their state while another is shown. A tab of the workspace is kept for
+  what stands on its own, a console; what belongs to a table stays in its tab.
+  - Changes and DDL are consoles embedded in the panel (`ConsoleView.embedded`), on
+    connections of their own: their query tabs are the table tab's id and the panel's name
+    (`panelQueryTabId`), their queries go into the table tab's history (`historyTabOf`), and
+    closing the table tab closes them.
+  - The Changes console holds the statements of the pending changes: while the panel is
+    open, every change to them (an edit, a deletion, a revert, a submit) replaces its text,
+    with nothing once none are pending. **Preview** shows it. A run there is outside the table tab's transaction and has no one-row check
+    (that is **Submit**). When a run ends, the table tab reads its page again
+    (`tableWritesProvider`), which drops the pending changes. Not after a failure: the
+    statements, the failed one too, would go with the pending changes. They stay to be fixed
+    and run again, the ones that ran marked in the editor; the rows show what was read
+    before.
+  - **DDL** reads the statements into the DDL console from the driver
+    (`DatabaseConnection.tableDdl`). SQLite and MariaDB keep the text; PostgreSQL's is put
+    together from the catalog: columns with defaults, identity and generated expressions,
+    constraints, then indexes not behind a constraint.
 - **Export** (`lib/core/table_export.dart`): CSV, TSV, JSON or INSERT statements, of every row.
   A paused result is fetched to the end first. NULL is an empty unquoted CSV field and an empty
   string a quoted one, so the two read back apart. Values are the grid's text, so a SQLite
@@ -638,6 +647,17 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   put into the editor. A history entry keeps its console's id (`history.tab_id`), and a
   console keeps its id between sessions, so a console opened again shows its own queries.
   The history command (Ctrl+H by default) shows the tab with the keyboard in the search.
+- A table tab has a history too: every query it sends (its pages, counts, the statements a
+  submit writes, and those its panel's consoles run) goes into the history with its id, and
+  its history button or the history command shows the same list (`QueryHistory`) in its
+  panel. A console's requeries stay out of its history: the user did not write them.
+- **To console** in a table's history puts the chosen query at the end of the table's query
+  console, a tab (`TableConsole.queries`, "people console", one per table), opening it if
+  needed:
+  on a line of its own, the text before it and the query each closed with a semicolon so they
+  stay apart as statements, as one edit that undo takes back. The text waits in
+  `consoleAppendsProvider` until the console's view takes it, so a console just opened gets it
+  too.
 - WHERE and ORDER BY are SQL pasted into the table's SELECT (`QueryTabState.filter`), so a
   reload after a submit keeps them. Both fields highlight SQL with the editor's grammar and
   complete the table's column names (`CompletionField`, the editor's popup list); a name goes

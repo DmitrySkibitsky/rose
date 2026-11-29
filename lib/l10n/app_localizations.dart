@@ -1144,17 +1144,29 @@ abstract class AppLocalizations {
   /// **'Preview the changes'**
   String get previewChangesTooltip;
 
-  /// A console tab holding the statements that create a table.
+  /// The panel of a table tab with the statements that write its pending changes.
   ///
   /// In en, this message translates to:
-  /// **'{table} DDL'**
-  String ddlConsoleTitle(String table);
+  /// **'Changes'**
+  String get tablePanelChanges;
 
-  /// A console tab holding the statements that write a table's pending changes.
+  /// A console tab for queries on a table, taken from its history.
   ///
   /// In en, this message translates to:
-  /// **'{table} changes'**
-  String changesConsoleTitle(String table);
+  /// **'{table} console'**
+  String queryConsoleTitle(String table);
+
+  /// Button in a table's history that puts the chosen query into the table's console.
+  ///
+  /// In en, this message translates to:
+  /// **'To console'**
+  String get toConsole;
+
+  /// No description provided for @toConsoleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds the query at the end of the table\'s console'**
+  String get toConsoleTooltip;
 
   /// No description provided for @submitTooltip.
   ///
@@ -1258,11 +1270,11 @@ abstract class AppLocalizations {
   /// **'No queries run on this data source yet'**
   String get historyEmpty;
 
-  /// No description provided for @historyEmptyConsole.
+  /// No description provided for @historyEmptyTab.
   ///
   /// In en, this message translates to:
-  /// **'No queries run in this console yet'**
-  String get historyEmptyConsole;
+  /// **'No queries run in this tab yet'**
+  String get historyEmptyTab;
 
   /// No description provided for @nothingMatches.
   ///
@@ -1756,11 +1768,11 @@ abstract class AppLocalizations {
   /// **'History'**
   String get consoleHistoryTab;
 
-  /// History lists the queries run in this console.
+  /// History lists the queries run in its tab.
   ///
   /// In en, this message translates to:
-  /// **'This console'**
-  String get historyScopeConsole;
+  /// **'This tab'**
+  String get historyScopeTab;
 
   /// History lists the queries run on the console's data source, in any console.
   ///

@@ -639,14 +639,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get previewChangesTooltip => 'Просмотреть изменения';
 
   @override
-  String ddlConsoleTitle(String table) {
-    return '$table DDL';
+  String get tablePanelChanges => 'Изменения';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table: консоль';
   }
 
   @override
-  String changesConsoleTitle(String table) {
-    return '$table: изменения';
-  }
+  String get toConsole => 'В консоль';
+
+  @override
+  String get toConsoleTooltip => 'Добавляет запрос в конец консоли таблицы';
 
   @override
   String get submitTooltip => 'Применить';
@@ -708,7 +712,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'В этом источнике данных ещё не выполнялись запросы';
 
   @override
-  String get historyEmptyConsole => 'В этой консоли ещё не выполняли запросов';
+  String get historyEmptyTab => 'В этой вкладке ещё не выполняли запросов';
 
   @override
   String get nothingMatches => 'Нет совпадений';
@@ -1018,7 +1022,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get consoleHistoryTab => 'История';
 
   @override
-  String get historyScopeConsole => 'Эта консоль';
+  String get historyScopeTab => 'Эта вкладка';
 
   @override
   String get historyScopeDataSource => 'Весь источник данных';

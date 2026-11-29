@@ -15,6 +15,14 @@ enum Pane {
   /// shares it.
   consoleHistory,
 
+  /// The height of a table tab's panel over its grid; every table tab
+  /// shares it.
+  tablePanel,
+
+  /// The height of the result under the editor of a console in a table
+  /// tab's panel.
+  panelResult,
+
   /// The width of the settings' category list.
   settingsCategories,
 

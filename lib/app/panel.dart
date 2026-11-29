@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'controls.dart';
 
 /// The layout every pane of the workspace shares: a header band, a line
 /// under it, and the body.
@@ -77,4 +78,43 @@ class PanelHeader extends StatelessWidget {
     alignment: Alignment.centerLeft,
     child: child,
   );
+}
+
+/// A tab of a strip in a panel's band, such as the one under a console's
+/// editor: its title, highlighted when shown.
+class PanelTab extends StatelessWidget {
+  const PanelTab({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      child: Material(
+        color: selected ? colors.chosenItem : Colors.transparent,
+        borderRadius: BorderRadius.circular(Corners.item),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Corners.item),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Center(
+              widthFactor: 1,
+              child: Text(label, style: theme.textTheme.bodySmall),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

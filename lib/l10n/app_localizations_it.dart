@@ -637,14 +637,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get previewChangesTooltip => 'Anteprima delle modifiche';
 
   @override
-  String ddlConsoleTitle(String table) {
-    return '$table DDL';
+  String get tablePanelChanges => 'Modifiche';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table: console';
   }
 
   @override
-  String changesConsoleTitle(String table) {
-    return '$table: modifiche';
-  }
+  String get toConsole => 'Nella console';
+
+  @override
+  String get toConsoleTooltip =>
+      'Aggiunge la query in fondo alla console della tabella';
 
   @override
   String get submitTooltip => 'Applica';
@@ -707,7 +712,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna query ancora eseguita su questa origine dati';
 
   @override
-  String get historyEmptyConsole => 'Nessuna query eseguita in questa console';
+  String get historyEmptyTab => 'Nessuna query eseguita in questa scheda';
 
   @override
   String get nothingMatches => 'Nessuna corrispondenza';
@@ -1010,7 +1015,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get consoleHistoryTab => 'Cronologia';
 
   @override
-  String get historyScopeConsole => 'Questa console';
+  String get historyScopeTab => 'Questa scheda';
 
   @override
   String get historyScopeDataSource => 'Tutta l\'origine dati';

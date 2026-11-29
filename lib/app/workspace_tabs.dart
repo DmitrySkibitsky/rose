@@ -37,8 +37,9 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
     TableTab(table: final name, :final schema) => table(tab, name, schema),
     ConsoleTab(target: (:final kind, table: final name, :final schema)?) =>
       switch (kind) {
-        TableConsole.ddl => l.ddlConsoleTitle(table(tab, name, schema)),
-        TableConsole.changes => l.changesConsoleTitle(table(tab, name, schema)),
+        TableConsole.queries => l.queryConsoleTitle(table(tab, name, schema)),
+        // Panels of a table tab, never tabs.
+        TableConsole.ddl || TableConsole.changes => tab.title,
       },
     ConsoleTab(:final title) => title,
     SettingsTab() => l.settingsTabTitle,
@@ -297,12 +298,18 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
                   KeyedSubtree(
                     key: _tabKeys.putIfAbsent(id, GlobalKey.new),
                     // Hidden tabs keep their state but must not take focus or
-                    // keyboard shortcuts.
+                    // keyboard shortcuts. Their tooltips go at once: a tooltip
+                    // fades out on its tab's ticker, which a hidden tab stops,
+                    // so a button that switches tabs would leave its tooltip
+                    // standing.
                     child: ExcludeFocus(
                       excluding: i != active,
-                      child: TickerMode(
-                        enabled: i == active,
-                        child: _views[id]!.view,
+                      child: TooltipVisibility(
+                        visible: i == active,
+                        child: TickerMode(
+                          enabled: i == active,
+                          child: _views[id]!.view,
+                        ),
                       ),
                     ),
                   ),

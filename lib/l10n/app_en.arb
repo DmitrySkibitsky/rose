@@ -545,24 +545,24 @@
   "deleteRowsTooltip": "Delete or restore the selected rows",
   "revertTooltip": "Revert the changes",
   "previewChangesTooltip": "Preview the changes",
-  "ddlConsoleTitle": "{table} DDL",
-  "@ddlConsoleTitle": {
-    "description": "A console tab holding the statements that create a table.",
+  "tablePanelChanges": "Changes",
+  "@tablePanelChanges": {
+    "description": "The panel of a table tab with the statements that write its pending changes."
+  },
+  "queryConsoleTitle": "{table} console",
+  "@queryConsoleTitle": {
+    "description": "A console tab for queries on a table, taken from its history.",
     "placeholders": {
       "table": {
         "type": "String"
       }
     }
   },
-  "changesConsoleTitle": "{table} changes",
-  "@changesConsoleTitle": {
-    "description": "A console tab holding the statements that write a table's pending changes.",
-    "placeholders": {
-      "table": {
-        "type": "String"
-      }
-    }
+  "toConsole": "To console",
+  "@toConsole": {
+    "description": "Button in a table's history that puts the chosen query into the table's console."
   },
+  "toConsoleTooltip": "Adds the query at the end of the table's console",
   "submitTooltip": "Submit",
   "transactionAuto": "Tx: Auto",
   "@transactionAuto": {
@@ -610,7 +610,7 @@
   "runAllTooltip": "Run all statements",
   "historyTooltip": "Query history",
   "historyEmpty": "No queries run on this data source yet",
-  "historyEmptyConsole": "No queries run in this console yet",
+  "historyEmptyTab": "No queries run in this tab yet",
   "nothingMatches": "Nothing matches",
   "insert": "Insert",
   "@insert": {
@@ -828,9 +828,9 @@
   "@consoleHistoryTab": {
     "description": "The tab under a console's editor that lists the queries run."
   },
-  "historyScopeConsole": "This console",
-  "@historyScopeConsole": {
-    "description": "History lists the queries run in this console."
+  "historyScopeTab": "This tab",
+  "@historyScopeTab": {
+    "description": "History lists the queries run in its tab."
   },
   "historyScopeDataSource": "Whole data source",
   "@historyScopeDataSource": {
