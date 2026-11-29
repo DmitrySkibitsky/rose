@@ -46,8 +46,8 @@ class AppSettings {
   const AppSettings({
     this.language = AppLanguage.system,
     this.themeMode = ThemeMode.system,
-    this.lightColorTheme = ColorTheme.rosebaseLight,
-    this.darkColorTheme = ColorTheme.rosebaseDark,
+    this.lightColorTheme = ColorTheme.everforestLight,
+    this.darkColorTheme = ColorTheme.everforestDark,
     this.highContrast = false,
     this.interfaceFont,
     this.gridFont,

@@ -59,7 +59,7 @@ void main() {
     final first = start().read(settingsProvider);
     expect(
       (first.lightColorTheme, first.darkColorTheme),
-      (ColorTheme.rosebaseLight, ColorTheme.rosebaseDark),
+      (ColorTheme.everforestLight, ColorTheme.everforestDark),
     );
     start()
         .read(settingsProvider.notifier)

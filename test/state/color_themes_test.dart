@@ -66,10 +66,16 @@ void main() {
     expect(ColorTheme.parse('nord', Brightness.dark), ColorTheme.nord);
     expect(
       ColorTheme.parse('nord', Brightness.light),
-      ColorTheme.rosebaseLight,
+      ColorTheme.everforestLight,
     );
-    expect(ColorTheme.parse('gone', Brightness.dark), ColorTheme.rosebaseDark);
-    expect(ColorTheme.parse(null, Brightness.light), ColorTheme.rosebaseLight);
+    expect(
+      ColorTheme.parse('gone', Brightness.dark),
+      ColorTheme.everforestDark,
+    );
+    expect(
+      ColorTheme.parse(null, Brightness.light),
+      ColorTheme.everforestLight,
+    );
   });
 
   test('the high-contrast palette reaches the ratio of each role against '

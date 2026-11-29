@@ -26,7 +26,7 @@ void main() {
   });
 
   test('a high-contrast theme takes the contrasted palette', () {
-    for (final t in [ColorTheme.rosebaseLight, ColorTheme.rosebaseDark]) {
+    for (final t in [ColorTheme.everforestLight, ColorTheme.everforestDark]) {
       final theme = appTheme(t, highContrast: true);
       final p = t.palette.contrasted();
       expect(theme.colorScheme.onSurface, p.foreground, reason: t.label);
@@ -93,6 +93,6 @@ void main() {
         ),
       ),
     );
-    expect(styles['keyword']!.color, ColorTheme.rosebaseDark.palette.keyword);
+    expect(styles['keyword']!.color, ColorTheme.everforestDark.palette.keyword);
   });
 }

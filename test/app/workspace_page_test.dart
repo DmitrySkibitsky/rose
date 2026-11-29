@@ -1257,7 +1257,7 @@ void main() {
       await openSettings(tester);
       final latte = find.text('Catppuccin Latte').evaluate().length;
       final dracula = find.text('Dracula').evaluate().length;
-      await tester.tap(find.text('Rosebase Light'));
+      await tester.tap(find.text('Everforest Light'));
       await tester.pumpAndSettle();
       expect(
         find.text('Catppuccin Latte').evaluate().length,
@@ -1272,7 +1272,7 @@ void main() {
       await tester.tap(find.text('Catppuccin Latte').last);
       await tester.pumpAndSettle();
       expect(db.setting('light_color_theme'), 'catppuccinLatte');
-      expect(db.setting('dark_color_theme'), 'rosebaseDark');
+      expect(db.setting('dark_color_theme'), 'everforestDark');
     });
 
     testDesktop('the app takes the colour scheme of the theme in use', (

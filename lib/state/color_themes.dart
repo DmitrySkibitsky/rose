@@ -153,28 +153,6 @@ double contrastRatio(Color a, Color b) {
 /// The colour schemes the settings offer, each for the light or the dark
 /// theme. The palettes follow the schemes' published colours.
 enum ColorTheme {
-  rosebaseLight(
-    'Rosebase Light',
-    Brightness.light,
-    Palette(
-      background: Color(0xFFF8F9FF),
-      panel: Color(0xFFECEDF4),
-      foreground: Color(0xFF191C20),
-      muted: Color(0xFF43474E),
-      border: Color(0xFFC3C6CF),
-      accent: Color(0xFF39608F),
-      selection: Color(0x4039608F),
-      error: Color(0xFFBA1A1A),
-      keyword: Color(0xFF000080),
-      string: Color(0xFF008000),
-      number: Color(0xFF0000FF),
-      comment: Color(0xFF808080),
-      function: Color(0xFF191C20),
-      type: Color(0xFF000080),
-      constant: Color(0xFF000080),
-      operator: Color(0xFF191C20),
-    ),
-  ),
   classicLight(
     'Classic Light',
     Brightness.light,
@@ -437,28 +415,6 @@ enum ColorTheme {
       type: Color(0xFF185E73),
       constant: Color(0xFF0F4A85),
       operator: Color(0xFF000000),
-    ),
-  ),
-  rosebaseDark(
-    'Rosebase Dark',
-    Brightness.dark,
-    Palette(
-      background: Color(0xFF111418),
-      panel: Color(0xFF1D2024),
-      foreground: Color(0xFFE1E2E8),
-      muted: Color(0xFFC3C6CF),
-      border: Color(0xFF43474E),
-      accent: Color(0xFFA3C9FE),
-      selection: Color(0x40A3C9FE),
-      error: Color(0xFFFFB4AB),
-      keyword: Color(0xFFC678DD),
-      string: Color(0xFF98C379),
-      number: Color(0xFFD19A66),
-      comment: Color(0xFF5C6370),
-      function: Color(0xFFE6C07B),
-      type: Color(0xFFE6C07B),
-      constant: Color(0xFF56B6C2),
-      operator: Color(0xFFE1E2E8),
     ),
   ),
   classicDark(
@@ -889,8 +845,8 @@ enum ColorTheme {
   final Palette palette;
 
   static ColorTheme defaultFor(Brightness brightness) => switch (brightness) {
-    Brightness.light => rosebaseLight,
-    Brightness.dark => rosebaseDark,
+    Brightness.light => everforestLight,
+    Brightness.dark => everforestDark,
   };
 
   /// The schemes for [brightness], in the order the settings list them.
