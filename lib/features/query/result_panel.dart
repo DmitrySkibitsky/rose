@@ -40,6 +40,7 @@ class ResultPanel extends ConsumerStatefulWidget {
     this.sql,
     this.editor,
     this.onSort,
+    this.filter,
     this.window,
   });
 
@@ -54,16 +55,20 @@ class ResultPanel extends ConsumerStatefulWidget {
   /// The executed text, to show an error's line and column.
   final String Function()? sql;
 
-  /// Sorts on a column from its header's sort icon, for a table tab: the
-  /// icons show how the applied ORDER BY sorts each column. A [direction]
-  /// comes from the header's menu; without one the icon's next direction
-  /// applies.
+  /// Sorts on a column from its header's sort icon: the icons show how the
+  /// applied ORDER BY ([filter], or the tab's) sorts each column. A
+  /// [direction] comes from the header's menu; without one the icon's next
+  /// direction applies.
   final void Function(
     String column, {
     required bool add,
     SortDirection? direction,
   })?
   onSort;
+
+  /// The applied WHERE and ORDER BY when they are not the tab's
+  /// [QueryTabState.filter]: a console keeps its own.
+  final TableFilter? filter;
 
   /// Shows only these rows of the result, numbered from their place in
   /// it ([RowWindow]): a console's page.
@@ -353,6 +358,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     if (error != null) {
       return _ErrorPanel(error: error, sql: widget.sql?.call() ?? '');
     }
+    final filter = widget.filter ?? state.filter;
     final edited = editing?.table;
     final table = switch (edited ?? state.table) {
       final table? => _arranged(_windowed(table)),
@@ -428,7 +434,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
                 (widget.window?.offset ?? state.page?.offset ?? 0) + 1,
             columnSorts: widget.onSort == null
                 ? null
-                : columnSorts(state.filter.orderBy, [
+                : columnSorts(filter.orderBy, [
                     for (final c in table.columns) c.name,
                   ]),
             onSort: switch (widget.onSort) {
@@ -438,7 +444,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
               ),
               null => null,
             },
-            emptyMessage: state.filter.where.trim().isEmpty
+            emptyMessage: filter.where.trim().isEmpty
                 ? l.noRows
                 : l.noRowsMatchFilter,
             fontSize: ref.watch(settingsProvider.select((s) => s.fontSize)),

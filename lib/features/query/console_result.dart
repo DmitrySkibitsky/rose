@@ -271,6 +271,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
       sql: widget.sql,
       window: (offset: _offset, size: state.pageSize),
       onSort: rereads ? _sort : null,
+      filter: _applied,
       toolbar: (controls) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

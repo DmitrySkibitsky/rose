@@ -534,6 +534,53 @@ void main() {
       );
     });
 
+    testDesktop('a console\'s sort icons show the ORDER BY it applied', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      Future<void> answer() async {
+        fake
+          ..emit(const QueryColumns(['id', 'name']))
+          ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+          ..finish(rows: 2);
+        await tester.pumpAndSettle();
+      }
+
+      await answer();
+      List<ColumnSort?>? sorts() =>
+          tester.widget<DataGrid>(find.byType(DataGrid)).columnSorts;
+      expect(sorts(), [null, null]);
+
+      Future<void> clickSort(int column) async {
+        final render = tester.allRenderObjects
+            .whereType<RenderDataGrid>()
+            .single;
+        await tester.tapAt(
+          render.localToGlobal(
+            Offset(
+              render.gutterWidth + render.sortIconLeft(column) + 2,
+              render.style.headerHeight / 2,
+            ),
+          ),
+        );
+        await tester.pump();
+        await answer();
+      }
+
+      await clickSort(1);
+      expect(sorts(), [
+        null,
+        (direction: SortDirection.ascending, order: null),
+      ]);
+      await clickSort(1);
+      expect(sorts(), [
+        null,
+        (direction: SortDirection.descending, order: null),
+      ]);
+    });
+
     testDesktop('a result that cannot be read again has no filter', (
       tester,
     ) async {
