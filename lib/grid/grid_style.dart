@@ -41,7 +41,7 @@ class GridStyle {
       fontSize: fontSize,
       fontFamily: fontFamily,
       rowHeight: max(rowHeight, minRowHeight(fontSize)),
-      headerHeight: (fontSize * 1.5 + 12).roundToDouble(),
+      headerHeight: headerHeightFor(fontSize),
       background: s.surface,
       alternateRow: s.surfaceContainerLow,
       header: s.surfaceContainerHigh,
@@ -57,6 +57,11 @@ class GridStyle {
       deletedFill: const Color(0x40E5484D),
     );
   }
+
+  /// The header's height for [fontSize], its bottom line included, in
+  /// logical pixels.
+  static double headerHeightFor(double fontSize) =>
+      (fontSize * 1.5 + 12).roundToDouble();
 
   /// The lowest row a line of [fontSize] fits in, with the cell editor's
   /// frame, in logical pixels.

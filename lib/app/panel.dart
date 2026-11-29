@@ -15,6 +15,7 @@ class Panel extends StatelessWidget {
     required this.header,
     required this.body,
     this.headerPadding = PanelHeader.titlePadding,
+    this.headerHeight,
   });
 
   /// Space between a pane's edges (or its line) and the content of its
@@ -32,11 +33,23 @@ class Panel extends StatelessWidget {
   final Widget body;
   final EdgeInsets headerPadding;
 
+  /// The band's height with its line, in logical pixels, for a pane that
+  /// stands beside something else, such as the grid's header; null for
+  /// the height every pane shares.
+  final double? headerHeight;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      PanelHeader(padding: headerPadding, child: header),
+      PanelHeader(
+        padding: headerPadding,
+        bandHeight: switch (headerHeight) {
+          final height? => height - 1,
+          null => null,
+        },
+        child: header,
+      ),
       const Divider(height: 1),
       Expanded(child: body),
     ],
@@ -50,6 +63,7 @@ class PanelHeader extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = titlePadding,
+    this.bandHeight,
   });
 
   /// Text from the left edge, buttons from the right one.
@@ -70,9 +84,12 @@ class PanelHeader extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
 
+  /// Logical pixels, the line not included; null for [height]'s.
+  final double? bandHeight;
+
   @override
   Widget build(BuildContext context) => Container(
-    height: height(context),
+    height: bandHeight ?? height(context),
     color: Theme.of(context).colorScheme.surfaceContainerLow,
     padding: padding,
     alignment: Alignment.centerLeft,

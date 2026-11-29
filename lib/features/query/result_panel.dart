@@ -10,6 +10,7 @@ import '../../core/order_by.dart';
 import '../../core/table_data.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
+import '../../grid/grid_style.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
@@ -359,6 +360,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       return _ErrorPanel(error: error, sql: widget.sql?.call() ?? '');
     }
     final filter = widget.filter ?? state.filter;
+    final fontSize = ref.watch(settingsProvider.select((s) => s.fontSize));
     final edited = editing?.table;
     final table = switch (edited ?? state.table) {
       final table? => _arranged(_windowed(table)),
@@ -447,7 +449,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
             emptyMessage: filter.where.trim().isEmpty
                 ? l.noRows
                 : l.noRowsMatchFilter,
-            fontSize: ref.watch(settingsProvider.select((s) => s.fontSize)),
+            fontSize: fontSize,
             fontFamily: AppFonts.of(context).grid,
             rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
             onSelectionChanged: (s) => setState(() => _selection = s),
@@ -463,6 +465,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
               data: table,
               cell: _selection?.focus,
               onClose: toggleValue,
+              headerHeight: GridStyle.headerHeightFor(fontSize),
             ),
           ),
         ],

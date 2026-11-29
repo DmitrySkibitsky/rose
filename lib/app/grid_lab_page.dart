@@ -13,6 +13,7 @@ import '../features/results/value_viewer.dart';
 import '../grid/column_fitting.dart';
 import '../grid/data_grid.dart';
 import '../grid/grid_paint_stats.dart';
+import '../grid/grid_style.dart';
 import '../perf/frame_stats.dart';
 import '../perf/perf_overlay.dart';
 import '../perf/scroll_benchmark.dart';
@@ -314,6 +315,7 @@ class _GridLabPageState extends State<GridLabPage> {
                             data: table,
                             cell: _selected?.focus,
                             onClose: _toggleValue,
+                            headerHeight: GridStyle.headerHeightFor(13),
                           ),
                         ),
                       ],

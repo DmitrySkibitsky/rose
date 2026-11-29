@@ -3,6 +3,7 @@ import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/re_highlight.dart';
 
 import '../../app/app_theme.dart';
+import '../../app/panel.dart';
 import '../../core/table_data.dart';
 import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
@@ -17,11 +18,16 @@ class ValueViewer extends StatefulWidget {
     required this.data,
     required this.cell,
     this.onClose,
+    this.headerHeight,
   });
 
   final TableData data;
   final CellPosition? cell;
   final VoidCallback? onClose;
+
+  /// The grid's header height beside the panel, in logical pixels, so
+  /// that both lines meet ([Panel.headerHeight]).
+  final double? headerHeight;
 
   @override
   State<ValueViewer> createState() => _ValueViewerState();
@@ -114,6 +120,7 @@ class _ValueViewerState extends State<ValueViewer> {
       actions: [
         if (value.isJson)
           TextButton(
+            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             onPressed: () => setState(() => _raw = !_raw),
             child: Text(_raw ? context.l10n.formatJson : context.l10n.rawValue),
           ),
@@ -139,47 +146,61 @@ class _ValueViewerState extends State<ValueViewer> {
     final theme = Theme.of(context);
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleSmall,
-                        overflow: TextOverflow.ellipsis,
+      child: Panel(
+        headerHeight: widget.headerHeight,
+        header: Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      if (subtitle.isNotEmpty)
-                        Text(subtitle, style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-                ...actions,
-                if (widget.onClose != null)
-                  IconButton(
-                    tooltip: context.l10n.close,
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: widget.onClose,
-                  ),
-              ],
+                      maxLines: 1,
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1),
-          Expanded(child: child),
-          if (footer != null) ...[
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Text(footer, style: theme.textTheme.bodySmall),
-            ),
+            ...actions,
+            if (widget.onClose != null)
+              IconButton(
+                tooltip: context.l10n.close,
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.close),
+                onPressed: widget.onClose,
+              ),
           ],
-        ],
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: child),
+            if (footer != null) ...[
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                child: Text(footer, style: theme.textTheme.bodySmall),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wingbase/core/table_data.dart';
 import 'package:wingbase/features/results/value_viewer.dart';
+import 'package:wingbase/grid/grid_style.dart';
 
 class _Row implements TableData {
   _Row(this.values);
@@ -79,6 +80,58 @@ void main() {
       tester.widget<SelectableText>(find.byType(SelectableText)).data,
       '{not json',
     );
+  });
+
+  testWidgets('shows the type and row beside the column name', (tester) async {
+    await pumpViewer(tester, _Row(['x']), 0);
+    final name = tester.getRect(find.text('col0'));
+    final subtitle = tester.getRect(find.text('text · row 1'));
+    expect(subtitle.left, greaterThan(name.right));
+    expect(subtitle.center.dy, closeTo(name.center.dy, 2));
+  });
+
+  testWidgets('puts the header\'s buttons at its right end', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 380,
+              height: 300,
+              child: ValueViewer(
+                data: _Row(['{"a":1}']),
+                cell: (row: 0, column: 0),
+                onClose: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final close = tester.getRect(find.byIcon(Icons.close));
+    expect(close.right, greaterThan(380 - 16));
+    final raw = tester.getRect(find.text('Raw'));
+    expect(close.left - raw.right, lessThan(24));
+  });
+
+  testWidgets('ends its header line where the grid\'s header ends', (
+    tester,
+  ) async {
+    final height = GridStyle.headerHeightFor(15);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ValueViewer(
+            data: _Row(['x']),
+            cell: (row: 0, column: 0),
+            headerHeight: height,
+          ),
+        ),
+      ),
+    );
+    final line = tester.getRect(find.byType(Divider).first);
+    expect(line.bottom, height);
   });
 
   testWidgets('shows NULL for a null cell', (tester) async {
