@@ -11,11 +11,8 @@ change only what differs. `icon.svg` stacks them, bottom to top:
 | `ring.svg`       | the ring                                      | edit the `stroke` colour             |
 
 `make icon` renders `icon.svg` to `build/icon/rosebase-<size>.png` (1024 down to 16 px) and
-writes what the app uses, both committed:
-
-- `assets/app_icon.png`: the icon at 256 px, the Linux window's icon (`linux/runner/my_application.cc`);
-- `assets/app_mark.png`: the leopard's left ear and eye, beside the app's name in the workspace's
-  header. The crop is a rectangle in `tool/icon/build.sh`: check it after importing another leopard.
+writes the icon at 256 px to `assets/app_icon.png` (committed): the Linux window's icon
+(`linux/runner/my_application.cc`) and the logo beside the app's name in the workspace's header.
 
 ## Geometry
 

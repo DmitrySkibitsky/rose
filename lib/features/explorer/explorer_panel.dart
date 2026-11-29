@@ -508,7 +508,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         header: Row(
           children: [
             Image.asset(
-              appMarkAsset,
+              appIconAsset,
               height: UiFont.of(context).scale(28),
               // The asset is much larger than the band: mipmaps keep it
               // smooth.
