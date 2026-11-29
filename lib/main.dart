@@ -78,7 +78,7 @@ class RosebaseApp extends ConsumerWidget {
       title: appName,
       debugShowCheckedModeBanner: false,
       locale: language.locale,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: appLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
