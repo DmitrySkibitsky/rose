@@ -724,6 +724,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get valueTitle => 'Valor';
 
   @override
+  String get recordTitle => 'Registro';
+
+  @override
+  String get openInValueTab => 'Abrir na guia Valor';
+
+  @override
   String get selectCell => 'Selecione uma célula';
 
   @override

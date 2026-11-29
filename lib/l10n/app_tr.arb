@@ -197,6 +197,8 @@
   "nothingMatches": "Eşleşen bir şey yok",
   "insert": "Ekle",
   "valueTitle": "Değer",
+  "recordTitle": "Kayıt",
+  "openInValueTab": "Değer sekmesinde aç",
   "selectCell": "Bir hücre seçin",
   "valueSubtitle": "{type} · satır {row}",
   "characterCount": "{count, plural, =1{1 karakter} other{{count} karakter}}",

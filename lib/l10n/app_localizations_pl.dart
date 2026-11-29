@@ -730,6 +730,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get valueTitle => 'Wartość';
 
   @override
+  String get recordTitle => 'Rekord';
+
+  @override
+  String get openInValueTab => 'Otwórz na karcie Wartość';
+
+  @override
   String get selectCell => 'Zaznacz komórkę';
 
   @override

@@ -730,6 +730,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get valueTitle => 'Значение';
 
   @override
+  String get recordTitle => 'Запись';
+
+  @override
+  String get openInValueTab => 'Открыть во вкладке «Значение»';
+
+  @override
   String get selectCell => 'Выберите ячейку';
 
   @override

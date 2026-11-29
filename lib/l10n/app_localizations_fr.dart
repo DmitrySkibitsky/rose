@@ -731,6 +731,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get valueTitle => 'Valeur';
 
   @override
+  String get recordTitle => 'Enregistrement';
+
+  @override
+  String get openInValueTab => 'Ouvrir dans l’onglet Valeur';
+
+  @override
   String get selectCell => 'Sélectionnez une cellule';
 
   @override

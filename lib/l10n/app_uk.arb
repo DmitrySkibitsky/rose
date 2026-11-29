@@ -197,6 +197,8 @@
   "nothingMatches": "Немає збігів",
   "insert": "Вставити",
   "valueTitle": "Значення",
+  "recordTitle": "Запис",
+  "openInValueTab": "Відкрити у вкладці «Значення»",
   "selectCell": "Виберіть клітинку",
   "valueSubtitle": "{type} · рядок {row}",
   "characterCount": "{count, plural, one{{count} символ} few{{count} символи} many{{count} символів} other{{count} символу}}",

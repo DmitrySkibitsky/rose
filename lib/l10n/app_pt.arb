@@ -197,6 +197,8 @@
   "nothingMatches": "Nada corresponde",
   "insert": "Inserir",
   "valueTitle": "Valor",
+  "recordTitle": "Registro",
+  "openInValueTab": "Abrir na guia Valor",
   "selectCell": "Selecione uma célula",
   "valueSubtitle": "{type} · linha {row}",
   "characterCount": "{count, plural, =1{1 caractere} other{{count} caracteres}}",

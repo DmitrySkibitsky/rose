@@ -27,7 +27,8 @@ import 'package:rosebase/features/explorer/schema_picker.dart';
 import 'package:rosebase/features/query/rows_toolbar.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
 import 'package:rosebase/features/query/table_panel.dart';
-import 'package:rosebase/features/results/value_viewer.dart';
+import 'package:rosebase/features/results/result_side_panel.dart';
+import 'package:rosebase/grid/cell_editor.dart';
 import 'package:rosebase/features/settings/font_choice.dart';
 import 'package:rosebase/features/settings/settings_catalog.dart';
 import 'package:rosebase/features/settings/settings_page.dart';
@@ -2186,8 +2187,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tapAt(cellCenter(tester, 0, 1));
       await tester.pumpAndSettle();
-      final viewer = tester.widget<ValueViewer>(find.byType(ValueViewer));
-      expect(viewer.cell, (row: 1, column: 0));
+      final side = tester.widget<ResultSidePanel>(find.byType(ResultSidePanel));
+      expect(side.cell, (row: 1, column: 0));
+
+      // A field of the record goes to that column of the result, a row
+      // of the turned grid.
+      await tester.tap(find.text('Bea'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ResultSidePanel>(find.byType(ResultSidePanel)).cell,
+        (row: 1, column: 1),
+      );
 
       // The selected column is the second row of the result.
       await tester.tap(find.byTooltip(RegExp('^Delete or restore')));
@@ -2199,6 +2209,77 @@ void main() {
       await chooseFromMenu(tester, find.byTooltip('View options'), 'Transpose');
       expect(grid().data, isNot(isA<TransposedTable>()));
       expect(grid().rowHeaders, isNull);
+    });
+
+    testDesktop('a field of the record edits the result as its cell in the '
+        'grid does, turned or not', (tester) async {
+      final container = await openPeople(tester);
+      final tab = container.read(workspaceProvider).active!;
+      final editor = tableEditorProvider((
+        tabId: tab.id,
+        profileId: db.profiles().single.id,
+        schema: null,
+        table: 'people',
+      ));
+      await tester.tapAt(cellCenter(tester, 1, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(RegExp('^Value panel')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Bo'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(CellEditor),
+          matching: find.byType(TextField),
+        ),
+        'Bea',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(container.read(editor).table!.format(1, 1), 'Bea');
+      expect(container.read(editor).table!.changeAt(1, 1), CellChange.modified);
+
+      await chooseFromMenu(tester, find.byTooltip('View options'), 'Transpose');
+      await tester.tapAt(cellCenter(tester, 0, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ann'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(CellEditor),
+          matching: find.byType(TextField),
+        ),
+        'Ada',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(container.read(editor).table!.format(0, 1), 'Ada');
+    });
+
+    testDesktop('the side panel takes a width dragged from its edge and keeps '
+        'it, and the grid its selection', (tester) async {
+      await openPeople(tester);
+      await tester.tapAt(cellCenter(tester, 1, 1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(RegExp('^Value panel')));
+      await tester.pumpAndSettle();
+      final panel = find.byType(ResultSidePanel);
+      expect(tester.widget<ResultSidePanel>(panel).cell, (row: 1, column: 1));
+
+      final width = tester.getSize(panel).width;
+      final edge = tester.getRect(panel).centerLeft - const Offset(3, 0);
+      final drag = await tester.startGesture(edge);
+      await drag.moveBy(const Offset(-60, 0));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(tester.getSize(panel).width, closeTo(width + 60, 1));
+
+      await tester.tap(find.byTooltip(RegExp('^Value panel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(RegExp('^Value panel')));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(panel).width, closeTo(width + 60, 1));
     });
 
     testDesktop('a sort icon waits while changes are pending', (tester) async {

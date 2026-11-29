@@ -575,6 +575,14 @@ toolbar holds no sentences: on a narrow window they would be cut off.
 - The cell editor's frame covers its cell exactly and shows the value where the cell does,
   without the theme's letter spacing. It is as wide as the column, wider only when a date's
   value and the picker's icon need more room.
+- **One editor, one set of rules.** The editor is `CellEditor` (`lib/grid/cell_editor.dart`),
+  with `CellEdit` for what an edit starts with and ends with (a NULL left empty stays NULL)
+  and `CellEditEnd` for how it ended (Enter, Escape, Tab, Shift+Tab, the keyboard leaving).
+  The grid shows it over the cell; the side panel's Record tab in a field. Which cells can be
+  edited, which are dates and where a value goes is one `CellEditing` the result panel makes in
+  the result's coordinates: the grid's callbacks turn its cell back and call it, the record
+  calls it directly, so both edit by the same rules, turned or not. Change tints come from
+  `GridStyle.changeFill` in both.
 - **Writing** (`TableEditorNotifier.submit`): every UPDATE and DELETE must change exactly one
   row and every INSERT one row, else everything written in this submit is undone and the
   changes stay pending. A row changed or deleted by someone else after it was read thus
@@ -641,7 +649,7 @@ Under a console's editor are two tabs: **Database Output** and **History**.
 
 - **Database Output** (`ConsoleResult`) is a table tab's grid and toolbar, read-only: pages,
   the count, reload, auto-refresh, sorting by a column's header, WHERE and ORDER BY, export,
-  the value panel.
+  the side panel.
 - Its pages are windows on the rows read so far (`RowWindow`): the query paused after a page,
   and the next page fetches one more. The query does not run again, so every result pages, also
   one a derived table would refuse: `SELECT *` over a join has duplicate column names, which
@@ -717,7 +725,7 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   rows and their columns as `DataGrid.rowHeaders`; the grid then sizes the gutter to the
   headers (up to `ColumnFitter.maxRowHeaderWidth`) and drops the types from the column
   headers. Everything that reaches the result (edits, change tints, the editors, Set NULL,
-  deleting the selected rows, which are the selected columns, and the value panel) turns the
+  deleting the selected rows, which are the selected columns, and the side panel) turns the
   grid's cell back first. A column's menu opens from its row's header in the gutter
   (`DataGrid.onRowHeaderMenu`), without pinning, which the grid has for columns only; a
   record's header offers the widths alone. The sort icons move to the row headers
@@ -727,6 +735,21 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   column now mixes kinds. A result without rows shows as it is, with its columns and the empty
   message. The table is made again when the page gains rows, so a streaming result resets the
   selection as it grows; widths follow the row numbers through `columnKeys`.
+- **The side panel** (`ResultSidePanel`, the panel button in the toolbar) stands beside the
+  grid with two tabs, as in DataGrip. **Record** lists every shown column of the focused row,
+  its name and kind above its value on one line; the focused column is outlined and scrolled
+  into view, and a click on a field selects that column of the row in the grid
+  (`DataGridState.select`, which scrolls to it) and, when the cell can be edited, edits it in
+  place with the grid's editor ([Editing data](#editing-data)); otherwise the grid takes the
+  keyboard. Enter and Escape end the edit and give the grid the keyboard, Tab goes on to the
+  next field. **Value** shows the
+  focused cell whole: wrapped text, JSON pretty-printed and highlighted. Both read the
+  arranged result, not the grid's view, so they look the same transposed. Fields have a fixed
+  height: the list scrolls to one without laying out the others; a JSON value is coloured on
+  its line as in the Value tab. Shift+Enter opens the Value tab, or closes the panel showing
+  it; the button keeps the last tab. The panel's left edge drags to resize it
+  (`Pane.resultSidePanel`, shared by every result); the grid keeps its state across the split
+  through its global key.
 
 ## Platform
 

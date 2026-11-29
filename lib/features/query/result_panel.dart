@@ -6,22 +6,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/alert.dart';
 import '../../app/choice_menu.dart';
 import '../../app/panel.dart';
+import '../../app/split_view.dart';
 import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
 import '../../core/order_by.dart';
 import '../../core/table_data.dart';
 import '../../core/transposed_table.dart';
 import '../../drivers/database_connection.dart';
+import '../../grid/cell_editor.dart';
 import '../../grid/data_grid.dart';
 import '../../grid/grid_style.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
+import '../../state/pane_sizes.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../app/app_theme.dart';
 import '../../app/commands.dart';
 import '../../state/table_editor.dart';
-import '../results/value_viewer.dart';
+import '../results/result_side_panel.dart';
 
 /// What a table tab's toolbar asks of the result panel under it.
 abstract interface class ResultPanelControls {
@@ -90,6 +93,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     implements ResultPanelControls {
   GridSelection? _selection;
   bool _showValue = false;
+  SidePanelTab _sideTab = SidePanelTab.record;
   final GlobalKey<DataGridState> _grid = GlobalKey();
   final ScrollController _vertical = ScrollController();
 
@@ -315,6 +319,39 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   @override
   void toggleValue() => setState(() => _showValue = !_showValue);
 
+  /// Shows the current cell's value, or hides the panel showing it.
+  void _openValue() => setState(() {
+    final shown = _showValue && _sideTab == SidePanelTab.value;
+    _showValue = !shown;
+    _sideTab = SidePanelTab.value;
+  });
+
+  /// Goes to [column] of the result in the focused row; the grid takes
+  /// the keyboard when [keyboard].
+  void _selectColumn(int column, {required bool keyboard}) {
+    final row = _selection?.focus;
+    if (row == null) return;
+    final at = _unturned(row);
+    _grid.currentState?.select(
+      _unturned((row: at.row, column: column)),
+      keyboard: keyboard,
+    );
+  }
+
+  /// How the result's cells are edited, in its coordinates (the arranged
+  /// columns, not turned): the grid and the record's fields both edit by
+  /// these rules.
+  CellEditing? _cellEditing(TableEditorState? editing) {
+    final editor = _editor;
+    if (editor == null || editing == null || !editing.canEdit) return null;
+    return CellEditing(
+      setValue: (cell, value) =>
+          editor.setValue(cell.row, _resultColumn(cell.column), value),
+      canEdit: (cell) => editor.canEditColumn(_resultColumn(cell.column)),
+      temporalKind: (cell) => editor.temporalKind(_resultColumn(cell.column)),
+    );
+  }
+
   @override
   void toggleTransposed() => setState(() => transposed = !transposed);
 
@@ -468,110 +505,112 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final turned = _turned = transposed && table.rowCount > 0;
     final shown = _shown = turned ? _turn(table, firstRowNumber) : table;
     final focus = _selection?.focus;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: DataGrid(
-            key: _grid,
-            data: shown,
-            verticalController: _vertical,
-            cellChange: switch (edited) {
-              final edited? => (row, column) {
-                final cell = _unturned((row: row, column: column));
-                return edited.changeAt(cell.row, _resultColumn(cell.column));
-              },
-              null => null,
-            },
-            dataRevision: editing?.revision ?? 0,
-            onEditCell: editing != null && editing.canEdit
-                ? (cell, value) {
-                    final at = _unturned(cell);
-                    _editor?.setValue(at.row, _resultColumn(at.column), value);
-                  }
-                : null,
-            canEditCell: switch (_editor) {
-              final editor? => (cell) => editor.canEditColumn(
-                _resultColumn(_unturned(cell).column),
-              ),
-              null => null,
-            },
-            temporalKind: switch (_editor) {
-              final editor? => (cell) => editor.temporalKind(
-                _resultColumn(_unturned(cell).column),
-              ),
-              null => null,
-            },
-            rowHeaders: turned ? table.columns : null,
-            rowSorts: widget.onSort == null || !turned
-                ? null
-                : columnSorts(filter.orderBy, [
-                    for (final c in table.columns) c.name,
-                  ]),
-            onRowSort: switch (widget.onSort) {
-              final sort? when turned => (row, {required add}) => sort(
-                table.columns[row].name,
-                add: add,
-              ),
-              _ => null,
-            },
-            // Pinning, hiding and sorting act on the result's columns,
-            // which are the rows of a transposed grid.
-            pinnedColumns: turned
-                ? 0
-                : _arrangement.pinnedCount(_arrangedNames?.length ?? 0),
-            onColumnMenu: turned
-                ? (column, at) => _recordMenu(shown, column, at)
-                : (column, at) => _columnMenu(table, column, at),
-            onRowHeaderMenu: turned
-                ? (row, at) => _columnMenu(table, row, at)
-                : null,
-            columnKeys: turned
-                ? [
-                    for (var c = 0; c < shown.columns.length; c++)
-                      (record: firstRowNumber + c),
-                  ]
-                : [
-                    for (var c = 0; c < table.columns.length; c++)
-                      (_columnsGeneration, _resultColumn(c)),
-                  ],
-            firstRowNumber: firstRowNumber,
-            columnSorts: widget.onSort == null || turned
-                ? null
-                : columnSorts(filter.orderBy, [
-                    for (final c in table.columns) c.name,
-                  ]),
-            onSort: switch (widget.onSort) {
-              final sort? when !turned => (column, {required add}) => sort(
-                table.columns[column].name,
-                add: add,
-              ),
-              _ => null,
-            },
-            emptyMessage: filter.where.trim().isEmpty
-                ? l.noRows
-                : l.noRowsMatchFilter,
-            fontSize: fontSize,
-            fontFamily: AppFonts.of(context).grid,
-            rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
-            onSelectionChanged: (s) => setState(() => _selection = s),
-            onCopy: _showCopied,
-            onOpenValue: toggleValue,
-          ),
+    final cells = _cellEditing(editing);
+    final CellChange Function(CellPosition)? change = switch (edited) {
+      final edited? => (cell) => edited.changeAt(
+        cell.row,
+        _resultColumn(cell.column),
+      ),
+      null => null,
+    };
+    final grid = DataGrid(
+      key: _grid,
+      data: shown,
+      verticalController: _vertical,
+      cellChange: switch (change) {
+        final change? => (row, column) => change(
+          _unturned((row: row, column: column)),
         ),
-        if (_showValue) ...[
-          const VerticalDivider(width: 1),
-          SizedBox(
-            width: 380,
-            child: ValueViewer(
-              data: table,
-              cell: focus == null ? null : _unturned(focus),
-              onClose: toggleValue,
-              headerHeight: GridStyle.headerHeightFor(fontSize),
-            ),
-          ),
-        ],
-      ],
+        null => null,
+      },
+      dataRevision: editing?.revision ?? 0,
+      onEditCell: switch (cells) {
+        final cells? => (cell, value) => cells.setValue(_unturned(cell), value),
+        null => null,
+      },
+      canEditCell: switch (cells) {
+        final cells? => (cell) => cells.canEditCell(_unturned(cell)),
+        null => null,
+      },
+      temporalKind: switch (cells?.temporalKind) {
+        final kind? => (cell) => kind(_unturned(cell)),
+        null => null,
+      },
+      rowHeaders: turned ? table.columns : null,
+      rowSorts: widget.onSort == null || !turned
+          ? null
+          : columnSorts(filter.orderBy, [
+              for (final c in table.columns) c.name,
+            ]),
+      onRowSort: switch (widget.onSort) {
+        final sort? when turned => (row, {required add}) => sort(
+          table.columns[row].name,
+          add: add,
+        ),
+        _ => null,
+      },
+      // Pinning, hiding and sorting act on the result's columns,
+      // which are the rows of a transposed grid.
+      pinnedColumns: turned
+          ? 0
+          : _arrangement.pinnedCount(_arrangedNames?.length ?? 0),
+      onColumnMenu: turned
+          ? (column, at) => _recordMenu(shown, column, at)
+          : (column, at) => _columnMenu(table, column, at),
+      onRowHeaderMenu: turned ? (row, at) => _columnMenu(table, row, at) : null,
+      columnKeys: turned
+          ? [
+              for (var c = 0; c < shown.columns.length; c++)
+                (record: firstRowNumber + c),
+            ]
+          : [
+              for (var c = 0; c < table.columns.length; c++)
+                (_columnsGeneration, _resultColumn(c)),
+            ],
+      firstRowNumber: firstRowNumber,
+      columnSorts: widget.onSort == null || turned
+          ? null
+          : columnSorts(filter.orderBy, [
+              for (final c in table.columns) c.name,
+            ]),
+      onSort: switch (widget.onSort) {
+        final sort? when !turned => (column, {required add}) => sort(
+          table.columns[column].name,
+          add: add,
+        ),
+        _ => null,
+      },
+      emptyMessage: filter.where.trim().isEmpty
+          ? l.noRows
+          : l.noRowsMatchFilter,
+      fontSize: fontSize,
+      fontFamily: AppFonts.of(context).grid,
+      rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
+      onSelectionChanged: (s) => setState(() => _selection = s),
+      onCopy: _showCopied,
+      onOpenValue: _openValue,
+    );
+    if (!_showValue) return grid;
+    // The grid keeps its state across the split through its global key.
+    return SplitView(
+      pane: Pane.resultSidePanel,
+      axis: Axis.horizontal,
+      fixedSecond: true,
+      initialSize: 380,
+      minSize: 220,
+      minRestSize: 200,
+      first: grid,
+      second: ResultSidePanel(
+        data: table,
+        cell: focus == null ? null : _unturned(focus),
+        tab: _sideTab,
+        onTab: (tab) => setState(() => _sideTab = tab),
+        onSelectColumn: _selectColumn,
+        editing: cells,
+        change: change,
+        onClose: toggleValue,
+        headerHeight: GridStyle.headerHeightFor(fontSize),
+      ),
     );
   }
 }

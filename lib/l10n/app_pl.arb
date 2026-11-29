@@ -197,6 +197,8 @@
   "nothingMatches": "Brak dopasowań",
   "insert": "Wstaw",
   "valueTitle": "Wartość",
+  "recordTitle": "Rekord",
+  "openInValueTab": "Otwórz na karcie Wartość",
   "selectCell": "Zaznacz komórkę",
   "valueSubtitle": "{type} · wiersz {row}",
   "characterCount": "{count, plural, one{{count} znak} few{{count} znaki} many{{count} znaków} other{{count} znaku}}",

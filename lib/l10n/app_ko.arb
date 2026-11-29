@@ -197,6 +197,8 @@
   "nothingMatches": "일치하는 항목 없음",
   "insert": "삽입",
   "valueTitle": "값",
+  "recordTitle": "레코드",
+  "openInValueTab": "값 탭에서 열기",
   "selectCell": "셀을 선택하세요",
   "valueSubtitle": "{type} · {row}행",
   "characterCount": "{count, plural, other{{count}자}}",

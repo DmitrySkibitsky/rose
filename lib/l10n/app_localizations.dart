@@ -1306,6 +1306,18 @@ abstract class AppLocalizations {
   /// **'Value'**
   String get valueTitle;
 
+  /// No description provided for @recordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get recordTitle;
+
+  /// No description provided for @openInValueTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the Value tab'**
+  String get openInValueTab;
+
   /// No description provided for @selectCell.
   ///
   /// In en, this message translates to:

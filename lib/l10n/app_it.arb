@@ -197,6 +197,8 @@
   "nothingMatches": "Nessuna corrispondenza",
   "insert": "Inserisci",
   "valueTitle": "Valore",
+  "recordTitle": "Record",
+  "openInValueTab": "Apri nella scheda Valore",
   "selectCell": "Seleziona una cella",
   "valueSubtitle": "{type} · riga {row}",
   "characterCount": "{count, plural, =1{1 carattere} other{{count} caratteri}}",

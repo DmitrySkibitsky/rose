@@ -30,16 +30,10 @@ PresentedValue presentValue(
   int maxChars = 100000,
 }) {
   var text = value;
-  var isJson = false;
-  final start = value.trimLeft();
-  if (start.startsWith('{') || start.startsWith('[')) {
-    try {
-      final decoded = jsonDecode(value);
-      isJson = true;
-      if (!raw) text = const JsonEncoder.withIndent('  ').convert(decoded);
-    } on FormatException {
-      // Looks like JSON but is not: show it as it is.
-    }
+  final decoded = _decodeJson(value);
+  final isJson = decoded != null;
+  if (isJson && !raw) {
+    text = const JsonEncoder.withIndent('  ').convert(decoded.value);
   }
   final truncated = text.length > maxChars;
   return PresentedValue(
@@ -48,4 +42,19 @@ PresentedValue presentValue(
     length: value.length,
     truncated: truncated,
   );
+}
+
+/// Whether [value] is a JSON object or array.
+bool isJsonValue(String value) => _decodeJson(value) != null;
+
+/// [value] decoded if it is a JSON object or array; null otherwise.
+({Object? value})? _decodeJson(String value) {
+  final start = value.trimLeft();
+  if (!start.startsWith('{') && !start.startsWith('[')) return null;
+  try {
+    return (value: jsonDecode(value));
+  } on FormatException {
+    // Looks like JSON but is not: shown as it is.
+    return null;
+  }
 }

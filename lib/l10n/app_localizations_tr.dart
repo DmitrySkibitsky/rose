@@ -723,6 +723,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get valueTitle => 'Değer';
 
   @override
+  String get recordTitle => 'Kayıt';
+
+  @override
+  String get openInValueTab => 'Değer sekmesinde aç';
+
+  @override
   String get selectCell => 'Bir hücre seçin';
 
   @override

@@ -619,6 +619,8 @@
     "description": "Button that puts a query from the history into the editor."
   },
   "valueTitle": "Value",
+  "recordTitle": "Record",
+  "openInValueTab": "Open in the Value tab",
   "selectCell": "Select a cell",
   "valueSubtitle": "{type} · row {row}",
   "@valueSubtitle": {

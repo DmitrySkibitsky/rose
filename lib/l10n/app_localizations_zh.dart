@@ -697,6 +697,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get valueTitle => '值';
 
   @override
+  String get recordTitle => '记录';
+
+  @override
+  String get openInValueTab => '在“值”标签页中打开';
+
+  @override
   String get selectCell => '请选择单元格';
 
   @override

@@ -704,6 +704,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get valueTitle => '値';
 
   @override
+  String get recordTitle => 'レコード';
+
+  @override
+  String get openInValueTab => '「値」タブで開く';
+
+  @override
   String get selectCell => 'セルを選択してください';
 
   @override

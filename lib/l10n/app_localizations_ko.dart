@@ -704,6 +704,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get valueTitle => '값';
 
   @override
+  String get recordTitle => '레코드';
+
+  @override
+  String get openInValueTab => '값 탭에서 열기';
+
+  @override
   String get selectCell => '셀을 선택하세요';
 
   @override

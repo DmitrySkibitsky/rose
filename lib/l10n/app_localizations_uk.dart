@@ -729,6 +729,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get valueTitle => 'Значення';
 
   @override
+  String get recordTitle => 'Запис';
+
+  @override
+  String get openInValueTab => 'Відкрити у вкладці «Значення»';
+
+  @override
   String get selectCell => 'Виберіть клітинку';
 
   @override

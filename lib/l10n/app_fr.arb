@@ -197,6 +197,8 @@
   "nothingMatches": "Aucune correspondance",
   "insert": "Insérer",
   "valueTitle": "Valeur",
+  "recordTitle": "Enregistrement",
+  "openInValueTab": "Ouvrir dans l’onglet Valeur",
   "selectCell": "Sélectionnez une cellule",
   "valueSubtitle": "{type} · ligne {row}",
   "characterCount": "{count, plural, one{{count} caractère} other{{count} caractères}}",

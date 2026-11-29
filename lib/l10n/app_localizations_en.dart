@@ -721,6 +721,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get valueTitle => 'Value';
 
   @override
+  String get recordTitle => 'Record';
+
+  @override
+  String get openInValueTab => 'Open in the Value tab';
+
+  @override
   String get selectCell => 'Select a cell';
 
   @override

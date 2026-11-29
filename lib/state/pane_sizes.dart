@@ -27,7 +27,11 @@ enum Pane {
   settingsCategories,
 
   /// The width of the tab column when the tabs are on the right.
-  tabColumn;
+  tabColumn,
+
+  /// The width of the Record and Value panel beside a result's grid;
+  /// every result shares it.
+  resultSidePanel;
 
   String get _storageKey => 'pane_size.$name';
 }

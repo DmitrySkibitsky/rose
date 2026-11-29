@@ -197,6 +197,8 @@
   "nothingMatches": "一致するものはありません",
   "insert": "挿入",
   "valueTitle": "値",
+  "recordTitle": "レコード",
+  "openInValueTab": "「値」タブで開く",
   "selectCell": "セルを選択してください",
   "valueSubtitle": "{type} · {row} 行目",
   "characterCount": "{count, plural, other{{count} 文字}}",

@@ -3,31 +3,19 @@ import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/re_highlight.dart';
 
 import '../../app/app_theme.dart';
-import '../../app/panel.dart';
 import '../../core/table_data.dart';
 import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
 import '../../l10n/l10n.dart';
 import 'value_presentation.dart';
 
-/// Side panel with the full value of the current cell: long text wraps,
-/// JSON is pretty-printed and highlighted.
+/// The Value tab of the result's side panel: the full value of the
+/// current cell. Long text wraps, JSON is pretty-printed and highlighted.
 class ValueViewer extends StatefulWidget {
-  const ValueViewer({
-    super.key,
-    required this.data,
-    required this.cell,
-    this.onClose,
-    this.headerHeight,
-  });
+  const ValueViewer({super.key, required this.data, required this.cell});
 
   final TableData data;
   final CellPosition? cell;
-  final VoidCallback? onClose;
-
-  /// The grid's header height beside the panel, in logical pixels, so
-  /// that both lines meet ([Panel.headerHeight]).
-  final double? headerHeight;
 
   @override
   State<ValueViewer> createState() => _ValueViewerState();
@@ -52,9 +40,7 @@ class _ValueViewerState extends State<ValueViewer> {
         when h.text == text && h.style == style && h.colors == colors) {
       return h.span;
     }
-    final renderer = TextSpanRenderer(style, colors);
-    _jsonHighlighter.highlight(code: text, language: 'json').render(renderer);
-    final span = renderer.span ?? TextSpan(text: text, style: style);
+    final span = highlightJson(text, style, colors);
     _highlighted = (text: text, style: style, colors: colors, span: span);
     return span;
   }
@@ -95,7 +81,7 @@ class _ValueViewerState extends State<ValueViewer> {
         title: spec.name,
         subtitle: subtitle,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           child: Text(
             nullCellText,
             style: mono.copyWith(color: colors.outline),
@@ -127,7 +113,7 @@ class _ValueViewerState extends State<ValueViewer> {
       ],
       footer: footer,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: value.isJson
             ? SelectableText.rich(_json(context, value.text, mono))
             : SelectableText(value.text, style: mono),
@@ -135,6 +121,8 @@ class _ValueViewerState extends State<ValueViewer> {
     );
   }
 
+  /// The cell's column and type above its value, the value's own
+  /// buttons at the line's right end.
   Widget _frame(
     BuildContext context, {
     required String title,
@@ -146,64 +134,66 @@ class _ValueViewerState extends State<ValueViewer> {
     final theme = Theme.of(context);
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
-      child: Panel(
-        headerHeight: widget.headerHeight,
-        header: Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      title,
-                      style: theme.textTheme.titleSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (subtitle.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            constraints: const BoxConstraints(minHeight: 32),
+            padding: const EdgeInsets.only(left: 12, right: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: theme.textTheme.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      maxLines: 1,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            ...actions,
-            if (widget.onClose != null)
-              IconButton(
-                tooltip: context.l10n.close,
-                iconSize: 18,
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.close),
-                onPressed: widget.onClose,
-              ),
-          ],
-        ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: child),
-            if (footer != null) ...[
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+                      if (subtitle.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                child: Text(footer, style: theme.textTheme.bodySmall),
-              ),
-            ],
+                ...actions,
+              ],
+            ),
+          ),
+          Expanded(child: child),
+          if (footer != null) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Text(footer, style: theme.textTheme.bodySmall),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
+}
+
+/// [text] as JSON in [colors] ([CodeColors.stylesOf]), over [style]. A
+/// cut or broken text still colours up to where it stops making sense.
+TextSpan highlightJson(
+  String text,
+  TextStyle style,
+  Map<String, TextStyle> colors,
+) {
+  final renderer = TextSpanRenderer(style, colors);
+  _jsonHighlighter.highlight(code: text, language: 'json').render(renderer);
+  return renderer.span ?? TextSpan(text: text, style: style);
 }
 
 final _jsonHighlighter = Highlight()..registerLanguage('json', langJson);

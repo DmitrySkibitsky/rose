@@ -197,6 +197,8 @@
   "nothingMatches": "没有匹配项",
   "insert": "插入",
   "valueTitle": "值",
+  "recordTitle": "记录",
+  "openInValueTab": "在“值”标签页中打开",
   "selectCell": "请选择单元格",
   "valueSubtitle": "{type} · 第 {row} 行",
   "characterCount": "{count, plural, other{{count} 个字符}}",

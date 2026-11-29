@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/features/results/value_viewer.dart';
-import 'package:rosebase/grid/grid_style.dart';
 
 class _Row implements TableData {
   _Row(this.values);
@@ -90,7 +89,9 @@ void main() {
     expect(subtitle.center.dy, closeTo(name.center.dy, 2));
   });
 
-  testWidgets('puts the header\'s buttons at its right end', (tester) async {
+  testWidgets('puts the value\'s buttons at the right end of its line', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -102,36 +103,13 @@ void main() {
               child: ValueViewer(
                 data: _Row(['{"a":1}']),
                 cell: (row: 0, column: 0),
-                onClose: () {},
               ),
             ),
           ),
         ),
       ),
     );
-    final close = tester.getRect(find.byIcon(Icons.close));
-    expect(close.right, greaterThan(380 - 16));
-    final raw = tester.getRect(find.text('Raw'));
-    expect(close.left - raw.right, lessThan(24));
-  });
-
-  testWidgets('ends its header line where the grid\'s header ends', (
-    tester,
-  ) async {
-    final height = GridStyle.headerHeightFor(15);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ValueViewer(
-            data: _Row(['x']),
-            cell: (row: 0, column: 0),
-            headerHeight: height,
-          ),
-        ),
-      ),
-    );
-    final line = tester.getRect(find.byType(Divider).first);
-    expect(line.bottom, height);
+    expect(tester.getRect(find.text('Raw')).right, greaterThan(380 - 24));
   });
 
   testWidgets('shows NULL for a null cell', (tester) async {

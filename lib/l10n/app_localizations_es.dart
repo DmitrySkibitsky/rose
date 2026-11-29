@@ -733,6 +733,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get valueTitle => 'Valor';
 
   @override
+  String get recordTitle => 'Registro';
+
+  @override
+  String get openInValueTab => 'Abrir en la pestaña Valor';
+
+  @override
   String get selectCell => 'Seleccione una celda';
 
   @override

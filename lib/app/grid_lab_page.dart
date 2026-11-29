@@ -9,7 +9,7 @@ import '../core/chunked_table.dart';
 import '../core/columnar_table.dart';
 import '../core/synthetic_table.dart';
 import '../core/table_data.dart';
-import '../features/results/value_viewer.dart';
+import '../features/results/result_side_panel.dart';
 import '../grid/column_fitting.dart';
 import '../grid/data_grid.dart';
 import '../grid/grid_paint_stats.dart';
@@ -93,6 +93,8 @@ class _GridLabPageState extends State<GridLabPage> {
   bool _benchmarkRunning = false;
   bool _showOverlay = true;
   bool _showValue = false;
+  SidePanelTab _sideTab = SidePanelTab.record;
+  final GlobalKey<DataGridState> _dataGrid = GlobalKey();
 
   void _toggleValue() => setState(() => _showValue = !_showValue);
 
@@ -283,6 +285,7 @@ class _GridLabPageState extends State<GridLabPage> {
                               child: RepaintBoundary(
                                 key: _gridKey,
                                 child: DataGrid(
+                                  key: _dataGrid,
                                   data: table,
                                   textMode: _textMode,
                                   verticalController: _vertical,
@@ -311,9 +314,19 @@ class _GridLabPageState extends State<GridLabPage> {
                         const VerticalDivider(width: 1),
                         SizedBox(
                           width: 380,
-                          child: ValueViewer(
+                          child: ResultSidePanel(
                             data: table,
                             cell: _selected?.focus,
+                            tab: _sideTab,
+                            onTab: (tab) => setState(() => _sideTab = tab),
+                            onSelectColumn: (column, {required keyboard}) {
+                              final row = _selected?.focus.row;
+                              if (row == null) return;
+                              _dataGrid.currentState?.select((
+                                row: row,
+                                column: column,
+                              ), keyboard: keyboard);
+                            },
                             onClose: _toggleValue,
                             headerHeight: GridStyle.headerHeightFor(13),
                           ),
