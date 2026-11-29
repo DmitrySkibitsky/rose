@@ -133,6 +133,8 @@
   "rowsAffected": "{rows} {count, plural, other{行}}に影響",
   "milliseconds": "{ms} ms",
   "valuePanelTooltip": "値パネル (Shift+Enter)",
+  "viewOptionsTooltip": "表示オプション",
+  "viewTranspose": "転置",
   "errorPosition": "{line} 行目、{column} 列目",
   "error": "エラー",
   "errorAt": "{position} でエラー",

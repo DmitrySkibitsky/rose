@@ -464,6 +464,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get valuePanelTooltip => '值面板 (Shift+Enter)';
 
   @override
+  String get viewOptionsTooltip => '视图选项';
+
+  @override
+  String get viewTranspose => '转置';
+
+  @override
   String errorPosition(int line, int column) {
     return '第 $line 行，第 $column 列';
   }

@@ -484,6 +484,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get valuePanelTooltip => 'Value panel (Shift+Enter)';
 
   @override
+  String get viewOptionsTooltip => 'View options';
+
+  @override
+  String get viewTranspose => 'Transpose';
+
+  @override
   String errorPosition(int line, int column) {
     return 'line $line, column $column';
   }

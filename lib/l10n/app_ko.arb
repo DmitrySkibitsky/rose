@@ -133,6 +133,8 @@
   "rowsAffected": "{rows}{count, plural, other{행}} 영향받음",
   "milliseconds": "{ms} ms",
   "valuePanelTooltip": "값 패널 (Shift+Enter)",
+  "viewOptionsTooltip": "보기 옵션",
+  "viewTranspose": "전치",
   "errorPosition": "{line}행 {column}열",
   "error": "오류",
   "errorAt": "{position}에서 오류",

@@ -26,11 +26,13 @@ import 'package:rosebase/features/explorer/schema_picker.dart';
 import 'package:rosebase/features/query/rows_toolbar.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
 import 'package:rosebase/features/query/table_panel.dart';
+import 'package:rosebase/features/results/value_viewer.dart';
 import 'package:rosebase/features/settings/font_choice.dart';
 import 'package:rosebase/features/settings/settings_catalog.dart';
 import 'package:rosebase/features/settings/settings_page.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_data.dart';
+import 'package:rosebase/core/transposed_table.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/schema.dart';
@@ -51,6 +53,7 @@ import 'package:rosebase/storage/app_database.dart';
 import 'package:rosebase/storage/secret_store.dart';
 
 import '../features/query/fake_connection.dart';
+import '../grid/data_grid_test.dart' show cellCenter;
 
 /// The app runs on Linux, and the SQL editor takes another code path on
 /// mobile platforms (the test default), so these tests run as desktop.
@@ -2149,6 +2152,51 @@ void main() {
       expect(fake.lastSql, 'SELECT * FROM "people"\nLIMIT 1001');
     });
 
+    testDesktop('the view menu transposes the rows, and edits reach them', (
+      tester,
+    ) async {
+      final container = await openPeople(tester);
+      final tab = container.read(workspaceProvider).active!;
+      final editor = tableEditorProvider((
+        tabId: tab.id,
+        profileId: db.profiles().single.id,
+        schema: null,
+        table: 'people',
+      ));
+      DataGrid grid() => tester.widget<DataGrid>(find.byType(DataGrid));
+
+      await chooseFromMenu(tester, find.byTooltip('View options'), 'Transpose');
+      expect(grid().data, isA<TransposedTable>());
+      expect([for (final c in grid().data.columns) c.name], ['1', '2']);
+      expect([for (final c in grid().rowHeaders!) c.name], ['id', 'name']);
+      expect(grid().data.format(1, 1), 'Bo');
+      expect(grid().onRowHeaderMenu, isNotNull);
+      expect(grid().columnSorts, isNull);
+
+      grid().onEditCell!((row: 1, column: 1), 'Bea');
+      await tester.pumpAndSettle();
+      expect(container.read(editor).table!.format(1, 1), 'Bea');
+      expect(grid().data.format(1, 1), 'Bea');
+
+      await tester.tap(find.byTooltip(RegExp('^Value panel')));
+      await tester.pumpAndSettle();
+      await tester.tapAt(cellCenter(tester, 0, 1));
+      await tester.pumpAndSettle();
+      final viewer = tester.widget<ValueViewer>(find.byType(ValueViewer));
+      expect(viewer.cell, (row: 1, column: 0));
+
+      // The selected column is the second row of the result.
+      await tester.tap(find.byTooltip(RegExp('^Delete or restore')));
+      await tester.pumpAndSettle();
+      final edited = container.read(editor).table!;
+      expect(edited.changeAt(1, 0), CellChange.deleted);
+      expect(edited.changeAt(0, 0), CellChange.none);
+
+      await chooseFromMenu(tester, find.byTooltip('View options'), 'Transpose');
+      expect(grid().data, isNot(isA<TransposedTable>()));
+      expect(grid().rowHeaders, isNull);
+    });
+
     testDesktop('a sort icon waits while changes are pending', (tester) async {
       await openPeople(tester);
       tester
@@ -2267,6 +2315,80 @@ void main() {
       await tester.tap(find.text(item).last);
       await tester.pumpAndSettle();
     }
+
+    testDesktop('a transposed grid opens a column\'s menu from its row', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await chooseFromMenu(tester, find.byTooltip('View options'), 'Transpose');
+      List<String> rowNames() => [
+        for (final c
+            in tester.widget<DataGrid>(find.byType(DataGrid)).rowHeaders!)
+          c.name,
+      ];
+      Future<void> rowMenu(int row) async {
+        final render = tableGrid(tester);
+        await tester.tapAt(
+          render.localToGlobal(
+            Offset(
+              render.gutterWidth / 2,
+              render.style.headerHeight + (row + 0.5) * render.style.rowHeight,
+            ),
+          ),
+          buttons: kSecondaryButton,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await rowMenu(0);
+      expect(find.text('Hide Column'), findsOneWidget);
+      expect(find.text('Pin Column'), findsNothing);
+      await tester.tap(find.text('Hide Column'));
+      await tester.pumpAndSettle();
+      expect(rowNames(), ['name']);
+      expect(tableGrid(tester).data.format(0, 1), 'Bo');
+
+      await rowMenu(0);
+      await tester.tap(find.text('Show All Columns'));
+      await tester.pumpAndSettle();
+      expect(rowNames(), ['id', 'name']);
+
+      await headerMenu(tester, 1);
+      expect(find.text('Fit Columns to Window'), findsOneWidget);
+      expect(find.text('Hide Column'), findsNothing);
+    });
+
+    testDesktop('a transposed grid sorts from its rows\' icons', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await chooseFromMenu(tester, find.byTooltip('View options'), 'Transpose');
+      DataGrid grid() => tester.widget<DataGrid>(find.byType(DataGrid));
+      expect(grid().rowSorts, [null, null]);
+
+      final render = tableGrid(tester);
+      await tester.tapAt(
+        render.localToGlobal(
+          Offset(
+            render.rowSortIconLeft(1) + 2,
+            render.style.headerHeight + 1.5 * render.style.rowHeight,
+          ),
+        ),
+      );
+      await tester.pump();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+        ..finish(rows: 2);
+      await tester.pumpAndSettle();
+      expect(fieldText(tester, orderByField()).text, 'name ASC');
+      expect(grid().rowSorts, [
+        null,
+        (direction: SortDirection.ascending, order: null),
+      ]);
+      expect(grid().data, isA<TransposedTable>());
+    });
 
     testDesktop("a header's menu hides and shows columns", (tester) async {
       await openPeople(tester);

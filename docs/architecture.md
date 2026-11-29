@@ -699,6 +699,22 @@ Under a console's editor are two tabs: **Database Output** and **History**.
     column index with a counter bumped for another result): a column hidden and shown again,
     or moved, keeps its width. Fitting to the window scales the widths to the grid's width,
     keeping their proportions; resetting fits them to the content as when the rows arrived.
+- **Transpose** (the view menu, an eye in the toolbar, as in DataGrip) shows each row of the
+  page as a column, headed by its number, and each column as a row, headed in the gutter by
+  its name and type. The panel gives the grid a `TransposedTable` (`lib/core/`) of the arranged
+  rows and their columns as `DataGrid.rowHeaders`; the grid then sizes the gutter to the
+  headers (up to `ColumnFitter.maxRowHeaderWidth`) and drops the types from the column
+  headers. Everything that reaches the result (edits, change tints, the editors, Set NULL,
+  deleting the selected rows, which are the selected columns, and the value panel) turns the
+  grid's cell back first. A column's menu opens from its row's header in the gutter
+  (`DataGrid.onRowHeaderMenu`), without pinning, which the grid has for columns only; a
+  record's header offers the widths alone. The sort icons move to the row headers
+  (`DataGrid.rowSorts`, `onRowSort`) and act as a column's do. The gutter's right edge drags
+  to resize it, within the grid's width, and a double click fits it to the headers again; the
+  width stays for the grid's life, as column widths do. Values all read as text from the left, since a
+  column now mixes kinds. A result without rows shows as it is, with its columns and the empty
+  message. The table is made again when the page gains rows, so a streaming result resets the
+  selection as it grows; widths follow the row numbers through `columnKeys`.
 
 ## Platform
 

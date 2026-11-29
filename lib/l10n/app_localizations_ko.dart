@@ -471,6 +471,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get valuePanelTooltip => '값 패널 (Shift+Enter)';
 
   @override
+  String get viewOptionsTooltip => '보기 옵션';
+
+  @override
+  String get viewTranspose => '전치';
+
+  @override
   String errorPosition(int line, int column) {
     return '$line행 $column열';
   }

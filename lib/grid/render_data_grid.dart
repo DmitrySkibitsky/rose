@@ -39,9 +39,9 @@ enum GridTextMode {
 /// cached yet is built within [textBudgetMicros]; cells over the budget are
 /// left blank and painted in the following frames.
 ///
-/// Layout: a pinned header on top, a pinned row-number gutter on the left
-/// and the scrollable body; the first [pinnedColumns] columns stay left of
-/// it when it scrolls sideways.
+/// Layout: a pinned header on top, a pinned gutter on the left with the
+/// row numbers or the [rowHeaders], and the scrollable body; the first
+/// [pinnedColumns] columns stay left of it when it scrolls sideways.
 class RenderDataGrid extends RenderBox {
   RenderDataGrid({
     required this._data,
@@ -57,6 +57,9 @@ class RenderDataGrid extends RenderBox {
     this._firstRowNumber = 1,
     this._columnSorts,
     this._pinnedColumns = 0,
+    this._rowHeaders,
+    this._rowHeaderWidth = 0,
+    this._rowSorts,
   }) : _layout = columnLayout,
        _rowCount = _data.rowCount {
     _updateStyleObjects();
@@ -102,6 +105,83 @@ class RenderDataGrid extends RenderBox {
     if (value == _firstRowNumber) return;
     _firstRowNumber = value;
     _rowNumberRuns.clear();
+    _rowNumberParagraphs.clear();
+    markNeedsLayout();
+  }
+
+  /// Names and types of the rows, shown in the gutter in place of their
+  /// numbers, as a column's header shows them: the data is a table turned
+  /// on its side, whose columns' headers then show their names alone.
+  List<ColumnSpec>? get rowHeaders => _rowHeaders;
+  List<ColumnSpec>? _rowHeaders;
+  set rowHeaders(List<ColumnSpec>? value) {
+    if (identical(value, _rowHeaders)) return;
+    _rowHeaders = value;
+    _rowNumberRuns.clear();
+    _rowNumberParagraphs.clear();
+    for (final p in _headerCache.values) {
+      p.dispose();
+    }
+    _headerCache.clear();
+    markNeedsLayout();
+  }
+
+  /// How each row of [rowHeaders] is sorted, null for an unsorted one;
+  /// when the list is null, the row headers show no sort icon.
+  List<ColumnSort?>? get rowSorts => _rowSorts;
+  List<ColumnSort?>? _rowSorts;
+  set rowSorts(List<ColumnSort?>? value) {
+    if (listEquals(value, _rowSorts)) return;
+    _rowSorts = value;
+    _clearRowOrders();
+    // A sorted row's header makes room for its order.
+    _rowNumberParagraphs.clear();
+    markNeedsPaint();
+  }
+
+  ColumnSort? _rowSortOf(int row) {
+    final sorts = _rowSorts;
+    return sorts != null && row < sorts.length ? sorts[row] : null;
+  }
+
+  /// The order shown after a row's sort icon when several rows are sorted.
+  final Map<int, ui.Paragraph> _rowOrders = {};
+
+  void _clearRowOrders() {
+    for (final p in _rowOrders.values) {
+      p.dispose();
+    }
+    _rowOrders.clear();
+  }
+
+  ui.Paragraph? _rowOrder(int row) => switch (_rowSortOf(row)?.order) {
+    final order? => _rowOrders[row] ??= _buildParagraph(
+      _leftStyle,
+      _sortOrderText,
+      '$order',
+      40,
+    ),
+    null => null,
+  };
+
+  /// Where [row]'s sort icon starts in the gutter, in local coordinates:
+  /// at the right end of its header, before its order.
+  double _rowSortIconLeft(int row) =>
+      (gutterWidth -
+              _style.cellPadding -
+              (_rowOrder(row)?.maxIntrinsicWidth.ceilToDouble() ?? 0) -
+              sortIconWidth(_style))
+          .roundToDouble();
+
+  @visibleForTesting
+  double rowSortIconLeft(int row) => _rowSortIconLeft(row);
+
+  /// The gutter's width while it shows [rowHeaders], in logical pixels.
+  double get rowHeaderWidth => _rowHeaderWidth;
+  double _rowHeaderWidth;
+  set rowHeaderWidth(double value) {
+    if (value == _rowHeaderWidth) return;
+    _rowHeaderWidth = value;
     _rowNumberParagraphs.clear();
     markNeedsLayout();
   }
@@ -262,9 +342,11 @@ class RenderDataGrid extends RenderBox {
     markNeedsPaint();
   }
 
-  /// Width of the row-number gutter, wide enough for the largest number.
-  double get gutterWidth =>
-      gutterWidthFor(_firstRowNumber + _rowCount - 1, _style);
+  /// Width of the gutter: [rowHeaderWidth] with [rowHeaders], else wide
+  /// enough for the largest row number.
+  double get gutterWidth => _rowHeaders == null
+      ? gutterWidthFor(_firstRowNumber + _rowCount - 1, _style)
+      : _rowHeaderWidth;
 
   /// The gutter width, in logical pixels, for row numbers up to [largest].
   static double gutterWidthFor(int largest, GridStyle style) {
@@ -420,6 +502,7 @@ class RenderDataGrid extends RenderBox {
   }
 
   void _clearTextCaches() {
+    _clearRowOrders();
     _cellRuns.clear();
     _cellParagraphs.clear();
     _rowNumberRuns.clear();
@@ -473,7 +556,7 @@ class RenderDataGrid extends RenderBox {
     var type = _buildParagraph(
       _leftStyle,
       _headerTypeText,
-      '$headerTypeGap${headerTypeLabel(spec)}',
+      _rowHeaders == null ? '$headerTypeGap${headerTypeLabel(spec)}' : '',
       room,
     );
     // Where not even the ellipsis fits, it would be drawn past the room.
@@ -482,6 +565,19 @@ class RenderDataGrid extends RenderBox {
       type = _buildParagraph(_leftStyle, _headerTypeText, '', 0);
     }
     return _HeaderText(name, type, order);
+  }
+
+  /// A row's header in the gutter: its name, then its type in smaller
+  /// muted text, cut at [width] with an ellipsis.
+  ui.Paragraph _buildRowHeader(ColumnSpec spec, double width) {
+    final builder = ui.ParagraphBuilder(_leftStyle)
+      ..pushStyle(_headerNameText)
+      ..addText(spec.name)
+      ..pop()
+      ..pushStyle(_headerTypeText)
+      ..addText('$headerTypeGap${headerTypeLabel(spec)}');
+    return builder.build()
+      ..layout(ui.ParagraphConstraints(width: math.max(0, width)));
   }
 
   bool get _overBudget => _textStopwatch.elapsedMicroseconds > textBudgetMicros;
@@ -551,6 +647,12 @@ class RenderDataGrid extends RenderBox {
   /// What is under a local position.
   GridHit hitAt(Offset local) {
     final gutter = gutterWidth;
+    if (_rowHeaders != null &&
+        (local.dx - gutter).abs() <= 4 &&
+        local.dy >= 0 &&
+        local.dy < size.height) {
+      return const GutterEdgeHit();
+    }
     final x = _contentX(local.dx);
     if (local.dy < _style.headerHeight) {
       if (local.dx < gutter) return const CornerHit();
@@ -568,7 +670,15 @@ class RenderDataGrid extends RenderBox {
     final y = local.dy - _style.headerHeight + _verticalOffset.pixels;
     final row = (y / _style.rowHeight).floor();
     if (row < 0 || row >= _rowCount) return const NoHit();
-    if (local.dx < gutter) return RowHeaderHit(row);
+    if (local.dx < gutter) {
+      if (_rowSorts != null &&
+          row < (_rowHeaders?.length ?? 0) &&
+          local.dx >= _rowSortIconLeft(row) - sortIconGap / 2 &&
+          local.dx < gutter - _style.cellPadding / 2) {
+        return RowSortHit(row);
+      }
+      return RowHeaderHit(row);
+    }
     if (_layout.length == 0 || x >= _layout.totalWidth) return const NoHit();
     return CellHit((row: row, column: _layout.columnAt(x)));
   }
@@ -934,6 +1044,25 @@ class RenderDataGrid extends RenderBox {
     final rowHeight = _style.rowHeight;
     final padding = _style.cellPadding;
     final textWidth = gutter - 2 * padding;
+    if (_rowHeaders case final headers?) {
+      for (var row = firstRow; row < lastRow && row < headers.length; row++) {
+        final y = header + row * rowHeight - scrollY;
+        var paragraph = _rowNumberParagraphs.lookup(row);
+        if (paragraph == null) {
+          final icon = _rowSorts == null
+              ? 0.0
+              : gutter - _rowSortIconLeft(row) - padding + sortIconGap;
+          paragraph = _buildRowHeader(headers[row], textWidth - icon);
+          _rowNumberParagraphs.store(row, paragraph);
+        }
+        _gutterParagraphs.add(
+          paragraph,
+          padding,
+          y + (rowHeight - paragraph.height) / 2,
+        );
+      }
+      return;
+    }
     final useAtlas = _textMode == GridTextMode.atlas;
     final metrics = useAtlas ? _glyphs.metrics(_rowNumberGlyphStyle) : null;
 
@@ -1145,7 +1274,9 @@ class RenderDataGrid extends RenderBox {
   /// null until the header was painted.
   @visibleForTesting
   double? headerTypeEnd(int column) => switch (_headerCache[column]) {
-    final header? => headerNameEnd(column)! + header.type.longestLine,
+    // An empty paragraph's longest line is negative.
+    final header? =>
+      headerNameEnd(column)! + math.max(0.0, header.type.longestLine),
     null => null,
   };
 
@@ -1316,6 +1447,26 @@ class RenderDataGrid extends RenderBox {
     final atlasImage = _atlas?.image;
     if (atlasImage != null) {
       _gutterSprites.draw(canvas, atlasImage, _spritePaint);
+    }
+    if (_rowSorts != null) {
+      final size = sortIconWidth(_style);
+      final end = math.min(lastRow, _rowHeaders?.length ?? 0);
+      for (var row = firstRow; row < end; row++) {
+        final top = area.top + row * rowHeight - scrollY;
+        final iconLeft = _rowSortIconLeft(row);
+        _paintSortIcon(
+          canvas,
+          Offset(iconLeft + size / 2, (top + rowHeight / 2).roundToDouble()),
+          size,
+          _rowSortOf(row),
+        );
+        if (_rowOrder(row) case final order?) {
+          canvas.drawParagraph(
+            order,
+            Offset(iconLeft + size, top + (rowHeight - order.height) / 2 + 3),
+          );
+        }
+      }
     }
     canvas.restore();
   }

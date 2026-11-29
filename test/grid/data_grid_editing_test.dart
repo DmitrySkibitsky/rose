@@ -28,7 +28,7 @@ void main() {
 
   Future<void> pumpGrid(
     WidgetTester tester, {
-    bool Function(int column)? canEditColumn,
+    bool Function(CellPosition cell)? canEditCell,
   }) async {
     tester.view.physicalSize = const Size(1000, 600);
     tester.view.devicePixelRatio = 1;
@@ -42,7 +42,7 @@ void main() {
               data: table,
               cellChange: table.changeAt,
               dataRevision: revision,
-              canEditColumn: canEditColumn,
+              canEditCell: canEditCell,
               onEditCell: (cell, value) {
                 edits.add((cell, value));
                 setState(() {
@@ -193,7 +193,7 @@ void main() {
   });
 
   testWidgets('columns that cannot be edited open no editor', (tester) async {
-    await pumpGrid(tester, canEditColumn: (c) => c != 0);
+    await pumpGrid(tester, canEditCell: (c) => c.column != 0);
     await tapCell(tester, 0, 0);
     await key(tester, LogicalKeyboardKey.enter);
     await key(tester, LogicalKeyboardKey.keyQ);

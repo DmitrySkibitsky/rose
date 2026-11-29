@@ -133,6 +133,8 @@
   "rowsAffected": "Zmieniono {rows} {count, plural, one{wiersz} few{wiersze} many{wierszy} other{wiersza}}",
   "milliseconds": "{ms} ms",
   "valuePanelTooltip": "Panel wartości (Shift+Enter)",
+  "viewOptionsTooltip": "Opcje widoku",
+  "viewTranspose": "Transponuj",
   "errorPosition": "wiersz {line}, kolumna {column}",
   "error": "Błąd",
   "errorAt": "Błąd: {position}",

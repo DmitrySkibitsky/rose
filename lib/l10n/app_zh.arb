@@ -133,6 +133,8 @@
   "rowsAffected": "影响了 {rows} {count, plural, other{行}}",
   "milliseconds": "{ms} ms",
   "valuePanelTooltip": "值面板 (Shift+Enter)",
+  "viewOptionsTooltip": "视图选项",
+  "viewTranspose": "转置",
   "errorPosition": "第 {line} 行，第 {column} 列",
   "error": "错误",
   "errorAt": "错误位置：{position}",

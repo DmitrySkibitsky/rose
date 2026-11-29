@@ -133,6 +133,8 @@
   "rowsAffected": "{rows} {count, plural, one{строка затронута} few{строки затронуты} many{строк затронуто} other{строки затронуто}}",
   "milliseconds": "{ms} мс",
   "valuePanelTooltip": "Панель значения (Shift+Enter)",
+  "viewOptionsTooltip": "Параметры вида",
+  "viewTranspose": "Транспонировать",
   "errorPosition": "строка {line}, столбец {column}",
   "error": "Ошибка",
   "errorAt": "Ошибка: {position}",

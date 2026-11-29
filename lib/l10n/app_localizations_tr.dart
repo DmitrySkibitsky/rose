@@ -486,6 +486,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get valuePanelTooltip => 'Değer paneli (Shift+Enter)';
 
   @override
+  String get viewOptionsTooltip => 'Görünüm seçenekleri';
+
+  @override
+  String get viewTranspose => 'Devrik';
+
+  @override
   String errorPosition(int line, int column) {
     return 'satır $line, sütun $column';
   }

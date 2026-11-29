@@ -8,6 +8,7 @@ import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
 import '../../core/order_by.dart';
 import '../../core/table_data.dart';
+import '../../core/transposed_table.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
 import '../../grid/grid_style.dart';
@@ -26,6 +27,10 @@ abstract interface class ResultPanelControls {
   void deleteSelectedRows();
   bool get showValue;
   void toggleValue();
+
+  /// The rows show as columns and the columns as rows.
+  bool get transposed;
+  void toggleTransposed();
 
   /// Gives the keyboard to the grid.
   void focusGrid();
@@ -103,6 +108,18 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
 
   RowWindow? _rows;
 
+  @override
+  bool transposed = false;
+  TransposedTable? _transposedView;
+
+  /// What the grid shows: the result's rows in the window, its columns
+  /// arranged, turned on their side when [transposed].
+  TableData? _shown;
+
+  /// [transposed] and there are rows to turn: without any, the grid shows
+  /// the columns and that there are no rows.
+  bool _turned = false;
+
   /// Which columns the grid shows, set from a header's menu; kept while
   /// the result has the same columns.
   ColumnArrangement _arrangement = ColumnArrangement.none;
@@ -118,6 +135,26 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   List<int>? _toResult;
 
   int _resultColumn(int column) => _toResult?[column] ?? column;
+
+  /// The cell of the arranged rows that the grid's [cell] shows.
+  CellPosition _unturned(CellPosition cell) =>
+      _turned ? (row: cell.column, column: cell.row) : cell;
+
+  /// [table] turned on its side, the same object while it has the same
+  /// rows: the grid keeps its widths and selection for it.
+  TableData _turn(TableData table, int firstRowNumber) {
+    final view = _transposedView;
+    if (view != null &&
+        identical(view.base, table) &&
+        view.columns.length == table.rowCount &&
+        view.firstRowNumber == firstRowNumber) {
+      return view;
+    }
+    return _transposedView = TransposedTable(
+      table,
+      firstRowNumber: firstRowNumber,
+    );
+  }
 
   /// [table] as [_arrangement] shows it, the same object while both stay.
   TableData _arranged(TableData table) {
@@ -142,17 +179,19 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     return view;
   }
 
+  /// The menu of [shown]'s [column]: from its header, or from its row's
+  /// header in the gutter when turned, where the grid pins no rows.
   Future<void> _columnMenu(TableData shown, int column, Offset at) async {
-    final l = context.l10n;
     final result = _resultColumn(column);
     final arrangement = _arrangement;
-    final count = shown.columns.length;
     final pinned = arrangement.isPinned(result);
-    final actions = [
+    await _menu(shown, column, at, [
       _ColumnAction.copyName,
-      pinned ? _ColumnAction.unpin : _ColumnAction.pin,
-      _ColumnAction.pinUpTo,
-      if (arrangement.pinned.isNotEmpty) _ColumnAction.unpinAll,
+      if (!_turned) ...[
+        pinned ? _ColumnAction.unpin : _ColumnAction.pin,
+        _ColumnAction.pinUpTo,
+        if (arrangement.pinned.isNotEmpty) _ColumnAction.unpinAll,
+      ],
       _ColumnAction.hide,
       _ColumnAction.hideOthers,
       if (arrangement.hidden.isNotEmpty) _ColumnAction.showAll,
@@ -162,7 +201,27 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
         _ColumnAction.sortAscending,
         _ColumnAction.sortDescending,
       ],
-    ];
+    ]);
+  }
+
+  /// The menu of a turned grid's column, a row of the result: its widths.
+  Future<void> _recordMenu(TableData shown, int column, Offset at) => _menu(
+    shown,
+    column,
+    at,
+    const [_ColumnAction.fitToWindow, _ColumnAction.resetWidths],
+  );
+
+  Future<void> _menu(
+    TableData shown,
+    int column,
+    Offset at,
+    List<_ColumnAction> actions,
+  ) async {
+    final l = context.l10n;
+    final result = _resultColumn(column);
+    final arrangement = _arrangement;
+    final count = shown.columns.length;
     final choice = await showChoiceMenu<_ColumnAction>(
       context,
       position: at,
@@ -254,6 +313,9 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   @override
   void toggleValue() => setState(() => _showValue = !_showValue);
 
+  @override
+  void toggleTransposed() => setState(() => transposed = !transposed);
+
   void _showCopied(TsvCopy copy) {
     final size = '${copy.rows} × ${copy.columns}';
     ScaffoldMessenger.of(context).showSnackBar(
@@ -267,11 +329,14 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     );
   }
 
-  /// Rows of the selection, or none without one.
+  /// Rows of the result under the selection, or none without one: its
+  /// columns when turned.
   Iterable<int> _selectedRows(int rowCount) {
     final selection = _selection;
     if (selection == null || rowCount == 0) return const [];
-    final rows = selection.rowRange(rowCount);
+    final rows = _turned
+        ? selection.columnRange(rowCount)
+        : selection.rowRange(rowCount);
     return [for (var r = rows.first; r <= rows.last; r++) r];
   }
 
@@ -280,7 +345,9 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final row = _editor?.addRow();
     if (row == null) return;
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _grid.currentState?.edit((row: row, column: 0)),
+      (_) => _grid.currentState?.edit(
+        _turned ? (row: 0, column: row) : (row: row, column: 0),
+      ),
     );
   }
 
@@ -292,16 +359,16 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     _editor?.toggleDeleted(_selectedRows(rows));
   }
 
-  void _setNull(TableEditorState editing) {
-    final table = editing.table;
+  void _setNull() {
+    final shown = _shown;
     final selection = _selection;
-    if (table == null || selection == null) return;
-    final columns = selection.columnRange(
-      _toResult?.length ?? table.columns.length,
-    );
-    for (final row in _selectedRows(table.rowCount)) {
+    if (shown == null || selection == null || shown.rowCount == 0) return;
+    final rows = selection.rowRange(shown.rowCount);
+    final columns = selection.columnRange(shown.columns.length);
+    for (var r = rows.first; r <= rows.last; r++) {
       for (var c = columns.first; c <= columns.last; c++) {
-        _editor?.setValue(row, _resultColumn(c), null);
+        final cell = _unturned((row: r, column: c));
+        _editor?.setValue(cell.row, _resultColumn(cell.column), null);
       }
     }
   }
@@ -339,7 +406,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
             onInvoke: (_) => deleteSelectedRows(),
           ),
           SetNullIntent: CallbackAction<SetNullIntent>(
-            onInvoke: (_) => _setNull(editing),
+            onInvoke: (_) => _setNull(),
           ),
           RevertChangesIntent: CallbackAction<RevertChangesIntent>(
             onInvoke: (_) => _editor?.revert(),
@@ -389,62 +456,90 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
         child: Text(message, style: Theme.of(context).textTheme.bodyMedium),
       );
     }
+    final firstRowNumber =
+        (widget.window?.offset ?? state.page?.offset ?? 0) + 1;
+    final turned = _turned = transposed && table.rowCount > 0;
+    final shown = _shown = turned ? _turn(table, firstRowNumber) : table;
+    final focus = _selection?.focus;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: DataGrid(
             key: _grid,
-            data: table,
+            data: shown,
             verticalController: _vertical,
             cellChange: switch (edited) {
-              final edited? => (row, column) => edited.changeAt(
-                row,
-                _resultColumn(column),
-              ),
+              final edited? => (row, column) {
+                final cell = _unturned((row: row, column: column));
+                return edited.changeAt(cell.row, _resultColumn(cell.column));
+              },
               null => null,
             },
             dataRevision: editing?.revision ?? 0,
             onEditCell: editing != null && editing.canEdit
-                ? (cell, value) => _editor?.setValue(
-                    cell.row,
-                    _resultColumn(cell.column),
-                    value,
-                  )
+                ? (cell, value) {
+                    final at = _unturned(cell);
+                    _editor?.setValue(at.row, _resultColumn(at.column), value);
+                  }
                 : null,
-            canEditColumn: switch (_editor) {
-              final editor? => (column) => editor.canEditColumn(
-                _resultColumn(column),
+            canEditCell: switch (_editor) {
+              final editor? => (cell) => editor.canEditColumn(
+                _resultColumn(_unturned(cell).column),
               ),
               null => null,
             },
             temporalKind: switch (_editor) {
-              final editor? => (column) => editor.temporalKind(
-                _resultColumn(column),
+              final editor? => (cell) => editor.temporalKind(
+                _resultColumn(_unturned(cell).column),
               ),
               null => null,
             },
-            pinnedColumns: _arrangement.pinnedCount(
-              _arrangedNames?.length ?? 0,
-            ),
-            onColumnMenu: (column, at) => _columnMenu(table, column, at),
-            columnKeys: [
-              for (var c = 0; c < table.columns.length; c++)
-                (_columnsGeneration, _resultColumn(c)),
-            ],
-            firstRowNumber:
-                (widget.window?.offset ?? state.page?.offset ?? 0) + 1,
-            columnSorts: widget.onSort == null
+            rowHeaders: turned ? table.columns : null,
+            rowSorts: widget.onSort == null || !turned
+                ? null
+                : columnSorts(filter.orderBy, [
+                    for (final c in table.columns) c.name,
+                  ]),
+            onRowSort: switch (widget.onSort) {
+              final sort? when turned => (row, {required add}) => sort(
+                table.columns[row].name,
+                add: add,
+              ),
+              _ => null,
+            },
+            // Pinning, hiding and sorting act on the result's columns,
+            // which are the rows of a transposed grid.
+            pinnedColumns: turned
+                ? 0
+                : _arrangement.pinnedCount(_arrangedNames?.length ?? 0),
+            onColumnMenu: turned
+                ? (column, at) => _recordMenu(shown, column, at)
+                : (column, at) => _columnMenu(table, column, at),
+            onRowHeaderMenu: turned
+                ? (row, at) => _columnMenu(table, row, at)
+                : null,
+            columnKeys: turned
+                ? [
+                    for (var c = 0; c < shown.columns.length; c++)
+                      (record: firstRowNumber + c),
+                  ]
+                : [
+                    for (var c = 0; c < table.columns.length; c++)
+                      (_columnsGeneration, _resultColumn(c)),
+                  ],
+            firstRowNumber: firstRowNumber,
+            columnSorts: widget.onSort == null || turned
                 ? null
                 : columnSorts(filter.orderBy, [
                     for (final c in table.columns) c.name,
                   ]),
             onSort: switch (widget.onSort) {
-              final sort? => (column, {required add}) => sort(
+              final sort? when !turned => (column, {required add}) => sort(
                 table.columns[column].name,
                 add: add,
               ),
-              null => null,
+              _ => null,
             },
             emptyMessage: filter.where.trim().isEmpty
                 ? l.noRows
@@ -463,7 +558,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
             width: 380,
             child: ValueViewer(
               data: table,
-              cell: _selection?.focus,
+              cell: focus == null ? null : _unturned(focus),
               onClose: toggleValue,
               headerHeight: GridStyle.headerHeightFor(fontSize),
             ),

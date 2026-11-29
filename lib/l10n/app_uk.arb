@@ -133,6 +133,8 @@
   "rowsAffected": "Змінено {rows} {count, plural, one{рядок} few{рядки} many{рядків} other{рядка}}",
   "milliseconds": "{ms} мс",
   "valuePanelTooltip": "Панель значення (Shift+Enter)",
+  "viewOptionsTooltip": "Параметри вигляду",
+  "viewTranspose": "Транспонувати",
   "errorPosition": "рядок {line}, стовпець {column}",
   "error": "Помилка",
   "errorAt": "Помилка: {position}",

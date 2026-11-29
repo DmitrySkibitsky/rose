@@ -471,6 +471,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get valuePanelTooltip => '値パネル (Shift+Enter)';
 
   @override
+  String get viewOptionsTooltip => '表示オプション';
+
+  @override
+  String get viewTranspose => '転置';
+
+  @override
   String errorPosition(int line, int column) {
     return '$line 行目、$column 列目';
   }

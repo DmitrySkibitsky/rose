@@ -105,6 +105,18 @@ class ColumnSortHit extends GridHit {
   final int column;
 }
 
+/// A row's sort icon, at the right end of its header in the gutter.
+class RowSortHit extends GridHit {
+  const RowSortHit(this.row);
+  final int row;
+}
+
+/// The right edge of a gutter of row headers: dragging it resizes the
+/// gutter.
+class GutterEdgeHit extends GridHit {
+  const GutterEdgeHit();
+}
+
 /// The right edge of a column header: dragging it resizes the column.
 class ColumnEdgeHit extends GridHit {
   const ColumnEdgeHit(this.column);

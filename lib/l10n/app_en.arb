@@ -390,6 +390,8 @@
     }
   },
   "valuePanelTooltip": "Value panel (Shift+Enter)",
+  "viewOptionsTooltip": "View options",
+  "viewTranspose": "Transpose",
   "errorPosition": "line {line}, column {column}",
   "@errorPosition": {
     "placeholders": {

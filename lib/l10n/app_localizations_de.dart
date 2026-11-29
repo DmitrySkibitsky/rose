@@ -488,6 +488,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get valuePanelTooltip => 'Wertansicht (Shift+Enter)';
 
   @override
+  String get viewOptionsTooltip => 'Ansichtsoptionen';
+
+  @override
+  String get viewTranspose => 'Transponieren';
+
+  @override
   String errorPosition(int line, int column) {
     return 'Zeile $line, Spalte $column';
   }

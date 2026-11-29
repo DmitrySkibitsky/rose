@@ -133,6 +133,8 @@
   "rowsAffected": "{rows} {count, plural, one{ligne affectée} other{lignes affectées}}",
   "milliseconds": "{ms} ms",
   "valuePanelTooltip": "Panneau de valeur (Shift+Enter)",
+  "viewOptionsTooltip": "Options d'affichage",
+  "viewTranspose": "Transposer",
   "errorPosition": "ligne {line}, colonne {column}",
   "error": "Erreur",
   "errorAt": "Erreur à {position}",

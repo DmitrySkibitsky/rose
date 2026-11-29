@@ -491,6 +491,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get valuePanelTooltip => 'Панель значения (Shift+Enter)';
 
   @override
+  String get viewOptionsTooltip => 'Параметры вида';
+
+  @override
+  String get viewTranspose => 'Транспонировать';
+
+  @override
   String errorPosition(int line, int column) {
     return 'строка $line, столбец $column';
   }

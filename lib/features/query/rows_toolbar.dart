@@ -342,6 +342,23 @@ class RowsToolbar extends ConsumerWidget {
               onPressed: controls.toggleValue,
               icon: const Icon(Icons.vertical_split_outlined),
             ),
+            MenuButton<_ViewOption>(
+              tooltip: l.viewOptionsTooltip,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.visibility_outlined),
+              selected: controls.transposed ? _ViewOption.transpose : null,
+              choices: () => [
+                for (final option in _ViewOption.values)
+                  Choice(
+                    option,
+                    option.label(l),
+                    alsoMatches: option.label(englishStrings),
+                  ),
+              ],
+              onSelected: (option) => switch (option) {
+                _ViewOption.transpose => controls.toggleTransposed(),
+              },
+            ),
           ],
         ),
       ),
@@ -551,4 +568,14 @@ class FilterBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A way to show the rows, ticked in the view menu while it applies.
+enum _ViewOption {
+  /// The rows as columns and the columns as rows.
+  transpose;
+
+  String label(AppLocalizations l) => switch (this) {
+    transpose => l.viewTranspose,
+  };
 }

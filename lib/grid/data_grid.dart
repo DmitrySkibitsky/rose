@@ -49,7 +49,7 @@ class DataGrid extends StatefulWidget {
     this.cellChange,
     this.dataRevision = 0,
     this.onEditCell,
-    this.canEditColumn,
+    this.canEditCell,
     this.temporalKind,
     this.emptyMessage,
     this.firstRowNumber = 1,
@@ -57,7 +57,11 @@ class DataGrid extends StatefulWidget {
     this.onSort,
     this.pinnedColumns = 0,
     this.onColumnMenu,
+    this.onRowHeaderMenu,
     this.columnKeys,
+    this.rowHeaders,
+    this.rowSorts,
+    this.onRowSort,
   });
 
   final TableData data;
@@ -92,12 +96,12 @@ class DataGrid extends StatefulWidget {
   /// (null for a NULL cell left empty).
   final void Function(CellPosition cell, String? value)? onEditCell;
 
-  /// Columns that can be edited; all when null.
-  final bool Function(int column)? canEditColumn;
+  /// Cells that can be edited; all when null.
+  final bool Function(CellPosition cell)? canEditCell;
 
-  /// Date and time columns: their editor opens with a picker under it,
+  /// Date and time cells: their editor opens with a picker under it,
   /// which Escape closes to type the value, and Alt+Down opens again.
-  final TemporalKind? Function(int column)? temporalKind;
+  final TemporalKind? Function(CellPosition cell)? temporalKind;
 
   /// Shown under the header when the data ended without a row; null shows
   /// that there are no rows.
@@ -121,18 +125,35 @@ class DataGrid extends StatefulWidget {
   /// A secondary click on [column]'s header, at [position] on the screen.
   final void Function(int column, Offset position)? onColumnMenu;
 
+  /// A secondary click on [row]'s header in the gutter, at [position] on
+  /// the screen: with [rowHeaders], the menu of the result's column the
+  /// row shows.
+  final void Function(int row, Offset position)? onRowHeaderMenu;
+
   /// What each column of [data] is across changes of the data: a column
   /// with a key the grid has seen keeps its width, as when it is hidden and
   /// shown again or moved. Without keys, widths stay only while the data
   /// has the same columns.
   final List<Object>? columnKeys;
 
+  /// One per row: the gutter shows each row's name and type instead of its
+  /// number, and the columns' headers show their names alone. For [data]
+  /// turned on its side, whose rows are the columns of a result.
+  final List<ColumnSpec>? rowHeaders;
+
+  /// How each row of [rowHeaders] is sorted, null for an unsorted one. When
+  /// set, every row header shows a sort icon at its right end, which
+  /// [onRowSort] answers as [onSort] does for a column.
+  final List<ColumnSort?>? rowSorts;
+
+  final void Function(int row, {required bool add})? onRowSort;
+
   @override
   State<DataGrid> createState() => DataGridState();
 }
 
 /// What a pressed mouse button is doing while it moves.
-enum _Drag { none, cells, rows, columns, resize }
+enum _Drag { none, cells, rows, columns, resize, gutter }
 
 class DataGridState extends State<DataGrid> {
   final FocusNode _focusNode = FocusNode(debugLabel: 'DataGrid');
@@ -155,7 +176,14 @@ class DataGridState extends State<DataGrid> {
 
   _Drag _drag = _Drag.none;
   int? _hoverEdge;
+  bool _hoverGutterEdge = false;
   bool _hoverSort = false;
+
+  /// The width the user dragged a gutter of row headers to, in logical
+  /// pixels; null while it fits the headers.
+  double? _gutterSet;
+  ({double startX, double startWidth})? _gutterDrag;
+  Duration? _lastGutterEdgeDown;
   ({int column, double startX, double startWidth})? _resize;
   ({int column, Duration time})? _lastEdgeDown;
   ({CellPosition cell, Duration time})? _lastCellDown;
@@ -339,14 +367,54 @@ class DataGridState extends State<DataGrid> {
 
   ColumnFitter _fitterFor(GridStyle style) {
     final sortIcons = widget.columnSorts != null;
+    final types = widget.rowHeaders == null;
     if (_fitter == null ||
         _fitterStyle != style ||
-        _fitter!.sortIcons != sortIcons) {
-      _fitter = ColumnFitter(style, sortIcons: sortIcons);
+        _fitter!.sortIcons != sortIcons ||
+        _fitter!.types != types) {
+      _fitter = ColumnFitter(style, sortIcons: sortIcons, types: types);
       _fitterStyle = style;
     }
     return _fitter!;
   }
+
+  /// The gutter's width, as [RenderDataGrid.gutterWidth] has it.
+  double _gutterWidth(GridStyle style) {
+    final headers = widget.rowHeaders;
+    if (headers == null) {
+      return RenderDataGrid.gutterWidthFor(
+        widget.firstRowNumber + widget.data.rowCount - 1,
+        style,
+      );
+    }
+    if (_gutterSet case final width?) return width;
+    final fitter = _fitterFor(style);
+    final sortIcons = widget.rowSorts != null;
+    if (_rowHeadersFit case final fit?
+        when identical(fit.headers, headers) &&
+            identical(fit.fitter, fitter) &&
+            fit.sortIcons == sortIcons) {
+      return fit.width;
+    }
+    final width = fitter.fitRowHeaders(headers, sortIcons: sortIcons);
+    _rowHeadersFit = (
+      headers: headers,
+      fitter: fitter,
+      sortIcons: sortIcons,
+      width: width,
+    );
+    return width;
+  }
+
+  /// Measuring every row's header on each build would be wasted: they
+  /// change with the data.
+  ({
+    List<ColumnSpec> headers,
+    ColumnFitter fitter,
+    bool sortIcons,
+    double width,
+  })?
+  _rowHeadersFit;
 
   void _setWidth(int column, double width) {
     final widths = _widths!;
@@ -397,6 +465,21 @@ class DataGridState extends State<DataGrid> {
     final current = _selection.value;
 
     switch (render.hitAt(event.localPosition)) {
+      case GutterEdgeHit():
+        final last = _lastGutterEdgeDown;
+        if (last != null && event.timeStamp - last < kDoubleTapTimeout) {
+          _lastGutterEdgeDown = null;
+          setState(() => _gutterSet = null);
+          return;
+        }
+        _lastGutterEdgeDown = event.timeStamp;
+        _gutterDrag = (
+          startX: event.localPosition.dx,
+          startWidth: render.gutterWidth,
+        );
+        _drag = _Drag.gutter;
+      case RowSortHit(:final row):
+        widget.onRowSort?.call(row, add: shift);
       case ColumnEdgeHit(:final column):
         final last = _lastEdgeDown;
         if (last != null &&
@@ -457,16 +540,44 @@ class DataGridState extends State<DataGrid> {
     }
   }
 
-  /// Opens a header's menu, with its column selected unless the selection
-  /// has it already.
+  /// Opens a header's menu, with its column or row selected unless the
+  /// selection has it already.
   void _secondaryDown(RenderDataGrid render, PointerDownEvent event) {
-    final menu = widget.onColumnMenu;
-    if (menu == null) return;
-    final column = switch (render.hitAt(event.localPosition)) {
-      ColumnHeaderHit(:final column) || ColumnSortHit(:final column) => column,
-      _ => null,
-    };
-    if (column == null) return;
+    switch (render.hitAt(event.localPosition)) {
+      case ColumnHeaderHit(:final column) || ColumnSortHit(:final column):
+        if (widget.onColumnMenu case final menu?) {
+          _selectColumnFor(column);
+          menu(column, event.position);
+        }
+      case RowHeaderHit(:final row):
+        if (widget.onRowHeaderMenu case final menu?) {
+          _selectRowFor(row);
+          menu(row, event.position);
+        }
+      case _:
+        break;
+    }
+  }
+
+  void _selectRowFor(int row) {
+    final current = _selection.value;
+    final rows = current?.rowRange(_rowCount);
+    if (current != null &&
+        current.kind == SelectionKind.rows &&
+        rows != null &&
+        row >= rows.first &&
+        row <= rows.last) {
+      return;
+    }
+    final column = current?.focus.column ?? 0;
+    _selection.value = GridSelection(
+      anchor: (row: row, column: column),
+      focus: (row: row, column: column),
+      kind: SelectionKind.rows,
+    );
+  }
+
+  void _selectColumnFor(int column) {
     final current = _selection.value;
     final columns = current?.columnRange(_columnCount);
     if (current == null ||
@@ -481,13 +592,20 @@ class DataGridState extends State<DataGrid> {
         kind: SelectionKind.columns,
       );
     }
-    menu(column, event.position);
   }
 
   void _handlePointerMove(PointerMoveEvent event) {
     switch (_drag) {
       case _Drag.none:
         return;
+      case _Drag.gutter:
+        final drag = _gutterDrag!;
+        final room = (_renderGrid?.size.width ?? 0) - ColumnFitter.minWidth;
+        final width = (drag.startWidth + event.localPosition.dx - drag.startX)
+            .roundToDouble()
+            .clamp(ColumnFitter.minWidth, math.max(ColumnFitter.minWidth, room))
+            .toDouble();
+        if (width != _gutterSet) setState(() => _gutterSet = width);
       case _Drag.resize:
         final resize = _resize!;
         final width =
@@ -512,19 +630,24 @@ class DataGridState extends State<DataGrid> {
   }
 
   void _endDrag(PointerEvent event) {
-    final wasResizing = _drag == _Drag.resize;
+    final wasResizing = _drag == _Drag.resize || _drag == _Drag.gutter;
     _drag = _Drag.none;
     _resize = null;
+    _gutterDrag = null;
     if (wasResizing) setState(() {});
   }
 
   void _handleHover(PointerHoverEvent event) {
     final hit = _renderGrid?.hitAt(event.localPosition);
     final edge = hit is ColumnEdgeHit ? hit.column : null;
-    final sort = hit is ColumnSortHit;
-    if (edge != _hoverEdge || sort != _hoverSort) {
+    final gutterEdge = hit is GutterEdgeHit;
+    final sort = hit is ColumnSortHit || hit is RowSortHit;
+    if (edge != _hoverEdge ||
+        gutterEdge != _hoverGutterEdge ||
+        sort != _hoverSort) {
       setState(() {
         _hoverEdge = edge;
+        _hoverGutterEdge = gutterEdge;
         _hoverSort = sort;
       });
     }
@@ -660,7 +783,7 @@ class DataGridState extends State<DataGrid> {
   /// first character typed into a cell replaces its value).
   void edit(CellPosition cell, {String? typed}) {
     if (widget.onEditCell == null ||
-        !(widget.canEditColumn?.call(cell.column) ?? true) ||
+        !(widget.canEditCell?.call(cell) ?? true) ||
         cell.row >= _rowCount ||
         cell.column >= _columnCount) {
       return;
@@ -679,7 +802,7 @@ class DataGridState extends State<DataGrid> {
       ..selection = typed != null
           ? TextSelection.collapsed(offset: text.length)
           : TextSelection(baseOffset: 0, extentOffset: text.length);
-    _editKind = widget.temporalKind?.call(cell.column);
+    _editKind = widget.temporalKind?.call(cell);
     final gridStyle = _renderGrid?.style;
     _editorMinWidth = gridStyle == null ? 0 : _editorWidthFor(text, gridStyle);
     _picker = OverlayPortalController();
@@ -967,12 +1090,13 @@ class DataGridState extends State<DataGrid> {
       fontFamily: widget.fontFamily,
       rowHeight: widget.rowHeight,
     );
-    // Widths fitted for another font, or with or without sort icons, no
-    // longer fit.
+    // Widths fitted for another font, with or without sort icons or types,
+    // no longer fit.
     if (_widths == null ||
         _fitterStyle?.fontSize != style.fontSize ||
         _fitterStyle?.fontFamily != style.fontFamily ||
-        _fitter?.sortIcons != (widget.columnSorts != null)) {
+        _fitter?.sortIcons != (widget.columnSorts != null) ||
+        _fitter?.types != (widget.rowHeaders == null)) {
       final refit = _widths != null;
       if (refit) _knownWidths.clear();
       _widths = _widthsFor(_fitterFor(style));
@@ -1026,10 +1150,7 @@ class DataGridState extends State<DataGrid> {
           data: media.copyWith(
             padding: EdgeInsets.only(
               top: style.headerHeight,
-              left: RenderDataGrid.gutterWidthFor(
-                widget.firstRowNumber + widget.data.rowCount - 1,
-                style,
-              ),
+              left: _gutterWidth(style),
             ),
           ),
           child: Scrollbar(
@@ -1052,16 +1173,23 @@ class DataGridState extends State<DataGrid> {
                   diagonalDragBehavior: DiagonalDragBehavior.free,
                   viewportBuilder: (context, verticalOffset, horizontalOffset) {
                     return MouseRegion(
-                      cursor: _hoverEdge != null || _drag == _Drag.resize
+                      cursor:
+                          _hoverEdge != null ||
+                              _hoverGutterEdge ||
+                              _drag == _Drag.resize ||
+                              _drag == _Drag.gutter
                           ? SystemMouseCursors.resizeColumn
                           : _hoverSort
                           ? SystemMouseCursors.click
                           : MouseCursor.defer,
                       onHover: _handleHover,
                       onExit: (_) {
-                        if (_hoverEdge != null || _hoverSort) {
+                        if (_hoverEdge != null ||
+                            _hoverGutterEdge ||
+                            _hoverSort) {
                           setState(() {
                             _hoverEdge = null;
+                            _hoverGutterEdge = false;
                             _hoverSort = false;
                           });
                         }
@@ -1090,6 +1218,9 @@ class DataGridState extends State<DataGrid> {
                           dataRevision: widget.dataRevision,
                           columnSorts: widget.columnSorts,
                           pinnedColumns: widget.pinnedColumns,
+                          rowHeaders: widget.rowHeaders,
+                          rowHeaderWidth: _gutterWidth(style),
+                          rowSorts: widget.rowSorts,
                         ),
                       ),
                     );
@@ -1122,6 +1253,9 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     this.dataRevision = 0,
     this.columnSorts,
     this.pinnedColumns = 0,
+    this.rowHeaders,
+    this.rowHeaderWidth = 0,
+    this.rowSorts,
   });
 
   final TableData data;
@@ -1139,6 +1273,9 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   final int dataRevision;
   final List<ColumnSort?>? columnSorts;
   final int pinnedColumns;
+  final List<ColumnSpec>? rowHeaders;
+  final double rowHeaderWidth;
+  final List<ColumnSort?>? rowSorts;
 
   @override
   RenderDataGrid createRenderObject(BuildContext context) {
@@ -1156,6 +1293,9 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       firstRowNumber: firstRowNumber,
       columnSorts: columnSorts,
       pinnedColumns: pinnedColumns,
+      rowHeaders: rowHeaders,
+      rowHeaderWidth: rowHeaderWidth,
+      rowSorts: rowSorts,
     )..dataRevision = dataRevision;
   }
 
@@ -1176,7 +1316,10 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       ..cellChange = cellChange
       ..dataRevision = dataRevision
       ..columnSorts = columnSorts
-      ..pinnedColumns = pinnedColumns;
+      ..pinnedColumns = pinnedColumns
+      ..rowHeaders = rowHeaders
+      ..rowHeaderWidth = rowHeaderWidth
+      ..rowSorts = rowSorts;
   }
 }
 

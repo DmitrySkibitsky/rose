@@ -922,6 +922,18 @@ abstract class AppLocalizations {
   /// **'Value panel (Shift+Enter)'**
   String get valuePanelTooltip;
 
+  /// No description provided for @viewOptionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View options'**
+  String get viewOptionsTooltip;
+
+  /// No description provided for @viewTranspose.
+  ///
+  /// In en, this message translates to:
+  /// **'Transpose'**
+  String get viewTranspose;
+
   /// No description provided for @errorPosition.
   ///
   /// In en, this message translates to:

@@ -133,6 +133,8 @@
   "rowsAffected": "{rows} {count, plural, =1{satır} other{satır}} etkilendi",
   "milliseconds": "{ms} ms",
   "valuePanelTooltip": "Değer paneli (Shift+Enter)",
+  "viewOptionsTooltip": "Görünüm seçenekleri",
+  "viewTranspose": "Devrik",
   "errorPosition": "satır {line}, sütun {column}",
   "error": "Hata",
   "errorAt": "Hata: {position}",

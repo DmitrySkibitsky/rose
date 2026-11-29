@@ -26,10 +26,12 @@ const sortIconGap = 4.0;
 /// values, within [minWidth] and [maxWidth]. With [sortIcons], a header
 /// makes room for its sort icon, so that a fitted header is not cut; the
 /// order shown beside the icon of one of several sorted columns is not
-/// counted, as columns are not refitted when the sorting changes.
+/// counted, as columns are not refitted when the sorting changes. Without
+/// [types], headers show their names alone.
 class ColumnFitter {
-  ColumnFitter(GridStyle style, {this.sortIcons = false})
+  ColumnFitter(GridStyle style, {this.sortIcons = false, this.types = true})
     : _padding = style.cellPadding,
+      _sortIconSpace = sortIconGap + sortIconWidth(style),
       _sortIcon = sortIcons ? sortIconGap + sortIconWidth(style) : 0,
       _cell = TextMeasurer(
         fontSize: style.fontSize,
@@ -53,12 +55,18 @@ class ColumnFitter {
   static const minWidth = 48.0;
   static const maxWidth = 400.0;
 
+  /// The widest a gutter of row headers gets, in logical pixels: it stays
+  /// in place while the columns scroll.
+  static const maxRowHeaderWidth = 300.0;
+
   /// Rows sampled per column when sizing a whole table.
   static const sampleRows = 200;
 
   final bool sortIcons;
+  final bool types;
 
   final double _padding;
+  final double _sortIconSpace;
   final double _sortIcon;
   final TextMeasurer _cell;
   final TextMeasurer _null;
@@ -81,15 +89,7 @@ class ColumnFitter {
   }) {
     final spec = data.columns[column];
     final limit = maxWidth - 2 * _padding;
-    var widest = math.min(
-      limit,
-      _headerName.measure(spec.name, limit: limit) +
-          _headerType.measure(
-            '$headerTypeGap${headerTypeLabel(spec)}',
-            limit: limit,
-          ) +
-          _sortIcon,
-    );
+    var widest = math.min(limit, _headerWidth(spec, limit) + _sortIcon);
     final end = math.min(data.rowCount, firstRow + rowCount);
     for (var row = math.max(0, firstRow); row < end && widest < limit; row++) {
       final width = data.isNull(row, column)
@@ -99,5 +99,38 @@ class ColumnFitter {
     }
     // +1: advances are fractional and the ellipsis must not kick in.
     return (widest + 2 * _padding + 1).ceilToDouble().clamp(minWidth, maxWidth);
+  }
+
+  /// The gutter's width for rows headed by [headers], each a name and a
+  /// type as a column's header shows them, and with [sortIcons] a sort
+  /// icon after them, within [maxRowHeaderWidth].
+  double fitRowHeaders(List<ColumnSpec> headers, {bool sortIcons = false}) {
+    final limit = maxRowHeaderWidth - 2 * _padding;
+    var widest = 0.0;
+    for (final spec in headers) {
+      final width =
+          _headerName.measure(spec.name, limit: limit) +
+          _headerType.measure(
+            '$headerTypeGap${headerTypeLabel(spec)}',
+            limit: limit,
+          );
+      if (width > widest) widest = width;
+      if (widest >= limit) break;
+    }
+    if (sortIcons) widest += _sortIconSpace;
+    return (widest + 2 * _padding + 1).ceilToDouble().clamp(
+      minWidth,
+      maxRowHeaderWidth,
+    );
+  }
+
+  double _headerWidth(ColumnSpec spec, double limit) {
+    final name = _headerName.measure(spec.name, limit: limit);
+    if (!types) return name;
+    return name +
+        _headerType.measure(
+          '$headerTypeGap${headerTypeLabel(spec)}',
+          limit: limit,
+        );
   }
 }

@@ -133,6 +133,8 @@
   "rowsAffected": "{rows} {count, plural, =1{Zeile} other{Zeilen}} betroffen",
   "milliseconds": "{ms} ms",
   "valuePanelTooltip": "Wertansicht (Shift+Enter)",
+  "viewOptionsTooltip": "Ansichtsoptionen",
+  "viewTranspose": "Transponieren",
   "errorPosition": "Zeile {line}, Spalte {column}",
   "error": "Fehler",
   "errorAt": "Fehler bei {position}",

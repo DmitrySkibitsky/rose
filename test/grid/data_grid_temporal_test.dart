@@ -45,7 +45,7 @@ void main() {
         home: Scaffold(
           body: DataGrid(
             data: table,
-            temporalKind: (column) => _kinds[column],
+            temporalKind: (cell) => _kinds[cell.column],
             onEditCell: (cell, value) => edits.add((cell, value)),
           ),
         ),
