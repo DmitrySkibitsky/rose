@@ -111,6 +111,12 @@ void main() {
     expect(words, containsAll(['CASE', 'COALESCE', 'customers']));
   });
 
+  test('a word typed whole comes first while others match it too', () {
+    expect(at('SELECT * FROM orders WHERE id|'), ['id', 'customer_id']);
+    expect(at('SELECT * FROM orders WHERE ID|'), ['id', 'customer_id']);
+    expect(at('SELECT * FROM orders WHERE total|'), isEmpty);
+  });
+
   test('the parts typed match the starts of words', () {
     expect(at('SELECT * FROM orders|'), isEmpty);
     expect(at('SELECT * FROM order_s|'), isEmpty);
@@ -194,6 +200,11 @@ void main() {
 
     test('the closest matches first', () {
       expect(columnsAt('usern|').$1, 'UserName, user_name');
+    });
+
+    test('a column typed whole comes first, before the longer ones', () {
+      expect(columnsAt('name|').$1, 'name, user_name, UserName');
+      expect(columnsAt('username|').$1, 'UserName, user_name');
     });
 
     test('nothing before a word, for a whole word or in a string', () {

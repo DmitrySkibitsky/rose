@@ -125,19 +125,27 @@ Map<String, String> tableReferences(String statement) {
 /// words of it (`z_mems` finds `z_members_scopes`), as in the app's
 /// searches; letters merely in order would match too much while typing.
 bool _completes(String input, String candidate) =>
-    candidate.toLowerCase() != input.toLowerCase() &&
     fuzzyMatch(input, candidate, inOrder: false) != null;
 
-/// [suggestions] with the closest matches of [input] first ([matchRuns]);
-/// otherwise in their order.
+/// [suggestions] with the closest matches of [input] first ([matchRuns]):
+/// the word typed whole first of all, otherwise in their order. Nothing
+/// when the word typed is all that matches: there is nothing to complete,
+/// and an open list would take Enter.
 List<Suggestion> _ranked(List<Suggestion> suggestions, String input) {
   if (input.isEmpty) return suggestions;
+  final typed = input.toLowerCase();
+  bool whole(Suggestion s) => s.word.toLowerCase() == typed;
+  if (suggestions.every(whole)) return const [];
   final runs = [
     for (final s in suggestions)
       matchRuns(fuzzyMatch(input, s.word, inOrder: false) ?? const []),
   ];
   final order = [for (var i = 0; i < suggestions.length; i++) i]
     ..sort((a, b) {
+      final first = (whole(suggestions[a]) ? 0 : 1).compareTo(
+        whole(suggestions[b]) ? 0 : 1,
+      );
+      if (first != 0) return first;
       final closer = runs[a].compareTo(runs[b]);
       return closer != 0 ? closer : a.compareTo(b);
     });
