@@ -2,6 +2,7 @@ import '../core/columnar_table.dart';
 import '../core/table_data.dart';
 import 'schema.dart';
 import 'sql_dialect.dart';
+import 'structure/table_structure.dart';
 
 /// Rows fetched before a query pauses and waits for
 /// [DatabaseConnection.fetchMore]. Large results stay bounded until the user
@@ -136,6 +137,9 @@ abstract interface class DatabaseConnection {
   /// The statements that create a table or view and its indexes, each
   /// ending with a semicolon.
   Future<String> tableDdl(String name, {String? schema});
+
+  /// A table's full definition, as the structure editor changes it.
+  Future<TableStructure> tableStructure(String name, {String? schema});
 
   /// Runs [sql], one or more statements in order. Rows of the last
   /// statement that returns rows are streamed in chunks; after

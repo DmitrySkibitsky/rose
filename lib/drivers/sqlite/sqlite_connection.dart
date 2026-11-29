@@ -7,7 +7,9 @@ import '../database_connection.dart';
 import '../query_all.dart';
 import '../schema.dart';
 import '../sql_dialect.dart';
+import '../structure/table_structure.dart';
 import '../worker/worker_connection.dart';
+import 'sqlite_ddl_parser.dart';
 import 'sqlite_worker.dart';
 
 /// A SQLite database file, opened in a background isolate.
@@ -128,5 +130,37 @@ class SqliteConnection extends WorkerConnection {
     if (rows.rowCount == 0) throw SqlError('No table named $name');
     return [for (var r = 0; r < rows.rowCount; r++) '${rows.format(r, 0)};']
         .join('\n\n');
+  }
+
+  @override
+  Future<TableStructure> tableStructure(String name, {String? schema}) async {
+    final rows = await queryAll(
+      this,
+      'SELECT type, sql FROM sqlite_master '
+      'WHERE tbl_name = ${dialect.quoteLiteral(name)} AND sql IS NOT NULL '
+      "ORDER BY type <> 'table', type, name",
+    );
+    if (rows.rowCount == 0 || rows.format(0, 0) != 'table') {
+      throw SqlError('No table named $name');
+    }
+    final table = parseCreateTable(rows.format(0, 1));
+    return TableStructure(
+      name: name,
+      options: table.options,
+      columns: table.columns,
+      keys: table.keys,
+      foreignKeys: table.foreignKeys,
+      checks: table.checks,
+      indexes: [
+        for (var r = 1; r < rows.rowCount; r++)
+          if (rows.format(r, 0) == 'index')
+            ?parseCreateIndex(rows.format(r, 1)),
+      ],
+      triggers: [
+        for (var r = 1; r < rows.rowCount; r++)
+          if (rows.format(r, 0) == 'trigger')
+            ?parseCreateTrigger(rows.format(r, 1)),
+      ],
+    );
   }
 }

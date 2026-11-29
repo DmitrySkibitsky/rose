@@ -1,5 +1,10 @@
 import 'package:path/path.dart' as p;
 
+import 'structure/mariadb_structure.dart';
+import 'structure/postgres_structure.dart';
+import 'structure/sqlite_structure.dart';
+import 'structure/structure_dialect.dart';
+
 /// What a kind of database calls the level of names under a data source.
 enum SchemaNoun { schemas, databases }
 
@@ -7,7 +12,12 @@ enum SchemaNoun { schemas, databases }
 /// it. Code that varies by kind beyond these fields switches over the enum
 /// exhaustively.
 enum DriverKind {
-  sqlite(label: 'SQLite', idPrefix: 'sqlite', schemaNoun: SchemaNoun.schemas),
+  sqlite(
+    label: 'SQLite',
+    idPrefix: 'sqlite',
+    schemaNoun: SchemaNoun.schemas,
+    structure: SqliteStructure(),
+  ),
   postgres(
     label: 'PostgreSQL',
     idPrefix: 'pg',
@@ -17,6 +27,7 @@ enum DriverKind {
     requiresDatabase: true,
     hasSearchPath: true,
     versionQuery: 'SHOW server_version',
+    structure: PostgresStructure(),
   ),
   mariadb(
     label: 'MariaDB',
@@ -25,6 +36,7 @@ enum DriverKind {
     defaultPort: 3306,
     databaseIsSchema: true,
     versionQuery: 'SELECT VERSION()',
+    structure: MariaDbStructure(),
   );
 
   const DriverKind({
@@ -37,7 +49,11 @@ enum DriverKind {
     this.hasSearchPath = false,
     this.databaseIsSchema = false,
     this.versionQuery,
+    required this.structure,
   });
+
+  /// How its tables' definitions are changed.
+  final StructureDialect structure;
 
   /// The product name, as the UI shows it.
   final String label;

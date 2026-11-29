@@ -5,6 +5,7 @@ import 'package:rosebase/core/columnar_table.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/drivers/sql_dialect.dart';
+import 'package:rosebase/drivers/structure/table_structure.dart';
 
 /// A connection whose query events the test pushes by hand.
 class FakeConnection implements DatabaseConnection {
@@ -37,6 +38,13 @@ class FakeConnection implements DatabaseConnection {
       details[schema == null ? name : '$schema.$name']!;
 
   String ddl = '';
+
+  Map<String, TableStructure> structures = const {};
+
+  @override
+  Future<TableStructure> tableStructure(String name, {String? schema}) async =>
+      structures[schema == null ? name : '$schema.$name'] ??
+      (throw SqlError('No table named $name'));
 
   @override
   Future<String> tableDdl(String name, {String? schema}) async => ddl;
