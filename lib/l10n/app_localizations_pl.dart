@@ -683,7 +683,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'Tabela nie ma klucza głównego: wierszy nie da się odróżnić, więc edycja jest wyłączona.';
+      'Tabela nie ma klucza głównego ani kolumn, po których można znaleźć wiersz, więc edycja jest wyłączona.';
+
+  @override
+  String get rowsFoundByValues =>
+      'Tabela nie ma klucza głównego: wiersz jest wyszukiwany po wszystkich swoich wartościach. Zmiana obejmująca kilka identycznych wierszy jest odrzucana.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

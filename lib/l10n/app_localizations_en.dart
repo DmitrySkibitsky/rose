@@ -675,7 +675,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'The table has no primary key: rows cannot be told apart, so editing is off.';
+      'The table has no primary key and no column to find a row by, so editing is off.';
+
+  @override
+  String get rowsFoundByValues =>
+      'The table has no primary key: a row is found by all its values. A change that matches several identical rows is refused.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

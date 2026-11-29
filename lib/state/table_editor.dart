@@ -29,7 +29,7 @@ enum TransactionMode {
 class TableEditorState {
   const TableEditorState({
     this.table,
-    this.keyColumns = const [],
+    this.key,
     this.blocked,
     this.revision = 0,
     this.mode = TransactionMode.auto,
@@ -42,8 +42,9 @@ class TableEditorState {
   /// arrive.
   final EditedTable? table;
 
-  /// The primary key, in key order.
-  final List<String> keyColumns;
+  /// What finds a row again when it is written; null before the table's
+  /// definition and rows arrive.
+  final RowKey? key;
 
   /// Why the rows cannot be edited; null if they can.
   final EditingBlocked? blocked;
@@ -67,7 +68,7 @@ class TableEditorState {
 
   TableEditorState copyWith({
     EditedTable? Function()? table,
-    List<String>? keyColumns,
+    RowKey? Function()? key,
     EditingBlocked? Function()? blocked,
     int? revision,
     TransactionMode? mode,
@@ -76,7 +77,7 @@ class TableEditorState {
     EditFailure? Function()? error,
   }) => TableEditorState(
     table: table == null ? this.table : table(),
-    keyColumns: keyColumns ?? this.keyColumns,
+    key: key == null ? this.key : key(),
     blocked: blocked == null ? this.blocked : blocked(),
     revision: revision ?? this.revision,
     mode: mode ?? this.mode,
@@ -138,25 +139,22 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
         ? current
         : EditedTable(base, TableEdits());
     final details = _details;
-    final keyColumns = switch (details) {
-      AsyncData(:final value) => [
-        for (final c
-            in value.columns.where((c) => c.isPrimaryKey).toList()..sort(
-              (a, b) => a.primaryKeyPosition.compareTo(b.primaryKeyPosition),
-            ))
-          c.name,
-      ],
-      _ => const <String>[],
+    final key = switch (details) {
+      AsyncData(:final value) when base != null => rowKey(
+        details: value,
+        columns: base.columns,
+      ),
+      _ => null,
     };
     final blocked = switch (details) {
       AsyncError(:final error) => DefinitionUnreadable(error),
       AsyncLoading() => const DefinitionLoading(),
-      _ when base == null => null,
-      _ => editingBlockedReason(keyColumns: keyColumns, columns: base.columns),
+      _ when key == null => null,
+      _ => editingBlockedReason(key: key, columns: base!.columns),
     };
     return from.copyWith(
       table: () => table,
-      keyColumns: keyColumns,
+      key: () => key,
       blocked: () => blocked,
       revision: from.revision + 1,
     );
@@ -241,7 +239,7 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
       table: key.table,
       schema: key.schema,
       original: table.base,
-      keyColumns: state.keyColumns,
+      keyColumns: state.key!.columns,
       edits: table.edits,
     );
   }

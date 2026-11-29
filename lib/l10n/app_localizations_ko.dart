@@ -658,7 +658,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get blockedNoPrimaryKey => '테이블에 기본 키가 없습니다: 행을 구분할 수 없어 편집이 꺼져 있습니다.';
+  String get blockedNoPrimaryKey => '테이블에 기본 키도, 행을 찾을 수 있는 열도 없어 편집이 꺼져 있습니다.';
+
+  @override
+  String get rowsFoundByValues =>
+      '테이블에 기본 키가 없습니다: 행은 모든 값으로 찾습니다. 동일한 행 여러 개에 해당하는 변경은 거부됩니다.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

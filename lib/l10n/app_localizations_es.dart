@@ -685,7 +685,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'La tabla no tiene clave primaria: las filas no se pueden distinguir, así que la edición está desactivada.';
+      'La tabla no tiene clave primaria ni columnas para encontrar una fila, así que la edición está desactivada.';
+
+  @override
+  String get rowsFoundByValues =>
+      'La tabla no tiene clave primaria: una fila se busca por todos sus valores. Un cambio que afecta a varias filas idénticas se rechaza.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

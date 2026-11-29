@@ -146,6 +146,13 @@ class RowsToolbar extends ConsumerWidget {
         ),
       };
 
+  /// What the user should know about how rows are found, if anything.
+  static String? _keyNotice(AppLocalizations l, RowKey? key) =>
+      switch (key?.kind) {
+        null || RowKeyKind.primaryKey || RowKeyKind.uniqueIndex => null,
+        RowKeyKind.allValues => l.rowsFoundByValues,
+      };
+
   static String _failure(AppLocalizations l, EditFailure failure) =>
       switch (failure) {
         EditRejected(:final message) => message,
@@ -419,6 +426,14 @@ class RowsToolbar extends ConsumerWidget {
               size: 18,
               color: colors.outline,
             ),
+          ),
+        )
+      else if (_keyNotice(l, editing.key) case final notice?)
+        Tooltip(
+          message: notice,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Icon(Icons.info_outline, size: 18, color: colors.outline),
           ),
         ),
       button(

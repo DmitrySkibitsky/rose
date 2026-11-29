@@ -582,7 +582,8 @@
       }
     }
   },
-  "blockedNoPrimaryKey": "The table has no primary key: rows cannot be told apart, so editing is off.",
+  "blockedNoPrimaryKey": "The table has no primary key and no column to find a row by, so editing is off.",
+  "rowsFoundByValues": "The table has no primary key: a row is found by all its values. A change that matches several identical rows is refused.",
   "blockedKeyColumnsMissing": "The result lacks the key column {columns}.",
   "@blockedKeyColumnsMissing": {
     "placeholders": {

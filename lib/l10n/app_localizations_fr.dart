@@ -684,7 +684,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'La table n’a pas de clé primaire : les lignes ne peuvent pas être distinguées, l’édition est donc désactivée.';
+      'La table n’a ni clé primaire ni colonne permettant de retrouver une ligne, l’édition est donc désactivée.';
+
+  @override
+  String get rowsFoundByValues =>
+      'La table n’a pas de clé primaire : une ligne est retrouvée par toutes ses valeurs. Une modification qui touche plusieurs lignes identiques est refusée.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

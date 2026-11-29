@@ -683,7 +683,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'La tabella non ha una chiave primaria: le righe non sono distinguibili, quindi la modifica è disattivata.';
+      'La tabella non ha una chiave primaria né colonne con cui trovare una riga, quindi la modifica è disattivata.';
+
+  @override
+  String get rowsFoundByValues =>
+      'La tabella non ha una chiave primaria: una riga viene cercata per tutti i suoi valori. Una modifica che riguarda più righe identiche viene rifiutata.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

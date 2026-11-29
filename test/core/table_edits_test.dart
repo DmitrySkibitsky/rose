@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_edits.dart';
 import 'package:rosebase/drivers/edit_statements.dart';
+import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/drivers/sql_dialect.dart';
 
 /// id, name, note: (1, Ann, NULL), (2, Bo, x)
@@ -85,19 +88,96 @@ void main() {
     ]);
   });
 
-  test('editing needs a primary key present in the result', () {
+  ColumnInfo info(
+    String name, {
+    int pk = 0,
+    bool notNull = false,
+    String type = '',
+  }) => ColumnInfo(
+    name: name,
+    declaredType: type,
+    notNull: notNull,
+    primaryKeyPosition: pk,
+  );
+
+  test('editing needs the key columns present in the result', () {
     final t = people();
     expect(
-      editingBlockedReason(keyColumns: const [], columns: t.columns),
+      editingBlockedReason(
+        key: const RowKey(RowKeyKind.allValues, []),
+        columns: t.columns,
+      ),
       isA<NoPrimaryKey>(),
     );
     expect(
-      editingBlockedReason(keyColumns: const ['uid'], columns: t.columns),
+      editingBlockedReason(
+        key: const RowKey(RowKeyKind.primaryKey, ['uid']),
+        columns: t.columns,
+      ),
       isA<KeyColumnsMissing>().having((b) => b.columns, 'columns', ['uid']),
     );
     expect(
-      editingBlockedReason(keyColumns: const ['id'], columns: t.columns),
+      editingBlockedReason(
+        key: const RowKey(RowKeyKind.primaryKey, ['id']),
+        columns: t.columns,
+      ),
       isNull,
     );
+  });
+
+  test('rows are found by the primary key, in key order', () {
+    final key = rowKey(
+      details: TableDetails(
+        name: 'people',
+        columns: [info('id', pk: 2), info('name', pk: 1), info('note')],
+        indexes: const [],
+      ),
+      columns: people().columns,
+    );
+    expect(key.kind, RowKeyKind.primaryKey);
+    expect(key.columns, ['name', 'id']);
+  });
+
+  test('without a primary key, by a unique index over NOT NULL columns', () {
+    final key = rowKey(
+      details: TableDetails(
+        name: 'people',
+        columns: [info('id', notNull: true), info('name'), info('note')],
+        indexes: const [
+          IndexInfo(name: 'by_name', unique: true, columns: ['name']),
+          IndexInfo(name: 'by_note', unique: false, columns: ['id']),
+          IndexInfo(name: 'by_id', unique: true, columns: ['id']),
+        ],
+      ),
+      columns: people().columns,
+    );
+    expect(key.kind, RowKeyKind.uniqueIndex);
+    expect(key.columns, ['id']);
+  });
+
+  test('without a key, by every column compared as text', () {
+    final b = ResultChunkBuilder(['id', 'doc', 'shape', 'bytes', 'ratio']);
+    b.columns[0].addInt(1);
+    b.columns[1].addText('{}');
+    b.columns[2].addText('(0,0)');
+    b.columns[3].addBlob(Uint8List(1));
+    b.columns[4].addDouble(0.1);
+    final t = b.build();
+    final key = rowKey(
+      details: TableDetails(
+        name: 't',
+        columns: [
+          info('id', type: 'integer'),
+          info('doc', type: 'json'),
+          info('shape', type: 'point'),
+          info('bytes', type: 'bytea'),
+          info('ratio', type: 'double precision'),
+        ],
+        indexes: const [],
+      ),
+      columns: t.columns,
+    );
+    expect(key.kind, RowKeyKind.allValues);
+    expect(key.columns, ['id']);
   });
 }

@@ -677,7 +677,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'A tabela não tem chave primária: as linhas não podem ser distinguidas, por isso a edição está desativada.';
+      'A tabela não tem chave primária nem colunas para encontrar uma linha, por isso a edição está desativada.';
+
+  @override
+  String get rowsFoundByValues =>
+      'A tabela não tem chave primária: uma linha é encontrada por todos os seus valores. Uma alteração que atinge várias linhas idênticas é recusada.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

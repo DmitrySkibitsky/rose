@@ -684,7 +684,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'Die Tabelle hat keinen Primärschlüssel: Zeilen sind nicht unterscheidbar, daher ist das Bearbeiten deaktiviert.';
+      'Die Tabelle hat keinen Primärschlüssel und keine Spalte, über die sich eine Zeile finden lässt, daher ist das Bearbeiten deaktiviert.';
+
+  @override
+  String get rowsFoundByValues =>
+      'Die Tabelle hat keinen Primärschlüssel: Eine Zeile wird über alle ihre Werte gefunden. Eine Änderung, die mehrere gleiche Zeilen trifft, wird abgelehnt.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

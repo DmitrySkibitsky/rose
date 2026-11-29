@@ -1225,8 +1225,14 @@ abstract class AppLocalizations {
   /// No description provided for @blockedNoPrimaryKey.
   ///
   /// In en, this message translates to:
-  /// **'The table has no primary key: rows cannot be told apart, so editing is off.'**
+  /// **'The table has no primary key and no column to find a row by, so editing is off.'**
   String get blockedNoPrimaryKey;
+
+  /// No description provided for @rowsFoundByValues.
+  ///
+  /// In en, this message translates to:
+  /// **'The table has no primary key: a row is found by all its values. A change that matches several identical rows is refused.'**
+  String get rowsFoundByValues;
 
   /// No description provided for @blockedKeyColumnsMissing.
   ///

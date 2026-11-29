@@ -658,7 +658,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get blockedNoPrimaryKey => 'テーブルに主キーがありません：行を区別できないため、編集は無効です。';
+  String get blockedNoPrimaryKey => 'テーブルに主キーも行を特定できる列もないため、編集は無効です。';
+
+  @override
+  String get rowsFoundByValues =>
+      'テーブルに主キーがありません：行はすべての値で検索されます。同一の行が複数該当する変更は拒否されます。';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

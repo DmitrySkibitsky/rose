@@ -227,4 +227,22 @@ void main() {
     final t = await queryAll(check, 'SELECT body FROM $schema.notes');
     expect(t.format(0, 0), r"it's C:\temp");
   }, skip: skip);
+
+  test('a row without a key is found by its values of every type', () async {
+    await queryAll(check, '''
+      DROP TABLE IF EXISTS $schema.loose;
+      CREATE TABLE $schema.loose (
+        id int, doc json, ratio float, at datetime(6), note text
+      );
+      INSERT INTO $schema.loose VALUES
+        (1, '{"a": 1}', 0.1, '2024-01-02 03:04:05.123456', NULL);
+    ''');
+    final editor = await openTable('loose');
+    expect(stateOf(editor).blocked, isNull);
+    expect(stateOf(editor).key?.columns, ['id', 'doc', 'at', 'note']);
+    editor.setValue(0, 4, 'changed');
+    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
+    final t = await queryAll(check, 'SELECT note FROM $schema.loose');
+    expect(t.format(0, 0), 'changed');
+  }, skip: skip);
 }

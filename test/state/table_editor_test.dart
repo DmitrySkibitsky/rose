@@ -26,8 +26,15 @@ void main() {
       ..execute('''
         CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT);
         INSERT INTO people VALUES (1, 'Ann', NULL), (2, 'Bo', 'x'), (3, 'Cy', 'y');
-        CREATE TABLE loose(a TEXT, b TEXT);
-        INSERT INTO loose VALUES ('1', '2');
+        CREATE TABLE loose(a TEXT, b TEXT, c BLOB, d REAL);
+        INSERT INTO loose VALUES
+          ('1', '2', x'00', 0.1), ('1', '2', x'00', 0.1), ('3', NULL, NULL, 0.1);
+        CREATE TABLE coded(code TEXT NOT NULL, label TEXT);
+        CREATE UNIQUE INDEX coded_label ON coded(label);
+        CREATE UNIQUE INDEX coded_code ON coded(code);
+        INSERT INTO coded VALUES ('a', 'A'), ('b', 'B');
+        CREATE TABLE bin(x BLOB);
+        INSERT INTO bin VALUES (x'00');
       ''')
       ..close();
     appDb = AppDatabase.inMemory();
@@ -101,7 +108,8 @@ void main() {
     () async {
       final editor = await openTable('people');
       expect(stateOf(editor).blocked, isNull);
-      expect(stateOf(editor).keyColumns, ['id']);
+      expect(stateOf(editor).key?.kind, RowKeyKind.primaryKey);
+      expect(stateOf(editor).key?.columns, ['id']);
       editor
         ..setValue(0, 1, "Ann O'Neil")
         ..setValue(1, 2, null)
@@ -196,11 +204,57 @@ void main() {
     ]);
   });
 
-  test('a table without a primary key cannot be edited', () async {
+  test('without a primary key a unique index over NOT NULL columns finds '
+      'the rows', () async {
+    final editor = await openTable('coded');
+    expect(stateOf(editor).blocked, isNull);
+    expect(stateOf(editor).key?.kind, RowKeyKind.uniqueIndex);
+    expect(stateOf(editor).key?.columns, ['code']);
+    editor.setValue(1, 1, 'Bee');
+    expect(editor.statements(), [
+      'UPDATE "coded" SET "label" = \'Bee\' WHERE "code" = \'b\'',
+    ]);
+    expect(await editor.submit(), isTrue);
+    await reloaded(editor);
+    expect(rows('SELECT label FROM coded ORDER BY code'), [
+      ['A'],
+      ['Bee'],
+    ]);
+  });
+
+  test('without a key a row is found by its comparable values', () async {
     final editor = await openTable('loose');
+    expect(stateOf(editor).blocked, isNull);
+    expect(stateOf(editor).key?.kind, RowKeyKind.allValues);
+    expect(stateOf(editor).key?.columns, ['a', 'b']);
+    editor.setValue(2, 1, 'z');
+    expect(editor.statements(), [
+      'UPDATE "loose" SET "b" = \'z\' WHERE "a" = \'3\' AND "b" IS NULL',
+    ]);
+    expect(await editor.submit(), isTrue);
+    await reloaded(editor);
+    expect(rows('SELECT b FROM loose WHERE a = \'3\''), [
+      ['z'],
+    ]);
+  });
+
+  test('a change that matches duplicate rows is refused', () async {
+    final editor = await openTable('loose');
+    editor.setValue(0, 1, 'z');
+    expect(await editor.submit(), isFalse);
+    expect(
+      stateOf(editor).error,
+      isA<RowCountMismatch>().having((e) => e.changed, 'changed', 2),
+    );
+    expect(stateOf(editor).hasChanges, isTrue);
+    expect(rows('SELECT count(*) FROM loose WHERE b = \'z\''), [
+      [0],
+    ]);
+  });
+
+  test('a table with no column to compare cannot be edited', () async {
+    final editor = await openTable('bin');
     expect(stateOf(editor).blocked, isA<NoPrimaryKey>());
     expect(stateOf(editor).canEdit, isFalse);
-    editor.setValue(0, 0, 'changed');
-    expect(stateOf(editor).hasChanges, isFalse);
   });
 }

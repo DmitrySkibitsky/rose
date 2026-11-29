@@ -651,7 +651,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get blockedNoPrimaryKey => '该表没有主键：无法区分各行，因此已禁用编辑。';
+  String get blockedNoPrimaryKey => '该表没有主键，也没有可用于查找行的列，因此已禁用编辑。';
+
+  @override
+  String get rowsFoundByValues => '该表没有主键：按行的所有值查找行。匹配到多个相同行的更改会被拒绝。';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

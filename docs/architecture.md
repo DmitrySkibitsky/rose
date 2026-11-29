@@ -538,11 +538,16 @@ elsewhere; the workspace is a `FocusScope` inside the shortcuts, so commands kee
 
 ## Editing data
 
-A table tab's rows are editable when the table has a primary key and the result holds all of
-its columns; otherwise an icon in the edit bar says why in its tooltip, and nothing can be
-changed. Views and tables without a key are read-only: without a key a row cannot be told apart
-from its duplicates. A failed submit shows a red icon there; a click opens the whole error. The
-toolbar holds no sentences: on a narrow window they would be cut off.
+A table tab's rows are editable when a row can be found again (`rowKey` in
+`lib/drivers/edit_statements.dart`): by the primary key, if the result holds all of its
+columns; else by a unique index over NOT NULL columns; else, like DataGrip, by the values of
+every column that compares as text, which leaves out blobs, floats (their text may not read back
+to the same bits) and PostgreSQL types without `=` (json, xml, geometric). Duplicate rows then
+match together, and the one-row check of a submit refuses the change; an info icon in the edit
+bar says so in its tooltip. When none of this works (only blobs, say), or the definition cannot
+be read, an icon there says why and nothing can be changed. A failed submit shows a red icon
+there; a click opens the whole error. The toolbar holds no sentences: on a narrow window they
+would be cut off.
 
 - **Pending changes** (`lib/core/table_edits.dart`) are kept beside the rows, not in them:
   `EditedTable` shows the fetched `TableData` with new values in place, new rows after the

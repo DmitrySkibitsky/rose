@@ -3618,7 +3618,7 @@ void main() {
       expect(find.text('CHECK constraint failed: name'), findsOneWidget);
     });
 
-    testDesktop('a table without a primary key says why it is read-only', (
+    testDesktop('a table without a primary key says how its rows are found', (
       tester,
     ) async {
       fake.details = {
@@ -3647,7 +3647,7 @@ void main() {
         ..emit(QueryRows(people([(1, 'Ann')])))
         ..finish(rows: 1);
       await tester.pumpAndSettle();
-      expect(find.byTooltip(RegExp('no primary key')), findsOneWidget);
+      expect(find.byTooltip(RegExp('found by all its values')), findsOneWidget);
       expect(
         find.textContaining('no primary key'),
         findsNothing,
@@ -3658,7 +3658,7 @@ void main() {
           (w) => w is IconButton && w.tooltip == 'Add row (Alt+Insert)',
         ),
       );
-      expect(add.onPressed, isNull);
+      expect(add.onPressed, isNotNull);
     });
 
     testDesktop('databases with schemas show them as a level of the tree', (

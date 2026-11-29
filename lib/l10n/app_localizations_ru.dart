@@ -683,7 +683,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'У таблицы нет первичного ключа: строки нельзя различить, поэтому редактирование отключено.';
+      'У таблицы нет первичного ключа и нет столбцов, по которым можно найти строку, поэтому редактирование отключено.';
+
+  @override
+  String get rowsFoundByValues =>
+      'У таблицы нет первичного ключа: строка ищется по всем своим значениям. Изменение, которое затрагивает несколько одинаковых строк, отклоняется.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

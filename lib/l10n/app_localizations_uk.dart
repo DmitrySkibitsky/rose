@@ -683,7 +683,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'Таблиця не має первинного ключа: рядки неможливо розрізнити, тому редагування вимкнено.';
+      'Таблиця не має первинного ключа і стовпців, за якими можна знайти рядок, тому редагування вимкнено.';
+
+  @override
+  String get rowsFoundByValues =>
+      'Таблиця не має первинного ключа: рядок шукається за всіма своїми значеннями. Зміна, що зачіпає кілька однакових рядків, відхиляється.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {

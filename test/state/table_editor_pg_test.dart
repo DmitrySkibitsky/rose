@@ -212,4 +212,22 @@ void main() {
     );
     expect(t.format(0, 0), 'first');
   }, skip: skip);
+
+  test('a row without a key is found by its values of every type', () async {
+    await queryAll(check, '''
+      DROP TABLE IF EXISTS $schema.loose;
+      CREATE TABLE $schema.loose (
+        id integer, doc json, ratio real, at timestamp, note text
+      );
+      INSERT INTO $schema.loose VALUES
+        (1, '{"a": 1}', 0.1, '2024-01-02 03:04:05.123456', NULL);
+    ''');
+    final editor = await openTable('loose');
+    expect(stateOf(editor).blocked, isNull);
+    expect(stateOf(editor).key?.columns, ['id', 'at', 'note']);
+    editor.setValue(0, 4, 'changed');
+    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
+    final t = await queryAll(check, 'SELECT note FROM $schema.loose');
+    expect(t.format(0, 0), 'changed');
+  }, skip: skip);
 }

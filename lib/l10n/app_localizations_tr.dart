@@ -677,7 +677,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get blockedNoPrimaryKey =>
-      'Tablonun birincil anahtarı yok: satırlar birbirinden ayırt edilemiyor, bu yüzden düzenleme kapalı.';
+      'Tablonun birincil anahtarı ve bir satırı bulmaya yarayan sütunu yok, bu yüzden düzenleme kapalı.';
+
+  @override
+  String get rowsFoundByValues =>
+      'Tablonun birincil anahtarı yok: bir satır tüm değerleriyle bulunur. Birden fazla aynı satıra denk gelen değişiklik reddedilir.';
 
   @override
   String blockedKeyColumnsMissing(String columns) {
