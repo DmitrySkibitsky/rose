@@ -87,6 +87,19 @@ final class PausedReply extends QueryReply {
   final int rows;
 }
 
+final class StatementFinishedReply extends QueryReply {
+  const StatementFinishedReply(
+    super.id, {
+    required this.start,
+    required this.end,
+    required this.elapsedMicros,
+  });
+
+  final int start;
+  final int end;
+  final int elapsedMicros;
+}
+
 final class FinishedReply extends QueryReply {
   const FinishedReply(
     super.id, {
@@ -108,4 +121,42 @@ final class FailedReply extends QueryReply {
   const FailedReply(super.id, this.error);
 
   final SqlError error;
+}
+
+/// Reports each statement of a script once, as a [StatementFinishedReply]:
+/// when it ends, or at its result's first pause, timed to its first page,
+/// so that a result waiting for more rows already shows how long it took.
+class StatementReporter {
+  StatementReporter(this._replies);
+
+  final SendPort _replies;
+  final _watch = Stopwatch();
+  var _id = 0;
+  var _start = 0;
+  var _end = 0;
+  var _reported = true;
+
+  /// The statement at `[start, end)` of query [id] starts running.
+  void start(int id, int start, int end) {
+    _id = id;
+    _start = start;
+    _end = end;
+    _reported = false;
+    _watch
+      ..reset()
+      ..start();
+  }
+
+  void report() {
+    if (_reported) return;
+    _reported = true;
+    _replies.send(
+      StatementFinishedReply(
+        _id,
+        start: _start,
+        end: _end,
+        elapsedMicros: _watch.elapsedMicroseconds,
+      ),
+    );
+  }
 }

@@ -3,32 +3,67 @@ import 'package:wingbase/drivers/sql_dialect.dart';
 
 void main() {
   const d = PostgresDialect();
+  const t = TableSource('t');
 
   test('a table query adds WHERE and ORDER BY only when given', () {
-    expect(d.selectAll('t', schema: 's'), 'SELECT * FROM "s"."t"');
     expect(
-      d.selectAll('t', where: ' a > 1 ', orderBy: 'b DESC'),
+      d.selectAll(const TableSource('t', schema: 's')),
+      'SELECT * FROM "s"."t"',
+    );
+    expect(
+      d.selectAll(t, where: ' a > 1 ', orderBy: 'b DESC'),
       'SELECT * FROM "t" WHERE a > 1 ORDER BY b DESC',
     );
     expect(
-      d.selectAll('t', where: '  ', orderBy: 'b'),
+      d.selectAll(t, where: '  ', orderBy: 'b'),
       'SELECT * FROM "t" ORDER BY b',
     );
   });
 
   test('a page of rows has a LIMIT, and an OFFSET after the first', () {
-    expect(d.selectAll('t', limit: 10), 'SELECT * FROM "t"\nLIMIT 10');
+    expect(d.selectAll(t, limit: 10), 'SELECT * FROM "t"\nLIMIT 10');
     expect(
-      d.selectAll('t', where: 'a > 1 -- why', limit: 10, offset: 20),
+      d.selectAll(t, where: 'a > 1 -- why', limit: 10, offset: 20),
       'SELECT * FROM "t" WHERE a > 1 -- why\nLIMIT 10 OFFSET 20',
     );
   });
 
   test('a count keeps the WHERE', () {
     expect(
-      d.countAll('t', where: 'a > 1'),
+      d.countAll(t, where: 'a > 1'),
       'SELECT COUNT(*) FROM "t" WHERE a > 1',
     );
+  });
+
+  test('a query is read as a derived table on lines of its own', () {
+    expect(
+      d.selectAll(
+        const QuerySource('SELECT a FROM t -- all\n;'),
+        where: 'a > 1',
+        limit: 10,
+      ),
+      'SELECT * FROM (\nSELECT a FROM t -- all\n) q WHERE a > 1\nLIMIT 10',
+    );
+    expect(
+      d.countAll(const QuerySource('SELECT 1;')),
+      'SELECT COUNT(*) FROM (\nSELECT 1\n) q',
+    );
+  });
+
+  test('only queries that read rows can be read again', () {
+    expect(isReadQuery('SELECT * FROM t'), isTrue);
+    expect(
+      isReadQuery('-- note\n  with x AS (SELECT 1) SELECT * FROM x'),
+      isTrue,
+    );
+    expect(isReadQuery('VALUES (1)'), isTrue);
+    expect(
+      isReadQuery('WITH d AS (DELETE FROM t RETURNING *) SELECT 1'),
+      isFalse,
+    );
+    expect(isReadQuery('SELECT * INTO copy FROM t'), isFalse);
+    expect(isReadQuery('INSERT INTO t VALUES (1) RETURNING *'), isFalse);
+    expect(isReadQuery('SHOW TABLES'), isFalse);
   });
 
   test('PostgreSQL reads a bare name in lower case only', () {

@@ -10,6 +10,12 @@ class FakeSchema implements CompletionSource {
   List<String> get tables => const ['orders', 'customers'];
 
   @override
+  List<String> get schemas => const [];
+
+  @override
+  List<String>? tablesIn(String schema) => null;
+
+  @override
   List<({String name, String type})>? columnsOf(String table) =>
       switch (table) {
         'orders' => const [

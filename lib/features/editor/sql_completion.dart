@@ -6,9 +6,10 @@
 /// and forgiving with half-written statements.
 library;
 
+import '../../core/fuzzy_match.dart';
 import '../../drivers/sql_dialect.dart';
 
-enum SuggestionKind { keyword, table, column }
+enum SuggestionKind { keyword, schema, table, column }
 
 class Suggestion {
   const Suggestion(this.word, this.kind, [this.detail = '']);
@@ -34,34 +35,55 @@ class Suggestion {
 /// typing. Columns of a table may not be loaded yet: [columnsOf] returns
 /// null and starts loading them for the next keystroke.
 abstract interface class CompletionSource {
+  /// Tables and views of the schema unqualified names resolve in.
   List<String> get tables;
+
+  /// The schemas (MariaDB's databases) a name can be qualified with: the
+  /// ones the data source shows. Empty for databases without schemas.
+  List<String> get schemas;
+
+  /// Tables and views of [schema], one of [schemas]; null while they load,
+  /// like [columnsOf].
+  List<String>? tablesIn(String schema);
 
   List<({String name, String type})>? columnsOf(String table);
 }
 
-/// The identifier being typed at [caret] and the one before its dot.
+/// The identifier being typed at [caret] and the names before its dot,
+/// without quotes and joined with dots (`schema.table` for
+/// `schema.table.col`).
 ({String input, String? qualifier, int start}) wordAt(String text, int caret) {
   var start = caret;
   while (start > 0 && _isIdentifierPart(text.codeUnitAt(start - 1))) {
     start--;
   }
   final input = text.substring(start, caret);
-  String? qualifier;
-  if (start > 0 && text.codeUnitAt(start - 1) == 0x2E) {
-    var q = start - 1;
-    final quote = q > 0 ? text.codeUnitAt(q - 1) : 0;
+  final parts = <String>[];
+  var dot = start - 1;
+  while (dot >= 0 && text.codeUnitAt(dot) == 0x2E) {
+    final quote = dot > 0 ? text.codeUnitAt(dot - 1) : 0;
+    int begin;
     if (quote == 0x22 || quote == 0x60) {
       // "quoted name" or `quoted name`.
-      final open = text.lastIndexOf(String.fromCharCode(quote), q - 2);
-      if (open >= 0) qualifier = text.substring(open + 1, q - 1);
+      final open = text.lastIndexOf(String.fromCharCode(quote), dot - 2);
+      if (open < 0) break;
+      parts.insert(0, text.substring(open + 1, dot - 1));
+      begin = open;
     } else {
-      while (q > 0 && _isIdentifierPart(text.codeUnitAt(q - 1))) {
-        q--;
+      begin = dot;
+      while (begin > 0 && _isIdentifierPart(text.codeUnitAt(begin - 1))) {
+        begin--;
       }
-      if (q < start - 1) qualifier = text.substring(q, start - 1);
+      if (begin == dot) break;
+      parts.insert(0, text.substring(begin, dot));
     }
+    dot = begin - 1;
   }
-  return (input: input, qualifier: qualifier, start: start);
+  return (
+    input: input,
+    qualifier: parts.isEmpty ? null : parts.join('.'),
+    start: start,
+  );
 }
 
 /// Tables a statement refers to, by every name it can be reached with:
@@ -99,7 +121,31 @@ Map<String, String> tableReferences(String statement) {
   return refs;
 }
 
-/// Suggestions for the caret at [caret] in [statement].
+/// Whether [candidate] completes [input]: the parts of the input start
+/// words of it (`z_mems` finds `z_members_scopes`), as in the app's
+/// searches; letters merely in order would match too much while typing.
+bool _completes(String input, String candidate) =>
+    candidate.toLowerCase() != input.toLowerCase() &&
+    fuzzyMatch(input, candidate, inOrder: false) != null;
+
+/// [suggestions] with the closest matches of [input] first ([matchRuns]);
+/// otherwise in their order.
+List<Suggestion> _ranked(List<Suggestion> suggestions, String input) {
+  if (input.isEmpty) return suggestions;
+  final runs = [
+    for (final s in suggestions)
+      matchRuns(fuzzyMatch(input, s.word, inOrder: false) ?? const []),
+  ];
+  final order = [for (var i = 0; i < suggestions.length; i++) i]
+    ..sort((a, b) {
+      final closer = runs[a].compareTo(runs[b]);
+      return closer != 0 ? closer : a.compareTo(b);
+    });
+  return [for (final i in order) suggestions[i]];
+}
+
+/// Suggestions for the caret at [caret] in [statement], the closest
+/// matches first.
 List<Suggestion> suggest({
   required String statement,
   required int caret,
@@ -107,10 +153,17 @@ List<Suggestion> suggest({
   required List<String> keywords,
 }) {
   final word = wordAt(statement, caret);
+  return _ranked(_suggest(statement, word, source, keywords), word.input);
+}
+
+List<Suggestion> _suggest(
+  String statement,
+  ({String input, String? qualifier, int start}) word,
+  CompletionSource source,
+  List<String> keywords,
+) {
   final input = word.input.toLowerCase();
-  bool matches(String candidate) =>
-      candidate.toLowerCase().startsWith(input) &&
-      candidate.toLowerCase() != input;
+  bool matches(String candidate) => _completes(input, candidate);
 
   final refs = tableReferences(statement);
   List<Suggestion> columnsOf(String table) => [
@@ -118,17 +171,38 @@ List<Suggestion> suggest({
       if (matches(c.name)) Suggestion(c.name, SuggestionKind.column, c.type),
   ];
 
-  // alias.  → that table's columns, even before typing anything.
-  final qualifier = word.qualifier;
+  // alias.  or table.  or schema.table.  → that table's columns, schema.  →
+  // that schema's tables, even before typing anything.
+  final qualifier = word.qualifier?.toLowerCase();
   if (qualifier != null) {
-    final table = refs[qualifier.toLowerCase()];
-    return table == null ? const [] : columnsOf(table);
+    final schema = source.schemas
+        .where((s) => s.toLowerCase() == qualifier)
+        .firstOrNull;
+    // A table the statement does not refer to (yet) is still known by its
+    // qualified name, or by its name in the default schema.
+    final table =
+        refs[qualifier] ??
+        (qualifier.contains('.')
+            ? word.qualifier
+            : source.tables
+                  .where((t) => t.toLowerCase() == qualifier)
+                  .firstOrNull);
+    return [
+      // `FROM db.` reads as a table named db until a name follows the dot.
+      if (table != null && (schema == null || table.toLowerCase() != qualifier))
+        ...columnsOf(table),
+      if (schema != null)
+        for (final t in source.tablesIn(schema) ?? const <String>[])
+          if (matches(t)) Suggestion(t, SuggestionKind.table, schema),
+    ];
   }
   if (input.isEmpty) return const [];
 
   final tables = [
     for (final t in source.tables)
       if (matches(t)) Suggestion(t, SuggestionKind.table),
+    for (final s in source.schemas)
+      if (matches(s)) Suggestion(s, SuggestionKind.schema),
   ];
   if (_expectsTable(statement.substring(0, word.start))) return tables;
 
@@ -167,12 +241,11 @@ List<Suggestion> suggest({
     return (suggestions: const [], start: start);
   }
   return (
-    suggestions: [
+    suggestions: _ranked([
       for (final c in columns)
-        if (c.name.toLowerCase().startsWith(input) &&
-            c.name.toLowerCase() != input)
+        if (_completes(input, c.name))
           Suggestion(c.name, SuggestionKind.column, c.type),
-    ],
+    ], input),
     start: start,
   );
 }

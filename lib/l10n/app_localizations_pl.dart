@@ -456,32 +456,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get noRowsMatchFilter => 'Brak wierszy pasujących do filtra';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'wiersza',
-      many: 'wierszy',
-      few: 'wiersze',
-      one: 'wiersz',
-    );
-    return 'Wykonywanie… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'wiersza',
-      many: 'wierszy',
-      few: 'wiersze',
-      one: 'wiersz',
-    );
-    return 'Pobrano $rows $_temp0, dostępne są kolejne';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -508,34 +482,9 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Błąd';
-
-  @override
-  String get queryCancelled => 'anulowano';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count instrukcji',
-      many: '$count instrukcji',
-      few: '$count instrukcje',
-      one: '$count instrukcja',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'Pobierz więcej';
-
-  @override
-  String get fetchAll => 'Pobierz wszystkie';
 
   @override
   String get valuePanelTooltip => 'Panel wartości (Shift+Enter)';
@@ -755,11 +704,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyTooltip => 'Historia zapytań';
 
   @override
-  String get historyTitle => 'Historia zapytań';
-
-  @override
   String get historyEmpty =>
       'W tym źródle danych nie wykonano jeszcze żadnych zapytań';
+
+  @override
+  String get historyEmptyConsole =>
+      'W tej konsoli nie uruchomiono jeszcze zapytań';
 
   @override
   String get nothingMatches => 'Brak dopasowań';
@@ -1057,4 +1007,19 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Odrzuca oczekujące zmiany tabeli.';
+
+  @override
+  String get consoleOutputTab => 'Wynik bazy danych';
+
+  @override
+  String get consoleHistoryTab => 'Historia';
+
+  @override
+  String get historyScopeConsole => 'Ta konsola';
+
+  @override
+  String get historyScopeDataSource => 'Całe źródło danych';
+
+  @override
+  String get historyScopeTooltip => 'Które zapytania pokazać';
 }

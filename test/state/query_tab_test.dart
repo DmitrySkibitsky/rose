@@ -59,11 +59,12 @@ void main() {
       fake.finish(rows: 3);
       await settle();
 
-      final history = db.history(profile.id);
+      final history = db.history(profile.id, tabId: 't');
       expect(history.map((e) => (e.sql, e.rows, e.error)), [
         ('SELEC 2', null, 'syntax error'),
         ('SELECT 1', 1, null),
       ]);
+      expect(container.read(historyRevisionProvider), 2);
     },
   );
 
@@ -155,6 +156,89 @@ void main() {
     expect(read().status, QueryStatus.failed);
     expect(read().error!.offset, 20);
     expect(read().error!.statementEnd, 27);
+  });
+
+  test('a console run keeps each statement\'s outcome in the editor', () async {
+    const script = 'SELECT 1;\nSELEC 2;';
+    unawaited(notifier().run(script, offsetInEditor: 10));
+    fake.emit(
+      const QueryStatementFinished(
+        start: 0,
+        end: 9,
+        elapsed: Duration(milliseconds: 37),
+      ),
+    );
+    fake.fail(
+      const SqlError('syntax error', statementStart: 10, statementEnd: 18),
+    );
+    await settle();
+    expect(
+      read().statementRuns.map((r) => (r.start, r.sql, r.outcome, r.elapsed)),
+      [
+        (
+          10,
+          'SELECT 1;',
+          StatementOutcome.succeeded,
+          const Duration(milliseconds: 37),
+        ),
+        (20, 'SELEC 2;', StatementOutcome.failed, null),
+      ],
+    );
+
+    // Running the second statement alone replaces only its outcome.
+    unawaited(notifier().run('SELECT 2;', offsetInEditor: 20));
+    await settle();
+    expect(read().statementRuns.map((r) => r.sql), ['SELECT 1;']);
+    fake.emit(
+      const QueryStatementFinished(start: 0, end: 9, elapsed: Duration.zero),
+    );
+    fake.finish();
+    await settle();
+    expect(read().statementRuns.map((r) => (r.start, r.sql)), [
+      (10, 'SELECT 1;'),
+      (20, 'SELECT 2;'),
+    ]);
+  });
+
+  test('a result paused for more rows is in the history already', () async {
+    unawaited(notifier().run('SELECT * FROM big'));
+    fake
+      ..emit(const QueryColumns(['n']))
+      ..emit(const QueryPaused(0));
+    await settle();
+    expect(db.history(profile.id, tabId: 't').map((e) => (e.sql, e.rows)), [
+      ('SELECT * FROM big', 0),
+    ]);
+    fake.finish(rows: 5);
+    await settle();
+    expect(db.history(profile.id), hasLength(1));
+  });
+
+  test('a requery reads the result again without a history entry', () async {
+    unawaited(notifier().run('SELECT * FROM t', readQuery: 'SELECT * FROM t'));
+    fake.finish();
+    await settle();
+    expect((read().resultQuery, read().resultRun), ('SELECT * FROM t', 1));
+
+    unawaited(notifier().requery('SELECT * FROM (SELECT * FROM t) q WHERE x'));
+    await settle();
+    expect(fake.lastFetchLimit, read().pageSize);
+    fake.fail(const SqlError('no column x', offset: 40));
+    await settle();
+    expect(read().error?.offset, isNull, reason: 'not a place in the editor');
+    expect((read().resultQuery, read().resultRun), ('SELECT * FROM t', 1));
+    expect(db.history(profile.id).map((e) => e.sql), ['SELECT * FROM t']);
+  });
+
+  test('a table tab keeps no statement outcomes', () async {
+    unawaited(notifier().showTable('people'));
+    await settle();
+    fake.emit(
+      const QueryStatementFinished(start: 0, end: 5, elapsed: Duration.zero),
+    );
+    fake.finish();
+    await settle();
+    expect(read().statementRuns, isEmpty);
   });
 
   test('a paused query fetches another page or everything', () async {

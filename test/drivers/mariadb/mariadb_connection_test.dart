@@ -160,6 +160,18 @@ void main() {
     expect(int.parse(result.table.format(0, 0)), greaterThan(3600));
   }, skip: skip);
 
+  test('each statement that succeeds reports its range', () async {
+    const sql = 'SELECT 1;\nSELECT 2;\nSELEC 3;';
+    final result = await run(c, sql);
+    expect(result.error, isA<SqlError>());
+    final done = result.events.whereType<QueryStatementFinished>();
+    expect(
+      [for (final s in done) sql.substring(s.start, s.end).trim()],
+      ['SELECT 1;', 'SELECT 2;'],
+    );
+    expect(done.every((s) => s.elapsed >= Duration.zero), isTrue);
+  }, skip: skip);
+
   test('a script runs statement by statement', () async {
     final result = await run(c, '''
       CREATE TABLE scratch (n int);

@@ -36,8 +36,10 @@ class SqlError implements Exception {
 }
 
 /// Progress of a query, in order: [QueryColumns], any number of
-/// [QueryRows] and [QueryPaused], then [QueryFinished]. A failure arrives as
-/// a [SqlError] on the stream instead of [QueryFinished].
+/// [QueryRows] and [QueryPaused], then [QueryFinished]. A
+/// [QueryStatementFinished] follows each statement that succeeds, or comes
+/// before its result's first [QueryPaused]. A failure
+/// arrives as a [SqlError] on the stream instead of [QueryFinished].
 sealed class QueryEvent {
   const QueryEvent();
 }
@@ -67,6 +69,24 @@ final class QueryPaused extends QueryEvent {
   const QueryPaused(this.rows);
 
   final int rows;
+}
+
+/// A statement of the executed text ran to its end, or to its result's first
+/// pause: the rest of its rows wait for [DatabaseConnection.fetchMore].
+final class QueryStatementFinished extends QueryEvent {
+  const QueryStatementFinished({
+    required this.start,
+    required this.end,
+    required this.elapsed,
+  });
+
+  /// The statement's range `[start, end)` in the executed text, its
+  /// delimiter included.
+  final int start;
+  final int end;
+
+  /// To its end, or to its first page when its result paused.
+  final Duration elapsed;
 }
 
 final class QueryFinished extends QueryEvent {

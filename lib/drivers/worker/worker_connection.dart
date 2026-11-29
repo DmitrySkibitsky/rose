@@ -132,6 +132,14 @@ abstract class WorkerConnection implements DatabaseConnection {
         events.add(QueryRows(decodeChunk(chunk)));
       case PausedReply(:final rows):
         events.add(QueryPaused(rows));
+      case StatementFinishedReply(:final start, :final end):
+        events.add(
+          QueryStatementFinished(
+            start: start,
+            end: end,
+            elapsed: Duration(microseconds: reply.elapsedMicros),
+          ),
+        );
       case FinishedReply():
         events.add(
           QueryFinished(

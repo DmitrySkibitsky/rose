@@ -25,6 +25,32 @@ const noTableFilter = (where: '', orderBy: '');
 /// [offset].
 typedef TablePage = ({int offset, int size});
 
+/// How a statement a console ran ended.
+enum StatementOutcome { succeeded, failed }
+
+/// A statement a console ran: where it starts in the editor text, its text
+/// then, and how it ended.
+class StatementRun {
+  const StatementRun({
+    required this.start,
+    required this.sql,
+    required this.outcome,
+    this.elapsed,
+  });
+
+  final int start;
+
+  /// The statement as it ran: the editor shows the outcome only while its
+  /// text at [start] is still this.
+  final String sql;
+  final StatementOutcome outcome;
+
+  /// How long it ran; null for a failure.
+  final Duration? elapsed;
+
+  int get end => start + sql.length;
+}
+
 /// What a query tab shows: its connection and the result of its last
 /// query.
 class QueryTabState {
@@ -41,6 +67,9 @@ class QueryTabState {
     this.pageSize = AppSettings.defaultPageSize,
     this.filter = noTableFilter,
     this.page,
+    this.statementRuns = const [],
+    this.resultQuery,
+    this.resultRun = 0,
   });
 
   final ConnectionProfile? profile;
@@ -70,6 +99,18 @@ class QueryTabState {
   /// reads every row, and for a console's queries.
   final TablePage? page;
 
+  /// The outcomes of the statements a console ran, in editor order. A run
+  /// replaces those of the statements in the text it runs.
+  final List<StatementRun> statementRuns;
+
+  /// The query whose rows the result shows, when it only reads rows and so
+  /// may run again (paged, filtered, sorted, counted); null otherwise.
+  final String? resultQuery;
+
+  /// Grows with every query the user runs, not with [QueryTabNotifier.requery]:
+  /// a new result starts on its first page, unfiltered.
+  final int resultRun;
+
   /// Whether rows follow the shown [page]: it reads one row past its end.
   bool get hasNextPage => switch (page) {
     (:final size, offset: _) => rowsFetched > size,
@@ -92,6 +133,9 @@ class QueryTabState {
     int? Function()? pageSize,
     TableFilter? filter,
     TablePage? Function()? page,
+    List<StatementRun>? statementRuns,
+    String? Function()? resultQuery,
+    int? resultRun,
   }) => QueryTabState(
     profile: profile ?? this.profile,
     connected: connected ?? this.connected,
@@ -105,6 +149,9 @@ class QueryTabState {
     pageSize: pageSize == null ? this.pageSize : pageSize(),
     filter: filter ?? this.filter,
     page: page == null ? this.page : page(),
+    statementRuns: statementRuns ?? this.statementRuns,
+    resultQuery: resultQuery == null ? this.resultQuery : resultQuery(),
+    resultRun: resultRun ?? this.resultRun,
   );
 }
 
@@ -136,6 +183,15 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// The query to record in the history when it ends; null for queries the
   /// user did not write (a table tab's SELECT *).
   String? _historySql;
+
+  /// Times the running query, for a history entry recorded while it is
+  /// paused.
+  final _runWatch = Stopwatch();
+
+  /// The running query's text, while its statements' outcomes are kept
+  /// ([QueryTabState.statementRuns]); null for queries the user did not
+  /// write.
+  String? _runSql;
 
   /// The tab's page size was picked for it ([setPageSize]) and no longer
   /// follows the setting.
@@ -184,16 +240,33 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   }
 
   /// Runs [sql], which starts at [offsetInEditor] in the editor text.
+  /// [readQuery] is its last statement when that only reads rows
+  /// ([isReadQuery]): the result shows its rows, and [requery] may run it
+  /// again.
   ///
   /// A result still paused at the fetch limit is closed first: its
   /// remaining rows are not fetched.
-  Future<void> run(String sql, {int offsetInEditor = 0}) => _run(
+  Future<void> run(String sql, {int offsetInEditor = 0, String? readQuery}) =>
+      _run(
+        sql,
+        offsetInEditor: offsetInEditor,
+        record: true,
+        fetchLimit: state.pageSize ?? _everyRow,
+        page: null,
+        keepShown: false,
+        readQuery: () => readQuery,
+      );
+
+  /// Reads the shown result again with [sql] (the result's query as it is,
+  /// or filtered and sorted), [rows] first (a page by default), keeping the
+  /// shown rows until the new ones arrive. Not recorded in the history; its
+  /// errors are not placed in the editor text.
+  Future<void> requery(String sql, {int? rows}) => _run(
     sql,
-    offsetInEditor: offsetInEditor,
-    record: true,
-    fetchLimit: state.pageSize ?? _everyRow,
+    record: false,
+    fetchLimit: rows ?? state.pageSize ?? _everyRow,
     page: null,
-    keepShown: false,
+    keepShown: true,
   );
 
   Future<void> _run(
@@ -203,6 +276,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     required int fetchLimit,
     required TablePage? page,
     required bool keepShown,
+    String? Function()? readQuery,
   }) async {
     final connection = _connection;
     if (connection == null || state.isRunning || sql.trim().isEmpty) return;
@@ -224,7 +298,22 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     }
     _sqlOffset = offsetInEditor;
     _historySql = record ? sql.trim() : null;
+    _runSql = record ? sql : null;
+    if (record) {
+      final end = offsetInEditor + sql.length;
+      state = state.copyWith(
+        resultQuery: readQuery,
+        resultRun: state.resultRun + 1,
+        statementRuns: [
+          for (final run in state.statementRuns)
+            if (run.end <= offsetInEditor || run.start >= end) run,
+        ],
+      );
+    }
     _queryDone = Completer<void>();
+    _runWatch
+      ..reset()
+      ..start();
     _subscription = connection
         .execute(sql, fetchLimit: fetchLimit)
         .listen(_onEvent, onError: _onError, onDone: _onDone);
@@ -243,8 +332,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     final page = size == null ? null : (offset: offset, size: size);
     await _run(
       connection.dialect.selectAll(
-        table,
-        schema: schema,
+        TableSource(table, schema: schema),
         where: filter.where,
         orderBy: filter.orderBy,
         // One row more tells whether another page follows.
@@ -346,7 +434,12 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
           table: () => _shown(table),
           rowsFetched: table.rowCount,
         );
+      case QueryStatementFinished(:final start, :final end, :final elapsed):
+        _addRun(start, end, StatementOutcome.succeeded, elapsed);
       case QueryPaused():
+        // The query has run: the history does not wait for the rest of
+        // its rows, which may never be fetched.
+        _record(rows: _table?.rowCount ?? 0, duration: _runWatch.elapsed);
         _release();
         state = state.copyWith(status: QueryStatus.paused);
       case QueryFinished():
@@ -375,8 +468,35 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     }
   }
 
+  /// Keeps the outcome of the statement at `[start, end)` of the running
+  /// query.
+  void _addRun(
+    int start,
+    int end,
+    StatementOutcome outcome, [
+    Duration? elapsed,
+  ]) {
+    final sql = _runSql;
+    if (sql == null || start < 0 || end > sql.length || start >= end) return;
+    final run = StatementRun(
+      start: start + _sqlOffset,
+      sql: sql.substring(start, end),
+      outcome: outcome,
+      elapsed: elapsed,
+    );
+    state = state.copyWith(
+      statementRuns: [...state.statementRuns, run]
+        ..sort((a, b) => a.start.compareTo(b.start)),
+    );
+  }
+
   void _onError(Object error) {
     final e = error is SqlError ? error : SqlError('$error');
+    if ((e.statementStart, e.statementEnd) case (final start?, final end?)) {
+      _addRun(start, end, StatementOutcome.failed);
+    }
+    // Only the user's own text has places in the editor.
+    final placed = _runSql != null;
     _record(error: e.message);
     _table?.complete(e);
     _release();
@@ -384,11 +504,11 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       status: QueryStatus.failed,
       error: () => SqlError(
         e.message,
-        offset: e.offset == null ? null : e.offset! + _sqlOffset,
-        statementStart: e.statementStart == null
+        offset: e.offset == null || !placed ? null : e.offset! + _sqlOffset,
+        statementStart: e.statementStart == null || !placed
             ? null
             : e.statementStart! + _sqlOffset,
-        statementEnd: e.statementEnd == null
+        statementEnd: e.statementEnd == null || !placed
             ? null
             : e.statementEnd! + _sqlOffset,
         code: e.code,
@@ -406,6 +526,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         .addHistory(
           HistoryEntry(
             profileId: profile.id,
+            tabId: tabId,
             sql: sql,
             executedAt: DateTime.now(),
             duration: duration,
@@ -413,6 +534,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
             error: error,
           ),
         );
+    ref.read(historyRevisionProvider.notifier).recorded();
   }
 
   void _onDone() {
@@ -463,6 +585,19 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       error: () => null,
     );
   }
+}
+
+/// Grows each time a query is recorded in the history, so that open lists
+/// of it read it again.
+final historyRevisionProvider = NotifierProvider<HistoryRevision, int>(
+  HistoryRevision.new,
+);
+
+class HistoryRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void recorded() => state++;
 }
 
 /// Why [QueryTabNotifier.execute] runs nothing.

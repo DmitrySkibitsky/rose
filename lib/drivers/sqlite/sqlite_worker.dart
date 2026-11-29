@@ -77,6 +77,8 @@ class _Worker {
   /// value is the new row limit, -1 meaning "no limit", null "cancelled".
   Completer<int?>? _resume;
 
+  late final _statements = StatementReporter(replies);
+
   void fetchMore(int id, int? limit) {
     if (id != current) return;
     _resume?.complete(limit ?? -1);
@@ -109,6 +111,7 @@ class _Worker {
 
     for (var i = 0; i < ranges.length && !_cancelled; i++) {
       final range = ranges[i];
+      _statements.start(id, range.start, range.end);
       final text = sql.substring(range.start, range.end);
       final PreparedStatement statement;
       try {
@@ -127,6 +130,7 @@ class _Worker {
           if (_changesRows(statement, text)) affected += db.updatedRows;
         }
         statements++;
+        if (!_cancelled) _statements.report();
       } on SqliteException catch (e) {
         if (e.extendedResultCode & 0xFF == _interrupted) {
           _cancelled = true;
@@ -192,6 +196,7 @@ class _Worker {
       if (send && budget >= 0 && total + builder.rowCount >= budget) {
         await flush();
         if (_cancelled) break;
+        _statements.report();
         replies.send(PausedReply(id, total));
         final resume = _resume = Completer<int?>();
         final more = await resume.future;

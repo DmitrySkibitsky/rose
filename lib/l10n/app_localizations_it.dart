@@ -460,28 +460,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noRowsMatchFilter => 'Nessuna riga corrisponde al filtro';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'righe',
-      one: 'riga',
-    );
-    return 'Esecuzione… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'righe recuperate',
-      one: 'riga recuperata',
-    );
-    return '$rows $_temp0, altre disponibili';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -504,32 +482,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Non riuscita';
-
-  @override
-  String get queryCancelled => 'annullata';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count istruzioni',
-      one: '1 istruzione',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'Recupera altre';
-
-  @override
-  String get fetchAll => 'Recupera tutte';
 
   @override
   String get valuePanelTooltip => 'Pannello valore (Shift+Enter)';
@@ -748,11 +703,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get historyTooltip => 'Cronologia delle query';
 
   @override
-  String get historyTitle => 'Cronologia delle query';
-
-  @override
   String get historyEmpty =>
       'Nessuna query ancora eseguita su questa origine dati';
+
+  @override
+  String get historyEmptyConsole => 'Nessuna query eseguita in questa console';
 
   @override
   String get nothingMatches => 'Nessuna corrispondenza';
@@ -1047,4 +1002,19 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Scarta le modifiche in sospeso della tabella.';
+
+  @override
+  String get consoleOutputTab => 'Output del database';
+
+  @override
+  String get consoleHistoryTab => 'Cronologia';
+
+  @override
+  String get historyScopeConsole => 'Questa console';
+
+  @override
+  String get historyScopeDataSource => 'Tutta l\'origine dati';
+
+  @override
+  String get historyScopeTooltip => 'Quali query mostrare';
 }

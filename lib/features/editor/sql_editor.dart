@@ -4,16 +4,19 @@ import 'package:re_editor/re_editor.dart';
 
 import '../../app/app_theme.dart';
 import '../../drivers/connection_profile.dart';
+import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
+import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import 'completion_list.dart';
 import 'sql_completion.dart';
 import 'sql_highlight.dart';
+import 'statement_marks.dart';
 import 'text_positions.dart';
 
 /// The SQL editor: line numbers, highlighting for the dialect, colors from
-/// the app theme.
-class SqlEditor extends ConsumerWidget {
+/// the app theme, and the outcomes of the statements a console ran.
+class SqlEditor extends ConsumerStatefulWidget {
   const SqlEditor({
     super.key,
     required this.controller,
@@ -21,6 +24,7 @@ class SqlEditor extends ConsumerWidget {
     required this.driver,
     required this.fontSize,
     this.completion,
+    this.statementRuns = const [],
   });
 
   final CodeLineEditingController controller;
@@ -31,19 +35,73 @@ class SqlEditor extends ConsumerWidget {
   /// Where completion finds tables and columns; none disables it.
   final CompletionSource? completion;
 
+  /// Shown beside and after the statements whose text is unchanged.
+  final List<StatementRun> statementRuns;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SqlEditor> createState() => _SqlEditorState();
+}
+
+class _SqlEditorState extends ConsumerState<SqlEditor> {
+  late StatementMarksNotifier _marks = StatementMarksNotifier(widget.controller)
+    ..runs = widget.statementRuns;
+  final _lines = EditorLines();
+  final _gutter = GlobalKey();
+
+  @override
+  void didUpdateWidget(SqlEditor old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      _marks.dispose();
+      _marks = StatementMarksNotifier(widget.controller);
+    }
+    _marks.runs = widget.statementRuns;
+  }
+
+  @override
+  void dispose() {
+    _marks.dispose();
+    _lines.dispose();
+    super.dispose();
+  }
+
+  /// The width of [text] in [style], in logical pixels.
+  static double _widthOf(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final fontSize = widget.fontSize;
+    final code = AppFonts.of(context).code;
+    final numberStyle = TextStyle(
+      color: colors.outline,
+      fontSize: fontSize - 1,
+      fontFamily: code,
+    );
+    // The line numbers are right-aligned in room for three digits: the gap
+    // after them is as wide as the two left free on short scripts, then
+    // comes the column of statement outcomes.
+    final gap = _widthOf(context, '00', numberStyle);
+    final l = context.l10n;
     final editor = CodeEditor(
-      controller: controller,
-      focusNode: focusNode,
+      controller: widget.controller,
+      focusNode: widget.focusNode,
       shortcutsActivatorsBuilder: _AppFirstShortcuts(ref.watch(keymapProvider)),
       hint: 'SQL',
       padding: const EdgeInsets.only(left: 4, top: 8, right: 8, bottom: 8),
       style: CodeEditorStyle(
         fontSize: fontSize,
-        fontFamily: AppFonts.of(context).code,
+        fontFamily: code,
         fontHeight: 1.45,
         textColor: colors.onSurface,
         hintTextColor: colors.outline,
@@ -51,25 +109,73 @@ class SqlEditor extends ConsumerWidget {
         selectionColor: theme.textSelectionTheme.selectionColor,
         cursorColor: colors.primary,
         cursorLineColor: colors.primary.withValues(alpha: 0.05),
-        codeTheme: sqlHighlightTheme(driver, context),
+        codeTheme: sqlHighlightTheme(widget.driver, context),
       ),
-      indicatorBuilder: (context, editing, chunk, notifier) =>
-          DefaultCodeLineNumber(
-            controller: editing,
-            notifier: notifier,
-            textStyle: TextStyle(color: colors.outline, fontSize: fontSize - 1),
-            focusedTextStyle: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: fontSize - 1,
+      indicatorBuilder: (context, editing, chunk, notifier) {
+        _lines.source = notifier;
+        return Row(
+          key: _gutter,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DefaultCodeLineNumber(
+              controller: editing,
+              notifier: notifier,
+              textStyle: numberStyle,
+              focusedTextStyle: numberStyle.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            SizedBox(width: gap),
+            SizedBox(
+              width: fontSize,
+              height: double.infinity,
+              child: CustomPaint(
+                painter: OutcomePainter(
+                  lines: notifier,
+                  marks: _marks,
+                  succeeded: Colors.green.shade600,
+                  failed: colors.error,
+                  iconSize: fontSize,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    final source = widget.completion;
+    return Stack(
+      children: [
+        source == null
+            ? editor
+            : CodeAutocomplete(
+                viewBuilder: _completionPopup,
+                promptsBuilder: SqlPromptsBuilder(
+                  widget.controller,
+                  widget.driver,
+                  source,
+                ),
+                child: editor,
+              ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: StatementTimePainter(
+                lines: _lines,
+                marks: _marks,
+                gutter: _gutter,
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontFamily: code,
+                  height: 1.45,
+                  color: colors.outline,
+                ),
+                label: (elapsed) => l.milliseconds(elapsed.inMilliseconds),
+              ),
             ),
           ),
-    );
-    final source = completion;
-    if (source == null) return editor;
-    return CodeAutocomplete(
-      viewBuilder: _completionPopup,
-      promptsBuilder: SqlPromptsBuilder(controller, driver, source),
-      child: editor,
+        ),
+      ],
     );
   }
 }

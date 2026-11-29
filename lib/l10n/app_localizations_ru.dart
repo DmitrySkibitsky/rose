@@ -457,32 +457,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noRowsMatchFilter => 'Нет строк, подходящих под фильтр';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'строки',
-      many: 'строк',
-      few: 'строки',
-      one: 'строка',
-    );
-    return 'Выполнение… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'строки получено',
-      many: 'строк получено',
-      few: 'строки получены',
-      one: 'строка получена',
-    );
-    return '$rows $_temp0, есть ещё';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -509,34 +483,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Ошибка';
-
-  @override
-  String get queryCancelled => 'отменено';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count выражения',
-      many: '$count выражений',
-      few: '$count выражения',
-      one: '$count выражение',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms мс';
   }
-
-  @override
-  String get fetchMore => 'Получить ещё';
-
-  @override
-  String get fetchAll => 'Получить все';
 
   @override
   String get valuePanelTooltip => 'Панель значения (Shift+Enter)';
@@ -755,11 +704,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyTooltip => 'История запросов';
 
   @override
-  String get historyTitle => 'История запросов';
-
-  @override
   String get historyEmpty =>
       'В этом источнике данных ещё не выполнялись запросы';
+
+  @override
+  String get historyEmptyConsole => 'В этой консоли ещё не выполняли запросов';
 
   @override
   String get nothingMatches => 'Нет совпадений';
@@ -1061,4 +1010,19 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Отбрасывает несохранённые изменения таблицы.';
+
+  @override
+  String get consoleOutputTab => 'Вывод базы данных';
+
+  @override
+  String get consoleHistoryTab => 'История';
+
+  @override
+  String get historyScopeConsole => 'Эта консоль';
+
+  @override
+  String get historyScopeDataSource => 'Весь источник данных';
+
+  @override
+  String get historyScopeTooltip => 'Какие запросы показывать';
 }

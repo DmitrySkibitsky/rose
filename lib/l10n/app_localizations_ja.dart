@@ -443,26 +443,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noRowsMatchFilter => 'フィルターに一致する行はありません';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '行',
-    );
-    return '実行中… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '行',
-    );
-    return '$rows $_temp0を取得、続きがあります';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -483,31 +463,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => '失敗';
-
-  @override
-  String get queryCancelled => 'キャンセル済み';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ステートメント',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'さらに取得';
-
-  @override
-  String get fetchAll => 'すべて取得';
 
   @override
   String get valuePanelTooltip => '値パネル (Shift+Enter)';
@@ -721,10 +679,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get historyTooltip => 'クエリ履歴';
 
   @override
-  String get historyTitle => 'クエリ履歴';
+  String get historyEmpty => 'このデータソースではまだクエリを実行していません';
 
   @override
-  String get historyEmpty => 'このデータソースではまだクエリを実行していません';
+  String get historyEmptyConsole => 'このコンソールではまだクエリを実行していません';
 
   @override
   String get nothingMatches => '一致するものはありません';
@@ -1004,4 +962,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commandRevertChangesDescription => 'テーブルの保留中の変更を破棄します。';
+
+  @override
+  String get consoleOutputTab => 'データベース出力';
+
+  @override
+  String get consoleHistoryTab => '履歴';
+
+  @override
+  String get historyScopeConsole => 'このコンソール';
+
+  @override
+  String get historyScopeDataSource => 'データソース全体';
+
+  @override
+  String get historyScopeTooltip => '表示するクエリ';
 }

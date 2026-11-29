@@ -11,6 +11,10 @@ enum Pane {
   /// The height of a console's SQL editor; every console shares it.
   consoleEditor,
 
+  /// The width of the query list in a console's history; every console
+  /// shares it.
+  consoleHistory,
+
   /// The width of the settings' category list.
   settingsCategories,
 

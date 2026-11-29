@@ -456,28 +456,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noRowsMatchFilter => 'Filtreyle eşleşen satır yok';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'satır',
-      one: 'satır',
-    );
-    return 'Çalışıyor… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'satır',
-      one: 'satır',
-    );
-    return '$rows $_temp0 alındı, daha fazlası var';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -500,32 +478,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Başarısız';
-
-  @override
-  String get queryCancelled => 'iptal edildi';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ifade',
-      one: '1 ifade',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'Daha fazla getir';
-
-  @override
-  String get fetchAll => 'Tümünü getir';
 
   @override
   String get valuePanelTooltip => 'Değer paneli (Shift+Enter)';
@@ -743,10 +698,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyTooltip => 'Sorgu geçmişi';
 
   @override
-  String get historyTitle => 'Sorgu geçmişi';
+  String get historyEmpty => 'Bu veri kaynağında henüz sorgu çalıştırılmadı';
 
   @override
-  String get historyEmpty => 'Bu veri kaynağında henüz sorgu çalıştırılmadı';
+  String get historyEmptyConsole => 'Bu konsolda henüz sorgu çalıştırılmadı';
 
   @override
   String get nothingMatches => 'Eşleşen bir şey yok';
@@ -1037,4 +992,19 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Tablonun bekleyen değişikliklerini atar.';
+
+  @override
+  String get consoleOutputTab => 'Veritabanı çıktısı';
+
+  @override
+  String get consoleHistoryTab => 'Geçmiş';
+
+  @override
+  String get historyScopeConsole => 'Bu konsol';
+
+  @override
+  String get historyScopeDataSource => 'Tüm veri kaynağı';
+
+  @override
+  String get historyScopeTooltip => 'Hangi sorgular listelensin';
 }

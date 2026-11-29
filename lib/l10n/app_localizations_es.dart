@@ -461,28 +461,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noRowsMatchFilter => 'Ninguna fila coincide con el filtro';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'filas',
-      one: 'fila',
-    );
-    return 'Ejecutando… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'filas obtenidas',
-      one: 'fila obtenida',
-    );
-    return '$rows $_temp0, hay más disponibles';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -505,32 +483,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Fallida';
-
-  @override
-  String get queryCancelled => 'cancelada';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sentencias',
-      one: '1 sentencia',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'Obtener más';
-
-  @override
-  String get fetchAll => 'Obtener todo';
 
   @override
   String get valuePanelTooltip => 'Panel de valor (Shift+Enter)';
@@ -750,11 +705,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyTooltip => 'Historial de consultas';
 
   @override
-  String get historyTitle => 'Historial de consultas';
-
-  @override
   String get historyEmpty =>
       'Aún no se han ejecutado consultas en este origen de datos';
+
+  @override
+  String get historyEmptyConsole =>
+      'Aún no se han ejecutado consultas en esta consola';
 
   @override
   String get nothingMatches => 'Sin coincidencias';
@@ -1049,4 +1005,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Descarta los cambios pendientes de la tabla.';
+
+  @override
+  String get consoleOutputTab => 'Salida de la base de datos';
+
+  @override
+  String get consoleHistoryTab => 'Historial';
+
+  @override
+  String get historyScopeConsole => 'Esta consola';
+
+  @override
+  String get historyScopeDataSource => 'Toda la fuente de datos';
+
+  @override
+  String get historyScopeTooltip => 'Qué consultas mostrar';
 }

@@ -1,5 +1,48 @@
 import 'dart:convert';
 
+/// Where [SqlDialect.selectAll] reads rows from.
+sealed class RowSource {
+  const RowSource();
+}
+
+/// A table or view, qualified with [schema] if there is one.
+final class TableSource extends RowSource {
+  const TableSource(this.table, {this.schema});
+
+  final String table;
+  final String? schema;
+}
+
+/// The rows of a query the user wrote, read as a derived table; see
+/// [isReadQuery] for which queries can be.
+final class QuerySource extends RowSource {
+  const QuerySource(this.sql);
+
+  final String sql;
+}
+
+/// Whether [sql], one statement, only reads rows, so that it may run again
+/// and be read as a derived table: SELECT, VALUES and TABLE, and WITH
+/// without data-modifying statements.
+bool isReadQuery(String sql) {
+  final first = RegExp(r'[A-Za-z]+')
+      .firstMatch(_withoutComments(sql))
+      ?.group(0)
+      ?.toUpperCase();
+  final modifies = RegExp(
+    r'\b(INSERT|UPDATE|DELETE|MERGE|INTO)\b',
+    caseSensitive: false,
+  ).hasMatch(sql);
+  return switch (first) {
+    'SELECT' || 'WITH' => !modifies,
+    'VALUES' || 'TABLE' => true,
+    _ => false,
+  };
+}
+
+String _withoutComments(String sql) =>
+    sql.replaceAll(RegExp(r'--[^\n]*|/\*[\s\S]*?\*/'), ' ');
+
 /// What differs between databases when the app writes SQL itself.
 abstract class SqlDialect {
   const SqlDialect();
@@ -19,19 +62,30 @@ abstract class SqlDialect {
       ? quoteIdentifier(table)
       : '${quoteIdentifier(schema)}.${quoteIdentifier(table)}';
 
-  /// A query for the rows of [table]; [where] and [orderBy] are SQL
+  /// What a query reads [source] from: a query goes on lines of its own, so
+  /// that a line comment at its end does not swallow what follows, without
+  /// its closing semicolon.
+  String _from(RowSource source) => switch (source) {
+    TableSource(:final table, :final schema) => qualifiedName(
+      table,
+      schema: schema,
+    ),
+    QuerySource(:final sql) =>
+      '(\n${sql.trim().replaceFirst(RegExp(r';+$'), '').trimRight()}\n) q',
+  };
+
+  /// A query for the rows of [source]; [where] and [orderBy] are SQL
   /// written by the user, empty for none. [limit] rows at most, after
   /// skipping [offset].
   String selectAll(
-    String table, {
-    String? schema,
+    RowSource source, {
     String where = '',
     String orderBy = '',
     int? limit,
     int offset = 0,
   }) {
     final select = [
-      'SELECT * FROM ${qualifiedName(table, schema: schema)}',
+      'SELECT * FROM ${_from(source)}',
       if (where.trim().isNotEmpty) 'WHERE ${where.trim()}',
       if (orderBy.trim().isNotEmpty) 'ORDER BY ${orderBy.trim()}',
     ].join(' ');
@@ -43,8 +97,8 @@ abstract class SqlDialect {
   }
 
   /// A query for the number of rows [selectAll] would return.
-  String countAll(String table, {String? schema, String where = ''}) => [
-    'SELECT COUNT(*) FROM ${qualifiedName(table, schema: schema)}',
+  String countAll(RowSource source, {String where = ''}) => [
+    'SELECT COUNT(*) FROM ${_from(source)}',
     if (where.trim().isNotEmpty) 'WHERE ${where.trim()}',
   ].join(' ');
 

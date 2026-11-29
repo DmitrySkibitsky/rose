@@ -10,12 +10,18 @@ class HistoryEntry {
     required this.profileId,
     required this.sql,
     required this.executedAt,
+    this.tabId,
     this.duration,
     this.rows,
     this.error,
   });
 
   final String profileId;
+
+  /// The console it ran in; it keeps its id between sessions, so a console
+  /// opened again shows its own queries. Null for queries saved before
+  /// entries knew their console.
+  final String? tabId;
   final String sql;
   final DateTime executedAt;
   final Duration? duration;
@@ -139,6 +145,10 @@ class AppDatabase {
     ALTER TABLE session_tabs ADD COLUMN filter_where TEXT;
     ALTER TABLE session_tabs ADD COLUMN filter_order_by TEXT;
     ''',
+    '''
+    ALTER TABLE history ADD COLUMN tab_id TEXT;
+    CREATE INDEX history_tab ON history(tab_id, executed_at DESC);
+    ''',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -223,9 +233,9 @@ class AppDatabase {
   /// its entry to the top instead of adding another one.
   void addHistory(HistoryEntry entry) {
     final last = _db.select(
-      'SELECT id, sql FROM history WHERE profile_id = ? '
+      'SELECT id, sql FROM history WHERE profile_id = ? AND tab_id IS ? '
       'ORDER BY executed_at DESC, id DESC LIMIT 1',
-      [entry.profileId],
+      [entry.profileId, entry.tabId],
     );
     final values = [
       entry.executedAt.millisecondsSinceEpoch,
@@ -242,9 +252,9 @@ class AppDatabase {
       return;
     }
     _db.execute(
-      'INSERT INTO history(profile_id, sql, executed_at, duration_ms, '
-      'row_count, error) VALUES (?, ?, ?, ?, ?, ?)',
-      [entry.profileId, entry.sql, ...values],
+      'INSERT INTO history(profile_id, tab_id, sql, executed_at, duration_ms, '
+      'row_count, error) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [entry.profileId, entry.tabId, entry.sql, ...values],
     );
     _db.execute(
       'DELETE FROM history WHERE profile_id = ? AND id NOT IN ('
@@ -258,17 +268,21 @@ class AppDatabase {
   /// the SQL, ignoring case.
   List<HistoryEntry> history(
     String profileId, {
+    String? tabId,
     String search = '',
     int limit = 200,
   }) => [
     for (final row in _db.select(
-      'SELECT profile_id, sql, executed_at, duration_ms, row_count, error '
-      'FROM history WHERE profile_id = ? AND instr(lower(sql), lower(?)) > 0 '
+      'SELECT profile_id, tab_id, sql, executed_at, duration_ms, row_count, '
+      'error FROM history WHERE profile_id = ? '
+      '${tabId == null ? '' : 'AND tab_id = ? '}'
+      'AND instr(lower(sql), lower(?)) > 0 '
       'ORDER BY executed_at DESC, id DESC LIMIT ?',
-      [profileId, search, limit],
+      [profileId, ?tabId, search, limit],
     ))
       HistoryEntry(
         profileId: row['profile_id'] as String,
+        tabId: row['tab_id'] as String?,
         sql: row['sql'] as String,
         executedAt: DateTime.fromMillisecondsSinceEpoch(
           row['executed_at'] as int,

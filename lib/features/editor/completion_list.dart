@@ -60,6 +60,7 @@ class CompletionList extends StatefulWidget {
     leading: Icon(
       switch (s.kind) {
         SuggestionKind.keyword => Icons.code,
+        SuggestionKind.schema => Icons.account_tree_outlined,
         SuggestionKind.table => Icons.table_chart_outlined,
         SuggestionKind.column => Icons.view_column_outlined,
       },

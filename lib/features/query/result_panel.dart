@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/first_rows.dart';
 import '../../core/order_by.dart';
-import '../../core/table_export.dart';
+import '../../core/table_data.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/data_grid.dart';
 import '../../l10n/l10n.dart';
@@ -12,7 +13,6 @@ import '../../state/settings.dart';
 import '../../app/app_theme.dart';
 import '../../app/commands.dart';
 import '../../state/table_editor.dart';
-import '../results/export_result.dart';
 import '../results/value_viewer.dart';
 
 /// What a table tab's toolbar asks of the result panel under it.
@@ -32,16 +32,17 @@ class ResultPanel extends ConsumerStatefulWidget {
   const ResultPanel({
     super.key,
     required this.tabId,
+    required this.toolbar,
     this.sql,
     this.editor,
-    this.toolbar,
     this.onSort,
+    this.window,
   });
 
   final String tabId;
 
-  /// Replaces the status line: a table tab's own controls.
-  final Widget Function(ResultPanelControls controls)? toolbar;
+  /// The controls over the grid.
+  final Widget Function(ResultPanelControls controls) toolbar;
 
   /// Makes the rows editable: a table tab's pending changes.
   final TableEditorKey? editor;
@@ -52,6 +53,10 @@ class ResultPanel extends ConsumerStatefulWidget {
   /// Sorts on a column from its header's sort icon, for a table tab: the
   /// icons show how the applied ORDER BY sorts each column.
   final void Function(String column, {required bool add})? onSort;
+
+  /// Shows only these rows of the result, numbered from their place in
+  /// it ([RowWindow]): a console's page.
+  final ({int offset, int? size})? window;
 
   @override
   ConsumerState<ResultPanel> createState() => _ResultPanelState();
@@ -65,9 +70,35 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   final ScrollController _vertical = ScrollController();
 
   @override
+  void didUpdateWidget(ResultPanel old) {
+    super.didUpdateWidget(old);
+    // Another page starts at its top.
+    if (old.window?.offset != widget.window?.offset && _vertical.hasClients) {
+      _vertical.jumpTo(0);
+    }
+  }
+
+  @override
   void dispose() {
     _vertical.dispose();
     super.dispose();
+  }
+
+  RowWindow? _rows;
+
+  /// [table]'s rows in [ResultPanel.window], the same object while they
+  /// stay: the grid keeps its column widths and selection for it.
+  TableData _windowed(TableData table) {
+    final window = widget.window;
+    if (window == null || table is! GrowingTableData) return table;
+    final rows = _rows;
+    if (rows != null &&
+        identical(rows.base, table) &&
+        rows.offset == window.offset &&
+        rows.size == window.size) {
+      return rows;
+    }
+    return _rows = RowWindow(table, window.offset, window.size);
   }
 
   TableEditorNotifier? get _editor {
@@ -144,28 +175,12 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     ) {
       if (_vertical.hasClients) _vertical.jumpTo(0);
     });
-    final notifier = ref.read(queryTabProvider(widget.tabId).notifier);
     final key = widget.editor;
     final editing = key == null ? null : ref.watch(tableEditorProvider(key));
     final panel = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        widget.toolbar?.call(this) ??
-            _StatusLine(
-              state: state,
-              onFetchMore: notifier.fetchMore,
-              showValue: _showValue,
-              onToggleValue: toggleValue,
-              onExport: (format) => exportResult(
-                context,
-                ref,
-                tabId: widget.tabId,
-                name: 'result',
-                format: format,
-                insertTable:
-                    notifier.dialect?.quoteIdentifier('result') ?? 'result',
-              ),
-            ),
+        widget.toolbar(this),
         const Divider(height: 1),
         Expanded(child: _body(context, state, editing)),
       ],
@@ -204,7 +219,10 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       return _ErrorPanel(error: error, sql: widget.sql?.call() ?? '');
     }
     final edited = editing?.table;
-    final table = edited ?? state.table;
+    final table = switch (edited ?? state.table) {
+      final table? => _windowed(table),
+      null => null,
+    };
     final l = context.l10n;
     if (table == null) {
       final message = state.opening
@@ -213,6 +231,11 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
           ? l.cannotOpen(state.profile?.name ?? '', state.openError!)
           : state.isRunning
           ? l.running
+          : (state.finished?.affectedRows ?? 0) > 0
+          ? l.rowsAffected(
+              state.finished!.affectedRows,
+              groupDigits(state.finished!.affectedRows),
+            )
           : state.finished != null
           ? l.noResultSet
           : switch (ref.watch(keymapProvider).primary(Command.runQuery)) {
@@ -239,7 +262,8 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
                 : null,
             canEditColumn: _editor?.canEditColumn,
             temporalKind: _editor?.temporalKind,
-            firstRowNumber: (state.page?.offset ?? 0) + 1,
+            firstRowNumber:
+                (widget.window?.offset ?? state.page?.offset ?? 0) + 1,
             columnSorts: widget.onSort == null
                 ? null
                 : columnSorts(state.filter.orderBy, [
@@ -275,80 +299,6 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
           ),
         ],
       ],
-    );
-  }
-}
-
-class _StatusLine extends StatelessWidget {
-  const _StatusLine({
-    required this.state,
-    required this.onFetchMore,
-    required this.showValue,
-    required this.onToggleValue,
-    required this.onExport,
-  });
-
-  final QueryTabState state;
-  final void Function({bool all}) onFetchMore;
-  final bool showValue;
-  final VoidCallback onToggleValue;
-  final ValueChanged<ExportFormat> onExport;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final finished = state.finished;
-    final l = context.l10n;
-    final count = state.rowsFetched;
-    final rows = groupDigits(count);
-    final affected = finished?.affectedRows ?? 0;
-    final parts = <String>[
-      switch (state.status) {
-        QueryStatus.idle => '',
-        QueryStatus.running => l.runningRows(count, rows),
-        QueryStatus.paused => l.rowsFetchedMore(count, rows),
-        QueryStatus.finished || QueryStatus.cancelled =>
-          state.table != null
-              ? l.rowCount(count, rows)
-              : l.rowsAffected(affected, groupDigits(affected)),
-        QueryStatus.failed => l.queryFailed,
-      },
-      if (state.status == QueryStatus.cancelled) l.queryCancelled,
-      if (finished != null && finished.statements > 1)
-        l.statementCount(finished.statements),
-      if (finished != null) l.milliseconds(finished.elapsed.inMilliseconds),
-    ].where((p) => p.isNotEmpty);
-
-    return Padding(
-      padding: const EdgeInsets.only(left: 12, right: 4),
-      child: SizedBox(
-        height: UiFont.of(context).scale(32),
-        child: Row(
-          children: [
-            Text(parts.join(' · '), style: theme.textTheme.bodySmall),
-            if (state.isPaused) ...[
-              const SizedBox(width: 12),
-              TextButton(onPressed: onFetchMore, child: Text(l.fetchMore)),
-              TextButton(
-                onPressed: () => onFetchMore(all: true),
-                child: Text(l.fetchAll),
-              ),
-            ],
-            const Spacer(),
-            ExportButton(
-              enabled: state.table != null && !state.isRunning,
-              onExport: onExport,
-            ),
-            IconButton(
-              tooltip: l.valuePanelTooltip,
-              iconSize: 18,
-              isSelected: showValue,
-              onPressed: onToggleValue,
-              icon: const Icon(Icons.vertical_split_outlined),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -901,18 +901,6 @@ abstract class AppLocalizations {
   /// rows is count with its digits grouped.
   ///
   /// In en, this message translates to:
-  /// **'Running… {rows} {count, plural, =1{row} other{rows}}'**
-  String runningRows(int count, String rows);
-
-  /// rows is count with its digits grouped.
-  ///
-  /// In en, this message translates to:
-  /// **'{rows} {count, plural, =1{row} other{rows}} fetched, more available'**
-  String rowsFetchedMore(int count, String rows);
-
-  /// rows is count with its digits grouped.
-  ///
-  /// In en, this message translates to:
   /// **'{rows} {count, plural, =1{row} other{rows}}'**
   String rowCount(int count, String rows);
 
@@ -922,41 +910,11 @@ abstract class AppLocalizations {
   /// **'{rows} {count, plural, =1{row} other{rows}} affected'**
   String rowsAffected(int count, String rows);
 
-  /// No description provided for @queryFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get queryFailed;
-
-  /// Status of a query the user stopped, after its row count.
-  ///
-  /// In en, this message translates to:
-  /// **'cancelled'**
-  String get queryCancelled;
-
-  /// No description provided for @statementCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 statement} other{{count} statements}}'**
-  String statementCount(int count);
-
   /// No description provided for @milliseconds.
   ///
   /// In en, this message translates to:
   /// **'{ms} ms'**
   String milliseconds(int ms);
-
-  /// No description provided for @fetchMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Fetch more'**
-  String get fetchMore;
-
-  /// No description provided for @fetchAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Fetch all'**
-  String get fetchAll;
 
   /// No description provided for @valuePanelTooltip.
   ///
@@ -1294,17 +1252,17 @@ abstract class AppLocalizations {
   /// **'Query history'**
   String get historyTooltip;
 
-  /// No description provided for @historyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Query history'**
-  String get historyTitle;
-
   /// No description provided for @historyEmpty.
   ///
   /// In en, this message translates to:
   /// **'No queries run on this data source yet'**
   String get historyEmpty;
+
+  /// No description provided for @historyEmptyConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'No queries run in this console yet'**
+  String get historyEmptyConsole;
 
   /// No description provided for @nothingMatches.
   ///
@@ -1785,6 +1743,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drops the pending changes of the table.'**
   String get commandRevertChangesDescription;
+
+  /// The tab under a console's editor that shows the result of its query.
+  ///
+  /// In en, this message translates to:
+  /// **'Database Output'**
+  String get consoleOutputTab;
+
+  /// The tab under a console's editor that lists the queries run.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get consoleHistoryTab;
+
+  /// History lists the queries run in this console.
+  ///
+  /// In en, this message translates to:
+  /// **'This console'**
+  String get historyScopeConsole;
+
+  /// History lists the queries run on the console's data source, in any console.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole data source'**
+  String get historyScopeDataSource;
+
+  /// No description provided for @historyScopeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Which queries to list'**
+  String get historyScopeTooltip;
 }
 
 class _AppLocalizationsDelegate

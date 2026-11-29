@@ -458,28 +458,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noRowsMatchFilter => 'Keine Zeilen entsprechen dem Filter';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Zeilen',
-      one: 'Zeile',
-    );
-    return 'Wird ausgeführt… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Zeilen',
-      one: 'Zeile',
-    );
-    return '$rows $_temp0 abgerufen, weitere verfügbar';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -502,32 +480,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Fehlgeschlagen';
-
-  @override
-  String get queryCancelled => 'abgebrochen';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Anweisungen',
-      one: '1 Anweisung',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'Mehr abrufen';
-
-  @override
-  String get fetchAll => 'Alle abrufen';
 
   @override
   String get valuePanelTooltip => 'Wertansicht (Shift+Enter)';
@@ -749,11 +704,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyTooltip => 'Abfrageverlauf';
 
   @override
-  String get historyTitle => 'Abfrageverlauf';
-
-  @override
   String get historyEmpty =>
       'Auf dieser Datenquelle wurden noch keine Abfragen ausgeführt';
+
+  @override
+  String get historyEmptyConsole =>
+      'In dieser Konsole wurden noch keine Abfragen ausgeführt';
 
   @override
   String get nothingMatches => 'Keine Treffer';
@@ -1050,4 +1006,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Verwirft die ausstehenden Änderungen der Tabelle.';
+
+  @override
+  String get consoleOutputTab => 'Datenbankausgabe';
+
+  @override
+  String get consoleHistoryTab => 'Verlauf';
+
+  @override
+  String get historyScopeConsole => 'Diese Konsole';
+
+  @override
+  String get historyScopeDataSource => 'Gesamte Datenquelle';
+
+  @override
+  String get historyScopeTooltip => 'Welche Abfragen angezeigt werden';
 }

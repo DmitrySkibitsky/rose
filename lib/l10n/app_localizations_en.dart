@@ -454,28 +454,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRowsMatchFilter => 'No rows match the filter';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'rows',
-      one: 'row',
-    );
-    return 'Running… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'rows',
-      one: 'row',
-    );
-    return '$rows $_temp0 fetched, more available';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -498,32 +476,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Failed';
-
-  @override
-  String get queryCancelled => 'cancelled';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count statements',
-      one: '1 statement',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'Fetch more';
-
-  @override
-  String get fetchAll => 'Fetch all';
 
   @override
   String get valuePanelTooltip => 'Value panel (Shift+Enter)';
@@ -740,10 +695,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTooltip => 'Query history';
 
   @override
-  String get historyTitle => 'Query history';
+  String get historyEmpty => 'No queries run on this data source yet';
 
   @override
-  String get historyEmpty => 'No queries run on this data source yet';
+  String get historyEmptyConsole => 'No queries run in this console yet';
 
   @override
   String get nothingMatches => 'Nothing matches';
@@ -1035,4 +990,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Drops the pending changes of the table.';
+
+  @override
+  String get consoleOutputTab => 'Database Output';
+
+  @override
+  String get consoleHistoryTab => 'History';
+
+  @override
+  String get historyScopeConsole => 'This console';
+
+  @override
+  String get historyScopeDataSource => 'Whole data source';
+
+  @override
+  String get historyScopeTooltip => 'Which queries to list';
 }

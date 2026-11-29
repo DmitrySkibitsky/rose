@@ -8,6 +8,7 @@ import 'package:postgres/postgres.dart';
 import '../../core/chunk_codec.dart';
 import '../../core/table_data.dart';
 import '../database_connection.dart';
+import '../sql_dialect.dart';
 import '../statement_range.dart';
 import '../worker/worker_protocol.dart';
 import 'pg_splitter.dart';
@@ -144,6 +145,8 @@ class _PgWorker {
   int _positionShift = 0;
   Completer<int?>? _resume;
 
+  late final _statements = StatementReporter(replies);
+
   void fetchMore(int id, int? limit) {
     if (id != current) return;
     _resume?.complete(limit ?? -1);
@@ -194,10 +197,12 @@ class _PgWorker {
 
     for (var i = 0; i < ranges.length && !_cancelled; i++) {
       final range = ranges[i];
+      _statements.start(id, range.start, range.end);
       final text = _withoutSemicolon(sql.substring(range.start, range.end));
       final last = i == ranges.length - 1;
       try {
-        if (last && _canUseCursor(text)) {
+        // DECLARE takes the queries isReadQuery accepts.
+        if (last && isReadQuery(text)) {
           rows = await _readCursor(id, text, fetchLimit);
         } else {
           _running = true;
@@ -210,6 +215,7 @@ class _PgWorker {
           }
         }
         statements++;
+        if (!_cancelled) _statements.report();
       } on ServerException catch (e) {
         _running = false;
         if (e.code == _queryCanceled) {
@@ -270,6 +276,7 @@ class _PgWorker {
         fetch = _fetchRows;
         if (budget >= 0 && total >= budget) {
           _running = false;
+          _statements.report();
           replies.send(PausedReply(id, total));
           final resume = _resume = Completer<int?>();
           final more = await resume.future;
@@ -320,6 +327,7 @@ class _PgWorker {
         sent = stop;
       }
       if (budget >= 0 && sent >= budget && sent < result.length) {
+        _statements.report();
         replies.send(PausedReply(id, sent));
         final resume = _resume = Completer<int?>();
         final more = await resume.future;
@@ -356,21 +364,6 @@ String _withoutSemicolon(String text) {
   return trimmed.endsWith(';')
       ? trimmed.substring(0, trimmed.length - 1)
       : trimmed;
-}
-
-/// Whether [text] is a query a cursor can read: DECLARE takes SELECT,
-/// VALUES and TABLE, and WITH without data-modifying statements.
-bool _canUseCursor(String text) {
-  final first = RegExp(r'[A-Za-z]+').firstMatch(text)?.group(0)?.toUpperCase();
-  final modifies = RegExp(
-    r'\b(INSERT|UPDATE|DELETE|MERGE|INTO)\b',
-    caseSensitive: false,
-  ).hasMatch(text);
-  return switch (first) {
-    'SELECT' || 'WITH' => !modifies,
-    'VALUES' || 'TABLE' => true,
-    _ => false,
-  };
 }
 
 /// Converts a server error into a [SqlError] positioned in the whole

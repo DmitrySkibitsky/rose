@@ -28,6 +28,20 @@ final _highlighter = Highlight()
       _language(driver).$1: _language(driver).$2,
   });
 
+/// [sql] colored as the editor colors it, over [style].
+TextSpan highlightSql(
+  BuildContext context,
+  DriverKind driver,
+  String sql, {
+  TextStyle? style,
+}) {
+  final renderer = TextSpanRenderer(style, CodeColors.stylesOf(context));
+  _highlighter
+      .highlight(code: sql, language: _language(driver).$1)
+      .render(renderer);
+  return renderer.span ?? TextSpan(text: sql, style: style);
+}
+
 /// A text field's controller that colors SQL as the editor does.
 class SqlHighlightController extends TextEditingController {
   SqlHighlightController(this.driver);
@@ -49,10 +63,6 @@ class SqlHighlightController extends TextEditingController {
         withComposing: withComposing,
       );
     }
-    final renderer = TextSpanRenderer(style, CodeColors.stylesOf(context));
-    _highlighter
-        .highlight(code: text, language: _language(driver).$1)
-        .render(renderer);
-    return renderer.span ?? TextSpan(text: text, style: style);
+    return highlightSql(context, driver, text, style: style);
   }
 }

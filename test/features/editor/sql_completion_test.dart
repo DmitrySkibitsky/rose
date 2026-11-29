@@ -9,6 +9,16 @@ class FakeSchema implements CompletionSource {
   List<String> get tables => const ['orders', 'order_items', 'customers'];
 
   @override
+  List<String> get schemas => const ['shop', 'crm'];
+
+  /// The tables of `crm`; `shop`'s are still loading.
+  @override
+  List<String>? tablesIn(String schema) => switch (schema) {
+    'crm' => const ['leads', 'deals', 'crm'],
+    _ => null,
+  };
+
+  @override
   List<({String name, String type})>? columnsOf(String table) {
     requested.add(table);
     return switch (table.split('.').last) {
@@ -46,6 +56,12 @@ void main() {
     expect(wordAt('SELECT "my t".na', 16).qualifier, 'my t');
     expect(wordAt('SELECT `my t`.na', 16).qualifier, 'my t');
     expect(wordAt('SELECT x', 7), (input: '', qualifier: null, start: 7));
+    expect(wordAt('FROM crm.orders.t', 17), (
+      input: 't',
+      qualifier: 'crm.orders',
+      start: 16,
+    ));
+    expect(wordAt('SELECT "my db".`my t`.', 22).qualifier, 'my db.my t');
   });
 
   test('table references with and without aliases', () {
@@ -95,6 +111,52 @@ void main() {
     expect(words, containsAll(['CASE', 'COALESCE', 'customers']));
   });
 
+  test('the parts typed match the starts of words', () {
+    expect(at('SELECT * FROM orders|'), isEmpty);
+    expect(at('SELECT * FROM order_s|'), isEmpty);
+    expect(at('SELECT * FROM orderi|'), ['order_items']);
+    expect(at('SELECT * FROM ordit|'), ['order_items']);
+    expect(at('SELECT * FROM rders|'), isEmpty);
+    expect(at('SELECT o.cid| FROM orders o'), ['customer_id']);
+  });
+
+  test('a schema is offered where a table goes, and elsewhere', () {
+    expect(at('SELECT * FROM c|'), ['customers', 'crm']);
+    expect(at('SELECT s|'), contains('shop'));
+  });
+
+  test('schema dot offers its tables, whatever the case', () {
+    expect(at('SELECT * FROM crm.|'), ['leads', 'deals', 'crm']);
+    expect(at('SELECT * FROM CRM.de|'), ['deals']);
+    expect(at('SELECT * FROM shop.|'), isEmpty);
+    expect(at('SELECT crm.| FROM crm.leads'), ['leads', 'deals', 'crm']);
+  });
+
+  test('schema.table dot offers its columns, referred to or not', () {
+    expect(at('SELECT * FROM crm.orders.t|'), ['total']);
+    expect(at('SELECT crm.orders.| FROM crm.orders'), [
+      'id',
+      'customer_id',
+      'total',
+    ]);
+    expect(at('SELECT crm.customers.n|'), ['name']);
+  });
+
+  test('a table of the default schema offers its columns unreferenced', () {
+    expect(at('SELECT customers.|'), ['id', 'name']);
+  });
+
+  test('an alias named like a schema offers both', () {
+    expect(at('SELECT crm.| FROM orders crm'), [
+      'id',
+      'customer_id',
+      'total',
+      'leads',
+      'deals',
+      'crm',
+    ]);
+  });
+
   test('nothing for an empty word without a dot', () {
     expect(at('SELECT | FROM orders'), isEmpty);
   });
@@ -109,6 +171,7 @@ void main() {
     const columns = [
       (name: 'id', type: 'bigint'),
       (name: 'name', type: 'text'),
+      (name: 'user_name', type: 'text'),
       (name: 'UserName', type: 'text'),
     ];
 
@@ -122,24 +185,31 @@ void main() {
       return (found.suggestions.map((s) => s.word).join(', '), found.start);
     }
 
-    test('columns starting with the word, in any case', () {
-      expect(columnsAt('id > 1 AND n|'), ('name', 11));
-      expect(columnsAt('N|'), ('name', 0));
-      expect(columnsAt('us|'), ('UserName', 0));
+    test('columns whose words start with the parts typed, any case', () {
+      expect(columnsAt('id > 1 AND n|'), ('name, user_name, UserName', 11));
+      expect(columnsAt('us|'), ('user_name, UserName', 0));
       expect(columnsAt('name DESC, i| ASC'), ('id', 11));
+      expect(columnsAt('am|').$1, isEmpty);
+    });
+
+    test('the closest matches first', () {
+      expect(columnsAt('usern|').$1, 'UserName, user_name');
     });
 
     test('nothing before a word, for a whole word or in a string', () {
       expect(columnsAt('id = |').$1, isEmpty);
       expect(columnsAt('id|').$1, isEmpty);
       expect(columnsAt("name = 'na|").$1, isEmpty);
-      expect(columnsAt("name = 'x' AND na|").$1, 'name');
+      expect(columnsAt("name = 'x' AND nam|").$1, 'name, user_name, UserName');
     });
 
     test('an opening quote is replaced with the word', () {
-      expect(columnsAt('"Us|'), ('UserName', 0));
-      expect(columnsAt('id = 1 AND `|').$1, 'id, name, UserName');
-      expect(columnsAt('"name" = 1 AND na|'), ('name', 15));
+      expect(columnsAt('"Us|'), ('user_name, UserName', 0));
+      expect(columnsAt('id = 1 AND `|').$1, 'id, name, user_name, UserName');
+      expect(columnsAt('"name" = 1 AND nam|'), (
+        'name, user_name, UserName',
+        15,
+      ));
     });
 
     test('a name is quoted only when it has to be', () {

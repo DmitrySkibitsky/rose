@@ -443,26 +443,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noRowsMatchFilter => '필터와 일치하는 행이 없습니다';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '행',
-    );
-    return '실행 중… $rows$_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '행',
-    );
-    return '$rows$_temp0 가져옴, 더 있음';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -483,31 +463,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => '실패';
-
-  @override
-  String get queryCancelled => '취소됨';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '문 $count개',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => '더 가져오기';
-
-  @override
-  String get fetchAll => '모두 가져오기';
 
   @override
   String get valuePanelTooltip => '값 패널 (Shift+Enter)';
@@ -721,10 +679,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get historyTooltip => '쿼리 기록';
 
   @override
-  String get historyTitle => '쿼리 기록';
+  String get historyEmpty => '이 데이터 소스에서 아직 실행한 쿼리가 없습니다';
 
   @override
-  String get historyEmpty => '이 데이터 소스에서 아직 실행한 쿼리가 없습니다';
+  String get historyEmptyConsole => '이 콘솔에서 아직 실행한 쿼리가 없습니다';
 
   @override
   String get nothingMatches => '일치하는 항목 없음';
@@ -1004,4 +962,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commandRevertChangesDescription => '테이블의 보류 중인 변경 사항을 버립니다.';
+
+  @override
+  String get consoleOutputTab => '데이터베이스 출력';
+
+  @override
+  String get consoleHistoryTab => '기록';
+
+  @override
+  String get historyScopeConsole => '이 콘솔';
+
+  @override
+  String get historyScopeDataSource => '전체 데이터 소스';
+
+  @override
+  String get historyScopeTooltip => '표시할 쿼리';
 }

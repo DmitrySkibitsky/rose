@@ -458,28 +458,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noRowsMatchFilter => 'Aucune ligne ne correspond au filtre';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'lignes',
-      one: 'ligne',
-    );
-    return 'Exécution… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'lignes récupérées',
-      one: 'ligne récupérée',
-    );
-    return '$rows $_temp0, il en reste d’autres';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -502,32 +480,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Échec';
-
-  @override
-  String get queryCancelled => 'annulée';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count instructions',
-      one: '$count instruction',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => 'Récupérer plus';
-
-  @override
-  String get fetchAll => 'Tout récupérer';
 
   @override
   String get valuePanelTooltip => 'Panneau de valeur (Shift+Enter)';
@@ -749,11 +704,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyTooltip => 'Historique des requêtes';
 
   @override
-  String get historyTitle => 'Historique des requêtes';
-
-  @override
   String get historyEmpty =>
       'Aucune requête exécutée sur cette source de données pour l’instant';
+
+  @override
+  String get historyEmptyConsole =>
+      'Aucune requête exécutée dans cette console';
 
   @override
   String get nothingMatches => 'Aucune correspondance';
@@ -1048,4 +1004,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Abandonne les modifications en attente de la table.';
+
+  @override
+  String get consoleOutputTab => 'Sortie de la base';
+
+  @override
+  String get consoleHistoryTab => 'Historique';
+
+  @override
+  String get historyScopeConsole => 'Cette console';
+
+  @override
+  String get historyScopeDataSource => 'Toute la source de données';
+
+  @override
+  String get historyScopeTooltip => 'Quelles requêtes afficher';
 }

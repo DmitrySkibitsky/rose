@@ -436,26 +436,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noRowsMatchFilter => '没有符合筛选条件的行';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '行',
-    );
-    return '正在运行… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '行',
-    );
-    return '已获取 $rows $_temp0，还有更多';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -476,31 +456,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => '失败';
-
-  @override
-  String get queryCancelled => '已取消';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条语句',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms ms';
   }
-
-  @override
-  String get fetchMore => '获取更多';
-
-  @override
-  String get fetchAll => '获取全部';
 
   @override
   String get valuePanelTooltip => '值面板 (Shift+Enter)';
@@ -714,10 +672,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyTooltip => '查询历史记录';
 
   @override
-  String get historyTitle => '查询历史记录';
+  String get historyEmpty => '尚未在此数据源上运行过查询';
 
   @override
-  String get historyEmpty => '尚未在此数据源上运行过查询';
+  String get historyEmptyConsole => '此控制台尚未运行任何查询';
 
   @override
   String get nothingMatches => '没有匹配项';
@@ -996,4 +954,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commandRevertChangesDescription => '丢弃表的待处理更改。';
+
+  @override
+  String get consoleOutputTab => '数据库输出';
+
+  @override
+  String get consoleHistoryTab => '历史';
+
+  @override
+  String get historyScopeConsole => '此控制台';
+
+  @override
+  String get historyScopeDataSource => '整个数据源';
+
+  @override
+  String get historyScopeTooltip => '显示哪些查询';
 }

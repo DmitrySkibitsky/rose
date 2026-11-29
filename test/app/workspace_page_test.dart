@@ -19,6 +19,7 @@ import 'package:wingbase/features/editor/completion_field.dart';
 import 'package:wingbase/features/editor/completion_list.dart';
 import 'package:wingbase/features/editor/sql_editor.dart';
 import 'package:wingbase/features/editor/sql_highlight.dart';
+import 'package:wingbase/features/editor/statement_marks.dart';
 import 'package:wingbase/features/explorer/explorer_panel.dart';
 import 'package:wingbase/features/explorer/schema_picker.dart';
 import 'package:wingbase/features/query/table_data_view.dart';
@@ -142,6 +143,13 @@ void main() {
     );
   }
 
+  /// The arrows that open nodes of the database tree; the tables' and
+  /// the consoles' toolbars have the same icon for their next page.
+  Finder treeExpanders() => find.descendant(
+    of: find.byType(ExplorerPanel),
+    matching: find.byIcon(Icons.chevron_right),
+  );
+
   Finder editor() => find.byType(CodeEditor);
 
   CodeLineEditingController code(WidgetTester tester) =>
@@ -153,7 +161,9 @@ void main() {
   }
 
   /// Types [text] at the editor's caret as the platform's text input does:
-  /// completion opens only for typed text, not for text set in code.
+  /// completion opens only for typed text, not for text set in code. The
+  /// editor's text must have been set in code since the last call: the
+  /// text input knows only what the editor last sent it.
   Future<void> typeIntoEditor(WidgetTester tester, String text) async {
     final input = tester.testTextInput;
     final client = input.log
@@ -210,6 +220,34 @@ void main() {
   }
 
   group('console', () {
+    testDesktop('a database name completes to the tables in it', (
+      tester,
+    ) async {
+      fake
+        ..schemas = const ['crm', 'shop']
+        ..objects = const [
+          SchemaObject('leads', SchemaObjectKind.table, schema: 'crm'),
+          SchemaObject('orders', SchemaObjectKind.table, schema: 'shop'),
+        ];
+      await pumpApp(tester);
+      code(tester).text = '';
+      await tester.pump();
+      await typeIntoEditor(tester, 'SELECT * FROM cr');
+      await tester.pumpAndSettle();
+      final list = find.byType(CompletionList);
+      expect(find.descendant(of: list, matching: find.text('crm')), findsOne);
+
+      code(tester).text = '';
+      await tester.pump();
+      await typeIntoEditor(tester, 'SELECT * FROM crm.');
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: list, matching: find.text('leads')), findsOne);
+      expect(
+        find.descendant(of: list, matching: find.text('orders')),
+        findsNothing,
+      );
+    });
+
     testDesktop('completions show in a list as large as they need', (
       tester,
     ) async {
@@ -277,7 +315,63 @@ void main() {
       fake.finish(rows: 2);
       await tester.pumpAndSettle();
       expect(find.byType(DataGrid), findsOneWidget);
-      expect(find.textContaining('2 rows'), findsOneWidget);
+      expect(find.text('1-2'), findsOneWidget);
+      expect(find.text('of 2'), findsOneWidget);
+    });
+
+    testDesktop('each statement run shows its outcome and time', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'DELETE FROM a;\nDELETE FROM b;');
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pump();
+      fake
+        ..emit(
+          const QueryStatementFinished(
+            start: 0,
+            end: 14,
+            elapsed: Duration(milliseconds: 37),
+          ),
+        )
+        ..emit(
+          const QueryStatementFinished(
+            start: 15,
+            end: 29,
+            elapsed: Duration(milliseconds: 8),
+          ),
+        )
+        ..finish(affected: 2);
+      await tester.pumpAndSettle();
+
+      Finder painted<T>() =>
+          find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
+      // One check per statement, in the gutter; a time after each.
+      expect(
+        painted<OutcomePainter>(),
+        paints
+          ..paragraph()
+          ..paragraph(),
+      );
+      expect(
+        painted<StatementTimePainter>(),
+        paints
+          ..paragraph()
+          ..paragraph(),
+      );
+
+      // An edited statement loses its marks.
+      code(tester).text = 'DELETE FROM a;\nDELETE FROM c;';
+      await tester.pump();
+      expect(painted<StatementTimePainter>(), paints..paragraph());
+      expect(
+        painted<StatementTimePainter>(),
+        isNot(
+          paints
+            ..paragraph()
+            ..paragraph(),
+        ),
+      );
     });
 
     testDesktop('only the selection runs when there is one', (tester) async {
@@ -355,29 +449,110 @@ void main() {
 
       await pressCtrl(tester, LogicalKeyboardKey.keyH);
       await tester.pumpAndSettle();
-      expect(find.text('Query history'), findsOneWidget);
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Search'),
-        'id = 7',
+      final search = find.byWidgetPredicate(
+        (w) => w is TextField && w.focusNode?.debugLabel == 'history search',
       );
+      expect(tester.widget<TextField>(search).focusNode!.hasFocus, isTrue);
+      await tester.enterText(search, 'id = 7');
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(find.text('Query history'), findsNothing);
       expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
     });
 
-    testDesktop('a paused result offers to fetch more', (tester) async {
+    testDesktop('the history shows a chosen query whole, highlighted', (
+      tester,
+    ) async {
       await pumpApp(tester);
+      const long =
+          'SELECT id, name FROM people\nWHERE name LIKE \'A%\'\nORDER BY id';
+      await typeSql(tester, long);
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pump();
+      fake.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+
+      final whole = find.byWidgetPredicate(
+        (w) => w is SelectableText && w.textSpan?.toPlainText() == long,
+      );
+      expect(whole, findsOneWidget);
+      // Keywords are coloured: the text is more than one span.
+      expect(
+        tester.widget<SelectableText>(whole).textSpan!.children,
+        isNotEmpty,
+      );
+      expect(
+        find.text(
+          "SELECT id, name FROM people WHERE name LIKE 'A%' ORDER BY id",
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testDesktop('a console pages through the rows it read, and filters', (
+      tester,
+    ) async {
+      db.setSetting('page_size', '2');
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people;');
       await pressCtrl(tester, LogicalKeyboardKey.enter);
       fake
         ..emit(const QueryColumns(['id', 'name']))
-        ..emit(QueryRows(people([(1, 'Ann')])))
-        ..emit(const QueryPaused(1));
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+        ..emit(const QueryPaused(2));
       await tester.pumpAndSettle();
-      expect(find.textContaining('more available'), findsOneWidget);
-      await tester.tap(find.text('Fetch all'));
-      expect(fake.fetches, [null]);
+      expect(find.text('1-2'), findsOneWidget);
+      expect(find.text('of 2+'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Next page'));
+      await tester.pump();
+      expect(fake.fetches, [2]);
+      fake
+        ..emit(QueryRows(people([(3, 'Cy'), (4, 'Di')])))
+        ..emit(const QueryPaused(4));
+      await tester.pumpAndSettle();
+      expect(find.text('3-4'), findsOneWidget);
+      final shown = tester.widget<DataGrid>(find.byType(DataGrid)).data;
+      expect((shown.rowCount, shown.format(0, 1)), (2, 'Cy'));
+      expect(fake.executed, ['SELECT * FROM people;']);
+
+      await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id > 1');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      // The paused result is closed first, as a driver does on cancel.
+      expect(fake.cancels, 1);
+      fake.finish(cancelled: true);
+      await tester.pumpAndSettle();
+      expect(
+        fake.lastSql,
+        'SELECT * FROM (\nSELECT * FROM people\n) q WHERE id > 1',
+      );
+    });
+
+    testDesktop('a result that cannot be read again has no filter', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'INSERT INTO t VALUES (1) RETURNING *');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake
+        ..emit(const QueryColumns(['a']))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'WHERE'), findsNothing);
+      expect(
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byTooltip('Reload'),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
     });
 
     testDesktop('Ctrl+F2 stops a running query', (tester) async {
@@ -446,7 +621,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       final reads = fake.schemaReads;
       await press(tester, LogicalKeyboardKey.f5, control: true);
@@ -2366,7 +2541,7 @@ void main() {
             SchemaObject('t${'$i'.padLeft(2, '0')}', SchemaObjectKind.table),
         ];
         await pumpApp(tester);
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         // From the keyboard: in tests every click has the same time stamp,
         // so a later click on "tables" would make a double click.
@@ -2483,19 +2658,19 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       expect(find.text('tables'), findsOneWidget);
       expect(find.text('views'), findsOneWidget);
       expect(find.text('routines'), findsNothing, reason: 'there are none');
       expect(find.text('people'), findsNothing);
 
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       expect(find.text('people'), findsOneWidget);
       expect(find.text('top_people'), findsNothing);
 
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       expect(find.text('id'), findsOneWidget);
       expect(find.text('INTEGER not null'), findsOneWidget);
@@ -2507,7 +2682,7 @@ void main() {
         'are in', (tester) async {
       await pumpApp(tester);
       for (var i = 0; i < 3; i++) {
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
       }
       expect(inTree('id'), findsOneWidget);
@@ -2555,10 +2730,10 @@ void main() {
     ) async {
       final container = await pumpApp(tester);
       // Let the console tab finish its default query first.
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       // The tables folder.
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
 
@@ -2572,9 +2747,9 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
       fake
@@ -2607,10 +2782,10 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       // The tables folder.
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
       fake
@@ -2668,9 +2843,9 @@ void main() {
         ),
       };
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
       final rows = ResultChunkBuilder(['id', 'born']);
@@ -2710,10 +2885,10 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       // The tables folder.
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
       fake
@@ -2761,10 +2936,10 @@ void main() {
         ),
       };
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       // The tables folder.
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('people'));
       fake
@@ -2800,15 +2975,15 @@ void main() {
           SchemaObject('orders', SchemaObjectKind.table, schema: 'public'),
         ];
       final container = await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       expect(find.text('analytics'), findsOneWidget);
       expect(find.text('orders'), findsNothing);
 
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       // The tables folder.
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       await doubleClick(tester, find.text('daily_sales'));
       final tab = container.read(workspaceProvider).active! as TableTab;
@@ -2826,10 +3001,10 @@ void main() {
         SchemaObject('touch', SchemaObjectKind.routine, detail: 'function'),
       ];
       await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(treeExpanders().first);
       await tester.pumpAndSettle();
       expect(find.text('views'), findsNothing);
-      await tester.tap(find.byIcon(Icons.chevron_right).last);
+      await tester.tap(treeExpanders().last);
       await tester.pumpAndSettle();
       expect(find.text('touch'), findsNWidgets(2));
       expect(find.text('procedure'), findsOneWidget);
@@ -2981,7 +3156,7 @@ void main() {
         expect(inTree('people'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.expand_more).first);
         await tester.pumpAndSettle();
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         expect(inTree('tables'), findsOneWidget);
         expect(inTree('people'), findsNothing);
@@ -3150,7 +3325,7 @@ void main() {
       ) async {
         db.saveProfile(mariadb);
         await pumpApp(tester, database: null);
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         expect(schemaRow('shop'), findsOneWidget);
         expect(schemaRow('analytics'), findsNothing);
@@ -3169,7 +3344,7 @@ void main() {
       ) async {
         db.saveProfile(mariadb);
         await pumpApp(tester, database: null);
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('1 of 3'));
         await tester.pumpAndSettle();
@@ -3220,7 +3395,7 @@ void main() {
       ) async {
         db.saveProfile(mariadb);
         await pumpApp(tester, database: null, scale: 1.5);
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         final count = tester.getRect(find.text('1 of 3'));
         await tester.tap(find.text('1 of 3'));
@@ -3235,7 +3410,7 @@ void main() {
       ) async {
         db.saveProfile(mariadb);
         final container = await pumpApp(tester, database: null);
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         container
             .read(workspaceProvider.notifier)
@@ -3269,7 +3444,7 @@ void main() {
           ),
         );
         await pumpApp(tester, database: null);
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         expect(schemaRow('analytics'), findsOneWidget);
         expect(find.text('3 of 3'), findsOneWidget);
@@ -3389,7 +3564,7 @@ void main() {
 
     group('the tree', () {
       Future<void> openTables(WidgetTester tester) async {
-        await tester.tap(find.byIcon(Icons.chevron_right).first);
+        await tester.tap(treeExpanders().first);
         await tester.pumpAndSettle();
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

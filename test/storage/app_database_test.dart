@@ -107,13 +107,18 @@ void main() {
   );
 
   group('history', () {
-    HistoryEntry entry(String sql, {String profile = 'p', int minute = 0}) =>
-        HistoryEntry(
-          profileId: profile,
-          sql: sql,
-          executedAt: DateTime(2026, 1, 1, 12, minute),
-          rows: 1,
-        );
+    HistoryEntry entry(
+      String sql, {
+      String profile = 'p',
+      String? tab,
+      int minute = 0,
+    }) => HistoryEntry(
+      profileId: profile,
+      tabId: tab,
+      sql: sql,
+      executedAt: DateTime(2026, 1, 1, 12, minute),
+      rows: 1,
+    );
 
     test('newest first, per profile, searchable ignoring case', () {
       final db = AppDatabase.inMemory();
@@ -140,6 +145,27 @@ void main() {
         ..addHistory(entry('SELECT 1', minute: 5));
       final only = db.history('p').single;
       expect(only.executedAt, DateTime(2026, 1, 1, 12, 5));
+    });
+
+    test('a console lists its own queries, kept for its next session', () {
+      final path =
+          '${Directory.systemTemp.createTempSync('wingbase_history_').path}/app.db';
+      addTearDown(() => File(path).parent.deleteSync(recursive: true));
+      AppDatabase.open(path)
+        ..addHistory(entry('SELECT 1', tab: 'tab-1', minute: 1))
+        ..addHistory(entry('SELECT 2', tab: 'tab-2', minute: 2))
+        ..addHistory(entry('SELECT 1', tab: 'tab-2', minute: 3))
+        ..close();
+
+      final db = AppDatabase.open(path);
+      addTearDown(db.close);
+      expect(db.history('p', tabId: 'tab-1').map((e) => e.sql), ['SELECT 1']);
+      expect(db.history('p', tabId: 'tab-2').map((e) => e.sql), [
+        'SELECT 1',
+        'SELECT 2',
+      ]);
+      expect(db.history('p'), hasLength(3));
+      expect(db.history('p').first.tabId, 'tab-2');
     });
 
     test('old entries beyond the limit are dropped', () {

@@ -129,6 +129,18 @@ void main() {
     );
   });
 
+  test('each statement that succeeds reports its range', () async {
+    const sql = 'SELECT 1;\nSELECT 2;\nSELEC 3;';
+    final result = await run(connection, sql);
+    expect(result.error, isA<SqlError>());
+    final done = result.events.whereType<QueryStatementFinished>();
+    expect(
+      [for (final s in done) sql.substring(s.start, s.end).trim()],
+      ['SELECT 1;', 'SELECT 2;'],
+    );
+    expect(done.every((s) => s.elapsed >= Duration.zero), isTrue);
+  });
+
   test('a syntax error points at its token in the script', () async {
     const sql = 'SELECT 1;\n-- comment\nSELEC 2;';
     final result = await run(connection, sql);
@@ -175,6 +187,10 @@ void main() {
     );
     expect(rows, 5000);
     expect(events.last, isA<QueryFinished>());
+    // Reported once, before the first pause: the rest may never be read.
+    final reported = events.indexWhere((e) => e is QueryStatementFinished);
+    expect(events.whereType<QueryStatementFinished>(), hasLength(1));
+    expect(reported, events.indexWhere((e) => e is QueryPaused) - 1);
   });
 
   test('cancel interrupts a query stuck in one long step', () async {

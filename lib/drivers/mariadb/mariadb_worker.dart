@@ -69,6 +69,8 @@ class _MariaDbWorker {
   bool _serverBusy = false;
   Completer<int?>? _resume;
 
+  late final _statements = StatementReporter(replies);
+
   /// The `KILL QUERY` in flight: the next statement waits for it, so the
   /// kill cannot reach a statement sent after the cancelled one.
   Future<void>? _kill;
@@ -132,6 +134,7 @@ class _MariaDbWorker {
 
     for (var i = 0; i < statements.length && !_cancelled; i++) {
       final statement = statements[i];
+      _statements.start(id, statement.start, statement.end);
       final text = sql
           .substring(statement.start, statement.textEnd)
           .trimRight();
@@ -145,6 +148,7 @@ class _MariaDbWorker {
       if (error == null) {
         affected += changed;
         executed++;
+        if (!_cancelled) _statements.report();
       } else if (error.code == _interrupted) {
         _cancelled = true;
       } else {
@@ -264,6 +268,7 @@ class _MariaDbWorker {
           reader.tryRead() ?? await reader.read(),
         );
         if (isEof(next) || isError(next)) return (next, sent);
+        _statements.report();
         replies.send(PausedReply(id, sent));
         final more = await (_resume = Completer<int?>()).future;
         if (more == null) return (await _skipRows(), sent);

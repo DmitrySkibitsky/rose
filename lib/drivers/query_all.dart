@@ -13,7 +13,7 @@ Future<TableData> queryAll(DatabaseConnection connection, String sql) async {
         names = event.names;
       case QueryRows(:final chunk):
         (table ??= ChunkedTable(chunk.columns)).append(chunk);
-      case QueryPaused() || QueryFinished():
+      case QueryPaused() || QueryStatementFinished() || QueryFinished():
         break;
     }
   }

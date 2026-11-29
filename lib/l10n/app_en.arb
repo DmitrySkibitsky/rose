@@ -357,30 +357,6 @@
   },
   "noRows": "No rows",
   "noRowsMatchFilter": "No rows match the filter",
-  "runningRows": "Running… {rows} {count, plural, =1{row} other{rows}}",
-  "@runningRows": {
-    "description": "rows is count with its digits grouped.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "rows": {
-        "type": "String"
-      }
-    }
-  },
-  "rowsFetchedMore": "{rows} {count, plural, =1{row} other{rows}} fetched, more available",
-  "@rowsFetchedMore": {
-    "description": "rows is count with its digits grouped.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "rows": {
-        "type": "String"
-      }
-    }
-  },
   "rowCount": "{rows} {count, plural, =1{row} other{rows}}",
   "@rowCount": {
     "description": "rows is count with its digits grouped.",
@@ -405,19 +381,6 @@
       }
     }
   },
-  "queryFailed": "Failed",
-  "queryCancelled": "cancelled",
-  "@queryCancelled": {
-    "description": "Status of a query the user stopped, after its row count."
-  },
-  "statementCount": "{count, plural, =1{1 statement} other{{count} statements}}",
-  "@statementCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "milliseconds": "{ms} ms",
   "@milliseconds": {
     "placeholders": {
@@ -426,8 +389,6 @@
       }
     }
   },
-  "fetchMore": "Fetch more",
-  "fetchAll": "Fetch all",
   "valuePanelTooltip": "Value panel (Shift+Enter)",
   "errorPosition": "line {line}, column {column}",
   "@errorPosition": {
@@ -648,8 +609,8 @@
   "runStatementTooltip": "Run the statement at the caret",
   "runAllTooltip": "Run all statements",
   "historyTooltip": "Query history",
-  "historyTitle": "Query history",
   "historyEmpty": "No queries run on this data source yet",
+  "historyEmptyConsole": "No queries run in this console yet",
   "nothingMatches": "Nothing matches",
   "insert": "Insert",
   "@insert": {
@@ -858,5 +819,22 @@
   "commandSetNullTitle": "Set NULL",
   "commandSetNullDescription": "Sets the selected cells to NULL.",
   "commandRevertChangesTitle": "Revert changes",
-  "commandRevertChangesDescription": "Drops the pending changes of the table."
+  "commandRevertChangesDescription": "Drops the pending changes of the table.",
+  "consoleOutputTab": "Database Output",
+  "@consoleOutputTab": {
+    "description": "The tab under a console's editor that shows the result of its query."
+  },
+  "consoleHistoryTab": "History",
+  "@consoleHistoryTab": {
+    "description": "The tab under a console's editor that lists the queries run."
+  },
+  "historyScopeConsole": "This console",
+  "@historyScopeConsole": {
+    "description": "History lists the queries run in this console."
+  },
+  "historyScopeDataSource": "Whole data source",
+  "@historyScopeDataSource": {
+    "description": "History lists the queries run on the console's data source, in any console."
+  },
+  "historyScopeTooltip": "Which queries to list"
 }

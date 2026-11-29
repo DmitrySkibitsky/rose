@@ -457,32 +457,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noRowsMatchFilter => 'Немає рядків, що відповідають фільтру';
 
   @override
-  String runningRows(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'рядка',
-      many: 'рядків',
-      few: 'рядки',
-      one: 'рядок',
-    );
-    return 'Виконання… $rows $_temp0';
-  }
-
-  @override
-  String rowsFetchedMore(int count, String rows) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'рядка',
-      many: 'рядків',
-      few: 'рядки',
-      one: 'рядок',
-    );
-    return 'Отримано $rows $_temp0, є ще';
-  }
-
-  @override
   String rowCount(int count, String rows) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -509,34 +483,9 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get queryFailed => 'Помилка';
-
-  @override
-  String get queryCancelled => 'скасовано';
-
-  @override
-  String statementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count виразу',
-      many: '$count виразів',
-      few: '$count вирази',
-      one: '$count вираз',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String milliseconds(int ms) {
     return '$ms мс';
   }
-
-  @override
-  String get fetchMore => 'Отримати ще';
-
-  @override
-  String get fetchAll => 'Отримати всі';
 
   @override
   String get valuePanelTooltip => 'Панель значення (Shift+Enter)';
@@ -755,10 +704,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get historyTooltip => 'Історія запитів';
 
   @override
-  String get historyTitle => 'Історія запитів';
+  String get historyEmpty => 'У цьому джерелі даних ще не виконувалися запити';
 
   @override
-  String get historyEmpty => 'У цьому джерелі даних ще не виконувалися запити';
+  String get historyEmptyConsole => 'У цій консолі ще не виконували запитів';
 
   @override
   String get nothingMatches => 'Немає збігів';
@@ -1059,4 +1008,19 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get commandRevertChangesDescription =>
       'Відкидає незбережені зміни таблиці.';
+
+  @override
+  String get consoleOutputTab => 'Вивід бази даних';
+
+  @override
+  String get consoleHistoryTab => 'Історія';
+
+  @override
+  String get historyScopeConsole => 'Ця консоль';
+
+  @override
+  String get historyScopeDataSource => 'Усе джерело даних';
+
+  @override
+  String get historyScopeTooltip => 'Які запити показувати';
 }

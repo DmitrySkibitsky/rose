@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../../app/app_theme.dart';
 import '../../app/commands.dart';
+import '../../app/controls.dart';
+import '../../app/panel.dart';
 import '../../app/split_view.dart';
 import '../../app/tab_focus.dart';
 import '../../l10n/l10n.dart';
@@ -11,6 +14,7 @@ import '../editor/text_positions.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/database_connection.dart';
+import '../../drivers/sql_dialect.dart';
 import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
@@ -20,8 +24,8 @@ import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../../state/schema_providers.dart';
 import '../../storage/app_database.dart';
-import 'history_dialog.dart';
-import 'result_panel.dart';
+import 'console_history.dart';
+import 'console_result.dart';
 import 'schema_completion.dart';
 
 /// A query console tab: an SQL editor over the result.
@@ -37,11 +41,16 @@ class ConsoleView extends ConsumerStatefulWidget {
 class _ConsoleViewState extends ConsumerState<ConsoleView> {
   final CodeLineEditingController _editor = CodeLineEditingController();
   final FocusNode _editorFocus = FocusNode(debugLabel: 'SQL editor');
+  final _historySearch = FocusNode(debugLabel: 'history search');
+
+  /// What shows under the editor.
+  ConsoleBottom _bottom = ConsoleBottom.output;
   late final SchemaCompletionSource _completion = SchemaCompletionSource(
     ref,
     widget.tab.profile,
   );
   late final ProviderSubscription<AsyncValue<List<SchemaObject>>> _tables;
+  late final ProviderSubscription<List<String>?> _schemas;
   ProviderSubscription<AsyncValue<String>>? _ddl;
 
   QueryTabNotifier get _query =>
@@ -82,6 +91,11 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         for (final o in objects.value ?? const <SchemaObject>[])
           if (o.kind != SchemaObjectKind.routine) o.name,
       ],
+      fireImmediately: true,
+    );
+    _schemas = ref.listenManual(
+      visibleSchemasProvider(widget.tab.profile.id),
+      (_, schemas) => _completion.schemas = schemas ?? const [],
       fireImmediately: true,
     );
     if (draft == null) {
@@ -159,8 +173,11 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
 
   @override
   void dispose() {
+    _historySearch.dispose();
     _focusRequests?.removeListener(_takeFocusIfActive);
     _tables.close();
+    _schemas.close();
+    _completion.dispose();
     _ddl?.close();
     // The write reads the editor, which goes now.
     _writer.flush((ConsoleView, widget.tab.id));
@@ -213,21 +230,38 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
           _editor.caretOffset,
         );
     if (range == null) return;
+    _execute(text.substring(range.start, range.end), range.start);
+  }
+
+  /// Runs [sql], at [offset] in the editor, and shows its result.
+  void _execute(String sql, int offset) {
+    final statements = splitStatements(widget.tab.profile.driver, sql);
+    final last = statements.isEmpty
+        ? null
+        : sql.substring(statements.last.start, statements.last.end).trim();
+    setState(() => _bottom = ConsoleBottom.output);
     _query.run(
-      text.substring(range.start, range.end),
-      offsetInEditor: range.start,
+      sql,
+      offsetInEditor: offset,
+      readQuery: last != null && isReadQuery(last) ? last : null,
     );
   }
 
-  Future<void> _openHistory() async {
-    final sql = await showHistoryDialog(context, widget.tab.profile.id);
-    if (sql == null || !mounted) return;
+  /// Shows the history, its search field taking the keyboard.
+  void _openHistory() {
+    setState(() => _bottom = ConsoleBottom.history);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _historySearch.requestFocus();
+    });
+  }
+
+  void _insert(String sql) {
     _editor.replaceSelection(sql);
     _editorFocus.requestFocus();
   }
 
   /// Runs every statement in the editor.
-  void _runAll() => _query.run(_editor.text);
+  void _runAll() => _execute(_editor.text, 0);
 
   /// Selects the token the error points at, or the failing statement.
   void _revealError(SqlError error) {
@@ -313,11 +347,15 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          // A band like every pane's, its buttons as compact as a table
+          // tab's toolbar.
+          PanelHeader(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
               children: [
                 IconButton(
+                  iconSize: 18,
+                  visualDensity: VisualDensity.compact,
                   tooltip: l.withShortcut(
                     l.runStatementTooltip,
                     keymap.primary(Command.runQuery),
@@ -326,6 +364,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   icon: Icon(Icons.play_arrow, color: Colors.green.shade600),
                 ),
                 IconButton(
+                  iconSize: 18,
+                  visualDensity: VisualDensity.compact,
                   tooltip: l.withShortcut(
                     l.runAllTooltip,
                     keymap.primary(Command.runScript),
@@ -336,6 +376,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   icon: Icon(Icons.fast_forward, color: Colors.green.shade600),
                 ),
                 IconButton(
+                  iconSize: 18,
+                  visualDensity: VisualDensity.compact,
                   tooltip: l.withShortcut(
                     l.stopTooltip,
                     keymap.primary(Command.stopQuery),
@@ -346,6 +388,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   icon: const Icon(Icons.stop),
                 ),
                 IconButton(
+                  iconSize: 18,
+                  visualDensity: VisualDensity.compact,
                   tooltip: l.withShortcut(
                     l.historyTooltip,
                     keymap.primary(Command.openHistory),
@@ -373,16 +417,94 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                 focusNode: _editorFocus,
                 driver: widget.tab.profile.driver,
                 completion: _completion,
+                statementRuns: state.statementRuns,
                 fontSize:
                     ref.watch(settingsProvider.select((s) => s.fontSize)) + 1,
               ),
-              second: ResultPanel(
-                tabId: widget.tab.id,
-                sql: () => _editor.text,
+              second: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PanelHeader(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(
+                      children: [
+                        for (final tab in ConsoleBottom.values)
+                          _BottomTab(
+                            label: switch (tab) {
+                              ConsoleBottom.output => l.consoleOutputTab,
+                              ConsoleBottom.history => l.consoleHistoryTab,
+                            },
+                            selected: tab == _bottom,
+                            onTap: () => setState(() => _bottom = tab),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: IndexedStack(
+                      index: _bottom.index,
+                      children: [
+                        for (final tab in ConsoleBottom.values)
+                          switch (tab) {
+                            ConsoleBottom.output => ConsoleResult(
+                              tab: widget.tab,
+                              sql: () => _editor.text,
+                            ),
+                            ConsoleBottom.history => ConsoleHistory(
+                              tab: widget.tab,
+                              searchFocus: _historySearch,
+                              onInsert: _insert,
+                            ),
+                          },
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The tabs under a console's editor.
+enum ConsoleBottom { output, history }
+
+/// A tab of the strip under the editor: its title, highlighted when shown.
+class _BottomTab extends StatelessWidget {
+  const _BottomTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      child: Material(
+        color: selected ? colors.chosenItem : Colors.transparent,
+        borderRadius: BorderRadius.circular(Corners.item),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Corners.item),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Center(
+              widthFactor: 1,
+              child: Text(label, style: theme.textTheme.bodySmall),
+            ),
+          ),
+        ),
       ),
     );
   }
