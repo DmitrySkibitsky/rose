@@ -18,6 +18,7 @@ import 'grid_paint_stats.dart';
 import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'render_data_grid.dart';
+import 'text/cap_height.dart';
 import 'cell_editor.dart';
 
 export '../core/sorting.dart';
@@ -174,6 +175,9 @@ class DataGridState extends State<DataGrid> {
   ColumnFitter? _fitter;
   GridStyle? _fitterStyle;
 
+  /// The kinds of the date and time editors the widths were fitted for.
+  List<TemporalKind?> _editorKinds = const [];
+
   _Drag _drag = _Drag.none;
   int? _hoverEdge;
   bool _hoverGutterEdge = false;
@@ -269,19 +273,17 @@ class DataGridState extends State<DataGrid> {
 
   /// Widths for the data's columns: the known ones keep theirs, the others
   /// are fitted; all are fitted when none is known.
-  List<double> _widthsFor(ColumnFitter fitter) {
-    final data = widget.data;
+  List<double> _widthsFor(GridStyle style) {
     final keys = _keys;
     if (keys == null || !keys.any(_knownWidths.containsKey)) {
       _knownWidths.clear();
-      final widths = fitter.fitAll(data);
+      final widths = _fitAll(style);
       _remember(widths);
       return widths;
     }
     final widths = [
       for (var c = 0; c < keys.length; c++)
-        _knownWidths[keys[c]] ??
-            fitter.fit(data, c, firstRow: 0, rowCount: ColumnFitter.sampleRows),
+        _knownWidths[keys[c]] ?? _fit(style, c),
     ];
     _remember(widths);
     return widths;
@@ -307,7 +309,7 @@ class DataGridState extends State<DataGrid> {
   void resetWidths() {
     final render = _renderGrid;
     if (render == null) return;
-    _applyWidths(_fitterFor(render.style).fitAll(widget.data));
+    _applyWidths(_fitAll(render.style));
   }
 
   /// Sets the widths so that every column fits the grid's width, keeping
@@ -359,6 +361,65 @@ class DataGridState extends State<DataGrid> {
       _fitterStyle = style;
     }
     return _fitter!;
+  }
+
+  List<double> _fitAll(GridStyle style) => [
+    for (var c = 0; c < _columnCount; c++) _fit(style, c),
+  ];
+
+  /// [column]'s width for its header and rows `[firstRow, firstRow +
+  /// rowCount)`, and no narrower than the editor of a date or time column
+  /// needs for them: the editor adds its frame and the picker's icon to
+  /// the value where the cell has only its padding.
+  double _fit(
+    GridStyle style,
+    int column, {
+    int firstRow = 0,
+    int rowCount = ColumnFitter.sampleRows,
+  }) {
+    final width = _fitterFor(style)
+        .fit(widget.data, column, firstRow: firstRow, rowCount: rowCount);
+    final kind = widget.onEditCell == null
+        ? null
+        : widget.temporalKind?.call((row: 0, column: column));
+    if (kind == null) return width;
+    final chrome = CellEditor.widthFor(
+      '',
+      kind,
+      _editorTextStyle(style),
+      _editorInset(style),
+    );
+    return math.max(width, width - 2 * style.cellPadding + chrome);
+  }
+
+  List<TemporalKind?> _currentEditorKinds() => [
+    for (var c = 0; c < _columnCount; c++)
+      widget.onEditCell == null
+          ? null
+          : widget.temporalKind?.call((row: 0, column: c)),
+  ];
+
+  /// Widens the columns that turned out to hold dates or times after their
+  /// widths were fitted (a table's definition can arrive after its rows),
+  /// as far as their editor needs; no column gets narrower.
+  void _widenForEditors(GridStyle style) {
+    final widths = _widths!;
+    final kinds = _currentEditorKinds();
+    if (kinds.length != widths.length || _editorKinds.length != widths.length) {
+      return;
+    }
+    var changed = false;
+    for (var c = 0; c < kinds.length; c++) {
+      if (kinds[c] == null || kinds[c] == _editorKinds[c]) continue;
+      final width = _fit(style, c);
+      if (width > widths[c]) {
+        widths[c] = width;
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    _layout = ColumnLayout(widths);
+    _remember(widths);
   }
 
   /// The gutter's width, as [RenderDataGrid.gutterWidth] has it.
@@ -413,17 +474,11 @@ class DataGridState extends State<DataGrid> {
   void _autoFit(int column) {
     final render = _renderGrid;
     if (render == null) return;
-    final fitter = _fitterFor(render.style);
     final visible = render.visibleRows;
     final width = math.max(
-      fitter.fit(
-        widget.data,
-        column,
-        firstRow: 0,
-        rowCount: ColumnFitter.sampleRows,
-      ),
-      fitter.fit(
-        widget.data,
+      _fit(render.style, column),
+      _fit(
+        render.style,
         column,
         firstRow: visible.first,
         rowCount: visible.end - visible.first,
@@ -789,7 +844,7 @@ class DataGridState extends State<DataGrid> {
         : CellEditor.widthFor(
             edit.text.text,
             edit.kind,
-            _editorTextStyle,
+            _editorTextStyle(gridStyle),
             _editorInset(gridStyle),
           );
     setState(() => _editing = cell);
@@ -846,8 +901,9 @@ class DataGridState extends State<DataGrid> {
           key: ObjectKey(_edit),
           edit: _edit!,
           style: style,
-          textStyle: _editorTextStyle,
+          textStyle: _editorTextStyle(style),
           textInset: _editorInset(style),
+          textTop: _editorTextTop(style),
           onEnd: (end) => _editEnded(cell, end),
         ),
       );
@@ -857,12 +913,38 @@ class DataGridState extends State<DataGrid> {
   /// The value starts inside the editor's frame where the cell's text does.
   double _editorInset(GridStyle style) => style.cellPadding - CellEditor.frame;
 
-  /// The cell's text as the grid draws it: without the theme's letter
-  /// spacing, which makes the value wider in the editor than in the cell.
-  TextStyle get _editorTextStyle => TextStyle(
-    fontSize: widget.fontSize,
-    fontFamily: widget.fontFamily,
-    letterSpacing: 0,
+  /// From the editor's top to its line of text: where the cell's line is.
+  /// Kept for the style: the editor rebuilds on every scroll step.
+  double _editorTextTop(GridStyle style) {
+    if (_textTop case (final cached, final top) when cached == style) {
+      return top;
+    }
+    final painter = TextPainter(
+      text: TextSpan(text: 'Hg', style: _editorTextStyle(style)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final top = style.lineTop(
+      painter.height,
+      painter.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+    );
+    painter.dispose();
+    _textTop = (style, top);
+    return top;
+  }
+
+  (GridStyle, double)? _textTop;
+
+  /// The cell's text as the grid draws it, so that the value does not move
+  /// when the editor opens: nothing from the theme (its line height would
+  /// move the baseline, its letter spacing widen the value) and tabular
+  /// figures, as in the cells.
+  TextStyle _editorTextStyle(GridStyle style) => TextStyle(
+    inherit: false,
+    color: style.text,
+    fontSize: style.fontSize,
+    fontFamily: style.fontFamily,
+    fontFeatures: const [FontFeature.tabularFigures()],
+    textBaseline: TextBaseline.alphabetic,
   );
 
   void _ensureVisible(CellPosition cell) {
@@ -898,11 +980,21 @@ class DataGridState extends State<DataGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final family = widget.fontFamily;
+    final fontSize = widget.fontSize;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final capHeight = CapHeights.of(family, fontSize, dpr);
+    if (capHeight == null) {
+      CapHeights.measure(family, fontSize, dpr).then((height) {
+        if (height != null && mounted) setState(() {});
+      });
+    }
     final style = GridStyle.fromTheme(
       Theme.of(context),
       fontSize: widget.fontSize,
       fontFamily: widget.fontFamily,
       rowHeight: widget.rowHeight,
+      capHeight: capHeight,
     );
     // Widths fitted for another font, with or without sort icons or types,
     // no longer fit.
@@ -913,9 +1005,12 @@ class DataGridState extends State<DataGrid> {
         _fitter?.types != (widget.rowHeaders == null)) {
       final refit = _widths != null;
       if (refit) _knownWidths.clear();
-      _widths = _widthsFor(_fitterFor(style));
+      _widths = _widthsFor(style);
       _layout = ColumnLayout(_widths!);
+    } else {
+      _widenForEditors(style);
     }
+    _editorKinds = _currentEditorKinds();
     final editing = _editing;
     final data = widget.data;
     final empty =

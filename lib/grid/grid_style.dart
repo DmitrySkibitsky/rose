@@ -26,10 +26,11 @@ class GridStyle {
     this.cellPadding = 8,
     this.fontSize = 13,
     this.fontFamily,
+    this.capHeight,
   });
 
-  /// Colors from [theme]; [fontSize] and [rowHeight] in logical pixels,
-  /// [fontFamily] null for Flutter's default.
+  /// Colors from [theme]; [fontSize], [rowHeight] and [capHeight] in
+  /// logical pixels, [fontFamily] null for Flutter's default.
   /// A row is never lower than a line of [fontSize] needs, and the header
   /// fits one line: a column's name and type side by side.
   factory GridStyle.fromTheme(
@@ -37,11 +38,13 @@ class GridStyle {
     double fontSize = 13,
     double rowHeight = 28,
     String? fontFamily,
+    double? capHeight,
   }) {
     final s = theme.colorScheme;
     return GridStyle(
       fontSize: fontSize,
       fontFamily: fontFamily,
+      capHeight: capHeight,
       rowHeight: max(rowHeight, minRowHeight(fontSize)),
       headerHeight: headerHeightFor(fontSize),
       background: s.surface,
@@ -101,6 +104,20 @@ class GridStyle {
   final double fontSize;
   final String? fontFamily;
 
+  /// The height of the font's capitals, in logical pixels; null while it is
+  /// unknown (`CapHeights`).
+  final double? capHeight;
+
+  /// From a row's top to the top of a line of its text, [lineHeight] high
+  /// with its baseline [baseline] below its top, in logical pixels. The
+  /// capitals and figures are centred in the row above its grid line, so
+  /// that the text looks centred whatever room the font keeps for
+  /// descenders; the whole line is, while the cap height is unknown.
+  double lineTop(double lineHeight, double baseline) => switch (capHeight) {
+    final cap? => (rowHeight - 1 + cap) / 2 - baseline,
+    null => (rowHeight - lineHeight) / 2,
+  };
+
   @override
   bool operator ==(Object other) =>
       other is GridStyle &&
@@ -121,7 +138,8 @@ class GridStyle {
       other.headerHeight == headerHeight &&
       other.cellPadding == cellPadding &&
       other.fontSize == fontSize &&
-      other.fontFamily == fontFamily;
+      other.fontFamily == fontFamily &&
+      other.capHeight == capHeight;
 
   @override
   int get hashCode => Object.hash(
@@ -143,5 +161,6 @@ class GridStyle {
     cellPadding,
     fontSize,
     fontFamily,
+    capHeight,
   );
 }

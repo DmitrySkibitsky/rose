@@ -111,6 +111,7 @@ class CellEditor extends StatefulWidget {
     required this.textStyle,
     required this.onEnd,
     this.textInset = 0,
+    this.textTop,
   });
 
   final CellEdit edit;
@@ -124,6 +125,10 @@ class CellEditor extends StatefulWidget {
 
   /// Space before the value inside the frame, in logical pixels.
   final double textInset;
+
+  /// From the editor's top, its frame included, to the top of the line of
+  /// text, in logical pixels; null to centre the line.
+  final double? textTop;
 
   /// Width of the frame, in logical pixels.
   static const frame = 2.0;
@@ -275,19 +280,32 @@ class _CellEditorState extends State<CellEditor> {
       child: Padding(
         padding: const EdgeInsets.all(CellEditor.frame),
         child: Row(
+          crossAxisAlignment: widget.textTop == null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: TextField(
-                controller: widget.edit.text,
-                focusNode: _editFocus,
-                style: widget.textStyle,
-                cursorHeight: fontSize + 2,
-                decoration: InputDecoration(
-                  isCollapsed: true,
-                  contentPadding: EdgeInsets.only(left: widget.textInset),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
+              // Not the decoration's padding: the decorator takes the
+              // visual density off its top.
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: switch (widget.textTop) {
+                    final top? => math.max(0, top - CellEditor.frame),
+                    null => 0,
+                  },
+                ),
+                child: TextField(
+                  controller: widget.edit.text,
+                  focusNode: _editFocus,
+                  style: widget.textStyle,
+                  cursorHeight: fontSize + 2,
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    contentPadding: EdgeInsets.only(left: widget.textInset),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                  ),
                 ),
               ),
             ),

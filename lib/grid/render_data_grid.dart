@@ -958,7 +958,9 @@ class RenderDataGrid extends RenderBox {
       final baseline = metrics == null
           ? 0.0
           : origin.y(
-              y + (rowHeight - metrics.lineHeight) / 2 + metrics.baseline,
+              y +
+                  _style.lineTop(metrics.lineHeight, metrics.baseline) +
+                  metrics.baseline,
             );
       for (var column = firstColumn; column <= lastColumn; column++) {
         final x = left + _layout.startOf(column) - scrollX;
@@ -996,7 +998,7 @@ class RenderDataGrid extends RenderBox {
         paragraphs.add(
           paragraph,
           x + padding,
-          y + (rowHeight - paragraph.height) / 2,
+          y + _style.lineTop(paragraph.height, paragraph.alphabeticBaseline),
         );
       }
     }
@@ -1058,7 +1060,7 @@ class RenderDataGrid extends RenderBox {
         _gutterParagraphs.add(
           paragraph,
           padding,
-          y + (rowHeight - paragraph.height) / 2,
+          y + _style.lineTop(paragraph.height, paragraph.alphabeticBaseline),
         );
       }
       return;
@@ -1082,7 +1084,9 @@ class RenderDataGrid extends RenderBox {
         if (run != null) {
           _rowNumberRuns.store(row, run);
           final baseline = origin.y(
-            y + (rowHeight - metrics.lineHeight) / 2 + metrics.baseline,
+            y +
+                _style.lineTop(metrics.lineHeight, metrics.baseline) +
+                metrics.baseline,
           );
           _gutterSprites.addRun(run, origin.x(0), baseline, _devicePixelRatio);
           continue;
@@ -1101,7 +1105,7 @@ class RenderDataGrid extends RenderBox {
       _gutterParagraphs.add(
         paragraph,
         padding,
-        y + (rowHeight - paragraph.height) / 2,
+        y + _style.lineTop(paragraph.height, paragraph.alphabeticBaseline),
       );
     }
   }

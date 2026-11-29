@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/app/ui_scale.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_edits.dart';
+import 'package:rosebase/grid/cell_editor.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/temporal_picker.dart';
 
-import 'data_grid_test.dart' show cellCenter, cellRect;
+import 'data_grid_test.dart' show cellCenter, cellRect, headerEdge;
 
 /// name, day (date), at (timestamp), clock (time).
 EditedTable events() {
@@ -380,18 +381,26 @@ void main() {
     expect(editorFrame(tester).width, cell.width);
   });
 
-  testWidgets('in a narrow column the editor widens to show the whole value', (
-    tester,
-  ) async {
-    await pumpGrid(tester);
-    await open(tester, 0, 2);
-    final cell = cellRect(tester, 0, 2);
-    final frame = editorFrame(tester);
-    expect(frame.width, greaterThan(cell.width));
-    expect(frame.left, cell.left);
-    expect(frame.height, cell.height);
-    expect(editorScroll(tester), 0);
-  });
+  testWidgets(
+    'in a narrowed column the editor widens to show the whole value',
+    (tester) async {
+      await pumpGrid(tester);
+      final gesture = await tester.startGesture(
+        headerEdge(tester, 2),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(-80, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      await open(tester, 0, 2);
+      final cell = cellRect(tester, 0, 2);
+      final frame = editorFrame(tester);
+      expect(frame.width, greaterThan(cell.width));
+      expect(frame.left, cell.left);
+      expect(frame.height, cell.height);
+      expect(editorScroll(tester), 0);
+    },
+  );
 
   testWidgets('the picker sits under the editor at any scale', (tester) async {
     await pumpGrid(tester, scale: 1.5);
@@ -417,5 +426,52 @@ void main() {
     final picker = tester.getRect(find.byType(TemporalPicker));
     expect(picker.bottom, closeTo(editor.top - 2, 0.5));
     expect(picker.left, closeTo(editor.left, 0.5));
+  });
+
+  testWidgets('a date or time column is as wide as its editor needs', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    for (final column in [1, 2, 3]) {
+      await open(tester, 0, column);
+      expect(
+        tester.getRect(find.byType(CellEditor)).width,
+        lessThanOrEqualTo(cellRect(tester, 0, column).width),
+        reason: 'column $column',
+      );
+      await key(tester, LogicalKeyboardKey.escape);
+      await key(tester, LogicalKeyboardKey.escape);
+    }
+  });
+
+  testWidgets('a column found to hold dates later widens for its editor', (
+    tester,
+  ) async {
+    TemporalKind? Function(CellPosition) kinds = (_) => null;
+    Widget grid() => MaterialApp(
+      home: Scaffold(
+        body: DataGrid(
+          data: table,
+          temporalKind: (cell) => kinds(cell),
+          onEditCell: (cell, value) => edits.add((cell, value)),
+        ),
+      ),
+    );
+    tester.view.physicalSize = const Size(1000, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(grid());
+    await tester.pumpAndSettle();
+    final before = cellRect(tester, 0, 2).width;
+
+    kinds = (cell) => _kinds[cell.column];
+    await tester.pumpWidget(grid());
+    await tester.pumpAndSettle();
+    expect(cellRect(tester, 0, 2).width, greaterThan(before));
+    await open(tester, 0, 2);
+    expect(
+      tester.getRect(find.byType(CellEditor)).width,
+      lessThanOrEqualTo(cellRect(tester, 0, 2).width),
+    );
   });
 }

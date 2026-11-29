@@ -1,9 +1,11 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_edits.dart';
 import 'package:rosebase/grid/data_grid.dart';
+import 'package:rosebase/grid/grid_style.dart';
 
 import 'data_grid_test.dart' show cellCenter, cellRect, renderOf;
 
@@ -106,6 +108,13 @@ void main() {
     expect(editor(tester), isNull);
     expect(edits, isEmpty);
     expect(table.format(1, 1), 'Bo');
+  });
+
+  testWidgets('the value does not move when the editor opens', (tester) async {
+    await pumpGrid(tester);
+    await tapCell(tester, 0, 1);
+    await key(tester, LogicalKeyboardKey.enter);
+    expectEditorLineOnCell(tester, 0, 1);
   });
 
   testWidgets('the editor frame covers its cell in a large font', (
@@ -230,4 +239,37 @@ void main() {
       ),
     );
   });
+}
+
+/// The editor's line of text starts where the grid draws the text of cell
+/// ([row], [column]): after the cell's padding, at [GridStyle.lineTop].
+void expectEditorLineOnCell(WidgetTester tester, int row, int column) {
+  final style = renderOf(tester).style;
+  final probe = TextPainter(
+    text: TextSpan(
+      text: 'Hg',
+      style: TextStyle(fontSize: style.fontSize, fontFamily: style.fontFamily),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final cell = cellRect(tester, row, column);
+  final left = cell.left + style.cellPadding;
+  final top =
+      cell.top +
+      style.lineTop(
+        probe.height,
+        probe.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+      );
+  final height = probe.height;
+  probe.dispose();
+
+  final editable = tester.allRenderObjects.whereType<RenderEditable>().single;
+  final first = editable
+      .getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: 1))
+      .single
+      .toRect();
+  final at = editable.localToGlobal(first.topLeft);
+  expect(at.dx, closeTo(left, 0.01));
+  expect(at.dy, closeTo(top, 0.01));
+  expect(first.height, closeTo(height, 0.01));
 }
