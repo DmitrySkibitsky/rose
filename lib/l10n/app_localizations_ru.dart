@@ -1148,4 +1148,187 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'Открепить все вкладки';
+
+  @override
+  String get actionModifyTable => 'Изменить таблицу…';
+
+  @override
+  String get actionModifyColumn => 'Изменить колонку…';
+
+  @override
+  String get actionModifyIndex => 'Изменить индекс…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Изменение $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'колонки';
+
+  @override
+  String get structureFolderKeys => 'ключи';
+
+  @override
+  String get structureFolderForeignKeys => 'внешние ключи';
+
+  @override
+  String get structureFolderIndexes => 'индексы';
+
+  @override
+  String get structureFolderChecks => 'проверки';
+
+  @override
+  String get structureFolderTriggers => 'триггеры';
+
+  @override
+  String get structureKindColumn => 'Колонка';
+
+  @override
+  String get structureKindKey => 'Ключ';
+
+  @override
+  String get structureKindForeignKey => 'Внешний ключ';
+
+  @override
+  String get structureKindIndex => 'Индекс';
+
+  @override
+  String get structureKindCheck => 'Проверка';
+
+  @override
+  String get structureKindTrigger => 'Триггер';
+
+  @override
+  String get structureAdd => 'Добавить';
+
+  @override
+  String get structureRemove => 'Удалить';
+
+  @override
+  String get structureDuplicate => 'Дублировать';
+
+  @override
+  String get structureMoveUp => 'Переместить вверх';
+
+  @override
+  String get structureMoveDown => 'Переместить вниз';
+
+  @override
+  String get structureUnnamed => 'без имени';
+
+  @override
+  String get structureAutoIncrementTag => 'автоинкремент';
+
+  @override
+  String get structureName => 'Имя';
+
+  @override
+  String get structureComment => 'Комментарий';
+
+  @override
+  String get structureEngine => 'Движок';
+
+  @override
+  String get structureCollation => 'Сопоставление';
+
+  @override
+  String get structureNextAutoIncrement => 'Следующий автоинкремент';
+
+  @override
+  String get structureOptions => 'Параметры';
+
+  @override
+  String get structureDataType => 'Тип данных';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Автоинкремент';
+
+  @override
+  String get structureColumnKind => 'Вид колонки';
+
+  @override
+  String get structureColumnKindNormal => 'Обычная';
+
+  @override
+  String get structureColumnKindVirtual => 'Вычисляемая, виртуальная';
+
+  @override
+  String get structureColumnKindStored => 'Вычисляемая, хранимая';
+
+  @override
+  String get structureDefault => 'Значение по умолчанию';
+
+  @override
+  String get structureExpression => 'Выражение';
+
+  @override
+  String get structureHidden => 'Скрытая';
+
+  @override
+  String get structureOnUpdate => 'При обновлении';
+
+  @override
+  String get structureColumns => 'Колонки';
+
+  @override
+  String get structurePrimaryKey => 'Первичный ключ';
+
+  @override
+  String get structureUnique => 'Уникальный';
+
+  @override
+  String get structureTargetTable => 'Целевая таблица';
+
+  @override
+  String get structureTargetColumns => 'Целевые колонки';
+
+  @override
+  String get structureOnDelete => 'При удалении';
+
+  @override
+  String get structureCondition => 'Условие';
+
+  @override
+  String get structureTiming => 'Момент';
+
+  @override
+  String get structureEvents => 'События';
+
+  @override
+  String get structureForEachRow => 'Для каждой строки';
+
+  @override
+  String get structureBody => 'Тело';
+
+  @override
+  String get structureAddColumnTo => 'Добавить колонку';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return 'Убрать $column';
+  }
+
+  @override
+  String get structurePreview => 'Предпросмотр';
+
+  @override
+  String get structureNoChanges => 'Нет изменений';
+
+  @override
+  String get structureExecute => 'Выполнить';
+
+  @override
+  String get structureOpenInConsole => 'Открыть в консоли';
+
+  @override
+  String get structureReset => 'Сбросить';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Не удалось подключиться: $error';
+  }
 }

@@ -1087,4 +1087,187 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => '取消固定所有标签页';
+
+  @override
+  String get actionModifyTable => '修改表…';
+
+  @override
+  String get actionModifyColumn => '修改列…';
+
+  @override
+  String get actionModifyIndex => '修改索引…';
+
+  @override
+  String structureTabTitle(String name) {
+    return '修改 $name';
+  }
+
+  @override
+  String get structureFolderColumns => '列';
+
+  @override
+  String get structureFolderKeys => '键';
+
+  @override
+  String get structureFolderForeignKeys => '外键';
+
+  @override
+  String get structureFolderIndexes => '索引';
+
+  @override
+  String get structureFolderChecks => '检查约束';
+
+  @override
+  String get structureFolderTriggers => '触发器';
+
+  @override
+  String get structureKindColumn => '列';
+
+  @override
+  String get structureKindKey => '键';
+
+  @override
+  String get structureKindForeignKey => '外键';
+
+  @override
+  String get structureKindIndex => '索引';
+
+  @override
+  String get structureKindCheck => '检查约束';
+
+  @override
+  String get structureKindTrigger => '触发器';
+
+  @override
+  String get structureAdd => '添加';
+
+  @override
+  String get structureRemove => '移除';
+
+  @override
+  String get structureDuplicate => '复制';
+
+  @override
+  String get structureMoveUp => '上移';
+
+  @override
+  String get structureMoveDown => '下移';
+
+  @override
+  String get structureUnnamed => '未命名';
+
+  @override
+  String get structureAutoIncrementTag => '自增';
+
+  @override
+  String get structureName => '名称';
+
+  @override
+  String get structureComment => '注释';
+
+  @override
+  String get structureEngine => '引擎';
+
+  @override
+  String get structureCollation => '排序规则';
+
+  @override
+  String get structureNextAutoIncrement => '下一个自增值';
+
+  @override
+  String get structureOptions => '选项';
+
+  @override
+  String get structureDataType => '数据类型';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => '自增';
+
+  @override
+  String get structureColumnKind => '列类型';
+
+  @override
+  String get structureColumnKindNormal => '普通';
+
+  @override
+  String get structureColumnKindVirtual => '生成列，虚拟';
+
+  @override
+  String get structureColumnKindStored => '生成列，存储';
+
+  @override
+  String get structureDefault => '默认表达式';
+
+  @override
+  String get structureExpression => '表达式';
+
+  @override
+  String get structureHidden => '隐藏';
+
+  @override
+  String get structureOnUpdate => '更新时';
+
+  @override
+  String get structureColumns => '列';
+
+  @override
+  String get structurePrimaryKey => '主键';
+
+  @override
+  String get structureUnique => '唯一';
+
+  @override
+  String get structureTargetTable => '目标表';
+
+  @override
+  String get structureTargetColumns => '目标列';
+
+  @override
+  String get structureOnDelete => '删除时';
+
+  @override
+  String get structureCondition => '条件';
+
+  @override
+  String get structureTiming => '时机';
+
+  @override
+  String get structureEvents => '事件';
+
+  @override
+  String get structureForEachRow => '逐行';
+
+  @override
+  String get structureBody => '主体';
+
+  @override
+  String get structureAddColumnTo => '添加列';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return '移除 $column';
+  }
+
+  @override
+  String get structurePreview => '预览';
+
+  @override
+  String get structureNoChanges => '无更改';
+
+  @override
+  String get structureExecute => '执行';
+
+  @override
+  String get structureOpenInConsole => '在控制台中打开';
+
+  @override
+  String get structureReset => '重置';
+
+  @override
+  String structureConnectFailed(String error) {
+    return '无法连接：$error';
+  }
 }

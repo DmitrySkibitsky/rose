@@ -1098,4 +1098,187 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => '모든 탭 고정 해제';
+
+  @override
+  String get actionModifyTable => '테이블 수정…';
+
+  @override
+  String get actionModifyColumn => '열 수정…';
+
+  @override
+  String get actionModifyIndex => '인덱스 수정…';
+
+  @override
+  String structureTabTitle(String name) {
+    return '$name 수정';
+  }
+
+  @override
+  String get structureFolderColumns => '열';
+
+  @override
+  String get structureFolderKeys => '키';
+
+  @override
+  String get structureFolderForeignKeys => '외래 키';
+
+  @override
+  String get structureFolderIndexes => '인덱스';
+
+  @override
+  String get structureFolderChecks => '검사';
+
+  @override
+  String get structureFolderTriggers => '트리거';
+
+  @override
+  String get structureKindColumn => '열';
+
+  @override
+  String get structureKindKey => '키';
+
+  @override
+  String get structureKindForeignKey => '외래 키';
+
+  @override
+  String get structureKindIndex => '인덱스';
+
+  @override
+  String get structureKindCheck => '검사';
+
+  @override
+  String get structureKindTrigger => '트리거';
+
+  @override
+  String get structureAdd => '추가';
+
+  @override
+  String get structureRemove => '제거';
+
+  @override
+  String get structureDuplicate => '복제';
+
+  @override
+  String get structureMoveUp => '위로 이동';
+
+  @override
+  String get structureMoveDown => '아래로 이동';
+
+  @override
+  String get structureUnnamed => '이름 없음';
+
+  @override
+  String get structureAutoIncrementTag => '자동 증가';
+
+  @override
+  String get structureName => '이름';
+
+  @override
+  String get structureComment => '주석';
+
+  @override
+  String get structureEngine => '엔진';
+
+  @override
+  String get structureCollation => '콜레이션';
+
+  @override
+  String get structureNextAutoIncrement => '다음 자동 증가 값';
+
+  @override
+  String get structureOptions => '옵션';
+
+  @override
+  String get structureDataType => '데이터 형식';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => '자동 증가';
+
+  @override
+  String get structureColumnKind => '열 종류';
+
+  @override
+  String get structureColumnKindNormal => '일반';
+
+  @override
+  String get structureColumnKindVirtual => '생성됨, 가상';
+
+  @override
+  String get structureColumnKindStored => '생성됨, 저장';
+
+  @override
+  String get structureDefault => '기본값 식';
+
+  @override
+  String get structureExpression => '식';
+
+  @override
+  String get structureHidden => '숨김';
+
+  @override
+  String get structureOnUpdate => '업데이트 시';
+
+  @override
+  String get structureColumns => '열';
+
+  @override
+  String get structurePrimaryKey => '기본 키';
+
+  @override
+  String get structureUnique => '고유';
+
+  @override
+  String get structureTargetTable => '대상 테이블';
+
+  @override
+  String get structureTargetColumns => '대상 열';
+
+  @override
+  String get structureOnDelete => '삭제 시';
+
+  @override
+  String get structureCondition => '조건';
+
+  @override
+  String get structureTiming => '타이밍';
+
+  @override
+  String get structureEvents => '이벤트';
+
+  @override
+  String get structureForEachRow => '각 행마다';
+
+  @override
+  String get structureBody => '본문';
+
+  @override
+  String get structureAddColumnTo => '열 추가';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return '$column 제거';
+  }
+
+  @override
+  String get structurePreview => '미리 보기';
+
+  @override
+  String get structureNoChanges => '변경 사항 없음';
+
+  @override
+  String get structureExecute => '실행';
+
+  @override
+  String get structureOpenInConsole => '콘솔에서 열기';
+
+  @override
+  String get structureReset => '초기화';
+
+  @override
+  String structureConnectFailed(String error) {
+    return '연결할 수 없습니다: $error';
+  }
 }

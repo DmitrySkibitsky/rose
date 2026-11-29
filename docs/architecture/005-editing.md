@@ -225,3 +225,45 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   it; the button keeps the last tab. The panel's left edge drags to resize it
   (`Pane.resultSidePanel`, shared by every result); the grid keeps its state across the split
   through its global key.
+
+## Editing structure
+
+A table's definition is changed in a structure tab, the counterpart of DataGrip's Modify Table
+dialog. The tree's context menu opens it: Modify Table on a table, Modify Column on a column,
+Modify Index on an index. A tab is opened for the table or for one item of it, which it shows
+first and names in its title (`Modify orders`, `Modify orders.total`); the same target shows the
+same tab again, so several columns or tables can be edited side by side. The tab and its target
+are saved with the session.
+
+The tab has three panes: the table's items in a tree (columns, keys, foreign keys, indexes,
+checks, triggers; added items are tinted as a success, changed ones as information), the chosen
+item's properties beside it, and under both the statements that make the changes, which follow
+every edit. The toolbar adds an item after the chosen one, removes, duplicates and moves it;
+columns move only where the database can reorder them. Execute runs the statements over the
+tab's own connection and reads the table again; Open in Console puts them into the table's
+console instead; Reset drops the changes.
+
+- **Model** (`lib/drivers/structure/table_structure.dart`): `TableStructure` and one class per
+  kind of item. The structure as read is numbered (`numbered()`), every item's `origin` being
+  its number, and the edited copy keeps the numbers: changes are found by origin, so a renamed
+  column is a rename, and SQLite's unnamed constraints are told apart. A renamed column is
+  renamed in the keys, foreign keys and indexes that use it, as the databases do, and items are
+  compared after that renaming, so they are not dropped and created again.
+- **Reading** (`DatabaseConnection.tableStructure`): PostgreSQL from `pg_catalog`, MariaDB from
+  `information_schema` with constant filters only (see [Drivers](002-drivers.md#drivers)),
+  SQLite from the text of its CREATE statements (`sqlite_ddl_parser.dart`), the only place
+  constraint names, check and generated expressions, collations and AUTOINCREMENT are kept.
+- **Writing** (`StructureDialect`, one per `DriverKind`): the statements that turn the table as
+  read into the edited one, and what the database lets the editor show (`StructureFeature`:
+  comments, engine, column order, virtual columns…). First what refers to columns that may
+  change (triggers, foreign keys, checks, indexes, keys), then the table's rename, the columns,
+  and what is added back. An item that only changed its name is renamed where the database can.
+  - PostgreSQL runs the statements in one transaction, which a failure rolls back whole.
+  - MariaDB commits every DDL statement; columns are placed with `FIRST` / `AFTER` as they are
+    reached in the new order, and a statement whose body has semicolons (a trigger) goes between
+    `DELIMITER` lines.
+  - SQLite's ALTER TABLE only renames and adds simple columns. Any other change rebuilds the
+    table as its documentation describes: a new table, the rows copied, the old one dropped,
+    the new one renamed (with `legacy_alter_table` on, or views on the table fail the rename),
+    then its indexes and triggers written again — as read while neither the table nor a column
+    was renamed, otherwise from their fields. It runs in one transaction too.

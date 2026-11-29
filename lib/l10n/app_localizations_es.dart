@@ -1144,4 +1144,187 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'Desfijar todas las pestañas';
+
+  @override
+  String get actionModifyTable => 'Modificar tabla…';
+
+  @override
+  String get actionModifyColumn => 'Modificar columna…';
+
+  @override
+  String get actionModifyIndex => 'Modificar índice…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Modificar $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'columnas';
+
+  @override
+  String get structureFolderKeys => 'claves';
+
+  @override
+  String get structureFolderForeignKeys => 'claves foráneas';
+
+  @override
+  String get structureFolderIndexes => 'índices';
+
+  @override
+  String get structureFolderChecks => 'checks';
+
+  @override
+  String get structureFolderTriggers => 'triggers';
+
+  @override
+  String get structureKindColumn => 'Columna';
+
+  @override
+  String get structureKindKey => 'Clave';
+
+  @override
+  String get structureKindForeignKey => 'Clave foránea';
+
+  @override
+  String get structureKindIndex => 'Índice';
+
+  @override
+  String get structureKindCheck => 'Check';
+
+  @override
+  String get structureKindTrigger => 'Trigger';
+
+  @override
+  String get structureAdd => 'Añadir';
+
+  @override
+  String get structureRemove => 'Quitar';
+
+  @override
+  String get structureDuplicate => 'Duplicar';
+
+  @override
+  String get structureMoveUp => 'Subir';
+
+  @override
+  String get structureMoveDown => 'Bajar';
+
+  @override
+  String get structureUnnamed => 'sin nombre';
+
+  @override
+  String get structureAutoIncrementTag => 'autoincremento';
+
+  @override
+  String get structureName => 'Nombre';
+
+  @override
+  String get structureComment => 'Comentario';
+
+  @override
+  String get structureEngine => 'Motor';
+
+  @override
+  String get structureCollation => 'Intercalación';
+
+  @override
+  String get structureNextAutoIncrement => 'Siguiente autoincremento';
+
+  @override
+  String get structureOptions => 'Opciones';
+
+  @override
+  String get structureDataType => 'Tipo de datos';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Autoincremento';
+
+  @override
+  String get structureColumnKind => 'Tipo de columna';
+
+  @override
+  String get structureColumnKindNormal => 'Normal';
+
+  @override
+  String get structureColumnKindVirtual => 'Generada, virtual';
+
+  @override
+  String get structureColumnKindStored => 'Generada, almacenada';
+
+  @override
+  String get structureDefault => 'Expresión por defecto';
+
+  @override
+  String get structureExpression => 'Expresión';
+
+  @override
+  String get structureHidden => 'Oculta';
+
+  @override
+  String get structureOnUpdate => 'Al actualizar';
+
+  @override
+  String get structureColumns => 'Columnas';
+
+  @override
+  String get structurePrimaryKey => 'Clave primaria';
+
+  @override
+  String get structureUnique => 'Único';
+
+  @override
+  String get structureTargetTable => 'Tabla de destino';
+
+  @override
+  String get structureTargetColumns => 'Columnas de destino';
+
+  @override
+  String get structureOnDelete => 'Al eliminar';
+
+  @override
+  String get structureCondition => 'Condición';
+
+  @override
+  String get structureTiming => 'Momento';
+
+  @override
+  String get structureEvents => 'Eventos';
+
+  @override
+  String get structureForEachRow => 'Para cada fila';
+
+  @override
+  String get structureBody => 'Cuerpo';
+
+  @override
+  String get structureAddColumnTo => 'Añadir una columna';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return 'Quitar $column';
+  }
+
+  @override
+  String get structurePreview => 'Vista previa';
+
+  @override
+  String get structureNoChanges => 'Sin cambios';
+
+  @override
+  String get structureExecute => 'Ejecutar';
+
+  @override
+  String get structureOpenInConsole => 'Abrir en consola';
+
+  @override
+  String get structureReset => 'Restablecer';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'No se pudo conectar: $error';
+  }
 }

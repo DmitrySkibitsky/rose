@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/database_connection.dart';
 import '../drivers/schema.dart';
+import '../drivers/structure/table_structure.dart';
 import 'connection_providers.dart';
 import 'profiles.dart';
 
@@ -58,6 +59,12 @@ class SchemaReader {
     'describe $schema.$name',
     () => _connection.describeTable(name, schema: schema),
   );
+
+  Future<TableStructure> tableStructure(String name, {String? schema}) =>
+      _serial(
+        'structure of $schema.$name',
+        () => _connection.tableStructure(name, schema: schema),
+      );
 
   Future<String> tableDdl(String name, {String? schema}) => _serial(
     'DDL of $schema.$name',

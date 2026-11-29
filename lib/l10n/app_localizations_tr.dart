@@ -1130,4 +1130,187 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'Tüm sekmelerin sabitlemesini kaldır';
+
+  @override
+  String get actionModifyTable => 'Tabloyu değiştir…';
+
+  @override
+  String get actionModifyColumn => 'Sütunu değiştir…';
+
+  @override
+  String get actionModifyIndex => 'İndeksi değiştir…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Değiştir: $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'sütunlar';
+
+  @override
+  String get structureFolderKeys => 'anahtarlar';
+
+  @override
+  String get structureFolderForeignKeys => 'yabancı anahtarlar';
+
+  @override
+  String get structureFolderIndexes => 'indeksler';
+
+  @override
+  String get structureFolderChecks => 'check kısıtlamaları';
+
+  @override
+  String get structureFolderTriggers => 'tetikleyiciler';
+
+  @override
+  String get structureKindColumn => 'Sütun';
+
+  @override
+  String get structureKindKey => 'Anahtar';
+
+  @override
+  String get structureKindForeignKey => 'Yabancı anahtar';
+
+  @override
+  String get structureKindIndex => 'İndeks';
+
+  @override
+  String get structureKindCheck => 'Check';
+
+  @override
+  String get structureKindTrigger => 'Tetikleyici';
+
+  @override
+  String get structureAdd => 'Ekle';
+
+  @override
+  String get structureRemove => 'Kaldır';
+
+  @override
+  String get structureDuplicate => 'Çoğalt';
+
+  @override
+  String get structureMoveUp => 'Yukarı taşı';
+
+  @override
+  String get structureMoveDown => 'Aşağı taşı';
+
+  @override
+  String get structureUnnamed => 'adsız';
+
+  @override
+  String get structureAutoIncrementTag => 'otomatik artış';
+
+  @override
+  String get structureName => 'Ad';
+
+  @override
+  String get structureComment => 'Yorum';
+
+  @override
+  String get structureEngine => 'Motor';
+
+  @override
+  String get structureCollation => 'Harmanlama';
+
+  @override
+  String get structureNextAutoIncrement => 'Sonraki otomatik artış';
+
+  @override
+  String get structureOptions => 'Seçenekler';
+
+  @override
+  String get structureDataType => 'Veri türü';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Otomatik artış';
+
+  @override
+  String get structureColumnKind => 'Sütun türü';
+
+  @override
+  String get structureColumnKindNormal => 'Normal';
+
+  @override
+  String get structureColumnKindVirtual => 'Üretilmiş, sanal';
+
+  @override
+  String get structureColumnKindStored => 'Üretilmiş, saklanan';
+
+  @override
+  String get structureDefault => 'Varsayılan ifade';
+
+  @override
+  String get structureExpression => 'İfade';
+
+  @override
+  String get structureHidden => 'Gizli';
+
+  @override
+  String get structureOnUpdate => 'Güncellemede';
+
+  @override
+  String get structureColumns => 'Sütunlar';
+
+  @override
+  String get structurePrimaryKey => 'Birincil anahtar';
+
+  @override
+  String get structureUnique => 'Benzersiz';
+
+  @override
+  String get structureTargetTable => 'Hedef tablo';
+
+  @override
+  String get structureTargetColumns => 'Hedef sütunlar';
+
+  @override
+  String get structureOnDelete => 'Silmede';
+
+  @override
+  String get structureCondition => 'Koşul';
+
+  @override
+  String get structureTiming => 'Zamanlama';
+
+  @override
+  String get structureEvents => 'Olaylar';
+
+  @override
+  String get structureForEachRow => 'Her satır için';
+
+  @override
+  String get structureBody => 'Gövde';
+
+  @override
+  String get structureAddColumnTo => 'Sütun ekle';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return '$column kaldır';
+  }
+
+  @override
+  String get structurePreview => 'Önizleme';
+
+  @override
+  String get structureNoChanges => 'Değişiklik yok';
+
+  @override
+  String get structureExecute => 'Çalıştır';
+
+  @override
+  String get structureOpenInConsole => 'Konsolda aç';
+
+  @override
+  String get structureReset => 'Sıfırla';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Bağlanılamadı: $error';
+  }
 }

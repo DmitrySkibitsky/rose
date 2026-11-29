@@ -31,7 +31,14 @@ enum Pane {
 
   /// The width of the Record and Value panel beside a result's grid;
   /// every result shares it.
-  resultSidePanel;
+  resultSidePanel,
+
+  /// The width of the tree in a structure tab; every one shares it.
+  structureTree,
+
+  /// The height of the statements' preview in a structure tab; every one
+  /// shares it.
+  structurePreview;
 
   String get _storageKey => 'pane_size.$name';
 

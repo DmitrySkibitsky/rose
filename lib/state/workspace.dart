@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/connection_profile.dart';
+import '../drivers/structure/table_structure.dart';
 import '../storage/app_database.dart';
 import 'profiles.dart';
 import 'query_tab.dart';
 import 'session.dart';
 
-/// An open tab: a query console, a table's data or the settings.
+/// An open tab: a query console, a table's data, a table's structure or
+/// the settings.
 sealed class WorkspaceTab {
   const WorkspaceTab({required this.id});
 
@@ -83,6 +85,52 @@ final class TableTab extends ConnectionTab {
 
   @override
   String get title => schema == null ? table : '$schema.$table';
+}
+
+/// The item of a table a structure tab was opened for.
+typedef StructureTarget = ({StructureKind kind, String name});
+
+/// A table's structure editor, opened for the table or for one of its
+/// items, which it shows first. The tab's query tab ([queryTabProvider])
+/// runs its changes.
+final class StructureTab extends ConnectionTab {
+  const StructureTab({
+    required super.id,
+    required super.profile,
+    required this.table,
+    this.schema,
+    this.target,
+  });
+
+  final String table;
+  final String? schema;
+
+  /// Null for the table itself.
+  final StructureTarget? target;
+
+  @override
+  String get title => [?schema, table, ?target?.name].join('.');
+
+  StructureTab copyWith({String? table, StructureTarget? Function()? target}) =>
+      StructureTab(
+        id: id,
+        profile: profile,
+        table: table ?? this.table,
+        schema: schema,
+        target: target == null ? this.target : target(),
+      );
+}
+
+/// [target] as the session saves it.
+String? encodeStructureTarget(StructureTarget? target) =>
+    target == null ? null : '${target.kind.name}:${target.name}';
+
+StructureTarget? decodeStructureTarget(String? text) {
+  if (text == null) return null;
+  final colon = text.indexOf(':');
+  if (colon < 0) return null;
+  final kind = StructureKind.values.asNameMap()[text.substring(0, colon)];
+  return kind == null ? null : (kind: kind, name: text.substring(colon + 1));
 }
 
 /// The id of the query tab ([queryTabProvider]) of a console that is a
@@ -278,10 +326,19 @@ class WorkspaceNotifier extends Notifier<Workspace> {
           table: saved.table!,
           schema: saved.schema,
         ),
+      SessionTabKind.structure when profile != null && saved.table != null =>
+        StructureTab(
+          id: saved.id,
+          profile: profile,
+          table: saved.table!,
+          schema: saved.schema,
+          target: decodeStructureTarget(saved.target),
+        ),
       SessionTabKind.settings => SettingsTab(id: saved.id),
       SessionTabKind.console ||
       SessionTabKind.table ||
-      SessionTabKind.queryConsole => null,
+      SessionTabKind.queryConsole ||
+      SessionTabKind.structure => null,
     };
   }
 
@@ -324,6 +381,15 @@ class WorkspaceNotifier extends Notifier<Workspace> {
           profileId: profile.id,
           table: table,
           schema: schema,
+          pinned: pinned,
+        ),
+        StructureTab(:final profile, :final table, :final schema) => SessionTab(
+          id: tab.id,
+          kind: SessionTabKind.structure,
+          profileId: profile.id,
+          table: table,
+          schema: schema,
+          target: encodeStructureTarget(tab.target),
           pinned: pinned,
         ),
         SettingsTab() => SessionTab(
@@ -370,6 +436,57 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     );
     state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
+  }
+
+  /// Shows the structure of [table], with [target] chosen in it; a tab
+  /// already open for the same table and target is reused.
+  StructureTab openStructure(
+    ConnectionProfile profile,
+    String table, {
+    String? schema,
+    StructureTarget? target,
+  }) {
+    final existing = state.tabs
+        .whereType<StructureTab>()
+        .where(
+          (t) =>
+              t.profile.id == profile.id &&
+              t.table == table &&
+              t.schema == schema &&
+              t.target == target,
+        )
+        .firstOrNull;
+    if (existing != null) {
+      activate(existing.id);
+      return existing;
+    }
+    final tab = StructureTab(
+      id: _nextId(),
+      profile: profile,
+      table: table,
+      schema: schema,
+      target: target,
+    );
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
+    return tab;
+  }
+
+  /// Points structure tab [id] at what its table and target are called
+  /// after its changes ran.
+  void retargetStructure(
+    String id, {
+    required String table,
+    required StructureTarget? target,
+  }) {
+    state = state._copyWith(
+      tabs: [
+        for (final t in state.tabs)
+          if (t is StructureTab && t.id == id)
+            t.copyWith(table: table, target: () => target)
+          else
+            t,
+      ],
+    );
   }
 
   /// Shows the query console of [table], opening it if it is not.
@@ -567,6 +684,11 @@ class WorkspaceNotifier extends Notifier<Workspace> {
           a.schema == b.schema,
     (ConsoleTab a, ConsoleTab b) =>
       a.target != null && a.profile.id == b.profile.id && a.target == b.target,
+    (StructureTab a, StructureTab b) =>
+      a.profile.id == b.profile.id &&
+          a.table == b.table &&
+          a.schema == b.schema &&
+          a.target == b.target,
     (SettingsTab(), SettingsTab()) => true,
     _ => false,
   };

@@ -1144,4 +1144,187 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'Alle Tabs lösen';
+
+  @override
+  String get actionModifyTable => 'Tabelle ändern…';
+
+  @override
+  String get actionModifyColumn => 'Spalte ändern…';
+
+  @override
+  String get actionModifyIndex => 'Index ändern…';
+
+  @override
+  String structureTabTitle(String name) {
+    return '$name ändern';
+  }
+
+  @override
+  String get structureFolderColumns => 'spalten';
+
+  @override
+  String get structureFolderKeys => 'schlüssel';
+
+  @override
+  String get structureFolderForeignKeys => 'fremdschlüssel';
+
+  @override
+  String get structureFolderIndexes => 'indizes';
+
+  @override
+  String get structureFolderChecks => 'checks';
+
+  @override
+  String get structureFolderTriggers => 'trigger';
+
+  @override
+  String get structureKindColumn => 'Spalte';
+
+  @override
+  String get structureKindKey => 'Schlüssel';
+
+  @override
+  String get structureKindForeignKey => 'Fremdschlüssel';
+
+  @override
+  String get structureKindIndex => 'Index';
+
+  @override
+  String get structureKindCheck => 'Check';
+
+  @override
+  String get structureKindTrigger => 'Trigger';
+
+  @override
+  String get structureAdd => 'Hinzufügen';
+
+  @override
+  String get structureRemove => 'Entfernen';
+
+  @override
+  String get structureDuplicate => 'Duplizieren';
+
+  @override
+  String get structureMoveUp => 'Nach oben';
+
+  @override
+  String get structureMoveDown => 'Nach unten';
+
+  @override
+  String get structureUnnamed => 'unbenannt';
+
+  @override
+  String get structureAutoIncrementTag => 'auto increment';
+
+  @override
+  String get structureName => 'Name';
+
+  @override
+  String get structureComment => 'Kommentar';
+
+  @override
+  String get structureEngine => 'Engine';
+
+  @override
+  String get structureCollation => 'Kollation';
+
+  @override
+  String get structureNextAutoIncrement => 'Nächster Auto-Increment-Wert';
+
+  @override
+  String get structureOptions => 'Optionen';
+
+  @override
+  String get structureDataType => 'Datentyp';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Auto increment';
+
+  @override
+  String get structureColumnKind => 'Spaltenart';
+
+  @override
+  String get structureColumnKindNormal => 'Normal';
+
+  @override
+  String get structureColumnKindVirtual => 'Generiert, virtuell';
+
+  @override
+  String get structureColumnKindStored => 'Generiert, gespeichert';
+
+  @override
+  String get structureDefault => 'Standardausdruck';
+
+  @override
+  String get structureExpression => 'Ausdruck';
+
+  @override
+  String get structureHidden => 'Versteckt';
+
+  @override
+  String get structureOnUpdate => 'Bei Aktualisierung';
+
+  @override
+  String get structureColumns => 'Spalten';
+
+  @override
+  String get structurePrimaryKey => 'Primärschlüssel';
+
+  @override
+  String get structureUnique => 'Eindeutig';
+
+  @override
+  String get structureTargetTable => 'Zieltabelle';
+
+  @override
+  String get structureTargetColumns => 'Zielspalten';
+
+  @override
+  String get structureOnDelete => 'Bei Löschung';
+
+  @override
+  String get structureCondition => 'Bedingung';
+
+  @override
+  String get structureTiming => 'Zeitpunkt';
+
+  @override
+  String get structureEvents => 'Ereignisse';
+
+  @override
+  String get structureForEachRow => 'Für jede Zeile';
+
+  @override
+  String get structureBody => 'Rumpf';
+
+  @override
+  String get structureAddColumnTo => 'Spalte hinzufügen';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return '$column entfernen';
+  }
+
+  @override
+  String get structurePreview => 'Vorschau';
+
+  @override
+  String get structureNoChanges => 'Keine Änderungen';
+
+  @override
+  String get structureExecute => 'Ausführen';
+
+  @override
+  String get structureOpenInConsole => 'In Konsole öffnen';
+
+  @override
+  String get structureReset => 'Zurücksetzen';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Verbindung fehlgeschlagen: $error';
+  }
 }

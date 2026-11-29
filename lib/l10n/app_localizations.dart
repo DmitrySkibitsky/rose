@@ -2013,6 +2013,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unpin All Tabs'**
   String get tabMenuUnpinAll;
+
+  /// Context menu item of a table in the database tree: opens the table's structure editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify Table…'**
+  String get actionModifyTable;
+
+  /// Context menu item of a column in the database tree: opens the table's structure editor at the column.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify Column…'**
+  String get actionModifyColumn;
+
+  /// Context menu item of an index in the database tree: opens the table's structure editor at the index.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify Index…'**
+  String get actionModifyIndex;
+
+  /// Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify {name}'**
+  String structureTabTitle(String name);
+
+  /// Folder of a table's columns in the structure editor's tree.
+  ///
+  /// In en, this message translates to:
+  /// **'columns'**
+  String get structureFolderColumns;
+
+  /// Folder of a table's primary and unique keys in the structure editor's tree.
+  ///
+  /// In en, this message translates to:
+  /// **'keys'**
+  String get structureFolderKeys;
+
+  /// Folder of a table's foreign keys in the structure editor's tree.
+  ///
+  /// In en, this message translates to:
+  /// **'foreign keys'**
+  String get structureFolderForeignKeys;
+
+  /// Folder of a table's indexes in the structure editor's tree.
+  ///
+  /// In en, this message translates to:
+  /// **'indexes'**
+  String get structureFolderIndexes;
+
+  /// Folder of a table's check constraints in the structure editor's tree.
+  ///
+  /// In en, this message translates to:
+  /// **'checks'**
+  String get structureFolderChecks;
+
+  /// Folder of a table's triggers in the structure editor's tree.
+  ///
+  /// In en, this message translates to:
+  /// **'triggers'**
+  String get structureFolderTriggers;
+
+  /// An item of the structure editor's Add menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get structureKindColumn;
+
+  /// An item of the structure editor's Add menu: a primary or unique key.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get structureKindKey;
+
+  /// An item of the structure editor's Add menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign Key'**
+  String get structureKindForeignKey;
+
+  /// An item of the structure editor's Add menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Index'**
+  String get structureKindIndex;
+
+  /// An item of the structure editor's Add menu: a check constraint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get structureKindCheck;
+
+  /// An item of the structure editor's Add menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger'**
+  String get structureKindTrigger;
+
+  /// Tooltip of the structure editor's button that adds a column, key, index…
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get structureAdd;
+
+  /// Tooltip of the structure editor's button that removes the selected item.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get structureRemove;
+
+  /// Tooltip of the structure editor's button that copies the selected item.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get structureDuplicate;
+
+  /// Tooltip of the structure editor's button that moves the selected item up.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Up'**
+  String get structureMoveUp;
+
+  /// Tooltip of the structure editor's button that moves the selected item down.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Down'**
+  String get structureMoveDown;
+
+  /// Shown in the structure editor's tree for a constraint without a name.
+  ///
+  /// In en, this message translates to:
+  /// **'unnamed'**
+  String get structureUnnamed;
+
+  /// Shown after a column's type in the structure editor's tree when its values are numbered automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'auto increment'**
+  String get structureAutoIncrementTag;
+
+  /// Field label in the structure editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get structureName;
+
+  /// Field label in the structure editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get structureComment;
+
+  /// Field label in the structure editor: a MariaDB table's storage engine.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get structureEngine;
+
+  /// Field label in the structure editor: how text is compared and sorted.
+  ///
+  /// In en, this message translates to:
+  /// **'Collation'**
+  String get structureCollation;
+
+  /// Field label in the structure editor: the next value a MariaDB table's auto increment column gets.
+  ///
+  /// In en, this message translates to:
+  /// **'Next auto increment'**
+  String get structureNextAutoIncrement;
+
+  /// Field label in the structure editor: what follows the column list of a SQLite table, such as STRICT.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get structureOptions;
+
+  /// Field label in the structure editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Data type'**
+  String get structureDataType;
+
+  /// Checkbox label in the structure editor: the column does not accept NULL.
+  ///
+  /// In en, this message translates to:
+  /// **'Not null'**
+  String get structureNotNull;
+
+  /// Checkbox label in the structure editor: the column's values are numbered automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto increment'**
+  String get structureAutoIncrement;
+
+  /// Field label in the structure editor: an ordinary or a generated column.
+  ///
+  /// In en, this message translates to:
+  /// **'Column kind'**
+  String get structureColumnKind;
+
+  /// A column kind in the structure editor: values are written into it.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get structureColumnKindNormal;
+
+  /// A column kind in the structure editor: computed from an expression when read.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated, virtual'**
+  String get structureColumnKindVirtual;
+
+  /// A column kind in the structure editor: computed from an expression when written, and stored.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated, stored'**
+  String get structureColumnKindStored;
+
+  /// Field label in the structure editor: a column's default value as SQL.
+  ///
+  /// In en, this message translates to:
+  /// **'Default expression'**
+  String get structureDefault;
+
+  /// Field label in the structure editor: a generated column's or a check's expression.
+  ///
+  /// In en, this message translates to:
+  /// **'Expression'**
+  String get structureExpression;
+
+  /// Checkbox label in the structure editor: the column is left out of SELECT * (MariaDB's INVISIBLE).
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get structureHidden;
+
+  /// Field label in the structure editor: what a column or a foreign key does when its row is updated.
+  ///
+  /// In en, this message translates to:
+  /// **'On update'**
+  String get structureOnUpdate;
+
+  /// Field label in the structure editor: the columns of a key, an index or a foreign key.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get structureColumns;
+
+  /// Checkbox label in the structure editor: the key is the table's primary key.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary key'**
+  String get structurePrimaryKey;
+
+  /// Checkbox label in the structure editor: the index allows no duplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Unique'**
+  String get structureUnique;
+
+  /// Field label in the structure editor: the table a foreign key refers to.
+  ///
+  /// In en, this message translates to:
+  /// **'Target table'**
+  String get structureTargetTable;
+
+  /// Field label in the structure editor: the columns a foreign key refers to.
+  ///
+  /// In en, this message translates to:
+  /// **'Target columns'**
+  String get structureTargetColumns;
+
+  /// Field label in the structure editor: what a foreign key does when the referenced row is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'On delete'**
+  String get structureOnDelete;
+
+  /// Field label in the structure editor: a trigger's WHEN condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get structureCondition;
+
+  /// Field label in the structure editor: whether a trigger fires before or after the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get structureTiming;
+
+  /// Field label in the structure editor: the changes a trigger fires on.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get structureEvents;
+
+  /// Checkbox label in the structure editor: the trigger fires once per row, not once per statement.
+  ///
+  /// In en, this message translates to:
+  /// **'For each row'**
+  String get structureForEachRow;
+
+  /// Field label in the structure editor: what a trigger does.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get structureBody;
+
+  /// Tooltip of the button that adds a column to a key's, an index's or a foreign key's column list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a column'**
+  String get structureAddColumnTo;
+
+  /// Tooltip of the button that removes a column from a key's, an index's or a foreign key's column list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {column}'**
+  String structureRemoveColumnFrom(String column);
+
+  /// Title of the structure editor's pane with the statements that make the changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get structurePreview;
+
+  /// Shown in the structure editor's preview while nothing was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes'**
+  String get structureNoChanges;
+
+  /// Button of the structure editor: runs the statements that make the changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Execute'**
+  String get structureExecute;
+
+  /// Button of the structure editor: puts the statements into the table's console instead of running them.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Console'**
+  String get structureOpenInConsole;
+
+  /// Button of the structure editor: drops the changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get structureReset;
+
+  /// Shown in the structure editor when the connection that runs the changes failed to open.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect: {error}'**
+  String structureConnectFailed(String error);
 }
 
 class _AppLocalizationsDelegate

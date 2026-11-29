@@ -24,6 +24,8 @@ import 'package:rosebase/features/editor/sql_editor.dart';
 import 'package:rosebase/features/editor/sql_highlight.dart';
 import 'package:rosebase/features/editor/statement_marks.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
+import 'package:rosebase/features/structure/structure_view.dart';
+import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/features/explorer/schema_picker.dart';
 import 'package:rosebase/features/query/rows_toolbar.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
@@ -3831,6 +3833,71 @@ void main() {
         await tester.pumpAndSettle();
         expect(isSelected('people'), isTrue);
         expect(isSelected('shop.sqlite'), isFalse);
+      });
+
+      testDesktop('a column\'s menu opens its table\'s structure at the '
+          'column, whose rename shows as a statement', (tester) async {
+        fake.structures = const {
+          'people': TableStructure(
+            name: 'people',
+            columns: [
+              ColumnDef(name: 'id', type: 'INTEGER', notNull: true),
+              ColumnDef(name: 'name', type: 'TEXT'),
+            ],
+            keys: [
+              KeyDef(name: '', primary: true, columns: ['id']),
+            ],
+          ),
+        };
+        final container = await pumpApp(tester);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(treeExpanders().first);
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(inTree('name'), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Modify Column…'));
+        await tester.pumpAndSettle();
+
+        final tab = container.read(workspaceProvider).active;
+        expect(
+          tab,
+          isA<StructureTab>().having((t) => t.target, 'target', (
+            kind: StructureKind.column,
+            name: 'name',
+          )),
+        );
+        expect(find.text('Modify people.name'), findsOneWidget);
+        final view = find.byType(StructureView);
+        expect(
+          find.descendant(of: view, matching: find.text('No changes')),
+          findsOneWidget,
+        );
+
+        await tester.enterText(
+          find.descendant(
+            of: view,
+            matching: find.widgetWithText(TextField, 'name'),
+          ),
+          'full_name',
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is SelectableText &&
+                w.textSpan!.toPlainText() ==
+                    'ALTER TABLE "people" RENAME COLUMN "name" TO "full_name";',
+          ),
+          findsOneWidget,
+        );
+
+        // The same column's menu again shows the same tab.
+        await tester.tap(inTree('name'), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Modify Column…'));
+        await tester.pumpAndSettle();
+        expect(container.read(workspaceProvider).tabs, hasLength(2));
       });
 
       testDesktop('arrows walk the tree, opening and closing nodes', (

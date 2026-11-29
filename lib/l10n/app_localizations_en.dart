@@ -1128,4 +1128,187 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'Unpin All Tabs';
+
+  @override
+  String get actionModifyTable => 'Modify Table…';
+
+  @override
+  String get actionModifyColumn => 'Modify Column…';
+
+  @override
+  String get actionModifyIndex => 'Modify Index…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Modify $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'columns';
+
+  @override
+  String get structureFolderKeys => 'keys';
+
+  @override
+  String get structureFolderForeignKeys => 'foreign keys';
+
+  @override
+  String get structureFolderIndexes => 'indexes';
+
+  @override
+  String get structureFolderChecks => 'checks';
+
+  @override
+  String get structureFolderTriggers => 'triggers';
+
+  @override
+  String get structureKindColumn => 'Column';
+
+  @override
+  String get structureKindKey => 'Key';
+
+  @override
+  String get structureKindForeignKey => 'Foreign Key';
+
+  @override
+  String get structureKindIndex => 'Index';
+
+  @override
+  String get structureKindCheck => 'Check';
+
+  @override
+  String get structureKindTrigger => 'Trigger';
+
+  @override
+  String get structureAdd => 'Add';
+
+  @override
+  String get structureRemove => 'Remove';
+
+  @override
+  String get structureDuplicate => 'Duplicate';
+
+  @override
+  String get structureMoveUp => 'Move Up';
+
+  @override
+  String get structureMoveDown => 'Move Down';
+
+  @override
+  String get structureUnnamed => 'unnamed';
+
+  @override
+  String get structureAutoIncrementTag => 'auto increment';
+
+  @override
+  String get structureName => 'Name';
+
+  @override
+  String get structureComment => 'Comment';
+
+  @override
+  String get structureEngine => 'Engine';
+
+  @override
+  String get structureCollation => 'Collation';
+
+  @override
+  String get structureNextAutoIncrement => 'Next auto increment';
+
+  @override
+  String get structureOptions => 'Options';
+
+  @override
+  String get structureDataType => 'Data type';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Auto increment';
+
+  @override
+  String get structureColumnKind => 'Column kind';
+
+  @override
+  String get structureColumnKindNormal => 'Normal';
+
+  @override
+  String get structureColumnKindVirtual => 'Generated, virtual';
+
+  @override
+  String get structureColumnKindStored => 'Generated, stored';
+
+  @override
+  String get structureDefault => 'Default expression';
+
+  @override
+  String get structureExpression => 'Expression';
+
+  @override
+  String get structureHidden => 'Hidden';
+
+  @override
+  String get structureOnUpdate => 'On update';
+
+  @override
+  String get structureColumns => 'Columns';
+
+  @override
+  String get structurePrimaryKey => 'Primary key';
+
+  @override
+  String get structureUnique => 'Unique';
+
+  @override
+  String get structureTargetTable => 'Target table';
+
+  @override
+  String get structureTargetColumns => 'Target columns';
+
+  @override
+  String get structureOnDelete => 'On delete';
+
+  @override
+  String get structureCondition => 'Condition';
+
+  @override
+  String get structureTiming => 'Timing';
+
+  @override
+  String get structureEvents => 'Events';
+
+  @override
+  String get structureForEachRow => 'For each row';
+
+  @override
+  String get structureBody => 'Body';
+
+  @override
+  String get structureAddColumnTo => 'Add a column';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return 'Remove $column';
+  }
+
+  @override
+  String get structurePreview => 'Preview';
+
+  @override
+  String get structureNoChanges => 'No changes';
+
+  @override
+  String get structureExecute => 'Execute';
+
+  @override
+  String get structureOpenInConsole => 'Open in Console';
+
+  @override
+  String get structureReset => 'Reset';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Could not connect: $error';
+  }
 }

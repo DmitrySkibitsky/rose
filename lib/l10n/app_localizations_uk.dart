@@ -1146,4 +1146,187 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'Відкріпити всі вкладки';
+
+  @override
+  String get actionModifyTable => 'Змінити таблицю…';
+
+  @override
+  String get actionModifyColumn => 'Змінити стовпець…';
+
+  @override
+  String get actionModifyIndex => 'Змінити індекс…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Зміна $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'стовпці';
+
+  @override
+  String get structureFolderKeys => 'ключі';
+
+  @override
+  String get structureFolderForeignKeys => 'зовнішні ключі';
+
+  @override
+  String get structureFolderIndexes => 'індекси';
+
+  @override
+  String get structureFolderChecks => 'перевірки';
+
+  @override
+  String get structureFolderTriggers => 'тригери';
+
+  @override
+  String get structureKindColumn => 'Стовпець';
+
+  @override
+  String get structureKindKey => 'Ключ';
+
+  @override
+  String get structureKindForeignKey => 'Зовнішній ключ';
+
+  @override
+  String get structureKindIndex => 'Індекс';
+
+  @override
+  String get structureKindCheck => 'Перевірка';
+
+  @override
+  String get structureKindTrigger => 'Тригер';
+
+  @override
+  String get structureAdd => 'Додати';
+
+  @override
+  String get structureRemove => 'Вилучити';
+
+  @override
+  String get structureDuplicate => 'Дублювати';
+
+  @override
+  String get structureMoveUp => 'Перемістити вгору';
+
+  @override
+  String get structureMoveDown => 'Перемістити вниз';
+
+  @override
+  String get structureUnnamed => 'без назви';
+
+  @override
+  String get structureAutoIncrementTag => 'автоінкремент';
+
+  @override
+  String get structureName => 'Назва';
+
+  @override
+  String get structureComment => 'Коментар';
+
+  @override
+  String get structureEngine => 'Рушій';
+
+  @override
+  String get structureCollation => 'Порівняння';
+
+  @override
+  String get structureNextAutoIncrement => 'Наступний автоінкремент';
+
+  @override
+  String get structureOptions => 'Параметри';
+
+  @override
+  String get structureDataType => 'Тип даних';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Автоінкремент';
+
+  @override
+  String get structureColumnKind => 'Вид стовпця';
+
+  @override
+  String get structureColumnKindNormal => 'Звичайний';
+
+  @override
+  String get structureColumnKindVirtual => 'Обчислюваний, віртуальний';
+
+  @override
+  String get structureColumnKindStored => 'Обчислюваний, збережений';
+
+  @override
+  String get structureDefault => 'Значення за замовчуванням';
+
+  @override
+  String get structureExpression => 'Вираз';
+
+  @override
+  String get structureHidden => 'Прихований';
+
+  @override
+  String get structureOnUpdate => 'Під час оновлення';
+
+  @override
+  String get structureColumns => 'Стовпці';
+
+  @override
+  String get structurePrimaryKey => 'Первинний ключ';
+
+  @override
+  String get structureUnique => 'Унікальний';
+
+  @override
+  String get structureTargetTable => 'Цільова таблиця';
+
+  @override
+  String get structureTargetColumns => 'Цільові стовпці';
+
+  @override
+  String get structureOnDelete => 'Під час видалення';
+
+  @override
+  String get structureCondition => 'Умова';
+
+  @override
+  String get structureTiming => 'Момент';
+
+  @override
+  String get structureEvents => 'Події';
+
+  @override
+  String get structureForEachRow => 'Для кожного рядка';
+
+  @override
+  String get structureBody => 'Тіло';
+
+  @override
+  String get structureAddColumnTo => 'Додати стовпець';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return 'Прибрати $column';
+  }
+
+  @override
+  String get structurePreview => 'Попередній перегляд';
+
+  @override
+  String get structureNoChanges => 'Немає змін';
+
+  @override
+  String get structureExecute => 'Виконати';
+
+  @override
+  String get structureOpenInConsole => 'Відкрити в консолі';
+
+  @override
+  String get structureReset => 'Скинути';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Не вдалося під\'єднатися: $error';
+  }
 }

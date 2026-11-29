@@ -38,6 +38,9 @@ enum SessionTabKind {
 
   /// The query console of [SessionTab.table].
   queryConsole,
+
+  /// The structure of [SessionTab.table].
+  structure,
 }
 
 /// A tab left open, to open again in the next session. A console's text is
@@ -51,6 +54,7 @@ class SessionTab {
     this.number,
     this.table,
     this.schema,
+    this.target,
     this.pinned = false,
   });
 
@@ -62,6 +66,10 @@ class SessionTab {
   final int? number;
   final String? table;
   final String? schema;
+
+  /// What a structure tab was opened for in its table, as
+  /// `kind:name`; null for the table.
+  final String? target;
   final bool pinned;
 }
 
@@ -153,6 +161,7 @@ class AppDatabase {
     // Unused: databases it ran on keep their migration count in step.
     'ALTER TABLE session_tabs ADD COLUMN owner_tab TEXT;',
     'ALTER TABLE session_tabs ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;',
+    'ALTER TABLE session_tabs ADD COLUMN target TEXT;',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -303,8 +312,8 @@ class AppDatabase {
   /// are skipped.
   List<SessionTab> sessionTabs() => [
     for (final row in _db.select(
-      'SELECT id, kind, profile_id, number, table_name, schema_name, pinned '
-      'FROM session_tabs ORDER BY position',
+      'SELECT id, kind, profile_id, number, table_name, schema_name, '
+      'target, pinned FROM session_tabs ORDER BY position',
     ))
       if (SessionTabKind.values.asNameMap()[row['kind']] case final kind?)
         SessionTab(
@@ -314,6 +323,7 @@ class AppDatabase {
           number: row['number'] as int?,
           table: row['table_name'] as String?,
           schema: row['schema_name'] as String?,
+          target: row['target'] as String?,
           pinned: row['pinned'] == 1,
         ),
   ];
@@ -333,11 +343,13 @@ class AppDatabase {
       for (final (position, tab) in tabs.indexed) {
         _db.execute(
           'INSERT INTO session_tabs(id, position, kind, profile_id, number, '
-          'table_name, schema_name, pinned) VALUES (?, ?, ?, ?, ?, ?, ?, ?) '
+          'table_name, schema_name, target, pinned) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) '
           'ON CONFLICT(id) DO UPDATE SET position = excluded.position, '
           'kind = excluded.kind, profile_id = excluded.profile_id, '
           'number = excluded.number, table_name = excluded.table_name, '
-          'schema_name = excluded.schema_name, pinned = excluded.pinned',
+          'schema_name = excluded.schema_name, target = excluded.target, '
+          'pinned = excluded.pinned',
           [
             tab.id,
             position,
@@ -346,6 +358,7 @@ class AppDatabase {
             tab.number,
             tab.table,
             tab.schema,
+            tab.target,
             tab.pinned ? 1 : 0,
           ],
         );

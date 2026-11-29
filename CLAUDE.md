@@ -65,6 +65,10 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Pending edits live beside the rows (`EditedTable` in `lib/core/table_edits.dart`), never in
   the fetched columns; the grid only tints cells and opens a cell editor. Design and the
   one-row-per-statement rule: `docs/architecture/005-editing.md#editing-data`.
+- A table's definition is changed in a `StructureTab`: `TableStructure` (`lib/drivers/structure/`)
+  numbers the items as read and finds changes by that `origin`, never by name; each `DriverKind`
+  has a `StructureDialect` that writes the statements. SQLite's definitions are read from its
+  CREATE text (`sqlite_ddl_parser.dart`). Design: `docs/architecture/005-editing.md#editing-structure`.
 - The cell editor is outside the grid's `Focus`: key events bubble up the focus chain, and the
   grid's arrow keys would otherwise take them from the text field.
 - `paints` matchers: a `Paint` keeps its colour as float32, so compare `color.toARGB32()`, not

@@ -7,7 +7,7 @@ decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 - [Drivers and storage](002-drivers.md): Drivers, Connections and profiles, Local storage
 - [App state](003-state.md): State: Riverpod, Tabs, Session, Pane sizes, Settings
 - [Interface](004-interface.md): Visual style, Localization, Commands and shortcuts, SQL editor
-- [Editing data](005-editing.md): Editing data
+- [Editing data](005-editing.md): Editing data, Editing structure
 
 ## UI/UX reference: DataGrip
 

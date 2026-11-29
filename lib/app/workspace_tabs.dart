@@ -13,6 +13,7 @@ import '../features/query/table_data_view.dart';
 import '../features/results/export_result.dart';
 import '../features/search/speed_search.dart';
 import '../features/settings/settings_page.dart';
+import '../features/structure/structure_view.dart';
 import '../grid/move_flash.dart';
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
@@ -47,6 +48,8 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
         TableConsole.ddl || TableConsole.changes => tab.title,
       },
     ConsoleTab(:final title) => title,
+    StructureTab(table: final name, :final schema, :final target) =>
+      l.structureTabTitle([table(tab, name, schema), ?target?.name].join('.')),
     SettingsTab() => l.settingsTabTitle,
   };
 }
@@ -284,6 +287,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
           view: switch (tab) {
             ConsoleTab() => ConsoleView(tab: tab),
             TableTab() => TableDataView(tab: tab),
+            StructureTab() => StructureView(tab: tab),
             SettingsTab() => SettingsPage(tab: tab),
           },
         );
@@ -1103,6 +1107,7 @@ class _TabTile extends ConsumerWidget {
                     switch (tab) {
                       ConsoleTab() => Icons.terminal,
                       TableTab() => Icons.table_chart_outlined,
+                      StructureTab() => Icons.edit_note,
                       SettingsTab() => Icons.settings_outlined,
                     },
                     size: 15,
@@ -1243,7 +1248,7 @@ Future<void> showTabMenu(
     ] else
       _TabAction.pin,
     _TabAction.reopenClosed,
-    if (tab is ConnectionTab) _TabAction.export,
+    if (tab is TableTab || tab is ConsoleTab) _TabAction.export,
   ];
   final choice = await showChoiceMenu<_TabAction>(
     context,

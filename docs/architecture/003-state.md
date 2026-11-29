@@ -24,12 +24,13 @@ As built in M3 (`lib/state/`):
 | `appDatabaseProvider` | the local app database; `main` overrides it |
 | `profilesProvider` | saved data sources, most recently used first |
 | `settingsProvider` | interface language, theme, the light and dark colour schemes, the high-contrast mode, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
-| `workspaceProvider` | open tabs (consoles, table data, the settings) and the active one |
+| `workspaceProvider` | open tabs (consoles, table data, table structure, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
+| `structureEditorProvider(tabId)` | a structure tab's table as read and as edited, and the statements between them ([Editing structure](005-editing.md#editing-structure)) |
 | `paneSizesProvider` | the sizes the user dragged the panes to ([Pane sizes](#pane-sizes)) |
 | `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
 | `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |

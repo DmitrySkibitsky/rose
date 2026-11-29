@@ -15,6 +15,7 @@ import '../../app/panel.dart';
 import '../../core/fuzzy_match.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
+import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/profiles.dart';
@@ -439,7 +440,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     ConnectionProfile profile,
     SchemaObject object,
   ) async {
-    final choice = await _showMenu(at, _ObjectAction.values);
+    final choice = await _showMenu(at, [
+      for (final action in _ObjectAction.values)
+        if (action != _ObjectAction.modify ||
+            object.kind == SchemaObjectKind.table)
+          action,
+    ]);
     if (!mounted) return;
     final workspace = ref.read(workspaceProvider.notifier);
     switch (choice) {
@@ -447,9 +453,35 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         break;
       case _ObjectAction.data:
         workspace.openTable(profile, object.name, schema: object.schema);
+      case _ObjectAction.modify:
+        workspace.openStructure(profile, object.name, schema: object.schema);
       case _ObjectAction.console:
         workspace.openConsole(profile);
     }
+  }
+
+  /// The menu of a table's column or index: opens the table's structure
+  /// at it.
+  Future<void> _itemMenu(
+    Offset at,
+    ConnectionProfile profile,
+    SchemaObject table,
+    StructureTarget target,
+  ) async {
+    final action = switch (target.kind) {
+      StructureKind.tableIndex => _ItemAction.modifyIndex,
+      _ => _ItemAction.modifyColumn,
+    };
+    final choice = await _showMenu(at, [action]);
+    if (!mounted || choice == null) return;
+    ref
+        .read(workspaceProvider.notifier)
+        .openStructure(
+          profile,
+          table.name,
+          schema: table.schema,
+          target: target,
+        );
   }
 
   /// A menu at [at], a pointer position on the screen.
@@ -960,11 +992,28 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                 if (column.notNull) context.l10n.treeNotNull,
               ].join(' '),
               nodeKey: columnKey,
+              onSecondaryTap: object.kind == SchemaObjectKind.table
+                  ? (at) => _itemMenu(at, profile, object, (
+                      kind: StructureKind.column,
+                      name: column.name,
+                    ))
+                  : null,
             ),
           );
         }
         if (value.indexes.isNotEmpty) {
-          _addIndexes(rows, key, value.indexes, level + 1);
+          _addIndexes(
+            rows,
+            key,
+            value.indexes,
+            level + 1,
+            onMenu: object.kind == SchemaObjectKind.table
+                ? (at, index) => _itemMenu(at, profile, object, (
+                    kind: StructureKind.tableIndex,
+                    name: index.name,
+                  ))
+                : null,
+          );
         }
       case AsyncError(:final error):
         rows.add(_message(level + 1, '$error', isError: true));
@@ -977,8 +1026,9 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     List<_TreeLine> rows,
     String tableKey,
     List<IndexInfo> indexes,
-    int level,
-  ) {
+    int level, {
+    void Function(Offset at, IndexInfo index)? onMenu,
+  }) {
     final key = '$tableKey/indexes';
     final expanded = _expanded.contains(key);
     rows.add(
@@ -1004,6 +1054,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               '(${index.columns.join(', ')})'
               '${index.unique ? ' ${context.l10n.treeUniqueIndex}' : ''}',
           nodeKey: indexKey,
+          onSecondaryTap: onMenu == null ? null : (at) => onMenu(at, index),
         ),
       );
     }
@@ -1470,12 +1521,25 @@ enum _ProfileAction implements _MenuAction {
 
 enum _ObjectAction implements _MenuAction {
   data,
+  modify,
   console;
 
   @override
   String label(AppLocalizations l) => switch (this) {
     data => l.actionOpenData,
+    modify => l.actionModifyTable,
     console => l.actionOpenConsole,
+  };
+}
+
+enum _ItemAction implements _MenuAction {
+  modifyColumn,
+  modifyIndex;
+
+  @override
+  String label(AppLocalizations l) => switch (this) {
+    modifyColumn => l.actionModifyColumn,
+    modifyIndex => l.actionModifyIndex,
   };
 }
 

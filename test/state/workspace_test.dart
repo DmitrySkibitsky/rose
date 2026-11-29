@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/query_tab.dart';
 import 'package:rosebase/state/workspace.dart';
@@ -58,6 +59,34 @@ void main() {
     expect(state().activeId, first.id);
     workspace().openTable(crm, 'orders');
     expect(state().tabs, hasLength(3));
+  });
+
+  test('a structure tab opens once per table and target, and is restored '
+      'with its target', () {
+    const column = (kind: StructureKind.column, name: 'id');
+    final table = workspace().openStructure(shop, 'orders');
+    final first = workspace().openStructure(shop, 'orders', target: column);
+    final other = workspace().openStructure(
+      shop,
+      'orders',
+      target: (kind: StructureKind.column, name: 'total'),
+    );
+    expect({table.id, first.id, other.id}, hasLength(3));
+    expect(
+      workspace().openStructure(shop, 'orders', target: column).id,
+      first.id,
+    );
+    expect(state().activeId, first.id);
+
+    container.dispose();
+    container = newContainer();
+    final restored = state().tabs.whereType<StructureTab>().toList();
+    expect(restored.map((t) => t.title), [
+      'orders',
+      'orders.id',
+      'orders.total',
+    ]);
+    expect(restored[1].target, column);
   });
 
   group('a table\'s query console', () {

@@ -1143,4 +1143,187 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'Odepnij wszystkie karty';
+
+  @override
+  String get actionModifyTable => 'Modyfikuj tabelę…';
+
+  @override
+  String get actionModifyColumn => 'Modyfikuj kolumnę…';
+
+  @override
+  String get actionModifyIndex => 'Modyfikuj indeks…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Modyfikacja $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'kolumny';
+
+  @override
+  String get structureFolderKeys => 'klucze';
+
+  @override
+  String get structureFolderForeignKeys => 'klucze obce';
+
+  @override
+  String get structureFolderIndexes => 'indeksy';
+
+  @override
+  String get structureFolderChecks => 'checki';
+
+  @override
+  String get structureFolderTriggers => 'wyzwalacze';
+
+  @override
+  String get structureKindColumn => 'Kolumna';
+
+  @override
+  String get structureKindKey => 'Klucz';
+
+  @override
+  String get structureKindForeignKey => 'Klucz obcy';
+
+  @override
+  String get structureKindIndex => 'Indeks';
+
+  @override
+  String get structureKindCheck => 'Check';
+
+  @override
+  String get structureKindTrigger => 'Wyzwalacz';
+
+  @override
+  String get structureAdd => 'Dodaj';
+
+  @override
+  String get structureRemove => 'Usuń';
+
+  @override
+  String get structureDuplicate => 'Duplikuj';
+
+  @override
+  String get structureMoveUp => 'Przenieś w górę';
+
+  @override
+  String get structureMoveDown => 'Przenieś w dół';
+
+  @override
+  String get structureUnnamed => 'bez nazwy';
+
+  @override
+  String get structureAutoIncrementTag => 'autoinkrementacja';
+
+  @override
+  String get structureName => 'Nazwa';
+
+  @override
+  String get structureComment => 'Komentarz';
+
+  @override
+  String get structureEngine => 'Silnik';
+
+  @override
+  String get structureCollation => 'Porównywanie';
+
+  @override
+  String get structureNextAutoIncrement => 'Następna wartość autoinkrementacji';
+
+  @override
+  String get structureOptions => 'Opcje';
+
+  @override
+  String get structureDataType => 'Typ danych';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Autoinkrementacja';
+
+  @override
+  String get structureColumnKind => 'Rodzaj kolumny';
+
+  @override
+  String get structureColumnKindNormal => 'Zwykła';
+
+  @override
+  String get structureColumnKindVirtual => 'Generowana, wirtualna';
+
+  @override
+  String get structureColumnKindStored => 'Generowana, przechowywana';
+
+  @override
+  String get structureDefault => 'Wyrażenie domyślne';
+
+  @override
+  String get structureExpression => 'Wyrażenie';
+
+  @override
+  String get structureHidden => 'Ukryta';
+
+  @override
+  String get structureOnUpdate => 'Przy aktualizacji';
+
+  @override
+  String get structureColumns => 'Kolumny';
+
+  @override
+  String get structurePrimaryKey => 'Klucz główny';
+
+  @override
+  String get structureUnique => 'Unikalny';
+
+  @override
+  String get structureTargetTable => 'Tabela docelowa';
+
+  @override
+  String get structureTargetColumns => 'Kolumny docelowe';
+
+  @override
+  String get structureOnDelete => 'Przy usunięciu';
+
+  @override
+  String get structureCondition => 'Warunek';
+
+  @override
+  String get structureTiming => 'Moment';
+
+  @override
+  String get structureEvents => 'Zdarzenia';
+
+  @override
+  String get structureForEachRow => 'Dla każdego wiersza';
+
+  @override
+  String get structureBody => 'Treść';
+
+  @override
+  String get structureAddColumnTo => 'Dodaj kolumnę';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return 'Usuń $column';
+  }
+
+  @override
+  String get structurePreview => 'Podgląd';
+
+  @override
+  String get structureNoChanges => 'Brak zmian';
+
+  @override
+  String get structureExecute => 'Wykonaj';
+
+  @override
+  String get structureOpenInConsole => 'Otwórz w konsoli';
+
+  @override
+  String get structureReset => 'Resetuj';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Nie udało się połączyć: $error';
+  }
 }

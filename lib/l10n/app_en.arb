@@ -943,5 +943,256 @@
   "tabMenuUnpinAll": "Unpin All Tabs",
   "@tabMenuUnpinAll": {
     "description": "A tab menu item for a pinned tab: unpins every tab."
+  },
+  "actionModifyTable": "Modify Table…",
+  "@actionModifyTable": {
+    "description": "Context menu item of a table in the database tree: opens the table's structure editor."
+  },
+  "actionModifyColumn": "Modify Column…",
+  "@actionModifyColumn": {
+    "description": "Context menu item of a column in the database tree: opens the table's structure editor at the column."
+  },
+  "actionModifyIndex": "Modify Index…",
+  "@actionModifyIndex": {
+    "description": "Context menu item of an index in the database tree: opens the table's structure editor at the index."
+  },
+  "structureTabTitle": "Modify {name}",
+  "@structureTabTitle": {
+    "description": "Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "structureFolderColumns": "columns",
+  "@structureFolderColumns": {
+    "description": "Folder of a table's columns in the structure editor's tree."
+  },
+  "structureFolderKeys": "keys",
+  "@structureFolderKeys": {
+    "description": "Folder of a table's primary and unique keys in the structure editor's tree."
+  },
+  "structureFolderForeignKeys": "foreign keys",
+  "@structureFolderForeignKeys": {
+    "description": "Folder of a table's foreign keys in the structure editor's tree."
+  },
+  "structureFolderIndexes": "indexes",
+  "@structureFolderIndexes": {
+    "description": "Folder of a table's indexes in the structure editor's tree."
+  },
+  "structureFolderChecks": "checks",
+  "@structureFolderChecks": {
+    "description": "Folder of a table's check constraints in the structure editor's tree."
+  },
+  "structureFolderTriggers": "triggers",
+  "@structureFolderTriggers": {
+    "description": "Folder of a table's triggers in the structure editor's tree."
+  },
+  "structureKindColumn": "Column",
+  "@structureKindColumn": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureKindKey": "Key",
+  "@structureKindKey": {
+    "description": "An item of the structure editor's Add menu: a primary or unique key."
+  },
+  "structureKindForeignKey": "Foreign Key",
+  "@structureKindForeignKey": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureKindIndex": "Index",
+  "@structureKindIndex": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureKindCheck": "Check",
+  "@structureKindCheck": {
+    "description": "An item of the structure editor's Add menu: a check constraint."
+  },
+  "structureKindTrigger": "Trigger",
+  "@structureKindTrigger": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureAdd": "Add",
+  "@structureAdd": {
+    "description": "Tooltip of the structure editor's button that adds a column, key, index…"
+  },
+  "structureRemove": "Remove",
+  "@structureRemove": {
+    "description": "Tooltip of the structure editor's button that removes the selected item."
+  },
+  "structureDuplicate": "Duplicate",
+  "@structureDuplicate": {
+    "description": "Tooltip of the structure editor's button that copies the selected item."
+  },
+  "structureMoveUp": "Move Up",
+  "@structureMoveUp": {
+    "description": "Tooltip of the structure editor's button that moves the selected item up."
+  },
+  "structureMoveDown": "Move Down",
+  "@structureMoveDown": {
+    "description": "Tooltip of the structure editor's button that moves the selected item down."
+  },
+  "structureUnnamed": "unnamed",
+  "@structureUnnamed": {
+    "description": "Shown in the structure editor's tree for a constraint without a name."
+  },
+  "structureAutoIncrementTag": "auto increment",
+  "@structureAutoIncrementTag": {
+    "description": "Shown after a column's type in the structure editor's tree when its values are numbered automatically."
+  },
+  "structureName": "Name",
+  "@structureName": {
+    "description": "Field label in the structure editor."
+  },
+  "structureComment": "Comment",
+  "@structureComment": {
+    "description": "Field label in the structure editor."
+  },
+  "structureEngine": "Engine",
+  "@structureEngine": {
+    "description": "Field label in the structure editor: a MariaDB table's storage engine."
+  },
+  "structureCollation": "Collation",
+  "@structureCollation": {
+    "description": "Field label in the structure editor: how text is compared and sorted."
+  },
+  "structureNextAutoIncrement": "Next auto increment",
+  "@structureNextAutoIncrement": {
+    "description": "Field label in the structure editor: the next value a MariaDB table's auto increment column gets."
+  },
+  "structureOptions": "Options",
+  "@structureOptions": {
+    "description": "Field label in the structure editor: what follows the column list of a SQLite table, such as STRICT."
+  },
+  "structureDataType": "Data type",
+  "@structureDataType": {
+    "description": "Field label in the structure editor."
+  },
+  "structureNotNull": "Not null",
+  "@structureNotNull": {
+    "description": "Checkbox label in the structure editor: the column does not accept NULL."
+  },
+  "structureAutoIncrement": "Auto increment",
+  "@structureAutoIncrement": {
+    "description": "Checkbox label in the structure editor: the column's values are numbered automatically."
+  },
+  "structureColumnKind": "Column kind",
+  "@structureColumnKind": {
+    "description": "Field label in the structure editor: an ordinary or a generated column."
+  },
+  "structureColumnKindNormal": "Normal",
+  "@structureColumnKindNormal": {
+    "description": "A column kind in the structure editor: values are written into it."
+  },
+  "structureColumnKindVirtual": "Generated, virtual",
+  "@structureColumnKindVirtual": {
+    "description": "A column kind in the structure editor: computed from an expression when read."
+  },
+  "structureColumnKindStored": "Generated, stored",
+  "@structureColumnKindStored": {
+    "description": "A column kind in the structure editor: computed from an expression when written, and stored."
+  },
+  "structureDefault": "Default expression",
+  "@structureDefault": {
+    "description": "Field label in the structure editor: a column's default value as SQL."
+  },
+  "structureExpression": "Expression",
+  "@structureExpression": {
+    "description": "Field label in the structure editor: a generated column's or a check's expression."
+  },
+  "structureHidden": "Hidden",
+  "@structureHidden": {
+    "description": "Checkbox label in the structure editor: the column is left out of SELECT * (MariaDB's INVISIBLE)."
+  },
+  "structureOnUpdate": "On update",
+  "@structureOnUpdate": {
+    "description": "Field label in the structure editor: what a column or a foreign key does when its row is updated."
+  },
+  "structureColumns": "Columns",
+  "@structureColumns": {
+    "description": "Field label in the structure editor: the columns of a key, an index or a foreign key."
+  },
+  "structurePrimaryKey": "Primary key",
+  "@structurePrimaryKey": {
+    "description": "Checkbox label in the structure editor: the key is the table's primary key."
+  },
+  "structureUnique": "Unique",
+  "@structureUnique": {
+    "description": "Checkbox label in the structure editor: the index allows no duplicates."
+  },
+  "structureTargetTable": "Target table",
+  "@structureTargetTable": {
+    "description": "Field label in the structure editor: the table a foreign key refers to."
+  },
+  "structureTargetColumns": "Target columns",
+  "@structureTargetColumns": {
+    "description": "Field label in the structure editor: the columns a foreign key refers to."
+  },
+  "structureOnDelete": "On delete",
+  "@structureOnDelete": {
+    "description": "Field label in the structure editor: what a foreign key does when the referenced row is deleted."
+  },
+  "structureCondition": "Condition",
+  "@structureCondition": {
+    "description": "Field label in the structure editor: a trigger's WHEN condition."
+  },
+  "structureTiming": "Timing",
+  "@structureTiming": {
+    "description": "Field label in the structure editor: whether a trigger fires before or after the change."
+  },
+  "structureEvents": "Events",
+  "@structureEvents": {
+    "description": "Field label in the structure editor: the changes a trigger fires on."
+  },
+  "structureForEachRow": "For each row",
+  "@structureForEachRow": {
+    "description": "Checkbox label in the structure editor: the trigger fires once per row, not once per statement."
+  },
+  "structureBody": "Body",
+  "@structureBody": {
+    "description": "Field label in the structure editor: what a trigger does."
+  },
+  "structureAddColumnTo": "Add a column",
+  "@structureAddColumnTo": {
+    "description": "Tooltip of the button that adds a column to a key's, an index's or a foreign key's column list."
+  },
+  "structureRemoveColumnFrom": "Remove {column}",
+  "@structureRemoveColumnFrom": {
+    "description": "Tooltip of the button that removes a column from a key's, an index's or a foreign key's column list.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "structurePreview": "Preview",
+  "@structurePreview": {
+    "description": "Title of the structure editor's pane with the statements that make the changes."
+  },
+  "structureNoChanges": "No changes",
+  "@structureNoChanges": {
+    "description": "Shown in the structure editor's preview while nothing was changed."
+  },
+  "structureExecute": "Execute",
+  "@structureExecute": {
+    "description": "Button of the structure editor: runs the statements that make the changes."
+  },
+  "structureOpenInConsole": "Open in Console",
+  "@structureOpenInConsole": {
+    "description": "Button of the structure editor: puts the statements into the table's console instead of running them."
+  },
+  "structureReset": "Reset",
+  "@structureReset": {
+    "description": "Button of the structure editor: drops the changes."
+  },
+  "structureConnectFailed": "Could not connect: {error}",
+  "@structureConnectFailed": {
+    "description": "Shown in the structure editor when the connection that runs the changes failed to open.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

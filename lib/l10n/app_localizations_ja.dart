@@ -1096,4 +1096,187 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tabMenuUnpinAll => 'すべてのタブのピン留めを解除';
+
+  @override
+  String get actionModifyTable => 'テーブルを変更…';
+
+  @override
+  String get actionModifyColumn => '列を変更…';
+
+  @override
+  String get actionModifyIndex => 'インデックスを変更…';
+
+  @override
+  String structureTabTitle(String name) {
+    return '$name の変更';
+  }
+
+  @override
+  String get structureFolderColumns => '列';
+
+  @override
+  String get structureFolderKeys => 'キー';
+
+  @override
+  String get structureFolderForeignKeys => '外部キー';
+
+  @override
+  String get structureFolderIndexes => 'インデックス';
+
+  @override
+  String get structureFolderChecks => 'チェック';
+
+  @override
+  String get structureFolderTriggers => 'トリガー';
+
+  @override
+  String get structureKindColumn => '列';
+
+  @override
+  String get structureKindKey => 'キー';
+
+  @override
+  String get structureKindForeignKey => '外部キー';
+
+  @override
+  String get structureKindIndex => 'インデックス';
+
+  @override
+  String get structureKindCheck => 'チェック';
+
+  @override
+  String get structureKindTrigger => 'トリガー';
+
+  @override
+  String get structureAdd => '追加';
+
+  @override
+  String get structureRemove => '削除';
+
+  @override
+  String get structureDuplicate => '複製';
+
+  @override
+  String get structureMoveUp => '上へ移動';
+
+  @override
+  String get structureMoveDown => '下へ移動';
+
+  @override
+  String get structureUnnamed => '名前なし';
+
+  @override
+  String get structureAutoIncrementTag => '自動インクリメント';
+
+  @override
+  String get structureName => '名前';
+
+  @override
+  String get structureComment => 'コメント';
+
+  @override
+  String get structureEngine => 'エンジン';
+
+  @override
+  String get structureCollation => '照合順序';
+
+  @override
+  String get structureNextAutoIncrement => '次の自動インクリメント値';
+
+  @override
+  String get structureOptions => 'オプション';
+
+  @override
+  String get structureDataType => 'データ型';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => '自動インクリメント';
+
+  @override
+  String get structureColumnKind => '列の種類';
+
+  @override
+  String get structureColumnKindNormal => '通常';
+
+  @override
+  String get structureColumnKindVirtual => '生成列（仮想）';
+
+  @override
+  String get structureColumnKindStored => '生成列（格納）';
+
+  @override
+  String get structureDefault => 'デフォルト式';
+
+  @override
+  String get structureExpression => '式';
+
+  @override
+  String get structureHidden => '非表示';
+
+  @override
+  String get structureOnUpdate => '更新時';
+
+  @override
+  String get structureColumns => '列';
+
+  @override
+  String get structurePrimaryKey => '主キー';
+
+  @override
+  String get structureUnique => '一意';
+
+  @override
+  String get structureTargetTable => '参照先テーブル';
+
+  @override
+  String get structureTargetColumns => '参照先の列';
+
+  @override
+  String get structureOnDelete => '削除時';
+
+  @override
+  String get structureCondition => '条件';
+
+  @override
+  String get structureTiming => 'タイミング';
+
+  @override
+  String get structureEvents => 'イベント';
+
+  @override
+  String get structureForEachRow => '行ごと';
+
+  @override
+  String get structureBody => '本体';
+
+  @override
+  String get structureAddColumnTo => '列を追加';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return '$column を削除';
+  }
+
+  @override
+  String get structurePreview => 'プレビュー';
+
+  @override
+  String get structureNoChanges => '変更なし';
+
+  @override
+  String get structureExecute => '実行';
+
+  @override
+  String get structureOpenInConsole => 'コンソールで開く';
+
+  @override
+  String get structureReset => 'リセット';
+
+  @override
+  String structureConnectFailed(String error) {
+    return '接続できませんでした：$error';
+  }
 }
