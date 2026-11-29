@@ -1105,4 +1105,47 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY по убыванию';
+
+  @override
+  String get tabMenuClose => 'Закрыть';
+
+  @override
+  String get tabMenuCloseOthers => 'Закрыть другие вкладки';
+
+  @override
+  String get tabMenuCloseAll => 'Закрыть все вкладки';
+
+  @override
+  String get tabMenuCloseBelow => 'Закрыть вкладки ниже';
+
+  @override
+  String get tabMenuCloseRight => 'Закрыть вкладки справа';
+
+  @override
+  String get tabMenuCopyReference => 'Копировать ссылку';
+
+  @override
+  String get tabMenuPin => 'Закрепить вкладку';
+
+  @override
+  String get tabMenuUnpin => 'Открепить вкладку';
+
+  @override
+  String get tabMenuReopenClosed => 'Открыть закрытую вкладку';
+
+  @override
+  String get tabMenuExport => 'Экспортировать данные в файл';
+
+  @override
+  String get unpinTabTooltip => 'Открепить';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Открыть закрытую вкладку';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Снова открывает последнюю закрытую вкладку.';
+
+  @override
+  String get tabMenuUnpinAll => 'Открепить все вкладки';
 }

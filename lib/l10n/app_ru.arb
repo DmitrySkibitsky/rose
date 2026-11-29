@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "Вписать колонки в окно",
   "columnMenuResetWidths": "Сбросить ширину колонок",
   "columnMenuSortAscending": "ORDER BY по возрастанию",
-  "columnMenuSortDescending": "ORDER BY по убыванию"
+  "columnMenuSortDescending": "ORDER BY по убыванию",
+  "tabMenuClose": "Закрыть",
+  "tabMenuCloseOthers": "Закрыть другие вкладки",
+  "tabMenuCloseAll": "Закрыть все вкладки",
+  "tabMenuCloseBelow": "Закрыть вкладки ниже",
+  "tabMenuCloseRight": "Закрыть вкладки справа",
+  "tabMenuCopyReference": "Копировать ссылку",
+  "tabMenuPin": "Закрепить вкладку",
+  "tabMenuUnpin": "Открепить вкладку",
+  "tabMenuReopenClosed": "Открыть закрытую вкладку",
+  "tabMenuExport": "Экспортировать данные в файл",
+  "unpinTabTooltip": "Открепить",
+  "commandReopenClosedTabTitle": "Открыть закрытую вкладку",
+  "commandReopenClosedTabDescription": "Снова открывает последнюю закрытую вкладку.",
+  "tabMenuUnpinAll": "Открепить все вкладки"
 }

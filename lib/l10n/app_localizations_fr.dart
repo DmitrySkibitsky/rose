@@ -1099,4 +1099,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY décroissant';
+
+  @override
+  String get tabMenuClose => 'Fermer';
+
+  @override
+  String get tabMenuCloseOthers => 'Fermer les autres onglets';
+
+  @override
+  String get tabMenuCloseAll => 'Fermer tous les onglets';
+
+  @override
+  String get tabMenuCloseBelow => 'Fermer les onglets en dessous';
+
+  @override
+  String get tabMenuCloseRight => 'Fermer les onglets à droite';
+
+  @override
+  String get tabMenuCopyReference => 'Copier la référence';
+
+  @override
+  String get tabMenuPin => 'Épingler l’onglet';
+
+  @override
+  String get tabMenuUnpin => 'Détacher l’onglet';
+
+  @override
+  String get tabMenuReopenClosed => 'Rouvrir l’onglet fermé';
+
+  @override
+  String get tabMenuExport => 'Exporter les données dans un fichier';
+
+  @override
+  String get unpinTabTooltip => 'Détacher';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Rouvrir l’onglet fermé';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Rouvre le dernier onglet fermé.';
+
+  @override
+  String get tabMenuUnpinAll => 'Détacher tous les onglets';
 }

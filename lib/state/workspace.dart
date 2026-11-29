@@ -4,6 +4,7 @@ import '../drivers/connection_profile.dart';
 import '../storage/app_database.dart';
 import 'profiles.dart';
 import 'query_tab.dart';
+import 'session.dart';
 
 /// An open tab: a query console, a table's data or the settings.
 sealed class WorkspaceTab {
@@ -147,12 +148,39 @@ class TableWrites extends Notifier<int> {
 }
 
 class Workspace {
-  const Workspace({this.tabs = const [], this.activeId});
+  const Workspace({
+    this.tabs = const [],
+    this.activeId,
+    this.pinned = const {},
+    this.canReopen = false,
+  });
 
+  /// The pinned tabs come first.
   final List<WorkspaceTab> tabs;
   final String? activeId;
 
+  /// The ids of the pinned tabs: a pinned tab has no close button, and
+  /// closing several tabs at once leaves it open.
+  final Set<String> pinned;
+
+  /// A closed tab can be opened again.
+  final bool canReopen;
+
   WorkspaceTab? get active => tabs.where((t) => t.id == activeId).firstOrNull;
+
+  bool isPinned(String id) => pinned.contains(id);
+
+  Workspace _copyWith({
+    List<WorkspaceTab>? tabs,
+    String? activeId,
+    Set<String>? pinned,
+    bool? canReopen,
+  }) => Workspace(
+    tabs: tabs ?? this.tabs,
+    activeId: activeId ?? this.activeId,
+    pinned: pinned ?? this.pinned,
+    canReopen: canReopen ?? this.canReopen,
+  );
 
   /// The data source of the active tab, if it has one.
   ConnectionProfile? get activeProfile => switch (active) {
@@ -165,10 +193,26 @@ final workspaceProvider = NotifierProvider<WorkspaceNotifier, Workspace>(
   WorkspaceNotifier.new,
 );
 
+/// A closed tab, kept to open it again where it was, with what its
+/// session row held: the row goes when the tab closes.
+typedef _ClosedTab = ({
+  WorkspaceTab tab,
+  int index,
+  bool pinned,
+  ConsoleDraft? draft,
+  ({String where, String orderBy})? filter,
+});
+
 /// The open tabs are saved on every change and opened again in the next
 /// session (`docs/architecture/003-state.md#session`).
 class WorkspaceNotifier extends Notifier<Workspace> {
   int _lastId = 0;
+
+  /// The closed tabs of this session, the last closed at the end.
+  final _closed = <_ClosedTab>[];
+
+  /// The most closed tabs kept to open again.
+  static const closedLimit = 30;
 
   static const _activeKey = 'session.active_tab';
 
@@ -177,8 +221,16 @@ class WorkspaceNotifier extends Notifier<Workspace> {
   @override
   Workspace build() {
     final profiles = {for (final p in ref.read(profilesProvider)) p.id: p};
+    final saved = _db.sessionTabs();
+    final pinned = {
+      for (final s in saved)
+        if (s.pinned) s.id,
+    };
+    final restored = [for (final s in saved) ?_restore(s, profiles)];
+    // Pinned first, whatever order the rows were in.
     final tabs = [
-      for (final saved in _db.sessionTabs()) ?_restore(saved, profiles),
+      ...restored.where((t) => pinned.contains(t.id)),
+      ...restored.where((t) => !pinned.contains(t.id)),
     ];
     for (final tab in tabs) {
       final n = int.tryParse(tab.id.substring(_idPrefix.length)) ?? 0;
@@ -189,6 +241,10 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     return Workspace(
       tabs: tabs,
       activeId: tabs.any((t) => t.id == active) ? active : tabs.firstOrNull?.id,
+      pinned: {
+        for (final t in tabs)
+          if (pinned.contains(t.id)) t.id,
+      },
     );
   }
 
@@ -232,53 +288,58 @@ class WorkspaceNotifier extends Notifier<Workspace> {
   void _save(Workspace workspace) {
     _db.saveSessionTabs([
       for (final tab in workspace.tabs)
-        ?switch (tab) {
-          ConsoleTab(:final profile, :final number, target: null) => SessionTab(
-            id: tab.id,
-            kind: SessionTabKind.console,
-            profileId: profile.id,
-            number: number,
-          ),
-          ConsoleTab(
-            :final profile,
-            target: (:final kind, :final table, :final schema)?,
-          ) =>
-            switch (kind) {
-              TableConsole.queries => SessionTab(
-                id: tab.id,
-                kind: SessionTabKind.queryConsole,
-                profileId: profile.id,
-                table: table,
-                schema: schema,
-              ),
-              // Panels of a table tab, never tabs.
-              TableConsole.ddl || TableConsole.changes => null,
-            },
-          TableTab(:final profile, :final table, :final schema) => SessionTab(
-            id: tab.id,
-            kind: SessionTabKind.table,
-            profileId: profile.id,
-            table: table,
-            schema: schema,
-          ),
-          SettingsTab() => SessionTab(
-            id: tab.id,
-            kind: SessionTabKind.settings,
-          ),
-        },
+        ?_sessionTab(tab, pinned: workspace.isPinned(tab.id)),
     ]);
     _db.setSetting(_activeKey, workspace.activeId ?? '');
   }
 
+  SessionTab? _sessionTab(WorkspaceTab tab, {required bool pinned}) =>
+      switch (tab) {
+        ConsoleTab(:final profile, :final number, target: null) => SessionTab(
+          id: tab.id,
+          kind: SessionTabKind.console,
+          profileId: profile.id,
+          number: number,
+          pinned: pinned,
+        ),
+        ConsoleTab(
+          :final profile,
+          target: (:final kind, :final table, :final schema)?,
+        ) =>
+          switch (kind) {
+            TableConsole.queries => SessionTab(
+              id: tab.id,
+              kind: SessionTabKind.queryConsole,
+              profileId: profile.id,
+              table: table,
+              schema: schema,
+              pinned: pinned,
+            ),
+            // Panels of a table tab, never tabs.
+            TableConsole.ddl || TableConsole.changes => null,
+          },
+        TableTab(:final profile, :final table, :final schema) => SessionTab(
+          id: tab.id,
+          kind: SessionTabKind.table,
+          profileId: profile.id,
+          table: table,
+          schema: schema,
+          pinned: pinned,
+        ),
+        SettingsTab() => SessionTab(
+          id: tab.id,
+          kind: SessionTabKind.settings,
+          pinned: pinned,
+        ),
+      };
+
   ConsoleTab openConsole(ConnectionProfile profile) {
-    final number =
-        state.tabs
-            .whereType<ConsoleTab>()
-            .where((t) => t.profile.id == profile.id && t.target == null)
-            .fold(0, (max, t) => t.number > max ? t.number : max) +
-        1;
-    final tab = ConsoleTab(id: _nextId(), profile: profile, number: number);
-    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    final tab = ConsoleTab(
+      id: _nextId(),
+      profile: profile,
+      number: _nextConsoleNumber(profile),
+    );
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
 
@@ -307,7 +368,7 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       table: table,
       schema: schema,
     );
-    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
 
@@ -327,7 +388,7 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       return existing;
     }
     final tab = ConsoleTab(id: _nextId(), profile: profile, target: target);
-    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
 
@@ -352,44 +413,199 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       return existing;
     }
     final tab = SettingsTab(id: _nextId());
-    state = Workspace(tabs: [...state.tabs, tab], activeId: tab.id);
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
 
   void activate(String id) {
     if (state.tabs.any((t) => t.id == id)) {
-      state = Workspace(tabs: state.tabs, activeId: id);
+      state = state._copyWith(activeId: id);
     }
   }
 
   /// Closes a tab and its connection; the neighbour on the left (or the
   /// new first tab) becomes active.
-  void close(String id) {
+  void close(String id) => _close({id});
+
+  /// Closes every tab but [id] and the pinned ones.
+  void closeOthers(String id) => _close({
+    for (final t in state.tabs)
+      if (t.id != id && !state.isPinned(t.id)) t.id,
+  }, activeId: id);
+
+  /// Closes every tab but the pinned ones.
+  void closeAll() => _close({
+    for (final t in state.tabs)
+      if (!state.isPinned(t.id)) t.id,
+  });
+
+  /// Closes the tabs after [id] (below it in the column, to its right in
+  /// the row), but the pinned ones.
+  void closeAfter(String id) {
     final index = state.tabs.indexWhere((t) => t.id == id);
     if (index < 0) return;
-    final tabs = [...state.tabs]..removeAt(index);
-    final activeId = state.activeId != id
-        ? state.activeId
-        : tabs.isEmpty
-        ? null
-        : tabs[index == 0 ? 0 : index - 1].id;
-    state = Workspace(tabs: tabs, activeId: activeId);
-    ref.invalidate(queryTabProvider(id));
-    for (final kind in TableConsole.values) {
-      ref.invalidate(queryTabProvider(panelQueryTabId(id, kind)));
+    _close({
+      for (final t in state.tabs.skip(index + 1))
+        if (!state.isPinned(t.id)) t.id,
+    }, activeId: id);
+  }
+
+  /// Closes [ids]; [activeId] becomes active if the active tab closes, or
+  /// else the closest open tab on the left of it.
+  void _close(Set<String> ids, {String? activeId}) {
+    final old = state.tabs;
+    if (!old.any((t) => ids.contains(t.id))) return;
+    // A console's last keystrokes may still wait to be written to the row
+    // that closing deletes.
+    ref.read(sessionWriterProvider).flush();
+    for (final (index, tab) in old.indexed) {
+      if (!ids.contains(tab.id)) continue;
+      _closed.add((
+        tab: tab,
+        index: index,
+        pinned: state.isPinned(tab.id),
+        draft: _db.consoleDraft(tab.id),
+        filter: _db.tableFilter(tab.id),
+      ));
+    }
+    if (_closed.length > closedLimit) {
+      _closed.removeRange(0, _closed.length - closedLimit);
+    }
+    final tabs = [
+      for (final t in old)
+        if (!ids.contains(t.id)) t,
+    ];
+    var active = state.activeId;
+    if (ids.contains(active)) {
+      final index = old.indexWhere((t) => t.id == active);
+      active =
+          activeId ??
+          old
+              .take(index)
+              .lastWhere(
+                (t) => !ids.contains(t.id),
+                orElse: () => tabs.isEmpty ? old[index] : tabs.first,
+              )
+              .id;
+    }
+    state = Workspace(
+      tabs: tabs,
+      activeId: tabs.isEmpty ? null : active,
+      pinned: state.pinned.difference(ids),
+      canReopen: true,
+    );
+    for (final id in ids) {
+      ref.invalidate(queryTabProvider(id));
+      for (final kind in TableConsole.values) {
+        ref.invalidate(queryTabProvider(panelQueryTabId(id, kind)));
+      }
     }
   }
 
-  /// Moves a tab so that it ends at [index] in the tab order.
+  /// Opens the last closed tab again where it was, with a console's text
+  /// and a table's filter. A tab whose data source is gone is skipped; one
+  /// that is open again (its table, the settings) comes to the front.
+  void reopenClosed() {
+    final profiles = {for (final p in ref.read(profilesProvider)) p.id};
+    while (_closed.isNotEmpty) {
+      final closed = _closed.removeLast();
+      final tab = closed.tab;
+      if (tab is ConnectionTab && !profiles.contains(tab.profile.id)) {
+        continue;
+      }
+      final open = state.tabs.where((t) => _sameContent(t, tab)).firstOrNull;
+      if (open != null) {
+        state = state._copyWith(
+          activeId: open.id,
+          canReopen: _closed.isNotEmpty,
+        );
+        return;
+      }
+      final reopened = switch (tab) {
+        // Its number may have gone to a new console meanwhile.
+        ConsoleTab(:final profile, target: null)
+            when state.tabs.whereType<ConsoleTab>().any(
+              (t) =>
+                  t.profile.id == profile.id &&
+                  t.target == null &&
+                  t.number == tab.number,
+            ) =>
+          ConsoleTab(
+            id: tab.id,
+            profile: profile,
+            number: _nextConsoleNumber(profile),
+          ),
+        _ => tab,
+      };
+      final pinnedCount = state.pinned.length;
+      final index = closed.pinned
+          ? closed.index.clamp(0, pinnedCount)
+          : closed.index.clamp(pinnedCount, state.tabs.length);
+      final workspace = Workspace(
+        tabs: [...state.tabs]..insert(index, reopened),
+        activeId: reopened.id,
+        pinned: closed.pinned ? {...state.pinned, tab.id} : state.pinned,
+        canReopen: _closed.isNotEmpty,
+      );
+      // The row first: the tab's view reads its text when it is built.
+      _save(workspace);
+      if (closed.draft case final draft?) _db.saveConsoleDraft(tab.id, draft);
+      if (closed.filter case final filter?) {
+        _db.saveTableFilter(tab.id, filter);
+      }
+      state = workspace;
+      return;
+    }
+    state = state._copyWith(canReopen: false);
+  }
+
+  /// [a] and [b] show the same thing, which is open in one tab only.
+  static bool _sameContent(WorkspaceTab a, WorkspaceTab b) => switch ((a, b)) {
+    (TableTab a, TableTab b) =>
+      a.profile.id == b.profile.id &&
+          a.table == b.table &&
+          a.schema == b.schema,
+    (ConsoleTab a, ConsoleTab b) =>
+      a.target != null && a.profile.id == b.profile.id && a.target == b.target,
+    (SettingsTab(), SettingsTab()) => true,
+    _ => false,
+  };
+
+  /// Pins [id]: it goes after the other pinned tabs.
+  void pin(String id) {
+    if (state.isPinned(id)) return;
+    final pinnedCount = state.pinned.length;
+    state = state._copyWith(pinned: {...state.pinned, id});
+    move(id, pinnedCount);
+  }
+
+  /// Unpins [id]: it goes right after the tabs that stay pinned, which is
+  /// where it is when it was the last of them.
+  void unpin(String id) {
+    if (!state.isPinned(id)) return;
+    state = state._copyWith(pinned: {...state.pinned}..remove(id));
+    move(id, state.pinned.length);
+  }
+
+  /// Unpins every tab; they stay where they are, first.
+  void unpinAll() {
+    if (state.pinned.isNotEmpty) state = state._copyWith(pinned: const {});
+  }
+
+  /// Moves a tab so that it ends at [index] in the tab order, within its
+  /// group: the pinned tabs or the others.
   void move(String id, int index) {
     final from = state.tabs.indexWhere((t) => t.id == id);
     if (from < 0) return;
     final tabs = [...state.tabs];
     final tab = tabs.removeAt(from);
-    final to = index.clamp(0, tabs.length);
+    final pinnedCount = state.pinned.length;
+    final to = state.isPinned(id)
+        ? index.clamp(0, pinnedCount - 1)
+        : index.clamp(pinnedCount, tabs.length);
     if (to == from) return;
     tabs.insert(to, tab);
-    state = Workspace(tabs: tabs, activeId: state.activeId);
+    state = state._copyWith(tabs: tabs);
   }
 
   /// Activates the tab [offset] positions away, wrapping around.
@@ -400,6 +616,13 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     final next = (index + offset) % tabs.length;
     activate(tabs[next < 0 ? next + tabs.length : next].id);
   }
+
+  int _nextConsoleNumber(ConnectionProfile profile) =>
+      state.tabs
+          .whereType<ConsoleTab>()
+          .where((t) => t.profile.id == profile.id && t.target == null)
+          .fold(0, (max, t) => t.number > max ? t.number : max) +
+      1;
 
   static const _idPrefix = 'tab-';
 

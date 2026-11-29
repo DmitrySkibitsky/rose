@@ -1101,4 +1101,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY descendente';
+
+  @override
+  String get tabMenuClose => 'Cerrar';
+
+  @override
+  String get tabMenuCloseOthers => 'Cerrar las demás pestañas';
+
+  @override
+  String get tabMenuCloseAll => 'Cerrar todas las pestañas';
+
+  @override
+  String get tabMenuCloseBelow => 'Cerrar las pestañas de abajo';
+
+  @override
+  String get tabMenuCloseRight => 'Cerrar las pestañas a la derecha';
+
+  @override
+  String get tabMenuCopyReference => 'Copiar referencia';
+
+  @override
+  String get tabMenuPin => 'Fijar pestaña';
+
+  @override
+  String get tabMenuUnpin => 'Desfijar pestaña';
+
+  @override
+  String get tabMenuReopenClosed => 'Reabrir pestaña cerrada';
+
+  @override
+  String get tabMenuExport => 'Exportar datos a un archivo';
+
+  @override
+  String get unpinTabTooltip => 'Desfijar';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Reabrir pestaña cerrada';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Vuelve a abrir la última pestaña cerrada.';
+
+  @override
+  String get tabMenuUnpinAll => 'Desfijar todas las pestañas';
 }

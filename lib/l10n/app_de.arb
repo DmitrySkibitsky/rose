@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "Spalten an Fenster anpassen",
   "columnMenuResetWidths": "Spaltenbreiten zurücksetzen",
   "columnMenuSortAscending": "ORDER BY aufsteigend",
-  "columnMenuSortDescending": "ORDER BY absteigend"
+  "columnMenuSortDescending": "ORDER BY absteigend",
+  "tabMenuClose": "Schließen",
+  "tabMenuCloseOthers": "Andere Tabs schließen",
+  "tabMenuCloseAll": "Alle Tabs schließen",
+  "tabMenuCloseBelow": "Tabs darunter schließen",
+  "tabMenuCloseRight": "Tabs rechts schließen",
+  "tabMenuCopyReference": "Referenz kopieren",
+  "tabMenuPin": "Tab anheften",
+  "tabMenuUnpin": "Tab lösen",
+  "tabMenuReopenClosed": "Geschlossenen Tab wieder öffnen",
+  "tabMenuExport": "Daten in Datei exportieren",
+  "unpinTabTooltip": "Lösen",
+  "commandReopenClosedTabTitle": "Geschlossenen Tab wieder öffnen",
+  "commandReopenClosedTabDescription": "Öffnet den zuletzt geschlossenen Tab wieder.",
+  "tabMenuUnpinAll": "Alle Tabs lösen"
 }

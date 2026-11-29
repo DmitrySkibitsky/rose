@@ -51,6 +51,7 @@ class SessionTab {
     this.number,
     this.table,
     this.schema,
+    this.pinned = false,
   });
 
   final String id;
@@ -61,6 +62,7 @@ class SessionTab {
   final int? number;
   final String? table;
   final String? schema;
+  final bool pinned;
 }
 
 /// A console's text and selection, as character offsets in [sql].
@@ -150,6 +152,7 @@ class AppDatabase {
     ''',
     // Unused: databases it ran on keep their migration count in step.
     'ALTER TABLE session_tabs ADD COLUMN owner_tab TEXT;',
+    'ALTER TABLE session_tabs ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -300,7 +303,7 @@ class AppDatabase {
   /// are skipped.
   List<SessionTab> sessionTabs() => [
     for (final row in _db.select(
-      'SELECT id, kind, profile_id, number, table_name, schema_name '
+      'SELECT id, kind, profile_id, number, table_name, schema_name, pinned '
       'FROM session_tabs ORDER BY position',
     ))
       if (SessionTabKind.values.asNameMap()[row['kind']] case final kind?)
@@ -311,6 +314,7 @@ class AppDatabase {
           number: row['number'] as int?,
           table: row['table_name'] as String?,
           schema: row['schema_name'] as String?,
+          pinned: row['pinned'] == 1,
         ),
   ];
 
@@ -329,11 +333,11 @@ class AppDatabase {
       for (final (position, tab) in tabs.indexed) {
         _db.execute(
           'INSERT INTO session_tabs(id, position, kind, profile_id, number, '
-          'table_name, schema_name) VALUES (?, ?, ?, ?, ?, ?, ?) '
+          'table_name, schema_name, pinned) VALUES (?, ?, ?, ?, ?, ?, ?, ?) '
           'ON CONFLICT(id) DO UPDATE SET position = excluded.position, '
           'kind = excluded.kind, profile_id = excluded.profile_id, '
           'number = excluded.number, table_name = excluded.table_name, '
-          'schema_name = excluded.schema_name',
+          'schema_name = excluded.schema_name, pinned = excluded.pinned',
           [
             tab.id,
             position,
@@ -342,6 +346,7 @@ class AppDatabase {
             tab.number,
             tab.table,
             tab.schema,
+            tab.pinned ? 1 : 0,
           ],
         );
       }

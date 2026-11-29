@@ -1103,4 +1103,47 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY за спаданням';
+
+  @override
+  String get tabMenuClose => 'Закрити';
+
+  @override
+  String get tabMenuCloseOthers => 'Закрити інші вкладки';
+
+  @override
+  String get tabMenuCloseAll => 'Закрити всі вкладки';
+
+  @override
+  String get tabMenuCloseBelow => 'Закрити вкладки нижче';
+
+  @override
+  String get tabMenuCloseRight => 'Закрити вкладки праворуч';
+
+  @override
+  String get tabMenuCopyReference => 'Копіювати посилання';
+
+  @override
+  String get tabMenuPin => 'Закріпити вкладку';
+
+  @override
+  String get tabMenuUnpin => 'Відкріпити вкладку';
+
+  @override
+  String get tabMenuReopenClosed => 'Відкрити закриту вкладку';
+
+  @override
+  String get tabMenuExport => 'Експортувати дані у файл';
+
+  @override
+  String get unpinTabTooltip => 'Відкріпити';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Відкрити закриту вкладку';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Знову відкриває останню закриту вкладку.';
+
+  @override
+  String get tabMenuUnpinAll => 'Відкріпити всі вкладки';
 }

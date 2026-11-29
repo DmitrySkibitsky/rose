@@ -116,7 +116,7 @@ void main() {
 
   group('keymap', () {
     test('a command is found by its title, description and shortcut', () {
-      expect(found('close tab'), ['Close tab']);
+      expect(found('close tab'), ['Close tab', 'Reopen closed tab']);
       expect(found('pending changes'), ['Run', 'Revert changes']);
       expect(found('ctrl+alt+s'), ['Settings']);
       expect(found('hotkey zoom'), ['Zoom in', 'Zoom out', 'Reset zoom']);

@@ -1090,4 +1090,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY decrescente';
+
+  @override
+  String get tabMenuClose => 'Fechar';
+
+  @override
+  String get tabMenuCloseOthers => 'Fechar outras abas';
+
+  @override
+  String get tabMenuCloseAll => 'Fechar todas as abas';
+
+  @override
+  String get tabMenuCloseBelow => 'Fechar abas abaixo';
+
+  @override
+  String get tabMenuCloseRight => 'Fechar abas à direita';
+
+  @override
+  String get tabMenuCopyReference => 'Copiar referência';
+
+  @override
+  String get tabMenuPin => 'Fixar aba';
+
+  @override
+  String get tabMenuUnpin => 'Desafixar aba';
+
+  @override
+  String get tabMenuReopenClosed => 'Reabrir aba fechada';
+
+  @override
+  String get tabMenuExport => 'Exportar dados para arquivo';
+
+  @override
+  String get unpinTabTooltip => 'Desafixar';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Reabrir aba fechada';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Reabre a última aba fechada.';
+
+  @override
+  String get tabMenuUnpinAll => 'Desafixar todas as abas';
 }

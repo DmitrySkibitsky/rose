@@ -1056,4 +1056,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY 내림차순';
+
+  @override
+  String get tabMenuClose => '닫기';
+
+  @override
+  String get tabMenuCloseOthers => '다른 탭 닫기';
+
+  @override
+  String get tabMenuCloseAll => '모든 탭 닫기';
+
+  @override
+  String get tabMenuCloseBelow => '아래 탭 닫기';
+
+  @override
+  String get tabMenuCloseRight => '오른쪽 탭 닫기';
+
+  @override
+  String get tabMenuCopyReference => '참조 복사';
+
+  @override
+  String get tabMenuPin => '탭 고정';
+
+  @override
+  String get tabMenuUnpin => '탭 고정 해제';
+
+  @override
+  String get tabMenuReopenClosed => '닫은 탭 다시 열기';
+
+  @override
+  String get tabMenuExport => '데이터를 파일로 내보내기';
+
+  @override
+  String get unpinTabTooltip => '고정 해제';
+
+  @override
+  String get commandReopenClosedTabTitle => '닫은 탭 다시 열기';
+
+  @override
+  String get commandReopenClosedTabDescription => '마지막으로 닫은 탭을 다시 엽니다.';
+
+  @override
+  String get tabMenuUnpinAll => '모든 탭 고정 해제';
 }

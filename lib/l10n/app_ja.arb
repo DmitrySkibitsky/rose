@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "列をウィンドウに合わせる",
   "columnMenuResetWidths": "列幅をリセット",
   "columnMenuSortAscending": "ORDER BY 昇順",
-  "columnMenuSortDescending": "ORDER BY 降順"
+  "columnMenuSortDescending": "ORDER BY 降順",
+  "tabMenuClose": "閉じる",
+  "tabMenuCloseOthers": "他のタブを閉じる",
+  "tabMenuCloseAll": "すべてのタブを閉じる",
+  "tabMenuCloseBelow": "下のタブを閉じる",
+  "tabMenuCloseRight": "右のタブを閉じる",
+  "tabMenuCopyReference": "参照をコピー",
+  "tabMenuPin": "タブをピン留め",
+  "tabMenuUnpin": "タブのピン留めを解除",
+  "tabMenuReopenClosed": "閉じたタブを再度開く",
+  "tabMenuExport": "データをファイルにエクスポート",
+  "unpinTabTooltip": "ピン留めを解除",
+  "commandReopenClosedTabTitle": "閉じたタブを再度開く",
+  "commandReopenClosedTabDescription": "最後に閉じたタブを再度開きます。",
+  "tabMenuUnpinAll": "すべてのタブのピン留めを解除"
 }

@@ -20,6 +20,10 @@ class CloseTabIntent extends Intent {
   const CloseTabIntent();
 }
 
+class ReopenClosedTabIntent extends Intent {
+  const ReopenClosedTabIntent();
+}
+
 class NextTabIntent extends Intent {
   const NextTabIntent();
 }
@@ -96,6 +100,7 @@ Intent intentOf(Command command) => switch (command) {
   Command.openFile => const OpenFileIntent(),
   Command.newConsole => const NewConsoleIntent(),
   Command.closeTab => const CloseTabIntent(),
+  Command.reopenClosedTab => const ReopenClosedTabIntent(),
   Command.nextTab => const NextTabIntent(),
   Command.previousTab => const PreviousTabIntent(),
   Command.runQuery => const RunQueryIntent(),

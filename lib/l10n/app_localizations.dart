@@ -1929,6 +1929,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ORDER BY Descending'**
   String get columnMenuSortDescending;
+
+  /// A tab menu item: closes the tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get tabMenuClose;
+
+  /// A tab menu item: closes every tab but this one and the pinned ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Other Tabs'**
+  String get tabMenuCloseOthers;
+
+  /// A tab menu item: closes every tab but the pinned ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Close All Tabs'**
+  String get tabMenuCloseAll;
+
+  /// A tab menu item when the tabs are in a column: closes the tabs under this one, but the pinned ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Tabs Below'**
+  String get tabMenuCloseBelow;
+
+  /// A tab menu item when the tabs are in a row: closes the tabs after this one, but the pinned ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Tabs to the Right'**
+  String get tabMenuCloseRight;
+
+  /// A tab menu item: copies the name of the tab's table, or of its data source.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Reference'**
+  String get tabMenuCopyReference;
+
+  /// A tab menu item: keeps the tab first and without a close button.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin Tab'**
+  String get tabMenuPin;
+
+  /// A tab menu item for a pinned tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin Tab'**
+  String get tabMenuUnpin;
+
+  /// A tab menu item: opens the last closed tab again.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen Closed Tab'**
+  String get tabMenuReopenClosed;
+
+  /// A tab menu item: saves the tab's rows in a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Data to File'**
+  String get tabMenuExport;
+
+  /// The tooltip of a pinned tab's pin button, which unpins it.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpinTabTooltip;
+
+  /// No description provided for @commandReopenClosedTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen closed tab'**
+  String get commandReopenClosedTabTitle;
+
+  /// No description provided for @commandReopenClosedTabDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the last closed tab again.'**
+  String get commandReopenClosedTabDescription;
+
+  /// A tab menu item for a pinned tab: unpins every tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin All Tabs'**
+  String get tabMenuUnpinAll;
 }
 
 class _AppLocalizationsDelegate

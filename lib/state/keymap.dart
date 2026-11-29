@@ -316,6 +316,9 @@ enum Command {
     KeyCombo(ShortcutKey.f4, control: true),
     KeyCombo(ShortcutKey.w, control: true),
   ]),
+  reopenClosedTab(CommandScope.workspace, [
+    KeyCombo(ShortcutKey.t, control: true, shift: true),
+  ]),
   nextTab(CommandScope.workspace, [
     KeyCombo(ShortcutKey.arrowRight, alt: true),
     KeyCombo(ShortcutKey.tab, control: true),

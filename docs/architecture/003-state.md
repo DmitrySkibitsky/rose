@@ -64,6 +64,19 @@ follows the pointer above the others, the tabs in between step aside, and the mo
 release. A drag starts only after 6 pixels, so a click that shakes a little still activates or
 closes a tab.
 
+A tab's context menu closes it, the others, all or those after it, copies its table's name (a
+console's data source name), pins or unpins it (on a pinned tab, also unpins all), reopens
+the last closed tab and exports its rows; the groups are separated by lines. A tab that pinning
+or unpinning moves flashes where it went (`MoveFlash`, as moved grid columns do), without the
+list scrolling to it. Pinned tabs come first and are saved with the session; a pinned
+tab shows an unpin button instead of the close button, a middle click does not close it, and
+closing several tabs at once leaves it open. A tab moves only among its group: pinning puts
+it after the other pinned tabs, unpinning right after those that stay pinned, which is where
+it already is when it was the last of them. `WorkspaceNotifier` keeps the last
+`closedLimit` closed tabs of the session with their console text and table filter, which go
+with the tab's session row: reopening puts a tab back where it was, or shows its table (or
+the settings) if that was opened again meanwhile, and skips one whose data source is gone.
+
 ## Session
 
 The app opens as it was closed: the same tabs in the same order, the same one active, each

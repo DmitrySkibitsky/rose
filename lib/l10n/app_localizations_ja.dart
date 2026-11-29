@@ -1054,4 +1054,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY 降順';
+
+  @override
+  String get tabMenuClose => '閉じる';
+
+  @override
+  String get tabMenuCloseOthers => '他のタブを閉じる';
+
+  @override
+  String get tabMenuCloseAll => 'すべてのタブを閉じる';
+
+  @override
+  String get tabMenuCloseBelow => '下のタブを閉じる';
+
+  @override
+  String get tabMenuCloseRight => '右のタブを閉じる';
+
+  @override
+  String get tabMenuCopyReference => '参照をコピー';
+
+  @override
+  String get tabMenuPin => 'タブをピン留め';
+
+  @override
+  String get tabMenuUnpin => 'タブのピン留めを解除';
+
+  @override
+  String get tabMenuReopenClosed => '閉じたタブを再度開く';
+
+  @override
+  String get tabMenuExport => 'データをファイルにエクスポート';
+
+  @override
+  String get unpinTabTooltip => 'ピン留めを解除';
+
+  @override
+  String get commandReopenClosedTabTitle => '閉じたタブを再度開く';
+
+  @override
+  String get commandReopenClosedTabDescription => '最後に閉じたタブを再度開きます。';
+
+  @override
+  String get tabMenuUnpinAll => 'すべてのタブのピン留めを解除';
 }

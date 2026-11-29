@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "Ajustar columnas a la ventana",
   "columnMenuResetWidths": "Restablecer ancho de columnas",
   "columnMenuSortAscending": "ORDER BY ascendente",
-  "columnMenuSortDescending": "ORDER BY descendente"
+  "columnMenuSortDescending": "ORDER BY descendente",
+  "tabMenuClose": "Cerrar",
+  "tabMenuCloseOthers": "Cerrar las demás pestañas",
+  "tabMenuCloseAll": "Cerrar todas las pestañas",
+  "tabMenuCloseBelow": "Cerrar las pestañas de abajo",
+  "tabMenuCloseRight": "Cerrar las pestañas a la derecha",
+  "tabMenuCopyReference": "Copiar referencia",
+  "tabMenuPin": "Fijar pestaña",
+  "tabMenuUnpin": "Desfijar pestaña",
+  "tabMenuReopenClosed": "Reabrir pestaña cerrada",
+  "tabMenuExport": "Exportar datos a un archivo",
+  "unpinTabTooltip": "Desfijar",
+  "commandReopenClosedTabTitle": "Reabrir pestaña cerrada",
+  "commandReopenClosedTabDescription": "Vuelve a abrir la última pestaña cerrada.",
+  "tabMenuUnpinAll": "Desfijar todas las pestañas"
 }

@@ -1045,4 +1045,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY 降序';
+
+  @override
+  String get tabMenuClose => '关闭';
+
+  @override
+  String get tabMenuCloseOthers => '关闭其他标签页';
+
+  @override
+  String get tabMenuCloseAll => '关闭所有标签页';
+
+  @override
+  String get tabMenuCloseBelow => '关闭下方标签页';
+
+  @override
+  String get tabMenuCloseRight => '关闭右侧标签页';
+
+  @override
+  String get tabMenuCopyReference => '复制引用';
+
+  @override
+  String get tabMenuPin => '固定标签页';
+
+  @override
+  String get tabMenuUnpin => '取消固定标签页';
+
+  @override
+  String get tabMenuReopenClosed => '重新打开已关闭的标签页';
+
+  @override
+  String get tabMenuExport => '将数据导出到文件';
+
+  @override
+  String get unpinTabTooltip => '取消固定';
+
+  @override
+  String get commandReopenClosedTabTitle => '重新打开已关闭的标签页';
+
+  @override
+  String get commandReopenClosedTabDescription => '重新打开最后关闭的标签页。';
+
+  @override
+  String get tabMenuUnpinAll => '取消固定所有标签页';
 }

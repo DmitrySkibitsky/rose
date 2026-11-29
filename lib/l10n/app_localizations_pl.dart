@@ -1100,4 +1100,47 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY malejąco';
+
+  @override
+  String get tabMenuClose => 'Zamknij';
+
+  @override
+  String get tabMenuCloseOthers => 'Zamknij pozostałe karty';
+
+  @override
+  String get tabMenuCloseAll => 'Zamknij wszystkie karty';
+
+  @override
+  String get tabMenuCloseBelow => 'Zamknij karty poniżej';
+
+  @override
+  String get tabMenuCloseRight => 'Zamknij karty po prawej';
+
+  @override
+  String get tabMenuCopyReference => 'Kopiuj odwołanie';
+
+  @override
+  String get tabMenuPin => 'Przypnij kartę';
+
+  @override
+  String get tabMenuUnpin => 'Odepnij kartę';
+
+  @override
+  String get tabMenuReopenClosed => 'Otwórz ponownie zamkniętą kartę';
+
+  @override
+  String get tabMenuExport => 'Eksportuj dane do pliku';
+
+  @override
+  String get unpinTabTooltip => 'Odepnij';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Otwórz ponownie zamkniętą kartę';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Ponownie otwiera ostatnio zamkniętą kartę.';
+
+  @override
+  String get tabMenuUnpinAll => 'Odepnij wszystkie karty';
 }

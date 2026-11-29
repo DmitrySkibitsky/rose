@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "Sütunları pencereye sığdır",
   "columnMenuResetWidths": "Sütun genişliklerini sıfırla",
   "columnMenuSortAscending": "ORDER BY artan",
-  "columnMenuSortDescending": "ORDER BY azalan"
+  "columnMenuSortDescending": "ORDER BY azalan",
+  "tabMenuClose": "Kapat",
+  "tabMenuCloseOthers": "Diğer sekmeleri kapat",
+  "tabMenuCloseAll": "Tüm sekmeleri kapat",
+  "tabMenuCloseBelow": "Alttaki sekmeleri kapat",
+  "tabMenuCloseRight": "Sağdaki sekmeleri kapat",
+  "tabMenuCopyReference": "Başvuruyu kopyala",
+  "tabMenuPin": "Sekmeyi sabitle",
+  "tabMenuUnpin": "Sekmenin sabitlemesini kaldır",
+  "tabMenuReopenClosed": "Kapatılan sekmeyi yeniden aç",
+  "tabMenuExport": "Verileri dosyaya aktar",
+  "unpinTabTooltip": "Sabitlemeyi kaldır",
+  "commandReopenClosedTabTitle": "Kapatılan sekmeyi yeniden aç",
+  "commandReopenClosedTabDescription": "Son kapatılan sekmeyi yeniden açar.",
+  "tabMenuUnpinAll": "Tüm sekmelerin sabitlemesini kaldır"
 }

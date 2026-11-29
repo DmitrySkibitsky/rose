@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "Вписати колонки у вікно",
   "columnMenuResetWidths": "Скинути ширину колонок",
   "columnMenuSortAscending": "ORDER BY за зростанням",
-  "columnMenuSortDescending": "ORDER BY за спаданням"
+  "columnMenuSortDescending": "ORDER BY за спаданням",
+  "tabMenuClose": "Закрити",
+  "tabMenuCloseOthers": "Закрити інші вкладки",
+  "tabMenuCloseAll": "Закрити всі вкладки",
+  "tabMenuCloseBelow": "Закрити вкладки нижче",
+  "tabMenuCloseRight": "Закрити вкладки праворуч",
+  "tabMenuCopyReference": "Копіювати посилання",
+  "tabMenuPin": "Закріпити вкладку",
+  "tabMenuUnpin": "Відкріпити вкладку",
+  "tabMenuReopenClosed": "Відкрити закриту вкладку",
+  "tabMenuExport": "Експортувати дані у файл",
+  "unpinTabTooltip": "Відкріпити",
+  "commandReopenClosedTabTitle": "Відкрити закриту вкладку",
+  "commandReopenClosedTabDescription": "Знову відкриває останню закриту вкладку.",
+  "tabMenuUnpinAll": "Відкріпити всі вкладки"
 }

@@ -7,13 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/fuzzy_match.dart';
+import '../core/table_export.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
+import '../features/results/export_result.dart';
 import '../features/search/speed_search.dart';
 import '../features/settings/settings_page.dart';
+import '../grid/move_flash.dart';
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
+import '../state/query_tab.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
@@ -871,6 +875,101 @@ class _TabDragRecognizer extends PanGestureRecognizer {
   ) => globalDistanceMoved.abs() > _slop;
 }
 
+/// The tabs whose tiles flash, with a count that makes each request new.
+final _tabFlashProvider = NotifierProvider<_TabFlashes, (Set<String>, int)?>(
+  _TabFlashes.new,
+);
+
+class _TabFlashes extends Notifier<(Set<String>, int)?> {
+  var _count = 0;
+
+  @override
+  (Set<String>, int)? build() => null;
+
+  void flash(Set<String> tabIds) => state = (tabIds, ++_count);
+}
+
+/// Pins or unpins tab [tabId] and flashes its tile: it changes place, and
+/// the flash shows where it went.
+void setPinned(WidgetRef ref, String tabId, {required bool pinned}) {
+  final workspace = ref.read(workspaceProvider.notifier);
+  pinned ? workspace.pin(tabId) : workspace.unpin(tabId);
+  ref.read(_tabFlashProvider.notifier).flash({tabId});
+}
+
+/// Unpins every tab and flashes the ones that were pinned.
+void unpinAllTabs(WidgetRef ref) {
+  final pinned = ref.read(workspaceProvider).pinned;
+  ref.read(workspaceProvider.notifier).unpinAll();
+  ref.read(_tabFlashProvider.notifier).flash(pinned);
+}
+
+/// A tab tile's background, flashing ([MoveFlash]) when the tile is asked
+/// to.
+class _TabFlash extends ConsumerStatefulWidget {
+  const _TabFlash({
+    required this.tabId,
+    required this.color,
+    required this.shape,
+    required this.child,
+  });
+
+  final String tabId;
+  final Color color;
+  final RoundedRectangleBorder shape;
+  final Widget child;
+
+  @override
+  ConsumerState<_TabFlash> createState() => _TabFlashState();
+}
+
+class _TabFlashState extends ConsumerState<_TabFlash>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: MoveFlash.duration,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(_tabFlashProvider, (_, flash) {
+      if (flash?.$1.contains(widget.tabId) ?? false) {
+        _controller.forward(from: 0);
+      }
+    });
+    final accent = Theme.of(context).colorScheme.primary;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final k = _controller.isAnimating
+            ? MoveFlash.strength(_controller.value)
+            : 0.0;
+        return Material(
+          color: k == 0
+              ? widget.color
+              : Color.alphaBlend(
+                  accent.withValues(alpha: MoveFlash.fillOpacity * k),
+                  widget.color,
+                ),
+          shape: k == 0
+              ? widget.shape
+              : widget.shape.copyWith(
+                  side: BorderSide(color: accent.withValues(alpha: k)),
+                ),
+          child: child,
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
 class _TabTile extends ConsumerWidget {
   const _TabTile({
     required this.tab,
@@ -929,6 +1028,9 @@ class _TabTile extends ConsumerWidget {
           ? BorderSide(color: colors.chosenItemBorder)
           : BorderSide.none,
     );
+    final pinned = ref.watch(
+      workspaceProvider.select((w) => w.isPinned(tab.id)),
+    );
     final title = tabTitle(context, ref, tab);
     final text = Text.rich(
       highlightMatches(
@@ -956,18 +1058,27 @@ class _TabTile extends ConsumerWidget {
           )
         : text;
     return Listener(
-      // Middle click closes a tab.
+      // Middle click closes a tab, as its close button would: a pinned tab
+      // has none.
       onPointerDown: (e) {
-        if (e.buttons == kMiddleMouseButton) workspace.close(tab.id);
+        if (e.buttons == kMiddleMouseButton && !pinned) workspace.close(tab.id);
       },
       child: Padding(
         padding: const EdgeInsets.all(_gap),
-        child: Material(
+        child: _TabFlash(
+          tabId: tab.id,
           color: active ? colors.chosenItem : Colors.transparent,
           shape: shape,
           child: InkWell(
             customBorder: shape,
             onTap: () => workspace.activate(tab.id),
+            onSecondaryTapUp: (d) => showTabMenu(
+              context,
+              ref,
+              tab,
+              d.globalPosition,
+              vertical: vertical,
+            ),
             child: Container(
               height: vertical ? UiFont.of(context).scale(30) - 2 * _gap : null,
               padding: const EdgeInsets.only(left: _leftPadding, right: 4),
@@ -985,20 +1096,33 @@ class _TabTile extends ConsumerWidget {
                   const SizedBox(width: 6),
                   label,
                   const SizedBox(width: 4),
-                  IconButton(
-                    tooltip: context.l10n.withShortcut(
-                      context.l10n.closeTabTooltip,
-                      ref.watch(keymapProvider).primary(Command.closeTab),
+                  if (pinned)
+                    IconButton(
+                      tooltip: context.l10n.unpinTabTooltip,
+                      iconSize: 14,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 24,
+                        height: 24,
+                      ),
+                      onPressed: () => setPinned(ref, tab.id, pinned: false),
+                      icon: const Icon(Icons.push_pin),
+                    )
+                  else
+                    IconButton(
+                      tooltip: context.l10n.withShortcut(
+                        context.l10n.closeTabTooltip,
+                        ref.watch(keymapProvider).primary(Command.closeTab),
+                      ),
+                      iconSize: 14,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 24,
+                        height: 24,
+                      ),
+                      onPressed: () => workspace.close(tab.id),
+                      icon: const Icon(Icons.close),
                     ),
-                    iconSize: 14,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 24,
-                      height: 24,
-                    ),
-                    onPressed: () => workspace.close(tab.id),
-                    icon: const Icon(Icons.close),
-                  ),
                 ],
               ),
             ),
@@ -1006,5 +1130,176 @@ class _TabTile extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// What a tab's context menu does.
+enum _TabAction {
+  close,
+  closeOthers,
+  closeAll,
+  closeAfter,
+  copyReference,
+  pin,
+  unpin,
+  unpinAll,
+  reopenClosed,
+  export;
+
+  /// [vertical]: the tabs are in a column, so the tabs after one are below
+  /// it.
+  String label(AppLocalizations l, {required bool vertical}) => switch (this) {
+    close => l.tabMenuClose,
+    closeOthers => l.tabMenuCloseOthers,
+    closeAll => l.tabMenuCloseAll,
+    closeAfter => vertical ? l.tabMenuCloseBelow : l.tabMenuCloseRight,
+    copyReference => l.tabMenuCopyReference,
+    pin => l.tabMenuPin,
+    unpin => l.tabMenuUnpin,
+    unpinAll => l.tabMenuUnpinAll,
+    reopenClosed => l.tabMenuReopenClosed,
+    export => l.tabMenuExport,
+  };
+
+  IconData icon({required bool vertical}) => switch (this) {
+    close => Icons.close,
+    closeOthers => Icons.tab_unselected,
+    closeAll => Icons.clear_all,
+    closeAfter => vertical ? Icons.vertical_align_bottom : Icons.keyboard_tab,
+    copyReference => Icons.content_copy,
+    pin => Icons.push_pin_outlined,
+    unpin => Icons.push_pin,
+    unpinAll => Icons.layers_clear_outlined,
+    reopenClosed => Icons.history,
+    export => Icons.download,
+  };
+
+  /// The first item of its group: closing, copying, pinning, reopening,
+  /// exporting.
+  bool get startsGroup => switch (this) {
+    copyReference || pin || unpin || reopenClosed || export => true,
+    close || closeOthers || closeAll || closeAfter || unpinAll => false,
+  };
+
+  /// The command with the same effect, whose shortcut the menu shows.
+  Command? get command => switch (this) {
+    close => Command.closeTab,
+    reopenClosed => Command.reopenClosedTab,
+    closeOthers ||
+    closeAll ||
+    closeAfter ||
+    copyReference ||
+    pin ||
+    unpin ||
+    unpinAll ||
+    export => null,
+  };
+}
+
+/// The context menu of [tab], at [position] on the screen. [vertical]: the
+/// tabs are in a column.
+Future<void> showTabMenu(
+  BuildContext context,
+  WidgetRef ref,
+  WorkspaceTab tab,
+  Offset position, {
+  required bool vertical,
+}) async {
+  final l = context.l10n;
+  final colors = Theme.of(context).colorScheme;
+  final keymap = ref.read(keymapProvider);
+  final workspace = ref.read(workspaceProvider);
+  final index = workspace.tabs.indexWhere((t) => t.id == tab.id);
+  bool closable(WorkspaceTab t) => t.id != tab.id && !workspace.isPinned(t.id);
+  final reference = switch (tab) {
+    ConsoleTab(target: null, :final profile) => profile.name,
+    ConnectionTab(:final title) => title,
+    SettingsTab() => null,
+  };
+  final actions = [
+    _TabAction.close,
+    _TabAction.closeOthers,
+    _TabAction.closeAll,
+    _TabAction.closeAfter,
+    if (reference != null) _TabAction.copyReference,
+    if (workspace.isPinned(tab.id)) ...[
+      _TabAction.unpin,
+      _TabAction.unpinAll,
+    ] else
+      _TabAction.pin,
+    _TabAction.reopenClosed,
+    if (tab is ConnectionTab) _TabAction.export,
+  ];
+  final choice = await showChoiceMenu<_TabAction>(
+    context,
+    position: position,
+    choices: [
+      for (final action in actions)
+        Choice(
+          action,
+          action.label(l, vertical: vertical),
+          leading: Icon(
+            action.icon(vertical: vertical),
+            size: 16,
+            color: colors.onSurfaceVariant,
+          ),
+          detail: switch (action.command) {
+            final command? => keymap.primary(command)?.label,
+            null => null,
+          },
+          startsGroup: action.startsGroup,
+          alsoMatches: action.label(englishStrings, vertical: vertical),
+          enabled: switch (action) {
+            _TabAction.closeOthers => workspace.tabs.any(closable),
+            _TabAction.closeAll => workspace.tabs.any(
+              (t) => !workspace.isPinned(t.id),
+            ),
+            _TabAction.closeAfter =>
+              workspace.tabs.skip(index + 1).any(closable),
+            _TabAction.reopenClosed => workspace.canReopen,
+            _TabAction.export =>
+              ref.read(queryTabProvider(tab.id)).table != null,
+            _TabAction.close ||
+            _TabAction.copyReference ||
+            _TabAction.pin ||
+            _TabAction.unpin ||
+            _TabAction.unpinAll => true,
+          },
+        ),
+    ],
+  );
+  if (choice == null || !context.mounted) return;
+  final notifier = ref.read(workspaceProvider.notifier);
+  switch (choice.value) {
+    case _TabAction.close:
+      notifier.close(tab.id);
+    case _TabAction.closeOthers:
+      notifier.closeOthers(tab.id);
+    case _TabAction.closeAll:
+      notifier.closeAll();
+    case _TabAction.closeAfter:
+      notifier.closeAfter(tab.id);
+    case _TabAction.copyReference:
+      await Clipboard.setData(ClipboardData(text: reference!));
+    case _TabAction.pin:
+      setPinned(ref, tab.id, pinned: true);
+    case _TabAction.unpin:
+      setPinned(ref, tab.id, pinned: false);
+    case _TabAction.unpinAll:
+      unpinAllTabs(ref);
+    case _TabAction.reopenClosed:
+      notifier.reopenClosed();
+    case _TabAction.export:
+      if (tab is! ConnectionTab) return;
+      final format = await showChoiceMenu<ExportFormat>(
+        context,
+        position: position,
+        choices: [
+          for (final f in ExportFormat.values)
+            Choice(f, exportFormatLabel(l, f)),
+        ],
+      );
+      if (format == null || !context.mounted) return;
+      await exportTabResult(context, ref, tab, format.value);
   }
 }

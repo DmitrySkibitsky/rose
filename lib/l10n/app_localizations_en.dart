@@ -1085,4 +1085,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY Descending';
+
+  @override
+  String get tabMenuClose => 'Close';
+
+  @override
+  String get tabMenuCloseOthers => 'Close Other Tabs';
+
+  @override
+  String get tabMenuCloseAll => 'Close All Tabs';
+
+  @override
+  String get tabMenuCloseBelow => 'Close Tabs Below';
+
+  @override
+  String get tabMenuCloseRight => 'Close Tabs to the Right';
+
+  @override
+  String get tabMenuCopyReference => 'Copy Reference';
+
+  @override
+  String get tabMenuPin => 'Pin Tab';
+
+  @override
+  String get tabMenuUnpin => 'Unpin Tab';
+
+  @override
+  String get tabMenuReopenClosed => 'Reopen Closed Tab';
+
+  @override
+  String get tabMenuExport => 'Export Data to File';
+
+  @override
+  String get unpinTabTooltip => 'Unpin';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Reopen closed tab';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Opens the last closed tab again.';
+
+  @override
+  String get tabMenuUnpinAll => 'Unpin All Tabs';
 }

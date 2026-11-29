@@ -1098,4 +1098,47 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY decrescente';
+
+  @override
+  String get tabMenuClose => 'Chiudi';
+
+  @override
+  String get tabMenuCloseOthers => 'Chiudi le altre schede';
+
+  @override
+  String get tabMenuCloseAll => 'Chiudi tutte le schede';
+
+  @override
+  String get tabMenuCloseBelow => 'Chiudi le schede sotto';
+
+  @override
+  String get tabMenuCloseRight => 'Chiudi le schede a destra';
+
+  @override
+  String get tabMenuCopyReference => 'Copia riferimento';
+
+  @override
+  String get tabMenuPin => 'Fissa scheda';
+
+  @override
+  String get tabMenuUnpin => 'Sblocca scheda';
+
+  @override
+  String get tabMenuReopenClosed => 'Riapri scheda chiusa';
+
+  @override
+  String get tabMenuExport => 'Esporta dati in un file';
+
+  @override
+  String get unpinTabTooltip => 'Sblocca';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Riapri scheda chiusa';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Riapre l’ultima scheda chiusa.';
+
+  @override
+  String get tabMenuUnpinAll => 'Sblocca tutte le schede';
 }

@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "列适应窗口",
   "columnMenuResetWidths": "重置列宽",
   "columnMenuSortAscending": "ORDER BY 升序",
-  "columnMenuSortDescending": "ORDER BY 降序"
+  "columnMenuSortDescending": "ORDER BY 降序",
+  "tabMenuClose": "关闭",
+  "tabMenuCloseOthers": "关闭其他标签页",
+  "tabMenuCloseAll": "关闭所有标签页",
+  "tabMenuCloseBelow": "关闭下方标签页",
+  "tabMenuCloseRight": "关闭右侧标签页",
+  "tabMenuCopyReference": "复制引用",
+  "tabMenuPin": "固定标签页",
+  "tabMenuUnpin": "取消固定标签页",
+  "tabMenuReopenClosed": "重新打开已关闭的标签页",
+  "tabMenuExport": "将数据导出到文件",
+  "unpinTabTooltip": "取消固定",
+  "commandReopenClosedTabTitle": "重新打开已关闭的标签页",
+  "commandReopenClosedTabDescription": "重新打开最后关闭的标签页。",
+  "tabMenuUnpinAll": "取消固定所有标签页"
 }

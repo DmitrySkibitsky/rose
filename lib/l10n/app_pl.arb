@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "Dopasuj kolumny do okna",
   "columnMenuResetWidths": "Resetuj szerokość kolumn",
   "columnMenuSortAscending": "ORDER BY rosnąco",
-  "columnMenuSortDescending": "ORDER BY malejąco"
+  "columnMenuSortDescending": "ORDER BY malejąco",
+  "tabMenuClose": "Zamknij",
+  "tabMenuCloseOthers": "Zamknij pozostałe karty",
+  "tabMenuCloseAll": "Zamknij wszystkie karty",
+  "tabMenuCloseBelow": "Zamknij karty poniżej",
+  "tabMenuCloseRight": "Zamknij karty po prawej",
+  "tabMenuCopyReference": "Kopiuj odwołanie",
+  "tabMenuPin": "Przypnij kartę",
+  "tabMenuUnpin": "Odepnij kartę",
+  "tabMenuReopenClosed": "Otwórz ponownie zamkniętą kartę",
+  "tabMenuExport": "Eksportuj dane do pliku",
+  "unpinTabTooltip": "Odepnij",
+  "commandReopenClosedTabTitle": "Otwórz ponownie zamkniętą kartę",
+  "commandReopenClosedTabDescription": "Ponownie otwiera ostatnio zamkniętą kartę.",
+  "tabMenuUnpinAll": "Odepnij wszystkie karty"
 }

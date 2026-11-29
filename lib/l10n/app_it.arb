@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "Adatta colonne alla finestra",
   "columnMenuResetWidths": "Ripristina larghezza colonne",
   "columnMenuSortAscending": "ORDER BY crescente",
-  "columnMenuSortDescending": "ORDER BY decrescente"
+  "columnMenuSortDescending": "ORDER BY decrescente",
+  "tabMenuClose": "Chiudi",
+  "tabMenuCloseOthers": "Chiudi le altre schede",
+  "tabMenuCloseAll": "Chiudi tutte le schede",
+  "tabMenuCloseBelow": "Chiudi le schede sotto",
+  "tabMenuCloseRight": "Chiudi le schede a destra",
+  "tabMenuCopyReference": "Copia riferimento",
+  "tabMenuPin": "Fissa scheda",
+  "tabMenuUnpin": "Sblocca scheda",
+  "tabMenuReopenClosed": "Riapri scheda chiusa",
+  "tabMenuExport": "Esporta dati in un file",
+  "unpinTabTooltip": "Sblocca",
+  "commandReopenClosedTabTitle": "Riapri scheda chiusa",
+  "commandReopenClosedTabDescription": "Riapre l’ultima scheda chiusa.",
+  "tabMenuUnpinAll": "Sblocca tutte le schede"
 }

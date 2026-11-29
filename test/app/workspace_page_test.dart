@@ -4198,6 +4198,82 @@ void main() {
       expect(fake.closed, isTrue);
     });
 
+    testDesktop('a tab\'s menu closes, pins and reopens tabs', (tester) async {
+      final container = await pumpApp(tester);
+      final workspace = container.read(workspaceProvider.notifier);
+      final console = container.read(workspaceProvider).tabs.single;
+      workspace.openSettings();
+      await tester.pumpAndSettle();
+      // Stops short of settling: the flash of a moved tab is still on.
+      Future<void> pick(String item) async {
+        await tester.tapAt(
+          tester.getCenter(find.byIcon(Icons.terminal)),
+          buttons: kSecondaryMouseButton,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(item));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+
+      Color tileColor() => tester
+          .widget<Material>(
+            find
+                .ancestor(
+                  of: find.byIcon(Icons.terminal),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color!;
+
+      expect(tileColor().a, 0);
+      await pick('Pin Tab');
+      expect(container.read(workspaceProvider).isPinned(console.id), isTrue);
+      expect(tileColor().a, greaterThan(0), reason: 'the moved tab flashes');
+      await tester.pumpAndSettle();
+      expect(tileColor().a, 0);
+      expect(find.byTooltip('Unpin'), findsOneWidget);
+
+      await pick('Close All Tabs');
+      expect(container.read(workspaceProvider).tabs, [console]);
+
+      await pick('Reopen Closed Tab');
+      expect(container.read(workspaceProvider).tabs, hasLength(2));
+      expect(container.read(workspaceProvider).active, isA<SettingsTab>());
+
+      await tester.tap(find.byTooltip('Unpin'));
+      await tester.pumpAndSettle();
+      expect(container.read(workspaceProvider).pinned, isEmpty);
+      expect(find.byTooltip('Unpin'), findsNothing);
+
+      await pick('Pin Tab');
+      await tester.pumpAndSettle();
+      await tester.tapAt(
+        // The settings tab's icon, not the settings button's.
+        tester.getCenter(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Icon && w.icon == Icons.settings_outlined && w.size == 15,
+          ),
+        ),
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Pin Tab'), findsOneWidget);
+      expect(
+        find.text('Unpin All Tabs'),
+        findsNothing,
+        reason: 'offered on pinned tabs only',
+      );
+      await tester.tapAt(const Offset(1, 1));
+      await tester.pumpAndSettle();
+      await pick('Unpin All Tabs');
+      expect(container.read(workspaceProvider).pinned, isEmpty);
+      expect(tileColor().a, greaterThan(0), reason: 'unpinned tabs flash');
+      await tester.pumpAndSettle();
+    });
+
     testDesktop('middle-clicking a tab closes it', (tester) async {
       final container = await pumpApp(tester);
       final gesture = await tester.startGesture(

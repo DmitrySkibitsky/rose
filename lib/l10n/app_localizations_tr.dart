@@ -1087,4 +1087,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get columnMenuSortDescending => 'ORDER BY azalan';
+
+  @override
+  String get tabMenuClose => 'Kapat';
+
+  @override
+  String get tabMenuCloseOthers => 'Diğer sekmeleri kapat';
+
+  @override
+  String get tabMenuCloseAll => 'Tüm sekmeleri kapat';
+
+  @override
+  String get tabMenuCloseBelow => 'Alttaki sekmeleri kapat';
+
+  @override
+  String get tabMenuCloseRight => 'Sağdaki sekmeleri kapat';
+
+  @override
+  String get tabMenuCopyReference => 'Başvuruyu kopyala';
+
+  @override
+  String get tabMenuPin => 'Sekmeyi sabitle';
+
+  @override
+  String get tabMenuUnpin => 'Sekmenin sabitlemesini kaldır';
+
+  @override
+  String get tabMenuReopenClosed => 'Kapatılan sekmeyi yeniden aç';
+
+  @override
+  String get tabMenuExport => 'Verileri dosyaya aktar';
+
+  @override
+  String get unpinTabTooltip => 'Sabitlemeyi kaldır';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Kapatılan sekmeyi yeniden aç';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Son kapatılan sekmeyi yeniden açar.';
+
+  @override
+  String get tabMenuUnpinAll => 'Tüm sekmelerin sabitlemesini kaldır';
 }

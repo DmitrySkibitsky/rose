@@ -893,5 +893,55 @@
   "columnMenuSortDescending": "ORDER BY Descending",
   "@columnMenuSortDescending": {
     "description": "A column header menu item: sorts on the column, descending."
+  },
+  "tabMenuClose": "Close",
+  "@tabMenuClose": {
+    "description": "A tab menu item: closes the tab."
+  },
+  "tabMenuCloseOthers": "Close Other Tabs",
+  "@tabMenuCloseOthers": {
+    "description": "A tab menu item: closes every tab but this one and the pinned ones."
+  },
+  "tabMenuCloseAll": "Close All Tabs",
+  "@tabMenuCloseAll": {
+    "description": "A tab menu item: closes every tab but the pinned ones."
+  },
+  "tabMenuCloseBelow": "Close Tabs Below",
+  "@tabMenuCloseBelow": {
+    "description": "A tab menu item when the tabs are in a column: closes the tabs under this one, but the pinned ones."
+  },
+  "tabMenuCloseRight": "Close Tabs to the Right",
+  "@tabMenuCloseRight": {
+    "description": "A tab menu item when the tabs are in a row: closes the tabs after this one, but the pinned ones."
+  },
+  "tabMenuCopyReference": "Copy Reference",
+  "@tabMenuCopyReference": {
+    "description": "A tab menu item: copies the name of the tab's table, or of its data source."
+  },
+  "tabMenuPin": "Pin Tab",
+  "@tabMenuPin": {
+    "description": "A tab menu item: keeps the tab first and without a close button."
+  },
+  "tabMenuUnpin": "Unpin Tab",
+  "@tabMenuUnpin": {
+    "description": "A tab menu item for a pinned tab."
+  },
+  "tabMenuReopenClosed": "Reopen Closed Tab",
+  "@tabMenuReopenClosed": {
+    "description": "A tab menu item: opens the last closed tab again."
+  },
+  "tabMenuExport": "Export Data to File",
+  "@tabMenuExport": {
+    "description": "A tab menu item: saves the tab's rows in a file."
+  },
+  "unpinTabTooltip": "Unpin",
+  "@unpinTabTooltip": {
+    "description": "The tooltip of a pinned tab's pin button, which unpins it."
+  },
+  "commandReopenClosedTabTitle": "Reopen closed tab",
+  "commandReopenClosedTabDescription": "Opens the last closed tab again.",
+  "tabMenuUnpinAll": "Unpin All Tabs",
+  "@tabMenuUnpinAll": {
+    "description": "A tab menu item for a pinned tab: unpins every tab."
   }
 }

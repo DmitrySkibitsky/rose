@@ -147,6 +147,9 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
           CloseTabIntent: CallbackAction<CloseTabIntent>(
             onInvoke: (_) => _closeTab(),
           ),
+          ReopenClosedTabIntent: CallbackAction<ReopenClosedTabIntent>(
+            onInvoke: (_) => workspace.reopenClosed(),
+          ),
           NextTabIntent: CallbackAction<NextTabIntent>(
             onInvoke: (_) => workspace.cycle(1),
           ),

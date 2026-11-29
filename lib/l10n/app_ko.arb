@@ -300,5 +300,19 @@
   "columnMenuFitToWindow": "창에 맞게 열 조정",
   "columnMenuResetWidths": "열 너비 초기화",
   "columnMenuSortAscending": "ORDER BY 오름차순",
-  "columnMenuSortDescending": "ORDER BY 내림차순"
+  "columnMenuSortDescending": "ORDER BY 내림차순",
+  "tabMenuClose": "닫기",
+  "tabMenuCloseOthers": "다른 탭 닫기",
+  "tabMenuCloseAll": "모든 탭 닫기",
+  "tabMenuCloseBelow": "아래 탭 닫기",
+  "tabMenuCloseRight": "오른쪽 탭 닫기",
+  "tabMenuCopyReference": "참조 복사",
+  "tabMenuPin": "탭 고정",
+  "tabMenuUnpin": "탭 고정 해제",
+  "tabMenuReopenClosed": "닫은 탭 다시 열기",
+  "tabMenuExport": "데이터를 파일로 내보내기",
+  "unpinTabTooltip": "고정 해제",
+  "commandReopenClosedTabTitle": "닫은 탭 다시 열기",
+  "commandReopenClosedTabDescription": "마지막으로 닫은 탭을 다시 엽니다.",
+  "tabMenuUnpinAll": "모든 탭 고정 해제"
 }
