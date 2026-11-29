@@ -9,6 +9,7 @@ import '../../app/file_dialogs.dart';
 import '../../core/table_export.dart';
 import '../../l10n/l10n.dart';
 import '../../state/query_tab.dart';
+import '../../state/workspace.dart';
 
 /// Saves the result of tab [tabId] in a file the user picks. A result
 /// paused at its page size is fetched to the end first: an export holds
@@ -57,6 +58,32 @@ Future<void> exportResult(
     await sink.close();
   }
   showAlert(messenger, AlertKind.success, l.savedRows(table.rowCount, path));
+}
+
+/// Saves the rows of [tab]: a table's under its name, a console's result
+/// as `result`.
+Future<void> exportTabResult(
+  BuildContext context,
+  WidgetRef ref,
+  ConnectionTab tab,
+  ExportFormat format,
+) {
+  final dialect = ref.read(queryTabProvider(tab.id).notifier).dialect;
+  final (name, insertTable) = switch (tab) {
+    TableTab(:final table, :final schema) => (
+      table,
+      dialect?.qualifiedName(table, schema: schema) ?? table,
+    ),
+    ConsoleTab() => ('result', dialect?.quoteIdentifier('result') ?? 'result'),
+  };
+  return exportResult(
+    context,
+    ref,
+    tabId: tab.id,
+    name: name,
+    format: format,
+    insertTable: insertTable,
+  );
 }
 
 String exportFormatLabel(AppLocalizations l, ExportFormat format) =>

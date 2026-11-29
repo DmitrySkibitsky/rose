@@ -264,19 +264,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
   }
 
-  Future<void> _export(ExportFormat format) => exportResult(
-    context,
-    ref,
-    tabId: widget.tab.id,
-    name: widget.tab.table,
-    format: format,
-    insertTable:
-        _query.dialect?.qualifiedName(
-          widget.tab.table,
-          schema: widget.tab.schema,
-        ) ??
-        widget.tab.table,
-  );
+  Future<void> _export(ExportFormat format) =>
+      exportTabResult(context, ref, widget.tab, format);
 
   /// Adds the rows of a CSV or TSV file as new rows, matched to columns by
   /// the header; they are written on Submit like rows added by hand.

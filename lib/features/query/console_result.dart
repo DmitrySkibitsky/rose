@@ -225,14 +225,8 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
     }
   }
 
-  Future<void> _export(ExportFormat format) => exportResult(
-    context,
-    ref,
-    tabId: _tabId,
-    name: 'result',
-    format: format,
-    insertTable: _query.dialect?.quoteIdentifier('result') ?? 'result',
-  );
+  Future<void> _export(ExportFormat format) =>
+      exportTabResult(context, ref, widget.tab, format);
 
   /// A column name as the filter fields insert it.
   String _typedColumn(Suggestion column) => switch (_query.dialect) {
