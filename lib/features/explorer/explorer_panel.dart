@@ -172,17 +172,24 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   void _collapse(String key) =>
       _expanded.removeWhere((k) => k == key || k.startsWith('$key/'));
 
-  /// Selects [row]; a second click soon after counts as a double click.
+  /// Selects [row]; a second primary click soon after counts as a double
+  /// click. A secondary click selects the row its context menu is for.
   void _press(_TreeRow row, PointerDownEvent event) {
-    if (event.buttons != kPrimaryButton) return;
-    final last = _lastDown;
-    if (last != null &&
-        last.key == row.nodeKey &&
-        event.timeStamp - last.time < kDoubleTapTimeout) {
-      _lastDown = null;
-      _open(row);
-    } else {
-      _lastDown = (key: row.nodeKey, time: event.timeStamp);
+    switch (event.buttons) {
+      case kPrimaryButton:
+        final last = _lastDown;
+        if (last != null &&
+            last.key == row.nodeKey &&
+            event.timeStamp - last.time < kDoubleTapTimeout) {
+          _lastDown = null;
+          _open(row);
+        } else {
+          _lastDown = (key: row.nodeKey, time: event.timeStamp);
+        }
+      case kSecondaryButton:
+        _lastDown = null;
+      default:
+        return;
     }
     setState(() => _selected = row.nodeKey);
   }

@@ -3786,6 +3786,20 @@ void main() {
         expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
       });
 
+      testDesktop('a secondary click selects the row its menu is for', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+        await tester.tap(inTree('people'), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        expect(isSelected('people'), isTrue);
+        expect(isSelected('shop.sqlite'), isFalse);
+      });
+
       testDesktop('arrows walk the tree, opening and closing nodes', (
         tester,
       ) async {
