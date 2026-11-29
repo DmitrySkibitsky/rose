@@ -1119,9 +1119,12 @@ class _TreeRow extends _TreeLine {
     final expanded = this.expanded;
     final scope = _TreeScope.of(context);
     final selected = scope.selected == nodeKey;
+    // Opaque: the whole line takes a click, not only its icon and text.
     return Listener(
+      behavior: HitTestBehavior.opaque,
       onPointerDown: (e) => scope.onPress(this, e),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onSecondaryTapDown: onSecondaryTap == null
             ? null
             : (d) => onSecondaryTap!(d.globalPosition),

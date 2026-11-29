@@ -3747,6 +3747,21 @@ void main() {
         expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
       });
 
+      testDesktop('a click beside a name selects its row', (tester) async {
+        await pumpApp(tester);
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+        await tester.tapAt(
+          tester.getTopRight(inTree('people')) +
+              Offset(24, tester.getSize(inTree('people')).height / 2),
+        );
+        await tester.pumpAndSettle();
+        expect(isSelected('people'), isTrue);
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
+      });
+
       testDesktop('arrows walk the tree, opening and closing nodes', (
         tester,
       ) async {
