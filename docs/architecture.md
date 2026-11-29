@@ -675,6 +675,30 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   pending. The grid knows only each column's `ColumnSort` and reports the click
   (`DataGrid.columnSorts`, `onSort`); the name and the type stop before the icon and end in an
   ellipsis when cut, so fitted columns make room for the icon (not for the order beside it).
+- **A column header's menu** (a secondary click on the header, in a table tab and in a
+  console's output) selects the column and lists, in groups with an icon each: copy its name;
+  pin or unpin it, pin the columns up to it, unpin all (when some are pinned); hide it or the
+  others, show all again (when some are hidden); fit the columns to the window, reset their
+  widths; and, where the rows can be sorted, ORDER BY ascending or descending, which writes
+  ORDER BY with that column alone as a sort icon click does. The items are DataGrip's, plus
+  Unpin, Unpin All and Show All, without which pinning and hiding could not be undone short of
+  a new result. Groups start with `Choice.startsGroup`: a line over the item while the list is
+  not searched.
+  - What shows is a `ColumnArrangement` (`lib/core/column_view.dart`) kept by the result
+    panel: the pinned columns first, in the order they were pinned, then the others in the
+    result's order, without the hidden ones. The grid gets a `ColumnView` of the rows in that
+    order and the number of pinned columns; it knows nothing of hiding, and the panel maps its
+    columns back to the result's for edits, the change tints, the editors and Set NULL. The
+    arrangement stays while the result has the same column names (another page, a reload, a
+    sort) and is dropped for another result.
+  - Pinned columns (`DataGrid.pinnedColumns`) are painted in an area of their own left of the
+    scrolled columns, which scroll from its right edge; the scroll range does not change, and
+    painting stays within the visible columns of each area. Pinning that would leave no room
+    for the other columns pins nothing.
+  - Widths follow the columns through `DataGrid.columnKeys` (the panel passes the result's
+    column index with a counter bumped for another result): a column hidden and shown again,
+    or moved, keeps its width. Fitting to the window scales the widths to the grid's width,
+    keeping their proportions; resetting fits them to the content as when the rows arrived.
 
 ## Platform
 

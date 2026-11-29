@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:wingbase/app/choice_menu.dart';
 import 'package:wingbase/app/controls.dart';
 import 'package:wingbase/app/file_dialogs.dart';
 import 'package:wingbase/app/panel.dart';
@@ -2186,6 +2187,224 @@ void main() {
         fake.lastSql,
         'SELECT * FROM "people" ORDER BY name DESC, i\nLIMIT 1001',
       );
+    });
+
+    RenderDataGrid tableGrid(WidgetTester tester) =>
+        tester.allRenderObjects.whereType<RenderDataGrid>().single;
+
+    List<String> gridColumns(WidgetTester tester) => [
+      for (final c in tableGrid(tester).data.columns) c.name,
+    ];
+
+    /// Opens [column]'s header menu with a secondary click and picks
+    /// [item], or leaves the menu open without one.
+    Future<void> headerMenu(
+      WidgetTester tester,
+      int column, [
+      String? item,
+    ]) async {
+      final render = tableGrid(tester);
+      final layout = render.columnLayout;
+      await tester.tapAt(
+        render.localToGlobal(
+          Offset(
+            render.gutterWidth + layout.startOf(column) + 8,
+            render.style.headerHeight / 2,
+          ),
+        ),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      if (item == null) return;
+      await tester.tap(find.text(item).last);
+      await tester.pumpAndSettle();
+    }
+
+    testDesktop("a header's menu hides and shows columns", (tester) async {
+      await openPeople(tester);
+      await headerMenu(tester, 0, 'Hide Column');
+      expect(gridColumns(tester), ['name']);
+      expect(tableGrid(tester).data.format(1, 0), 'Bo');
+
+      await headerMenu(tester, 0);
+      expect(
+        find.text('Hide Column'),
+        findsOneWidget,
+        reason: 'the last column cannot be hidden, but the item shows',
+      );
+      await tester.tap(find.text('Show All Columns'));
+      await tester.pumpAndSettle();
+      expect(gridColumns(tester), ['id', 'name']);
+
+      await headerMenu(tester, 1, 'Hide Other Columns');
+      expect(gridColumns(tester), ['name']);
+    });
+
+    testDesktop("a header's menu pins a column at the left", (tester) async {
+      await openPeople(tester);
+      await headerMenu(tester, 1, 'Pin Column');
+      expect(gridColumns(tester), ['name', 'id']);
+      expect(tableGrid(tester).pinnedColumns, 1);
+
+      await headerMenu(tester, 0, 'Unpin Column');
+      expect(gridColumns(tester), ['id', 'name']);
+      expect(tableGrid(tester).pinnedColumns, 0);
+
+      await headerMenu(tester, 0);
+      expect(
+        find.text('Unpin All Columns'),
+        findsNothing,
+        reason: 'shown only with pinned columns',
+      );
+      await tester.tap(find.text('Pin Columns Up to Here'));
+      await tester.pumpAndSettle();
+      expect(gridColumns(tester), ['id', 'name']);
+      expect(tableGrid(tester).pinnedColumns, 1);
+
+      await headerMenu(tester, 1, 'Pin Column');
+      await headerMenu(tester, 0, 'Unpin All Columns');
+      expect(tableGrid(tester).pinnedColumns, 0);
+    });
+
+    testDesktop("a header's menu shows icons and separates its groups", (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await headerMenu(tester, 0);
+      final menu = find.byType(ChoicePanel);
+      expect(
+        find.descendant(
+          of: menu,
+          matching: find.byIcon(Icons.push_pin_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: menu, matching: find.byIcon(Icons.arrow_downward)),
+        findsOneWidget,
+      );
+      // Name | pinning | hiding | widths | sorting.
+      expect(
+        find.descendant(of: menu, matching: find.byType(Divider)),
+        findsNWidgets(4),
+      );
+
+      await tester.enterText(
+        find.descendant(of: menu, matching: find.byType(TextField)),
+        'col',
+      );
+      await tester.pump();
+      expect(
+        find.descendant(of: menu, matching: find.byType(Divider)),
+        findsNothing,
+        reason: 'a search mixes the groups',
+      );
+    });
+
+    testDesktop('the column arrangement stays for the next page of rows', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      await headerMenu(tester, 0, 'Hide Column');
+      await tester.tap(find.byTooltip(RegExp('^Reload')));
+      await tester.pump();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(3, 'Cy')])))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+      expect(gridColumns(tester), ['name']);
+      expect(tableGrid(tester).data.format(0, 0), 'Cy');
+    });
+
+    testDesktop('an edit in a moved column changes that column', (
+      tester,
+    ) async {
+      final container = await openPeople(tester);
+      await headerMenu(tester, 1, 'Pin Column');
+      tester
+          .state<DataGridState>(
+            find.descendant(
+              of: find.byType(TableDataView),
+              matching: find.byType(DataGrid),
+            ),
+          )
+          .edit((row: 0, column: 0));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Anna');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      final tab = container.read(workspaceProvider).active!;
+      final edited = container
+          .read(
+            tableEditorProvider((
+              tabId: tab.id,
+              profileId: db.profiles().single.id,
+              schema: null,
+              table: 'people',
+            )),
+          )
+          .table!;
+      expect(edited.format(0, 1), 'Anna');
+      expect(edited.format(0, 0), '1');
+      expect(tableGrid(tester).data.format(0, 0), 'Anna');
+    });
+
+    testDesktop("a header's menu sorts on its column", (tester) async {
+      await openPeople(tester);
+      await headerMenu(tester, 1, 'ORDER BY Descending');
+      expect(fieldText(tester, orderByField()).text, 'name DESC');
+      expect(
+        fake.lastSql,
+        'SELECT * FROM "people" ORDER BY name DESC\nLIMIT 1001',
+      );
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(2, 'Bo'), (1, 'Ann')])))
+        ..finish(rows: 2);
+      await tester.pumpAndSettle();
+      await headerMenu(tester, 1, 'ORDER BY Ascending');
+      expect(fieldText(tester, orderByField()).text, 'name ASC');
+    });
+
+    testDesktop("a header's menu copies the column name", (tester) async {
+      String? clipboard;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await openPeople(tester);
+      await headerMenu(tester, 1, 'Copy Column Name');
+      expect(clipboard, 'name');
+    });
+
+    testDesktop("a header's menu opens at the pointer at any scale", (
+      tester,
+    ) async {
+      await openPeople(tester, scale: 1.5);
+      final render = tableGrid(tester);
+      final at = render.localToGlobal(
+        Offset(
+          render.gutterWidth + render.columnLayout.startOf(1) + 8,
+          render.style.headerHeight / 2,
+        ),
+      );
+      await headerMenu(tester, 1);
+      final menu = tester.getRect(find.byType(ChoicePanel));
+      expect(menu.top - at.dy, inInclusiveRange(0, 8));
+      expect(menu.left - at.dx, inInclusiveRange(-1, 8));
     });
 
     testDesktop('the column list opens under its field at any scale', (

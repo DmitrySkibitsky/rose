@@ -276,5 +276,17 @@
   "consoleHistoryTab": "기록",
   "historyScopeTab": "이 탭",
   "historyScopeDataSource": "전체 데이터 소스",
-  "historyScopeTooltip": "표시할 쿼리"
+  "historyScopeTooltip": "표시할 쿼리",
+  "columnMenuCopyName": "열 이름 복사",
+  "columnMenuPin": "열 고정",
+  "columnMenuUnpin": "열 고정 해제",
+  "columnMenuPinUpTo": "여기까지 열 고정",
+  "columnMenuUnpinAll": "모든 열 고정 해제",
+  "columnMenuHide": "열 숨기기",
+  "columnMenuHideOthers": "다른 열 숨기기",
+  "columnMenuShowAll": "모든 열 표시",
+  "columnMenuFitToWindow": "창에 맞게 열 조정",
+  "columnMenuResetWidths": "열 너비 초기화",
+  "columnMenuSortAscending": "ORDER BY 오름차순",
+  "columnMenuSortDescending": "ORDER BY 내림차순"
 }

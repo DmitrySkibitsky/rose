@@ -981,4 +981,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => '표시할 쿼리';
+
+  @override
+  String get columnMenuCopyName => '열 이름 복사';
+
+  @override
+  String get columnMenuPin => '열 고정';
+
+  @override
+  String get columnMenuUnpin => '열 고정 해제';
+
+  @override
+  String get columnMenuPinUpTo => '여기까지 열 고정';
+
+  @override
+  String get columnMenuUnpinAll => '모든 열 고정 해제';
+
+  @override
+  String get columnMenuHide => '열 숨기기';
+
+  @override
+  String get columnMenuHideOthers => '다른 열 숨기기';
+
+  @override
+  String get columnMenuShowAll => '모든 열 표시';
+
+  @override
+  String get columnMenuFitToWindow => '창에 맞게 열 조정';
+
+  @override
+  String get columnMenuResetWidths => '열 너비 초기화';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY 오름차순';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY 내림차순';
 }

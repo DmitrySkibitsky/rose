@@ -1027,4 +1027,40 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => 'Які запити показувати';
+
+  @override
+  String get columnMenuCopyName => 'Копіювати назву колонки';
+
+  @override
+  String get columnMenuPin => 'Закріпити колонку';
+
+  @override
+  String get columnMenuUnpin => 'Відкріпити колонку';
+
+  @override
+  String get columnMenuPinUpTo => 'Закріпити колонки до цієї';
+
+  @override
+  String get columnMenuUnpinAll => 'Відкріпити всі колонки';
+
+  @override
+  String get columnMenuHide => 'Сховати колонку';
+
+  @override
+  String get columnMenuHideOthers => 'Сховати інші колонки';
+
+  @override
+  String get columnMenuShowAll => 'Показати всі колонки';
+
+  @override
+  String get columnMenuFitToWindow => 'Вписати колонки у вікно';
+
+  @override
+  String get columnMenuResetWidths => 'Скинути ширину колонок';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY за зростанням';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY за спаданням';
 }

@@ -1011,4 +1011,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => 'Hangi sorgular listelensin';
+
+  @override
+  String get columnMenuCopyName => 'Sütun adını kopyala';
+
+  @override
+  String get columnMenuPin => 'Sütunu sabitle';
+
+  @override
+  String get columnMenuUnpin => 'Sütun sabitlemesini kaldır';
+
+  @override
+  String get columnMenuPinUpTo => 'Buraya kadar sütunları sabitle';
+
+  @override
+  String get columnMenuUnpinAll => 'Tüm sütunların sabitlemesini kaldır';
+
+  @override
+  String get columnMenuHide => 'Sütunu gizle';
+
+  @override
+  String get columnMenuHideOthers => 'Diğer sütunları gizle';
+
+  @override
+  String get columnMenuShowAll => 'Tüm sütunları göster';
+
+  @override
+  String get columnMenuFitToWindow => 'Sütunları pencereye sığdır';
+
+  @override
+  String get columnMenuResetWidths => 'Sütun genişliklerini sıfırla';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY artan';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY azalan';
 }

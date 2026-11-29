@@ -40,7 +40,8 @@ enum GridTextMode {
 /// left blank and painted in the following frames.
 ///
 /// Layout: a pinned header on top, a pinned row-number gutter on the left
-/// and the scrollable body.
+/// and the scrollable body; the first [pinnedColumns] columns stay left of
+/// it when it scrolls sideways.
 class RenderDataGrid extends RenderBox {
   RenderDataGrid({
     required this._data,
@@ -55,6 +56,7 @@ class RenderDataGrid extends RenderBox {
     this.stats,
     this._firstRowNumber = 1,
     this._columnSorts,
+    this._pinnedColumns = 0,
   }) : _layout = columnLayout,
        _rowCount = _data.rowCount {
     _updateStyleObjects();
@@ -155,6 +157,27 @@ class RenderDataGrid extends RenderBox {
     }
     markNeedsPaint();
   }
+
+  /// How many of the first columns stay in place when the body scrolls
+  /// sideways.
+  int get pinnedColumns => _pinnedColumns;
+  int _pinnedColumns;
+  set pinnedColumns(int value) {
+    if (value == _pinnedColumns) return;
+    _pinnedColumns = value;
+    markNeedsPaint();
+  }
+
+  /// The pinned columns that stay in place: none when they would leave no
+  /// room for the others.
+  int get pinnedCount {
+    final count = math.min(_pinnedColumns, _layout.length);
+    if (count <= 0 || _layout.startOf(count) >= bodyWidth) return 0;
+    return count;
+  }
+
+  /// The width of the columns that stay in place, in logical pixels.
+  double get pinnedWidth => _layout.startOf(pinnedCount);
 
   ColumnSort? _sortOf(int column) {
     final sorts = _columnSorts;
@@ -277,8 +300,10 @@ class RenderDataGrid extends RenderBox {
   late int _rowNumberGlyphStyle;
 
   final SpriteBatch _bodySprites = SpriteBatch();
+  final SpriteBatch _pinnedSprites = SpriteBatch();
   final SpriteBatch _gutterSprites = SpriteBatch();
   final _ParagraphList _bodyParagraphs = _ParagraphList();
+  final _ParagraphList _pinnedParagraphs = _ParagraphList();
   final _ParagraphList _gutterParagraphs = _ParagraphList();
 
   final Stopwatch _textStopwatch = Stopwatch();
@@ -288,6 +313,7 @@ class RenderDataGrid extends RenderBox {
 
   final Paint _fillPaint = Paint();
   final Paint _linePaint = Paint()..strokeWidth = 1;
+  final Paint _pinnedEdgePaint = Paint()..strokeWidth = 2;
   final Paint _spritePaint = Paint()..filterQuality = FilterQuality.none;
   final Paint _selectionBorderPaint = Paint()
     ..style = PaintingStyle.stroke
@@ -369,6 +395,7 @@ class RenderDataGrid extends RenderBox {
     _mutedColor = _style.mutedText.toARGB32();
     _selectionBorderPaint.color = _style.selectionBorder;
     _linePaint.color = _style.gridLine;
+    _pinnedEdgePaint.color = _style.mutedText.withValues(alpha: 0.5);
   }
 
   GlyphAtlas get _glyphs => _atlas ??= _createAtlas();
@@ -513,10 +540,18 @@ class RenderDataGrid extends RenderBox {
   @override
   bool hitTestSelf(Offset position) => true;
 
+  /// The content x under a local x: the pinned columns do not scroll.
+  double _contentX(double localX) {
+    final x = localX - gutterWidth;
+    return pinnedCount > 0 && x < pinnedWidth
+        ? x
+        : x + _horizontalOffset.pixels;
+  }
+
   /// What is under a local position.
   GridHit hitAt(Offset local) {
     final gutter = gutterWidth;
-    final x = local.dx - gutter + _horizontalOffset.pixels;
+    final x = _contentX(local.dx);
     if (local.dy < _style.headerHeight) {
       if (local.dx < gutter) return const CornerHit();
       final edge = columnEdgeAt(local);
@@ -543,7 +578,7 @@ class RenderDataGrid extends RenderBox {
   CellPosition? cellNear(Offset local) {
     if (_rowCount == 0 || _layout.length == 0) return null;
     final y = local.dy - _style.headerHeight + _verticalOffset.pixels;
-    final x = local.dx - gutterWidth + _horizontalOffset.pixels;
+    final x = _contentX(local.dx);
     return (
       row: (y / _style.rowHeight).floor().clamp(0, _rowCount - 1),
       column: _layout.columnAt(x),
@@ -556,10 +591,16 @@ class RenderDataGrid extends RenderBox {
     final gutter = gutterWidth;
     if (local.dy < 0 || local.dy >= _style.headerHeight) return null;
     if (local.dx < gutter || _layout.length == 0) return null;
-    final x = local.dx - gutter + _horizontalOffset.pixels;
+    final pinned = pinnedCount;
+    // The pinned columns' right edge, over the first scrolled column's
+    // left one.
+    if (pinned > 0 && (local.dx - gutter - pinnedWidth).abs() <= slop) {
+      return pinned - 1;
+    }
+    final x = _contentX(local.dx);
     final column = _layout.columnAt(x);
     if ((x - _layout.endOf(column)).abs() <= slop) return column;
-    if (column > 0 && (x - _layout.startOf(column)).abs() <= slop) {
+    if (column > pinned && (x - _layout.startOf(column)).abs() <= slop) {
       return column - 1;
     }
     return null;
@@ -593,8 +634,10 @@ class RenderDataGrid extends RenderBox {
     _rowNumberRuns.beginFrame();
     _rowNumberParagraphs.beginFrame();
     _bodySprites.clear();
+    _pinnedSprites.clear();
     _gutterSprites.clear();
     _bodyParagraphs.clear();
+    _pinnedParagraphs.clear();
     _gutterParagraphs.clear();
 
     final gutter = gutterWidth;
@@ -615,7 +658,21 @@ class RenderDataGrid extends RenderBox {
     final lastRow = hasCells
         ? ((scrollY + bodyHeight) / rowHeight).ceil().clamp(0, _rowCount)
         : 0;
-    final firstColumn = hasColumns ? _layout.columnAt(scrollX) : 0;
+    // The scrolled columns start right of the pinned ones: their area
+    // starts there, and its scroll position counts from there too, so
+    // that a column's left is the area's left plus its start minus the
+    // scroll position in either area.
+    final pinned = pinnedCount;
+    final pinnedWidth = _layout.startOf(pinned);
+    final scrolledX = scrollX + pinnedWidth;
+    final scrolled = Rect.fromLTWH(
+      gutter + pinnedWidth,
+      header,
+      bodyWidth - pinnedWidth,
+      bodyHeight,
+    );
+    final pinnedArea = Rect.fromLTWH(gutter, header, pinnedWidth, bodyHeight);
+    final firstColumn = hasColumns ? _layout.columnAt(scrolledX) : 0;
     final lastColumn = hasColumns ? _layout.columnAt(scrollX + bodyWidth) : -1;
 
     // Pass 1: collect the text of every visible cell.
@@ -623,15 +680,32 @@ class RenderDataGrid extends RenderBox {
     if (hasCells) {
       _collectBodyText(
         origin,
-        gutter,
+        scrolled.left,
         header,
         firstRow,
         lastRow,
         firstColumn,
         lastColumn,
-        scrollX,
+        scrolledX,
         scrollY,
+        _bodySprites,
+        _bodyParagraphs,
       );
+      if (pinned > 0) {
+        _collectBodyText(
+          origin,
+          gutter,
+          header,
+          firstRow,
+          lastRow,
+          0,
+          pinned - 1,
+          0,
+          scrollY,
+          _pinnedSprites,
+          _pinnedParagraphs,
+        );
+      }
       _collectGutterText(origin, gutter, header, firstRow, lastRow, scrollY);
     }
     _atlas?.flush();
@@ -647,22 +721,53 @@ class RenderDataGrid extends RenderBox {
     if (hasCells) {
       _paintBody(
         canvas,
-        Rect.fromLTWH(gutter, header, bodyWidth, bodyHeight),
+        scrolled,
         firstRow,
         lastRow,
         firstColumn,
         lastColumn,
-        scrollX,
+        scrolledX,
         scrollY,
+        _bodySprites,
+        _bodyParagraphs,
       );
+      if (pinned > 0) {
+        _paintBody(
+          canvas,
+          pinnedArea,
+          firstRow,
+          lastRow,
+          0,
+          pinned - 1,
+          0,
+          scrollY,
+          _pinnedSprites,
+          _pinnedParagraphs,
+        );
+      }
     }
     _paintHeader(
       canvas,
-      Rect.fromLTWH(gutter, 0, bodyWidth, header),
+      Rect.fromLTWH(scrolled.left, 0, scrolled.width, header),
       firstColumn,
       lastColumn,
-      scrollX,
+      scrolledX,
     );
+    if (pinned > 0) {
+      _paintHeader(
+        canvas,
+        Rect.fromLTWH(gutter, 0, pinnedWidth, header),
+        0,
+        pinned - 1,
+        0,
+      );
+      final edge = (gutter + pinnedWidth).floorToDouble() - 1;
+      canvas.drawLine(
+        Offset(edge, 0),
+        Offset(edge, size.height),
+        _pinnedEdgePaint,
+      );
+    }
     _paintGutter(
       canvas,
       Rect.fromLTWH(0, header, gutter, bodyHeight),
@@ -697,8 +802,12 @@ class RenderDataGrid extends RenderBox {
       paintMicros: stopwatch.elapsedMicroseconds,
       textBuilt: _builtThisFrame,
       deferredCells: _deferredThisFrame,
-      sprites: _bodySprites.length + _gutterSprites.length,
-      paragraphs: _bodyParagraphs.length + _gutterParagraphs.length,
+      sprites:
+          _bodySprites.length + _pinnedSprites.length + _gutterSprites.length,
+      paragraphs:
+          _bodyParagraphs.length +
+          _pinnedParagraphs.length +
+          _gutterParagraphs.length,
       cacheSize: _cellRuns.length + _cellParagraphs.length,
       atlasGlyphs: _atlas?.glyphCount ?? 0,
     );
@@ -713,9 +822,11 @@ class RenderDataGrid extends RenderBox {
     });
   }
 
+  /// Collects the text of [firstColumn] to [lastColumn] of an area whose
+  /// left is [left] into [sprites] and [paragraphs].
   void _collectBodyText(
     _PixelGrid origin,
-    double gutter,
+    double left,
     double header,
     int firstRow,
     int lastRow,
@@ -723,6 +834,8 @@ class RenderDataGrid extends RenderBox {
     int lastColumn,
     double scrollX,
     double scrollY,
+    SpriteBatch sprites,
+    _ParagraphList paragraphs,
   ) {
     final rowHeight = _style.rowHeight;
     final padding = _style.cellPadding;
@@ -738,7 +851,7 @@ class RenderDataGrid extends RenderBox {
               y + (rowHeight - metrics.lineHeight) / 2 + metrics.baseline,
             );
       for (var column = firstColumn; column <= lastColumn; column++) {
-        final x = gutter + _layout.startOf(column) - scrollX;
+        final x = left + _layout.startOf(column) - scrollX;
         final textWidth = _layout.widthOf(column) - 2 * padding;
         final key = row * columns + column;
 
@@ -754,7 +867,7 @@ class RenderDataGrid extends RenderBox {
             if (run != null) _cellRuns.store(key, run);
           }
           if (run != null) {
-            _bodySprites.addRun(run, origin.x(x), baseline, _devicePixelRatio);
+            sprites.addRun(run, origin.x(x), baseline, _devicePixelRatio);
             continue;
           }
         }
@@ -770,7 +883,7 @@ class RenderDataGrid extends RenderBox {
           _builtThisFrame++;
           _cellParagraphs.store(key, paragraph);
         }
-        _bodyParagraphs.add(
+        paragraphs.add(
           paragraph,
           x + padding,
           y + (rowHeight - paragraph.height) / 2,
@@ -910,6 +1023,8 @@ class RenderDataGrid extends RenderBox {
     int lastColumn,
     double scrollX,
     double scrollY,
+    SpriteBatch sprites,
+    _ParagraphList paragraphs,
   ) {
     final rowHeight = _style.rowHeight;
     canvas.save();
@@ -964,10 +1079,10 @@ class RenderDataGrid extends RenderBox {
       }
     }
 
-    _bodyParagraphs.paint(canvas);
+    paragraphs.paint(canvas);
     final atlasImage = _atlas?.image;
     if (atlasImage != null) {
-      _bodySprites.draw(canvas, atlasImage, _spritePaint);
+      sprites.draw(canvas, atlasImage, _spritePaint);
     }
 
     // Grid lines, batched into a single draw call.

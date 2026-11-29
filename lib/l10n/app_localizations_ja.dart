@@ -981,4 +981,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => '表示するクエリ';
+
+  @override
+  String get columnMenuCopyName => '列名をコピー';
+
+  @override
+  String get columnMenuPin => '列を固定';
+
+  @override
+  String get columnMenuUnpin => '列の固定を解除';
+
+  @override
+  String get columnMenuPinUpTo => 'ここまでの列を固定';
+
+  @override
+  String get columnMenuUnpinAll => 'すべての列の固定を解除';
+
+  @override
+  String get columnMenuHide => '列を非表示';
+
+  @override
+  String get columnMenuHideOthers => '他の列を非表示';
+
+  @override
+  String get columnMenuShowAll => 'すべての列を表示';
+
+  @override
+  String get columnMenuFitToWindow => '列をウィンドウに合わせる';
+
+  @override
+  String get columnMenuResetWidths => '列幅をリセット';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY 昇順';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY 降順';
 }

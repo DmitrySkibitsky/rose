@@ -55,6 +55,9 @@ class DataGrid extends StatefulWidget {
     this.firstRowNumber = 1,
     this.columnSorts,
     this.onSort,
+    this.pinnedColumns = 0,
+    this.onColumnMenu,
+    this.columnKeys,
   });
 
   final TableData data;
@@ -111,6 +114,19 @@ class DataGrid extends StatefulWidget {
   /// the column as well as on the others instead of on it alone.
   final void Function(int column, {required bool add})? onSort;
 
+  /// How many of the first columns stay in place when the grid scrolls
+  /// sideways; none when they would leave no room for the others.
+  final int pinnedColumns;
+
+  /// A secondary click on [column]'s header, at [position] on the screen.
+  final void Function(int column, Offset position)? onColumnMenu;
+
+  /// What each column of [data] is across changes of the data: a column
+  /// with a key the grid has seen keeps its width, as when it is hidden and
+  /// shown again or moved. Without keys, widths stay only while the data
+  /// has the same columns.
+  final List<Object>? columnKeys;
+
   @override
   State<DataGrid> createState() => DataGridState();
 }
@@ -130,6 +146,9 @@ class DataGridState extends State<DataGrid> {
   // Column widths: fitted to the content when the data arrives, then
   // changed by the user. Null until the first build has a theme.
   List<double>? _widths;
+
+  /// The widths of the columns shown, by [DataGrid.columnKeys].
+  final Map<Object, double> _knownWidths = {};
   ColumnLayout _layout = ColumnLayout(const []);
   ColumnFitter? _fitter;
   GridStyle? _fitterStyle;
@@ -186,10 +205,12 @@ class DataGridState extends State<DataGrid> {
     if (!identical(oldWidget.data, widget.data)) {
       _editing = null;
       // Rows of the same columns (another page of a table) keep the widths,
-      // the user's too, so the columns do not jump. Widths fitted to no
-      // rows fit only the headers.
-      if (oldWidget.data.rowCount == 0 ||
-          !_sameColumns(oldWidget.data.columns, widget.data.columns)) {
+      // the user's too, so the columns do not jump, and so do the columns
+      // with known keys. Widths fitted to no rows fit only the headers.
+      if (oldWidget.data.rowCount == 0) {
+        _knownWidths.clear();
+        _widths = null;
+      } else if (!_sameColumns(oldWidget.data.columns, widget.data.columns)) {
         _widths = null;
       }
       if (_selection.value != null) {
@@ -229,6 +250,80 @@ class DataGridState extends State<DataGrid> {
         : null;
   }
 
+  /// [DataGrid.columnKeys] when there is one per column.
+  List<Object>? get _keys => switch (widget.columnKeys) {
+    final keys? when keys.length == _columnCount => keys,
+    _ => null,
+  };
+
+  /// Widths for the data's columns: the known ones keep theirs, the others
+  /// are fitted; all are fitted when none is known.
+  List<double> _widthsFor(ColumnFitter fitter) {
+    final data = widget.data;
+    final keys = _keys;
+    if (keys == null || !keys.any(_knownWidths.containsKey)) {
+      _knownWidths.clear();
+      final widths = fitter.fitAll(data);
+      _remember(widths);
+      return widths;
+    }
+    final widths = [
+      for (var c = 0; c < keys.length; c++)
+        _knownWidths[keys[c]] ??
+            fitter.fit(data, c, firstRow: 0, rowCount: ColumnFitter.sampleRows),
+    ];
+    _remember(widths);
+    return widths;
+  }
+
+  void _remember(List<double> widths) {
+    final keys = _keys;
+    if (keys == null) return;
+    for (var c = 0; c < widths.length; c++) {
+      _knownWidths[keys[c]] = widths[c];
+    }
+  }
+
+  void _applyWidths(List<double> widths) {
+    setState(() {
+      _widths = widths;
+      _layout = ColumnLayout(widths);
+      _remember(widths);
+    });
+  }
+
+  /// Fits every column to its content, as when the data arrived.
+  void resetWidths() {
+    final render = _renderGrid;
+    if (render == null) return;
+    _applyWidths(_fitterFor(render.style).fitAll(widget.data));
+  }
+
+  /// Sets the widths so that every column fits the grid's width, keeping
+  /// their proportions; no column gets narrower than
+  /// [ColumnFitter.minWidth].
+  void fitToWidth() {
+    final render = _renderGrid;
+    final widths = _widths;
+    if (render == null || widths == null || widths.isEmpty) return;
+    final room = render.bodyWidth;
+    final total = widths.fold(0.0, (a, b) => a + b);
+    if (room <= 0 || total <= 0) return;
+    final scale = room / total;
+    final fitted = [
+      for (final w in widths)
+        (w * scale).floorToDouble().clamp(
+          ColumnFitter.minWidth,
+          double.infinity,
+        ),
+    ];
+    // Rounding down leaves a few pixels: the last column takes them.
+    final rest = room - fitted.fold(0.0, (a, b) => a + b);
+    if (rest > 0) fitted[fitted.length - 1] += rest.floorToDouble();
+    _applyWidths(fitted);
+    if (_horizontal.hasClients) _horizontal.jumpTo(0);
+  }
+
   static bool _sameColumns(List<ColumnSpec> a, List<ColumnSpec> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
@@ -259,6 +354,7 @@ class DataGridState extends State<DataGrid> {
     setState(() {
       widths[column] = width;
       _layout = ColumnLayout(widths);
+      _remember(widths);
     });
   }
 
@@ -291,7 +387,12 @@ class DataGridState extends State<DataGrid> {
   void _handlePointerDown(PointerDownEvent event) {
     _focusNode.requestFocus();
     final render = _renderGrid;
-    if (render == null || event.buttons != kPrimaryButton) return;
+    if (render == null) return;
+    if (event.buttons == kSecondaryButton) {
+      _secondaryDown(render, event);
+      return;
+    }
+    if (event.buttons != kPrimaryButton) return;
     final shift = HardwareKeyboard.instance.isShiftPressed;
     final current = _selection.value;
 
@@ -354,6 +455,33 @@ class DataGridState extends State<DataGrid> {
       case NoHit():
         break;
     }
+  }
+
+  /// Opens a header's menu, with its column selected unless the selection
+  /// has it already.
+  void _secondaryDown(RenderDataGrid render, PointerDownEvent event) {
+    final menu = widget.onColumnMenu;
+    if (menu == null) return;
+    final column = switch (render.hitAt(event.localPosition)) {
+      ColumnHeaderHit(:final column) || ColumnSortHit(:final column) => column,
+      _ => null,
+    };
+    if (column == null) return;
+    final current = _selection.value;
+    final columns = current?.columnRange(_columnCount);
+    if (current == null ||
+        current.kind != SelectionKind.columns ||
+        columns == null ||
+        column < columns.first ||
+        column > columns.last) {
+      final row = current?.focus.row ?? 0;
+      _selection.value = GridSelection(
+        anchor: (row: row, column: column),
+        focus: (row: row, column: column),
+        kind: SelectionKind.columns,
+      );
+    }
+    menu(column, event.position);
   }
 
   void _handlePointerMove(PointerMoveEvent event) {
@@ -623,16 +751,18 @@ class DataGridState extends State<DataGrid> {
     builder: (context, _) {
       final render = _renderGrid;
       final gutter = render?.gutterWidth ?? 0;
+      final pinned = cell.column < (render?.pinnedCount ?? 0);
+      final scrolledLeft = gutter + (pinned ? 0 : render?.pinnedWidth ?? 0);
       final left =
           gutter +
           _layout.startOf(cell.column) -
-          (_horizontal.hasClients ? _horizontal.offset : 0);
+          (_horizontal.hasClients && !pinned ? _horizontal.offset : 0);
       final top =
           style.headerHeight +
           cell.row * style.rowHeight -
           (_vertical.hasClients ? _vertical.offset : 0);
       return Positioned(
-        left: math.max(gutter, left),
+        left: math.max(scrolledLeft, left),
         top: math.max(style.headerHeight, top),
         width: math.max(
           math.max(120.0, _layout.widthOf(cell.column)),
@@ -812,9 +942,12 @@ class DataGridState extends State<DataGrid> {
         _vertical.jumpTo(bottom - render.bodyHeight);
       }
     }
-    if (_horizontal.hasClients) {
+    // A pinned column is always in view; the others scroll from the
+    // pinned ones' right edge.
+    if (_horizontal.hasClients && cell.column >= render.pinnedCount) {
       final p = _horizontal.position;
-      final left = _layout.startOf(cell.column);
+      final pinned = render.pinnedWidth;
+      final left = _layout.startOf(cell.column) - pinned;
       final right = _layout.endOf(cell.column);
       if (left < p.pixels) {
         _horizontal.jumpTo(left);
@@ -840,7 +973,9 @@ class DataGridState extends State<DataGrid> {
         _fitterStyle?.fontSize != style.fontSize ||
         _fitterStyle?.fontFamily != style.fontFamily ||
         _fitter?.sortIcons != (widget.columnSorts != null)) {
-      _widths = _fitterFor(style).fitAll(widget.data);
+      final refit = _widths != null;
+      if (refit) _knownWidths.clear();
+      _widths = _widthsFor(_fitterFor(style));
       _layout = ColumnLayout(_widths!);
     }
     final editing = _editing;
@@ -954,6 +1089,7 @@ class DataGridState extends State<DataGrid> {
                           cellChange: widget.cellChange,
                           dataRevision: widget.dataRevision,
                           columnSorts: widget.columnSorts,
+                          pinnedColumns: widget.pinnedColumns,
                         ),
                       ),
                     );
@@ -985,6 +1121,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     this.cellChange,
     this.dataRevision = 0,
     this.columnSorts,
+    this.pinnedColumns = 0,
   });
 
   final TableData data;
@@ -1001,6 +1138,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   final CellChange Function(int row, int column)? cellChange;
   final int dataRevision;
   final List<ColumnSort?>? columnSorts;
+  final int pinnedColumns;
 
   @override
   RenderDataGrid createRenderObject(BuildContext context) {
@@ -1017,6 +1155,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       cellChange: cellChange,
       firstRowNumber: firstRowNumber,
       columnSorts: columnSorts,
+      pinnedColumns: pinnedColumns,
     )..dataRevision = dataRevision;
   }
 
@@ -1036,7 +1175,8 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       ..stats = stats
       ..cellChange = cellChange
       ..dataRevision = dataRevision
-      ..columnSorts = columnSorts;
+      ..columnSorts = columnSorts
+      ..pinnedColumns = pinnedColumns;
   }
 }
 

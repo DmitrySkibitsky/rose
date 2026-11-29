@@ -836,5 +836,53 @@
   "@historyScopeDataSource": {
     "description": "History lists the queries run on the console's data source, in any console."
   },
-  "historyScopeTooltip": "Which queries to list"
+  "historyScopeTooltip": "Which queries to list",
+  "columnMenuCopyName": "Copy Column Name",
+  "@columnMenuCopyName": {
+    "description": "A column header menu item: copies the column name."
+  },
+  "columnMenuPin": "Pin Column",
+  "@columnMenuPin": {
+    "description": "A column header menu item: keeps the column at the left while the grid scrolls sideways."
+  },
+  "columnMenuUnpin": "Unpin Column",
+  "@columnMenuUnpin": {
+    "description": "A column header menu item for a pinned column."
+  },
+  "columnMenuPinUpTo": "Pin Columns Up to Here",
+  "@columnMenuPinUpTo": {
+    "description": "A column header menu item: pins every column from the first to this one."
+  },
+  "columnMenuUnpinAll": "Unpin All Columns",
+  "@columnMenuUnpinAll": {
+    "description": "A column header menu item: unpins every pinned column."
+  },
+  "columnMenuHide": "Hide Column",
+  "@columnMenuHide": {
+    "description": "A column header menu item."
+  },
+  "columnMenuHideOthers": "Hide Other Columns",
+  "@columnMenuHideOthers": {
+    "description": "A column header menu item: hides every column but this one."
+  },
+  "columnMenuShowAll": "Show All Columns",
+  "@columnMenuShowAll": {
+    "description": "A column header menu item: shows the hidden columns again."
+  },
+  "columnMenuFitToWindow": "Fit Columns to Window",
+  "@columnMenuFitToWindow": {
+    "description": "A column header menu item: makes every column fit the grid width."
+  },
+  "columnMenuResetWidths": "Reset Column Widths",
+  "@columnMenuResetWidths": {
+    "description": "A column header menu item: fits every column to its content again."
+  },
+  "columnMenuSortAscending": "ORDER BY Ascending",
+  "@columnMenuSortAscending": {
+    "description": "A column header menu item: sorts on the column, ascending."
+  },
+  "columnMenuSortDescending": "ORDER BY Descending",
+  "@columnMenuSortDescending": {
+    "description": "A column header menu item: sorts on the column, descending."
+  }
 }

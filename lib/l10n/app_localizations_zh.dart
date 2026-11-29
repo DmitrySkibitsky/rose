@@ -973,4 +973,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => '显示哪些查询';
+
+  @override
+  String get columnMenuCopyName => '复制列名';
+
+  @override
+  String get columnMenuPin => '固定列';
+
+  @override
+  String get columnMenuUnpin => '取消固定列';
+
+  @override
+  String get columnMenuPinUpTo => '固定到此列';
+
+  @override
+  String get columnMenuUnpinAll => '取消固定所有列';
+
+  @override
+  String get columnMenuHide => '隐藏列';
+
+  @override
+  String get columnMenuHideOthers => '隐藏其他列';
+
+  @override
+  String get columnMenuShowAll => '显示所有列';
+
+  @override
+  String get columnMenuFitToWindow => '列适应窗口';
+
+  @override
+  String get columnMenuResetWidths => '重置列宽';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY 升序';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY 降序';
 }

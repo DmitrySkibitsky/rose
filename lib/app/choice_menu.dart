@@ -19,6 +19,7 @@ class Choice<T> {
     this.labelStyle,
     this.alsoMatches = '',
     this.enabled = true,
+    this.startsGroup = false,
   });
 
   final T value;
@@ -39,6 +40,10 @@ class Choice<T> {
   /// name of a translated label.
   final String alsoMatches;
   final bool enabled;
+
+  /// A line separates the item from the one above, while the list is not
+  /// searched: a search mixes the groups.
+  final bool startsGroup;
 }
 
 /// Lists [choices] under the widget of [context] (over it where there is
@@ -92,6 +97,9 @@ abstract final class ChoiceMetrics {
   static const maxHeight = 360.0;
   static const minWidth = 160.0;
   static const maxWidth = 420.0;
+
+  /// A line between groups of items, with room around it.
+  static const separatorHeight = 9.0;
 
   /// Around the items, inside the panel's frame.
   static const padding = 6.0;
@@ -398,6 +406,20 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
 
   double get _itemHeight => UiFont.of(context).scale(ChoiceMetrics.itemHeight);
 
+  bool _separated(int index) =>
+      index > 0 && _shown[index].$1.startsGroup && _query.text.trim().isEmpty;
+
+  /// Where item [index] starts in the list, its separator left out.
+  double _topOf(int index) {
+    final separator = UiFont.of(context).scale(ChoiceMetrics.separatorHeight);
+    var top = 0.0;
+    for (var i = 0; i <= index && i < _shown.length; i++) {
+      if (_separated(i)) top += separator;
+      if (i < index) top += _itemHeight;
+    }
+    return top;
+  }
+
   void _onQuery() => setState(() {
     _shown = _filter();
     _highlight = math.max(0, _shown.indexWhere((e) => e.$1.enabled));
@@ -423,7 +445,7 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
   /// Scrolls the highlighted item into view.
   void _reveal() {
     if (!mounted || !_scroll.hasClients) return;
-    final top = _highlight * _itemHeight;
+    final top = _topOf(_highlight);
     final position = _scroll.position;
     final view = position.viewportDimension;
     if (top < position.pixels) {
@@ -553,10 +575,24 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
                       padding,
                       padding,
                     ),
-                    itemExtent: _itemHeight,
                     itemCount: _shown.length,
-                    itemBuilder: (context, i) =>
-                        _row(_shown[i], highlighted: i == _highlight),
+                    itemBuilder: (context, i) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_separated(i))
+                          Divider(
+                            height: UiFont.of(context)
+                                .scale(ChoiceMetrics.separatorHeight),
+                            thickness: 1,
+                            indent: 6,
+                            endIndent: 6,
+                          ),
+                        SizedBox(
+                          height: _itemHeight,
+                          child: _row(_shown[i], highlighted: i == _highlight),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],

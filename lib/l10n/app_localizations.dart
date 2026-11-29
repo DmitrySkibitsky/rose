@@ -1785,6 +1785,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which queries to list'**
   String get historyScopeTooltip;
+
+  /// A column header menu item: copies the column name.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Column Name'**
+  String get columnMenuCopyName;
+
+  /// A column header menu item: keeps the column at the left while the grid scrolls sideways.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin Column'**
+  String get columnMenuPin;
+
+  /// A column header menu item for a pinned column.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin Column'**
+  String get columnMenuUnpin;
+
+  /// A column header menu item: pins every column from the first to this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin Columns Up to Here'**
+  String get columnMenuPinUpTo;
+
+  /// A column header menu item: unpins every pinned column.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin All Columns'**
+  String get columnMenuUnpinAll;
+
+  /// A column header menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Column'**
+  String get columnMenuHide;
+
+  /// A column header menu item: hides every column but this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Other Columns'**
+  String get columnMenuHideOthers;
+
+  /// A column header menu item: shows the hidden columns again.
+  ///
+  /// In en, this message translates to:
+  /// **'Show All Columns'**
+  String get columnMenuShowAll;
+
+  /// A column header menu item: makes every column fit the grid width.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit Columns to Window'**
+  String get columnMenuFitToWindow;
+
+  /// A column header menu item: fits every column to its content again.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Column Widths'**
+  String get columnMenuResetWidths;
+
+  /// A column header menu item: sorts on the column, ascending.
+  ///
+  /// In en, this message translates to:
+  /// **'ORDER BY Ascending'**
+  String get columnMenuSortAscending;
+
+  /// A column header menu item: sorts on the column, descending.
+  ///
+  /// In en, this message translates to:
+  /// **'ORDER BY Descending'**
+  String get columnMenuSortDescending;
 }
 
 class _AppLocalizationsDelegate

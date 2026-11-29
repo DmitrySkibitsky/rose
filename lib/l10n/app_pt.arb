@@ -276,5 +276,17 @@
   "consoleHistoryTab": "Histórico",
   "historyScopeTab": "Esta aba",
   "historyScopeDataSource": "Toda a fonte de dados",
-  "historyScopeTooltip": "Quais consultas mostrar"
+  "historyScopeTooltip": "Quais consultas mostrar",
+  "columnMenuCopyName": "Copiar nome da coluna",
+  "columnMenuPin": "Fixar coluna",
+  "columnMenuUnpin": "Desafixar coluna",
+  "columnMenuPinUpTo": "Fixar colunas até aqui",
+  "columnMenuUnpinAll": "Desafixar todas as colunas",
+  "columnMenuHide": "Ocultar coluna",
+  "columnMenuHideOthers": "Ocultar outras colunas",
+  "columnMenuShowAll": "Mostrar todas as colunas",
+  "columnMenuFitToWindow": "Ajustar colunas à janela",
+  "columnMenuResetWidths": "Redefinir largura das colunas",
+  "columnMenuSortAscending": "ORDER BY crescente",
+  "columnMenuSortDescending": "ORDER BY decrescente"
 }

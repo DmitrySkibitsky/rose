@@ -276,5 +276,17 @@
   "consoleHistoryTab": "Історія",
   "historyScopeTab": "Ця вкладка",
   "historyScopeDataSource": "Усе джерело даних",
-  "historyScopeTooltip": "Які запити показувати"
+  "historyScopeTooltip": "Які запити показувати",
+  "columnMenuCopyName": "Копіювати назву колонки",
+  "columnMenuPin": "Закріпити колонку",
+  "columnMenuUnpin": "Відкріпити колонку",
+  "columnMenuPinUpTo": "Закріпити колонки до цієї",
+  "columnMenuUnpinAll": "Відкріпити всі колонки",
+  "columnMenuHide": "Сховати колонку",
+  "columnMenuHideOthers": "Сховати інші колонки",
+  "columnMenuShowAll": "Показати всі колонки",
+  "columnMenuFitToWindow": "Вписати колонки у вікно",
+  "columnMenuResetWidths": "Скинути ширину колонок",
+  "columnMenuSortAscending": "ORDER BY за зростанням",
+  "columnMenuSortDescending": "ORDER BY за спаданням"
 }

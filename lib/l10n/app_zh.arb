@@ -276,5 +276,17 @@
   "consoleHistoryTab": "历史",
   "historyScopeTab": "此标签页",
   "historyScopeDataSource": "整个数据源",
-  "historyScopeTooltip": "显示哪些查询"
+  "historyScopeTooltip": "显示哪些查询",
+  "columnMenuCopyName": "复制列名",
+  "columnMenuPin": "固定列",
+  "columnMenuUnpin": "取消固定列",
+  "columnMenuPinUpTo": "固定到此列",
+  "columnMenuUnpinAll": "取消固定所有列",
+  "columnMenuHide": "隐藏列",
+  "columnMenuHideOthers": "隐藏其他列",
+  "columnMenuShowAll": "显示所有列",
+  "columnMenuFitToWindow": "列适应窗口",
+  "columnMenuResetWidths": "重置列宽",
+  "columnMenuSortAscending": "ORDER BY 升序",
+  "columnMenuSortDescending": "ORDER BY 降序"
 }

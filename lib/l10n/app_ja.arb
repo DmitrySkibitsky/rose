@@ -276,5 +276,17 @@
   "consoleHistoryTab": "履歴",
   "historyScopeTab": "このタブ",
   "historyScopeDataSource": "データソース全体",
-  "historyScopeTooltip": "表示するクエリ"
+  "historyScopeTooltip": "表示するクエリ",
+  "columnMenuCopyName": "列名をコピー",
+  "columnMenuPin": "列を固定",
+  "columnMenuUnpin": "列の固定を解除",
+  "columnMenuPinUpTo": "ここまでの列を固定",
+  "columnMenuUnpinAll": "すべての列の固定を解除",
+  "columnMenuHide": "列を非表示",
+  "columnMenuHideOthers": "他の列を非表示",
+  "columnMenuShowAll": "すべての列を表示",
+  "columnMenuFitToWindow": "列をウィンドウに合わせる",
+  "columnMenuResetWidths": "列幅をリセット",
+  "columnMenuSortAscending": "ORDER BY 昇順",
+  "columnMenuSortDescending": "ORDER BY 降順"
 }

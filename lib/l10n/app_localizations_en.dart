@@ -1010,4 +1010,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => 'Which queries to list';
+
+  @override
+  String get columnMenuCopyName => 'Copy Column Name';
+
+  @override
+  String get columnMenuPin => 'Pin Column';
+
+  @override
+  String get columnMenuUnpin => 'Unpin Column';
+
+  @override
+  String get columnMenuPinUpTo => 'Pin Columns Up to Here';
+
+  @override
+  String get columnMenuUnpinAll => 'Unpin All Columns';
+
+  @override
+  String get columnMenuHide => 'Hide Column';
+
+  @override
+  String get columnMenuHideOthers => 'Hide Other Columns';
+
+  @override
+  String get columnMenuShowAll => 'Show All Columns';
+
+  @override
+  String get columnMenuFitToWindow => 'Fit Columns to Window';
+
+  @override
+  String get columnMenuResetWidths => 'Reset Column Widths';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY Ascending';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY Descending';
 }

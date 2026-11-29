@@ -276,5 +276,17 @@
   "consoleHistoryTab": "Geçmiş",
   "historyScopeTab": "Bu sekme",
   "historyScopeDataSource": "Tüm veri kaynağı",
-  "historyScopeTooltip": "Hangi sorgular listelensin"
+  "historyScopeTooltip": "Hangi sorgular listelensin",
+  "columnMenuCopyName": "Sütun adını kopyala",
+  "columnMenuPin": "Sütunu sabitle",
+  "columnMenuUnpin": "Sütun sabitlemesini kaldır",
+  "columnMenuPinUpTo": "Buraya kadar sütunları sabitle",
+  "columnMenuUnpinAll": "Tüm sütunların sabitlemesini kaldır",
+  "columnMenuHide": "Sütunu gizle",
+  "columnMenuHideOthers": "Diğer sütunları gizle",
+  "columnMenuShowAll": "Tüm sütunları göster",
+  "columnMenuFitToWindow": "Sütunları pencereye sığdır",
+  "columnMenuResetWidths": "Sütun genişliklerini sıfırla",
+  "columnMenuSortAscending": "ORDER BY artan",
+  "columnMenuSortDescending": "ORDER BY azalan"
 }

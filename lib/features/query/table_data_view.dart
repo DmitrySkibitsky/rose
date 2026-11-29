@@ -345,11 +345,16 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
   }
 
-  /// A click on [column]'s sort icon: the column's next direction goes into
-  /// ORDER BY, alone or, with [add], after the columns sorted already, and
-  /// the first page is read again. The WHERE stays the applied one. Waits
-  /// while changes are pending.
-  Future<void> _sort(String column, {required bool add}) async {
+  /// A click on [column]'s sort icon: the column's next direction (or
+  /// [direction], from its header's menu) goes into ORDER BY, alone or,
+  /// with [add], after the columns sorted already, and the first page is
+  /// read again. The WHERE stays the applied one. Waits while changes are
+  /// pending.
+  Future<void> _sort(
+    String column, {
+    required bool add,
+    SortDirection? direction,
+  }) async {
     final query = ref.read(queryTabProvider(widget.tab.id));
     if (query.isRunning) return;
     // The rows read again would drop the pending changes, as paging would.
@@ -371,7 +376,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
         final dialect? => typedName(column, dialect),
         null => column,
       },
-      direction: SortDirection.after(current),
+      direction: direction ?? SortDirection.after(current),
       keepOthers: add,
     );
     _orderBy.text = orderBy;

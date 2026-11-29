@@ -276,5 +276,17 @@
   "consoleHistoryTab": "Verlauf",
   "historyScopeTab": "Dieser Tab",
   "historyScopeDataSource": "Gesamte Datenquelle",
-  "historyScopeTooltip": "Welche Abfragen angezeigt werden"
+  "historyScopeTooltip": "Welche Abfragen angezeigt werden",
+  "columnMenuCopyName": "Spaltennamen kopieren",
+  "columnMenuPin": "Spalte fixieren",
+  "columnMenuUnpin": "Spalte lösen",
+  "columnMenuPinUpTo": "Spalten bis hier fixieren",
+  "columnMenuUnpinAll": "Alle Spalten lösen",
+  "columnMenuHide": "Spalte ausblenden",
+  "columnMenuHideOthers": "Andere Spalten ausblenden",
+  "columnMenuShowAll": "Alle Spalten einblenden",
+  "columnMenuFitToWindow": "Spalten an Fenster anpassen",
+  "columnMenuResetWidths": "Spaltenbreiten zurücksetzen",
+  "columnMenuSortAscending": "ORDER BY aufsteigend",
+  "columnMenuSortDescending": "ORDER BY absteigend"
 }

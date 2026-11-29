@@ -160,8 +160,9 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
     _reread(first: true);
   }
 
-  /// A click on [column]'s sort icon, as in a table tab.
-  void _sort(String column, {required bool add}) {
+  /// A click on [column]'s sort icon, or a [direction] from its header's
+  /// menu, as in a table tab.
+  void _sort(String column, {required bool add, SortDirection? direction}) {
     if (_state.isRunning) return;
     final current = parseOrderBy(_applied.orderBy)
         .where((t) => t.sorts(column))
@@ -174,7 +175,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
         final dialect? => typedName(column, dialect),
         null => column,
       },
-      direction: SortDirection.after(current),
+      direction: direction ?? SortDirection.after(current),
       keepOthers: add,
     );
     _orderBy.text = orderBy;

@@ -1025,4 +1025,40 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => 'Które zapytania pokazać';
+
+  @override
+  String get columnMenuCopyName => 'Kopiuj nazwę kolumny';
+
+  @override
+  String get columnMenuPin => 'Przypnij kolumnę';
+
+  @override
+  String get columnMenuUnpin => 'Odepnij kolumnę';
+
+  @override
+  String get columnMenuPinUpTo => 'Przypnij kolumny do tej';
+
+  @override
+  String get columnMenuUnpinAll => 'Odepnij wszystkie kolumny';
+
+  @override
+  String get columnMenuHide => 'Ukryj kolumnę';
+
+  @override
+  String get columnMenuHideOthers => 'Ukryj pozostałe kolumny';
+
+  @override
+  String get columnMenuShowAll => 'Pokaż wszystkie kolumny';
+
+  @override
+  String get columnMenuFitToWindow => 'Dopasuj kolumny do okna';
+
+  @override
+  String get columnMenuResetWidths => 'Resetuj szerokość kolumn';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY rosnąco';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY malejąco';
 }

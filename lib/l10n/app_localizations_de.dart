@@ -1026,4 +1026,40 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => 'Welche Abfragen angezeigt werden';
+
+  @override
+  String get columnMenuCopyName => 'Spaltennamen kopieren';
+
+  @override
+  String get columnMenuPin => 'Spalte fixieren';
+
+  @override
+  String get columnMenuUnpin => 'Spalte lösen';
+
+  @override
+  String get columnMenuPinUpTo => 'Spalten bis hier fixieren';
+
+  @override
+  String get columnMenuUnpinAll => 'Alle Spalten lösen';
+
+  @override
+  String get columnMenuHide => 'Spalte ausblenden';
+
+  @override
+  String get columnMenuHideOthers => 'Andere Spalten ausblenden';
+
+  @override
+  String get columnMenuShowAll => 'Alle Spalten einblenden';
+
+  @override
+  String get columnMenuFitToWindow => 'Spalten an Fenster anpassen';
+
+  @override
+  String get columnMenuResetWidths => 'Spaltenbreiten zurücksetzen';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY aufsteigend';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY absteigend';
 }

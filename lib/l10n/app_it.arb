@@ -276,5 +276,17 @@
   "consoleHistoryTab": "Cronologia",
   "historyScopeTab": "Questa scheda",
   "historyScopeDataSource": "Tutta l'origine dati",
-  "historyScopeTooltip": "Quali query mostrare"
+  "historyScopeTooltip": "Quali query mostrare",
+  "columnMenuCopyName": "Copia nome colonna",
+  "columnMenuPin": "Blocca colonna",
+  "columnMenuUnpin": "Sblocca colonna",
+  "columnMenuPinUpTo": "Blocca colonne fino a qui",
+  "columnMenuUnpinAll": "Sblocca tutte le colonne",
+  "columnMenuHide": "Nascondi colonna",
+  "columnMenuHideOthers": "Nascondi altre colonne",
+  "columnMenuShowAll": "Mostra tutte le colonne",
+  "columnMenuFitToWindow": "Adatta colonne alla finestra",
+  "columnMenuResetWidths": "Ripristina larghezza colonne",
+  "columnMenuSortAscending": "ORDER BY crescente",
+  "columnMenuSortDescending": "ORDER BY decrescente"
 }

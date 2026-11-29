@@ -1029,4 +1029,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyScopeTooltip => 'Какие запросы показывать';
+
+  @override
+  String get columnMenuCopyName => 'Копировать имя колонки';
+
+  @override
+  String get columnMenuPin => 'Закрепить колонку';
+
+  @override
+  String get columnMenuUnpin => 'Открепить колонку';
+
+  @override
+  String get columnMenuPinUpTo => 'Закрепить колонки до этой';
+
+  @override
+  String get columnMenuUnpinAll => 'Открепить все колонки';
+
+  @override
+  String get columnMenuHide => 'Скрыть колонку';
+
+  @override
+  String get columnMenuHideOthers => 'Скрыть остальные колонки';
+
+  @override
+  String get columnMenuShowAll => 'Показать все колонки';
+
+  @override
+  String get columnMenuFitToWindow => 'Вписать колонки в окно';
+
+  @override
+  String get columnMenuResetWidths => 'Сбросить ширину колонок';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY по возрастанию';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY по убыванию';
 }

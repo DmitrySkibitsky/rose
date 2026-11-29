@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/choice_menu.dart';
+import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
 import '../../core/order_by.dart';
 import '../../core/table_data.dart';
@@ -51,8 +55,15 @@ class ResultPanel extends ConsumerStatefulWidget {
   final String Function()? sql;
 
   /// Sorts on a column from its header's sort icon, for a table tab: the
-  /// icons show how the applied ORDER BY sorts each column.
-  final void Function(String column, {required bool add})? onSort;
+  /// icons show how the applied ORDER BY sorts each column. A [direction]
+  /// comes from the header's menu; without one the icon's next direction
+  /// applies.
+  final void Function(
+    String column, {
+    required bool add,
+    SortDirection? direction,
+  })?
+  onSort;
 
   /// Shows only these rows of the result, numbered from their place in
   /// it ([RowWindow]): a console's page.
@@ -85,6 +96,128 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   }
 
   RowWindow? _rows;
+
+  /// Which columns the grid shows, set from a header's menu; kept while
+  /// the result has the same columns.
+  ColumnArrangement _arrangement = ColumnArrangement.none;
+  List<String>? _arrangedNames;
+  ColumnView? _view;
+
+  /// Bumped when the result's columns change: a column of another result
+  /// does not take the width of the one at its place.
+  int _columnsGeneration = 0;
+
+  /// The result's column each column of the grid shows; null while the
+  /// grid shows them all in order.
+  List<int>? _toResult;
+
+  int _resultColumn(int column) => _toResult?[column] ?? column;
+
+  /// [table] as [_arrangement] shows it, the same object while both stay.
+  TableData _arranged(TableData table) {
+    final names = [for (final c in table.columns) c.name];
+    if (!listEquals(names, _arrangedNames)) {
+      _arrangedNames = names;
+      _arrangement = ColumnArrangement.none;
+      _columnsGeneration++;
+    }
+    if (_arrangement.isEmpty) {
+      _toResult = null;
+      return table;
+    }
+    final order = _arrangement.order(names.length);
+    var view = _view;
+    if (view == null ||
+        !identical(view.base, table) ||
+        !listEquals(view.columnsOfBase, order)) {
+      view = _view = ColumnView(table, order);
+    }
+    _toResult = view.columnsOfBase;
+    return view;
+  }
+
+  Future<void> _columnMenu(TableData shown, int column, Offset at) async {
+    final l = context.l10n;
+    final result = _resultColumn(column);
+    final arrangement = _arrangement;
+    final count = shown.columns.length;
+    final pinned = arrangement.isPinned(result);
+    final actions = [
+      _ColumnAction.copyName,
+      pinned ? _ColumnAction.unpin : _ColumnAction.pin,
+      _ColumnAction.pinUpTo,
+      if (arrangement.pinned.isNotEmpty) _ColumnAction.unpinAll,
+      _ColumnAction.hide,
+      _ColumnAction.hideOthers,
+      if (arrangement.hidden.isNotEmpty) _ColumnAction.showAll,
+      _ColumnAction.fitToWindow,
+      _ColumnAction.resetWidths,
+      if (widget.onSort != null) ...[
+        _ColumnAction.sortAscending,
+        _ColumnAction.sortDescending,
+      ],
+    ];
+    final choice = await showChoiceMenu<_ColumnAction>(
+      context,
+      position: at,
+      choices: [
+        for (final action in actions)
+          Choice(
+            action,
+            action.label(l),
+            leading: Icon(
+              action.icon,
+              size: 16,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            startsGroup: action.startsGroup,
+            alsoMatches: action.label(englishStrings),
+            enabled: switch (action) {
+              _ColumnAction.hide || _ColumnAction.hideOthers => count > 1,
+              _ => true,
+            },
+          ),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    final name = shown.columns[column].name;
+    final resultCount = _arrangedNames?.length ?? count;
+    void arrange(ColumnArrangement next) => setState(() => _arrangement = next);
+    switch (choice.value) {
+      case _ColumnAction.copyName:
+        await Clipboard.setData(ClipboardData(text: name));
+      case _ColumnAction.pin:
+        arrange(arrangement.pin(result));
+      case _ColumnAction.unpin:
+        arrange(arrangement.unpin(result));
+      case _ColumnAction.pinUpTo:
+        arrange(arrangement.pinUpTo(arrangement.order(resultCount), column));
+      case _ColumnAction.unpinAll:
+        arrange(arrangement.unpinAll());
+      case _ColumnAction.hide:
+        arrange(arrangement.hide(result));
+      case _ColumnAction.hideOthers:
+        arrange(arrangement.hideAllBut(result, resultCount));
+      case _ColumnAction.showAll:
+        arrange(arrangement.showAll());
+      case _ColumnAction.fitToWindow:
+        _grid.currentState?.fitToWidth();
+      case _ColumnAction.resetWidths:
+        _grid.currentState?.resetWidths();
+      case _ColumnAction.sortAscending:
+        widget.onSort?.call(
+          name,
+          add: false,
+          direction: SortDirection.ascending,
+        );
+      case _ColumnAction.sortDescending:
+        widget.onSort?.call(
+          name,
+          add: false,
+          direction: SortDirection.descending,
+        );
+    }
+  }
 
   /// [table]'s rows in [ResultPanel.window], the same object while they
   /// stay: the grid keeps its column widths and selection for it.
@@ -157,10 +290,12 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final table = editing.table;
     final selection = _selection;
     if (table == null || selection == null) return;
-    final columns = selection.columnRange(table.columns.length);
+    final columns = selection.columnRange(
+      _toResult?.length ?? table.columns.length,
+    );
     for (final row in _selectedRows(table.rowCount)) {
       for (var c = columns.first; c <= columns.last; c++) {
-        _editor?.setValue(row, c, null);
+        _editor?.setValue(row, _resultColumn(c), null);
       }
     }
   }
@@ -220,7 +355,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     }
     final edited = editing?.table;
     final table = switch (edited ?? state.table) {
-      final table? => _windowed(table),
+      final table? => _arranged(_windowed(table)),
       null => null,
     };
     final l = context.l10n;
@@ -254,14 +389,41 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
             key: _grid,
             data: table,
             verticalController: _vertical,
-            cellChange: edited?.changeAt,
+            cellChange: switch (edited) {
+              final edited? => (row, column) => edited.changeAt(
+                row,
+                _resultColumn(column),
+              ),
+              null => null,
+            },
             dataRevision: editing?.revision ?? 0,
             onEditCell: editing != null && editing.canEdit
-                ? (cell, value) =>
-                      _editor?.setValue(cell.row, cell.column, value)
+                ? (cell, value) => _editor?.setValue(
+                    cell.row,
+                    _resultColumn(cell.column),
+                    value,
+                  )
                 : null,
-            canEditColumn: _editor?.canEditColumn,
-            temporalKind: _editor?.temporalKind,
+            canEditColumn: switch (_editor) {
+              final editor? => (column) => editor.canEditColumn(
+                _resultColumn(column),
+              ),
+              null => null,
+            },
+            temporalKind: switch (_editor) {
+              final editor? => (column) => editor.temporalKind(
+                _resultColumn(column),
+              ),
+              null => null,
+            },
+            pinnedColumns: _arrangement.pinnedCount(
+              _arrangedNames?.length ?? 0,
+            ),
+            onColumnMenu: (column, at) => _columnMenu(table, column, at),
+            columnKeys: [
+              for (var c = 0; c < table.columns.length; c++)
+                (_columnsGeneration, _resultColumn(c)),
+            ],
             firstRowNumber:
                 (widget.window?.offset ?? state.page?.offset ?? 0) + 1,
             columnSorts: widget.onSort == null
@@ -301,6 +463,66 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       ],
     );
   }
+}
+
+/// An item of a column header's menu.
+enum _ColumnAction {
+  copyName,
+  pin,
+  unpin,
+  pinUpTo,
+  unpinAll,
+  hide,
+  hideOthers,
+  showAll,
+  fitToWindow,
+  resetWidths,
+  sortAscending,
+  sortDescending;
+
+  String label(AppLocalizations l) => switch (this) {
+    copyName => l.columnMenuCopyName,
+    pin => l.columnMenuPin,
+    unpin => l.columnMenuUnpin,
+    pinUpTo => l.columnMenuPinUpTo,
+    unpinAll => l.columnMenuUnpinAll,
+    hide => l.columnMenuHide,
+    hideOthers => l.columnMenuHideOthers,
+    showAll => l.columnMenuShowAll,
+    fitToWindow => l.columnMenuFitToWindow,
+    resetWidths => l.columnMenuResetWidths,
+    sortAscending => l.columnMenuSortAscending,
+    sortDescending => l.columnMenuSortDescending,
+  };
+
+  IconData get icon => switch (this) {
+    copyName => Icons.content_copy,
+    pin => Icons.push_pin_outlined,
+    unpin => Icons.push_pin,
+    pinUpTo => Icons.vertical_split_outlined,
+    unpinAll => Icons.layers_clear_outlined,
+    hide => Icons.visibility_off_outlined,
+    hideOthers => Icons.hide_source_outlined,
+    showAll => Icons.visibility_outlined,
+    fitToWindow => Icons.fit_screen_outlined,
+    resetWidths => Icons.restart_alt,
+    // As the header's sort icon points: the way the values grow.
+    sortAscending => Icons.arrow_upward,
+    sortDescending => Icons.arrow_downward,
+  };
+
+  /// The first item of its group in the menu: name, pinning, hiding,
+  /// widths, sorting.
+  bool get startsGroup => switch (this) {
+    pin || unpin || hide || fitToWindow || sortAscending => true,
+    copyName ||
+    pinUpTo ||
+    unpinAll ||
+    hideOthers ||
+    showAll ||
+    resetWidths ||
+    sortDescending => false,
+  };
 }
 
 /// [n] with thousands separated by commas.

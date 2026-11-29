@@ -276,5 +276,17 @@
   "consoleHistoryTab": "Historia",
   "historyScopeTab": "Ta karta",
   "historyScopeDataSource": "Całe źródło danych",
-  "historyScopeTooltip": "Które zapytania pokazać"
+  "historyScopeTooltip": "Które zapytania pokazać",
+  "columnMenuCopyName": "Kopiuj nazwę kolumny",
+  "columnMenuPin": "Przypnij kolumnę",
+  "columnMenuUnpin": "Odepnij kolumnę",
+  "columnMenuPinUpTo": "Przypnij kolumny do tej",
+  "columnMenuUnpinAll": "Odepnij wszystkie kolumny",
+  "columnMenuHide": "Ukryj kolumnę",
+  "columnMenuHideOthers": "Ukryj pozostałe kolumny",
+  "columnMenuShowAll": "Pokaż wszystkie kolumny",
+  "columnMenuFitToWindow": "Dopasuj kolumny do okna",
+  "columnMenuResetWidths": "Resetuj szerokość kolumn",
+  "columnMenuSortAscending": "ORDER BY rosnąco",
+  "columnMenuSortDescending": "ORDER BY malejąco"
 }
