@@ -361,6 +361,18 @@ not a route: the keyboard stays in the text, which keeps taking keys while the l
 A list is as wide as its longest suggestion and up to eight rows high (`CompletionList.sizeFor`);
 the editor's popup must get that size itself, as `re_editor` lays it out with loose constraints.
 
+Everything the app tells the user about how something went, an error above all, is an `Alert`
+(`lib/app/alert.dart`): the kind's icon and the message in a rounded frame (`Corners.card`)
+tinted with the kind's colour, the message selectable. The kinds are an `AlertKind`: info in
+the accent, success, warning and error in `StatusColors`, which the palette fills (a scheme
+without its own warning or success gets an amber or a green for its brightness, made to
+contrast like the other colours in the high-contrast mode). A failed query, a data source
+that cannot be opened and a connection test show one in place; a row of the database tree
+shows a dense one, a line high with the whole message in a tooltip; and what used to be a
+snack bar is one too, floating at the bottom (`showAlert`). Coloured text alone does not
+report a failure, except where a field or a mark shows its own state (a search without
+matches, an invalid date, a failed statement's gutter mark, the history's status line).
+
 Every pane of the workspace is a `Panel` (`lib/app/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
 edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'

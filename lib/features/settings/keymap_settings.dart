@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../app/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
@@ -255,8 +256,9 @@ class _CommandShortcutsState extends State<CommandShortcuts> {
           chips,
           if (refused != null) ...[
             const SizedBox(height: 6),
-            Text(
-              switch (refused) {
+            Alert(
+              kind: AlertKind.warning,
+              message: switch (refused) {
                 _NeedsModifier(:final combo) => l.shortcutNeedsModifier(
                   combo.label,
                 ),
@@ -265,8 +267,6 @@ class _CommandShortcutsState extends State<CommandShortcuts> {
                   commandTitle(l, owner),
                 ),
               },
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
             ),
             if (refused case final _Taken taken)
               Row(

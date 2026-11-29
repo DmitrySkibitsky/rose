@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../app/choice_menu.dart';
+import '../../app/panel.dart';
 import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
 import '../../core/order_by.dart';
@@ -318,14 +320,12 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
 
   void _showCopied(TsvCopy copy) {
     final size = '${copy.rows} × ${copy.columns}';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          copy.truncated
-              ? context.l10n.copiedTruncated(size, copy.requestedRows)
-              : context.l10n.copiedCells(size),
-        ),
-      ),
+    showAlert(
+      ScaffoldMessenger.of(context),
+      copy.truncated ? AlertKind.warning : AlertKind.info,
+      copy.truncated
+          ? context.l10n.copiedTruncated(size, copy.requestedRows)
+          : context.l10n.copiedCells(size),
     );
   }
 
@@ -435,10 +435,17 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     };
     final l = context.l10n;
     if (table == null) {
+      if (state.openError case final openError? when !state.opening) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(Panel.inset + 4),
+          child: Alert(
+            kind: AlertKind.error,
+            message: l.cannotOpen(state.profile?.name ?? '', openError),
+          ),
+        );
+      }
       final message = state.opening
           ? l.connecting
-          : state.openError != null
-          ? l.cannotOpen(state.profile?.name ?? '', state.openError!)
           : state.isRunning
           ? l.running
           : (state.finished?.affectedRows ?? 0) > 0
@@ -648,7 +655,6 @@ class _ErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final offset = error.offset ?? error.statementStart;
     String? position;
     if (offset != null && offset <= sql.length) {
@@ -660,31 +666,14 @@ class _ErrorPanel extends StatelessWidget {
     // Scrolls: a long message does not fit a low result, such as a
     // console's in a table tab's panel.
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.error_outline, color: theme.colorScheme.error),
-              const SizedBox(width: 8),
-              Text(
-                position == null
-                    ? context.l10n.error
-                    : context.l10n.errorAt(position),
-                style: theme.textTheme.titleSmall,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SelectableText(
-            error.message,
-            style: TextStyle(
-              fontFamily: AppFonts.of(context).code,
-              color: theme.colorScheme.error,
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.all(Panel.inset + 4),
+      child: Alert(
+        kind: AlertKind.error,
+        title: position == null
+            ? context.l10n.error
+            : context.l10n.errorAt(position),
+        message: error.message,
+        code: true,
       ),
     );
   }

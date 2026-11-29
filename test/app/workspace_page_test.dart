@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:rosebase/app/alert.dart';
 import 'package:rosebase/app/choice_menu.dart';
 import 'package:rosebase/app/controls.dart';
 import 'package:rosebase/app/file_dialogs.dart';
@@ -434,6 +435,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Error at line 2, column 1'), findsOneWidget);
+      final alert = tester.widget<Alert>(find.byType(Alert));
+      expect(alert.kind, AlertKind.error);
+      expect(alert.message, 'near "SELEC": syntax error');
       expect(
         code(tester).selection,
         const CodeLineSelection(

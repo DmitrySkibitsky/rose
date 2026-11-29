@@ -23,6 +23,31 @@ void main() {
     }
   });
 
+  test('every scheme has warning and success colours that read on it', () {
+    for (final t in ColorTheme.values) {
+      for (final color in [t.palette.warning, t.palette.success]) {
+        expect(
+          contrastRatio(color, t.palette.background),
+          greaterThanOrEqualTo(3),
+          reason: t.label,
+        );
+      }
+    }
+  });
+
+  test('the high-contrast mode makes warning and success contrast too', () {
+    for (final t in ColorTheme.values) {
+      final p = t.palette.contrasted();
+      for (final color in [p.warning, p.success]) {
+        expect(
+          contrastRatio(color, p.background),
+          greaterThanOrEqualTo(7 - 1e-6),
+          reason: t.label,
+        );
+      }
+    }
+  });
+
   test('the schemes of a brightness are only those for it', () {
     for (final b in Brightness.values) {
       expect(ColorTheme.of(b), isNotEmpty);

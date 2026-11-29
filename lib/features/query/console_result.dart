@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
 import '../../core/table_export.dart';
@@ -217,9 +218,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
       if (mounted) setState(() => _counted = int.tryParse(count.format(0, 0)));
     } on SqlError catch (e) {
       if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.cannotCount('$e'))),
-      );
+      showAlert(messenger, AlertKind.error, context.l10n.cannotCount('$e'));
     } finally {
       await connection?.close();
       if (mounted) setState(() => _counting = false);

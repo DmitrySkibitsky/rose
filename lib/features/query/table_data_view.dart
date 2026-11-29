@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
 import '../../app/tab_focus.dart';
@@ -255,9 +256,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     } on SqlError catch (e) {
       _query.recordHistory(sql, error: e.message);
       if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.cannotCount('$e'))),
-      );
+      showAlert(messenger, AlertKind.error, context.l10n.cannotCount('$e'));
     } finally {
       await connection?.close();
       if (mounted) setState(() => _counting = false);
@@ -282,8 +281,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   /// the header; they are written on Submit like rows added by hand.
   Future<void> _import() async {
     final messenger = ScaffoldMessenger.of(context);
-    void say(String message) =>
-        messenger.showSnackBar(SnackBar(content: Text(message)));
+    void fail(String message) => showAlert(messenger, AlertKind.error, message);
     final l = context.l10n;
     final path = await ref.read(openFileChooserProvider)(
       label: l.fileTypeDelimited,
@@ -300,9 +298,9 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
         separator: path.toLowerCase().endsWith('.tsv') ? '\t' : ',',
       );
     } on FileSystemException catch (e) {
-      return say(l.cannotRead(path, e.message));
+      return fail(l.cannotRead(path, e.message));
     } on DelimitedFormatException catch (e) {
-      return say(
+      return fail(
         l.cannotRead(path, switch (e.problem) {
           DelimitedProblem.unclosedQuote => l.csvUnclosedQuote,
           DelimitedProblem.quoteInUnquotedField => l.csvQuoteInUnquotedField,
@@ -320,7 +318,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
         if (!byName.containsKey(name.toLowerCase())) name,
     ];
     if (parsed.header.isEmpty || unknown.isNotEmpty) {
-      return say(
+      return fail(
         parsed.header.isEmpty
             ? l.fileIsEmpty(path)
             : l.noSuchColumns(widget.tab.table, unknown.join(', ')),
@@ -331,7 +329,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     for (var i = 0; i < parsed.rows.length; i++) {
       final fields = parsed.rows[i];
       if (fields.length != columns.length) {
-        return say(
+        return fail(
           l.importFieldCountMismatch(i + 1, fields.length, columns.length),
         );
       }
@@ -341,7 +339,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
     final added = _editor.importRows(rows);
     if (added != null) {
-      say(l.importedRows(added));
+      showAlert(messenger, AlertKind.success, l.importedRows(added));
     }
   }
 
@@ -359,9 +357,11 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     if (query.isRunning) return;
     // The rows read again would drop the pending changes, as paging would.
     if (ref.read(tableEditorProvider(_editorKey)).hasChanges) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.submitBeforeSorting)));
+      showAlert(
+        ScaffoldMessenger.of(context),
+        AlertKind.warning,
+        context.l10n.submitBeforeSorting,
+      );
       return;
     }
     final applied = query.filter;

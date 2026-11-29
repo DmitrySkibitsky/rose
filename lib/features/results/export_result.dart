@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../app/choice_menu.dart';
 import '../../app/file_dialogs.dart';
 import '../../core/table_export.dart';
@@ -50,14 +51,12 @@ Future<void> exportResult(
     );
     await sink.flush();
   } on FileSystemException catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(l.cannotSave(e.message))));
+    showAlert(messenger, AlertKind.error, l.cannotSave(e.message));
     return;
   } finally {
     await sink.close();
   }
-  messenger.showSnackBar(
-    SnackBar(content: Text(l.savedRows(table.rowCount, path))),
-  );
+  showAlert(messenger, AlertKind.success, l.savedRows(table.rowCount, path));
 }
 
 String exportFormatLabel(AppLocalizations l, ExportFormat format) =>

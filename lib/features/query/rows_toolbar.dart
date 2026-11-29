@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../app/app_theme.dart';
 import '../../app/choice_menu.dart';
 import '../../app/commands.dart';
@@ -161,7 +162,7 @@ class RowsToolbar extends ConsumerWidget {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(context.l10n.changesNotWritten),
-          content: SelectableText(error),
+          content: Alert(kind: AlertKind.error, message: error),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),

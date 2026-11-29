@@ -108,6 +108,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   `SelectField` in `lib/app/choice_menu.dart`), never `PopupMenuButton`, `DropdownButton` or
   `showMenu`: it opens under its widget and searches as the user types
   (`docs/architecture.md#visual-style`).
+- Every error, warning or notice the user is shown is an `Alert` (`lib/app/alert.dart`): in
+  place, `dense` in a list row, or `showAlert` instead of a plain `SnackBar`; never text in the
+  error colour (`docs/architecture.md#visual-style`).
 - Every pane is a `Panel` (`lib/app/panel.dart`): header band, line, body with `Panel.inset`.
   Build new panes and toolbars from it instead of setting heights and paddings by hand, so that
   lines and first items of neighbouring panes stay level (`docs/architecture.md#visual-style`).

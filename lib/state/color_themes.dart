@@ -15,6 +15,8 @@ class Palette {
     required this.accent,
     required this.selection,
     required this.error,
+    this._warning,
+    this._success,
     required this.keyword,
     required this.string,
     required this.number,
@@ -40,6 +42,26 @@ class Palette {
   /// Behind selected text.
   final Color selection;
   final Color error;
+
+  /// What needs attention without having failed; the theme's own or an
+  /// amber that reads on its background.
+  Color get warning =>
+      _warning ??
+      switch (ThemeData.estimateBrightnessForColor(background)) {
+        Brightness.light => const Color(0xFF9A6700),
+        Brightness.dark => const Color(0xFFD29922),
+      };
+  final Color? _warning;
+
+  /// What went well, such as a connection test; the theme's own or a green
+  /// that reads on its background.
+  Color get success =>
+      _success ??
+      switch (ThemeData.estimateBrightnessForColor(background)) {
+        Brightness.light => const Color(0xFF1A7F37),
+        Brightness.dark => const Color(0xFF3FB950),
+      };
+  final Color? _success;
 
   // Syntax highlighting.
   final Color keyword;
@@ -73,6 +95,8 @@ class Palette {
       accent: text(accent, 4.5),
       selection: selection,
       error: text(error, 7),
+      warning: text(warning, 7),
+      success: text(success, 7),
       keyword: text(keyword, 7),
       string: text(string, 7),
       number: text(number, 7),

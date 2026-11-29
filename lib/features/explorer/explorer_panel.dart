@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../app/app_theme.dart';
 import '../../app/choice_menu.dart';
 import '../../app/controls.dart';
@@ -991,7 +992,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 }
 
 /// A line that is not a node: loading, empty or an error. One row high,
-/// like the nodes; an error too long for it shows whole in a tooltip.
+/// like the nodes; an error is a dense [Alert].
 class _TreeMessage extends _TreeLine {
   const _TreeMessage(
     this.text, {
@@ -1013,17 +1014,17 @@ class _TreeMessage extends _TreeLine {
       padding: EdgeInsets.only(left: level * 16.0 + 28),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Tooltip(
-          message: isError ? text : '',
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: isError ? theme.colorScheme.error : null,
-            ),
-          ),
-        ),
+        child: isError
+            ? Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Alert(kind: AlertKind.error, message: text, dense: true),
+              )
+            : Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              ),
       ),
     );
   }

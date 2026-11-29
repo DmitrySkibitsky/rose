@@ -162,7 +162,7 @@ ThemeData _build(
       ),
     ),
     dividerTheme: DividerThemeData(color: colors.outlineVariant),
-    extensions: [CodeColors.of(p), UiFont(fontSize), fonts],
+    extensions: [CodeColors.of(p), StatusColors.of(p), UiFont(fontSize), fonts],
   );
   // A theme's text styles get their sizes only in Theme.of, merged from the
   // typography's geometry; merged here first, they can be scaled.
@@ -264,6 +264,55 @@ Color _onColor(Color background) =>
       Brightness.light => Colors.black,
       Brightness.dark => Colors.white,
     };
+
+/// The colours of what the app tells the user, by how it went: an
+/// `Alert`'s icon, frame and tint (`lib/app/alert.dart`).
+@immutable
+class StatusColors extends ThemeExtension<StatusColors> {
+  const StatusColors({
+    required this.info,
+    required this.success,
+    required this.warning,
+    required this.error,
+  });
+
+  factory StatusColors.of(Palette p) => StatusColors(
+    info: p.accent,
+    success: p.success,
+    warning: p.warning,
+    error: p.error,
+  );
+
+  /// The colours in [context]'s theme; a theme without them (a test's)
+  /// gets the default scheme's of its brightness.
+  static StatusColors from(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<StatusColors>() ??
+        StatusColors.of(ColorTheme.defaultFor(theme.brightness).palette);
+  }
+
+  final Color info;
+  final Color success;
+  final Color warning;
+  final Color error;
+
+  @override
+  StatusColors copyWith({
+    Color? info,
+    Color? success,
+    Color? warning,
+    Color? error,
+  }) => StatusColors(
+    info: info ?? this.info,
+    success: success ?? this.success,
+    warning: warning ?? this.warning,
+    error: error ?? this.error,
+  );
+
+  @override
+  StatusColors lerp(StatusColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
 
 /// Syntax highlighting styles of the SQL editor and of JSON values, keyed
 /// by the highlighter's scope names.

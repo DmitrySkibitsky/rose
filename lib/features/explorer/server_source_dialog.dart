@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/alert.dart';
 import '../../app/choice_menu.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
@@ -243,13 +244,9 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
             Text(l.passwordInKeyring, style: theme.textTheme.bodySmall),
             if (status != null) ...[
               const SizedBox(height: 12),
-              SelectableText(
-                status.$2,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: status.$1
-                      ? Colors.green.shade600
-                      : theme.colorScheme.error,
-                ),
+              Alert(
+                kind: status.$1 ? AlertKind.success : AlertKind.error,
+                message: status.$2,
               ),
             ],
           ],
