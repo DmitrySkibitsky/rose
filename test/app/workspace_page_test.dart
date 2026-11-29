@@ -47,6 +47,7 @@ import 'package:rosebase/main.dart' show RosebaseApp;
 import 'package:rosebase/state/color_themes.dart';
 import 'package:rosebase/state/keymap.dart';
 import 'package:rosebase/state/connection_providers.dart';
+import 'package:rosebase/state/pane_sizes.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/query_tab.dart';
 import 'package:rosebase/state/settings.dart';
@@ -2040,6 +2041,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(code(tester).text, 'SELECT 42');
       expect(db.setting('tab_placement'), 'right');
+    });
+
+    testDesktop('the tab column fits the tab that opens into it empty, '
+        'then keeps the width the user gives it', (tester) async {
+      db.setSetting('tab_placement', TabPlacement.right.name);
+      final container = await pumpApp(tester);
+      final workspace = container.read(workspaceProvider.notifier);
+      final sizes = container.read(paneSizesProvider.notifier);
+      double? saved() => container.read(paneSizesProvider)[Pane.tabColumn];
+      // From the window's right edge to the search field's left.
+      double column() =>
+          1600 -
+          tester.getTopLeft(find.widgetWithText(TextField, 'Search tabs')).dx;
+
+      workspace.close(container.read(workspaceProvider).tabs.single.id);
+      await tester.pumpAndSettle();
+      sizes.resize(Pane.tabColumn, 600);
+      await tester.pumpAndSettle();
+      workspace.openTable(
+        db.profiles().single,
+        'a_table_with_a_rather_long_name',
+      );
+      await tester.pumpAndSettle();
+      final fitted = saved()!;
+      expect(fitted, inExclusiveRange(200, 600));
+
+      sizes.resize(Pane.tabColumn, 170);
+      await tester.pumpAndSettle();
+      expect(column(), lessThan(170));
+      workspace.openConsole(db.profiles().single);
+      await tester.pumpAndSettle();
+      expect(saved(), 170);
     });
   });
 

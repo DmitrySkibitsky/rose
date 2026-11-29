@@ -94,6 +94,10 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   /// The titles shown in the last build, in tab order.
   List<String> _titles = const [];
 
+  /// Whether the last build had tabs; null before the first build, so that
+  /// tabs restored on start keep the column's saved width.
+  bool? _hadTabs;
+
   @override
   void dispose() {
     _search.dispose();
@@ -321,6 +325,8 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
               ],
             ),
     );
+    final firstOpened = _hadTabs == false && tabs.isNotEmpty;
+    _hadTabs = tabs.isNotEmpty;
     switch (placement) {
       case TabPlacement.top:
         return Column(
@@ -340,20 +346,26 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
           ],
         );
       case TabPlacement.right:
-        // As wide as the first tab's title needs, and never narrower: later
-        // titles are cut to the width instead.
+        // The tab that opens into an empty column sets its width, as wide as
+        // its title needs; from then on only the user resizes the column, and
+        // longer titles are cut to it.
         final width =
             _TabTile.widthFor(
               context,
               tabs.isEmpty ? '' : tabTitle(context, ref, tabs.first),
             ) +
             2 * _TabColumn.padding;
+        if (firstOpened) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            ref.read(paneSizesProvider.notifier).resize(Pane.tabColumn, width);
+          });
+        }
         return SplitView(
           pane: Pane.tabColumn,
           axis: Axis.horizontal,
           fixedSecond: true,
           initialSize: width,
-          minSize: width,
+          minSize: _TabTile.minWidth + 2 * _TabColumn.padding,
           minRestSize: 300,
           first: content,
           hiddenSize: PaneToggle.hiddenWidth,
@@ -1000,6 +1012,9 @@ class _TabTile extends ConsumerWidget {
   /// A tile's width besides its title's.
   static const _chrome = 2 * _gap + _leftPadding + _iconWidth + _closeWidth;
 
+  /// The narrowest tile, in logical pixels.
+  static const minWidth = 140.0;
+
   /// The width a tile needs to show [title] whole, within limits that keep
   /// a long title from taking the window.
   static double widthFor(BuildContext context, String title) {
@@ -1014,7 +1029,7 @@ class _TabTile extends ConsumerWidget {
     )..layout();
     final width = _chrome + painter.width.ceilToDouble();
     painter.dispose();
-    return width.clamp(140.0, 420.0);
+    return width.clamp(minWidth, 420.0);
   }
 
   @override
