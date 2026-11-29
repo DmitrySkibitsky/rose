@@ -175,8 +175,8 @@ enum ColorTheme {
       operator: Color(0xFF191C20),
     ),
   ),
-  intellijLight(
-    'IntelliJ Light',
+  classicLight(
+    'Classic Light',
     Brightness.light,
     Palette(
       background: Color(0xFFFFFFFF),
@@ -461,8 +461,8 @@ enum ColorTheme {
       operator: Color(0xFFE1E2E8),
     ),
   ),
-  darcula(
-    'Darcula',
+  classicDark(
+    'Classic Dark',
     Brightness.dark,
     Palette(
       background: Color(0xFF2B2B2B),
