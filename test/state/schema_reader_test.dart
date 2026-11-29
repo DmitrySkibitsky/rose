@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/schema.dart';
-import 'package:wingbase/state/schema_providers.dart';
+import 'package:rosebase/drivers/schema.dart';
+import 'package:rosebase/state/schema_providers.dart';
 
 import '../features/query/fake_connection.dart';
 

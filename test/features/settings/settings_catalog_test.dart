@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/features/settings/settings_catalog.dart';
-import 'package:wingbase/l10n/l10n.dart';
-import 'package:wingbase/state/keymap.dart';
+import 'package:rosebase/features/settings/settings_catalog.dart';
+import 'package:rosebase/l10n/l10n.dart';
+import 'package:rosebase/state/keymap.dart';
 
 void main() {
   final english = settingEntries(englishStrings);

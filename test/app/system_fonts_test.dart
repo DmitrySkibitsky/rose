@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/app/app_theme.dart';
-import 'package:wingbase/app/system_fonts.dart';
-import 'package:wingbase/state/settings.dart';
+import 'package:rosebase/app/app_theme.dart';
+import 'package:rosebase/app/system_fonts.dart';
+import 'package:rosebase/state/settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('wingbase/system_fonts');
+  const channel = MethodChannel('rosebase/system_fonts');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

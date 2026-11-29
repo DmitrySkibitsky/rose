@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/chunk_builder.dart';
-import 'package:wingbase/core/table_edits.dart';
-import 'package:wingbase/drivers/edit_statements.dart';
-import 'package:wingbase/drivers/sql_dialect.dart';
+import 'package:rosebase/core/chunk_builder.dart';
+import 'package:rosebase/core/table_edits.dart';
+import 'package:rosebase/drivers/edit_statements.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
 
 /// id, name, note: (1, Ann, NULL), (2, Bo, x)
 EditedTable people() {

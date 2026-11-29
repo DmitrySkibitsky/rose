@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/features/editor/statement_marks.dart';
-import 'package:wingbase/state/query_tab.dart';
+import 'package:rosebase/features/editor/statement_marks.dart';
+import 'package:rosebase/state/query_tab.dart';
 
 StatementRun ok(int start, String sql, int ms) => StatementRun(
   start: start,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/sql_dialect.dart';
-import 'package:wingbase/features/editor/sql_completion.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
+import 'package:rosebase/features/editor/sql_completion.dart';
 
 class FakeSchema implements CompletionSource {
   final requested = <String>[];

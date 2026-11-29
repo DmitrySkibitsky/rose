@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/features/editor/sql_highlight.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/features/editor/sql_highlight.dart';
 
 void main() {
   testWidgets('a field controller colors keywords, strings and numbers', (

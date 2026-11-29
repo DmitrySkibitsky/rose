@@ -66,7 +66,7 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
         await secrets.write(
           profile.passwordKey,
           password,
-          label: 'Wingbase: ${profile.name}',
+          label: 'Rosebase: ${profile.name}',
         );
       }
     }

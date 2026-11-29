@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/app/split_view.dart';
-import 'package:wingbase/state/pane_sizes.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/storage/app_database.dart';
+import 'package:rosebase/app/split_view.dart';
+import 'package:rosebase/state/pane_sizes.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/storage/app_database.dart';
 
 void main() {
   const firstKey = Key('first');

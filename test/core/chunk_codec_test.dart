@@ -2,10 +2,10 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/chunk_builder.dart';
-import 'package:wingbase/core/chunk_codec.dart';
-import 'package:wingbase/core/columnar_table.dart';
-import 'package:wingbase/core/synthetic_table.dart';
+import 'package:rosebase/core/chunk_builder.dart';
+import 'package:rosebase/core/chunk_codec.dart';
+import 'package:rosebase/core/columnar_table.dart';
+import 'package:rosebase/core/synthetic_table.dart';
 
 void expectSameCells(ColumnarTable a, ColumnarTable b) {
   expect(b.rowCount, a.rowCount);

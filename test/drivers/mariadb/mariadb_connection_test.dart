@@ -3,16 +3,16 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/chunked_table.dart';
-import 'package:wingbase/core/table_data.dart';
-import 'package:wingbase/drivers/connection_profile.dart' show SslMode;
-import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/drivers/mariadb/mariadb_connection.dart';
-import 'package:wingbase/drivers/schema.dart';
+import 'package:rosebase/core/chunked_table.dart';
+import 'package:rosebase/core/table_data.dart';
+import 'package:rosebase/drivers/connection_profile.dart' show SslMode;
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/mariadb/mariadb_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
 
 /// Server for these tests, e.g. from `make mariadb-start`; they are
 /// skipped without it. The user must be allowed to create databases.
-final _url = Platform.environment['WINGBASE_MARIADB'];
+final _url = Platform.environment['ROSEBASE_MARIADB'];
 
 MariaDbTarget target({
   String? password,
@@ -98,7 +98,7 @@ void main() {
   });
 
   final skip = _url == null
-      ? 'set WINGBASE_MARIADB to run (make mariadb-start)'
+      ? 'set ROSEBASE_MARIADB to run (make mariadb-start)'
       : null;
 
   test('values show as the server writes them', () async {

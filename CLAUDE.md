@@ -1,4 +1,4 @@
-# wingbase — notes for AI agents
+# rosebase — notes for AI agents
 
 A desktop database client in Flutter, Linux first; the goal is a data grid that stays fast on
 very wide and long result sets. Requirements, commands and environment notes:
@@ -43,8 +43,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Scripted UI checks: `xdotool key`/`type --window` and `import -window` work on the app's
   XWayland window only while it has the desktop focus (not under the script's control);
   synthetic mouse clicks never arrive. Prove behaviour with widget tests first.
-- PostgreSQL tests need `WINGBASE_PG` (`make pg-start` prints it), MariaDB tests
-  `WINGBASE_MARIADB` (`make mariadb-start`); the real-keyring test needs `WINGBASE_KEYRING=1`.
+- PostgreSQL tests need `ROSEBASE_PG` (`make pg-start` prints it), MariaDB tests
+  `ROSEBASE_MARIADB` (`make mariadb-start`); the real-keyring test needs `ROSEBASE_KEYRING=1`.
   The machine also runs a system MariaDB on port 3306: never use it, the tests' server is on
   53306. Never run `psql` without `PGPASSWORD`: it waits for a password and
   hangs the command.
@@ -121,8 +121,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   a command is a `Command` value with its defaults, matched by physical key and named by
   its US-layout keys. Never write a command's keys into an interface string or a
   `SingleActivator`; tooltips take them from `keymapProvider`.
-- `main.dart` opens the workspace; the grid lab needs `WINGBASE_LAB=true` (or a lab start-up
-  option such as `WINGBASE_AUTOBENCH`).
+- `main.dart` opens the workspace; the grid lab needs `ROSEBASE_LAB=true` (or a lab start-up
+  option such as `ROSEBASE_AUTOBENCH`).
 - Interface text lives in `lib/l10n/app_en.arb` and its translations, read with `context.l10n`;
   a new string gets a key in every `app_*.arb` (`docs/architecture.md#localization`). Layers
   below `features` return types, not text, for what the user is told.

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/sql_dialect.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
 
 void main() {
   const d = PostgresDialect();

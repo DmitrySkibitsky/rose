@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
 
 void main() {
   const mariadb = ConnectionProfile(

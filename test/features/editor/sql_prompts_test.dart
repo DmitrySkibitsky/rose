@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/features/editor/sql_completion.dart';
-import 'package:wingbase/features/editor/sql_editor.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/features/editor/sql_completion.dart';
+import 'package:rosebase/features/editor/sql_editor.dart';
 
 class FakeSchema implements CompletionSource {
   @override

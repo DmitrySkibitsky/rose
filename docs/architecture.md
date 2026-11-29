@@ -54,7 +54,7 @@ lib/
 ```
 
 Once the grid's API settles (after milestone 1) it moves into a local package
-(`packages/wingbase_grid`, Dart pub workspace), which makes the "grid knows only `TableData`"
+(`packages/rosebase_grid`, Dart pub workspace), which makes the "grid knows only `TableData`"
 rule a compile-time boundary.
 
 ## Data grid
@@ -320,7 +320,7 @@ category list and the tab column on the right.
 The main window keeps its size, position and maximized state the same way
 (`lib/app/window_geometry.dart`, `linux/runner/window_geometry.cc`):
 
-- Before `runApp`, the app hands the saved geometry to the runner over `wingbase/window`. The
+- Before `runApp`, the app hands the saved geometry to the runner over `rosebase/window`. The
   window is shown only on the first frame (`my_application.cc`), so it opens in place. The grid
   lab and the benchmarks skip this and keep the default 1280×720, so their reports compare.
 - The runner reports a change once the window has rested for 300 ms, and at once when the
@@ -380,7 +380,7 @@ with the text; icons keep their size. A grid row is never lower than its font ne
 The interface, the data grid and the SQL editor each have a font family setting; null, the
 default, is the system's. Flutter's own default on Linux is a fixed list (Roboto, then Ubuntu,
 Cantarell, DejaVu Sans…), not the desktop's font, so the Linux runner answers the
-`wingbase/system_fonts` channel (`linux/runner/system_fonts.cc`): `defaults` reads the
+`rosebase/system_fonts` channel (`linux/runner/system_fonts.cc`): `defaults` reads the
 `font-name` and `monospace-font-name` keys of `org.gnome.desktop.interface`, which desktops
 other than GNOME fill in too, falling back to GTK's `gtk-font-name` for the interface font;
 `families` lists the installed families through Pango, each with whether it is monospaced.

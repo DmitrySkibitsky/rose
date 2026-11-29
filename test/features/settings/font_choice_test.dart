@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/app/system_fonts.dart';
-import 'package:wingbase/app/ui_scale.dart';
-import 'package:wingbase/features/settings/font_choice.dart';
+import 'package:rosebase/app/system_fonts.dart';
+import 'package:rosebase/app/ui_scale.dart';
+import 'package:rosebase/features/settings/font_choice.dart';
 
 void main() {
   late List<String?> picked;

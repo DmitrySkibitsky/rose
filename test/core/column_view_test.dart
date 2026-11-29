@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/column_view.dart';
-import 'package:wingbase/core/first_rows.dart';
-import 'package:wingbase/core/synthetic_table.dart';
-import 'package:wingbase/core/table_data.dart';
+import 'package:rosebase/core/column_view.dart';
+import 'package:rosebase/core/first_rows.dart';
+import 'package:rosebase/core/synthetic_table.dart';
+import 'package:rosebase/core/table_data.dart';
 
 void main() {
   group('a column arrangement', () {

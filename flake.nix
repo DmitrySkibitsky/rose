@@ -1,5 +1,5 @@
 {
-  description = "wingbase development shell";
+  description = "rosebase development shell";
 
   # nixos-unstable carries the Flutter version CI pins (FLUTTER_VERSION in ci.yml).
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

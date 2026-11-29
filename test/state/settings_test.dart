@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/l10n/l10n.dart';
-import 'package:wingbase/state/color_themes.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/state/settings.dart';
-import 'package:wingbase/storage/app_database.dart';
+import 'package:rosebase/l10n/l10n.dart';
+import 'package:rosebase/state/color_themes.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/settings.dart';
+import 'package:rosebase/storage/app_database.dart';
 
 void main() {
   test('settings start at their defaults and survive a restart', () {
@@ -59,7 +59,7 @@ void main() {
     final first = start().read(settingsProvider);
     expect(
       (first.lightColorTheme, first.darkColorTheme),
-      (ColorTheme.wingbaseLight, ColorTheme.wingbaseDark),
+      (ColorTheme.rosebaseLight, ColorTheme.rosebaseDark),
     );
     start()
         .read(settingsProvider.notifier)

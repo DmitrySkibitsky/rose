@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/sqlite/sql_splitter.dart';
+import 'package:rosebase/drivers/sqlite/sql_splitter.dart';
 
 List<String> split(String sql) => [
   for (final r in splitSqliteStatements(sql)) sql.substring(r.start, r.end),

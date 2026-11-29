@@ -40,25 +40,25 @@ Without Nix:
 | `make run-demo`     | runs the app on the demo database (generated on first use)      |
 | `make demo-db`      | regenerates `build/demo.sqlite`: a shop with 1M+ rows, JSON, blobs, a 300-column table |
 | `make lab`          | runs the grid lab (synthetic data, statistics, benchmark button) |
-| `make pg-start`     | starts a local PostgreSQL 17 in `build/pg` (port 55432, user and password `wingbase`) and prints its URL |
+| `make pg-start`     | starts a local PostgreSQL 17 in `build/pg` (port 55432, user and password `rosebase`) and prints its URL |
 | `make pg-demo`      | loads the PostgreSQL demo database `demo` (numeric, timestamptz, jsonb, uuid, arrays, a second schema) |
 | `make pg-stop`      | stops the local PostgreSQL |
-| `make mariadb-start` | starts a local MariaDB 11.4 in `build/mariadb` (port 53306, user and password `wingbase`) and prints its URL |
+| `make mariadb-start` | starts a local MariaDB 11.4 in `build/mariadb` (port 53306, user and password `rosebase`) and prints its URL |
 | `make mariadb-demo` | loads the MariaDB demo database `demo` (decimal, datetime(3), json, enum, bit, varbinary, a table without a key) |
 | `make mariadb-stop` | stops the local MariaDB |
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 | `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
 
 The demo databases also suit manual checks: add a source from the + in the database tree with
-host `127.0.0.1`, database `demo`, user and password `wingbase`, and port `55432`
+host `127.0.0.1`, database `demo`, user and password `rosebase`, and port `55432`
 (PostgreSQL) or `53306` (MariaDB).
 
 Server driver tests run only when their variable holds a server URL; they create and drop their
 own schemas or databases. Locally: `make pg-start` and `make mariadb-start`, then
 
 ```sh
-WINGBASE_PG=postgres://wingbase:wingbase@127.0.0.1:55432/wingbase \
-WINGBASE_MARIADB=mariadb://wingbase:wingbase@127.0.0.1:53306/wingbase make test
+ROSEBASE_PG=postgres://rosebase:rosebase@127.0.0.1:55432/rosebase \
+ROSEBASE_MARIADB=mariadb://rosebase:rosebase@127.0.0.1:53306/rosebase make test
 ```
 
 CI runs them against `postgres:17` and `mariadb:11.4` service containers.
@@ -73,9 +73,9 @@ or an agent can reload it too: `kill -USR1 $(cat build/flutter.pid)` (`-USR2` re
 ## Workspace
 
 The database tree is on the left, tabs on the right of it (their row can move to a column at
-the right edge in the settings). `wingbase path/to/file.sqlite` (or
+the right edge in the settings). `rosebase path/to/file.sqlite` (or
 `make run-demo`) adds the file to the tree and opens a console on it. Data sources, settings and
-the interface scale are saved in `~/.local/share/dev.wingbase.wingbase/wingbase.sqlite`.
+the interface scale are saved in `~/.local/share/dev.rosebase.rosebase/rosebase.sqlite`.
 
 | Key                         | Action |
 |-----------------------------|--------|
@@ -132,7 +132,7 @@ a time and pages with the buttons beside its row range.
 
 ## Grid lab and benchmark
 
-`make lab` (or `--dart-define=WINGBASE_LAB=true`) opens the grid lab instead: a synthetic
+`make lab` (or `--dart-define=ROSEBASE_LAB=true`) opens the grid lab instead: a synthetic
 table, a live statistics overlay and a **Run benchmark** button. Presets (`presets` in `lib/app/grid_lab_page.dart`):
 
 | `PRESET` | Rows × columns |
@@ -143,7 +143,7 @@ table, a live statistics overlay and a **Run benchmark** button. Presets (`prese
 | 3        | 50k × 1000     |
 | 4        | 1M × 50, streamed: rows arrive in 10k chunks from an isolate |
 
-`make bench` builds with `--dart-define=WINGBASE_AUTOBENCH=true`: the app loads the preset, runs
+`make bench` builds with `--dart-define=ROSEBASE_AUTOBENCH=true`: the app loads the preset, runs
 four scripted scroll phases, prints the report to stdout and exits. The window is visible for
 about half a minute.
 
@@ -151,9 +151,9 @@ Other start-up options (`--dart-define`, combine as needed):
 
 | Define                        | Effect |
 |-------------------------------|--------|
-| `WINGBASE_PRESET=<n>`         | dataset, see the table above |
-| `WINGBASE_TEXT=atlas\|paragraph` | text renderer (also switchable in the toolbar) |
-| `WINGBASE_SCREENSHOT=<path>.png` | saves the grid at the top and at a fractional scroll offset (`<path>-scrolled.png`), then exits |
+| `ROSEBASE_PRESET=<n>`         | dataset, see the table above |
+| `ROSEBASE_TEXT=atlas\|paragraph` | text renderer (also switchable in the toolbar) |
+| `ROSEBASE_SCREENSHOT=<path>.png` | saves the grid at the top and at a fractional scroll offset (`<path>-scrolled.png`), then exits |
 
 A change to text rendering is checked by comparing screenshots of both renderers: they should
 differ only in a fraction of a percent of anti-aliased pixels
@@ -200,8 +200,8 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
   Flutter upgrade and drop the workaround once it works.
 - **Keyring.** Passwords go to the Secret Service on the session bus (gnome-keyring here).
   `test/storage/secret_store_test.dart` exercises the real keyring only with
-  `WINGBASE_KEYRING=1`; it writes an item labelled "wingbase test" and deletes it.
-  `nix shell nixpkgs#libsecret -c secret-tool search application wingbase` lists what the app
+  `ROSEBASE_KEYRING=1`; it writes an item labelled "rosebase test" and deletes it.
+  `nix shell nixpkgs#libsecret -c secret-tool search application rosebase` lists what the app
   stored.
 - **Driving the app from a script.** The app runs on XWayland, so `xdotool key` / `type`
   (with `--window`) and `import -window` work for keyboard-driven checks and screenshots.
@@ -212,7 +212,7 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
 - **Debugging a hang.** A profile build prints its VM service URL; when no window shows up,
   `ext.flutter.didSendFirstFrameRasterizedEvent` tells whether a frame was ever produced. With
   `kernel.yama.ptrace_scope = 1` gdb cannot attach to a running process, but it can start one:
-  `nix shell nixpkgs#gdb -c gdb --args build/linux/x64/profile/bundle/wingbase`, then interrupt
+  `nix shell nixpkgs#gdb -c gdb --args build/linux/x64/profile/bundle/rosebase`, then interrupt
   and `thread apply all bt`.
 
 ## CI
@@ -250,4 +250,4 @@ rules hold by agreement.
 
 To enable them later, copy the two rulesets of `nuxt-backend-lens`
 (`gh api repos/DmitrySkibitsky/nuxt-backend-lens/rulesets/<id>`) to this repository with
-`gh api -X POST repos/DmitrySkibitsky/wingbase/rulesets --input <file>`.
+`gh api -X POST repos/DmitrySkibitsky/rosebase/rulesets --input <file>`.

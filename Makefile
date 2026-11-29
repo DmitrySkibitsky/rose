@@ -2,7 +2,7 @@
 
 # Dataset for `make bench`: index into `presets` in lib/app/grid_lab_page.dart.
 PRESET ?= 1
-BUNDLE := build/linux/x64/profile/bundle/wingbase
+BUNDLE := build/linux/x64/profile/bundle/rosebase
 
 .PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo
 
@@ -18,7 +18,7 @@ format-check: ## Fail if Dart code is not formatted
 analyze: ## Static analysis, infos included
 	dart analyze --fatal-infos
 
-test: ## Unit and widget tests; server tests run when WINGBASE_PG / WINGBASE_MARIADB are set
+test: ## Unit and widget tests; server tests run when ROSEBASE_PG / ROSEBASE_MARIADB are set
 	flutter test
 
 check: format-check analyze test ## Everything CI checks, except the Linux build
@@ -36,14 +36,14 @@ run-demo: build/demo.sqlite ## Run the app on the demo database
 	flutter run --profile -d linux --dart-entrypoint-args build/demo.sqlite
 
 lab: ## Run the grid lab (synthetic data, statistics, benchmark button)
-	flutter run --profile -d linux --dart-define=WINGBASE_LAB=true
+	flutter run --profile -d linux --dart-define=ROSEBASE_LAB=true
 
 bench: ## Scripted scroll benchmark (opens a window, prints a report)
-	flutter build linux --profile --dart-define=WINGBASE_AUTOBENCH=true --dart-define=WINGBASE_PRESET=$(PRESET)
+	flutter build linux --profile --dart-define=ROSEBASE_AUTOBENCH=true --dart-define=ROSEBASE_PRESET=$(PRESET)
 	$(BUNDLE)
 
 bench-editor: ## SQL editor benchmark on a 10,000-line script (opens a window)
-	flutter build linux --profile --dart-define=WINGBASE_EDITOR_BENCH=true
+	flutter build linux --profile --dart-define=ROSEBASE_EDITOR_BENCH=true
 	$(BUNDLE)
 
 demo-db: ## Generate the demo SQLite database (build/demo.sqlite)
@@ -52,7 +52,7 @@ demo-db: ## Generate the demo SQLite database (build/demo.sqlite)
 build/demo.sqlite:
 	dart run tool/make_demo_db.dart build/demo.sqlite
 
-pg-start: ## Start a local PostgreSQL (build/pg); prints the URL for WINGBASE_PG
+pg-start: ## Start a local PostgreSQL (build/pg); prints the URL for ROSEBASE_PG
 	tool/pg.sh start
 
 pg-stop: ## Stop the local PostgreSQL
@@ -61,7 +61,7 @@ pg-stop: ## Stop the local PostgreSQL
 pg-demo: ## Load the PostgreSQL demo database (needs pg-start)
 	tool/pg.sh demo
 
-mariadb-start: ## Start a local MariaDB (build/mariadb); prints the URL for WINGBASE_MARIADB
+mariadb-start: ## Start a local MariaDB (build/mariadb); prints the URL for ROSEBASE_MARIADB
 	tool/mariadb.sh start
 
 mariadb-stop: ## Stop the local MariaDB

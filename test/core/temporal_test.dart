@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/temporal.dart';
+import 'package:rosebase/core/temporal.dart';
 
 void main() {
   group('TemporalKind.ofDeclaredType', () {

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/state/connection_providers.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/storage/secret_store.dart';
-import 'package:wingbase/storage/app_database.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/state/connection_providers.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/storage/secret_store.dart';
+import 'package:rosebase/storage/app_database.dart';
 
 void main() {
   late AppDatabase db;

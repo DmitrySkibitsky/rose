@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/storage/secret_store.dart';
+import 'package:rosebase/storage/secret_store.dart';
 
 void main() {
   test('the memory store keeps, replaces and deletes values', () async {
@@ -22,15 +22,15 @@ void main() {
       final key = 'test-${Random().nextInt(1 << 30)}';
       addTearDown(() => store.delete(key));
       expect(await store.read(key), isNull);
-      await store.write(key, 'пароль 1', label: 'wingbase test');
+      await store.write(key, 'пароль 1', label: 'rosebase test');
       expect(await store.read(key), 'пароль 1');
-      await store.write(key, 'пароль 2', label: 'wingbase test');
+      await store.write(key, 'пароль 2', label: 'rosebase test');
       expect(await store.read(key), 'пароль 2');
       await store.delete(key);
       expect(await store.read(key), isNull);
     },
-    skip: Platform.environment['WINGBASE_KEYRING'] == '1'
+    skip: Platform.environment['ROSEBASE_KEYRING'] == '1'
         ? null
-        : 'set WINGBASE_KEYRING=1 to use the desktop keyring',
+        : 'set ROSEBASE_KEYRING=1 to use the desktop keyring',
   );
 }

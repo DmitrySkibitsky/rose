@@ -8,47 +8,47 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
-import 'package:wingbase/app/choice_menu.dart';
-import 'package:wingbase/app/controls.dart';
-import 'package:wingbase/app/file_dialogs.dart';
-import 'package:wingbase/app/panel.dart';
-import 'package:wingbase/app/system_fonts.dart';
-import 'package:wingbase/app/ui_scale.dart';
-import 'package:wingbase/app/workspace_tabs.dart';
-import 'package:wingbase/app/workspace_page.dart';
-import 'package:wingbase/features/editor/completion_field.dart';
-import 'package:wingbase/features/editor/completion_list.dart';
-import 'package:wingbase/features/editor/sql_editor.dart';
-import 'package:wingbase/features/editor/sql_highlight.dart';
-import 'package:wingbase/features/editor/statement_marks.dart';
-import 'package:wingbase/features/explorer/explorer_panel.dart';
-import 'package:wingbase/features/explorer/schema_picker.dart';
-import 'package:wingbase/features/query/rows_toolbar.dart';
-import 'package:wingbase/features/query/table_data_view.dart';
-import 'package:wingbase/features/query/table_panel.dart';
-import 'package:wingbase/features/settings/font_choice.dart';
-import 'package:wingbase/features/settings/settings_catalog.dart';
-import 'package:wingbase/features/settings/settings_page.dart';
-import 'package:wingbase/core/chunk_builder.dart';
-import 'package:wingbase/core/table_data.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/drivers/schema.dart';
-import 'package:wingbase/grid/data_grid.dart';
-import 'package:wingbase/grid/render_data_grid.dart';
-import 'package:wingbase/grid/temporal_picker.dart';
-import 'package:wingbase/l10n/l10n.dart';
-import 'package:wingbase/main.dart' show WingbaseApp;
-import 'package:wingbase/state/color_themes.dart';
-import 'package:wingbase/state/keymap.dart';
-import 'package:wingbase/state/connection_providers.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/state/query_tab.dart';
-import 'package:wingbase/state/settings.dart';
-import 'package:wingbase/state/table_editor.dart';
-import 'package:wingbase/state/workspace.dart';
-import 'package:wingbase/storage/app_database.dart';
-import 'package:wingbase/storage/secret_store.dart';
+import 'package:rosebase/app/choice_menu.dart';
+import 'package:rosebase/app/controls.dart';
+import 'package:rosebase/app/file_dialogs.dart';
+import 'package:rosebase/app/panel.dart';
+import 'package:rosebase/app/system_fonts.dart';
+import 'package:rosebase/app/ui_scale.dart';
+import 'package:rosebase/app/workspace_tabs.dart';
+import 'package:rosebase/app/workspace_page.dart';
+import 'package:rosebase/features/editor/completion_field.dart';
+import 'package:rosebase/features/editor/completion_list.dart';
+import 'package:rosebase/features/editor/sql_editor.dart';
+import 'package:rosebase/features/editor/sql_highlight.dart';
+import 'package:rosebase/features/editor/statement_marks.dart';
+import 'package:rosebase/features/explorer/explorer_panel.dart';
+import 'package:rosebase/features/explorer/schema_picker.dart';
+import 'package:rosebase/features/query/rows_toolbar.dart';
+import 'package:rosebase/features/query/table_data_view.dart';
+import 'package:rosebase/features/query/table_panel.dart';
+import 'package:rosebase/features/settings/font_choice.dart';
+import 'package:rosebase/features/settings/settings_catalog.dart';
+import 'package:rosebase/features/settings/settings_page.dart';
+import 'package:rosebase/core/chunk_builder.dart';
+import 'package:rosebase/core/table_data.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
+import 'package:rosebase/grid/data_grid.dart';
+import 'package:rosebase/grid/render_data_grid.dart';
+import 'package:rosebase/grid/temporal_picker.dart';
+import 'package:rosebase/l10n/l10n.dart';
+import 'package:rosebase/main.dart' show RosebaseApp;
+import 'package:rosebase/state/color_themes.dart';
+import 'package:rosebase/state/keymap.dart';
+import 'package:rosebase/state/connection_providers.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/query_tab.dart';
+import 'package:rosebase/state/settings.dart';
+import 'package:rosebase/state/table_editor.dart';
+import 'package:rosebase/state/workspace.dart';
+import 'package:rosebase/storage/app_database.dart';
+import 'package:rosebase/storage/secret_store.dart';
 
 import '../features/query/fake_connection.dart';
 
@@ -1120,7 +1120,7 @@ void main() {
               (_, {password}) async => fake,
             ),
           ],
-          child: const WingbaseApp(initialDatabase: '/data/shop.sqlite'),
+          child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),
         ),
       );
       await tester.pumpAndSettle();
@@ -1150,7 +1150,7 @@ void main() {
               const SystemFonts(interface: 'Inter', monospace: 'Fira Code'),
             ),
           ],
-          child: const WingbaseApp(initialDatabase: '/data/shop.sqlite'),
+          child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),
         ),
       );
       await tester.pumpAndSettle();
@@ -1190,7 +1190,7 @@ void main() {
               (_, {password}) async => fake,
             ),
           ],
-          child: const WingbaseApp(initialDatabase: '/data/shop.sqlite'),
+          child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),
         ),
       );
       await tester.pumpAndSettle();
@@ -1248,7 +1248,7 @@ void main() {
       await openSettings(tester);
       final latte = find.text('Catppuccin Latte').evaluate().length;
       final dracula = find.text('Dracula').evaluate().length;
-      await tester.tap(find.text('Wingbase Light'));
+      await tester.tap(find.text('Rosebase Light'));
       await tester.pumpAndSettle();
       expect(
         find.text('Catppuccin Latte').evaluate().length,
@@ -1263,7 +1263,7 @@ void main() {
       await tester.tap(find.text('Catppuccin Latte').last);
       await tester.pumpAndSettle();
       expect(db.setting('light_color_theme'), 'catppuccinLatte');
-      expect(db.setting('dark_color_theme'), 'wingbaseDark');
+      expect(db.setting('dark_color_theme'), 'rosebaseDark');
     });
 
     testDesktop('the app takes the colour scheme of the theme in use', (
@@ -1282,7 +1282,7 @@ void main() {
             appDatabaseProvider.overrideWithValue(db),
             secretStoreProvider.overrideWithValue(secrets),
           ],
-          child: const WingbaseApp(),
+          child: const RosebaseApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -2931,7 +2931,7 @@ void main() {
     });
 
     testDesktop('export writes the rows to the chosen file', (tester) async {
-      final dir = Directory.systemTemp.createTempSync('wingbase_export_');
+      final dir = Directory.systemTemp.createTempSync('rosebase_export_');
       addTearDown(() => dir.deleteSync(recursive: true));
       String? suggested;
       await openPeople(
@@ -2963,7 +2963,7 @@ void main() {
     testDesktop('import adds the rows of a CSV file as new rows', (
       tester,
     ) async {
-      final dir = Directory.systemTemp.createTempSync('wingbase_import_');
+      final dir = Directory.systemTemp.createTempSync('rosebase_import_');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/more.csv')
         ..writeAsStringSync('NAME,id\nCy,3\n,4\n');

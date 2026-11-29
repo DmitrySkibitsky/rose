@@ -3,23 +3,23 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/drivers/edit_statements.dart';
-import 'package:wingbase/drivers/query_all.dart';
-import 'package:wingbase/state/connection_providers.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/state/query_tab.dart';
-import 'package:wingbase/state/table_editor.dart';
-import 'package:wingbase/storage/app_database.dart';
-import 'package:wingbase/storage/secret_store.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/edit_statements.dart';
+import 'package:rosebase/drivers/query_all.dart';
+import 'package:rosebase/state/connection_providers.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/query_tab.dart';
+import 'package:rosebase/state/table_editor.dart';
+import 'package:rosebase/storage/app_database.dart';
+import 'package:rosebase/storage/secret_store.dart';
 
 /// Server for these tests, e.g. from `make pg-start`; they are skipped
 /// without it.
-final _url = Platform.environment['WINGBASE_PG'];
+final _url = Platform.environment['ROSEBASE_PG'];
 
 void main() {
-  final skip = _url == null ? 'set WINGBASE_PG to run (make pg-start)' : null;
+  final skip = _url == null ? 'set ROSEBASE_PG to run (make pg-start)' : null;
   final schema = 'wb_edit_${Random().nextInt(1 << 30)}';
   late ConnectionProfile profile;
   late String password;

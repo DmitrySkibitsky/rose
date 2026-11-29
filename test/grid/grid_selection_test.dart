@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/grid/grid_selection.dart';
+import 'package:rosebase/grid/grid_selection.dart';
 
 void main() {
   test('a cell range spans anchor and focus in any direction', () {

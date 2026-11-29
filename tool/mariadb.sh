@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # A throwaway MariaDB server for development and tests, in build/mariadb.
 #
-#   tool/mariadb.sh start   # prints the URL to export as WINGBASE_MARIADB
+#   tool/mariadb.sh start   # prints the URL to export as ROSEBASE_MARIADB
 #   tool/mariadb.sh stop
 #   tool/mariadb.sh demo    # loads tool/demo_mariadb.sql into a "demo" database
 #
-# User and password are both "wingbase"; the user may create databases (the
+# User and password are both "rosebase"; the user may create databases (the
 # tests make their own). The server listens on 127.0.0.1 only.
 set -euo pipefail
 
-dir=$(realpath -m "${WINGBASE_MARIADB_DIR:-build/mariadb}")
-port=${WINGBASE_MARIADB_PORT:-53306}
-url="mariadb://wingbase:wingbase@127.0.0.1:$port/wingbase"
+dir=$(realpath -m "${ROSEBASE_MARIADB_DIR:-build/mariadb}")
+port=${ROSEBASE_MARIADB_PORT:-53306}
+url="mariadb://rosebase:rosebase@127.0.0.1:$port/rosebase"
 socket="$dir/mariadb.sock"
 
 # The server's root account has no password and is reachable only through
@@ -38,9 +38,9 @@ case "${1:-}" in
       done
       running || { echo "MariaDB did not start, see $dir/server.log" >&2; exit 1; }
     fi
-    admin -e "CREATE USER IF NOT EXISTS wingbase@'%' IDENTIFIED BY 'wingbase';
-      GRANT ALL PRIVILEGES ON *.* TO wingbase@'%';
-      CREATE DATABASE IF NOT EXISTS wingbase;"
+    admin -e "CREATE USER IF NOT EXISTS rosebase@'%' IDENTIFIED BY 'rosebase';
+      GRANT ALL PRIVILEGES ON *.* TO rosebase@'%';
+      CREATE DATABASE IF NOT EXISTS rosebase;"
     echo "$url"
     ;;
   stop)
@@ -49,7 +49,7 @@ case "${1:-}" in
   demo)
     admin -e 'DROP DATABASE IF EXISTS demo; CREATE DATABASE demo'
     admin demo < "$(dirname "$0")/demo_mariadb.sql"
-    echo "mariadb://wingbase:wingbase@127.0.0.1:$port/demo"
+    echo "mariadb://rosebase:rosebase@127.0.0.1:$port/demo"
     ;;
   *)
     echo "usage: $0 start|stop|demo" >&2

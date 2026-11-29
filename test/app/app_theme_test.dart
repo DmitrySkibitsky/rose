@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/app/app_theme.dart';
-import 'package:wingbase/state/color_themes.dart';
+import 'package:rosebase/app/app_theme.dart';
+import 'package:rosebase/state/color_themes.dart';
 
 void main() {
   test("a theme takes its scheme's brightness and colours", () {
@@ -26,7 +26,7 @@ void main() {
   });
 
   test('a high-contrast theme takes the contrasted palette', () {
-    for (final t in [ColorTheme.wingbaseLight, ColorTheme.wingbaseDark]) {
+    for (final t in [ColorTheme.rosebaseLight, ColorTheme.rosebaseDark]) {
       final theme = appTheme(t, highContrast: true);
       final p = t.palette.contrasted();
       expect(theme.colorScheme.onSurface, p.foreground, reason: t.label);
@@ -93,6 +93,6 @@ void main() {
         ),
       ),
     );
-    expect(styles['keyword']!.color, ColorTheme.wingbaseDark.palette.keyword);
+    expect(styles['keyword']!.color, ColorTheme.rosebaseDark.palette.keyword);
   });
 }

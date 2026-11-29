@@ -13,7 +13,7 @@ class SystemFonts {
   final String? interface;
   final String? monospace;
 
-  static const _channel = MethodChannel('wingbase/system_fonts');
+  static const _channel = MethodChannel('rosebase/system_fonts');
 
   /// Asks the runner; none are known where it does not answer (a test).
   static Future<SystemFonts> load() async {

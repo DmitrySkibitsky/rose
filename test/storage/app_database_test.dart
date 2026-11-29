@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/storage/app_database.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/storage/app_database.dart';
 
 void main() {
   test('profiles are saved, updated and ordered by last use', () {
@@ -46,7 +46,7 @@ void main() {
   });
 
   test('reopening a file keeps its data and does not migrate twice', () async {
-    final dir = await Directory.systemTemp.createTemp('wingbase_app_');
+    final dir = await Directory.systemTemp.createTemp('rosebase_app_');
     addTearDown(() => dir.delete(recursive: true));
     final path = '${dir.path}/app.sqlite';
     AppDatabase.open(path)
@@ -58,7 +58,7 @@ void main() {
   });
 
   test('a file is written ahead of a log, without a sync per commit', () async {
-    final dir = await Directory.systemTemp.createTemp('wingbase_app_');
+    final dir = await Directory.systemTemp.createTemp('rosebase_app_');
     addTearDown(() => dir.delete(recursive: true));
     final path = '${dir.path}/app.sqlite';
     final db = AppDatabase.open(path)..setSetting('theme', 'dark');
@@ -72,7 +72,7 @@ void main() {
   test(
     'a database from version 1 keeps its profiles after migrating',
     () async {
-      final dir = await Directory.systemTemp.createTemp('wingbase_app_');
+      final dir = await Directory.systemTemp.createTemp('rosebase_app_');
       addTearDown(() => dir.delete(recursive: true));
       final path = '${dir.path}/app.sqlite';
       sqlite3.open(path)
@@ -149,7 +149,7 @@ void main() {
 
     test('a console lists its own queries, kept for its next session', () {
       final path =
-          '${Directory.systemTemp.createTempSync('wingbase_history_').path}/app.db';
+          '${Directory.systemTemp.createTempSync('rosebase_history_').path}/app.db';
       addTearDown(() => File(path).parent.deleteSync(recursive: true));
       AppDatabase.open(path)
         ..addHistory(entry('SELECT 1', tab: 'tab-1', minute: 1))

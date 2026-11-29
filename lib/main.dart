@@ -15,13 +15,13 @@ import 'state/profiles.dart';
 import 'state/settings.dart';
 import 'storage/app_database.dart';
 
-/// `wingbase [file.sqlite | saved data source name]`: opens a console on
+/// `rosebase [file.sqlite | saved data source name]`: opens a console on
 /// it.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   final dataDir = await getApplicationSupportDirectory();
   await dataDir.create(recursive: true);
-  final appDatabase = AppDatabase.open(p.join(dataDir.path, 'wingbase.sqlite'));
+  final appDatabase = AppDatabase.open(p.join(dataDir.path, 'rosebase.sqlite'));
   // Known before the first frame, so the text does not change font after it.
   final systemFonts = await SystemFonts.load();
   // The lab and the benchmarks keep the default window, so their reports
@@ -35,13 +35,13 @@ Future<void> main(List<String> args) async {
         appDatabaseProvider.overrideWithValue(appDatabase),
         systemFontsProvider.overrideWithValue(systemFonts),
       ],
-      child: WingbaseApp(initialDatabase: args.isEmpty ? null : args.first),
+      child: RosebaseApp(initialDatabase: args.isEmpty ? null : args.first),
     ),
   );
 }
 
-class WingbaseApp extends ConsumerWidget {
-  const WingbaseApp({super.key, this.initialDatabase});
+class RosebaseApp extends ConsumerWidget {
+  const RosebaseApp({super.key, this.initialDatabase});
 
   final String? initialDatabase;
 
@@ -74,7 +74,7 @@ class WingbaseApp extends ConsumerWidget {
       }),
     );
     return MaterialApp(
-      title: 'Wingbase',
+      title: 'Rosebase',
       debugShowCheckedModeBanner: false,
       locale: language.locale,
       supportedLocales: AppLocalizations.supportedLocales,

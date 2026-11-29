@@ -10,10 +10,10 @@ import '../perf/frame_stats.dart';
 import '../perf/scroll_benchmark.dart'
     show formatBenchmarkReport, BenchmarkPhase;
 
-/// `--dart-define=WINGBASE_EDITOR_BENCH=true`: measures the SQL editor on a
+/// `--dart-define=ROSEBASE_EDITOR_BENCH=true`: measures the SQL editor on a
 /// 10,000-line script (scrolling, then typing in the middle), prints the
 /// report and exits.
-const editorBenchRequested = bool.fromEnvironment('WINGBASE_EDITOR_BENCH');
+const editorBenchRequested = bool.fromEnvironment('ROSEBASE_EDITOR_BENCH');
 
 class EditorBenchPage extends StatefulWidget {
   const EditorBenchPage({super.key});
@@ -24,7 +24,7 @@ class EditorBenchPage extends StatefulWidget {
 
 class _EditorBenchPageState extends State<EditorBenchPage> {
   static const lines = int.fromEnvironment(
-    'WINGBASE_EDITOR_LINES',
+    'ROSEBASE_EDITOR_LINES',
     defaultValue: 10000,
   );
   final _controller = CodeLineEditingController.fromText(_script(lines));

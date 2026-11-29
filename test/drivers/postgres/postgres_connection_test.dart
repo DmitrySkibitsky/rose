@@ -4,15 +4,15 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postgres/postgres.dart' show SslMode;
-import 'package:wingbase/core/chunked_table.dart';
-import 'package:wingbase/core/table_data.dart';
-import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/drivers/postgres/postgres_connection.dart';
-import 'package:wingbase/drivers/schema.dart';
+import 'package:rosebase/core/chunked_table.dart';
+import 'package:rosebase/core/table_data.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/postgres/postgres_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
 
 /// Server for these tests, e.g. from `make pg-start`; they are skipped
 /// without it.
-final _url = Platform.environment['WINGBASE_PG'];
+final _url = Platform.environment['ROSEBASE_PG'];
 
 PgTarget target({String? password, String? searchPath}) {
   final uri = Uri.parse(_url!);
@@ -93,7 +93,7 @@ void main() {
     await c.close();
   });
 
-  final skip = _url == null ? 'set WINGBASE_PG to run (make pg-start)' : null;
+  final skip = _url == null ? 'set ROSEBASE_PG to run (make pg-start)' : null;
 
   test('values show as the server writes them', () async {
     final result = await run(c, 'SELECT * FROM items ORDER BY id');

@@ -129,8 +129,8 @@ double contrastRatio(Color a, Color b) {
 /// The colour schemes the settings offer, each for the light or the dark
 /// theme. The palettes follow the schemes' published colours.
 enum ColorTheme {
-  wingbaseLight(
-    'Wingbase Light',
+  rosebaseLight(
+    'Rosebase Light',
     Brightness.light,
     Palette(
       background: Color(0xFFF8F9FF),
@@ -415,8 +415,8 @@ enum ColorTheme {
       operator: Color(0xFF000000),
     ),
   ),
-  wingbaseDark(
-    'Wingbase Dark',
+  rosebaseDark(
+    'Rosebase Dark',
     Brightness.dark,
     Palette(
       background: Color(0xFF111418),
@@ -865,8 +865,8 @@ enum ColorTheme {
   final Palette palette;
 
   static ColorTheme defaultFor(Brightness brightness) => switch (brightness) {
-    Brightness.light => wingbaseLight,
-    Brightness.dark => wingbaseDark,
+    Brightness.light => rosebaseLight,
+    Brightness.dark => rosebaseDark,
   };
 
   /// The schemes for [brightness], in the order the settings list them.

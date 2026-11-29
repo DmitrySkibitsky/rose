@@ -1,4 +1,4 @@
-# wingbase
+# rosebase
 
 A desktop database client written in Flutter, aiming for a data grid that stays smooth on result
 sets with hundreds of columns and millions of rows. Linux first.

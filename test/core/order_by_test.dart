@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/order_by.dart';
-import 'package:wingbase/core/sorting.dart';
+import 'package:rosebase/core/order_by.dart';
+import 'package:rosebase/core/sorting.dart';
 
 void main() {
   group('parseOrderBy', () {

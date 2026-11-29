@@ -100,7 +100,7 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
 
   final TableEditorKey key;
 
-  static const _savepoint = 'wingbase_edits';
+  static const _savepoint = 'rosebase_edits';
 
   TableData? _base;
   AsyncValue<TableDetails> _details = const AsyncLoading();

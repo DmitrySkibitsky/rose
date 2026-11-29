@@ -2,8 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/app/choice_menu.dart';
-import 'package:wingbase/app/ui_scale.dart';
+import 'package:rosebase/app/choice_menu.dart';
+import 'package:rosebase/app/ui_scale.dart';
 
 void main() {
   late List<String> picked;

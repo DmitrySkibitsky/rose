@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/grid/text/cell_text_run.dart';
-import 'package:wingbase/grid/text/glyph_atlas.dart';
+import 'package:rosebase/grid/text/cell_text_run.dart';
+import 'package:rosebase/grid/text/glyph_atlas.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

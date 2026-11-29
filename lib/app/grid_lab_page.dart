@@ -49,22 +49,22 @@ const presets = [
 
 /// Start-up options passed with `--dart-define`.
 ///
-/// - `WINGBASE_LAB=true` opens the lab instead of the query console.
-/// - `WINGBASE_PRESET=<index>` selects a preset.
-/// - `WINGBASE_TEXT=atlas|paragraph` selects the text renderer.
-/// - `WINGBASE_SCREENSHOT=<path>.png` saves the grid at the top and at a
+/// - `ROSEBASE_LAB=true` opens the lab instead of the query console.
+/// - `ROSEBASE_PRESET=<index>` selects a preset.
+/// - `ROSEBASE_TEXT=atlas|paragraph` selects the text renderer.
+/// - `ROSEBASE_SCREENSHOT=<path>.png` saves the grid at the top and at a
 ///   fractional scroll offset (`<path>-scrolled.png`), then exits.
-/// - `WINGBASE_AUTOBENCH=true` runs the benchmark after loading, prints the
+/// - `ROSEBASE_AUTOBENCH=true` runs the benchmark after loading, prints the
 ///   report to stdout and exits.
-const _presetIndex = int.fromEnvironment('WINGBASE_PRESET', defaultValue: 1);
-const _textModeName = String.fromEnvironment('WINGBASE_TEXT');
-const _screenshotPath = String.fromEnvironment('WINGBASE_SCREENSHOT');
-const _autoBench = bool.fromEnvironment('WINGBASE_AUTOBENCH');
+const _presetIndex = int.fromEnvironment('ROSEBASE_PRESET', defaultValue: 1);
+const _textModeName = String.fromEnvironment('ROSEBASE_TEXT');
+const _screenshotPath = String.fromEnvironment('ROSEBASE_SCREENSHOT');
+const _autoBench = bool.fromEnvironment('ROSEBASE_AUTOBENCH');
 
 /// Whether the app should open the grid lab instead of the query console:
-/// `WINGBASE_LAB=true`, or any of the lab's own start-up options.
+/// `ROSEBASE_LAB=true`, or any of the lab's own start-up options.
 const gridLabRequested =
-    bool.fromEnvironment('WINGBASE_LAB') || _autoBench || _screenshotPath != '';
+    bool.fromEnvironment('ROSEBASE_LAB') || _autoBench || _screenshotPath != '';
 
 /// Playground for the data grid: synthetic data, live stats, benchmark.
 class GridLabPage extends StatefulWidget {
@@ -168,7 +168,7 @@ class _GridLabPageState extends State<GridLabPage> {
       ).run();
       final table = _table!;
       return formatBenchmarkReport(
-        'Wingbase grid benchmark: ${_preset.label} '
+        'Rosebase grid benchmark: ${_preset.label} '
         '(${(_cellCount(table) / 1e6).toStringAsFixed(1)}M cells, '
         '${_mb(_sizeInBytes(table))}), text: ${_textMode.name}',
         phases,
@@ -390,7 +390,7 @@ class _Toolbar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
-          Text('Wingbase', style: Theme.of(context).textTheme.titleMedium),
+          Text('Rosebase', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(width: 24),
           const Text('Rows × columns:'),
           const SizedBox(width: 8),

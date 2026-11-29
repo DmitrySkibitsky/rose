@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/table_data.dart';
-import 'package:wingbase/drivers/mariadb/mariadb_protocol.dart';
-import 'package:wingbase/drivers/mariadb/mariadb_splitter.dart';
-import 'package:wingbase/drivers/mariadb/mariadb_values.dart';
-import 'package:wingbase/drivers/mariadb/mariadb_worker.dart';
-import 'package:wingbase/drivers/sql_dialect.dart';
+import 'package:rosebase/core/table_data.dart';
+import 'package:rosebase/drivers/mariadb/mariadb_protocol.dart';
+import 'package:rosebase/drivers/mariadb/mariadb_splitter.dart';
+import 'package:rosebase/drivers/mariadb/mariadb_values.dart';
+import 'package:rosebase/drivers/mariadb/mariadb_worker.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
 
 List<String> split(String sql) => [
   for (final s in splitMariaDbScript(sql)) sql.substring(s.start, s.textEnd),
@@ -144,16 +144,16 @@ void main() {
 
     test('mysql_native_password', () {
       expect(
-        hex(nativePasswordToken('wingbase', scramble)),
-        '5e591a09250aa474d06a355d8dcb54b9914be5c2',
+        hex(nativePasswordToken('rosebase', scramble)),
+        'b9c3a57212e976da4625713e5f1a5384a1576af4',
       );
       expect(nativePasswordToken('', scramble), isEmpty);
     });
 
     test('caching_sha2_password', () {
       expect(
-        hex(cachingSha2Token('wingbase', scramble)),
-        '1d1f19c38a0dbc0a90b130238ceaad9705bda2c47833bcceb9683f4ba4fbce2d',
+        hex(cachingSha2Token('rosebase', scramble)),
+        'f8c082d0d6664ab539f237fdb31cd044f8121844025d2507582fb90a11f2344e',
       );
     });
   });

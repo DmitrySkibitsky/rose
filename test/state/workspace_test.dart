@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/state/query_tab.dart';
-import 'package:wingbase/state/workspace.dart';
-import 'package:wingbase/storage/app_database.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/query_tab.dart';
+import 'package:rosebase/state/workspace.dart';
+import 'package:rosebase/storage/app_database.dart';
 
 /// A tab's title; the settings tab's is the interface language's.
 extension on WorkspaceTab {

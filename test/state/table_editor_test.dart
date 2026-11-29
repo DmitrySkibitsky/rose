@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/drivers/edit_statements.dart';
-import 'package:wingbase/state/connection_providers.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/state/query_tab.dart';
-import 'package:wingbase/state/table_editor.dart';
-import 'package:wingbase/storage/app_database.dart';
-import 'package:wingbase/storage/secret_store.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/edit_statements.dart';
+import 'package:rosebase/state/connection_providers.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/query_tab.dart';
+import 'package:rosebase/state/table_editor.dart';
+import 'package:rosebase/storage/app_database.dart';
+import 'package:rosebase/storage/secret_store.dart';
 
 void main() {
   late Directory dir;
@@ -20,7 +20,7 @@ void main() {
   late ConnectionProfile profile;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('wingbase_edit');
+    dir = Directory.systemTemp.createTempSync('rosebase_edit');
     path = '${dir.path}/edit.sqlite';
     sqlite3.open(path)
       ..execute('''

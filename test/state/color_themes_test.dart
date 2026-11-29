@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/state/color_themes.dart';
+import 'package:rosebase/state/color_themes.dart';
 
 void main() {
   test('every scheme has a background of its own brightness', () {
@@ -41,10 +41,10 @@ void main() {
     expect(ColorTheme.parse('nord', Brightness.dark), ColorTheme.nord);
     expect(
       ColorTheme.parse('nord', Brightness.light),
-      ColorTheme.wingbaseLight,
+      ColorTheme.rosebaseLight,
     );
-    expect(ColorTheme.parse('gone', Brightness.dark), ColorTheme.wingbaseDark);
-    expect(ColorTheme.parse(null, Brightness.light), ColorTheme.wingbaseLight);
+    expect(ColorTheme.parse('gone', Brightness.dark), ColorTheme.rosebaseDark);
+    expect(ColorTheme.parse(null, Brightness.light), ColorTheme.rosebaseLight);
   });
 
   test('the high-contrast palette reaches the ratio of each role against '

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/grid/grid_style.dart';
+import 'package:rosebase/grid/grid_style.dart';
 
 void main() {
   test('a row is never lower than a line of the font needs', () {

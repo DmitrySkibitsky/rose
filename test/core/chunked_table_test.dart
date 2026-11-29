@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/core/chunked_table.dart';
-import 'package:wingbase/core/synthetic_table.dart';
+import 'package:rosebase/core/chunked_table.dart';
+import 'package:rosebase/core/synthetic_table.dart';
 
 void main() {
   ChunkedTable tableOf(List<int> chunkSizes) {

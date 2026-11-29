@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:wingbase/core/chunk_builder.dart';
-import 'package:wingbase/core/columnar_table.dart';
-import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/drivers/schema.dart';
-import 'package:wingbase/drivers/sql_dialect.dart';
+import 'package:rosebase/core/chunk_builder.dart';
+import 'package:rosebase/core/columnar_table.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
 
 /// A connection whose query events the test pushes by hand.
 class FakeConnection implements DatabaseConnection {

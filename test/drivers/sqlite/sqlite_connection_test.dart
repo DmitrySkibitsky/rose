@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' hide SqlError;
-import 'package:wingbase/core/chunked_table.dart';
-import 'package:wingbase/core/table_data.dart';
-import 'package:wingbase/drivers/database_connection.dart';
-import 'package:wingbase/drivers/schema.dart';
-import 'package:wingbase/drivers/sqlite/sqlite_connection.dart';
+import 'package:rosebase/core/chunked_table.dart';
+import 'package:rosebase/core/table_data.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
+import 'package:rosebase/drivers/sqlite/sqlite_connection.dart';
 
 /// Everything a query produced.
 class Result {
@@ -51,7 +51,7 @@ void main() {
   late SqliteConnection connection;
 
   setUp(() async {
-    dir = await Directory.systemTemp.createTemp('wingbase_sqlite_');
+    dir = await Directory.systemTemp.createTemp('rosebase_sqlite_');
     path = '${dir.path}/test.sqlite';
     sqlite3.open(path)
       ..execute('''

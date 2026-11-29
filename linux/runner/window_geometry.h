@@ -4,7 +4,7 @@
 #include <flutter_linux/flutter_linux.h>
 #include <gtk/gtk.h>
 
-// Answers the `wingbase/window` channel: applies the size, position and
+// Answers the `rosebase/window` channel: applies the size, position and
 // maximized state the app saved, then reports every change of them. The
 // returned channel must stay referenced while the view lives.
 FlMethodChannel* window_geometry_channel_new(FlBinaryMessenger* messenger,

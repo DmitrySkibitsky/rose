@@ -35,7 +35,7 @@ class MemorySecretStore implements SecretStore {
 
 /// The desktop keyring through the freedesktop Secret Service D-Bus API
 /// (gnome-keyring, KWallet), spoken directly so no native library is
-/// needed. Items are found by the attributes `application=wingbase` and
+/// needed. Items are found by the attributes `application=rosebase` and
 /// `key=<key>`; a locked keyring asks the user to unlock it.
 class SecretServiceStore implements SecretStore {
   SecretServiceStore([DBusClient? client])
@@ -65,7 +65,7 @@ class SecretServiceStore implements SecretStore {
 
   DBusDict _attributes(String key) =>
       DBusDict(DBusSignature('s'), DBusSignature('s'), {
-        const DBusString('application'): const DBusString('wingbase'),
+        const DBusString('application'): const DBusString('rosebase'),
         const DBusString('key'): DBusString(key),
       });
 

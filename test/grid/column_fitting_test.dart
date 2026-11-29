@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wingbase/core/table_data.dart';
-import 'package:wingbase/grid/column_fitting.dart';
-import 'package:wingbase/grid/grid_style.dart';
+import 'package:rosebase/core/table_data.dart';
+import 'package:rosebase/grid/column_fitting.dart';
+import 'package:rosebase/grid/grid_style.dart';
 
 /// A one-column table with the given values (null = NULL).
 class _Values implements TableData {

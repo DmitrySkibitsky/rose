@@ -53,13 +53,13 @@ const _fetchRows = 5000;
 /// SQLSTATE of a statement stopped by `pg_cancel_backend`.
 const _queryCanceled = '57014';
 
-const _cursor = 'wingbase_cursor';
+const _cursor = 'rosebase_cursor';
 const _declare = 'DECLARE $_cursor NO SCROLL CURSOR FOR ';
 
 Future<Connection> _open(PgTarget target) => Connection.open(
   target.endpoint,
   settings: ConnectionSettings(
-    applicationName: 'wingbase',
+    applicationName: 'rosebase',
     sslMode: target.sslMode,
     timeZone: localTimeZone(),
     typeRegistry: rawTypeRegistry,

@@ -7,7 +7,7 @@ import '../storage/app_database.dart';
 /// (`linux/runner/window_geometry.cc`). Sizes and positions are in the
 /// desktop's window coordinates, not Flutter's logical pixels.
 abstract final class WindowGeometry {
-  static const _channel = MethodChannel('wingbase/window');
+  static const _channel = MethodChannel('rosebase/window');
 
   /// The settings keys of the runner's fields, which the runner names the
   /// same in both directions.

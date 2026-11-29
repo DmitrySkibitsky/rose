@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/drivers/connection_profile.dart';
-import 'package:wingbase/features/editor/text_positions.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/features/editor/text_positions.dart';
 
 void main() {
   const text = 'ab\ncde\n\nf';

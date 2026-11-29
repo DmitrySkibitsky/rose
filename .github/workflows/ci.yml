@@ -61,13 +61,13 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: wingbase
-          POSTGRES_PASSWORD: wingbase
-          POSTGRES_DB: wingbase
+          POSTGRES_USER: rosebase
+          POSTGRES_PASSWORD: rosebase
+          POSTGRES_DB: rosebase
         ports:
           - 55432:5432
         options: >-
-          --health-cmd "pg_isready -U wingbase"
+          --health-cmd "pg_isready -U rosebase"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -75,8 +75,8 @@ jobs:
       mariadb:
         image: mariadb:11.4
         env:
-          MARIADB_ROOT_PASSWORD: wingbase
-          MARIADB_DATABASE: wingbase
+          MARIADB_ROOT_PASSWORD: rosebase
+          MARIADB_DATABASE: rosebase
         ports:
           - 53306:3306
         options: >-
@@ -85,8 +85,8 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
-      WINGBASE_PG: postgres://wingbase:wingbase@127.0.0.1:55432/wingbase
-      WINGBASE_MARIADB: mariadb://root:wingbase@127.0.0.1:53306/wingbase
+      ROSEBASE_PG: postgres://rosebase:rosebase@127.0.0.1:55432/rosebase
+      ROSEBASE_MARIADB: mariadb://root:rosebase@127.0.0.1:53306/rosebase
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

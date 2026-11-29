@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wingbase/state/keymap.dart';
-import 'package:wingbase/state/profiles.dart';
-import 'package:wingbase/state/settings.dart';
-import 'package:wingbase/storage/app_database.dart';
+import 'package:rosebase/state/keymap.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/settings.dart';
+import 'package:rosebase/storage/app_database.dart';
 
 void main() {
   const ctrlW = KeyCombo(ShortcutKey.w, control: true);
