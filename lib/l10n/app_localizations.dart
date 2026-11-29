@@ -574,12 +574,6 @@ abstract class AppLocalizations {
   /// **'Rename'**
   String get rename;
 
-  /// Header of the panel with the tree of data sources.
-  ///
-  /// In en, this message translates to:
-  /// **'Database'**
-  String get explorerTitle;
-
   /// No description provided for @addDataSourceTooltip.
   ///
   /// In en, this message translates to:

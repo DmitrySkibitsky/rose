@@ -75,7 +75,6 @@
   "search": "Suchen",
   "renameDataSourceTitle": "Datenquelle umbenennen",
   "rename": "Umbenennen",
-  "explorerTitle": "Datenbank",
   "addDataSourceTooltip": "Datenquelle hinzufügen",
   "addServerSource": "{driver}…",
   "addFileSource": "{driver}-Datei…",

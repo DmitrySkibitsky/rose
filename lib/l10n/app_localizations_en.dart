@@ -267,9 +267,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rename => 'Rename';
 
   @override
-  String get explorerTitle => 'Database';
-
-  @override
   String get addDataSourceTooltip => 'Add a data source';
 
   @override

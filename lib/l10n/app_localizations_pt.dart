@@ -268,9 +268,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rename => 'Renomear';
 
   @override
-  String get explorerTitle => 'Banco de dados';
-
-  @override
   String get addDataSourceTooltip => 'Adicionar uma fonte de dados';
 
   @override

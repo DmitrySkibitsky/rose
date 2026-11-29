@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Layers, bottom to top; README.md explains each and how to replace it. -->
+  <defs>
+    <clipPath id="disc">
+      <circle cx="512" cy="512" r="489"/>
+    </clipPath>
+  </defs>
+  <image href="background.svg" width="1024" height="1024"/>
+  <image href="leopard.png" width="1024" height="1024"/>
+  <image href="emblem.svg" width="1024" height="1024" clip-path="url(#disc)"/>
+  <image href="ring.svg" width="1024" height="1024"/>
+</svg>

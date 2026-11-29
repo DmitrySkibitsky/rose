@@ -75,7 +75,6 @@
   "search": "検索",
   "renameDataSourceTitle": "データソースの名前を変更",
   "rename": "名前を変更",
-  "explorerTitle": "データベース",
   "addDataSourceTooltip": "データソースを追加",
   "addServerSource": "{driver}…",
   "addFileSource": "{driver} ファイル…",

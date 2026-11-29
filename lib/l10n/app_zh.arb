@@ -75,7 +75,6 @@
   "search": "搜索",
   "renameDataSourceTitle": "重命名数据源",
   "rename": "重命名",
-  "explorerTitle": "数据库",
   "addDataSourceTooltip": "添加数据源",
   "addServerSource": "{driver}…",
   "addFileSource": "{driver} 文件…",

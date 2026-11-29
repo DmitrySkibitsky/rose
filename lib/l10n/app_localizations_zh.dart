@@ -250,9 +250,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rename => '重命名';
 
   @override
-  String get explorerTitle => '数据库';
-
-  @override
   String get addDataSourceTooltip => '添加数据源';
 
   @override

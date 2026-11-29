@@ -257,9 +257,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rename => '名前を変更';
 
   @override
-  String get explorerTitle => 'データベース';
-
-  @override
   String get addDataSourceTooltip => 'データソースを追加';
 
   @override

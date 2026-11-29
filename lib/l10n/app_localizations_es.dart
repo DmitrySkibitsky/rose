@@ -271,9 +271,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rename => 'Renombrar';
 
   @override
-  String get explorerTitle => 'Base de datos';
-
-  @override
   String get addDataSourceTooltip => 'Añadir un origen de datos';
 
   @override

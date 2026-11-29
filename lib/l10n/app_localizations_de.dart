@@ -271,9 +271,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rename => 'Umbenennen';
 
   @override
-  String get explorerTitle => 'Datenbank';
-
-  @override
   String get addDataSourceTooltip => 'Datenquelle hinzufügen';
 
   @override

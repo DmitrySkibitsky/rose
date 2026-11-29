@@ -257,9 +257,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rename => '이름 바꾸기';
 
   @override
-  String get explorerTitle => '데이터베이스';
-
-  @override
   String get addDataSourceTooltip => '데이터 소스 추가';
 
   @override

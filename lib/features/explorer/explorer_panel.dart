@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/alert.dart';
 import '../../app/app_theme.dart';
+import '../../app/branding.dart';
 import '../../app/choice_menu.dart';
 import '../../app/controls.dart';
 import '../../app/panel.dart';
@@ -505,7 +506,16 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       child: Panel(
         header: Row(
           children: [
-            Text(context.l10n.explorerTitle, style: theme.textTheme.titleSmall),
+            Image.asset(
+              appMarkAsset,
+              height: UiFont.of(context).scale(28),
+              // The asset is much larger than the band: mipmaps keep it
+              // smooth.
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+            ),
+            const SizedBox(width: 8),
+            Text(appName, style: theme.textTheme.titleSmall),
             const Spacer(),
             MenuButton<DriverKind>(
               tooltip: context.l10n.addDataSourceTooltip,

@@ -270,9 +270,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get rename => 'Перейменувати';
 
   @override
-  String get explorerTitle => 'База даних';
-
-  @override
   String get addDataSourceTooltip => 'Додати джерело даних';
 
   @override

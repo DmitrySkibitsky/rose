@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app/app_theme.dart';
+import 'app/branding.dart';
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
 import 'app/system_fonts.dart';
@@ -74,7 +75,7 @@ class RosebaseApp extends ConsumerWidget {
       }),
     );
     return MaterialApp(
-      title: 'Rosebase',
+      title: appName,
       debugShowCheckedModeBanner: false,
       locale: language.locale,
       supportedLocales: AppLocalizations.supportedLocales,

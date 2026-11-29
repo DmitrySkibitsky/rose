@@ -44,6 +44,13 @@
             # Debugging a hung app and comparing grid screenshots (docs/development.md).
             pkgs.gdb
             pkgs.imagemagick
+            # The app icon's layers (assets/icon/README.md).
+            pkgs.librsvg
+            (pkgs.python3.withPackages (p: [
+              p.numpy
+              p.pillow
+              p.scipy
+            ]))
             # A local server for the PostgreSQL driver (tool/pg.sh).
             pkgs.postgresql_17
             # A local server for the MariaDB driver (tool/mariadb.sh).

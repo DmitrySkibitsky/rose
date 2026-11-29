@@ -75,7 +75,6 @@
   "search": "Пошук",
   "renameDataSourceTitle": "Перейменувати джерело даних",
   "rename": "Перейменувати",
-  "explorerTitle": "База даних",
   "addDataSourceTooltip": "Додати джерело даних",
   "addServerSource": "{driver}…",
   "addFileSource": "Файл {driver}…",

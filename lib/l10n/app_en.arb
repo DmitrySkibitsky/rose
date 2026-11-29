@@ -173,10 +173,6 @@
   "search": "Search",
   "renameDataSourceTitle": "Rename data source",
   "rename": "Rename",
-  "explorerTitle": "Database",
-  "@explorerTitle": {
-    "description": "Header of the panel with the tree of data sources."
-  },
   "addDataSourceTooltip": "Add a data source",
   "addServerSource": "{driver}…",
   "@addServerSource": {

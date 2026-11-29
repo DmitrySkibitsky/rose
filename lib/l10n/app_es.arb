@@ -75,7 +75,6 @@
   "search": "Buscar",
   "renameDataSourceTitle": "Renombrar origen de datos",
   "rename": "Renombrar",
-  "explorerTitle": "Base de datos",
   "addDataSourceTooltip": "Añadir un origen de datos",
   "addServerSource": "{driver}…",
   "addFileSource": "Archivo {driver}…",

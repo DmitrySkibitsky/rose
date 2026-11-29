@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- A database: a cylinder of stacked disks, centred on x = 512. The composition clips it to
+       the disc. -->
+  <g fill="#0c2f1c" stroke="#0a0a0a" stroke-width="5.3">
+    <path d="M354.2,729 V1100 H669.8 V729"/>
+    <ellipse cx="512" cy="729" rx="157.8" ry="42"/>
+  </g>
+  <g fill="none" stroke="#0a0a0a" stroke-width="17">
+    <path d="M354.2,729 A157.8,42 0 0 0 669.8,729"/>
+    <path d="M354.2,789.9 A157.8,42 0 0 0 669.8,789.9"/>
+    <path d="M354.2,850.8 A157.8,42 0 0 0 669.8,850.8"/>
+    <path d="M354.2,911.6 A157.8,42 0 0 0 669.8,911.6"/>
+    <path d="M354.2,972.5 A157.8,42 0 0 0 669.8,972.5"/>
+    <path d="M354.2,1033.4 A157.8,42 0 0 0 669.8,1033.4"/>
+  </g>
+  <g fill="none" stroke="#e4e4e4" stroke-width="5.3">
+    <path d="M354.2,729 A157.8,42 0 0 0 669.8,729"/>
+    <path d="M354.2,789.9 A157.8,42 0 0 0 669.8,789.9"/>
+    <path d="M354.2,850.8 A157.8,42 0 0 0 669.8,850.8"/>
+    <path d="M354.2,911.6 A157.8,42 0 0 0 669.8,911.6"/>
+    <path d="M354.2,972.5 A157.8,42 0 0 0 669.8,972.5"/>
+    <path d="M354.2,1033.4 A157.8,42 0 0 0 669.8,1033.4"/>
+  </g>
+</svg>

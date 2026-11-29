@@ -17,6 +17,7 @@ import '../grid/grid_style.dart';
 import '../perf/frame_stats.dart';
 import '../perf/perf_overlay.dart';
 import '../perf/scroll_benchmark.dart';
+import 'branding.dart';
 
 /// Size of a synthetic data set.
 class DatasetPreset {
@@ -403,7 +404,7 @@ class _Toolbar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
-          Text('Rosebase', style: Theme.of(context).textTheme.titleMedium),
+          Text(appName, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(width: 24),
           const Text('Rows × columns:'),
           const SizedBox(width: 8),

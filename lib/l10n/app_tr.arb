@@ -75,7 +75,6 @@
   "search": "Ara",
   "renameDataSourceTitle": "Veri kaynağını yeniden adlandır",
   "rename": "Yeniden adlandır",
-  "explorerTitle": "Veritabanı",
   "addDataSourceTooltip": "Veri kaynağı ekle",
   "addServerSource": "{driver}…",
   "addFileSource": "{driver} dosyası…",

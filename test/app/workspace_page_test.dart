@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rosebase/app/alert.dart';
+import 'package:rosebase/app/branding.dart';
 import 'package:rosebase/app/choice_menu.dart';
 import 'package:rosebase/app/controls.dart';
 import 'package:rosebase/app/file_dialogs.dart';
@@ -690,7 +691,7 @@ void main() {
       tester,
     ) async {
       final container = await pumpApp(tester);
-      await tester.tap(find.text('Database'));
+      await tester.tap(find.text(appName));
       await tester.pump();
       await press(tester, LogicalKeyboardKey.keyT, control: true);
       expect(container.read(workspaceProvider).tabs, hasLength(2));
@@ -1208,13 +1209,13 @@ void main() {
       final ukrainian = lookupAppLocalizations(const Locale('uk'));
       final russian = lookupAppLocalizations(const Locale('ru'));
       expect(container.read(settingsProvider).language, AppLanguage.system);
-      expect(find.text(ukrainian.explorerTitle), findsOneWidget);
+      expect(find.byTooltip(ukrainian.addDataSourceTooltip), findsOneWidget);
 
       container
           .read(settingsProvider.notifier)
           .update(const AppSettings(language: AppLanguage.russian));
       await tester.pumpAndSettle();
-      expect(find.text(russian.explorerTitle), findsOneWidget);
+      expect(find.byTooltip(russian.addDataSourceTooltip), findsOneWidget);
       expect(
         Localizations.localeOf(tester.element(find.byType(WorkspacePage))),
         const Locale('ru'),

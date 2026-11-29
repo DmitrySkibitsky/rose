@@ -270,9 +270,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rename => 'Переименовать';
 
   @override
-  String get explorerTitle => 'База данных';
-
-  @override
   String get addDataSourceTooltip => 'Добавить источник данных';
 
   @override

@@ -269,9 +269,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rename => 'Zmień nazwę';
 
   @override
-  String get explorerTitle => 'Baza danych';
-
-  @override
   String get addDataSourceTooltip => 'Dodaj źródło danych';
 
   @override

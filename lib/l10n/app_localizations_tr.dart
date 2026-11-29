@@ -269,9 +269,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rename => 'Yeniden adlandır';
 
   @override
-  String get explorerTitle => 'Veritabanı';
-
-  @override
   String get addDataSourceTooltip => 'Veri kaynağı ekle';
 
   @override

@@ -75,7 +75,6 @@
   "search": "Cerca",
   "renameDataSourceTitle": "Rinomina origine dati",
   "rename": "Rinomina",
-  "explorerTitle": "Database",
   "addDataSourceTooltip": "Aggiungi un'origine dati",
   "addServerSource": "{driver}…",
   "addFileSource": "File {driver}…",

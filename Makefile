@@ -4,7 +4,7 @@
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/rosebase
 
-.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo
+.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -69,3 +69,10 @@ mariadb-stop: ## Stop the local MariaDB
 
 mariadb-demo: ## Load the MariaDB demo database (needs mariadb-start)
 	tool/mariadb.sh demo
+
+icon: ## Render the app icon from its layers (assets/icon) to build/icon and assets/app_*.png
+	tool/icon/build.sh
+
+icon-leopard: ## Import a leopard picture into the icon layers: make icon-leopard SRC=picture.png AXIS=<nose x>
+	@test -n "$(SRC)" || { echo 'SRC=<picture> is required'; exit 1; }
+	python3 tool/icon/import_leopard.py "$(SRC)" $(if $(AXIS),--axis $(AXIS))

@@ -272,9 +272,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rename => 'Rinomina';
 
   @override
-  String get explorerTitle => 'Database';
-
-  @override
   String get addDataSourceTooltip => 'Aggiungi un\'origine dati';
 
   @override
