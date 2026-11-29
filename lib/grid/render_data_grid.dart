@@ -14,6 +14,7 @@ import 'frame_cache.dart';
 import 'grid_paint_stats.dart';
 import 'grid_selection.dart';
 import 'grid_style.dart';
+import 'move_flash.dart';
 import 'text/cell_text_run.dart';
 import 'text/glyph_atlas.dart';
 import 'text/sprite_batch.dart';
@@ -60,6 +61,7 @@ class RenderDataGrid extends RenderBox {
     this._rowHeaders,
     this._rowHeaderWidth = 0,
     this._rowSorts,
+    this._columnFlash,
   }) : _layout = columnLayout,
        _rowCount = _data.rowCount {
     _updateStyleObjects();
@@ -296,6 +298,18 @@ class RenderDataGrid extends RenderBox {
 
   ValueListenable<GridSelection?> get selection => _selection;
   ValueListenable<GridSelection?> _selection;
+
+  /// Columns that moved, painted over in the accent for a while.
+  ValueListenable<ColumnFlash?>? get columnFlash => _columnFlash;
+  ValueListenable<ColumnFlash?>? _columnFlash;
+  set columnFlash(ValueListenable<ColumnFlash?>? value) {
+    if (value == _columnFlash) return;
+    if (attached) _columnFlash?.removeListener(markNeedsPaint);
+    _columnFlash = value;
+    if (attached) _columnFlash?.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
   set selection(ValueListenable<GridSelection?> value) {
     if (value == _selection) return;
     if (attached) _selection.removeListener(markNeedsPaint);
@@ -591,6 +605,7 @@ class RenderDataGrid extends RenderBox {
     _verticalOffset.addListener(markNeedsPaint);
     _horizontalOffset.addListener(markNeedsPaint);
     _selection.addListener(markNeedsPaint);
+    _columnFlash?.addListener(markNeedsPaint);
   }
 
   @override
@@ -598,6 +613,7 @@ class RenderDataGrid extends RenderBox {
     _verticalOffset.removeListener(markNeedsPaint);
     _horizontalOffset.removeListener(markNeedsPaint);
     _selection.removeListener(markNeedsPaint);
+    _columnFlash?.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -877,6 +893,9 @@ class RenderDataGrid extends RenderBox {
         Offset(edge, size.height),
         _pinnedEdgePaint,
       );
+    }
+    if (_columnFlash?.value case final flash?) {
+      _paintFlashOutline(canvas, flash, pinnedArea, scrolled, scrolledX);
     }
     _paintGutter(
       canvas,
@@ -1359,6 +1378,13 @@ class RenderDataGrid extends RenderBox {
         _fillPaint.color = _style.selectionFill;
         canvas.drawRect(Rect.fromLTWH(x, 0, width, area.height), _fillPaint);
       }
+      if (_columnFlash?.value case final flash?
+          when flash.columns.contains(column)) {
+        _fillPaint.color = _style.selectionBorder.withValues(
+          alpha: MoveFlash.fillOpacity * flash.strength,
+        );
+        canvas.drawRect(Rect.fromLTWH(x, 0, width, area.height), _fillPaint);
+      }
       final header = _headerCache[column] ??= _buildHeader(
         column,
         width - 2 * padding,
@@ -1410,6 +1436,39 @@ class RenderDataGrid extends RenderBox {
       canvas.drawLine(Offset(lineX, 0), Offset(lineX, area.height), _linePaint);
     }
     canvas.restore();
+  }
+
+  /// A frame around each flashing column, from the header's top to the
+  /// body's bottom, within the area (pinned or scrolled) it shows in.
+  void _paintFlashOutline(
+    Canvas canvas,
+    ColumnFlash flash,
+    Rect pinnedArea,
+    Rect scrolled,
+    double scrolledX,
+  ) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = _style.selectionBorder.withValues(alpha: flash.strength);
+    for (final column in flash.columns) {
+      if (column >= _layout.length) continue;
+      final pinned = column < pinnedCount;
+      final area = pinned ? pinnedArea : scrolled;
+      final x = area.left + _layout.startOf(column) - (pinned ? 0 : scrolledX);
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(area.left, 0, area.right, area.bottom));
+      canvas.drawRect(
+        Rect.fromLTWH(
+          x.floorToDouble() + 0.5,
+          0.5,
+          _layout.widthOf(column).roundToDouble() - 1,
+          area.bottom - 1,
+        ),
+        paint,
+      );
+      canvas.restore();
+    }
   }
 
   void _paintGutter(

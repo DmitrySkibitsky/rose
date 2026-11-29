@@ -90,6 +90,31 @@ void main() {
       expect(renderOf(tester), isNot(paints..something(isEdge)));
     });
 
+    testWidgets('a flashed column is framed in the accent, then is not', (
+      tester,
+    ) async {
+      await pumpGrid(tester, pinned: 1);
+      final render = renderOf(tester);
+      final accent = render.style.selectionBorder.toARGB32();
+      final frame = Rect.fromLTWH(
+        render.gutterWidth.floorToDouble() + 0.5,
+        0.5,
+        render.columnLayout.widthOf(0).roundToDouble() - 1,
+        render.size.height - 1,
+      );
+      bool isFrame(Symbol method, List<dynamic> arguments) =>
+          method == #drawRect &&
+          arguments[0] == frame &&
+          (arguments[1] as Paint).style == PaintingStyle.stroke &&
+          (arguments[1] as Paint).color.toARGB32() == accent;
+
+      tester.state<DataGridState>(find.byType(DataGrid)).flashColumns({0});
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(render, paints..something(isFrame));
+      await tester.pumpAndSettle();
+      expect(render, isNot(paints..something(isFrame)));
+    });
+
     testWidgets('that would leave no room for the others pin nothing', (
       tester,
     ) async {

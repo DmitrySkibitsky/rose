@@ -186,6 +186,10 @@ Under a console's editor are two tabs: **Database Output** and **History**.
     scrolled columns, which scroll from its right edge; the scroll range does not change, and
     painting stays within the visible columns of each area. Pinning that would leave no room
     for the other columns pins nothing.
+  - Columns that pinning or unpinning moves flash where they went
+    (`DataGridState.flashColumns`): the header tinted and the column framed in the accent,
+    the same flash as a moved tab's (`MoveFlash`, `lib/grid/move_flash.dart`). The grid does
+    not scroll to them.
   - Widths follow the columns through `DataGrid.columnKeys` (the panel passes the result's
     column index with a counter bumped for another result): a column hidden and shown again,
     or moved, keeps its width. Fitting to the window scales the widths to the grid's width,

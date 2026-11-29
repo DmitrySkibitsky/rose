@@ -254,17 +254,32 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final name = shown.columns[column].name;
     final resultCount = _arrangedNames?.length ?? count;
     void arrange(ColumnArrangement next) => setState(() => _arrangement = next);
+    // Pinning moves columns: they flash where they went, once the grid
+    // shows them there.
+    void pinning(ColumnArrangement next, Iterable<int> moved) {
+      arrange(next);
+      final order = next.order(resultCount);
+      final shownAt = {for (final c in moved) order.indexOf(c)}..remove(-1);
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _grid.currentState?.flashColumns(shownAt),
+      );
+    }
+
     switch (choice.value) {
       case _ColumnAction.copyName:
         await Clipboard.setData(ClipboardData(text: name));
       case _ColumnAction.pin:
-        arrange(arrangement.pin(result));
+        pinning(arrangement.pin(result), [result]);
       case _ColumnAction.unpin:
-        arrange(arrangement.unpin(result));
+        pinning(arrangement.unpin(result), [result]);
       case _ColumnAction.pinUpTo:
-        arrange(arrangement.pinUpTo(arrangement.order(resultCount), column));
+        final next = arrangement.pinUpTo(
+          arrangement.order(resultCount),
+          column,
+        );
+        pinning(next, next.pinned.where((c) => !arrangement.isPinned(c)));
       case _ColumnAction.unpinAll:
-        arrange(arrangement.unpinAll());
+        pinning(arrangement.unpinAll(), arrangement.pinned);
       case _ColumnAction.hide:
         arrange(arrangement.hide(result));
       case _ColumnAction.hideOthers:

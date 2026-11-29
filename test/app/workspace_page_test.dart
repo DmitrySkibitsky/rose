@@ -2522,6 +2522,30 @@ void main() {
       expect(tableGrid(tester).pinnedColumns, 0);
     });
 
+    testDesktop('a pinned or unpinned column flashes where it went', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      Set<int>? flashing() => tableGrid(tester).columnFlash?.value?.columns;
+      Future<void> pick(int column, String item) async {
+        await headerMenu(tester, column);
+        await tester.tap(find.text(item).last);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+
+      await pick(1, 'Pin Column');
+      expect(gridColumns(tester), ['name', 'id']);
+      expect(flashing(), {0});
+      await tester.pumpAndSettle();
+      expect(flashing(), isNull);
+
+      await pick(0, 'Unpin Column');
+      expect(gridColumns(tester), ['id', 'name']);
+      expect(flashing(), {1});
+      await tester.pumpAndSettle();
+    });
+
     testDesktop("a header's menu shows icons and separates its groups", (
       tester,
     ) async {

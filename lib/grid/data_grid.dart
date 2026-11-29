@@ -17,6 +17,7 @@ import 'column_layout.dart';
 import 'grid_paint_stats.dart';
 import 'grid_selection.dart';
 import 'grid_style.dart';
+import 'move_flash.dart';
 import 'render_data_grid.dart';
 import 'text/cap_height.dart';
 import 'cell_editor.dart';
@@ -156,9 +157,16 @@ class DataGrid extends StatefulWidget {
 /// What a pressed mouse button is doing while it moves.
 enum _Drag { none, cells, rows, columns, resize, gutter }
 
-class DataGridState extends State<DataGrid> {
+class DataGridState extends State<DataGrid>
+    with SingleTickerProviderStateMixin {
   final FocusNode _focusNode = FocusNode(debugLabel: 'DataGrid');
   final ValueNotifier<GridSelection?> _selection = ValueNotifier(null);
+  final ValueNotifier<ColumnFlash?> _columnFlash = ValueNotifier(null);
+  late final _flashing = AnimationController(
+    vsync: this,
+    duration: MoveFlash.duration,
+  )..addListener(_updateFlash);
+  Set<int> _flashed = const {};
   final GlobalKey _viewportKey = GlobalKey();
 
   ScrollController? _ownVertical;
@@ -249,6 +257,8 @@ class DataGridState extends State<DataGrid> {
   void dispose() {
     _growth?.cancel();
     _selection.dispose();
+    _flashing.dispose();
+    _columnFlash.dispose();
     _focusNode.dispose();
     _edit?.dispose();
     _ownVertical?.dispose();
@@ -304,6 +314,18 @@ class DataGridState extends State<DataGrid> {
       _remember(widths);
     });
   }
+
+  /// Flashes [columns] (indexes of [DataGrid.data]) to show where they
+  /// moved.
+  void flashColumns(Set<int> columns) {
+    if (columns.isEmpty) return;
+    _flashed = columns;
+    _flashing.forward(from: 0);
+  }
+
+  void _updateFlash() => _columnFlash.value = _flashing.isAnimating
+      ? (columns: _flashed, strength: MoveFlash.strength(_flashing.value))
+      : null;
 
   /// Fits every column to its content, as when the data arrived.
   void resetWidths() {
@@ -1118,6 +1140,7 @@ class DataGridState extends State<DataGrid> {
                           verticalOffset: verticalOffset,
                           horizontalOffset: horizontalOffset,
                           selection: _selection,
+                          columnFlash: _columnFlash,
                           devicePixelRatio: MediaQuery.devicePixelRatioOf(
                             context,
                           ),
@@ -1155,6 +1178,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
     required this.verticalOffset,
     required this.horizontalOffset,
     required this.selection,
+    required this.columnFlash,
     required this.devicePixelRatio,
     required this.textMode,
     this.stats,
@@ -1175,6 +1199,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
   final ViewportOffset verticalOffset;
   final ViewportOffset horizontalOffset;
   final ValueNotifier<GridSelection?> selection;
+  final ValueNotifier<ColumnFlash?> columnFlash;
   final double devicePixelRatio;
   final GridTextMode textMode;
   final GridPaintStats? stats;
@@ -1195,6 +1220,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       verticalOffset: verticalOffset,
       horizontalOffset: horizontalOffset,
       selection: selection,
+      columnFlash: columnFlash,
       devicePixelRatio: devicePixelRatio,
       textMode: textMode,
       stats: stats,
@@ -1219,6 +1245,7 @@ class _DataGridViewport extends LeafRenderObjectWidget {
       ..verticalOffset = verticalOffset
       ..horizontalOffset = horizontalOffset
       ..selection = selection
+      ..columnFlash = columnFlash
       ..devicePixelRatio = devicePixelRatio
       ..textMode = textMode
       ..stats = stats
