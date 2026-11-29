@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <!-- A database: a cylinder of stacked disks, centred on x = 512. The composition clips it to
        the disc. -->
-  <g fill="#0c2f1c" stroke="#0a0a0a" stroke-width="5.3">
+  <g fill="#dfdcb6" stroke="#0a0a0a" stroke-width="5.3">
     <path d="M354.2,729 V1100 H669.8 V729"/>
     <ellipse cx="512" cy="729" rx="157.8" ry="42"/>
   </g>

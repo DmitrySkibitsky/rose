@@ -27,7 +27,8 @@ ring is transparent.
 
 `emblem.svg` is drawn on the full 1024 × 1024 canvas, in place: whatever it draws where the
 emblem should be ends up there. The composition clips it to the disc, so it may run past the
-ring, as the database's lower disks do. Its green is the background's: change both together.
+ring, as the database's lower disks do. Its fill is the background's colour, taken from the
+interface in the default colour scheme (Everforest Light): change both together.
 
 ## Replacing the leopard
 
