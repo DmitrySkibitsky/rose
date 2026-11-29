@@ -111,7 +111,7 @@ void main() {
     );
   });
 
-  test('the high-contrast mode is off by default and survives a '
+  test('the high-contrast mode is on by default and survives a '
       'restart', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
@@ -123,11 +123,11 @@ void main() {
       return c;
     }
 
-    expect(start().read(settingsProvider).highContrast, isFalse);
+    expect(start().read(settingsProvider).highContrast, isTrue);
     start()
         .read(settingsProvider.notifier)
-        .update(const AppSettings(highContrast: true));
-    expect(start().read(settingsProvider).highContrast, isTrue);
+        .update(const AppSettings(highContrast: false));
+    expect(start().read(settingsProvider).highContrast, isFalse);
   });
 
   test('the font families survive a restart; the system\'s is null', () {
