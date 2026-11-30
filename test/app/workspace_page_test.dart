@@ -3797,13 +3797,10 @@ void main() {
         tester,
       ) async {
         await pumpApp(tester);
-        expect(
-          FocusManager.instance.primaryFocus?.debugLabel,
-          isNot('database tree'),
-        );
+        expect(FocusManager.instance.primaryFocus?.debugLabel, isNot('tree'));
         await tester.tap(inTree('shop.sqlite'));
         await tester.pumpAndSettle();
-        expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'tree');
       });
 
       testDesktop('a click beside a name selects its row', (tester) async {
@@ -3818,7 +3815,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(isSelected('people'), isTrue);
-        expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'tree');
       });
 
       testDesktop('a secondary click selects the row its menu is for', (
@@ -3920,17 +3917,22 @@ void main() {
         await key(tester, LogicalKeyboardKey.arrowRight);
         expect(isSelected('people_name'), isTrue);
 
-        // Left goes to the parent, closing each node it leaves.
+        // Left closes an open node and stays on it, or else goes to the
+        // parent.
         await key(tester, LogicalKeyboardKey.arrowLeft);
         expect(isSelected('indexes'), isTrue);
         expect(inTree('people_name'), findsOneWidget);
         await key(tester, LogicalKeyboardKey.arrowLeft);
-        expect(isSelected('people'), isTrue);
+        expect(isSelected('indexes'), isTrue);
         expect(inTree('people_name'), findsNothing);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(isSelected('people'), isTrue);
         expect(inTree('id'), findsOneWidget);
         await key(tester, LogicalKeyboardKey.arrowLeft);
-        expect(isSelected('tables'), isTrue);
+        expect(isSelected('people'), isTrue);
         expect(inTree('id'), findsNothing);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(isSelected('tables'), isTrue);
 
         // On a leaf, right goes on to the next row.
         await key(tester, LogicalKeyboardKey.arrowRight);
@@ -3995,7 +3997,7 @@ void main() {
 
         // Back up to the data source and close it from the keyboard...
         for (var i = 0; i < 3; i++) {
-          await key(tester, LogicalKeyboardKey.arrowLeft);
+          await key(tester, LogicalKeyboardKey.arrowUp);
         }
         expect(isSelected('shop.sqlite'), isTrue);
         await key(tester, LogicalKeyboardKey.arrowLeft);
@@ -4128,7 +4130,45 @@ void main() {
         await tester.tap(inTree('people'));
         await tester.pumpAndSettle();
         expect(tester.widget<TextField>(field).controller!.text, 'o');
-        expect(FocusManager.instance.primaryFocus?.debugLabel, 'database tree');
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'tree');
+      });
+
+      testDesktop('Left and Right in the search field close and open the '
+          'selected node, which shows all its rows', (tester) async {
+        await pumpApp(tester);
+        final field = find.widgetWithText(TextField, 'Search database');
+        await tester.tap(inTree('shop.sqlite'));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        await tester.tap(field);
+        await tester.enterText(field, 'peo');
+        await tester.pumpAndSettle();
+        expect(isSelected('people'), isTrue);
+
+        // As in the tree: Right opens the node and goes to its first row.
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(inTree('id'), findsOneWidget, reason: 'no match, yet shown');
+        expect(inTree('name'), findsOneWidget);
+        expect(isSelected('id'), isTrue);
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'tree search');
+        expect(tester.widget<TextField>(field).controller!.text, 'peo');
+
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(isSelected('people'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(inTree('id'), findsNothing, reason: 'closed again');
+        expect(isSelected('people'), isTrue, reason: 'stays on the node');
+
+        // Nodes closed during the search stay, though the match is hidden.
+        for (var i = 0; i < 4; i++) {
+          await key(tester, LogicalKeyboardKey.arrowLeft);
+        }
+        expect(inTree('people'), findsNothing);
+        expect(inTree('shop.sqlite'), findsOneWidget);
+        expect(isSelected('shop.sqlite'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(inTree('tables'), findsOneWidget, reason: 'opened again');
       });
 
       testDesktop('Alt with an arrow still switches tabs from the tree', (

@@ -93,15 +93,16 @@ the interface scale are saved in `~/.local/share/dev.rosebase.rosebase/rosebase.
 | Shift+Enter                 | Value tab of the side panel (in the grid) |
 | Ctrl+C                      | copy the selected cells as TSV (in the grid) |
 
-In the database tree (a click in it takes the keyboard):
+In the database tree (a click in it takes the keyboard; Up, Down, Left, Right and Enter work
+the same in its search field):
 
 | Key                         | Action |
 |-----------------------------|--------|
 | Up / Down                   | previous / next row |
-| Left                        | close the node and go to its parent |
+| Left                        | close an open node; on a closed one or a leaf, go to its parent |
 | Right                       | open the node and go into it; on a leaf, the next row |
 | Enter                       | what a double click does: open a console or a table, or open/close a folder |
-| typing                      | search the shown rows loosely (`zmem` finds `z_change_log_members`); Up/Down go from match to match, Backspace edits, Escape ends |
+| typing                      | search the shown rows loosely (`zmem` finds `z_change_log_members`); Up/Down go from match to match, a node opened meanwhile shows all its rows, Backspace edits, Escape ends |
 
 In the tab list (a click in it takes the keyboard): Up/Down (and Left/Right) switch to the
 previous / next tab, typing searches the titles the same way, and Enter gives the keyboard to the
