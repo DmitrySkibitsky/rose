@@ -266,7 +266,9 @@ fixed with a new commit and a new version: a pushed tag is not moved.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and `alpha`.
+`.github/workflows/ci.yml` runs on pull requests only: pushes to `alpha` or another branch are
+checked once a pull request carries them, which saves Actions minutes. Run `make check` before
+pushing (CONTRIBUTING.md).
 
 A `changes` job looks at the changed files first. When they are all documentation (`docs/**`,
 `*.md`, `LICENSE`), the jobs below are skipped and **CI result** still passes. The filter lives
@@ -282,7 +284,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 
 - Jobs get a read-only token, and checkouts do not keep it.
 - Actions are pinned to commit SHAs; Dependabot (`.github/dependabot.yml`) proposes updates weekly.
-- A newer push to a pull request cancels its older run; every commit on `main` gets its own run.
+- A newer push to a pull request cancels its older run.
 - A pull request runs its **own** `ci.yml`, so a change to the workflow can make **CI result** pass
   on anything. Read workflow changes before merging.
 

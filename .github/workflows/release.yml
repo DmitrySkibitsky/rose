@@ -45,7 +45,8 @@ jobs:
       - name: Linux desktop dependencies
         run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev
       - run: flutter pub get
-      # The server tests skip without ROSEBASE_PG / ROSEBASE_MARIADB: ci.yml ran them on main.
+      # The server tests skip without ROSEBASE_PG / ROSEBASE_MARIADB: ci.yml ran them on the
+      # pull request that brought the commit to main.
       - run: make check
       - run: make dist
       - run: tool/release.sh notes "${{ steps.version.outputs.version }}" > build/dist/notes.md

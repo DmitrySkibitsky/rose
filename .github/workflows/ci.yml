@@ -1,19 +1,16 @@
 name: CI
 
-# Changes are made on branches and merged through pull requests; `main` is checked again after the
-# merge. The single required check is "CI result". Documentation-only changes skip the heavy jobs
-# inside the workflow rather than skipping the workflow: a workflow that never runs leaves a
-# required check pending forever, a skipped job counts as passed.
+# Runs for pull requests only: a push to a branch checks nothing until a pull request carries it,
+# which saves Actions minutes. The single required check is "CI result". Documentation-only
+# changes skip the heavy jobs inside the workflow rather than skipping the workflow: a workflow
+# that never runs leaves a required check pending forever, a skipped job counts as passed.
 on:
-  push:
-    branches: [main, alpha]
   pull_request:
 
-# A newer push to a pull request cancels the older run. Every commit on `main` gets its own run:
-# a shared group would cancel or skip a pending one, leaving that commit unchecked.
+# A newer push to a pull request cancels the older run.
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 # No job writes to the repository, and checkouts do not keep the token.
 permissions:
@@ -38,10 +35,10 @@ jobs:
       - id: diff
         name: Anything besides docs/, Markdown and LICENSE?
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            # New branch or an unknown base: check everything.
+            # An unknown base: check everything.
             echo "code=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
