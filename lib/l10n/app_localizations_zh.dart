@@ -1270,4 +1270,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String structureConnectFailed(String error) {
     return '无法连接：$error';
   }
+
+  @override
+  String get hintRequired => '必填';
+
+  @override
+  String get hintNone => '无';
+
+  @override
+  String get hintDatabaseDefault => '数据库默认值';
+
+  @override
+  String get hintNamedByDatabase => '由数据库命名';
+
+  @override
+  String get hintNoDefault => '无默认值';
+
+  @override
+  String get hintNoPassword => '无密码';
+
+  @override
+  String get hintEmptyString => '空字符串';
 }

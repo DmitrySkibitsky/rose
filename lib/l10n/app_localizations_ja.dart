@@ -1279,4 +1279,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String structureConnectFailed(String error) {
     return '接続できませんでした：$error';
   }
+
+  @override
+  String get hintRequired => '必須';
+
+  @override
+  String get hintNone => 'なし';
+
+  @override
+  String get hintDatabaseDefault => 'データベースの既定値';
+
+  @override
+  String get hintNamedByDatabase => 'データベースが命名';
+
+  @override
+  String get hintNoDefault => '既定値なし';
+
+  @override
+  String get hintNoPassword => 'パスワードなし';
+
+  @override
+  String get hintEmptyString => '空文字列';
 }

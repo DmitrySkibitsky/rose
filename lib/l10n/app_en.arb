@@ -1194,5 +1194,33 @@
         "type": "String"
       }
     }
+  },
+  "hintRequired": "required",
+  "@hintRequired": {
+    "description": "Placeholder of an empty field that must be filled in."
+  },
+  "hintNone": "none",
+  "@hintNone": {
+    "description": "Placeholder of an empty optional field: nothing is set."
+  },
+  "hintDatabaseDefault": "database default",
+  "@hintDatabaseDefault": {
+    "description": "Placeholder of an empty field whose value the database chooses (engine, collation, next AUTO_INCREMENT)."
+  },
+  "hintNamedByDatabase": "named by the database",
+  "@hintNamedByDatabase": {
+    "description": "Placeholder of an empty constraint or index name: the database generates one."
+  },
+  "hintNoDefault": "no default",
+  "@hintNoDefault": {
+    "description": "Placeholder of an empty column default."
+  },
+  "hintNoPassword": "no password",
+  "@hintNoPassword": {
+    "description": "Placeholder of the empty password field of a new data source."
+  },
+  "hintEmptyString": "empty string",
+  "@hintEmptyString": {
+    "description": "Placeholder of a cell editor emptied on a non-NULL cell: the value becomes an empty string."
   }
 }

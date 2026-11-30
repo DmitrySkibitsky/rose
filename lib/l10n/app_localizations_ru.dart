@@ -1331,4 +1331,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String structureConnectFailed(String error) {
     return 'Не удалось подключиться: $error';
   }
+
+  @override
+  String get hintRequired => 'обязательно';
+
+  @override
+  String get hintNone => 'нет';
+
+  @override
+  String get hintDatabaseDefault => 'по умолчанию в базе';
+
+  @override
+  String get hintNamedByDatabase => 'имя даст база данных';
+
+  @override
+  String get hintNoDefault => 'нет значения по умолчанию';
+
+  @override
+  String get hintNoPassword => 'без пароля';
+
+  @override
+  String get hintEmptyString => 'пустая строка';
 }

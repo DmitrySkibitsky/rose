@@ -38,6 +38,9 @@ enum StructureFeature {
 
   /// A trigger that fires on several events.
   triggerEvents,
+
+  /// An index created without a name gets one from the database.
+  unnamedIndexes,
 }
 
 /// How one database's tables are changed: the statements that turn one

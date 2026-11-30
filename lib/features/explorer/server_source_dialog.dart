@@ -188,26 +188,35 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
             _field(_name, l.fieldName, hint: 'user@host/database'),
             Row(
               children: [
-                Expanded(flex: 3, child: _field(_host, l.fieldHost)),
+                Expanded(
+                  flex: 3,
+                  child: _field(_host, l.fieldHost, hint: l.hintRequired),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: _field(_port, l.fieldPort)),
+                Expanded(
+                  child: _field(_port, l.fieldPort, hint: l.hintRequired),
+                ),
               ],
             ),
             _field(
               _database,
               l.fieldDatabase,
-              hint: _driver.requiresDatabase ? null : l.noDatabaseHint,
+              hint: _driver.requiresDatabase
+                  ? l.hintRequired
+                  : l.noDatabaseHint,
             ),
             Row(
               children: [
-                Expanded(child: _field(_user, l.fieldUser)),
+                Expanded(
+                  child: _field(_user, l.fieldUser, hint: l.hintRequired),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _field(
                     _password,
                     l.fieldPassword,
                     obscure: true,
-                    hint: _editing ? l.passwordUnchangedHint : null,
+                    hint: _editing ? l.passwordUnchangedHint : l.hintNoPassword,
                   ),
                 ),
               ],
@@ -269,7 +278,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
   Widget _field(
     TextEditingController controller,
     String label, {
-    String? hint,
+    required String hint,
     bool obscure = false,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 8),

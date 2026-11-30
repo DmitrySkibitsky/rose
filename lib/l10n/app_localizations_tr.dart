@@ -1313,4 +1313,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String structureConnectFailed(String error) {
     return 'Bağlanılamadı: $error';
   }
+
+  @override
+  String get hintRequired => 'zorunlu';
+
+  @override
+  String get hintNone => 'yok';
+
+  @override
+  String get hintDatabaseDefault => 'veritabanı varsayılanı';
+
+  @override
+  String get hintNamedByDatabase => 'adı veritabanı verir';
+
+  @override
+  String get hintNoDefault => 'varsayılan değer yok';
+
+  @override
+  String get hintNoPassword => 'parola yok';
+
+  @override
+  String get hintEmptyString => 'boş dize';
 }

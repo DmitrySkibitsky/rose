@@ -510,6 +510,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         content: TextField(
           controller: controller,
           autofocus: true,
+          decoration: InputDecoration(hintText: context.l10n.hintRequired),
           onSubmitted: (v) => Navigator.of(context).pop(v),
         ),
         actions: [

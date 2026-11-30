@@ -373,5 +373,12 @@
   "structureExecute": "Wykonaj",
   "structureOpenInConsole": "Otwórz w konsoli",
   "structureReset": "Resetuj",
-  "structureConnectFailed": "Nie udało się połączyć: {error}"
+  "structureConnectFailed": "Nie udało się połączyć: {error}",
+  "hintRequired": "wymagane",
+  "hintNone": "brak",
+  "hintDatabaseDefault": "domyślne dla bazy",
+  "hintNamedByDatabase": "nazwę nada baza danych",
+  "hintNoDefault": "brak wartości domyślnej",
+  "hintNoPassword": "bez hasła",
+  "hintEmptyString": "pusty ciąg"
 }

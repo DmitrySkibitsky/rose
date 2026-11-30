@@ -672,8 +672,12 @@ class _TimeUnitState extends State<_TimeUnit> {
                       widget.onChanged(typed);
                     }
                   },
-                  decoration: const InputDecoration(
+                  // An emptied field shows the value again when it is left.
+                  decoration: InputDecoration(
                     isCollapsed: true,
+                    hintText: _padded(widget.value),
+                    hintStyle: _textStyle(widget.style)
+                        .copyWith(color: colors.outline),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,

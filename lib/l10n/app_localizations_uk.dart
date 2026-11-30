@@ -1329,4 +1329,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String structureConnectFailed(String error) {
     return 'Не вдалося під\'єднатися: $error';
   }
+
+  @override
+  String get hintRequired => 'обовʼязково';
+
+  @override
+  String get hintNone => 'немає';
+
+  @override
+  String get hintDatabaseDefault => 'типово для бази';
+
+  @override
+  String get hintNamedByDatabase => 'імʼя дасть база даних';
+
+  @override
+  String get hintNoDefault => 'немає типового значення';
+
+  @override
+  String get hintNoPassword => 'без пароля';
+
+  @override
+  String get hintEmptyString => 'порожній рядок';
 }

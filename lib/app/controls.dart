@@ -262,8 +262,10 @@ class _NumberBoxState extends State<NumberBox> {
                 ],
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _apply(),
-                decoration: const InputDecoration(
+                // An emptied field goes back to the value (_apply).
+                decoration: InputDecoration(
                   isCollapsed: true,
+                  hintText: '${widget.value}',
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                 ),

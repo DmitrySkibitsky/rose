@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/table_data.dart';
 import '../core/temporal.dart';
 import '../l10n/l10n.dart';
+import 'column_fitting.dart';
 import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'temporal_picker.dart';
@@ -299,8 +300,13 @@ class _CellEditorState extends State<CellEditor> {
                   focusNode: _editFocus,
                   style: widget.textStyle,
                   cursorHeight: fontSize + 2,
+                  // What an emptied field ends with: CellEdit.value.
                   decoration: InputDecoration(
                     isCollapsed: true,
+                    hintText: widget.edit.wasNull
+                        ? nullCellText
+                        : context.l10n.hintEmptyString,
+                    hintStyle: widget.textStyle.copyWith(color: colors.outline),
                     contentPadding: EdgeInsets.only(left: widget.textInset),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,

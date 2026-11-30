@@ -1327,4 +1327,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String structureConnectFailed(String error) {
     return 'Verbindung fehlgeschlagen: $error';
   }
+
+  @override
+  String get hintRequired => 'erforderlich';
+
+  @override
+  String get hintNone => 'keine';
+
+  @override
+  String get hintDatabaseDefault => 'Standard der Datenbank';
+
+  @override
+  String get hintNamedByDatabase => 'von der Datenbank benannt';
+
+  @override
+  String get hintNoDefault => 'kein Standardwert';
+
+  @override
+  String get hintNoPassword => 'kein Passwort';
+
+  @override
+  String get hintEmptyString => 'leere Zeichenkette';
 }

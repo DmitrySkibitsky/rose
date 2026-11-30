@@ -201,6 +201,17 @@ void main() {
     expect(table.changeAt(1, 2), CellChange.modified);
   });
 
+  testWidgets('an empty editor shows what the cell will hold', (tester) async {
+    await pumpGrid(tester);
+    await tapCell(tester, 0, 2);
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(editor(tester)!.decoration!.hintText, '<null>');
+    await key(tester, LogicalKeyboardKey.escape);
+    await tapCell(tester, 1, 2);
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(editor(tester)!.decoration!.hintText, 'empty string');
+  });
+
   testWidgets('columns that cannot be edited open no editor', (tester) async {
     await pumpGrid(tester, canEditCell: (c) => c.column != 0);
     await tapCell(tester, 0, 0);

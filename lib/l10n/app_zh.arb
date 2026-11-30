@@ -373,5 +373,12 @@
   "structureExecute": "执行",
   "structureOpenInConsole": "在控制台中打开",
   "structureReset": "重置",
-  "structureConnectFailed": "无法连接：{error}"
+  "structureConnectFailed": "无法连接：{error}",
+  "hintRequired": "必填",
+  "hintNone": "无",
+  "hintDatabaseDefault": "数据库默认值",
+  "hintNamedByDatabase": "由数据库命名",
+  "hintNoDefault": "无默认值",
+  "hintNoPassword": "无密码",
+  "hintEmptyString": "空字符串"
 }

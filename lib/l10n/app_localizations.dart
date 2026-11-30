@@ -2367,6 +2367,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not connect: {error}'**
   String structureConnectFailed(String error);
+
+  /// Placeholder of an empty field that must be filled in.
+  ///
+  /// In en, this message translates to:
+  /// **'required'**
+  String get hintRequired;
+
+  /// Placeholder of an empty optional field: nothing is set.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get hintNone;
+
+  /// Placeholder of an empty field whose value the database chooses (engine, collation, next AUTO_INCREMENT).
+  ///
+  /// In en, this message translates to:
+  /// **'database default'**
+  String get hintDatabaseDefault;
+
+  /// Placeholder of an empty constraint or index name: the database generates one.
+  ///
+  /// In en, this message translates to:
+  /// **'named by the database'**
+  String get hintNamedByDatabase;
+
+  /// Placeholder of an empty column default.
+  ///
+  /// In en, this message translates to:
+  /// **'no default'**
+  String get hintNoDefault;
+
+  /// Placeholder of the empty password field of a new data source.
+  ///
+  /// In en, this message translates to:
+  /// **'no password'**
+  String get hintNoPassword;
+
+  /// Placeholder of a cell editor emptied on a non-NULL cell: the value becomes an empty string.
+  ///
+  /// In en, this message translates to:
+  /// **'empty string'**
+  String get hintEmptyString;
 }
 
 class _AppLocalizationsDelegate

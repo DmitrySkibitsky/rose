@@ -373,5 +373,12 @@
   "structureExecute": "Exécuter",
   "structureOpenInConsole": "Ouvrir dans une console",
   "structureReset": "Réinitialiser",
-  "structureConnectFailed": "Connexion impossible : {error}"
+  "structureConnectFailed": "Connexion impossible : {error}",
+  "hintRequired": "obligatoire",
+  "hintNone": "aucun",
+  "hintDatabaseDefault": "valeur par défaut de la base",
+  "hintNamedByDatabase": "nommé par la base de données",
+  "hintNoDefault": "pas de valeur par défaut",
+  "hintNoPassword": "pas de mot de passe",
+  "hintEmptyString": "chaîne vide"
 }

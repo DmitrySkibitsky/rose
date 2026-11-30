@@ -373,5 +373,12 @@
   "structureExecute": "Виконати",
   "structureOpenInConsole": "Відкрити в консолі",
   "structureReset": "Скинути",
-  "structureConnectFailed": "Не вдалося під'єднатися: {error}"
+  "structureConnectFailed": "Не вдалося під'єднатися: {error}",
+  "hintRequired": "обовʼязково",
+  "hintNone": "немає",
+  "hintDatabaseDefault": "типово для бази",
+  "hintNamedByDatabase": "імʼя дасть база даних",
+  "hintNoDefault": "немає типового значення",
+  "hintNoPassword": "без пароля",
+  "hintEmptyString": "порожній рядок"
 }

@@ -373,5 +373,12 @@
   "structureExecute": "실행",
   "structureOpenInConsole": "콘솔에서 열기",
   "structureReset": "초기화",
-  "structureConnectFailed": "연결할 수 없습니다: {error}"
+  "structureConnectFailed": "연결할 수 없습니다: {error}",
+  "hintRequired": "필수",
+  "hintNone": "없음",
+  "hintDatabaseDefault": "데이터베이스 기본값",
+  "hintNamedByDatabase": "데이터베이스가 이름 지정",
+  "hintNoDefault": "기본값 없음",
+  "hintNoPassword": "비밀번호 없음",
+  "hintEmptyString": "빈 문자열"
 }

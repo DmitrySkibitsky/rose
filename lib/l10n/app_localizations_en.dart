@@ -1311,4 +1311,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String structureConnectFailed(String error) {
     return 'Could not connect: $error';
   }
+
+  @override
+  String get hintRequired => 'required';
+
+  @override
+  String get hintNone => 'none';
+
+  @override
+  String get hintDatabaseDefault => 'database default';
+
+  @override
+  String get hintNamedByDatabase => 'named by the database';
+
+  @override
+  String get hintNoDefault => 'no default';
+
+  @override
+  String get hintNoPassword => 'no password';
+
+  @override
+  String get hintEmptyString => 'empty string';
 }

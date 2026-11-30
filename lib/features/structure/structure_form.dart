@@ -87,6 +87,12 @@ class _Fields {
     child: _TextBox(
       value: item.name,
       enabled: enabled,
+      hint: switch (item) {
+        KeyDef() || ForeignKeyDef() || CheckDef() => l.hintNamedByDatabase,
+        IndexDef() when has(StructureFeature.unnamedIndexes) =>
+          l.hintNamedByDatabase,
+        IndexDef() || ColumnDef() || TriggerDef() => l.hintRequired,
+      },
       onChanged: (name) => update(item.renamed(name)),
     ),
   );
@@ -99,6 +105,7 @@ class _Fields {
       child: _TextBox(
         value: table.name,
         enabled: enabled,
+        hint: l.hintRequired,
         onChanged: (name) => change((t) => t.copyWith(name: name)),
       ),
     ),
@@ -108,6 +115,7 @@ class _Fields {
         child: _TextBox(
           value: table.comment,
           enabled: enabled,
+          hint: l.hintNone,
           multiline: true,
           onChanged: (text) => change((t) => t.copyWith(comment: text)),
         ),
@@ -118,6 +126,7 @@ class _Fields {
         child: _TextBox(
           value: table.engine,
           enabled: enabled,
+          hint: l.hintDatabaseDefault,
           suggestions: dialect.engines,
           onChanged: (text) => change((t) => t.copyWith(engine: text)),
         ),
@@ -128,6 +137,7 @@ class _Fields {
         child: _TextBox(
           value: table.collation,
           enabled: enabled,
+          hint: l.hintDatabaseDefault,
           suggestions: dialect.collations,
           onChanged: (text) => change((t) => t.copyWith(collation: text)),
         ),
@@ -138,6 +148,7 @@ class _Fields {
         child: _TextBox(
           value: table.autoIncrement?.toString() ?? '',
           enabled: enabled,
+          hint: l.hintDatabaseDefault,
           digits: true,
           onChanged: (text) => change(
             (t) => t.copyWith(autoIncrement: () => int.tryParse(text)),
@@ -150,6 +161,7 @@ class _Fields {
         child: _TextBox(
           value: table.options,
           enabled: enabled,
+          hint: l.hintNone,
           code: true,
           suggestions: const ['STRICT', 'WITHOUT ROWID'],
           onChanged: (text) => change((t) => t.copyWith(options: text)),
@@ -165,6 +177,7 @@ class _Fields {
         child: _TextBox(
           value: c.comment,
           enabled: enabled,
+          hint: l.hintNone,
           multiline: true,
           onChanged: (text) => update(c.copyWith(comment: text)),
         ),
@@ -174,6 +187,7 @@ class _Fields {
       child: _TextBox(
         value: c.type,
         enabled: enabled,
+        hint: dialect.dataTypes.firstOrNull ?? l.hintRequired,
         code: true,
         suggestions: dialect.dataTypes,
         onChanged: (text) => update(c.copyWith(type: text)),
@@ -235,6 +249,7 @@ class _Fields {
       child: _TextBox(
         value: c.expression ?? '',
         enabled: enabled,
+        hint: c.isGenerated ? l.hintRequired : l.hintNoDefault,
         code: true,
         onChanged: (text) => update(
           c.copyWith(expression: () => text.trim().isEmpty ? null : text),
@@ -247,6 +262,7 @@ class _Fields {
         child: _TextBox(
           value: c.onUpdate,
           enabled: enabled && !c.isGenerated,
+          hint: l.hintNone,
           code: true,
           suggestions: const ['current_timestamp()'],
           onChanged: (text) => update(c.copyWith(onUpdate: text)),
@@ -258,6 +274,7 @@ class _Fields {
         child: _TextBox(
           value: c.collation,
           enabled: enabled,
+          hint: l.hintDatabaseDefault,
           suggestions: dialect.collations,
           onChanged: (text) => update(c.copyWith(collation: text)),
         ),
@@ -330,6 +347,7 @@ class _Fields {
         child: _TextBox(
           value: k.targetTable,
           enabled: enabled,
+          hint: l.hintRequired,
           suggestions: [
             for (final o in tables.value ?? const <SchemaObject>[])
               if (o.kind == SchemaObjectKind.table) o.name,
@@ -395,6 +413,7 @@ class _Fields {
       child: _TextBox(
         value: c.expression,
         enabled: enabled,
+        hint: l.hintRequired,
         code: true,
         multiline: true,
         onChanged: (text) => update(c.copyWith(expression: text)),
@@ -464,6 +483,7 @@ class _Fields {
         child: _TextBox(
           value: t.condition,
           enabled: enabled,
+          hint: l.hintNone,
           code: true,
           onChanged: (text) => update(t.copyWith(condition: text)),
         ),
@@ -473,6 +493,7 @@ class _Fields {
       child: _TextBox(
         value: t.body,
         enabled: enabled,
+        hint: l.hintRequired,
         code: true,
         multiline: true,
         minLines: 6,
@@ -583,6 +604,7 @@ class _TextBox extends StatefulWidget {
   const _TextBox({
     required this.value,
     required this.enabled,
+    required this.hint,
     required this.onChanged,
     this.code = false,
     this.multiline = false,
@@ -593,6 +615,9 @@ class _TextBox extends StatefulWidget {
 
   final String value;
   final bool enabled;
+
+  /// What an empty field means, or an example of its value.
+  final String hint;
   final ValueChanged<String> onChanged;
 
   /// SQL: in the code font.
@@ -657,6 +682,7 @@ class _TextBoxState extends State<_TextBox> {
         onChanged: widget.onChanged,
         decoration: InputDecoration(
           isDense: true,
+          hintText: widget.hint,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 10,
             vertical: 10,

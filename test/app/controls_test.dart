@@ -66,6 +66,8 @@ void main() {
   testWidgets('an emptied field goes back to the value', (tester) async {
     await pumpBox(tester);
     await tester.enterText(find.byType(TextField).first, '');
+    await tester.pump();
+    expect(find.text('13'), findsOneWidget, reason: 'the placeholder');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(changes, isEmpty);

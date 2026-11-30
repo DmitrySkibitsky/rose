@@ -1327,4 +1327,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String structureConnectFailed(String error) {
     return 'No se pudo conectar: $error';
   }
+
+  @override
+  String get hintRequired => 'obligatorio';
+
+  @override
+  String get hintNone => 'ninguno';
+
+  @override
+  String get hintDatabaseDefault => 'predeterminado de la base de datos';
+
+  @override
+  String get hintNamedByDatabase => 'nombre asignado por la base de datos';
+
+  @override
+  String get hintNoDefault => 'sin valor predeterminado';
+
+  @override
+  String get hintNoPassword => 'sin contraseña';
+
+  @override
+  String get hintEmptyString => 'cadena vacía';
 }

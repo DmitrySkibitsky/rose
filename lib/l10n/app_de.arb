@@ -373,5 +373,12 @@
   "structureExecute": "Ausführen",
   "structureOpenInConsole": "In Konsole öffnen",
   "structureReset": "Zurücksetzen",
-  "structureConnectFailed": "Verbindung fehlgeschlagen: {error}"
+  "structureConnectFailed": "Verbindung fehlgeschlagen: {error}",
+  "hintRequired": "erforderlich",
+  "hintNone": "keine",
+  "hintDatabaseDefault": "Standard der Datenbank",
+  "hintNamedByDatabase": "von der Datenbank benannt",
+  "hintNoDefault": "kein Standardwert",
+  "hintNoPassword": "kein Passwort",
+  "hintEmptyString": "leere Zeichenkette"
 }

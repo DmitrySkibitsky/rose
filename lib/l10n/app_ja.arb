@@ -373,5 +373,12 @@
   "structureExecute": "実行",
   "structureOpenInConsole": "コンソールで開く",
   "structureReset": "リセット",
-  "structureConnectFailed": "接続できませんでした：{error}"
+  "structureConnectFailed": "接続できませんでした：{error}",
+  "hintRequired": "必須",
+  "hintNone": "なし",
+  "hintDatabaseDefault": "データベースの既定値",
+  "hintNamedByDatabase": "データベースが命名",
+  "hintNoDefault": "既定値なし",
+  "hintNoPassword": "パスワードなし",
+  "hintEmptyString": "空文字列"
 }

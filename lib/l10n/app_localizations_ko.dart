@@ -1281,4 +1281,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String structureConnectFailed(String error) {
     return '연결할 수 없습니다: $error';
   }
+
+  @override
+  String get hintRequired => '필수';
+
+  @override
+  String get hintNone => '없음';
+
+  @override
+  String get hintDatabaseDefault => '데이터베이스 기본값';
+
+  @override
+  String get hintNamedByDatabase => '데이터베이스가 이름 지정';
+
+  @override
+  String get hintNoDefault => '기본값 없음';
+
+  @override
+  String get hintNoPassword => '비밀번호 없음';
+
+  @override
+  String get hintEmptyString => '빈 문자열';
 }

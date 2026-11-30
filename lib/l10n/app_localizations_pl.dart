@@ -1326,4 +1326,25 @@ class AppLocalizationsPl extends AppLocalizations {
   String structureConnectFailed(String error) {
     return 'Nie udało się połączyć: $error';
   }
+
+  @override
+  String get hintRequired => 'wymagane';
+
+  @override
+  String get hintNone => 'brak';
+
+  @override
+  String get hintDatabaseDefault => 'domyślne dla bazy';
+
+  @override
+  String get hintNamedByDatabase => 'nazwę nada baza danych';
+
+  @override
+  String get hintNoDefault => 'brak wartości domyślnej';
+
+  @override
+  String get hintNoPassword => 'bez hasła';
+
+  @override
+  String get hintEmptyString => 'pusty ciąg';
 }

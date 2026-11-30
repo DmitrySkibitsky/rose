@@ -373,5 +373,12 @@
   "structureExecute": "Çalıştır",
   "structureOpenInConsole": "Konsolda aç",
   "structureReset": "Sıfırla",
-  "structureConnectFailed": "Bağlanılamadı: {error}"
+  "structureConnectFailed": "Bağlanılamadı: {error}",
+  "hintRequired": "zorunlu",
+  "hintNone": "yok",
+  "hintDatabaseDefault": "veritabanı varsayılanı",
+  "hintNamedByDatabase": "adı veritabanı verir",
+  "hintNoDefault": "varsayılan değer yok",
+  "hintNoPassword": "parola yok",
+  "hintEmptyString": "boş dize"
 }

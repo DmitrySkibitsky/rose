@@ -373,5 +373,12 @@
   "structureExecute": "Executar",
   "structureOpenInConsole": "Abrir no console",
   "structureReset": "Redefinir",
-  "structureConnectFailed": "Não foi possível conectar: {error}"
+  "structureConnectFailed": "Não foi possível conectar: {error}",
+  "hintRequired": "obrigatório",
+  "hintNone": "nenhum",
+  "hintDatabaseDefault": "padrão do banco de dados",
+  "hintNamedByDatabase": "nome dado pelo banco de dados",
+  "hintNoDefault": "sem valor padrão",
+  "hintNoPassword": "sem senha",
+  "hintEmptyString": "string vazia"
 }
