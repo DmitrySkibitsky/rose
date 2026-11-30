@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../../app/app_version.dart';
 import '../../app/branding.dart';
 import '../../app/choice_menu.dart';
 import '../../app/pane_toggle.dart';
@@ -258,6 +259,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   @override
   Widget build(BuildContext context) {
     final profiles = ref.watch(profilesProvider);
+    final version = ref.watch(appVersionProvider);
     final theme = Theme.of(context);
     final rows = _rows = <TreeLine>[];
     for (final profile in profiles) {
@@ -282,11 +284,34 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                appName,
-                style: theme.textTheme.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Tooltip(
+                  message: '$appName ${version.version}',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          appName,
+                          style: theme.textTheme.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (version.channel.label case final stage?) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          stage,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.outline,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
             MenuButton<DriverKind>(

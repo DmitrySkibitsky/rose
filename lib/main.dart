@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app/app_theme.dart';
+import 'app/app_version.dart';
 import 'app/branding.dart';
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
@@ -25,6 +26,7 @@ Future<void> main(List<String> args) async {
   final appDatabase = AppDatabase.open(p.join(dataDir.path, 'rosebase.sqlite'));
   // Known before the first frame, so the text does not change font after it.
   final systemFonts = await SystemFonts.load();
+  final appVersion = await AppVersion.load();
   // The lab and the benchmarks keep the default window, so their reports
   // compare.
   if (!gridLabRequested && !editorBenchRequested) {
@@ -35,6 +37,7 @@ Future<void> main(List<String> args) async {
       overrides: [
         appDatabaseProvider.overrideWithValue(appDatabase),
         systemFontsProvider.overrideWithValue(systemFonts),
+        appVersionProvider.overrideWithValue(appVersion),
       ],
       child: RosebaseApp(initialDatabase: args.isEmpty ? null : args.first),
     ),

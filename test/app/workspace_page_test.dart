@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rosebase/app/alert.dart';
+import 'package:rosebase/app/app_version.dart';
 import 'package:rosebase/app/branding.dart';
 import 'package:rosebase/app/choice_menu.dart';
 import 'package:rosebase/app/controls.dart';
@@ -826,6 +827,40 @@ void main() {
         );
       },
     );
+
+    testDesktop('the header names the release stage beside the app name', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        overrides: [
+          appVersionProvider.overrideWithValue(
+            const AppVersion('0.4.0-beta.2', buildNumber: '7'),
+          ),
+        ],
+      );
+      expect(find.text('Beta'), findsOneWidget);
+      expect(
+        tester.getRect(find.text('Beta')).left,
+        greaterThan(tester.getRect(find.text(appName)).right),
+      );
+      expect(find.byTooltip('$appName 0.4.0-beta.2'), findsOneWidget);
+    });
+
+    testDesktop('a stable release shows no stage', (tester) async {
+      await pumpApp(
+        tester,
+        overrides: [
+          appVersionProvider.overrideWithValue(const AppVersion('1.0.0')),
+        ],
+      );
+      expect(find.text(appName), findsOneWidget);
+      for (final channel in ReleaseChannel.values) {
+        if (channel.label case final label?) {
+          expect(find.text(label), findsNothing);
+        }
+      }
+    });
 
     testDesktop('the panes share their header height and inset', (
       tester,
