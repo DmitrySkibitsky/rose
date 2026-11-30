@@ -1,5 +1,5 @@
 {
-  description = "rosebase development shell";
+  description = "Rosebase, a fast desktop database client";
 
   # nixos-unstable carries the Flutter version CI pins (FLUTTER_VERSION in ci.yml).
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -28,6 +28,15 @@
         };
     in
     {
+      # The app (nix/package.nix): `nix build`, `nix run`, or a system configuration's input.
+      packages = forAllSystems (pkgs: {
+        default = pkgs.callPackage ./nix/package.nix { flutter = flutterFor pkgs; };
+      });
+
+      overlays.default = final: _prev: {
+        rosebase = final.callPackage ./nix/package.nix { flutter = flutterFor final; };
+      };
+
       devShells = forAllSystems (pkgs: {
         # NoCC: stdenv's compiler wrapper would export NIX_* flags of its own; Flutter's Linux
         # build uses the clang below.

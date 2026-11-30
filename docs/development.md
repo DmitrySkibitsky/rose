@@ -264,6 +264,51 @@ The tag starts `.github/workflows/release.yml`:
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
 
+## Nix package
+
+`nix/package.nix` builds the release bundle with nixpkgs' `buildFlutterApplication`, on the same
+patched Flutter as the dev shell, and installs a desktop entry and the icon. The flake exposes it
+as `packages.<system>.default` and as `pkgs.rosebase` through `overlays.default`.
+
+```bash
+nix build              # result/bin/rosebase
+nix run . -- file.sqlite
+```
+
+The dependencies come from `pubspec.lock` (`autoPubspecLock`, an import from derivation). The
+sandbox has no network, so `package:sqlite3` does not download its library there: the package
+appends `hooks.user_defines.sqlite3.source: system` to `pubspec.yaml` and loads nixpkgs' SQLite
+through `LD_LIBRARY_PATH`. `make dist` keeps the library the hook downloads.
+
+A system configuration takes a release tag as a flake input:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    rosebase = {
+      # The repository is private: Nix needs a token or SSH access.
+      url = "git+ssh://git@github.com/DmitrySkibitsky/rosebase?ref=refs/tags/v0.1.0-alpha.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { nixpkgs, rosebase, ... }: {
+    nixosConfigurations.<host> = nixpkgs.lib.nixosSystem {
+      modules = [
+        { nixpkgs.overlays = [ rosebase.overlays.default ]; }
+        ({ pkgs, ... }: { environment.systemPackages = [ pkgs.rosebase ]; })
+      ];
+    };
+  };
+}
+```
+
+`pkgs.rosebase` goes into `home.packages` the same way. A new release: change `ref` to its tag,
+then `nix flake update rosebase`. With `inputs.nixpkgs.follows` the app builds with the
+configuration's Flutter; a Flutter version other than the one in `FLUTTER_VERSION` may fail to
+build or reject the patch in `nix/`.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on pull requests only: pushes to `alpha` or another branch are

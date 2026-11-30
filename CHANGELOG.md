@@ -30,3 +30,5 @@ what they notice, under **Added**, **Changed**, **Fixed** or **Removed**.
   high-contrast mode, an interface scale, a configurable keymap, 13 interface languages; tabs,
   consoles, the tree, pane sizes and the window are restored on start.
 - The release stage (Alpha, Beta) beside the app name, with the version in its tooltip.
+- Install from the Linux x64 archive of a release, or on NixOS from the flake's package and
+  overlay.

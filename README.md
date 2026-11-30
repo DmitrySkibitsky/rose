@@ -28,6 +28,12 @@ Early. What works today:
 With Nix: `direnv allow` (or `nix develop`), then `make run-demo`. `make help` lists the other
 targets.
 
+## Install
+
+Releases are on the [releases page](https://github.com/DmitrySkibitsky/rosebase/releases) as a
+Linux x64 archive. On NixOS the flake provides a package and an overlay:
+[docs/development.md](docs/development.md#nix-package).
+
 ## Documentation
 
 - Architecture: [docs/architecture/](docs/architecture/README.md)

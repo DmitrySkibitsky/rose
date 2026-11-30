@@ -49,3 +49,6 @@ app.*.map.json
 
 # Nix / direnv
 .direnv/
+
+# `nix build`
+/result
