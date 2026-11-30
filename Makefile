@@ -1,0 +1,91 @@
+.DEFAULT_GOAL := help
+
+# Dataset for `make bench`: index into `presets` in lib/app/grid_lab_page.dart.
+PRESET ?= 1
+BUNDLE := build/linux/x64/profile/bundle/rosebase
+# pubspec.yaml's version without the build number.
+APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' pubspec.yaml)
+DIST_NAME = rosebase-$(APP_VERSION)-linux-x64
+
+.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard release dist
+
+help: ## List targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
+
+format: ## Format Dart code
+	dart format lib test tool
+
+format-check: ## Fail if Dart code is not formatted
+	dart format --output=none --set-exit-if-changed lib test tool
+
+analyze: ## Static analysis, infos included
+	dart analyze --fatal-infos
+
+test: ## Unit and widget tests; server tests run when ROSEBASE_PG / ROSEBASE_MARIADB are set
+	flutter test
+
+check: format-check analyze test ## Everything CI checks, except the Linux build
+
+build: ## Profile build of the Linux app
+	flutter build linux --profile
+
+release: ## Cut a release: make release VERSION=0.2.0-alpha.1 (docs/development.md#releases)
+	@test -n "$(VERSION)" || { echo 'VERSION=<version> is required'; exit 1; }
+	tool/release.sh prepare "$(VERSION)"
+
+dist: ## Release build packed into build/dist/rosebase-<version>-linux-x64.tar.gz, with its SHA-256
+	flutter build linux --release
+	rm -rf build/dist && mkdir -p build/dist
+	tar -C build/linux/x64/release --transform 's,^bundle,$(DIST_NAME),' -czf build/dist/$(DIST_NAME).tar.gz bundle
+	cd build/dist && sha256sum $(DIST_NAME).tar.gz > $(DIST_NAME).tar.gz.sha256
+
+run: ## Run the app in profile mode
+	flutter run --profile -d linux
+
+dev: ## Run the app in debug mode with hot reload (r in the terminal, or kill -USR1 $$(cat build/flutter.pid))
+	flutter run -d linux --pid-file build/flutter.pid
+
+run-demo: build/demo.sqlite ## Run the app on the demo database
+	flutter run --profile -d linux --dart-entrypoint-args build/demo.sqlite
+
+lab: ## Run the grid lab (synthetic data, statistics, benchmark button)
+	flutter run --profile -d linux --dart-define=ROSEBASE_LAB=true
+
+bench: ## Scripted scroll benchmark (opens a window, prints a report)
+	flutter build linux --profile --dart-define=ROSEBASE_AUTOBENCH=true --dart-define=ROSEBASE_PRESET=$(PRESET)
+	$(BUNDLE)
+
+bench-editor: ## SQL editor benchmark on a 10,000-line script (opens a window)
+	flutter build linux --profile --dart-define=ROSEBASE_EDITOR_BENCH=true
+	$(BUNDLE)
+
+demo-db: ## Generate the demo SQLite database (build/demo.sqlite)
+	dart run tool/make_demo_db.dart build/demo.sqlite
+
+build/demo.sqlite:
+	dart run tool/make_demo_db.dart build/demo.sqlite
+
+pg-start: ## Start a local PostgreSQL (build/pg); prints the URL for ROSEBASE_PG
+	tool/pg.sh start
+
+pg-stop: ## Stop the local PostgreSQL
+	tool/pg.sh stop
+
+pg-demo: ## Load the PostgreSQL demo database (needs pg-start)
+	tool/pg.sh demo
+
+mariadb-start: ## Start a local MariaDB (build/mariadb); prints the URL for ROSEBASE_MARIADB
+	tool/mariadb.sh start
+
+mariadb-stop: ## Stop the local MariaDB
+	tool/mariadb.sh stop
+
+mariadb-demo: ## Load the MariaDB demo database (needs mariadb-start)
+	tool/mariadb.sh demo
+
+icon: ## Render the app icon from its layers (assets/icon) to build/icon and assets/app_*.png
+	tool/icon/build.sh
+
+icon-leopard: ## Import a leopard picture into the icon layers: make icon-leopard SRC=picture.png AXIS=<nose x>
+	@test -n "$(SRC)" || { echo 'SRC=<picture> is required'; exit 1; }
+	python3 tool/icon/import_leopard.py "$(SRC)" $(if $(AXIS),--axis $(AXIS))

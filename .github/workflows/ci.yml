@@ -1,0 +1,139 @@
+name: CI
+
+# Runs for pull requests only: a push to a branch checks nothing until a pull request carries it,
+# which saves Actions minutes. The single required check is "CI result". Documentation-only
+# changes skip the heavy jobs inside the workflow rather than skipping the workflow: a workflow
+# that never runs leaves a required check pending forever, a skipped job counts as passed.
+on:
+  pull_request:
+
+# A newer push to a pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# No job writes to the repository, and checkouts do not keep the token.
+permissions:
+  contents: read
+
+env:
+  # Keep in step with the SDK used locally (`flutter --version`).
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        name: Anything besides docs/, Markdown and LICENSE?
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            # An unknown base: check everything.
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # --no-renames: a rename lists its old path too, so moving code under docs/ is a code change.
+          git diff --name-only --no-renames "$BASE" "$GITHUB_SHA"
+          code=$(git diff --name-only --no-renames "$BASE" "$GITHUB_SHA" | grep -v -E '^docs/|\.md$|^LICENSE$' | head -1)
+          echo "code=$([ -n "$code" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Formatting, analysis and tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The PostgreSQL and MariaDB driver tests run against these servers.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rosebase
+          POSTGRES_PASSWORD: rosebase
+          POSTGRES_DB: rosebase
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U rosebase"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      # The tests create databases of their own: they connect as root.
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: rosebase
+          MARIADB_DATABASE: rosebase
+        ports:
+          - 53306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      ROSEBASE_PG: postgres://rosebase:rosebase@127.0.0.1:55432/rosebase
+      ROSEBASE_MARIADB: mariadb://root:rosebase@127.0.0.1:53306/rosebase
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: make format-check
+      - run: make analyze
+      - run: make test
+
+  linux:
+    name: Linux build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      # clang and cmake come with the runner image.
+      - name: Linux desktop dependencies
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev
+      - run: flutter build linux --release
+
+  # The one check to require: it reports for every run, including documentation-only changes.
+  result:
+    name: CI result
+    if: always()
+    needs: [changes, check, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed, or was skipped for a documentation-only change
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

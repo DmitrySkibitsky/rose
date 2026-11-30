@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+
+void main() {
+  const mariadb = ConnectionProfile(
+    id: 'm',
+    name: 'm',
+    driver: DriverKind.mariadb,
+    database: 'shop',
+  );
+  const pg = ConnectionProfile(
+    id: 'p',
+    name: 'p',
+    driver: DriverKind.postgres,
+    database: 'shop',
+  );
+  const listed = ['analytics', 'shop', 'staging'];
+
+  group('shown schemas', () {
+    test('a default database is shown alone until more are picked', () {
+      expect(mariadb.visibleSchemas(listed), ['shop']);
+      expect(
+        mariadb
+            .copyWith(shownSchemas: () => ['staging'])
+            .visibleSchemas(listed),
+        ['shop', 'staging'],
+      );
+      expect(
+        mariadb
+            .copyWith(shownSchemas: () => ['staging', 'analytics'])
+            .visibleSchemas(listed),
+        ['shop', 'analytics', 'staging'],
+        reason: 'the default first, the others in the server\'s order',
+      );
+    });
+
+    test('without a default every schema is shown until some are picked', () {
+      expect(pg.visibleSchemas(listed), listed);
+      expect(pg.copyWith(shownSchemas: () => []).visibleSchemas(listed), []);
+    });
+
+    test('a default database the server does not list is still a choice', () {
+      final system = mariadb.copyWith(database: 'mysql');
+      final choices = system.schemaChoices(listed);
+      expect(choices, ['analytics', 'mysql', 'shop', 'staging']);
+      expect(system.visibleSchemas(choices), ['mysql']);
+      expect(pg.schemaChoices(listed), listed);
+    });
+
+    test('profiles with different picks differ', () {
+      expect(
+        mariadb.copyWith(shownSchemas: () => ['a']),
+        isNot(mariadb.copyWith(shownSchemas: () => ['b'])),
+      );
+      expect(
+        mariadb.copyWith(shownSchemas: () => ['a']),
+        mariadb.copyWith(shownSchemas: () => ['a']),
+      );
+    });
+  });
+
+  test('every server kind can be tested, and ids never collide', () {
+    for (final driver in DriverKind.values.where((d) => d.isServer)) {
+      expect(driver.versionQuery, isNotNull, reason: driver.label);
+    }
+    expect(
+      DriverKind.values.map((d) => d.idPrefix).toSet(),
+      hasLength(DriverKind.values.length),
+    );
+  });
+}

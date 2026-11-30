@@ -1,0 +1,349 @@
+# Development
+
+## Requirements
+
+With Nix, the flake in the repository root provides everything: Flutter, the Linux toolchain from
+the same nixpkgs, `make`, `gdb`, ImageMagick and git-cliff.
+
+```bash
+direnv allow          # once; the shell then loads on entering the directory
+nix develop           # or enter it by hand
+nix develop -c make check   # one command, e.g. from a script or an agent's shell
+```
+
+The shell also clears variables that break native builds when they leak in from outside (see
+[Environment](#environment)), so it works the same in a plain terminal and inside an AppImage's
+sandbox. `nix flake update` moves Flutter forward; keep `FLUTTER_VERSION` in
+`.github/workflows/ci.yml` and `release.yml` in step with `flutter --version`.
+
+The flake's Flutter carries framework fixes that are not released yet, as patches in `nix/`;
+each one names its upstream pull request. After a `nix flake update`, drop the patches that the
+new Flutter already contains (a patch that no longer applies fails the shell's build).
+
+Without Nix:
+
+- Flutter **3.50.1** (stable). CI pins the same version (`FLUTTER_VERSION` in
+  `.github/workflows/ci.yml` and `release.yml`). A stock SDK lacks the patches in `nix/`: the app builds and
+  runs, but every frame costs more with many tabs open while accessibility is on.
+- The Linux desktop toolchain: clang, CMake, Ninja, pkg-config and GTK 3 headers
+  (`flutter doctor` checks them).
+
+## Commands
+
+| Command             | What it does                                                    |
+|---------------------|-----------------------------------------------------------------|
+| `make check`        | formatting check, analysis (infos fail too), unit and widget tests |
+| `make format`       | formats `lib/` and `test/`                                      |
+| `make build`        | profile build of the Linux app                                  |
+| `make run`          | runs the app in profile mode                                    |
+| `make dev`          | runs the app in debug mode with hot reload (see below)          |
+| `make run-demo`     | runs the app on the demo database (generated on first use)      |
+| `make demo-db`      | regenerates `build/demo.sqlite`: a shop with 1M+ rows, JSON, blobs, a 300-column table |
+| `make lab`          | runs the grid lab (synthetic data, statistics, benchmark button) |
+| `make pg-start`     | starts a local PostgreSQL 17 in `build/pg` (port 55432, user and password `rosebase`) and prints its URL |
+| `make pg-demo`      | loads the PostgreSQL demo database `demo` (numeric, timestamptz, jsonb, uuid, arrays, a second schema) |
+| `make pg-stop`      | stops the local PostgreSQL |
+| `make mariadb-start` | starts a local MariaDB 11.4 in `build/mariadb` (port 53306, user and password `rosebase`) and prints its URL |
+| `make mariadb-demo` | loads the MariaDB demo database `demo` (decimal, datetime(3), json, enum, bit, varbinary, a table without a key) |
+| `make mariadb-stop` | stops the local MariaDB |
+| `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
+| `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
+| `make dist`         | release build packed into `build/dist/rosebase-<version>-linux-x64.tar.gz` with its SHA-256 |
+| `make release VERSION=<v>` | cuts a release: see [Releases](#releases)                 |
+
+The demo databases also suit manual checks: add a source from the + in the database tree with
+host `127.0.0.1`, database `demo`, user and password `rosebase`, and port `55432`
+(PostgreSQL) or `53306` (MariaDB).
+
+Server driver tests run only when their variable holds a server URL; they create and drop their
+own schemas or databases. Locally: `make pg-start` and `make mariadb-start`, then
+
+```sh
+ROSEBASE_PG=postgres://rosebase:rosebase@127.0.0.1:55432/rosebase \
+ROSEBASE_MARIADB=mariadb://rosebase:rosebase@127.0.0.1:53306/rosebase make test
+```
+
+CI runs them against `postgres:17` and `mariadb:11.4` service containers.
+
+Performance numbers only mean something in profile or release mode; the overlay says so in a debug
+build.
+
+`make dev` is for working on the interface: `r` in its terminal reloads the changed code into the
+running window and `R` restarts it. It writes its process id to `build/flutter.pid`, so a script
+or an agent can reload it too: `kill -USR1 $(cat build/flutter.pid)` (`-USR2` restarts).
+
+## Workspace
+
+The database tree is on the left, tabs on the right of it (their row can move to a column at
+the right edge in the settings). `rosebase path/to/file.sqlite` (or
+`make run-demo`) adds the file to the tree and opens a console on it. Data sources, settings and
+the interface scale are saved in `~/.local/share/dev.rosebase.rosebase/rosebase.sqlite`.
+
+| Key                         | Action |
+|-----------------------------|--------|
+| Ctrl+O                      | add a SQLite file and open a console on it |
+| Ctrl+T                      | new console on the current data source |
+| Ctrl+F4, Ctrl+W             | close the tab |
+| Alt+Left/Right, Ctrl+(Shift+)Tab | previous / next tab |
+| Ctrl+Enter                  | run the selection, else the statement at the caret |
+| Ctrl+Shift+Enter            | run every statement in the console |
+| Ctrl+H                      | query history of the console's data source (type to search, Enter to insert) |
+| Ctrl+F2                     | stop the running query |
+| Ctrl+F5                     | refresh the schema of the current data source |
+| Ctrl+= / Ctrl+- / Ctrl+0    | zoom the interface / reset to 100% |
+| Ctrl+Alt+S                  | settings |
+| Shift+Enter                 | Value tab of the side panel (in the grid) |
+| Ctrl+C                      | copy the selected cells as TSV (in the grid) |
+
+In a tree, the database's or a structure tab's (a click in it takes the keyboard; Up, Down,
+Left, Right and Enter work the same in its search field):
+
+| Key                         | Action |
+|-----------------------------|--------|
+| Up / Down                   | previous / next row |
+| Left                        | close an open node; on a closed one or a leaf, go to its parent |
+| Right                       | open the node and go into it; on a leaf, the next row |
+| Enter                       | what a double click does: open a console or a table, or open/close a folder |
+| typing                      | search the shown rows loosely (`zmem` finds `z_change_log_members`); Up/Down go from match to match, a node opened meanwhile shows all its rows, Backspace edits, Escape ends |
+
+In the tab list (a click in it takes the keyboard): Up/Down (and Left/Right) switch to the
+previous / next tab, typing searches the titles the same way, and Enter gives the keyboard to the
+tab's editor or grid.
+
+In a table tab with a primary key:
+
+| Key                         | Action |
+|-----------------------------|--------|
+| Enter, F2, double click, typing | edit the cell; Enter or Tab keeps the value, Escape drops it |
+| Escape, Alt+Down (date or time cell) | close the picker to type the value, open it again |
+| Up, Down, Tab (time field of the picker) | step the value, go to the next field |
+| Alt+Insert                  | add a row |
+| Ctrl+Y                      | delete the selected rows, or restore them |
+| Ctrl+Alt+N                  | set the selected cells to NULL |
+| Ctrl+Alt+Z                  | revert the pending changes |
+| Ctrl+Enter                  | submit the pending changes (without any: reload) |
+
+**Preview** in the edit bar shows the statements before they are written.
+
+All bindings live in `defaultShortcuts` (`lib/app/commands.dart`); they win over the SQL
+editor's own bindings. Completion pops up while typing (tables after FROM/JOIN, columns after
+`alias.`, keywords elsewhere); arrows and Enter pick, Escape closes.
+
+A console's result pauses after a page of rows (the **Page size** setting, 1,000 by default);
+**Fetch more** and **Fetch all** continue it, a new run closes it. A table tab shows one page at
+a time and pages with the buttons beside its row range.
+
+## Grid lab and benchmark
+
+`make lab` (or `--dart-define=ROSEBASE_LAB=true`) opens the grid lab instead: a synthetic
+table, a live statistics overlay and a **Run benchmark** button. Presets (`presets` in `lib/app/grid_lab_page.dart`):
+
+| `PRESET` | Rows × columns |
+|----------|----------------|
+| 0        | 10k × 300      |
+| 1        | 100k × 300 (default) |
+| 2        | 1M × 50        |
+| 3        | 50k × 1000     |
+| 4        | 1M × 50, streamed: rows arrive in 10k chunks from an isolate |
+
+`make bench` builds with `--dart-define=ROSEBASE_AUTOBENCH=true`: the app loads the preset, runs
+four scripted scroll phases, prints the report to stdout and exits. The window is visible for
+about half a minute.
+
+Other start-up options (`--dart-define`, combine as needed):
+
+| Define                        | Effect |
+|-------------------------------|--------|
+| `ROSEBASE_PRESET=<n>`         | dataset, see the table above |
+| `ROSEBASE_TEXT=atlas\|paragraph` | text renderer (also switchable in the toolbar) |
+| `ROSEBASE_SCREENSHOT=<path>.png` | saves the grid at the top and at a fractional scroll offset (`<path>-scrolled.png`), then exits |
+
+A change to text rendering is checked by comparing screenshots of both renderers: they should
+differ only in a fraction of a percent of anti-aliased pixels
+(`magick compare -metric AE a.png b.png null:`).
+
+Reading the report:
+
+- **ui**: Dart work per frame (build, layout, paint). **gpu**: the raster thread.
+- The two threads are pipelined, so the frame rate is bounded by the slower one: a frame misses
+  60 Hz when either exceeds 16.7 ms (`>16ms`), 120 Hz at 8.3 ms (`>8ms`).
+- *rows arriving* (streamed preset only) scrolls while chunks are appended.
+- *wheel speed* is everyday scrolling; *whole table* drags through every row in six seconds, so
+  every frame shows rows never seen before (the worst case for text layout).
+- **blank/f**: cells per frame left blank because text layout ran out of its per-frame budget;
+  they are painted in the next frames. A low frame time with many blank cells is not a win.
+- On the development machine (Intel graphics, XWayland) the raster thread needs about 6.5 ms per
+  frame even when the grid paints only its background: that is the cost of presenting the
+  window, not of the grid.
+- Numbers vary between runs by tens of percent; compare runs made back to back on the same preset.
+
+## Environment
+
+Notes for the NixOS machine this is developed on; other setups can skip this section. The dev
+shell (`flake.nix`) takes care of the first three points; they matter when building outside it.
+
+- **Flutter and `FLUTTER_ROOT`.** The `flutter` wrapper honours an existing `FLUTTER_ROOT`. If it
+  points at a different Flutter package than the wrapper, the tool talks to the wrong compiler:
+  `Could not find an option named "--track-creation-locations"`. Both have to come from the same
+  nixpkgs (unstable here).
+- **Toolchain from the same nixpkgs.** Flutter's Linux build links against GTK and glib from
+  Flutter's own nixpkgs. A clang from an older nixpkgs earlier in `PATH` links against an older
+  glibc: `undefined reference to free_sized@GLIBC_2.43`.
+- **Terminals inside Orca.** Orca is an AppImage running in an FHS sandbox whose `/etc/profile`
+  exports `NIX_LDFLAGS`, `NIX_CFLAGS_LINK`, `NIX_CFLAGS_COMPILE` and `PKG_CONFIG_PATH` pointing at
+  `/usr/lib`, i.e. at the sandbox's libraries. Builds started from such a terminal fail with the
+  same glibc errors. The NixOS configuration unsets these variables in the sandbox profile; if
+  they come back, run `unset NIX_LDFLAGS NIX_CFLAGS_LINK NIX_CFLAGS_COMPILE PKG_CONFIG_PATH`
+  before building.
+- **Wayland.** Flutter 3.50 deadlocks on startup under native Wayland: the raster thread holds the
+  renderer lock during a Wayland roundtrip while the GTK main thread waits for it in
+  `size_allocate`, so the window never appears
+  ([flutter/flutter#196529](https://github.com/flutter/flutter/pull/196945)). The runner therefore
+  prefers X11 (XWayland) unless `GDK_BACKEND` is set. Try `GDK_BACKEND=wayland make run` after a
+  Flutter upgrade and drop the workaround once it works.
+- **Keyring.** Passwords go to the Secret Service on the session bus (gnome-keyring here).
+  `test/storage/secret_store_test.dart` exercises the real keyring only with
+  `ROSEBASE_KEYRING=1`; it writes an item labelled "rosebase test" and deletes it.
+  `nix shell nixpkgs#libsecret -c secret-tool search application rosebase` lists what the app
+  stored.
+- **Driving the app from a script.** The app runs on XWayland, so `xdotool key` / `type`
+  (with `--window`) and `import -window` work for keyboard-driven checks and screenshots.
+  Synthetic mouse clicks do not reach it under Wayland; cover mouse behaviour with widget tests.
+  Keystrokes arrive only while the window has the desktop's focus, which a script cannot
+  force: a run where typing has no effect is not an app bug. Pass a SQLite file or a saved
+  source's name as the argument to start with a console open.
+- **Debugging a hang.** A profile build prints its VM service URL; when no window shows up,
+  `ext.flutter.didSendFirstFrameRasterizedEvent` tells whether a frame was ever produced. With
+  `kernel.yama.ptrace_scope = 1` gdb cannot attach to a running process, but it can start one:
+  `nix shell nixpkgs#gdb -c gdb --args build/linux/x64/profile/bundle/rosebase`, then interrupt
+  and `thread apply all bt`.
+
+## Releases
+
+Versions follow [Semantic Versioning](https://semver.org/), with the stage as a pre-release
+suffix:
+
+| Stage  | Version         | GitHub release |
+|--------|-----------------|----------------|
+| alpha  | `0.1.0-alpha.1` | pre-release    |
+| beta   | `0.4.0-beta.1`  | pre-release    |
+| stable | `1.0.0`         | latest release |
+
+The alpha and beta counters start at 1 for every version; `0.1.0-alpha.0` in `pubspec.yaml` means
+nothing was released yet. `pubspec.yaml` holds the version of the last release (and is the one
+place it is written), with a build number after `+` that every release raises by one: Flutter
+puts both in the bundle's `data/flutter_assets/version.json` and the CMake build.
+
+`CHANGELOG.md` is required: the GitHub release takes its notes from the version's section, and
+a release cannot be cut without one. The notes are drafted by
+[git-cliff](https://git-cliff.org/) (in the dev shell; rules in `cliff.toml`) from the commits
+since the last tag: `feat` under **Added**, `perf` under **Changed**, `fix` under **Fixed**, the
+other types left out. The draft is the commit titles, written for developers; it is rewritten
+for users before the release. Lines can also be added under **Unreleased** by hand at any time.
+
+To release:
+
+1. On `alpha`: `make release VERSION=0.1.0-alpha.1`. With **Unreleased** empty,
+   `tool/release.sh` writes the draft there and stops.
+2. Rewrite the draft: merge related lines, drop what users do not notice.
+3. `make release VERSION=0.1.0-alpha.1` again (the tree may differ from `HEAD` only in
+   `CHANGELOG.md`). It checks the version, moves **Unreleased** to
+   `## [0.1.0-alpha.1] - <date>`, sets `version: 0.1.0-alpha.1+<build + 1>` and commits
+   `chore(release): 0.1.0-alpha.1`.
+4. Push `alpha` and merge it into `main` through a pull request, as usual.
+5. Tag the merged commit and push the tag:
+   `git fetch origin && git tag v0.1.0-alpha.1 origin/main && git push origin v0.1.0-alpha.1`.
+
+The tag starts `.github/workflows/release.yml`:
+
+| Job       | Steps |
+|-----------|-------|
+| `build`   | the tag equals `v` + the `pubspec.yaml` version, `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist` |
+| `publish` | creates the GitHub release with the notes, the archive and its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+
+Only `publish` gets a token that can write, and it runs no project code. A failed release is
+fixed with a new commit and a new version: a pushed tag is not moved.
+
+## Nix package
+
+`nix/package.nix` builds the release bundle with nixpkgs' `buildFlutterApplication`, on the same
+patched Flutter as the dev shell, and installs a desktop entry and the icon. The flake exposes it
+as `packages.<system>.default` and as `pkgs.rosebase` through `overlays.default`.
+
+```bash
+nix build              # result/bin/rosebase
+nix run . -- file.sqlite
+```
+
+The dependencies come from `pubspec.lock` (`autoPubspecLock`, an import from derivation). The
+sandbox has no network, so `package:sqlite3` does not download its library there: the package
+appends `hooks.user_defines.sqlite3.source: system` to `pubspec.yaml` and loads nixpkgs' SQLite
+through `LD_LIBRARY_PATH`. `make dist` keeps the library the hook downloads.
+
+A system configuration takes a release tag as a flake input:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    rosebase = {
+      # The repository is private: Nix needs a token or SSH access.
+      url = "git+ssh://git@github.com/DmitrySkibitsky/rosebase?ref=refs/tags/v0.1.0-alpha.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { nixpkgs, rosebase, ... }: {
+    nixosConfigurations.<host> = nixpkgs.lib.nixosSystem {
+      modules = [
+        { nixpkgs.overlays = [ rosebase.overlays.default ]; }
+        ({ pkgs, ... }: { environment.systemPackages = [ pkgs.rosebase ]; })
+      ];
+    };
+  };
+}
+```
+
+`pkgs.rosebase` goes into `home.packages` the same way. A new release: change `ref` to its tag,
+then `nix flake update rosebase`. With `inputs.nixpkgs.follows` the app builds with the
+configuration's Flutter; a Flutter version other than the one in `FLUTTER_VERSION` may fail to
+build or reject the patch in `nix/`.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pull requests only: pushes to `alpha` or another branch are
+checked once a pull request carries them, which saves Actions minutes. Run `make check` before
+pushing (CONTRIBUTING.md).
+
+A `changes` job looks at the changed files first. When they are all documentation (`docs/**`,
+`*.md`, `LICENSE`), the jobs below are skipped and **CI result** still passes. The filter lives
+inside the workflow on purpose: a workflow that does not start would leave a required check
+pending. A rename counts with both paths, so moving code under `docs/` still runs everything.
+
+| Job       | Steps |
+|-----------|-------|
+| `changes` | decides whether the change is documentation only |
+| `check`   | `make format-check`, `make analyze`, `make test` |
+| `linux`   | `flutter build linux --release` |
+| `result`  | **CI result**, the check to require: every job passed or was skipped |
+
+- Jobs get a read-only token, and checkouts do not keep it.
+- Actions are pinned to commit SHAs; Dependabot (`.github/dependabot.yml`) proposes updates weekly.
+- A newer push to a pull request cancels its older run.
+- A pull request runs its **own** `ci.yml`, so a change to the workflow can make **CI result** pass
+  on anything. Read workflow changes before merging.
+
+### Rulesets
+
+Intended protection for `main`, the same as in `DmitrySkibitsky/nuxt-backend-lens`. GitHub
+offers rulesets for private repositories only on paid plans, so they are not active yet and the
+rules hold by agreement.
+
+- **main**: no direct pushes, no force pushes, no deletion, linear history, and a pull request is
+  merged only when the **CI result** check passed. Nobody can bypass it, the owner included.
+- **main: only the owner merges**: nobody may update `main` except the repository admin (the
+  owner), and only through a pull request.
+
+To enable them later, copy the two rulesets of `nuxt-backend-lens`
+(`gh api repos/DmitrySkibitsky/nuxt-backend-lens/rulesets/<id>`) to this repository with
+`gh api -X POST repos/DmitrySkibitsky/rosebase/rulesets --input <file>`.

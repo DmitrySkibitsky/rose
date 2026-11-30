@@ -1,0 +1,431 @@
+import 'dart:convert';
+
+import 'package:sqlite3/sqlite3.dart';
+
+import '../drivers/connection_profile.dart';
+
+/// A query run from a console.
+class HistoryEntry {
+  const HistoryEntry({
+    required this.profileId,
+    required this.sql,
+    required this.executedAt,
+    this.tabId,
+    this.duration,
+    this.rows,
+    this.error,
+  });
+
+  final String profileId;
+
+  /// The console it ran in; it keeps its id between sessions, so a console
+  /// opened again shows its own queries. Null for queries saved before
+  /// entries knew their console.
+  final String? tabId;
+  final String sql;
+  final DateTime executedAt;
+  final Duration? duration;
+
+  /// Rows returned (or changed), when it succeeded.
+  final int? rows;
+  final String? error;
+}
+
+enum SessionTabKind {
+  console,
+  table,
+  settings,
+
+  /// The query console of [SessionTab.table].
+  queryConsole,
+
+  /// The structure of [SessionTab.table].
+  structure,
+}
+
+/// A tab left open, to open again in the next session. A console's text is
+/// saved apart from it ([AppDatabase.saveConsoleDraft]), as it changes on
+/// every key.
+class SessionTab {
+  const SessionTab({
+    required this.id,
+    required this.kind,
+    this.profileId,
+    this.number,
+    this.table,
+    this.schema,
+    this.target,
+    this.pinned = false,
+  });
+
+  final String id;
+  final SessionTabKind kind;
+  final String? profileId;
+
+  /// A console's number among those on its profile.
+  final int? number;
+  final String? table;
+  final String? schema;
+
+  /// What a structure tab was opened for in its table, as
+  /// `kind:name`; null for the table.
+  final String? target;
+  final bool pinned;
+}
+
+/// A console's text and selection, as character offsets in [sql].
+typedef ConsoleDraft = ({String sql, int selectionStart, int selectionEnd});
+
+/// The app's own small database: saved connection profiles, settings and
+/// what was open when the app closed.
+///
+/// Used synchronously from the UI isolate: every call reads or writes a
+/// handful of rows. Query results never go here, and neither do passwords.
+class AppDatabase {
+  AppDatabase._(this._db) {
+    _migrate();
+  }
+
+  /// The file is written from the UI isolate on every tab change, so commits
+  /// must not wait for the disk: in WAL mode with `synchronous = NORMAL` they
+  /// do not sync (only checkpoints do). A power loss may drop the last
+  /// commits; the file stays consistent.
+  factory AppDatabase.open(String path) => AppDatabase._(
+    sqlite3.open(path)
+      ..execute('PRAGMA journal_mode = WAL')
+      ..execute('PRAGMA synchronous = NORMAL'),
+  );
+
+  factory AppDatabase.inMemory() => AppDatabase._(sqlite3.openInMemory());
+
+  final Database _db;
+
+  /// Schema changes in order; `PRAGMA user_version` counts the applied ones.
+  static const _migrations = [
+    '''
+    CREATE TABLE profiles(
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      driver TEXT NOT NULL,
+      path TEXT,
+      last_used INTEGER
+    );
+    CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    ''',
+    '''
+    ALTER TABLE profiles ADD COLUMN host TEXT;
+    ALTER TABLE profiles ADD COLUMN port INTEGER;
+    ALTER TABLE profiles ADD COLUMN database_name TEXT;
+    ALTER TABLE profiles ADD COLUMN username TEXT;
+    ALTER TABLE profiles ADD COLUMN ssl_mode TEXT;
+    ALTER TABLE profiles ADD COLUMN search_path TEXT;
+    ''',
+    '''
+    CREATE TABLE history(
+      id INTEGER PRIMARY KEY,
+      profile_id TEXT NOT NULL,
+      sql TEXT NOT NULL,
+      executed_at INTEGER NOT NULL,
+      duration_ms INTEGER,
+      row_count INTEGER,
+      error TEXT
+    );
+    CREATE INDEX history_profile ON history(profile_id, executed_at DESC);
+    ''',
+    // A JSON array of names; NULL until the user picks.
+    'ALTER TABLE profiles ADD COLUMN shown_schemas TEXT;',
+    // sql is NULL until a console's text is first saved.
+    '''
+    CREATE TABLE session_tabs(
+      id TEXT PRIMARY KEY,
+      position INTEGER NOT NULL,
+      kind TEXT NOT NULL,
+      profile_id TEXT,
+      number INTEGER,
+      table_name TEXT,
+      schema_name TEXT,
+      sql TEXT,
+      selection_start INTEGER,
+      selection_end INTEGER
+    );
+    ''',
+    // A table tab's applied WHERE and ORDER BY; NULL until one is applied.
+    '''
+    ALTER TABLE session_tabs ADD COLUMN filter_where TEXT;
+    ALTER TABLE session_tabs ADD COLUMN filter_order_by TEXT;
+    ''',
+    '''
+    ALTER TABLE history ADD COLUMN tab_id TEXT;
+    CREATE INDEX history_tab ON history(tab_id, executed_at DESC);
+    ''',
+    // Unused: databases it ran on keep their migration count in step.
+    'ALTER TABLE session_tabs ADD COLUMN owner_tab TEXT;',
+    'ALTER TABLE session_tabs ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;',
+    'ALTER TABLE session_tabs ADD COLUMN target TEXT;',
+  ];
+
+  /// Entries kept per profile; older ones are dropped.
+  static const historyLimit = 1000;
+
+  void _migrate() {
+    final version = _db.select('PRAGMA user_version').first.columnAt(0) as int;
+    for (var v = version; v < _migrations.length; v++) {
+      _db.execute('BEGIN');
+      _db.execute(_migrations[v]);
+      _db.execute('PRAGMA user_version = ${v + 1}');
+      _db.execute('COMMIT');
+    }
+  }
+
+  /// Saved profiles, the most recently used first.
+  List<ConnectionProfile> profiles() => [
+    for (final row in _db.select(
+      'SELECT id, name, driver, path, last_used, host, port, database_name, '
+      'username, ssl_mode, search_path, shown_schemas FROM profiles '
+      'ORDER BY last_used IS NULL, last_used DESC, name',
+    ))
+      ConnectionProfile(
+        id: row['id'] as String,
+        name: row['name'] as String,
+        driver: DriverKind.values.byName(row['driver'] as String),
+        path: row['path'] as String?,
+        host: row['host'] as String?,
+        port: row['port'] as int?,
+        database: row['database_name'] as String?,
+        user: row['username'] as String?,
+        sslMode:
+            SslMode.values.asNameMap()[row['ssl_mode'] as String?] ??
+            SslMode.disable,
+        searchPath: row['search_path'] as String?,
+        shownSchemas: switch (row['shown_schemas']) {
+          final String json => (jsonDecode(json) as List).cast<String>(),
+          _ => null,
+        },
+        lastUsed: row['last_used'] == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(row['last_used'] as int),
+      ),
+  ];
+
+  void saveProfile(ConnectionProfile profile) {
+    _db.execute(
+      'INSERT INTO profiles(id, name, driver, path, last_used, host, port, '
+      'database_name, username, ssl_mode, search_path, shown_schemas) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET name = excluded.name, '
+      'driver = excluded.driver, path = excluded.path, '
+      'last_used = excluded.last_used, host = excluded.host, '
+      'port = excluded.port, database_name = excluded.database_name, '
+      'username = excluded.username, ssl_mode = excluded.ssl_mode, '
+      'search_path = excluded.search_path, '
+      'shown_schemas = excluded.shown_schemas',
+      [
+        profile.id,
+        profile.name,
+        profile.driver.name,
+        profile.path,
+        profile.lastUsed?.millisecondsSinceEpoch,
+        profile.host,
+        profile.port,
+        profile.database,
+        profile.user,
+        profile.sslMode.name,
+        profile.searchPath,
+        switch (profile.shownSchemas) {
+          final shown? => jsonEncode(shown),
+          null => null,
+        },
+      ],
+    );
+  }
+
+  void deleteProfile(String id) =>
+      _db.execute('DELETE FROM profiles WHERE id = ?', [id]);
+
+  /// Records a query run on [profileId]. Running the same SQL again moves
+  /// its entry to the top instead of adding another one.
+  void addHistory(HistoryEntry entry) {
+    final last = _db.select(
+      'SELECT id, sql FROM history WHERE profile_id = ? AND tab_id IS ? '
+      'ORDER BY executed_at DESC, id DESC LIMIT 1',
+      [entry.profileId, entry.tabId],
+    );
+    final values = [
+      entry.executedAt.millisecondsSinceEpoch,
+      entry.duration?.inMilliseconds,
+      entry.rows,
+      entry.error,
+    ];
+    if (last.isNotEmpty && last.first['sql'] == entry.sql) {
+      _db.execute(
+        'UPDATE history SET executed_at = ?, duration_ms = ?, row_count = ?, '
+        'error = ? WHERE id = ?',
+        [...values, last.first['id']],
+      );
+      return;
+    }
+    _db.execute(
+      'INSERT INTO history(profile_id, tab_id, sql, executed_at, duration_ms, '
+      'row_count, error) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [entry.profileId, entry.tabId, entry.sql, ...values],
+    );
+    _db.execute(
+      'DELETE FROM history WHERE profile_id = ? AND id NOT IN ('
+      'SELECT id FROM history WHERE profile_id = ? '
+      'ORDER BY executed_at DESC, id DESC LIMIT $historyLimit)',
+      [entry.profileId, entry.profileId],
+    );
+  }
+
+  /// Queries run on [profileId], newest first; [search] matches anywhere in
+  /// the SQL, ignoring case.
+  List<HistoryEntry> history(
+    String profileId, {
+    String? tabId,
+    String search = '',
+    int limit = 200,
+  }) => [
+    for (final row in _db.select(
+      'SELECT profile_id, tab_id, sql, executed_at, duration_ms, row_count, '
+      'error FROM history WHERE profile_id = ? '
+      '${tabId == null ? '' : 'AND tab_id = ? '}'
+      'AND instr(lower(sql), lower(?)) > 0 '
+      'ORDER BY executed_at DESC, id DESC LIMIT ?',
+      [profileId, ?tabId, search, limit],
+    ))
+      HistoryEntry(
+        profileId: row['profile_id'] as String,
+        tabId: row['tab_id'] as String?,
+        sql: row['sql'] as String,
+        executedAt: DateTime.fromMillisecondsSinceEpoch(
+          row['executed_at'] as int,
+        ),
+        duration: row['duration_ms'] == null
+            ? null
+            : Duration(milliseconds: row['duration_ms'] as int),
+        rows: row['row_count'] as int?,
+        error: row['error'] as String?,
+      ),
+  ];
+
+  /// The tabs left open, in their order; kinds this version does not know
+  /// are skipped.
+  List<SessionTab> sessionTabs() => [
+    for (final row in _db.select(
+      'SELECT id, kind, profile_id, number, table_name, schema_name, '
+      'target, pinned FROM session_tabs ORDER BY position',
+    ))
+      if (SessionTabKind.values.asNameMap()[row['kind']] case final kind?)
+        SessionTab(
+          id: row['id'] as String,
+          kind: kind,
+          profileId: row['profile_id'] as String?,
+          number: row['number'] as int?,
+          table: row['table_name'] as String?,
+          schema: row['schema_name'] as String?,
+          target: row['target'] as String?,
+          pinned: row['pinned'] == 1,
+        ),
+  ];
+
+  /// Saves [tabs] as the open ones: the others are forgotten with their
+  /// drafts, the drafts of these are kept.
+  void saveSessionTabs(List<SessionTab> tabs) {
+    final open = {for (final tab in tabs) tab.id};
+    _db.execute('BEGIN');
+    try {
+      for (final row in _db.select('SELECT id FROM session_tabs')) {
+        final id = row['id'] as String;
+        if (!open.contains(id)) {
+          _db.execute('DELETE FROM session_tabs WHERE id = ?', [id]);
+        }
+      }
+      for (final (position, tab) in tabs.indexed) {
+        _db.execute(
+          'INSERT INTO session_tabs(id, position, kind, profile_id, number, '
+          'table_name, schema_name, target, pinned) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) '
+          'ON CONFLICT(id) DO UPDATE SET position = excluded.position, '
+          'kind = excluded.kind, profile_id = excluded.profile_id, '
+          'number = excluded.number, table_name = excluded.table_name, '
+          'schema_name = excluded.schema_name, target = excluded.target, '
+          'pinned = excluded.pinned',
+          [
+            tab.id,
+            position,
+            tab.kind.name,
+            tab.profileId,
+            tab.number,
+            tab.table,
+            tab.schema,
+            tab.target,
+            tab.pinned ? 1 : 0,
+          ],
+        );
+      }
+      _db.execute('COMMIT');
+    } catch (_) {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
+
+  /// The text saved for console [tabId], or null if none was.
+  ConsoleDraft? consoleDraft(String tabId) {
+    final rows = _db.select(
+      'SELECT sql, selection_start, selection_end FROM session_tabs '
+      'WHERE id = ? AND sql IS NOT NULL',
+      [tabId],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return (
+      sql: row['sql'] as String,
+      selectionStart: row['selection_start'] as int? ?? 0,
+      selectionEnd: row['selection_end'] as int? ?? 0,
+    );
+  }
+
+  /// Saves console [tabId]'s text; does nothing once the tab is closed.
+  void saveConsoleDraft(String tabId, ConsoleDraft draft) => _db.execute(
+    'UPDATE session_tabs SET sql = ?, selection_start = ?, selection_end = ? '
+    'WHERE id = ?',
+    [draft.sql, draft.selectionStart, draft.selectionEnd, tabId],
+  );
+
+  /// The WHERE and ORDER BY last applied in table tab [tabId], or null if
+  /// none was.
+  ({String where, String orderBy})? tableFilter(String tabId) {
+    final rows = _db.select(
+      'SELECT filter_where, filter_order_by FROM session_tabs '
+      'WHERE id = ? AND filter_where IS NOT NULL',
+      [tabId],
+    );
+    if (rows.isEmpty) return null;
+    return (
+      where: rows.first['filter_where'] as String,
+      orderBy: rows.first['filter_order_by'] as String? ?? '',
+    );
+  }
+
+  /// Saves table tab [tabId]'s filter; does nothing once the tab is closed.
+  void saveTableFilter(String tabId, ({String where, String orderBy}) filter) =>
+      _db.execute(
+        'UPDATE session_tabs SET filter_where = ?, filter_order_by = ? '
+        'WHERE id = ?',
+        [filter.where, filter.orderBy, tabId],
+      );
+
+  String? setting(String key) {
+    final rows = _db.select('SELECT value FROM settings WHERE key = ?', [key]);
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
+
+  void setSetting(String key, String value) => _db.execute(
+    'INSERT INTO settings(key, value) VALUES (?, ?) '
+    'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    [key, value],
+  );
+
+  void close() => _db.close();
+}

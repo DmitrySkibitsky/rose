@@ -1,0 +1,1297 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => '外观';
+
+  @override
+  String get settingsCategoryTabs => '标签页';
+
+  @override
+  String get settingsCategoryDataViews => '数据视图';
+
+  @override
+  String get settingsCategoryEditor => 'SQL 编辑器';
+
+  @override
+  String get systemDefault => '跟随系统';
+
+  @override
+  String get settingLanguageTitle => '语言';
+
+  @override
+  String get settingLanguageDescription => '界面语言。“跟随系统”使用桌面的语言。';
+
+  @override
+  String get settingLanguageKeywords => '语言, 语种, 翻译, 本地化, 界面语言, 中文';
+
+  @override
+  String get settingThemeTitle => '主题';
+
+  @override
+  String get settingThemeDescription => '浅色或深色，或跟随系统。';
+
+  @override
+  String get settingThemeKeywords => '颜色, 深色模式, 暗色, 夜间, 外观';
+
+  @override
+  String get themeModeSystem => '跟随系统';
+
+  @override
+  String get themeModeLight => '浅色';
+
+  @override
+  String get themeModeDark => '深色';
+
+  @override
+  String get settingLightSchemeTitle => '浅色配色方案';
+
+  @override
+  String get settingLightSchemeDescription => '浅色主题下界面、数据网格和 SQL 编辑器的颜色。';
+
+  @override
+  String get settingDarkSchemeTitle => '深色配色方案';
+
+  @override
+  String get settingDarkSchemeDescription => '深色主题下界面、数据网格和 SQL 编辑器的颜色。';
+
+  @override
+  String get settingSchemeKeywords => '颜色, 配色, 调色板, 语法, 高亮';
+
+  @override
+  String get settingHighContrastTitle => '高对比度';
+
+  @override
+  String get settingHighContrastDescription => '在任一配色方案中提高文本、线条和语法颜色的对比度。';
+
+  @override
+  String get settingHighContrastKeywords => '对比度, 无障碍, 辅助功能, 可读性, 颜色';
+
+  @override
+  String get settingInterfaceFontTitle => '界面字体';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      '面板、标签页、菜单和对话框。“跟随系统”使用桌面的界面字体。';
+
+  @override
+  String get settingFontKeywords => '字体, 字型, 文字, 文本';
+
+  @override
+  String get settingInterfaceFontSizeTitle => '界面字号';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return '面板、标签页、菜单和对话框，范围 $min 到 $max；表格和 SQL 编辑器另有设置。';
+  }
+
+  @override
+  String get settingFontSizeKeywords => '字号, 字体大小, 文字, 磅, 放大, 缩小';
+
+  @override
+  String get settingInterfaceScaleTitle => '界面缩放';
+
+  @override
+  String get settingInterfaceScaleDescription => '整个界面的大小。';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return '整个界面的大小。$zoomIn 和 $zoomOut 缩放，$reset 重置。';
+  }
+
+  @override
+  String get settingInterfaceScaleKeywords => '缩放, 放大, 缩小, 比例, 大小';
+
+  @override
+  String get settingTabPlacementTitle => '标签页位置';
+
+  @override
+  String get settingTabPlacementDescription =>
+      '在打开的标签页上方显示一行标签，或在右侧显示一列可调整宽度的标签。';
+
+  @override
+  String get settingTabPlacementKeywords => '位置, 布局, 侧边, 垂直, 水平';
+
+  @override
+  String get tabPlacementTop => '顶部';
+
+  @override
+  String get tabPlacementRight => '右侧';
+
+  @override
+  String get settingGridFontTitle => '字体';
+
+  @override
+  String get settingGridFontDescription => '数据网格中的文本。“跟随系统”使用桌面的界面字体。';
+
+  @override
+  String get settingGridFontKeywords => '网格, 表格, 数据';
+
+  @override
+  String get settingGridFontSizeTitle => '字号';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return '数据网格中的文本，范围 $min 到 $max；SQL 编辑器比它大一磅。';
+  }
+
+  @override
+  String get settingRowHeightTitle => '行高';
+
+  @override
+  String get settingRowHeightDescription => '数据网格中一行的高度，单位为逻辑像素；不会小于字号所需的高度。';
+
+  @override
+  String get settingRowHeightKeywords => '行, 间距, 密度, 紧凑';
+
+  @override
+  String get settingPageSizeTitle => '页面大小';
+
+  @override
+  String get settingPageSizeDescription => '查询暂停前获取的行数；表标签页可以单独设置。';
+
+  @override
+  String get settingPageSizeKeywords => '限制, 获取, 分页, 翻页, 结果';
+
+  @override
+  String get pageSizeAll => '全部';
+
+  @override
+  String get settingEditorFontTitle => '字体';
+
+  @override
+  String get settingEditorFontDescription =>
+      'SQL 编辑器以及其他位置的 SQL：筛选器、DDL、值。“跟随系统”使用桌面的等宽字体。';
+
+  @override
+  String get settingEditorFontKeywords => '控制台, 代码, 等宽';
+
+  @override
+  String settingsNoMatch(String query) {
+    return '没有与“$query”匹配的设置';
+  }
+
+  @override
+  String get settingsSearchHint => '搜索设置';
+
+  @override
+  String get clearSearchTooltip => '清除 (Esc)';
+
+  @override
+  String get fontSearchHint => '搜索字体';
+
+  @override
+  String get fontListFailed => '无法列出已安装的字体。';
+
+  @override
+  String get fontNoMatch => '没有匹配的字体。';
+
+  @override
+  String get tabSearchHint => '搜索标签页';
+
+  @override
+  String get noTabsHint => '双击数据源打开控制台，或双击表查看其数据';
+
+  @override
+  String get settingsButtonTooltip => '设置';
+
+  @override
+  String get hideExplorerTooltip => '隐藏数据库树';
+
+  @override
+  String get showExplorerTooltip => '显示数据库树';
+
+  @override
+  String get hideTabColumnTooltip => '隐藏标签页';
+
+  @override
+  String get showTabColumnTooltip => '显示标签页';
+
+  @override
+  String get allTabsTooltip => '所有标签页';
+
+  @override
+  String get noMatchingTabs => '没有匹配的标签页';
+
+  @override
+  String get closeTabTooltip => '关闭';
+
+  @override
+  String get numberSmaller => '减小';
+
+  @override
+  String get numberLarger => '增大';
+
+  @override
+  String get fileTypeAll => '所有文件';
+
+  @override
+  String get fileTypeSqlite => 'SQLite 数据库';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get copy => '复制';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get search => '搜索';
+
+  @override
+  String get renameDataSourceTitle => '重命名数据源';
+
+  @override
+  String get rename => '重命名';
+
+  @override
+  String get addDataSourceTooltip => '添加数据源';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return '$driver 文件…';
+  }
+
+  @override
+  String get openSqliteFile => '打开 SQLite 文件…';
+
+  @override
+  String get treeSearchHint => '搜索数据库';
+
+  @override
+  String get treeNoTables => '没有表';
+
+  @override
+  String get treeTables => '表';
+
+  @override
+  String get treeViews => '视图';
+
+  @override
+  String get treeRoutines => '例程';
+
+  @override
+  String get treeIndexes => '索引';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => '唯一';
+
+  @override
+  String get loading => '正在加载…';
+
+  @override
+  String get chooseSchemasTooltip => '选择要显示的模式';
+
+  @override
+  String get chooseDatabasesTooltip => '选择要显示的数据库';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown / $all';
+  }
+
+  @override
+  String get actionOpenConsole => '打开控制台';
+
+  @override
+  String get actionRefresh => '刷新';
+
+  @override
+  String get actionEdit => '编辑…';
+
+  @override
+  String get actionRename => '重命名…';
+
+  @override
+  String get actionRemove => '移除';
+
+  @override
+  String get actionOpenData => '打开数据';
+
+  @override
+  String get nothingFound => '未找到任何内容';
+
+  @override
+  String get shownSchemas => '显示的模式';
+
+  @override
+  String get allSchemas => '所有模式';
+
+  @override
+  String get shownDatabases => '显示的数据库';
+
+  @override
+  String get allDatabases => '所有数据库';
+
+  @override
+  String fillIn(String fields) {
+    return '请填写：$fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return '已连接 · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return '无法将密码保存到密钥环：$error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return '编辑 $driver 数据源';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return '新建 $driver 数据源';
+  }
+
+  @override
+  String get fieldName => '名称';
+
+  @override
+  String get fieldHost => '主机';
+
+  @override
+  String get fieldPort => '端口';
+
+  @override
+  String get fieldDatabase => '数据库';
+
+  @override
+  String get fieldUser => '用户';
+
+  @override
+  String get fieldPassword => '密码';
+
+  @override
+  String get fieldDefaultSchema => '默认模式';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint => '无：表名需带上数据库名';
+
+  @override
+  String get passwordUnchangedHint => '未更改';
+
+  @override
+  String get passwordInKeyring => '密码保存在桌面密钥环中。';
+
+  @override
+  String get testConnection => '测试连接';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return '已复制 $rows 行中的前 $size 个单元格：选区超出了复制上限';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return '已复制 $size 个单元格';
+  }
+
+  @override
+  String get connecting => '正在连接…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return '无法打开 $name：$error';
+  }
+
+  @override
+  String get running => '正在运行…';
+
+  @override
+  String get noResultSet => '查询未返回结果集';
+
+  @override
+  String runQueryHint(String shortcut) {
+    return '按 $shortcut 运行查询';
+  }
+
+  @override
+  String get noRows => '没有行';
+
+  @override
+  String get noRowsMatchFilter => '没有符合筛选条件的行';
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+    );
+    return '影响了 $rows $_temp0';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get valuePanelTooltip => '值面板 (Shift+Enter)';
+
+  @override
+  String get viewOptionsTooltip => '视图选项';
+
+  @override
+  String get viewTranspose => '转置';
+
+  @override
+  String errorPosition(int line, int column) {
+    return '第 $line 行，第 $column 列';
+  }
+
+  @override
+  String get error => '错误';
+
+  @override
+  String errorAt(String position) {
+    return '错误位置：$position';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return '无法计数：$error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'CSV 和 TSV 文件';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return '无法读取 $path：$reason';
+  }
+
+  @override
+  String get csvUnclosedQuote => '带引号的字段未闭合';
+
+  @override
+  String get csvQuoteInUnquotedField => '未加引号的字段中出现引号';
+
+  @override
+  String get csvTextAfterQuotedField => '带引号的字段后有多余文本';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path 为空';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return '$table 中没有这些列：$columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return '第 $row 行有 $fields 个字段，而表头有 $header 个';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '已添加 $_temp0：提交后才会写入表中';
+  }
+
+  @override
+  String get submitBeforeSorting => '请先提交或撤销更改，再对行排序';
+
+  @override
+  String get zeroRows => '0 行';
+
+  @override
+  String get ofCounting => '共 …';
+
+  @override
+  String ofTotal(String total) {
+    return '共 $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return '共 $total+';
+  }
+
+  @override
+  String get changesNotWritten => '更改未写入';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get firstPage => '第一页';
+
+  @override
+  String get previousPage => '上一页';
+
+  @override
+  String get nextPage => '下一页';
+
+  @override
+  String get lastPage => '最后一页';
+
+  @override
+  String get pageSize => '页面大小';
+
+  @override
+  String get countRows => '统计行数';
+
+  @override
+  String get reloadTooltip => '重新加载';
+
+  @override
+  String get autoRefresh => '自动刷新';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return '每 $interval 自动刷新';
+  }
+
+  @override
+  String get autoRefreshOff => '关闭';
+
+  @override
+  String everyInterval(String interval) {
+    return '每 $interval';
+  }
+
+  @override
+  String get stopTooltip => '停止';
+
+  @override
+  String get addRowTooltip => '添加行';
+
+  @override
+  String get deleteRowsTooltip => '删除或恢复所选行';
+
+  @override
+  String get revertTooltip => '撤销更改';
+
+  @override
+  String get previewChangesTooltip => '预览更改';
+
+  @override
+  String get tablePanelChanges => '更改';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table 的控制台';
+  }
+
+  @override
+  String get toConsole => '到控制台';
+
+  @override
+  String get toConsoleTooltip => '将查询添加到该表控制台的末尾';
+
+  @override
+  String get submitTooltip => '提交';
+
+  @override
+  String get transactionAuto => 'Tx：自动';
+
+  @override
+  String get transactionManual => 'Tx：手动';
+
+  @override
+  String get commit => '提交事务';
+
+  @override
+  String get rollback => '回滚';
+
+  @override
+  String get importTooltip => '从 CSV 或 TSV 文件导入行';
+
+  @override
+  String get blockedDefinitionLoading => '正在读取表定义…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return '无法读取表定义：$error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey => '该表没有主键，也没有可用于查找行的列，因此已禁用编辑。';
+
+  @override
+  String get rowsFoundByValues => '该表没有主键：按行的所有值查找行。匹配到多个相同行的更改会被拒绝。';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return '结果中缺少键列 $columns。';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\n更改了 $changed 行而不是一行，因此未写入任何内容。该行可能在读取后已被修改：请重新加载后重试。';
+  }
+
+  @override
+  String get refusedNotConnected => '未连接';
+
+  @override
+  String get refusedQueryRunning => '查询正在运行';
+
+  @override
+  String get runStatementTooltip => '运行光标处的语句';
+
+  @override
+  String get runAllTooltip => '运行所有语句';
+
+  @override
+  String get historyTooltip => '查询历史记录';
+
+  @override
+  String get historyEmpty => '尚未在此数据源上运行过查询';
+
+  @override
+  String get historyEmptyTab => '此标签页尚未运行任何查询';
+
+  @override
+  String get nothingMatches => '没有匹配项';
+
+  @override
+  String get insert => '插入';
+
+  @override
+  String get valueTitle => '值';
+
+  @override
+  String get recordTitle => '记录';
+
+  @override
+  String get openInValueTab => '在“值”标签页中打开';
+
+  @override
+  String get selectCell => '请选择单元格';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · 第 $row 行';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个字符',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return '显示前 $count 个字符';
+  }
+
+  @override
+  String get formatJson => '格式化 JSON';
+
+  @override
+  String get rawValue => '原始';
+
+  @override
+  String cannotSave(String reason) {
+    return '无法保存：$reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '已将 $_temp0保存到 $path';
+  }
+
+  @override
+  String get export => '导出';
+
+  @override
+  String get exportSqlInserts => 'SQL INSERT 语句';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个匹配',
+      zero: '无匹配',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip => '显示或隐藏选择器 (Alt+Down)';
+
+  @override
+  String get pickerNow => '现在';
+
+  @override
+  String get pickerToday => '今天';
+
+  @override
+  String get pickerCloseTooltip => '关闭选择器并直接输入值 (Esc)';
+
+  @override
+  String get previousMonth => '上个月';
+
+  @override
+  String get nextMonth => '下个月';
+
+  @override
+  String get previousYear => '上一年';
+
+  @override
+  String get nextYear => '下一年';
+
+  @override
+  String get earlierYears => '更早的年份';
+
+  @override
+  String get laterYears => '更晚的年份';
+
+  @override
+  String get chooseMonth => '选择月份';
+
+  @override
+  String get chooseYear => '选择年份';
+
+  @override
+  String get settingsTabTitle => '设置';
+
+  @override
+  String get keyringDismissed => '密钥环提示已被关闭';
+
+  @override
+  String get defaultSchemaTag => '默认';
+
+  @override
+  String get monospaceTag => '等宽';
+
+  @override
+  String get settingsCategoryKeymap => '快捷键';
+
+  @override
+  String get keymapKeywords => '快捷键, 键盘快捷键, 热键, 按键绑定, 键盘';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => '用 ▶ 按钮运行查询';
+
+  @override
+  String get noShortcut => '无快捷键';
+
+  @override
+  String get addShortcutTooltip => '添加快捷键';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return '移除 $shortcut';
+  }
+
+  @override
+  String get resetShortcutsTooltip => '恢复默认快捷键';
+
+  @override
+  String get pressShortcut => '请按快捷键…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut 需要配合 Ctrl、Alt 或 Super';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut 已分配给“$command”。';
+  }
+
+  @override
+  String get reassignShortcut => '重新分配';
+
+  @override
+  String get findByShortcutTooltip => '按快捷键查找操作';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return '没有操作使用 $shortcut';
+  }
+
+  @override
+  String get commandOpenFileTitle => '打开数据库文件';
+
+  @override
+  String get commandOpenFileDescription => '选择一个数据库文件并将其添加为数据源。';
+
+  @override
+  String get commandNewConsoleTitle => '新建控制台';
+
+  @override
+  String get commandNewConsoleDescription => '在当前标签页的数据源上打开控制台。';
+
+  @override
+  String get commandCloseTabTitle => '关闭标签页';
+
+  @override
+  String get commandCloseTabDescription => '关闭当前标签页。';
+
+  @override
+  String get commandNextTabTitle => '下一个标签页';
+
+  @override
+  String get commandNextTabDescription => '切换到下一个标签页。';
+
+  @override
+  String get commandPreviousTabTitle => '上一个标签页';
+
+  @override
+  String get commandPreviousTabDescription => '切换到上一个标签页。';
+
+  @override
+  String get commandRunQueryTitle => '运行';
+
+  @override
+  String get commandRunQueryDescription => '运行光标处的语句。在表标签页中，提交待处理的更改或重新加载行。';
+
+  @override
+  String get commandRunScriptTitle => '全部运行';
+
+  @override
+  String get commandRunScriptDescription => '运行控制台中的所有语句。';
+
+  @override
+  String get commandStopQueryTitle => '停止';
+
+  @override
+  String get commandStopQueryDescription => '停止正在运行的查询。';
+
+  @override
+  String get commandOpenHistoryTitle => '查询历史';
+
+  @override
+  String get commandOpenHistoryDescription => '显示在控制台中运行过的查询。';
+
+  @override
+  String get commandRefreshSchemaTitle => '刷新数据库树';
+
+  @override
+  String get commandRefreshSchemaDescription => '重新加载当前标签页数据源的树。';
+
+  @override
+  String get commandOpenSettingsTitle => '设置';
+
+  @override
+  String get commandOpenSettingsDescription => '打开设置。';
+
+  @override
+  String get commandToggleExplorerTitle => '隐藏或显示数据库树';
+
+  @override
+  String get commandToggleExplorerDescription => '隐藏数据库树并保留其边缘可见，或重新显示。';
+
+  @override
+  String get commandToggleTabColumnTitle => '隐藏或显示标签页';
+
+  @override
+  String get commandToggleTabColumnDescription => '隐藏标签页列并保留其边缘可见，或重新显示。';
+
+  @override
+  String get commandZoomInTitle => '放大';
+
+  @override
+  String get commandZoomInDescription => '放大整个界面。';
+
+  @override
+  String get commandZoomOutTitle => '缩小';
+
+  @override
+  String get commandZoomOutDescription => '缩小整个界面。';
+
+  @override
+  String get commandZoomResetTitle => '重置缩放';
+
+  @override
+  String get commandZoomResetDescription => '以 100% 显示界面。';
+
+  @override
+  String get commandAddRowTitle => '添加行';
+
+  @override
+  String get commandAddRowDescription => '向正在编辑的表添加一行。';
+
+  @override
+  String get commandDeleteRowsTitle => '删除行';
+
+  @override
+  String get commandDeleteRowsDescription => '将所选行标记为删除，或将其恢复。';
+
+  @override
+  String get commandSetNullTitle => '设为 NULL';
+
+  @override
+  String get commandSetNullDescription => '将所选单元格设为 NULL。';
+
+  @override
+  String get commandRevertChangesTitle => '撤销更改';
+
+  @override
+  String get commandRevertChangesDescription => '丢弃表的待处理更改。';
+
+  @override
+  String get consoleOutputTab => '数据库输出';
+
+  @override
+  String get consoleHistoryTab => '历史';
+
+  @override
+  String get historyScopeTab => '此标签页';
+
+  @override
+  String get historyScopeDataSource => '整个数据源';
+
+  @override
+  String get historyScopeTooltip => '显示哪些查询';
+
+  @override
+  String get columnMenuCopyName => '复制列名';
+
+  @override
+  String get columnMenuPin => '固定列';
+
+  @override
+  String get columnMenuUnpin => '取消固定列';
+
+  @override
+  String get columnMenuPinUpTo => '固定到此列';
+
+  @override
+  String get columnMenuUnpinAll => '取消固定所有列';
+
+  @override
+  String get columnMenuHide => '隐藏列';
+
+  @override
+  String get columnMenuHideOthers => '隐藏其他列';
+
+  @override
+  String get columnMenuShowAll => '显示所有列';
+
+  @override
+  String get columnMenuFitToWindow => '列适应窗口';
+
+  @override
+  String get columnMenuResetWidths => '重置列宽';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY 升序';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY 降序';
+
+  @override
+  String get tabMenuClose => '关闭';
+
+  @override
+  String get tabMenuCloseOthers => '关闭其他标签页';
+
+  @override
+  String get tabMenuCloseAll => '关闭所有标签页';
+
+  @override
+  String get tabMenuCloseBelow => '关闭下方标签页';
+
+  @override
+  String get tabMenuCloseRight => '关闭右侧标签页';
+
+  @override
+  String get tabMenuCopyReference => '复制引用';
+
+  @override
+  String get tabMenuPin => '固定标签页';
+
+  @override
+  String get tabMenuUnpin => '取消固定标签页';
+
+  @override
+  String get tabMenuReopenClosed => '重新打开已关闭的标签页';
+
+  @override
+  String get tabMenuExport => '将数据导出到文件';
+
+  @override
+  String get unpinTabTooltip => '取消固定';
+
+  @override
+  String get commandReopenClosedTabTitle => '重新打开已关闭的标签页';
+
+  @override
+  String get commandReopenClosedTabDescription => '重新打开最后关闭的标签页。';
+
+  @override
+  String get tabMenuUnpinAll => '取消固定所有标签页';
+
+  @override
+  String get actionModifyTable => '修改表…';
+
+  @override
+  String get actionModifyColumn => '修改列…';
+
+  @override
+  String get actionModifyIndex => '修改索引…';
+
+  @override
+  String structureTabTitle(String name) {
+    return '修改 $name';
+  }
+
+  @override
+  String get structureFolderColumns => '列';
+
+  @override
+  String get structureFolderKeys => '键';
+
+  @override
+  String get structureFolderForeignKeys => '外键';
+
+  @override
+  String get structureFolderIndexes => '索引';
+
+  @override
+  String get structureFolderChecks => '检查约束';
+
+  @override
+  String get structureFolderTriggers => '触发器';
+
+  @override
+  String get structureKindColumn => '列';
+
+  @override
+  String get structureKindKey => '键';
+
+  @override
+  String get structureKindForeignKey => '外键';
+
+  @override
+  String get structureKindIndex => '索引';
+
+  @override
+  String get structureKindCheck => '检查约束';
+
+  @override
+  String get structureKindTrigger => '触发器';
+
+  @override
+  String get structureAdd => '添加';
+
+  @override
+  String get structureRemove => '移除';
+
+  @override
+  String get structureDuplicate => '复制';
+
+  @override
+  String get structureMoveUp => '上移';
+
+  @override
+  String get structureMoveDown => '下移';
+
+  @override
+  String get structureUnnamed => '未命名';
+
+  @override
+  String get structureAutoIncrementTag => '自增';
+
+  @override
+  String get structureName => '名称';
+
+  @override
+  String get structureComment => '注释';
+
+  @override
+  String get structureEngine => '引擎';
+
+  @override
+  String get structureCollation => '排序规则';
+
+  @override
+  String get structureNextAutoIncrement => '下一个自增值';
+
+  @override
+  String get structureOptions => '选项';
+
+  @override
+  String get structureDataType => '数据类型';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => '自增';
+
+  @override
+  String get structureColumnKind => '列类型';
+
+  @override
+  String get structureColumnKindNormal => '普通';
+
+  @override
+  String get structureColumnKindVirtual => '生成列，虚拟';
+
+  @override
+  String get structureColumnKindStored => '生成列，存储';
+
+  @override
+  String get structureDefault => '默认表达式';
+
+  @override
+  String get structureExpression => '表达式';
+
+  @override
+  String get structureHidden => '隐藏';
+
+  @override
+  String get structureOnUpdate => '更新时';
+
+  @override
+  String get structureColumns => '列';
+
+  @override
+  String get structurePrimaryKey => '主键';
+
+  @override
+  String get structureUnique => '唯一';
+
+  @override
+  String get structureTargetTable => '目标表';
+
+  @override
+  String get structureTargetColumns => '目标列';
+
+  @override
+  String get structureOnDelete => '删除时';
+
+  @override
+  String get structureCondition => '条件';
+
+  @override
+  String get structureTiming => '时机';
+
+  @override
+  String get structureEvents => '事件';
+
+  @override
+  String get structureForEachRow => '逐行';
+
+  @override
+  String get structureBody => '主体';
+
+  @override
+  String get structureAddColumnTo => '添加列';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return '移除 $column';
+  }
+
+  @override
+  String get structurePreview => '预览';
+
+  @override
+  String get structureNoChanges => '无更改';
+
+  @override
+  String get structureExecute => '执行';
+
+  @override
+  String get structureOpenInConsole => '在控制台中打开';
+
+  @override
+  String get structureReset => '重置';
+
+  @override
+  String structureConnectFailed(String error) {
+    return '无法连接：$error';
+  }
+
+  @override
+  String get hintRequired => '必填';
+
+  @override
+  String get hintNone => '无';
+
+  @override
+  String get hintDatabaseDefault => '数据库默认值';
+
+  @override
+  String get hintNamedByDatabase => '由数据库命名';
+
+  @override
+  String get hintNoDefault => '无默认值';
+
+  @override
+  String get hintNoPassword => '无密码';
+
+  @override
+  String get hintEmptyString => '空字符串';
+
+  @override
+  String get structureSearchHint => '搜索结构';
+}

@@ -1,0 +1,175 @@
+# rosebase — notes for AI agents
+
+A desktop database client in Flutter, Linux first; the goal is a data grid that stays fast on
+very wide and long result sets. Requirements, commands and environment notes:
+`docs/development.md` and `make help`. Design decisions: `docs/architecture/` (index in `README.md`).
+
+## Rules
+
+Ground rules, workflow, the definition of done, test rules and the pull request template are in
+`CONTRIBUTING.md`, imported here and binding for agents:
+
+@CONTRIBUTING.md
+
+On top of it, for agents:
+
+- Commit only when the user explicitly asks for a commit; finishing a task is not a request.
+- Changes that do not depend on each other go into separate commits, even when they were made
+  in one task (a fix found on the way is its own commit).
+- Open the pull request and report; merge only when the user asks.
+- Pull request bodies follow `.github/pull_request_template.md`, every section filled in.
+  **AI assistance** names the tool and the exact model ID. No "Generated with …" line and no AI
+  co-author trailer, whatever a tool's default says.
+- "Self-contained" also rules out work databases and real credentials.
+- `make bench` opens a window on the user's screen for about half a minute: say so before running
+  it.
+
+## Environment facts
+
+The development machine is NixOS; terminals usually run inside Orca. Details and fixes are in
+`docs/development.md#environment`.
+
+- Run every Flutter, Dart and make command in the dev shell: `nix develop -c <command>`. direnv
+  does not load in non-interactive shells, and outside the dev shell the variables listed below
+  break native builds.
+
+- The `flutter` wrapper and `FLUTTER_ROOT` must come from the same nixpkgs package. A mismatch
+  shows as `Could not find an option named "--track-creation-locations"`.
+- Linking errors with undefined `GLIBC_2.43`/`GLIBC_2.44` symbols mean an older toolchain or
+  `-L/usr/lib` from an FHS sandbox leaked in, not a project problem.
+- Native Wayland deadlocks on startup in Flutter 3.50 (flutter/flutter#196529); the runner
+  defaults to X11 (`linux/runner/main.cc`). No window plus a live VM service means no first
+  frame: check `ext.flutter.didSendFirstFrameRasterizedEvent`.
+- Scripted UI checks: `xdotool key`/`type --window` and `import -window` work on the app's
+  XWayland window only while it has the desktop focus (not under the script's control);
+  synthetic mouse clicks never arrive. Prove behaviour with widget tests first.
+- PostgreSQL tests need `ROSEBASE_PG` (`make pg-start` prints it), MariaDB tests
+  `ROSEBASE_MARIADB` (`make mariadb-start`); the real-keyring test needs `ROSEBASE_KEYRING=1`.
+  The machine also runs a system MariaDB on port 3306: never use it, the tests' server is on
+  53306. Never run `psql` without `PGPASSWORD`: it waits for a password and
+  hangs the command.
+- `kernel.yama.ptrace_scope` is 1: gdb cannot attach to a running app; start it under gdb
+  (`nix shell nixpkgs#gdb`) to get native stacks.
+
+## Architecture facts
+
+- The grid is a single render object (`RenderDataGrid`). `TwoDimensionalScrollable` handles input
+  and scrollbars and hands it two `ViewportOffset`s; the render object applies content dimensions
+  in `performLayout` and repaints on offset changes.
+- Paint statistics are polled, not notified: listeners must not fire during the paint phase.
+- Cell text is drawn from a glyph atlas (`lib/grid/text/`): white glyphs tinted per sprite with
+  `BlendMode.modulate`, all visible text in one `drawRawAtlas` call. Glyph positions in the
+  atlas never move (rebuilds copy the old texture), so cached `CellTextRun`s stay valid. Cell
+  origins and baselines are snapped to physical pixels; 4 subpixel variants per glyph keep
+  proportional spacing.
+- Pending edits live beside the rows (`EditedTable` in `lib/core/table_edits.dart`), never in
+  the fetched columns; the grid only tints cells and opens a cell editor. Design and the
+  one-row-per-statement rule: `docs/architecture/005-editing.md#editing-data`.
+- A table's definition is changed in a `StructureTab`: `TableStructure` (`lib/drivers/structure/`)
+  numbers the items as read and finds changes by that `origin`, never by name; each `DriverKind`
+  has a `StructureDialect` that writes the statements. SQLite's definitions are read from its
+  CREATE text (`sqlite_ddl_parser.dart`). Design: `docs/architecture/005-editing.md#editing-structure`.
+- The cell editor is outside the grid's `Focus`: key events bubble up the focus chain, and the
+  grid's arrow keys would otherwise take them from the text field.
+- `paints` matchers: a `Paint` keeps its colour as float32, so compare `color.toARGB32()`, not
+  `Color`s.
+- Text that needs shaping (combining marks, RTL, surrogate pairs) or does not fit a full atlas
+  falls back to `Paragraph`; `isAtlasCodeUnit` decides.
+- Uncached text is built within `RenderDataGrid.textBudgetMicros` per frame; the rest is
+  deferred and repainted from a post-frame callback. Widget tests must `pumpAndSettle` before
+  asserting on painted cells.
+- Result sets are columnar typed arrays (`lib/core/`). Chunks cross isolates through
+  `encodeChunk`/`decodeChunk` (`TransferableTypedData`); never send a `ColumnarTable` through a
+  port directly, the receiving UI isolate would copy every list and string.
+- Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
+  statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
+  errors) are in `docs/architecture/002-drivers.md#drivers`.
+- App state is in Riverpod providers under `lib/state/` (table in `docs/architecture/003-state.md`).
+  `state` never imports `features`. Providers cannot change while the widget tree builds: start
+  work from `initState` in a post-frame callback.
+- Tabs live in an `IndexedStack`; hidden ones are wrapped in `ExcludeFocus`. The active
+  console's editor takes the focus when its tab comes to the front, unless the tab list has
+  the keyboard (`TabFocusScope`): Enter there hands it to the content.
+- Widget tests that build the SQL editor run with
+  `variant: TargetPlatformVariant.only(TargetPlatform.linux)` (`testDesktop` in
+  `test/app/workspace_page_test.dart`): `re_editor` picks a mobile code path on the test default
+  platform (Android), where Enter handling swallows Ctrl+Enter. Its platform flags are computed
+  once per test isolate, so every editor test in a file must use the variant. `re_editor` draws
+  text itself: assert on `controller.text`, not with `find.text`.
+- The workspace is a `FocusScope` inside its `Shortcuts`: a widget that drops the focus (the
+  editor does on a click elsewhere) must not leave it above the shortcuts.
+- The editor drops its focus on a pointer press outside it, after anything that requested the
+  focus on the same press: a panel that takes the keyboard on a click requests it on release
+  (the database tree does).
+- `UiScale` sits between the screen and the navigator, so dialogs, menus and overlays are laid
+  out in scaled coordinates. Never place one with a screen position (`globalPosition`,
+  `localToGlobal()` without `ancestor`): convert it with the overlay's `globalToLocal`, or
+  `localToGlobal(..., ancestor: overlay)`. `PopupMenuButton` and `DropdownButton` already do.
+  Test a popup's position at a scale other than 1.
+- `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
+  moves the whole app in the tree and, under GTK, loses the keyboard focus.
+- Every drop-down, popup or context menu is a `showChoiceMenu` (`MenuButton`, `SelectBox`,
+  `SelectField` in `lib/app/choice_menu.dart`), never `PopupMenuButton`, `DropdownButton` or
+  `showMenu`: it opens under its widget and searches as the user types
+  (`docs/architecture/004-interface.md#visual-style`).
+- Every error, warning or notice the user is shown is an `Alert` (`lib/app/alert.dart`): in
+  place, `dense` in a list row, or `showAlert` instead of a plain `SnackBar`; never text in the
+  error colour (`docs/architecture/004-interface.md#visual-style`).
+- Every pane is a `Panel` (`lib/app/panel.dart`): header band, line, body with `Panel.inset`.
+  Build new panes and toolbars from it instead of setting heights and paddings by hand, so that
+  lines and first items of neighbouring panes stay level (`docs/architecture/004-interface.md#visual-style`).
+- Every tree is a `TreeView` (`lib/app/tree_view.dart`): rows built flat with their level; the
+  view gives sticky open nodes, the search field and the keyboard
+  (`docs/architecture/004-interface.md#visual-style`).
+- Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
+  size `paneSizesProvider` saves; the main window's geometry goes through `WindowGeometry`
+  (`docs/architecture/003-state.md#pane-sizes`).
+- The tabs, each console's text and the tree's open nodes and scroll are restored on start
+  (`docs/architecture/003-state.md#session`). What changes on every key or scroll step is written through
+  `SessionWriter`, which also writes on exit; a restored tab connects when it is first shown.
+- Shortcuts come from the keymap (`lib/state/keymap.dart`, `docs/architecture/004-interface.md#commands-and-shortcuts`):
+  a command is a `Command` value with its defaults, matched by physical key and named by
+  its US-layout keys. Never write a command's keys into an interface string or a
+  `SingleActivator`; tooltips take them from `keymapProvider`.
+- `main.dart` opens the workspace; the grid lab needs `ROSEBASE_LAB=true` (or a lab start-up
+  option such as `ROSEBASE_AUTOBENCH`).
+- Interface text lives in `lib/l10n/app_en.arb` and its translations, read with `context.l10n`;
+  a new string gets a key in every `app_*.arb` (`docs/architecture/004-interface.md#localization`). Layers
+  below `features` return types, not text, for what the user is told.
+- `package:flutter/material.dart` is deprecated since Flutter 3.47: import
+  `package:material_ui/material_ui.dart`.
+- The Linux window is shown from the first-frame callback (`my_application.cc`): if no frame is
+  produced, no window appears.
+
+## Enums, not strings
+
+- A closed set of values (database kinds, menu actions, modes, formats) is an `enum`, never
+  string or int constants compared by value.
+- What belongs to each value (a label, a default, a flag such as `DriverKind.isServer`) is a
+  field of an enhanced enum, declared once with the value. No `driver == X ? 'a' : 'b'` and no
+  maps from values to data elsewhere.
+- Code in another layer that varies by value switches over the enum exhaustively (the analyzer
+  then flags a new value), instead of comparing with one value.
+- Strings stay only at the boundaries: text the user reads, SQL, what a server returns, and
+  storage (`enum.name`, parsed back with `values.asNameMap()`).
+
+## Comments
+
+- A comment says **why**: a constraint, a workaround, a non-obvious invariant, a link to a bug or
+  spec. If the name and the type already say it, write no comment.
+- No references to DataGrip (or any other product) in code, comments or tests: it is the UI/UX
+  reference for design decisions, recorded in `docs/architecture/README.md`, not a justification in
+  the code.
+- No history: no "stage N", "previously", "now", "fixed", "new". Git keeps history.
+- One explanation, one place. A decision is explained where it is made, not in every file it
+  touches; other code points there in a line instead of repeating it.
+- File headers: one to three lines, only when the file's role is not obvious from its name.
+- Public API keeps its doc comments, with units (logical or physical pixels, milliseconds).
+- Tests: the test name says what is checked. Comment only non-obvious setup or why an assertion is
+  loose.
+- A change that makes a comment wrong updates or deletes it in the same commit.
+
+## Lint and format
+
+`analysis_options.yaml` uses `flutter_lints`; `make analyze` fails on infos too. Formatting is
+plain `dart format`. Formatting-only changes go in their own `style:` commit.

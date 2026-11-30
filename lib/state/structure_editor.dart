@@ -1,0 +1,420 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../drivers/database_connection.dart';
+import '../drivers/structure/structure_dialect.dart';
+import '../drivers/structure/table_structure.dart';
+import 'query_tab.dart';
+import 'schema_providers.dart';
+import 'workspace.dart';
+
+/// A node of the structure tree: the table (null) or an item, by its kind
+/// and its place among the items of that kind.
+typedef StructureNode = ({StructureKind kind, int index});
+
+/// Why the changes did not run.
+sealed class StructureApplyError {
+  const StructureApplyError();
+}
+
+final class StructureConnectFailed extends StructureApplyError {
+  const StructureConnectFailed(this.error);
+
+  final Object error;
+}
+
+final class StructureStatementFailed extends StructureApplyError {
+  const StructureStatementFailed(this.error);
+
+  final SqlError error;
+}
+
+class StructureEditorState {
+  const StructureEditorState({
+    required this.dialect,
+    this.original,
+    this.edited,
+    this.loadError,
+    this.selected,
+    this.statements = const [],
+    this.applying = false,
+    this.applyError,
+  });
+
+  final StructureDialect dialect;
+
+  /// The table as read, numbered ([TableStructure.numbered]); null while
+  /// it is read.
+  final TableStructure? original;
+
+  /// The table with the editor's changes.
+  final TableStructure? edited;
+  final Object? loadError;
+
+  /// Null for the table.
+  final StructureNode? selected;
+
+  /// What turns [original] into [edited].
+  final List<String> statements;
+
+  /// The statements are running.
+  final bool applying;
+  final StructureApplyError? applyError;
+
+  bool get hasChanges => statements.isNotEmpty;
+
+  String get script => dialect.script(statements);
+
+  /// The selected item; null when the table is selected.
+  StructureItem? get selectedItem => switch ((selected, edited)) {
+    ((:final kind, :final index)?, final table?) =>
+      table.itemsOf(kind).elementAtOrNull(index),
+    _ => null,
+  };
+
+  /// The item of [kind] at [index] as read, null for an added one.
+  StructureItem? originalOf(StructureItem item) =>
+      switch ((item.origin, original)) {
+        (final origin?, final table?) => table.byOrigin(item.kind, origin),
+        _ => null,
+      };
+
+  StructureEditorState copyWith({
+    TableStructure? Function()? original,
+    TableStructure? Function()? edited,
+    Object? Function()? loadError,
+    StructureNode? Function()? selected,
+    List<String>? statements,
+    bool? applying,
+    StructureApplyError? Function()? applyError,
+  }) => StructureEditorState(
+    dialect: dialect,
+    original: original == null ? this.original : original(),
+    edited: edited == null ? this.edited : edited(),
+    loadError: loadError == null ? this.loadError : loadError(),
+    selected: selected == null ? this.selected : selected(),
+    statements: statements ?? this.statements,
+    applying: applying ?? this.applying,
+    applyError: applyError == null ? this.applyError : applyError(),
+  );
+}
+
+/// The structure editor of a [StructureTab], by the tab's id. Lives while
+/// the tab's view does.
+final structureEditorProvider = NotifierProvider.autoDispose
+    .family<StructureEditorNotifier, StructureEditorState, String>(
+      StructureEditorNotifier.new,
+    );
+
+class StructureEditorNotifier extends Notifier<StructureEditorState> {
+  StructureEditorNotifier(this.tabId);
+
+  final String tabId;
+
+  StructureTab get _tab => ref
+      .read(workspaceProvider)
+      .tabs
+      .whereType<StructureTab>()
+      .firstWhere((t) => t.id == tabId);
+
+  @override
+  StructureEditorState build() {
+    final tab = _tab;
+    // Keeps the schema connection open without reading the table again
+    // when it changes.
+    ref.listen(schemaReaderProvider(tab.profile.id), (_, _) {});
+    Future.microtask(() => _load(target: tab.target));
+    return StructureEditorState(dialect: tab.profile.driver.structure);
+  }
+
+  Future<void> _load({StructureTarget? target, StructureNode? keep}) async {
+    final tab = _tab;
+    try {
+      final reader = await ref.read(
+        schemaReaderProvider(tab.profile.id).future,
+      );
+      final table = (await reader.tableStructure(
+        tab.table,
+        schema: tab.schema,
+      )).numbered();
+      if (!ref.mounted) return;
+      StructureNode? find(StructureTarget target) {
+        final index = table
+            .itemsOf(target.kind)
+            .indexWhere((i) => i.name == target.name);
+        return index < 0 ? null : (kind: target.kind, index: index);
+      }
+
+      state = state.copyWith(
+        original: () => table,
+        edited: () => table,
+        loadError: () => null,
+        statements: const [],
+        selected: () => switch ((target, keep)) {
+          (final target?, _) => find(target),
+          (_, (:final kind, :final index)?)
+              when index < table.itemsOf(kind).length =>
+            keep,
+          _ => null,
+        },
+      );
+    } on Object catch (e) {
+      if (ref.mounted) state = state.copyWith(loadError: () => e);
+    }
+  }
+
+  /// Reads the table again, dropping the changes.
+  Future<void> reload() => _load(keep: state.selected);
+
+  void _edit(TableStructure edited, {StructureNode? Function()? selected}) {
+    final original = state.original;
+    if (original == null) return;
+    state = state.copyWith(
+      edited: () => edited,
+      selected: selected,
+      statements: state.dialect.alter(original, edited),
+      applyError: () => null,
+    );
+  }
+
+  void select(StructureNode? node) =>
+      state = state.copyWith(selected: () => node);
+
+  void updateTable(TableStructure Function(TableStructure table) change) {
+    final table = state.edited;
+    if (table != null) _edit(change(table));
+  }
+
+  /// Replaces the item at [node]. A renamed column is renamed in the keys,
+  /// foreign keys and indexes that use it.
+  void updateItem(StructureNode node, StructureItem item) {
+    final table = state.edited;
+    if (table == null) return;
+    final items = [...table.itemsOf(node.kind)];
+    final old = items[node.index];
+    items[node.index] = item;
+    var edited = table.withItems(node.kind, items);
+    if (old is ColumnDef && item is ColumnDef && old.name != item.name) {
+      edited = edited.withColumnReferencesRenamed({old.name: item.name});
+    }
+    _edit(edited);
+  }
+
+  /// Adds a new item of [kind] after the selected one of that kind, or at
+  /// the end, and selects it.
+  void add(StructureKind kind) {
+    final table = state.edited;
+    if (table == null) return;
+    final dialect = state.dialect;
+    final column = switch (state.selectedItem) {
+      ColumnDef(:final name) => name,
+      _ => null,
+    };
+    final item = switch (kind) {
+      StructureKind.column => ColumnDef(
+        name: dialect.defaultName(table, kind),
+        type: dialect.dataTypes.first,
+      ),
+      StructureKind.key when table.primaryKey == null => KeyDef(
+        name: dialect.defaultName(table, kind, base: 'pk'),
+        primary: true,
+        columns: [?column],
+      ),
+      StructureKind.key => KeyDef(
+        name: dialect.defaultName(table, kind, base: '${column ?? 'key'}_key'),
+        columns: [?column],
+      ),
+      StructureKind.foreignKey => ForeignKeyDef(
+        name: dialect.defaultName(table, kind, base: '${column ?? 'fk'}_fk'),
+        columns: [?column],
+      ),
+      StructureKind.tableIndex => IndexDef(
+        name: dialect.defaultName(
+          table,
+          kind,
+          base: '${column ?? 'index'}_index',
+        ),
+        columns: [?column],
+      ),
+      StructureKind.check => CheckDef(name: dialect.defaultName(table, kind)),
+      StructureKind.trigger => TriggerDef(
+        name: dialect.defaultName(table, kind),
+      ),
+    };
+    final items = [...table.itemsOf(kind)];
+    final index = switch (state.selected) {
+      (kind: final k, :final index) when k == kind => index + 1,
+      _ => items.length,
+    };
+    items.insert(index, item);
+    _edit(
+      table.withItems(kind, items),
+      selected: () => (kind: kind, index: index),
+    );
+  }
+
+  /// Removes the selected item; its neighbour is selected.
+  void removeSelected() {
+    final table = state.edited;
+    final node = state.selected;
+    if (table == null || node == null) return;
+    final items = [...table.itemsOf(node.kind)]..removeAt(node.index);
+    _edit(
+      table.withItems(node.kind, items),
+      selected: () => items.isEmpty
+          ? null
+          : (kind: node.kind, index: node.index.clamp(0, items.length - 1)),
+    );
+  }
+
+  /// Adds a copy of the selected item after it, under a free name.
+  void duplicateSelected() {
+    final table = state.edited;
+    final node = state.selected;
+    final item = state.selectedItem;
+    if (table == null || node == null || item == null) return;
+    final copy = item
+        .withOrigin(null)
+        .renamed(
+          state.dialect.defaultName(
+            table,
+            node.kind,
+            base: item.name.isEmpty ? null : item.name,
+          ),
+        );
+    final items = [...table.itemsOf(node.kind)]..insert(node.index + 1, copy);
+    _edit(
+      table.withItems(node.kind, items),
+      selected: () => (kind: node.kind, index: node.index + 1),
+    );
+  }
+
+  /// Moves the selected item [offset] places among its kind.
+  void moveSelected(int offset) {
+    final table = state.edited;
+    final node = state.selected;
+    if (table == null || node == null) return;
+    final items = [...table.itemsOf(node.kind)];
+    final to = node.index + offset;
+    if (to < 0 || to >= items.length) return;
+    items.insert(to, items.removeAt(node.index));
+    _edit(
+      table.withItems(node.kind, items),
+      selected: () => (kind: node.kind, index: to),
+    );
+  }
+
+  /// Drops the changes.
+  void reset() {
+    final original = state.original;
+    if (original == null) return;
+    final selected = state.selected;
+    state = state.copyWith(
+      edited: () => original,
+      statements: const [],
+      applyError: () => null,
+      selected: () =>
+          selected != null &&
+              selected.index < original.itemsOf(selected.kind).length
+          ? selected
+          : null,
+    );
+  }
+
+  /// Runs the statements over the tab's own connection, then reads the
+  /// table again. Where DDL is transactional they run in one transaction,
+  /// which a failure rolls back.
+  Future<void> apply() async {
+    final original = state.original;
+    final edited = state.edited;
+    if (original == null || edited == null || !state.hasChanges) return;
+    if (state.applying) return;
+    final tab = _tab;
+    state = state.copyWith(applying: true, applyError: () => null);
+    final query = ref.read(queryTabProvider(tabId).notifier);
+    if (!ref.read(queryTabProvider(tabId)).connected) {
+      await query.open(tab.profile);
+      if (!ref.mounted) return;
+      final opened = ref.read(queryTabProvider(tabId));
+      if (!opened.connected) {
+        state = state.copyWith(
+          applying: false,
+          applyError: () =>
+              StructureConnectFailed(opened.openError ?? 'not connected'),
+        );
+        return;
+      }
+    }
+    final script = state.script;
+    final transaction = state.dialect.transactionalDdl;
+    try {
+      await query.execute([
+        if (transaction) 'BEGIN',
+        script,
+        if (transaction) 'COMMIT',
+      ]);
+    } on SqlError catch (e) {
+      if (transaction) {
+        try {
+          await query.execute(const ['ROLLBACK']);
+        } on SqlError {
+          // The transaction may not have started.
+        }
+      }
+      if (ref.mounted) {
+        state = state.copyWith(
+          applying: false,
+          applyError: () => StructureStatementFailed(e),
+        );
+      }
+      return;
+    }
+    if (!ref.mounted) return;
+    _refreshSchema(tab, original, edited);
+    final target = _renamedTarget(tab.target, original, edited);
+    if (edited.name != tab.table || target != tab.target) {
+      ref
+          .read(workspaceProvider.notifier)
+          .retargetStructure(tabId, table: edited.name, target: target);
+    }
+    state = state.copyWith(applying: false);
+    await _load(keep: state.selected);
+  }
+
+  /// Tells the tree and the tabs that show the table that it changed.
+  void _refreshSchema(
+    StructureTab tab,
+    TableStructure original,
+    TableStructure edited,
+  ) {
+    final profileId = tab.profile.id;
+    for (final name in {original.name, edited.name}) {
+      final table = (profileId: profileId, schema: tab.schema, table: name);
+      ref.invalidate(tableDetailsProvider(table));
+      ref.invalidate(tableDdlProvider(table));
+      ref.read(tableWritesProvider(table).notifier).wrote();
+    }
+    if (original.name != edited.name) {
+      ref.invalidate(
+        schemaObjectsProvider((profileId: profileId, schema: tab.schema)),
+      );
+    }
+  }
+
+  /// What [target] is called after the changes: the item it named may
+  /// have been renamed, or removed (then the tab is the table's).
+  static StructureTarget? _renamedTarget(
+    StructureTarget? target,
+    TableStructure original,
+    TableStructure edited,
+  ) {
+    if (target == null) return null;
+    final item = original
+        .itemsOf(target.kind)
+        .where((i) => i.name == target.name)
+        .firstOrNull;
+    final origin = item?.origin;
+    if (origin == null) return target;
+    final now = edited.byOrigin<StructureItem>(target.kind, origin);
+    return now == null ? null : (kind: target.kind, name: now.name);
+  }
+}

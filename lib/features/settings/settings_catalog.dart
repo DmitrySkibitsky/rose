@@ -1,0 +1,496 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_theme.dart';
+import '../../app/choice_menu.dart';
+import '../../app/controls.dart';
+import '../../app/system_fonts.dart';
+import '../../app/ui_scale.dart';
+import '../../l10n/l10n.dart';
+import '../../state/color_themes.dart';
+import '../../state/keymap.dart';
+import '../../state/settings.dart';
+import '../query/result_panel.dart';
+import 'font_choice.dart';
+import 'keymap_settings.dart';
+
+/// The groups the settings page lists on its left.
+enum SettingsCategory {
+  appearance(Icons.palette_outlined),
+  tabs(Icons.tab_outlined),
+  dataViews(Icons.grid_on_outlined),
+  editor(Icons.code),
+  keymap(Icons.keyboard_outlined);
+
+  const SettingsCategory(this.icon);
+
+  final IconData icon;
+
+  String label(AppLocalizations l) => switch (this) {
+    appearance => l.settingsCategoryAppearance,
+    tabs => l.settingsCategoryTabs,
+    dataViews => l.settingsCategoryDataViews,
+    editor => l.settingsCategoryEditor,
+    keymap => l.settingsCategoryKeymap,
+  };
+}
+
+/// One setting as the settings page shows and finds it, in one language.
+class SettingEntry {
+  const SettingEntry({
+    required this.category,
+    required this.title,
+    required this.description,
+    required this.options,
+    required this.keywords,
+    required this.control,
+    this.command,
+  });
+
+  final SettingsCategory category;
+  final String title;
+  final String description;
+
+  /// The values the control offers, as it shows them: a search for "dark"
+  /// finds the theme.
+  final List<String> options;
+
+  /// Words that find the setting without being shown: "zoom" finds the
+  /// interface scale.
+  final List<String> keywords;
+
+  /// Shows [settings]' value and passes a changed copy to [update].
+  final Widget Function(AppSettings settings, ValueChanged<AppSettings> update)
+  control;
+
+  /// The command whose shortcuts the entry edits.
+  final Command? command;
+
+  /// Whether every word of [query] occurs in the category, title,
+  /// description, options or keywords of this entry or of [alsoIn] (the
+  /// same setting in another language), ignoring case. An empty query
+  /// matches.
+  bool matches(String query, AppLocalizations l, {SettingEntry? alsoIn}) {
+    final words = searchWords(query);
+    if (words.isEmpty) return true;
+    final text = [
+      ..._searchText(l),
+      if (alsoIn != null) ...alsoIn._searchText(englishStrings),
+    ].join('\n').toLowerCase();
+    return words.every(text.contains);
+  }
+
+  List<String> _searchText(AppLocalizations l) => [
+    category.label(l),
+    title,
+    description,
+    ...options,
+    ...keywords,
+  ];
+}
+
+/// The lowercase words of a settings search.
+List<String> searchWords(String query) => query
+    .toLowerCase()
+    .split(RegExp(r'\s+'))
+    .where((w) => w.isNotEmpty)
+    .toList();
+
+/// The comma-separated search words of a translation.
+List<String> _words(String keywords) => [
+  for (final w in keywords.split(','))
+    if (w.trim().isNotEmpty) w.trim(),
+];
+
+const rowHeights = [22.0, 24.0, 26.0, 28.0, 32.0, 36.0];
+
+String _percent(double scale) => '${(scale * 100).round()}%';
+
+String _pageSize(AppLocalizations l, int? rows) =>
+    rows == null ? l.pageSizeAll : groupDigits(rows);
+
+/// The settings found by [query], in the language of [l]. A word matches in
+/// that language or in English: the English names of settings and values
+/// find them in any language. The commands' entries show and find their
+/// shortcuts in [keymap].
+List<SettingEntry> findSettings(
+  String query,
+  AppLocalizations l, [
+  Keymap keymap = const Keymap(),
+]) {
+  final shown = settingEntries(l, keymap);
+  final english = settingEntries(englishStrings, keymap);
+  return [
+    for (final (i, e) in shown.indexed)
+      if (e.matches(query, l, alsoIn: english[i])) e,
+  ];
+}
+
+/// The commands bound to [combo] in [keymap], as entries of the settings
+/// in the language of [l].
+List<SettingEntry> findShortcut(
+  KeyCombo combo,
+  AppLocalizations l,
+  Keymap keymap,
+) => [
+  for (final e in settingEntries(l, keymap))
+    if (e.command case final command? when keymap.of(command).contains(combo))
+      e,
+];
+
+/// Every setting in the language of [l], in the order the page shows them,
+/// with the shortcuts of [keymap].
+List<SettingEntry> settingEntries(
+  AppLocalizations l, [
+  Keymap keymap = const Keymap(),
+]) {
+  final cached = _entries[l.localeName];
+  if (cached != null && cached.$1 == keymap) return cached.$2;
+  final entries = _build(l, keymap);
+  _entries[l.localeName] = (keymap, entries);
+  return entries;
+}
+
+final _entries = <String, (Keymap, List<SettingEntry>)>{};
+
+List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: l.settingLanguageTitle,
+    description: l.settingLanguageDescription,
+    options: [
+      for (final language in AppLanguage.values)
+        language.nativeName ?? l.systemDefault,
+    ],
+    keywords: _words(l.settingLanguageKeywords),
+    control: (settings, update) => SelectBox<AppLanguage>(
+      value: settings.language,
+      choices: [
+        for (final language in AppLanguage.values)
+          Choice(
+            language,
+            language.nativeName ?? l.systemDefault,
+            // The language's name in English and in the interface's.
+            alsoMatches: '${language.name} ${englishStrings.systemDefault}',
+          ),
+      ],
+      onChanged: (v) => update(settings.copyWith(language: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: l.settingThemeTitle,
+    description: l.settingThemeDescription,
+    options: [for (final mode in ThemeMode.values) _themeLabel(l, mode)],
+    keywords: _words(l.settingThemeKeywords),
+    control: (settings, update) => SegmentedButton<ThemeMode>(
+      showSelectedIcon: false,
+      segments: [
+        for (final mode in ThemeMode.values)
+          ButtonSegment(value: mode, label: Text(_themeLabel(l, mode))),
+      ],
+      selected: {settings.themeMode},
+      onSelectionChanged: (s) => update(settings.copyWith(themeMode: s.single)),
+    ),
+  ),
+  for (final brightness in const [Brightness.light, Brightness.dark])
+    SettingEntry(
+      category: SettingsCategory.appearance,
+      title: switch (brightness) {
+        Brightness.light => l.settingLightSchemeTitle,
+        Brightness.dark => l.settingDarkSchemeTitle,
+      },
+      description: switch (brightness) {
+        Brightness.light => l.settingLightSchemeDescription,
+        Brightness.dark => l.settingDarkSchemeDescription,
+      },
+      options: [for (final t in ColorTheme.of(brightness)) t.label],
+      keywords: _words(l.settingSchemeKeywords),
+      control: (settings, update) => _ColorThemeChoice(
+        brightness: brightness,
+        value: switch (brightness) {
+          Brightness.light => settings.lightColorTheme,
+          Brightness.dark => settings.darkColorTheme,
+        },
+        onChanged: (t) => update(switch (brightness) {
+          Brightness.light => settings.copyWith(lightColorTheme: t),
+          Brightness.dark => settings.copyWith(darkColorTheme: t),
+        }),
+      ),
+    ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: l.settingHighContrastTitle,
+    description: l.settingHighContrastDescription,
+    options: const [],
+    keywords: _words(l.settingHighContrastKeywords),
+    control: (settings, update) => Switch(
+      value: settings.highContrast,
+      onChanged: (v) => update(settings.copyWith(highContrast: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: l.settingInterfaceFontTitle,
+    description: l.settingInterfaceFontDescription,
+    options: [l.systemDefault],
+    keywords: _words(l.settingFontKeywords),
+    control: (settings, update) => _FontSetting(
+      value: settings.interfaceFont,
+      system: (fonts) => fonts.interface,
+      onChanged: (f) => update(settings.copyWith(interfaceFont: () => f)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: l.settingInterfaceFontSizeTitle,
+    description: l.settingInterfaceFontSizeDescription(
+      AppSettings.minFontSize,
+      AppSettings.maxFontSize,
+    ),
+    options: const [],
+    keywords: _words(l.settingFontSizeKeywords),
+    control: (settings, update) => NumberBox(
+      value: settings.uiFontSize.round(),
+      min: AppSettings.minFontSize,
+      max: AppSettings.maxFontSize,
+      onChanged: (v) => update(settings.copyWith(uiFontSize: v.toDouble())),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.appearance,
+    title: l.settingInterfaceScaleTitle,
+    description: switch ((
+      keymap.primary(Command.zoomIn),
+      keymap.primary(Command.zoomOut),
+      keymap.primary(Command.zoomReset),
+    )) {
+      (final zoomIn?, final zoomOut?, final reset?) =>
+        l.settingInterfaceScaleDescriptionWithKeys(
+          zoomIn.label,
+          zoomOut.label,
+          reset.label,
+        ),
+      _ => l.settingInterfaceScaleDescription,
+    },
+    options: [for (final s in UiScale.steps) _percent(s)],
+    keywords: _words(l.settingInterfaceScaleKeywords),
+    control: (settings, update) => SelectBox<double>(
+      value: UiScale.steps.contains(settings.uiScale) ? settings.uiScale : null,
+      choices: [for (final s in UiScale.steps) Choice(s, _percent(s))],
+      onChanged: (v) => update(settings.copyWith(uiScale: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.tabs,
+    title: l.settingTabPlacementTitle,
+    description: l.settingTabPlacementDescription,
+    options: [for (final p in TabPlacement.values) _placementLabel(l, p)],
+    keywords: _words(l.settingTabPlacementKeywords),
+    control: (settings, update) => SegmentedButton<TabPlacement>(
+      showSelectedIcon: false,
+      segments: [
+        for (final p in TabPlacement.values)
+          ButtonSegment(value: p, label: Text(_placementLabel(l, p))),
+      ],
+      selected: {settings.tabPlacement},
+      onSelectionChanged: (s) =>
+          update(settings.copyWith(tabPlacement: s.single)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: l.settingGridFontTitle,
+    description: l.settingGridFontDescription,
+    options: [l.systemDefault],
+    keywords: [
+      ..._words(l.settingFontKeywords),
+      ..._words(l.settingGridFontKeywords),
+    ],
+    control: (settings, update) => _FontSetting(
+      value: settings.gridFont,
+      system: (fonts) => fonts.interface,
+      onChanged: (f) => update(settings.copyWith(gridFont: () => f)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: l.settingGridFontSizeTitle,
+    description: l.settingGridFontSizeDescription(
+      AppSettings.minFontSize,
+      AppSettings.maxFontSize,
+    ),
+    options: const [],
+    keywords: _words(l.settingFontSizeKeywords),
+    control: (settings, update) => NumberBox(
+      value: settings.fontSize.round(),
+      min: AppSettings.minFontSize,
+      max: AppSettings.maxFontSize,
+      onChanged: (v) => update(settings.copyWith(fontSize: v.toDouble())),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: l.settingRowHeightTitle,
+    description: l.settingRowHeightDescription,
+    options: [for (final v in rowHeights) '${v.round()}'],
+    keywords: _words(l.settingRowHeightKeywords),
+    control: (settings, update) => _NumberChoice(
+      value: settings.rowHeight,
+      values: rowHeights,
+      onChanged: (v) => update(settings.copyWith(rowHeight: v)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.dataViews,
+    title: l.settingPageSizeTitle,
+    description: l.settingPageSizeDescription,
+    options: [for (final rows in AppSettings.pageSizes) _pageSize(l, rows)],
+    keywords: _words(l.settingPageSizeKeywords),
+    control: (settings, update) => SelectBox<int?>(
+      value: settings.pageSize,
+      choices: [
+        for (final rows in AppSettings.pageSizes)
+          Choice(rows, _pageSize(l, rows)),
+      ],
+      onChanged: (rows) => update(settings.copyWith(pageSize: () => rows)),
+    ),
+  ),
+  SettingEntry(
+    category: SettingsCategory.editor,
+    title: l.settingEditorFontTitle,
+    description: l.settingEditorFontDescription,
+    options: [l.systemDefault],
+    keywords: [
+      ..._words(l.settingFontKeywords),
+      ..._words(l.settingEditorFontKeywords),
+    ],
+    control: (settings, update) => _FontSetting(
+      value: settings.editorFont,
+      system: (fonts) => fonts.monospace ?? AppFonts.monospace,
+      onChanged: (f) => update(settings.copyWith(editorFont: () => f)),
+    ),
+  ),
+  for (final command in Command.values)
+    SettingEntry(
+      category: SettingsCategory.keymap,
+      title: commandTitle(l, command),
+      description: commandDescription(l, command),
+      options: [for (final combo in keymap.of(command)) combo.label],
+      keywords: _words(l.keymapKeywords),
+      command: command,
+      control: (settings, update) => CommandShortcuts(
+        command: command,
+        keymap: settings.keymap,
+        onChanged: (k) => update(settings.copyWith(keymap: k)),
+      ),
+    ),
+];
+
+/// A [FontChoice] that names the family the system's stands for.
+class _FontSetting extends ConsumerWidget {
+  const _FontSetting({
+    required this.value,
+    required this.system,
+    required this.onChanged,
+  });
+
+  final String? value;
+  final String? Function(SystemFonts fonts) system;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FontChoice(
+    value: value,
+    system: system(ref.watch(systemFontsProvider)),
+    onChanged: onChanged,
+  );
+}
+
+String _themeLabel(AppLocalizations l, ThemeMode mode) => switch (mode) {
+  ThemeMode.system => l.themeModeSystem,
+  ThemeMode.light => l.themeModeLight,
+  ThemeMode.dark => l.themeModeDark,
+};
+
+String _placementLabel(AppLocalizations l, TabPlacement placement) =>
+    switch (placement) {
+      TabPlacement.top => l.tabPlacementTop,
+      TabPlacement.right => l.tabPlacementRight,
+    };
+
+/// The colour schemes for [brightness], each with a sample of its colours.
+class _ColorThemeChoice extends StatelessWidget {
+  const _ColorThemeChoice({
+    required this.brightness,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Brightness brightness;
+  final ColorTheme value;
+  final ValueChanged<ColorTheme> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SelectBox<ColorTheme>(
+    value: value,
+    choices: [
+      for (final t in ColorTheme.of(brightness))
+        Choice(t, t.label, leading: _PaletteSample(t.palette)),
+    ],
+    onChanged: onChanged,
+  );
+}
+
+/// A scheme's background with dots of its accent and syntax colours.
+class _PaletteSample extends StatelessWidget {
+  const _PaletteSample(this.palette);
+
+  final Palette palette;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+    decoration: BoxDecoration(
+      color: palette.background,
+      border: Border.all(color: palette.border),
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        for (final color in [
+          palette.accent,
+          palette.keyword,
+          palette.string,
+          palette.number,
+        ])
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+      ],
+    ),
+  );
+}
+
+class _NumberChoice extends StatelessWidget {
+  const _NumberChoice({
+    required this.value,
+    required this.values,
+    required this.onChanged,
+  });
+
+  final double value;
+  final List<double> values;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SelectBox<double>(
+    value: values.contains(value) ? value : null,
+    choices: [for (final v in values) Choice(v, '${v.round()}')],
+    onChanged: onChanged,
+  );
+}

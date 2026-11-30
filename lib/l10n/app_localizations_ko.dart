@@ -1,0 +1,1308 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Korean (`ko`).
+class AppLocalizationsKo extends AppLocalizations {
+  AppLocalizationsKo([String locale = 'ko']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => '모양';
+
+  @override
+  String get settingsCategoryTabs => '탭';
+
+  @override
+  String get settingsCategoryDataViews => '데이터 뷰';
+
+  @override
+  String get settingsCategoryEditor => 'SQL 편집기';
+
+  @override
+  String get systemDefault => '시스템 기본값';
+
+  @override
+  String get settingLanguageTitle => '언어';
+
+  @override
+  String get settingLanguageDescription =>
+      '인터페이스 언어입니다. 시스템 기본값은 데스크톱의 언어를 따릅니다.';
+
+  @override
+  String get settingLanguageKeywords => '언어, 로캘, 번역, 지역화, 한국어';
+
+  @override
+  String get settingThemeTitle => '테마';
+
+  @override
+  String get settingThemeDescription => '라이트 또는 다크 색상, 또는 시스템 설정을 따릅니다.';
+
+  @override
+  String get settingThemeKeywords => '색, 색상, 다크 모드, 어두운, 야간';
+
+  @override
+  String get themeModeSystem => '시스템';
+
+  @override
+  String get themeModeLight => '라이트';
+
+  @override
+  String get themeModeDark => '다크';
+
+  @override
+  String get settingLightSchemeTitle => '라이트 색 구성표';
+
+  @override
+  String get settingLightSchemeDescription =>
+      '라이트 테마에서 인터페이스, 데이터 그리드, SQL 편집기의 색상입니다.';
+
+  @override
+  String get settingDarkSchemeTitle => '다크 색 구성표';
+
+  @override
+  String get settingDarkSchemeDescription =>
+      '다크 테마에서 인터페이스, 데이터 그리드, SQL 편집기의 색상입니다.';
+
+  @override
+  String get settingSchemeKeywords => '색, 색상, 팔레트, 구문, 강조';
+
+  @override
+  String get settingHighContrastTitle => '고대비';
+
+  @override
+  String get settingHighContrastDescription =>
+      '어느 색 구성표에서든 텍스트, 선, 구문 색상의 대비를 높입니다.';
+
+  @override
+  String get settingHighContrastKeywords => '대비, 접근성, 가독성, 색상';
+
+  @override
+  String get settingInterfaceFontTitle => '인터페이스 글꼴';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      '패널, 탭, 메뉴, 대화 상자. 시스템 기본값은 데스크톱의 인터페이스 글꼴입니다.';
+
+  @override
+  String get settingFontKeywords => '글꼴, 폰트, 서체, 텍스트';
+
+  @override
+  String get settingInterfaceFontSizeTitle => '인터페이스 글꼴 크기';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return '패널, 탭, 메뉴, 대화 상자($min~$max). 테이블과 SQL 편집기는 따로 설정합니다.';
+  }
+
+  @override
+  String get settingFontSizeKeywords => '글자 크기, 폰트 크기, 포인트, 크게, 작게';
+
+  @override
+  String get settingInterfaceScaleTitle => '인터페이스 배율';
+
+  @override
+  String get settingInterfaceScaleDescription => '전체 인터페이스의 크기입니다.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return '전체 인터페이스의 크기입니다. $zoomIn 및 $zoomOut 키로 확대/축소하고 $reset 키로 초기화합니다.';
+  }
+
+  @override
+  String get settingInterfaceScaleKeywords => '확대, 축소, 줌, 배율, 크기';
+
+  @override
+  String get settingTabPlacementTitle => '탭 위치';
+
+  @override
+  String get settingTabPlacementDescription =>
+      '열린 탭 위에 탭을 한 줄로 표시하거나, 오른쪽에 크기를 조절할 수 있는 열로 표시합니다.';
+
+  @override
+  String get settingTabPlacementKeywords => '위치, 배치, 레이아웃, 세로, 가로';
+
+  @override
+  String get tabPlacementTop => '위쪽';
+
+  @override
+  String get tabPlacementRight => '오른쪽';
+
+  @override
+  String get settingGridFontTitle => '글꼴';
+
+  @override
+  String get settingGridFontDescription =>
+      '데이터 그리드의 텍스트. 시스템 기본값은 데스크톱의 인터페이스 글꼴입니다.';
+
+  @override
+  String get settingGridFontKeywords => '그리드, 테이블, 표';
+
+  @override
+  String get settingGridFontSizeTitle => '글꼴 크기';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return '데이터 그리드의 텍스트($min~$max). SQL 편집기는 1포인트 더 큽니다.';
+  }
+
+  @override
+  String get settingRowHeightTitle => '행 높이';
+
+  @override
+  String get settingRowHeightDescription =>
+      '데이터 그리드 행의 높이(논리 픽셀). 글꼴 크기에 필요한 높이보다 낮아지지 않습니다.';
+
+  @override
+  String get settingRowHeightKeywords => '행, 줄, 간격, 밀도, 촘촘';
+
+  @override
+  String get settingPageSizeTitle => '페이지 크기';
+
+  @override
+  String get settingPageSizeDescription =>
+      '쿼리가 일시 중지하기 전에 가져오는 행 수. 테이블 탭에서 따로 정할 수 있습니다.';
+
+  @override
+  String get settingPageSizeKeywords => '제한, 가져오기, 페이지, 페이징, 결과';
+
+  @override
+  String get pageSizeAll => '전체';
+
+  @override
+  String get settingEditorFontTitle => '글꼴';
+
+  @override
+  String get settingEditorFontDescription =>
+      'SQL 편집기 및 다른 곳의 SQL(필터, DDL, 값). 시스템 기본값은 데스크톱의 고정폭 글꼴입니다.';
+
+  @override
+  String get settingEditorFontKeywords => '콘솔, 코드, 고정폭, 모노스페이스';
+
+  @override
+  String settingsNoMatch(String query) {
+    return '\"$query\"와(과) 일치하는 설정이 없습니다';
+  }
+
+  @override
+  String get settingsSearchHint => '설정 검색';
+
+  @override
+  String get clearSearchTooltip => '지우기 (Esc)';
+
+  @override
+  String get fontSearchHint => '글꼴 검색';
+
+  @override
+  String get fontListFailed => '설치된 글꼴 목록을 가져올 수 없습니다.';
+
+  @override
+  String get fontNoMatch => '일치하는 글꼴이 없습니다.';
+
+  @override
+  String get tabSearchHint => '탭 검색';
+
+  @override
+  String get noTabsHint => '데이터 소스를 더블 클릭하면 콘솔이, 테이블을 더블 클릭하면 데이터가 열립니다';
+
+  @override
+  String get settingsButtonTooltip => '설정';
+
+  @override
+  String get hideExplorerTooltip => '데이터베이스 트리 숨기기';
+
+  @override
+  String get showExplorerTooltip => '데이터베이스 트리 표시';
+
+  @override
+  String get hideTabColumnTooltip => '탭 숨기기';
+
+  @override
+  String get showTabColumnTooltip => '탭 표시';
+
+  @override
+  String get allTabsTooltip => '모든 탭';
+
+  @override
+  String get noMatchingTabs => '일치하는 탭이 없습니다';
+
+  @override
+  String get closeTabTooltip => '닫기';
+
+  @override
+  String get numberSmaller => '줄이기';
+
+  @override
+  String get numberLarger => '늘리기';
+
+  @override
+  String get fileTypeAll => '모든 파일';
+
+  @override
+  String get fileTypeSqlite => 'SQLite 데이터베이스';
+
+  @override
+  String get cancel => '취소';
+
+  @override
+  String get close => '닫기';
+
+  @override
+  String get copy => '복사';
+
+  @override
+  String get save => '저장';
+
+  @override
+  String get search => '검색';
+
+  @override
+  String get renameDataSourceTitle => '데이터 소스 이름 바꾸기';
+
+  @override
+  String get rename => '이름 바꾸기';
+
+  @override
+  String get addDataSourceTooltip => '데이터 소스 추가';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return '$driver 파일…';
+  }
+
+  @override
+  String get openSqliteFile => 'SQLite 파일 열기…';
+
+  @override
+  String get treeSearchHint => '데이터베이스 검색';
+
+  @override
+  String get treeNoTables => '테이블 없음';
+
+  @override
+  String get treeTables => '테이블';
+
+  @override
+  String get treeViews => '뷰';
+
+  @override
+  String get treeRoutines => '루틴';
+
+  @override
+  String get treeIndexes => '인덱스';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => '고유';
+
+  @override
+  String get loading => '로드 중…';
+
+  @override
+  String get chooseSchemasTooltip => '표시할 스키마 선택';
+
+  @override
+  String get chooseDatabasesTooltip => '표시할 데이터베이스 선택';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown / $all';
+  }
+
+  @override
+  String get actionOpenConsole => '콘솔 열기';
+
+  @override
+  String get actionRefresh => '새로 고침';
+
+  @override
+  String get actionEdit => '편집…';
+
+  @override
+  String get actionRename => '이름 바꾸기…';
+
+  @override
+  String get actionRemove => '제거';
+
+  @override
+  String get actionOpenData => '데이터 열기';
+
+  @override
+  String get nothingFound => '찾은 항목 없음';
+
+  @override
+  String get shownSchemas => '표시할 스키마';
+
+  @override
+  String get allSchemas => '모든 스키마';
+
+  @override
+  String get shownDatabases => '표시할 데이터베이스';
+
+  @override
+  String get allDatabases => '모든 데이터베이스';
+
+  @override
+  String fillIn(String fields) {
+    return '입력 필요: $fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return '연결됨 · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return '키링에 비밀번호를 저장할 수 없습니다: $error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return '$driver 데이터 소스 편집';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return '새 $driver 데이터 소스';
+  }
+
+  @override
+  String get fieldName => '이름';
+
+  @override
+  String get fieldHost => '호스트';
+
+  @override
+  String get fieldPort => '포트';
+
+  @override
+  String get fieldDatabase => '데이터베이스';
+
+  @override
+  String get fieldUser => '사용자';
+
+  @override
+  String get fieldPassword => '비밀번호';
+
+  @override
+  String get fieldDefaultSchema => '기본 스키마';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint => '없음: 테이블 이름 앞에 데이터베이스를 붙입니다';
+
+  @override
+  String get passwordUnchangedHint => '변경 안 함';
+
+  @override
+  String get passwordInKeyring => '비밀번호는 데스크톱 키링에 보관됩니다.';
+
+  @override
+  String get testConnection => '연결 테스트';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return '$rows행 중 처음 $size개 셀을 복사했습니다: 선택 영역이 복사 한도보다 큽니다';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return '$size개 셀을 복사했습니다';
+  }
+
+  @override
+  String get connecting => '연결 중…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return '$name을(를) 열 수 없습니다: $error';
+  }
+
+  @override
+  String get running => '실행 중…';
+
+  @override
+  String get noResultSet => '쿼리가 결과 집합을 반환하지 않았습니다';
+
+  @override
+  String runQueryHint(String shortcut) {
+    return '$shortcut 키로 쿼리 실행';
+  }
+
+  @override
+  String get noRows => '행 없음';
+
+  @override
+  String get noRowsMatchFilter => '필터와 일치하는 행이 없습니다';
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '행',
+    );
+    return '$rows$_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '행',
+    );
+    return '$rows$_temp0 영향받음';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get valuePanelTooltip => '값 패널 (Shift+Enter)';
+
+  @override
+  String get viewOptionsTooltip => '보기 옵션';
+
+  @override
+  String get viewTranspose => '전치';
+
+  @override
+  String errorPosition(int line, int column) {
+    return '$line행 $column열';
+  }
+
+  @override
+  String get error => '오류';
+
+  @override
+  String errorAt(String position) {
+    return '$position에서 오류';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return '개수를 셀 수 없습니다: $error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'CSV 및 TSV 파일';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return '$path을(를) 읽을 수 없습니다: $reason';
+  }
+
+  @override
+  String get csvUnclosedQuote => '따옴표로 묶인 필드가 닫히지 않았습니다';
+
+  @override
+  String get csvQuoteInUnquotedField => '따옴표로 묶이지 않은 필드에 따옴표가 있습니다';
+
+  @override
+  String get csvTextAfterQuotedField => '따옴표로 묶인 필드 뒤에 텍스트가 있습니다';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path이(가) 비어 있습니다';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return '$table에 다음 열이 없습니다: $columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return '$row행의 필드는 $fields개이지만 헤더는 $header개입니다';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 행',
+    );
+    return '$_temp0을 추가했습니다: 제출하면 테이블에 기록됩니다';
+  }
+
+  @override
+  String get submitBeforeSorting => '행을 정렬하려면 변경 사항을 제출하거나 되돌리세요';
+
+  @override
+  String get zeroRows => '0행';
+
+  @override
+  String get ofCounting => '/ …';
+
+  @override
+  String ofTotal(String total) {
+    return '/ $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return '/ $total+';
+  }
+
+  @override
+  String get changesNotWritten => '변경 사항이 기록되지 않았습니다';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String get firstPage => '첫 페이지';
+
+  @override
+  String get previousPage => '이전 페이지';
+
+  @override
+  String get nextPage => '다음 페이지';
+
+  @override
+  String get lastPage => '마지막 페이지';
+
+  @override
+  String get pageSize => '페이지 크기';
+
+  @override
+  String get countRows => '행 수 세기';
+
+  @override
+  String get reloadTooltip => '다시 로드';
+
+  @override
+  String get autoRefresh => '자동 새로 고침';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return '$interval마다 자동 새로 고침';
+  }
+
+  @override
+  String get autoRefreshOff => '끄기';
+
+  @override
+  String everyInterval(String interval) {
+    return '$interval마다';
+  }
+
+  @override
+  String get stopTooltip => '중지';
+
+  @override
+  String get addRowTooltip => '행 추가';
+
+  @override
+  String get deleteRowsTooltip => '선택한 행 삭제 또는 복원';
+
+  @override
+  String get revertTooltip => '변경 사항 되돌리기';
+
+  @override
+  String get previewChangesTooltip => '변경 사항 미리 보기';
+
+  @override
+  String get tablePanelChanges => '변경 사항';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table 콘솔';
+  }
+
+  @override
+  String get toConsole => '콘솔로';
+
+  @override
+  String get toConsoleTooltip => '쿼리를 테이블 콘솔 끝에 추가합니다';
+
+  @override
+  String get submitTooltip => '제출';
+
+  @override
+  String get transactionAuto => 'Tx: 자동';
+
+  @override
+  String get transactionManual => 'Tx: 수동';
+
+  @override
+  String get commit => '커밋';
+
+  @override
+  String get rollback => '롤백';
+
+  @override
+  String get importTooltip => 'CSV 또는 TSV 파일에서 행 가져오기';
+
+  @override
+  String get blockedDefinitionLoading => '테이블 정의를 읽는 중…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return '테이블 정의를 읽을 수 없습니다: $error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey => '테이블에 기본 키도, 행을 찾을 수 있는 열도 없어 편집이 꺼져 있습니다.';
+
+  @override
+  String get rowsFoundByValues =>
+      '테이블에 기본 키가 없습니다: 행은 모든 값으로 찾습니다. 동일한 행 여러 개에 해당하는 변경은 거부됩니다.';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return '결과에 키 열 $columns이(가) 없습니다.';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\n한 행이 아닌 $changed개 행이 변경되므로 아무것도 기록하지 않았습니다. 읽은 후 행이 바뀌었을 수 있습니다: 다시 로드한 후 다시 시도하세요.';
+  }
+
+  @override
+  String get refusedNotConnected => '연결되지 않음';
+
+  @override
+  String get refusedQueryRunning => '쿼리가 실행 중입니다';
+
+  @override
+  String get runStatementTooltip => '캐럿 위치의 문 실행';
+
+  @override
+  String get runAllTooltip => '모든 문 실행';
+
+  @override
+  String get historyTooltip => '쿼리 기록';
+
+  @override
+  String get historyEmpty => '이 데이터 소스에서 아직 실행한 쿼리가 없습니다';
+
+  @override
+  String get historyEmptyTab => '이 탭에서 아직 실행한 쿼리가 없습니다';
+
+  @override
+  String get nothingMatches => '일치하는 항목 없음';
+
+  @override
+  String get insert => '삽입';
+
+  @override
+  String get valueTitle => '값';
+
+  @override
+  String get recordTitle => '레코드';
+
+  @override
+  String get openInValueTab => '값 탭에서 열기';
+
+  @override
+  String get selectCell => '셀을 선택하세요';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · $row행';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count자',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return '처음 $count자 표시';
+  }
+
+  @override
+  String get formatJson => 'JSON 서식 지정';
+
+  @override
+  String get rawValue => '원본';
+
+  @override
+  String cannotSave(String reason) {
+    return '저장할 수 없습니다: $reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 행',
+    );
+    return '$_temp0을 $path에 저장했습니다';
+  }
+
+  @override
+  String get export => '내보내기';
+
+  @override
+  String get exportSqlInserts => 'SQL INSERT 문';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 일치',
+      zero: '일치 항목 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip => '선택기 표시/숨기기 (Alt+Down)';
+
+  @override
+  String get pickerNow => '지금';
+
+  @override
+  String get pickerToday => '오늘';
+
+  @override
+  String get pickerCloseTooltip => '선택기를 닫고 값 입력 (Esc)';
+
+  @override
+  String get previousMonth => '이전 달';
+
+  @override
+  String get nextMonth => '다음 달';
+
+  @override
+  String get previousYear => '이전 연도';
+
+  @override
+  String get nextYear => '다음 연도';
+
+  @override
+  String get earlierYears => '더 이전 연도';
+
+  @override
+  String get laterYears => '더 이후 연도';
+
+  @override
+  String get chooseMonth => '월 선택';
+
+  @override
+  String get chooseYear => '연도 선택';
+
+  @override
+  String get settingsTabTitle => '설정';
+
+  @override
+  String get keyringDismissed => '키링 프롬프트가 닫혔습니다';
+
+  @override
+  String get defaultSchemaTag => '기본값';
+
+  @override
+  String get monospaceTag => '고정폭';
+
+  @override
+  String get settingsCategoryKeymap => '키맵';
+
+  @override
+  String get keymapKeywords => '단축키, 키보드 단축키, 핫키, 키 바인딩, 키보드';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => '▶ 버튼으로 쿼리 실행';
+
+  @override
+  String get noShortcut => '단축키 없음';
+
+  @override
+  String get addShortcutTooltip => '단축키 추가';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return '$shortcut 제거';
+  }
+
+  @override
+  String get resetShortcutsTooltip => '기본 단축키로 복원';
+
+  @override
+  String get pressShortcut => '단축키를 누르세요…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut 키에는 Ctrl, Alt 또는 Super가 필요합니다';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut 키는 이미 \"$command\"에 할당되어 있습니다.';
+  }
+
+  @override
+  String get reassignShortcut => '다시 할당';
+
+  @override
+  String get findByShortcutTooltip => '단축키로 작업 찾기';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return '$shortcut 키에 할당된 작업이 없습니다';
+  }
+
+  @override
+  String get commandOpenFileTitle => '데이터베이스 파일 열기';
+
+  @override
+  String get commandOpenFileDescription => '데이터베이스 파일을 선택해 데이터 원본으로 추가합니다.';
+
+  @override
+  String get commandNewConsoleTitle => '새 콘솔';
+
+  @override
+  String get commandNewConsoleDescription => '현재 탭의 데이터 원본에서 콘솔을 엽니다.';
+
+  @override
+  String get commandCloseTabTitle => '탭 닫기';
+
+  @override
+  String get commandCloseTabDescription => '현재 탭을 닫습니다.';
+
+  @override
+  String get commandNextTabTitle => '다음 탭';
+
+  @override
+  String get commandNextTabDescription => '다음 탭으로 전환합니다.';
+
+  @override
+  String get commandPreviousTabTitle => '이전 탭';
+
+  @override
+  String get commandPreviousTabDescription => '이전 탭으로 전환합니다.';
+
+  @override
+  String get commandRunQueryTitle => '실행';
+
+  @override
+  String get commandRunQueryDescription =>
+      '캐럿 위치의 문을 실행합니다. 테이블 탭에서는 보류 중인 변경 사항을 제출하거나 행을 다시 로드합니다.';
+
+  @override
+  String get commandRunScriptTitle => '모두 실행';
+
+  @override
+  String get commandRunScriptDescription => '콘솔의 모든 문을 실행합니다.';
+
+  @override
+  String get commandStopQueryTitle => '중지';
+
+  @override
+  String get commandStopQueryDescription => '실행 중인 쿼리를 중지합니다.';
+
+  @override
+  String get commandOpenHistoryTitle => '쿼리 기록';
+
+  @override
+  String get commandOpenHistoryDescription => '콘솔에서 실행한 쿼리를 표시합니다.';
+
+  @override
+  String get commandRefreshSchemaTitle => '데이터베이스 트리 새로 고침';
+
+  @override
+  String get commandRefreshSchemaDescription => '현재 탭 데이터 원본의 트리를 다시 로드합니다.';
+
+  @override
+  String get commandOpenSettingsTitle => '설정';
+
+  @override
+  String get commandOpenSettingsDescription => '설정을 엽니다.';
+
+  @override
+  String get commandToggleExplorerTitle => '데이터베이스 트리 숨기기/표시';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      '데이터베이스 트리를 가장자리만 남기고 숨기거나 다시 표시합니다.';
+
+  @override
+  String get commandToggleTabColumnTitle => '탭 숨기기/표시';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      '탭 열을 가장자리만 남기고 숨기거나 다시 표시합니다.';
+
+  @override
+  String get commandZoomInTitle => '확대';
+
+  @override
+  String get commandZoomInDescription => '전체 인터페이스를 크게 합니다.';
+
+  @override
+  String get commandZoomOutTitle => '축소';
+
+  @override
+  String get commandZoomOutDescription => '전체 인터페이스를 작게 합니다.';
+
+  @override
+  String get commandZoomResetTitle => '확대/축소 초기화';
+
+  @override
+  String get commandZoomResetDescription => '인터페이스를 100%로 표시합니다.';
+
+  @override
+  String get commandAddRowTitle => '행 추가';
+
+  @override
+  String get commandAddRowDescription => '편집 중인 테이블에 행을 추가합니다.';
+
+  @override
+  String get commandDeleteRowsTitle => '행 삭제';
+
+  @override
+  String get commandDeleteRowsDescription => '선택한 행을 삭제 대상으로 표시하거나 복원합니다.';
+
+  @override
+  String get commandSetNullTitle => 'NULL로 설정';
+
+  @override
+  String get commandSetNullDescription => '선택한 셀을 NULL로 설정합니다.';
+
+  @override
+  String get commandRevertChangesTitle => '변경 사항 되돌리기';
+
+  @override
+  String get commandRevertChangesDescription => '테이블의 보류 중인 변경 사항을 버립니다.';
+
+  @override
+  String get consoleOutputTab => '데이터베이스 출력';
+
+  @override
+  String get consoleHistoryTab => '기록';
+
+  @override
+  String get historyScopeTab => '이 탭';
+
+  @override
+  String get historyScopeDataSource => '전체 데이터 소스';
+
+  @override
+  String get historyScopeTooltip => '표시할 쿼리';
+
+  @override
+  String get columnMenuCopyName => '열 이름 복사';
+
+  @override
+  String get columnMenuPin => '열 고정';
+
+  @override
+  String get columnMenuUnpin => '열 고정 해제';
+
+  @override
+  String get columnMenuPinUpTo => '여기까지 열 고정';
+
+  @override
+  String get columnMenuUnpinAll => '모든 열 고정 해제';
+
+  @override
+  String get columnMenuHide => '열 숨기기';
+
+  @override
+  String get columnMenuHideOthers => '다른 열 숨기기';
+
+  @override
+  String get columnMenuShowAll => '모든 열 표시';
+
+  @override
+  String get columnMenuFitToWindow => '창에 맞게 열 조정';
+
+  @override
+  String get columnMenuResetWidths => '열 너비 초기화';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY 오름차순';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY 내림차순';
+
+  @override
+  String get tabMenuClose => '닫기';
+
+  @override
+  String get tabMenuCloseOthers => '다른 탭 닫기';
+
+  @override
+  String get tabMenuCloseAll => '모든 탭 닫기';
+
+  @override
+  String get tabMenuCloseBelow => '아래 탭 닫기';
+
+  @override
+  String get tabMenuCloseRight => '오른쪽 탭 닫기';
+
+  @override
+  String get tabMenuCopyReference => '참조 복사';
+
+  @override
+  String get tabMenuPin => '탭 고정';
+
+  @override
+  String get tabMenuUnpin => '탭 고정 해제';
+
+  @override
+  String get tabMenuReopenClosed => '닫은 탭 다시 열기';
+
+  @override
+  String get tabMenuExport => '데이터를 파일로 내보내기';
+
+  @override
+  String get unpinTabTooltip => '고정 해제';
+
+  @override
+  String get commandReopenClosedTabTitle => '닫은 탭 다시 열기';
+
+  @override
+  String get commandReopenClosedTabDescription => '마지막으로 닫은 탭을 다시 엽니다.';
+
+  @override
+  String get tabMenuUnpinAll => '모든 탭 고정 해제';
+
+  @override
+  String get actionModifyTable => '테이블 수정…';
+
+  @override
+  String get actionModifyColumn => '열 수정…';
+
+  @override
+  String get actionModifyIndex => '인덱스 수정…';
+
+  @override
+  String structureTabTitle(String name) {
+    return '$name 수정';
+  }
+
+  @override
+  String get structureFolderColumns => '열';
+
+  @override
+  String get structureFolderKeys => '키';
+
+  @override
+  String get structureFolderForeignKeys => '외래 키';
+
+  @override
+  String get structureFolderIndexes => '인덱스';
+
+  @override
+  String get structureFolderChecks => '검사';
+
+  @override
+  String get structureFolderTriggers => '트리거';
+
+  @override
+  String get structureKindColumn => '열';
+
+  @override
+  String get structureKindKey => '키';
+
+  @override
+  String get structureKindForeignKey => '외래 키';
+
+  @override
+  String get structureKindIndex => '인덱스';
+
+  @override
+  String get structureKindCheck => '검사';
+
+  @override
+  String get structureKindTrigger => '트리거';
+
+  @override
+  String get structureAdd => '추가';
+
+  @override
+  String get structureRemove => '제거';
+
+  @override
+  String get structureDuplicate => '복제';
+
+  @override
+  String get structureMoveUp => '위로 이동';
+
+  @override
+  String get structureMoveDown => '아래로 이동';
+
+  @override
+  String get structureUnnamed => '이름 없음';
+
+  @override
+  String get structureAutoIncrementTag => '자동 증가';
+
+  @override
+  String get structureName => '이름';
+
+  @override
+  String get structureComment => '주석';
+
+  @override
+  String get structureEngine => '엔진';
+
+  @override
+  String get structureCollation => '콜레이션';
+
+  @override
+  String get structureNextAutoIncrement => '다음 자동 증가 값';
+
+  @override
+  String get structureOptions => '옵션';
+
+  @override
+  String get structureDataType => '데이터 형식';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => '자동 증가';
+
+  @override
+  String get structureColumnKind => '열 종류';
+
+  @override
+  String get structureColumnKindNormal => '일반';
+
+  @override
+  String get structureColumnKindVirtual => '생성됨, 가상';
+
+  @override
+  String get structureColumnKindStored => '생성됨, 저장';
+
+  @override
+  String get structureDefault => '기본값 식';
+
+  @override
+  String get structureExpression => '식';
+
+  @override
+  String get structureHidden => '숨김';
+
+  @override
+  String get structureOnUpdate => '업데이트 시';
+
+  @override
+  String get structureColumns => '열';
+
+  @override
+  String get structurePrimaryKey => '기본 키';
+
+  @override
+  String get structureUnique => '고유';
+
+  @override
+  String get structureTargetTable => '대상 테이블';
+
+  @override
+  String get structureTargetColumns => '대상 열';
+
+  @override
+  String get structureOnDelete => '삭제 시';
+
+  @override
+  String get structureCondition => '조건';
+
+  @override
+  String get structureTiming => '타이밍';
+
+  @override
+  String get structureEvents => '이벤트';
+
+  @override
+  String get structureForEachRow => '각 행마다';
+
+  @override
+  String get structureBody => '본문';
+
+  @override
+  String get structureAddColumnTo => '열 추가';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return '$column 제거';
+  }
+
+  @override
+  String get structurePreview => '미리 보기';
+
+  @override
+  String get structureNoChanges => '변경 사항 없음';
+
+  @override
+  String get structureExecute => '실행';
+
+  @override
+  String get structureOpenInConsole => '콘솔에서 열기';
+
+  @override
+  String get structureReset => '초기화';
+
+  @override
+  String structureConnectFailed(String error) {
+    return '연결할 수 없습니다: $error';
+  }
+
+  @override
+  String get hintRequired => '필수';
+
+  @override
+  String get hintNone => '없음';
+
+  @override
+  String get hintDatabaseDefault => '데이터베이스 기본값';
+
+  @override
+  String get hintNamedByDatabase => '데이터베이스가 이름 지정';
+
+  @override
+  String get hintNoDefault => '기본값 없음';
+
+  @override
+  String get hintNoPassword => '비밀번호 없음';
+
+  @override
+  String get hintEmptyString => '빈 문자열';
+
+  @override
+  String get structureSearchHint => '구조 검색';
+}

@@ -1,0 +1,735 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_theme.dart';
+import '../../app/app_version.dart';
+import '../../app/branding.dart';
+import '../../app/choice_menu.dart';
+import '../../app/pane_toggle.dart';
+import '../../app/panel.dart';
+import '../../app/tree_view.dart';
+import '../../drivers/connection_profile.dart';
+import '../../drivers/schema.dart';
+import '../../drivers/structure/table_structure.dart';
+import '../../l10n/l10n.dart';
+import '../../state/keymap.dart';
+import '../../state/profiles.dart';
+import '../../state/schema_providers.dart';
+import '../../state/settings.dart';
+import '../../state/session.dart';
+import '../../state/workspace.dart';
+import 'schema_picker.dart';
+import 'server_source_dialog.dart';
+
+/// The database tree: saved data sources, their tables and views, and
+/// each table's columns and indexes, loaded as nodes are expanded.
+class ExplorerPanel extends ConsumerStatefulWidget {
+  const ExplorerPanel({super.key, required this.onOpenFile});
+
+  /// Asks for a database file to add (Ctrl+O).
+  final VoidCallback onOpenFile;
+
+  @override
+  ConsumerState<ExplorerPanel> createState() => _ExplorerPanelState();
+}
+
+class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
+  final Set<String> _expanded = {};
+  String? _selected;
+
+  final _tree = GlobalKey<TreeViewState>();
+  final _scroll = ScrollController();
+
+  /// Every row of the last build, in order: [TreeNode]s and messages.
+  List<TreeLine> _rows = const [];
+
+  /// The open nodes, the selection and the scroll are those of the last
+  /// session (`docs/architecture/003-state.md#session`).
+  late final TreeSessionStore _session = ref.read(treeSessionProvider);
+
+  /// The scroll of the last session, until it is reached: the rows above
+  /// it load one level at a time. Null once reached, and as soon as the
+  /// user moves through the tree.
+  TreeSession? _pendingScroll;
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = _session.load();
+    final roots = {
+      for (final profile in ref.read(profilesProvider)) _profileKey(profile),
+    };
+    // Nodes of data sources removed since are forgotten.
+    _expanded.addAll(
+      saved.expanded.where((key) => roots.contains(key.split('/').first)),
+    );
+    _selected = saved.selected;
+    if (saved.pixels > 0) _pendingScroll = saved;
+    _scroll.addListener(_saveSession);
+  }
+
+  @override
+  void dispose() {
+    // The write reads the scroll position, which goes now.
+    _session.flush();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _saveSession() => _session.schedule(_currentSession);
+
+  TreeSession _currentSession() {
+    final pending = _pendingScroll;
+    final pixels = _scroll.hasClients ? _scroll.position.pixels : 0.0;
+    final top = pending == null ? _tree.currentState?.topNode() : null;
+    return TreeSession(
+      expanded: {..._expanded},
+      selected: _selected,
+      topKey: pending != null ? pending.topKey : top?.key,
+      topOffset: pending?.topOffset ?? top?.offset ?? 0,
+      pixels: pending?.pixels ?? pixels,
+    );
+  }
+
+  /// Scrolls to [_pendingScroll] as far as the loaded rows allow; it is
+  /// reached when nothing above its row is loading any more and the list
+  /// is long enough, or when nothing loads and its row is gone.
+  void _restoreScroll() {
+    final pending = _pendingScroll;
+    final tree = _tree.currentState;
+    if (pending == null || !mounted || tree == null || !_scroll.hasClients) {
+      return;
+    }
+    final anchorTop = pending.topKey == null
+        ? null
+        : tree.topOf(pending.topKey!);
+    final anchor = anchorTop == null
+        ? -1
+        : _rows.indexWhere((r) => r is TreeNode && r.nodeKey == pending.topKey);
+    bool loading(Iterable<TreeLine> rows) =>
+        rows.any((r) => r is TreeMessage && r.isLoading);
+    final target = anchorTop == null
+        ? pending.pixels
+        : anchorTop + pending.topOffset;
+    final position = _scroll.position;
+    _scroll.jumpTo(
+      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+    final reached = anchor < 0
+        ? !loading(_rows)
+        : !loading(_rows.take(anchor)) &&
+              (target <= position.maxScrollExtent || !loading(_rows));
+    if (reached) _pendingScroll = null;
+  }
+
+  void _toggle(String key) => setState(() {
+    if (_expanded.contains(key)) {
+      _collapse(key);
+    } else {
+      _expanded.add(key);
+    }
+  });
+
+  /// Closes [key] and everything open inside it, so that opening it again
+  /// shows only its children. A node's key starts with its parent's.
+  void _collapse(String key) =>
+      _expanded.removeWhere((k) => k == key || k.startsWith('$key/'));
+
+  Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
+    final choice = await _showMenu(at, [
+      for (final action in _ProfileAction.values)
+        if (action != _ProfileAction.edit || profile.driver.isServer) action,
+    ]);
+    if (!mounted) return;
+    switch (choice) {
+      case null:
+        break;
+      case _ProfileAction.edit:
+        await showServerSourceDialog(
+          context,
+          driver: profile.driver,
+          existing: profile,
+        );
+      case _ProfileAction.console:
+        ref.read(workspaceProvider.notifier).openConsole(profile);
+      case _ProfileAction.refresh:
+        ref.invalidate(schemaConnectionProvider(profile.id));
+      case _ProfileAction.rename:
+        final name = await _askName(profile.name);
+        if (name != null) {
+          ref.read(profilesProvider.notifier).rename(profile.id, name);
+        }
+      case _ProfileAction.remove:
+        ref.read(profilesProvider.notifier).remove(profile.id);
+    }
+  }
+
+  Future<void> _objectMenu(
+    Offset at,
+    ConnectionProfile profile,
+    SchemaObject object,
+  ) async {
+    final choice = await _showMenu(at, [
+      for (final action in _ObjectAction.values)
+        if (action != _ObjectAction.modify ||
+            object.kind == SchemaObjectKind.table)
+          action,
+    ]);
+    if (!mounted) return;
+    final workspace = ref.read(workspaceProvider.notifier);
+    switch (choice) {
+      case null:
+        break;
+      case _ObjectAction.data:
+        workspace.openTable(profile, object.name, schema: object.schema);
+      case _ObjectAction.modify:
+        workspace.openStructure(profile, object.name, schema: object.schema);
+      case _ObjectAction.console:
+        workspace.openConsole(profile);
+    }
+  }
+
+  /// The menu of a table's column or index: opens the table's structure
+  /// at it.
+  Future<void> _itemMenu(
+    Offset at,
+    ConnectionProfile profile,
+    SchemaObject table,
+    StructureTarget target,
+  ) async {
+    final action = switch (target.kind) {
+      StructureKind.tableIndex => _ItemAction.modifyIndex,
+      _ => _ItemAction.modifyColumn,
+    };
+    final choice = await _showMenu(at, [action]);
+    if (!mounted || choice == null) return;
+    ref
+        .read(workspaceProvider.notifier)
+        .openStructure(
+          profile,
+          table.name,
+          schema: table.schema,
+          target: target,
+        );
+  }
+
+  /// A menu at [at], a pointer position on the screen.
+  Future<T?> _showMenu<T extends _MenuAction>(Offset at, List<T> items) async {
+    final choice = await showChoiceMenu<T>(
+      context,
+      position: at,
+      choices: [
+        for (final item in items)
+          Choice(
+            item,
+            item.label(context.l10n),
+            alsoMatches: item.label(englishStrings),
+          ),
+      ],
+    );
+    return choice?.value;
+  }
+
+  Future<String?> _askName(String current) {
+    final controller = TextEditingController(text: current);
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.renameDataSourceTitle),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(hintText: context.l10n.hintRequired),
+          onSubmitted: (v) => Navigator.of(context).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(context.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: Text(context.l10n.rename),
+          ),
+        ],
+      ),
+    ).whenComplete(controller.dispose);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profiles = ref.watch(profilesProvider);
+    final version = ref.watch(appVersionProvider);
+    final theme = Theme.of(context);
+    final rows = _rows = <TreeLine>[];
+    for (final profile in profiles) {
+      _addProfile(rows, profile);
+    }
+    _saveSession();
+    if (_pendingScroll != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
+    }
+    return ColoredBox(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Panel(
+        header: Row(
+          children: [
+            Image.asset(
+              appIconAsset,
+              height: UiFont.of(context).scale(28),
+              // The asset is much larger than the band: mipmaps keep it
+              // smooth.
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Tooltip(
+                  message: '$appName ${version.version}',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          appName,
+                          style: theme.textTheme.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (version.channel.label case final stage?) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          stage,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.outline,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            MenuButton<DriverKind>(
+              tooltip: context.l10n.addDataSourceTooltip,
+              icon: const Icon(Icons.add),
+              onSelected: (driver) => driver.isServer
+                  ? showServerSourceDialog(context, driver: driver)
+                  : widget.onOpenFile(),
+              choices: () => [
+                for (final driver in DriverKind.values)
+                  Choice(
+                    driver,
+                    driver.isServer
+                        ? context.l10n.addServerSource(driver.label)
+                        : context.l10n.addFileSource(driver.label),
+                    detail: driver.isServer
+                        ? null
+                        : ref
+                              .read(keymapProvider)
+                              .primary(Command.openFile)
+                              ?.label,
+                  ),
+              ],
+            ),
+            const PaneToggle.explorer(),
+          ],
+        ),
+        body: profiles.isEmpty
+            ? Center(
+                child: TextButton(
+                  onPressed: widget.onOpenFile,
+                  child: Text(context.l10n.openSqliteFile),
+                ),
+              )
+            : TreeView(
+                key: _tree,
+                rows: rows,
+                selected: _selected,
+                onSelected: (key) => setState(() => _selected = key),
+                searchHint: context.l10n.treeSearchHint,
+                background: theme.colorScheme.surfaceContainerLow,
+                cards: true,
+                controller: _scroll,
+                onUserMove: () => _pendingScroll = null,
+              ),
+      ),
+    );
+  }
+
+  static String _profileKey(ConnectionProfile profile) =>
+      'p:${_segment(profile.id)}';
+
+  void _addProfile(List<TreeLine> rows, ConnectionProfile profile) {
+    final key = _profileKey(profile);
+    final expanded = _expanded.contains(key);
+    // Schemas are read over the profile's schema connection, so only an
+    // expanded profile knows them.
+    final schemas = expanded ? ref.watch(schemasProvider(profile.id)) : null;
+    final choices = switch (schemas) {
+      AsyncData(:final value) => profile.schemaChoices(value),
+      _ => null,
+    };
+    final visible = choices == null ? null : profile.visibleSchemas(choices);
+    rows.add(
+      TreeNode(
+        level: 0,
+        expanded: expanded,
+        icon: profile.driver.isServer
+            ? Icons.dns_outlined
+            : Icons.storage_outlined,
+        label: profile.name,
+        trailing: choices == null || choices.isEmpty
+            ? null
+            : _SchemaCount(
+                profile: profile,
+                shown: visible!.length,
+                choices: choices,
+              ),
+        detail: profile.description,
+        nodeKey: key,
+        onToggle: () => _toggle(key),
+        onOpen: () => ref.read(workspaceProvider.notifier).openConsole(profile),
+        onSecondaryTap: (at) => _profileMenu(at, profile),
+      ),
+    );
+    if (!expanded) return;
+
+    switch (schemas) {
+      case AsyncData() when choices!.isEmpty:
+        _addObjects(rows, key, profile, null, 1);
+      case AsyncData():
+        for (final schema in visible!) {
+          final schemaKey = '$key/s:${_segment(schema)}';
+          final schemaExpanded = _expanded.contains(schemaKey);
+          rows.add(
+            TreeNode(
+              level: 1,
+              expanded: schemaExpanded,
+              icon: Icons.account_tree_outlined,
+              label: schema,
+              detail: schema == profile.defaultSchema
+                  ? context.l10n.defaultSchemaTag
+                  : null,
+              nodeKey: schemaKey,
+              onToggle: () => _toggle(schemaKey),
+            ),
+          );
+          if (schemaExpanded) {
+            _addObjects(rows, schemaKey, profile, schema, 2);
+          }
+        }
+      case AsyncError(:final error):
+        rows.add(_message(1, '$error', isError: true));
+      default:
+        rows.add(_loadingMessage(1));
+    }
+  }
+
+  void _addObjects(
+    List<TreeLine> rows,
+    String parent,
+    ConnectionProfile profile,
+    String? schema,
+    int level,
+  ) {
+    final objects = ref.watch(
+      schemaObjectsProvider((profileId: profile.id, schema: schema)),
+    );
+    switch (objects) {
+      case AsyncData(:final value):
+        final l = context.l10n;
+        // The group's key stays English: open nodes are saved by key.
+        for (final (kind, id, label) in [
+          (SchemaObjectKind.table, 'tables', l.treeTables),
+          (SchemaObjectKind.view, 'views', l.treeViews),
+          (SchemaObjectKind.routine, 'routines', l.treeRoutines),
+        ]) {
+          final group = [
+            for (final o in value)
+              if (o.kind == kind) o,
+          ];
+          if (group.isNotEmpty) {
+            _addGroup(rows, parent, profile, id, label, group, level);
+          }
+        }
+        if (value.isEmpty) rows.add(_message(level, l.treeNoTables));
+      case AsyncError(:final error):
+        rows.add(_message(level, '$error', isError: true));
+      default:
+        rows.add(_loadingMessage(level));
+    }
+  }
+
+  /// A folder of one kind of object; only kinds the schema has get one.
+  void _addGroup(
+    List<TreeLine> rows,
+    String parent,
+    ConnectionProfile profile,
+    String id,
+    String label,
+    List<SchemaObject> objects,
+    int level,
+  ) {
+    final key = '$parent/g:$id';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      TreeNode(
+        level: level,
+        expanded: expanded,
+        icon: Icons.folder_outlined,
+        label: label,
+        detail: '${objects.length}',
+        nodeKey: key,
+        onToggle: () => _toggle(key),
+      ),
+    );
+    if (!expanded) return;
+    for (final object in objects) {
+      if (object.kind == SchemaObjectKind.routine) {
+        _addRoutine(rows, key, object, level + 1);
+      } else {
+        _addObject(rows, key, profile, object, level + 1);
+      }
+    }
+  }
+
+  void _addRoutine(
+    List<TreeLine> rows,
+    String parent,
+    SchemaObject routine,
+    int level,
+  ) {
+    final key = '$parent/r:${_segment('${routine.name} ${routine.detail}')}';
+    rows.add(
+      TreeNode(
+        level: level,
+        icon: Icons.functions,
+        label: routine.name,
+        detail: routine.detail,
+        nodeKey: key,
+      ),
+    );
+  }
+
+  void _addObject(
+    List<TreeLine> rows,
+    String parent,
+    ConnectionProfile profile,
+    SchemaObject object,
+    int level,
+  ) {
+    final key = '$parent/t:${_segment(object.name)}';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      TreeNode(
+        level: level,
+        expanded: expanded,
+        icon: object.kind == SchemaObjectKind.view
+            ? Icons.visibility_outlined
+            : Icons.table_chart_outlined,
+        label: object.name,
+        nodeKey: key,
+        onToggle: () => _toggle(key),
+        onOpen: () => ref
+            .read(workspaceProvider.notifier)
+            .openTable(profile, object.name, schema: object.schema),
+        onSecondaryTap: (at) => _objectMenu(at, profile, object),
+      ),
+    );
+    if (!expanded) return;
+
+    final details = ref.watch(
+      tableDetailsProvider((
+        profileId: profile.id,
+        schema: object.schema,
+        table: object.name,
+      )),
+    );
+    switch (details) {
+      case AsyncData(:final value):
+        for (final column in value.columns) {
+          final columnKey = '$key/c:${_segment(column.name)}';
+          rows.add(
+            TreeNode(
+              level: level + 1,
+              icon: column.isPrimaryKey
+                  ? Icons.key
+                  : Icons.view_column_outlined,
+              label: column.name,
+              detail: [
+                if (column.declaredType.isNotEmpty) column.declaredType,
+                if (column.notNull) context.l10n.treeNotNull,
+              ].join(' '),
+              nodeKey: columnKey,
+              onSecondaryTap: object.kind == SchemaObjectKind.table
+                  ? (at) => _itemMenu(at, profile, object, (
+                      kind: StructureKind.column,
+                      name: column.name,
+                    ))
+                  : null,
+            ),
+          );
+        }
+        if (value.indexes.isNotEmpty) {
+          _addIndexes(
+            rows,
+            key,
+            value.indexes,
+            level + 1,
+            onMenu: object.kind == SchemaObjectKind.table
+                ? (at, index) => _itemMenu(at, profile, object, (
+                    kind: StructureKind.tableIndex,
+                    name: index.name,
+                  ))
+                : null,
+          );
+        }
+      case AsyncError(:final error):
+        rows.add(_message(level + 1, '$error', isError: true));
+      default:
+        rows.add(_loadingMessage(level + 1));
+    }
+  }
+
+  void _addIndexes(
+    List<TreeLine> rows,
+    String tableKey,
+    List<IndexInfo> indexes,
+    int level, {
+    void Function(Offset at, IndexInfo index)? onMenu,
+  }) {
+    final key = '$tableKey/indexes';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      TreeNode(
+        level: level,
+        expanded: expanded,
+        icon: Icons.folder_outlined,
+        label: context.l10n.treeIndexes,
+        detail: '${indexes.length}',
+        nodeKey: key,
+        onToggle: () => _toggle(key),
+      ),
+    );
+    if (!expanded) return;
+    for (final index in indexes) {
+      final indexKey = '$key/i:${_segment(index.name)}';
+      rows.add(
+        TreeNode(
+          level: level + 1,
+          icon: Icons.bolt_outlined,
+          label: index.name,
+          detail:
+              '(${index.columns.join(', ')})'
+              '${index.unique ? ' ${context.l10n.treeUniqueIndex}' : ''}',
+          nodeKey: indexKey,
+          onSecondaryTap: onMenu == null ? null : (at) => onMenu(at, index),
+        ),
+      );
+    }
+  }
+
+  TreeLine _message(int level, String text, {bool isError = false}) =>
+      TreeMessage(text, level: level, isError: isError);
+
+  TreeLine _loadingMessage(int level) =>
+      TreeMessage(context.l10n.loading, level: level, isLoading: true);
+}
+
+/// "shown of all" schemas next to a data source; a click opens the picker.
+class _SchemaCount extends StatelessWidget {
+  const _SchemaCount({
+    required this.profile,
+    required this.shown,
+    required this.choices,
+  });
+
+  final ConnectionProfile profile;
+  final int shown;
+  final List<String> choices;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    return Tooltip(
+      message: switch (profile.driver.schemaNoun) {
+        SchemaNoun.schemas => l.chooseSchemasTooltip,
+        SchemaNoun.databases => l.chooseDatabasesTooltip,
+      },
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: () => showSchemaPicker(
+          context,
+          profileId: profile.id,
+          choices: choices,
+          noun: profile.driver.schemaNoun,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Text(
+            l.shownOfAll(shown, choices.length),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An item of a context menu.
+abstract interface class _MenuAction {
+  String label(AppLocalizations l);
+}
+
+enum _ProfileAction implements _MenuAction {
+  console,
+  refresh,
+  edit,
+  rename,
+  remove;
+
+  @override
+  String label(AppLocalizations l) => switch (this) {
+    console => l.actionOpenConsole,
+    refresh => l.actionRefresh,
+    edit => l.actionEdit,
+    rename => l.actionRename,
+    remove => l.actionRemove,
+  };
+}
+
+enum _ObjectAction implements _MenuAction {
+  data,
+  modify,
+  console;
+
+  @override
+  String label(AppLocalizations l) => switch (this) {
+    data => l.actionOpenData,
+    modify => l.actionModifyTable,
+    console => l.actionOpenConsole,
+  };
+}
+
+enum _ItemAction implements _MenuAction {
+  modifyColumn,
+  modifyIndex;
+
+  @override
+  String label(AppLocalizations l) => switch (this) {
+    modifyColumn => l.actionModifyColumn,
+    modifyIndex => l.actionModifyIndex,
+  };
+}
+
+/// A name as one part of a node key: a slash in it would make the node
+/// look like a child of another.
+String _segment(String name) => Uri.encodeComponent(name);

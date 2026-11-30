@@ -1,0 +1,363 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../state/color_themes.dart';
+
+/// The app's theme in [colorTheme]'s colours. Material roles a palette does
+/// not name come from a scheme seeded with its accent.
+///
+/// Built once per scheme, size and fonts: a new but equal theme on every
+/// rebuild of the app would still differ by its [CodeColors] and rebuild
+/// every widget that reads the theme.
+///
+/// [fontSize] is the body text's size in logical pixels; other text keeps
+/// its proportion to it (see [UiFont]). The interface text is in
+/// [fonts]' interface family. [highContrast] uses [Palette.contrasted].
+ThemeData appTheme(
+  ColorTheme colorTheme, {
+  double fontSize = UiFont.base,
+  AppFonts fonts = const AppFonts(),
+  bool highContrast = false,
+}) => _themes[(colorTheme, fontSize, fonts, highContrast)] ??= _build(
+  colorTheme,
+  fontSize,
+  fonts,
+  highContrast,
+);
+
+final _themes = <(ColorTheme, double, AppFonts, bool), ThemeData>{};
+
+ThemeData _build(
+  ColorTheme colorTheme,
+  double fontSize,
+  AppFonts fonts,
+  bool highContrast,
+) {
+  final p = highContrast ? colorTheme.palette.contrasted() : colorTheme.palette;
+  final brightness = colorTheme.brightness;
+  // Dark surfaces need bigger steps to look apart.
+  final step = switch (brightness) {
+    Brightness.light => 0.025,
+    Brightness.dark => 0.05,
+  };
+  Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
+  final colors =
+      ColorScheme.fromSeed(
+        seedColor: p.accent,
+        brightness: brightness,
+        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+      ).copyWith(
+        primary: p.accent,
+        onPrimary: _onColor(p.accent),
+        primaryContainer: mix(p.background, p.accent, 0.3),
+        onPrimaryContainer: p.foreground,
+        secondaryContainer: mix(p.background, p.accent, 0.2),
+        onSecondaryContainer: p.foreground,
+        error: p.error,
+        onError: _onColor(p.error),
+        errorContainer: mix(p.background, p.error, 0.2),
+        onErrorContainer: p.foreground,
+        surface: p.background,
+        onSurface: p.foreground,
+        onSurfaceVariant: p.muted,
+        surfaceDim: p.panel,
+        surfaceBright: p.background,
+        surfaceContainerLowest: p.background,
+        surfaceContainerLow: mix(p.background, p.panel, 0.5),
+        surfaceContainer: p.panel,
+        surfaceContainerHigh: mix(p.panel, p.foreground, step),
+        surfaceContainerHighest: mix(p.panel, p.foreground, step * 2),
+        outline: mix(p.muted, p.background, 0.3),
+        outlineVariant: p.border,
+        inverseSurface: p.foreground,
+        onInverseSurface: p.background,
+        surfaceTint: p.accent,
+      );
+  final control = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(Corners.control),
+  );
+  final buttons = ButtonStyle(shape: WidgetStatePropertyAll(control));
+  OutlineInputBorder field(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Corners.control),
+        borderSide: BorderSide(color: color, width: width),
+      );
+  final menu = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(Corners.control),
+    side: BorderSide(color: colors.outlineVariant),
+  );
+  final theme = ThemeData(
+    colorScheme: colors,
+    fontFamily: fonts.interface,
+    visualDensity: VisualDensity.compact,
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: p.accent,
+      selectionColor: p.selection,
+      selectionHandleColor: p.accent,
+    ),
+    // These borders win over a field's own `border`: a field without a
+    // frame sets `enabledBorder` and `focusedBorder` to InputBorder.none.
+    inputDecorationTheme: InputDecorationThemeData(
+      border: field(colors.outlineVariant),
+      enabledBorder: field(colors.outlineVariant),
+      focusedBorder: field(colors.primary, 1.5),
+      errorBorder: field(colors.error),
+      focusedErrorBorder: field(colors.error, 1.5),
+    ),
+    textButtonTheme: TextButtonThemeData(style: buttons),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: buttons),
+    filledButtonTheme: FilledButtonThemeData(style: buttons),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: buttons),
+    iconButtonTheme: IconButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Corners.item),
+          ),
+        ),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(control),
+        side: WidgetStatePropertyAll(BorderSide(color: colors.outlineVariant)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      shape: menu,
+      color: colors.surfaceContainerLow,
+      elevation: 3,
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        shape: WidgetStatePropertyAll(menu),
+        backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLow),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.card),
+      ),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.card),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corners.item),
+      ),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: colors.inverseSurface,
+        borderRadius: BorderRadius.circular(Corners.item),
+      ),
+    ),
+    dividerTheme: DividerThemeData(color: colors.outlineVariant),
+    extensions: [CodeColors.of(p), StatusColors.of(p), UiFont(fontSize), fonts],
+  );
+  // A theme's text styles get their sizes only in Theme.of, merged from the
+  // typography's geometry; merged here first, they can be scaled.
+  TextTheme scaled(TextTheme text) => theme.typography.englishLike
+      .merge(text)
+      .apply(fontSizeFactor: fontSize / UiFont.base);
+  return theme.copyWith(
+    textTheme: scaled(theme.textTheme),
+    primaryTextTheme: scaled(theme.primaryTextTheme),
+  );
+}
+
+/// The interface's body text size. Fixed heights of rows and bars are
+/// given for the base size and grow and shrink with the text through
+/// [scale]; the data grid and the SQL editor have a font size of their own.
+@immutable
+class UiFont extends ThemeExtension<UiFont> {
+  const UiFont(this.size);
+
+  /// The body text size the theme's text styles are designed for.
+  static const base = 14.0;
+
+  /// In logical pixels.
+  final double size;
+
+  /// [height], given for the base size, at this size, in whole logical
+  /// pixels.
+  double scale(double height) => (height * size / base).roundToDouble();
+
+  /// The size in [context]'s theme; a theme without one (a test's) has the
+  /// base size.
+  static UiFont of(BuildContext context) =>
+      Theme.of(context).extension<UiFont>() ?? const UiFont(base);
+
+  @override
+  UiFont copyWith({double? size}) => UiFont(size ?? this.size);
+
+  @override
+  UiFont lerp(UiFont? other, double t) =>
+      other == null ? this : UiFont(size + (other.size - size) * t);
+}
+
+/// Font families of the interface, the data grid and SQL text (the editor,
+/// DDL, values), as the settings and the desktop pick them.
+@immutable
+class AppFonts extends ThemeExtension<AppFonts> {
+  const AppFonts({this.interface, this.grid, this.code = monospace});
+
+  /// Fontconfig's alias of the system's default monospace family.
+  static const monospace = 'monospace';
+
+  /// Null is Flutter's default family.
+  final String? interface;
+  final String? grid;
+  final String code;
+
+  /// The families in [context]'s theme; a theme without them (a test's)
+  /// has the defaults.
+  static AppFonts of(BuildContext context) =>
+      Theme.of(context).extension<AppFonts>() ?? const AppFonts();
+
+  @override
+  AppFonts copyWith({String? interface, String? grid, String? code}) =>
+      AppFonts(
+        interface: interface ?? this.interface,
+        grid: grid ?? this.grid,
+        code: code ?? this.code,
+      );
+
+  @override
+  AppFonts lerp(AppFonts? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppFonts &&
+      other.interface == interface &&
+      other.grid == grid &&
+      other.code == code;
+
+  @override
+  int get hashCode => Object.hash(interface, grid, code);
+}
+
+/// Corner radii of the interface, in logical pixels.
+abstract final class Corners {
+  /// Buttons, fields, drop-downs and menus.
+  static const control = 8.0;
+
+  /// An item of a list: a tab, a tree node, a settings category.
+  static const item = 6.0;
+
+  /// A group of rows, such as the settings of a category, and dialogs.
+  static const card = 10.0;
+}
+
+Color _onColor(Color background) =>
+    switch (ThemeData.estimateBrightnessForColor(background)) {
+      Brightness.light => Colors.black,
+      Brightness.dark => Colors.white,
+    };
+
+/// The colours of what the app tells the user, by how it went: an
+/// `Alert`'s icon, frame and tint (`lib/app/alert.dart`).
+@immutable
+class StatusColors extends ThemeExtension<StatusColors> {
+  const StatusColors({
+    required this.info,
+    required this.success,
+    required this.warning,
+    required this.error,
+  });
+
+  factory StatusColors.of(Palette p) => StatusColors(
+    info: p.accent,
+    success: p.success,
+    warning: p.warning,
+    error: p.error,
+  );
+
+  /// The colours in [context]'s theme; a theme without them (a test's)
+  /// gets the default scheme's of its brightness.
+  static StatusColors from(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<StatusColors>() ??
+        StatusColors.of(ColorTheme.defaultFor(theme.brightness).palette);
+  }
+
+  final Color info;
+  final Color success;
+  final Color warning;
+  final Color error;
+
+  @override
+  StatusColors copyWith({
+    Color? info,
+    Color? success,
+    Color? warning,
+    Color? error,
+  }) => StatusColors(
+    info: info ?? this.info,
+    success: success ?? this.success,
+    warning: warning ?? this.warning,
+    error: error ?? this.error,
+  );
+
+  @override
+  StatusColors lerp(StatusColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
+/// Syntax highlighting styles of the SQL editor and of JSON values, keyed
+/// by the highlighter's scope names.
+@immutable
+class CodeColors extends ThemeExtension<CodeColors> {
+  const CodeColors(this.styles);
+
+  factory CodeColors.of(Palette p) {
+    TextStyle c(Color color) => TextStyle(color: color);
+    return CodeColors({
+      'root': c(p.foreground),
+      'keyword': c(p.keyword),
+      'doctag': c(p.keyword),
+      'string': c(p.string),
+      'symbol': c(p.string),
+      // JSON object keys.
+      'attr': c(p.keyword),
+      'number': c(p.number),
+      'comment': TextStyle(color: p.comment, fontStyle: FontStyle.italic),
+      'built_in': c(p.function),
+      'title': c(p.function),
+      'type': c(p.type),
+      'literal': c(p.constant),
+      'variable': c(p.constant),
+      'meta': c(p.constant),
+      'operator': c(p.operator),
+    });
+  }
+
+  /// The styles in [context]'s theme; a theme without them (a test's)
+  /// gets the default scheme of its brightness.
+  static Map<String, TextStyle> stylesOf(BuildContext context) {
+    final theme = Theme.of(context);
+    return (theme.extension<CodeColors>() ??
+            CodeColors.of(ColorTheme.defaultFor(theme.brightness).palette))
+        .styles;
+  }
+
+  final Map<String, TextStyle> styles;
+
+  @override
+  CodeColors copyWith({Map<String, TextStyle>? styles}) =>
+      CodeColors(styles ?? this.styles);
+
+  @override
+  CodeColors lerp(CodeColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}

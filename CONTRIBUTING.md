@@ -1,0 +1,69 @@
+# Contributing
+
+Requirements, commands and environment notes are in [docs/development.md](docs/development.md);
+`make help` lists the targets.
+
+## Ground rules
+
+- **Self-contained.** Tests and benchmarks run on synthetic data or on databases created for the
+  purpose, never on a third-party or work database.
+- **Performance is a feature.** A change to grid painting or scrolling is measured with
+  `make bench` before and after; both reports go into the pull request.
+- **Painting stays proportional to the viewport.** The grid never iterates rows or columns outside
+  the visible range and creates no widget per cell.
+- **The grid knows only `TableData`.** Nothing under `lib/grid/` depends on a database driver;
+  `lib/core/` imports no Flutter. The design behind these rules is in
+  [docs/architecture/](docs/architecture/README.md).
+
+## Workflow
+
+- For now all work happens on the `alpha` branch: commits go there directly, and `alpha` reaches
+  `main` through a pull request. Nobody commits or pushes to `main` directly. Branches off `alpha`
+  are named after the commit type: `feat/…`, `fix/…`, `ci/…`, `docs/…`.
+- Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/):
+  `<type>(<scope>): <short description>`, e.g. `fix(grid): keep the selection visible on resize`.
+  Formatting-only changes go in their own `style:` commit.
+- One concern per pull request. Every commit should make sense on its own: pull requests are
+  usually merged with **Rebase**, which keeps them; a branch with fix-up commits is squashed.
+- `main` takes a pull request only when the **CI result** check passed, and only the owner
+  merges. GitHub does not enforce this yet (rulesets need a public repository or GitHub Pro), so
+  it holds by agreement; the intended rulesets are in
+  [docs/development.md](docs/development.md#ci).
+- Run `make check` before pushing.
+- Releases are cut with `make release` and published by a tag on `main`
+  ([docs/development.md](docs/development.md#releases)). The release notes are drafted from the
+  `feat`, `fix` and `perf` commit titles: write them as what the user gets.
+
+## Definition of done
+
+Always: `make check` and `make build`.
+
+Also, depending on the change:
+
+| Change                                   | Also run                                                        |
+|------------------------------------------|-----------------------------------------------------------------|
+| Grid painting, scrolling or text         | `make bench` before and after (same `PRESET`), and look at the app |
+| The Linux runner (`linux/`)              | `make run`: the window opens and the grid scrolls               |
+| The Flutter version or dependencies      | `FLUTTER_VERSION` in `.github/workflows/ci.yml` and `release.yml` matches `flutter --version` |
+
+## Tests
+
+- Data and formatting changes need unit tests (`test/core`).
+- Grid behaviour (selection, keyboard, scrolling, what gets painted) needs a widget test
+  (`test/grid`).
+- A test for a bug should fail without the fix; say in the pull request that you checked.
+
+## Pull requests
+
+Opening a pull request fills in [the template](.github/pull_request_template.md). Keep its
+sections, and fill in **AI assistance** every time:
+
+- whether an AI tool wrote or changed any part of the pull request (code, tests, docs, the
+  description itself);
+- if so, the tool and the exact model (e.g. Claude Code, `claude-opus-5-5`), and what it did.
+
+No "Generated with …" lines or AI co-author trailers in commits or descriptions: the AI section
+says it once, in a form every pull request shares.
+
+Comments in code follow the rules in [CLAUDE.md](CLAUDE.md#comments): a comment says why, never
+the history.

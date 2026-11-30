@@ -1,0 +1,71 @@
+# Architecture
+
+Decisions that shape the code, with the reason for each. The rules that follow from these
+decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+- [Data grid and result sets](001-grid.md): Data grid, Result sets
+- [Drivers and storage](002-drivers.md): Drivers, Connections and profiles, Local storage
+- [App state](003-state.md): State: Riverpod, Tabs, Session, Pane sizes, Settings
+- [Interface](004-interface.md): Visual style, Localization, Commands and shortcuts, SQL editor
+- [Editing data](005-editing.md): Editing data, Editing structure
+
+## UI/UX reference: DataGrip
+
+DataGrip is the reference for how the app looks and behaves. Where a choice is a matter of taste
+(keyboard shortcuts, selection, copy formats, how NULL looks, panels and their layout), do what
+DataGrip does, so its users feel at home. A deliberate deviation is listed here with the reason.
+
+Deviations: none yet.
+
+## Layers
+
+```
+features (UI)  ──►  state (Riverpod)  ──►  drivers  ──►  core
+      │                                                    ▲
+      └──────────────►  grid  ─────────────────────────────┘
+```
+
+Dependencies point one way only.
+
+| Layer      | Contents                                                        | May import |
+|------------|-----------------------------------------------------------------|------------|
+| `core`     | `TableData`, column vectors, value types, result chunks         | Dart only |
+| `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL and MariaDB drivers | `core`, Dart only |
+| `l10n`     | the interface's strings, generated from the ARB files            | Flutter |
+| `grid`     | the data grid render object and its text rendering               | `core`, `l10n`, Flutter |
+| `state`    | Riverpod providers and notifiers                                 | `core`, `drivers` |
+| `features` | screens and panels: connections, schema tree, editor, results    | everything above |
+
+`core` and `drivers` import no Flutter, so they run in background isolates and are tested with
+plain `dart test`-style unit tests. The grid knows only `TableData`, so it does not change when a
+driver is added.
+
+Target layout of `lib/` (directories appear as the milestones need them):
+
+```
+lib/
+  core/
+  drivers/
+    sqlite/
+    postgres/
+    mariadb/
+  grid/
+  state/
+  features/
+    connections/
+    schema/
+    editor/
+    results/
+  app/           # shell, theme, shortcuts, routing
+```
+
+Once the grid's API settles (after milestone 1) it moves into a local package
+(`packages/rosebase_grid`, Dart pub workspace), which makes the "grid knows only `TableData`"
+rule a compile-time boundary.
+
+## Platform
+
+Linux first. The runner works around a Flutter 3.50 Wayland deadlock by preferring X11
+(see [development.md](../development.md#environment)); the workaround goes away when the fix ships.
+Windows and macOS come after the first release; nothing in these notes is Linux-specific except the
+keyring backend.

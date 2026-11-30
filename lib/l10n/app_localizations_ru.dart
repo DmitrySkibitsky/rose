@@ -1,0 +1,1358 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppLocalizationsRu extends AppLocalizations {
+  AppLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => 'Внешний вид';
+
+  @override
+  String get settingsCategoryTabs => 'Вкладки';
+
+  @override
+  String get settingsCategoryDataViews => 'Просмотр данных';
+
+  @override
+  String get settingsCategoryEditor => 'Редактор SQL';
+
+  @override
+  String get systemDefault => 'Как в системе';
+
+  @override
+  String get settingLanguageTitle => 'Язык';
+
+  @override
+  String get settingLanguageDescription =>
+      'Язык интерфейса. «Как в системе» — язык рабочего стола.';
+
+  @override
+  String get settingLanguageKeywords =>
+      'язык, перевод, локализация, язык интерфейса, русский';
+
+  @override
+  String get settingThemeTitle => 'Тема';
+
+  @override
+  String get settingThemeDescription =>
+      'Светлые или тёмные цвета либо те, что выбраны в системе.';
+
+  @override
+  String get settingThemeKeywords =>
+      'цвет, тёмная тема, ночной режим, оформление, светлая тема';
+
+  @override
+  String get themeModeSystem => 'Системная';
+
+  @override
+  String get themeModeLight => 'Светлая';
+
+  @override
+  String get themeModeDark => 'Тёмная';
+
+  @override
+  String get settingLightSchemeTitle => 'Светлая цветовая схема';
+
+  @override
+  String get settingLightSchemeDescription =>
+      'Цвета интерфейса, таблицы данных и редактора SQL в светлой теме.';
+
+  @override
+  String get settingDarkSchemeTitle => 'Тёмная цветовая схема';
+
+  @override
+  String get settingDarkSchemeDescription =>
+      'Цвета интерфейса, таблицы данных и редактора SQL в тёмной теме.';
+
+  @override
+  String get settingSchemeKeywords =>
+      'цвет, палитра, синтаксис, подсветка, цветовая схема';
+
+  @override
+  String get settingHighContrastTitle => 'Высокий контраст';
+
+  @override
+  String get settingHighContrastDescription =>
+      'Повышает контраст текста, линий и цветов синтаксиса в любой цветовой схеме.';
+
+  @override
+  String get settingHighContrastKeywords =>
+      'контраст, контрастность, доступность, читаемость, цвет';
+
+  @override
+  String get settingInterfaceFontTitle => 'Шрифт интерфейса';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      'Панели, вкладки, меню и диалоги. «Как в системе» — шрифт интерфейса рабочего стола.';
+
+  @override
+  String get settingFontKeywords => 'шрифт, гарнитура, текст, начертание';
+
+  @override
+  String get settingInterfaceFontSizeTitle => 'Размер шрифта интерфейса';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return 'Панели, вкладки, меню и диалоги, от $min до $max; у таблиц и редактора SQL свой размер.';
+  }
+
+  @override
+  String get settingFontSizeKeywords =>
+      'текст, шрифт, кегль, размер, крупнее, мельче';
+
+  @override
+  String get settingInterfaceScaleTitle => 'Масштаб интерфейса';
+
+  @override
+  String get settingInterfaceScaleDescription => 'Размер всего интерфейса.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return 'Размер всего интерфейса. $zoomIn и $zoomOut меняют масштаб, $reset сбрасывает.';
+  }
+
+  @override
+  String get settingInterfaceScaleKeywords =>
+      'масштаб, увеличение, зум, dpi, крупнее, мельче';
+
+  @override
+  String get settingTabPlacementTitle => 'Расположение вкладок';
+
+  @override
+  String get settingTabPlacementDescription =>
+      'Ряд вкладок над открытой вкладкой или столбец справа с изменяемой шириной.';
+
+  @override
+  String get settingTabPlacementKeywords =>
+      'положение, расположение, сторона, вертикально, горизонтально';
+
+  @override
+  String get tabPlacementTop => 'Сверху';
+
+  @override
+  String get tabPlacementRight => 'Справа';
+
+  @override
+  String get settingGridFontTitle => 'Шрифт';
+
+  @override
+  String get settingGridFontDescription =>
+      'Текст в таблице данных. «Как в системе» — шрифт интерфейса рабочего стола.';
+
+  @override
+  String get settingGridFontKeywords => 'таблица, сетка, данные, грид';
+
+  @override
+  String get settingGridFontSizeTitle => 'Размер шрифта';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return 'Текст в таблице данных, от $min до $max; в редакторе SQL на один пункт больше.';
+  }
+
+  @override
+  String get settingRowHeightTitle => 'Высота строки';
+
+  @override
+  String get settingRowHeightDescription =>
+      'Высота строки таблицы данных в логических пикселях; не меньше, чем нужно шрифту.';
+
+  @override
+  String get settingRowHeightKeywords =>
+      'строка, интервал, плотность, компактно';
+
+  @override
+  String get settingPageSizeTitle => 'Размер страницы';
+
+  @override
+  String get settingPageSizeDescription =>
+      'Сколько строк запрос получает до паузы; у вкладки таблицы может быть свой размер.';
+
+  @override
+  String get settingPageSizeKeywords =>
+      'лимит, выборка, пагинация, страницы, результаты';
+
+  @override
+  String get pageSizeAll => 'Все';
+
+  @override
+  String get settingEditorFontTitle => 'Шрифт';
+
+  @override
+  String get settingEditorFontDescription =>
+      'Редактор SQL и SQL в других местах: фильтры, DDL, значения. «Как в системе» — моноширинный шрифт рабочего стола.';
+
+  @override
+  String get settingEditorFontKeywords =>
+      'консоль, код, моноширинный, редактор';
+
+  @override
+  String settingsNoMatch(String query) {
+    return 'Нет настроек по запросу «$query»';
+  }
+
+  @override
+  String get settingsSearchHint => 'Поиск настроек';
+
+  @override
+  String get clearSearchTooltip => 'Очистить (Esc)';
+
+  @override
+  String get fontSearchHint => 'Поиск шрифтов';
+
+  @override
+  String get fontListFailed =>
+      'Не удалось получить список установленных шрифтов.';
+
+  @override
+  String get fontNoMatch => 'Шрифты не найдены.';
+
+  @override
+  String get tabSearchHint => 'Поиск вкладок';
+
+  @override
+  String get noTabsHint =>
+      'Дважды щёлкните источник данных, чтобы открыть консоль, или таблицу, чтобы увидеть её данные';
+
+  @override
+  String get settingsButtonTooltip => 'Настройки';
+
+  @override
+  String get hideExplorerTooltip => 'Скрыть дерево баз данных';
+
+  @override
+  String get showExplorerTooltip => 'Показать дерево баз данных';
+
+  @override
+  String get hideTabColumnTooltip => 'Скрыть вкладки';
+
+  @override
+  String get showTabColumnTooltip => 'Показать вкладки';
+
+  @override
+  String get allTabsTooltip => 'Все вкладки';
+
+  @override
+  String get noMatchingTabs => 'Вкладки не найдены';
+
+  @override
+  String get closeTabTooltip => 'Закрыть';
+
+  @override
+  String get numberSmaller => 'Меньше';
+
+  @override
+  String get numberLarger => 'Больше';
+
+  @override
+  String get fileTypeAll => 'Все файлы';
+
+  @override
+  String get fileTypeSqlite => 'Базы данных SQLite';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get copy => 'Копировать';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get renameDataSourceTitle => 'Переименовать источник данных';
+
+  @override
+  String get rename => 'Переименовать';
+
+  @override
+  String get addDataSourceTooltip => 'Добавить источник данных';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return 'Файл $driver…';
+  }
+
+  @override
+  String get openSqliteFile => 'Открыть файл SQLite…';
+
+  @override
+  String get treeSearchHint => 'Поиск в базе данных';
+
+  @override
+  String get treeNoTables => 'Нет таблиц';
+
+  @override
+  String get treeTables => 'таблицы';
+
+  @override
+  String get treeViews => 'представления';
+
+  @override
+  String get treeRoutines => 'подпрограммы';
+
+  @override
+  String get treeIndexes => 'индексы';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => 'уникальный';
+
+  @override
+  String get loading => 'Загрузка…';
+
+  @override
+  String get chooseSchemasTooltip => 'Выбрать отображаемые схемы';
+
+  @override
+  String get chooseDatabasesTooltip => 'Выбрать отображаемые базы данных';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown из $all';
+  }
+
+  @override
+  String get actionOpenConsole => 'Открыть консоль';
+
+  @override
+  String get actionRefresh => 'Обновить';
+
+  @override
+  String get actionEdit => 'Изменить…';
+
+  @override
+  String get actionRename => 'Переименовать…';
+
+  @override
+  String get actionRemove => 'Удалить';
+
+  @override
+  String get actionOpenData => 'Открыть данные';
+
+  @override
+  String get nothingFound => 'Ничего не найдено';
+
+  @override
+  String get shownSchemas => 'Отображаемые схемы';
+
+  @override
+  String get allSchemas => 'Все схемы';
+
+  @override
+  String get shownDatabases => 'Отображаемые базы данных';
+
+  @override
+  String get allDatabases => 'Все базы данных';
+
+  @override
+  String fillIn(String fields) {
+    return 'Заполните: $fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return 'Подключено · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return 'Не удалось сохранить пароль в связке ключей: $error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return 'Изменить источник $driver';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return 'Новый источник $driver';
+  }
+
+  @override
+  String get fieldName => 'Имя';
+
+  @override
+  String get fieldHost => 'Хост';
+
+  @override
+  String get fieldPort => 'Порт';
+
+  @override
+  String get fieldDatabase => 'База данных';
+
+  @override
+  String get fieldUser => 'Пользователь';
+
+  @override
+  String get fieldPassword => 'Пароль';
+
+  @override
+  String get fieldDefaultSchema => 'Схема по умолчанию';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint => 'нет: указывайте базу данных в имени таблицы';
+
+  @override
+  String get passwordUnchangedHint => 'без изменений';
+
+  @override
+  String get passwordInKeyring =>
+      'Пароль хранится в связке ключей рабочего стола.';
+
+  @override
+  String get testConnection => 'Проверить подключение';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return 'Скопированы первые $size ячеек (всего строк: $rows): выделение превышает лимит копирования';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return 'Скопировано ячеек: $size';
+  }
+
+  @override
+  String get connecting => 'Подключение…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return 'Не удаётся открыть $name: $error';
+  }
+
+  @override
+  String get running => 'Выполнение…';
+
+  @override
+  String get noResultSet => 'Запрос не вернул результат';
+
+  @override
+  String runQueryHint(String shortcut) {
+    return 'Выполните запрос с помощью $shortcut';
+  }
+
+  @override
+  String get noRows => 'Нет строк';
+
+  @override
+  String get noRowsMatchFilter => 'Нет строк, подходящих под фильтр';
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'строки',
+      many: 'строк',
+      few: 'строки',
+      one: 'строка',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'строки затронуто',
+      many: 'строк затронуто',
+      few: 'строки затронуты',
+      one: 'строка затронута',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms мс';
+  }
+
+  @override
+  String get valuePanelTooltip => 'Панель значения (Shift+Enter)';
+
+  @override
+  String get viewOptionsTooltip => 'Параметры вида';
+
+  @override
+  String get viewTranspose => 'Транспонировать';
+
+  @override
+  String errorPosition(int line, int column) {
+    return 'строка $line, столбец $column';
+  }
+
+  @override
+  String get error => 'Ошибка';
+
+  @override
+  String errorAt(String position) {
+    return 'Ошибка: $position';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return 'Не удаётся подсчитать: $error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'Файлы CSV и TSV';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return 'Не удаётся прочитать $path: $reason';
+  }
+
+  @override
+  String get csvUnclosedQuote => 'поле в кавычках не закрыто';
+
+  @override
+  String get csvQuoteInUnquotedField => 'кавычка внутри поля без кавычек';
+
+  @override
+  String get csvTextAfterQuotedField => 'текст после поля в кавычках';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path пуст';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return 'В $table нет столбцов: $columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return 'В строке $row полей: $fields, в заголовке: $header';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $count строки',
+      many: 'Добавлено $count строк',
+      few: 'Добавлены $count строки',
+      one: 'Добавлена $count строка',
+    );
+    return '$_temp0: примените изменения, чтобы записать их в таблицу';
+  }
+
+  @override
+  String get submitBeforeSorting =>
+      'Примените или отмените изменения, чтобы отсортировать строки';
+
+  @override
+  String get zeroRows => '0 строк';
+
+  @override
+  String get ofCounting => 'из …';
+
+  @override
+  String ofTotal(String total) {
+    return 'из $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return 'из $total+';
+  }
+
+  @override
+  String get changesNotWritten => 'Изменения не записаны';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get firstPage => 'Первая страница';
+
+  @override
+  String get previousPage => 'Предыдущая страница';
+
+  @override
+  String get nextPage => 'Следующая страница';
+
+  @override
+  String get lastPage => 'Последняя страница';
+
+  @override
+  String get pageSize => 'Размер страницы';
+
+  @override
+  String get countRows => 'Подсчитать строки';
+
+  @override
+  String get reloadTooltip => 'Перезагрузить';
+
+  @override
+  String get autoRefresh => 'Автообновление';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return 'Автообновление каждые $interval';
+  }
+
+  @override
+  String get autoRefreshOff => 'Выкл.';
+
+  @override
+  String everyInterval(String interval) {
+    return 'Каждые $interval';
+  }
+
+  @override
+  String get stopTooltip => 'Остановить';
+
+  @override
+  String get addRowTooltip => 'Добавить строку';
+
+  @override
+  String get deleteRowsTooltip => 'Удалить или восстановить выбранные строки';
+
+  @override
+  String get revertTooltip => 'Отменить изменения';
+
+  @override
+  String get previewChangesTooltip => 'Просмотреть изменения';
+
+  @override
+  String get tablePanelChanges => 'Изменения';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table: консоль';
+  }
+
+  @override
+  String get toConsole => 'В консоль';
+
+  @override
+  String get toConsoleTooltip => 'Добавляет запрос в конец консоли таблицы';
+
+  @override
+  String get submitTooltip => 'Применить';
+
+  @override
+  String get transactionAuto => 'Tx: Авто';
+
+  @override
+  String get transactionManual => 'Tx: Вручную';
+
+  @override
+  String get commit => 'Зафиксировать';
+
+  @override
+  String get rollback => 'Откатить';
+
+  @override
+  String get importTooltip => 'Импортировать строки из файла CSV или TSV';
+
+  @override
+  String get blockedDefinitionLoading => 'Чтение определения таблицы…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return 'Не удаётся прочитать определение таблицы: $error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey =>
+      'У таблицы нет первичного ключа и нет столбцов, по которым можно найти строку, поэтому редактирование отключено.';
+
+  @override
+  String get rowsFoundByValues =>
+      'У таблицы нет первичного ключа: строка ищется по всем своим значениям. Изменение, которое затрагивает несколько одинаковых строк, отклоняется.';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return 'В результате нет ключевого столбца $columns.';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\nизменено строк: $changed вместо одной, поэтому ничего не записано. Возможно, строка изменилась после чтения: перезагрузите данные и попробуйте снова.';
+  }
+
+  @override
+  String get refusedNotConnected => 'Нет подключения';
+
+  @override
+  String get refusedQueryRunning => 'Выполняется запрос';
+
+  @override
+  String get runStatementTooltip => 'Выполнить выражение под курсором';
+
+  @override
+  String get runAllTooltip => 'Выполнить все выражения';
+
+  @override
+  String get historyTooltip => 'История запросов';
+
+  @override
+  String get historyEmpty =>
+      'В этом источнике данных ещё не выполнялись запросы';
+
+  @override
+  String get historyEmptyTab => 'В этой вкладке ещё не выполняли запросов';
+
+  @override
+  String get nothingMatches => 'Нет совпадений';
+
+  @override
+  String get insert => 'Вставить';
+
+  @override
+  String get valueTitle => 'Значение';
+
+  @override
+  String get recordTitle => 'Запись';
+
+  @override
+  String get openInValueTab => 'Открыть во вкладке «Значение»';
+
+  @override
+  String get selectCell => 'Выберите ячейку';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · строка $row';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count символа',
+      many: '$count символов',
+      few: '$count символа',
+      one: '$count символ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return 'показаны первые $count';
+  }
+
+  @override
+  String get formatJson => 'Форматировать JSON';
+
+  @override
+  String get rawValue => 'Исходное';
+
+  @override
+  String cannotSave(String reason) {
+    return 'Не удаётся сохранить: $reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранено $count строки',
+      many: 'Сохранено $count строк',
+      few: 'Сохранены $count строки',
+      one: 'Сохранена $count строка',
+    );
+    return '$_temp0 в $path';
+  }
+
+  @override
+  String get export => 'Экспорт';
+
+  @override
+  String get exportSqlInserts => 'Выражения SQL INSERT';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count совпадения',
+      many: '$count совпадений',
+      few: '$count совпадения',
+      one: '$count совпадение',
+      zero: 'Нет совпадений',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip =>
+      'Показать или скрыть панель выбора (Alt+Down)';
+
+  @override
+  String get pickerNow => 'Сейчас';
+
+  @override
+  String get pickerToday => 'Сегодня';
+
+  @override
+  String get pickerCloseTooltip =>
+      'Закрыть панель выбора и ввести значение (Esc)';
+
+  @override
+  String get previousMonth => 'Предыдущий месяц';
+
+  @override
+  String get nextMonth => 'Следующий месяц';
+
+  @override
+  String get previousYear => 'Предыдущий год';
+
+  @override
+  String get nextYear => 'Следующий год';
+
+  @override
+  String get earlierYears => 'Более ранние годы';
+
+  @override
+  String get laterYears => 'Более поздние годы';
+
+  @override
+  String get chooseMonth => 'Выберите месяц';
+
+  @override
+  String get chooseYear => 'Выберите год';
+
+  @override
+  String get settingsTabTitle => 'Настройки';
+
+  @override
+  String get keyringDismissed => 'запрос связки ключей был закрыт';
+
+  @override
+  String get defaultSchemaTag => 'по умолчанию';
+
+  @override
+  String get monospaceTag => 'моно';
+
+  @override
+  String get settingsCategoryKeymap => 'Сочетания клавиш';
+
+  @override
+  String get keymapKeywords =>
+      'горячие клавиши, сочетание клавиш, шорткат, клавиатура, привязка';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => 'Выполните запрос кнопкой ▶';
+
+  @override
+  String get noShortcut => 'Нет сочетания';
+
+  @override
+  String get addShortcutTooltip => 'Добавить сочетание';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return 'Удалить $shortcut';
+  }
+
+  @override
+  String get resetShortcutsTooltip => 'Вернуть сочетания по умолчанию';
+
+  @override
+  String get pressShortcut => 'Нажмите сочетание…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut нужно нажимать с Ctrl, Alt или Super';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut уже назначено на «$command».';
+  }
+
+  @override
+  String get reassignShortcut => 'Переназначить';
+
+  @override
+  String get findByShortcutTooltip => 'Найти действие по сочетанию клавиш';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return 'На $shortcut ничего не назначено';
+  }
+
+  @override
+  String get commandOpenFileTitle => 'Открыть файл базы данных';
+
+  @override
+  String get commandOpenFileDescription =>
+      'Запрашивает файл базы данных и добавляет его как источник данных.';
+
+  @override
+  String get commandNewConsoleTitle => 'Новая консоль';
+
+  @override
+  String get commandNewConsoleDescription =>
+      'Открывает консоль для источника данных текущей вкладки.';
+
+  @override
+  String get commandCloseTabTitle => 'Закрыть вкладку';
+
+  @override
+  String get commandCloseTabDescription => 'Закрывает текущую вкладку.';
+
+  @override
+  String get commandNextTabTitle => 'Следующая вкладка';
+
+  @override
+  String get commandNextTabDescription => 'Переходит на следующую вкладку.';
+
+  @override
+  String get commandPreviousTabTitle => 'Предыдущая вкладка';
+
+  @override
+  String get commandPreviousTabDescription =>
+      'Переходит на предыдущую вкладку.';
+
+  @override
+  String get commandRunQueryTitle => 'Выполнить';
+
+  @override
+  String get commandRunQueryDescription =>
+      'Выполняет выражение под курсором. Во вкладке таблицы применяет изменения или перезагружает строки.';
+
+  @override
+  String get commandRunScriptTitle => 'Выполнить все';
+
+  @override
+  String get commandRunScriptDescription =>
+      'Выполняет все выражения в консоли.';
+
+  @override
+  String get commandStopQueryTitle => 'Остановить';
+
+  @override
+  String get commandStopQueryDescription => 'Останавливает выполняемый запрос.';
+
+  @override
+  String get commandOpenHistoryTitle => 'История запросов';
+
+  @override
+  String get commandOpenHistoryDescription =>
+      'Показывает запросы, выполненные в консоли.';
+
+  @override
+  String get commandRefreshSchemaTitle => 'Обновить дерево базы данных';
+
+  @override
+  String get commandRefreshSchemaDescription =>
+      'Перезагружает дерево источника данных текущей вкладки.';
+
+  @override
+  String get commandOpenSettingsTitle => 'Настройки';
+
+  @override
+  String get commandOpenSettingsDescription => 'Открывает настройки.';
+
+  @override
+  String get commandToggleExplorerTitle =>
+      'Скрыть или показать дерево баз данных';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Скрывает дерево баз данных, оставляя его край на виду, или показывает его снова.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Скрыть или показать вкладки';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Скрывает колонку вкладок, оставляя её край на виду, или показывает её снова.';
+
+  @override
+  String get commandZoomInTitle => 'Увеличить';
+
+  @override
+  String get commandZoomInDescription => 'Увеличивает весь интерфейс.';
+
+  @override
+  String get commandZoomOutTitle => 'Уменьшить';
+
+  @override
+  String get commandZoomOutDescription => 'Уменьшает весь интерфейс.';
+
+  @override
+  String get commandZoomResetTitle => 'Сбросить масштаб';
+
+  @override
+  String get commandZoomResetDescription =>
+      'Показывает интерфейс в масштабе 100%.';
+
+  @override
+  String get commandAddRowTitle => 'Добавить строку';
+
+  @override
+  String get commandAddRowDescription =>
+      'Добавляет строку в редактируемую таблицу.';
+
+  @override
+  String get commandDeleteRowsTitle => 'Удалить строки';
+
+  @override
+  String get commandDeleteRowsDescription =>
+      'Помечает выбранные строки на удаление или восстанавливает их.';
+
+  @override
+  String get commandSetNullTitle => 'Установить NULL';
+
+  @override
+  String get commandSetNullDescription => 'Записывает NULL в выбранные ячейки.';
+
+  @override
+  String get commandRevertChangesTitle => 'Отменить изменения';
+
+  @override
+  String get commandRevertChangesDescription =>
+      'Отбрасывает несохранённые изменения таблицы.';
+
+  @override
+  String get consoleOutputTab => 'Вывод базы данных';
+
+  @override
+  String get consoleHistoryTab => 'История';
+
+  @override
+  String get historyScopeTab => 'Эта вкладка';
+
+  @override
+  String get historyScopeDataSource => 'Весь источник данных';
+
+  @override
+  String get historyScopeTooltip => 'Какие запросы показывать';
+
+  @override
+  String get columnMenuCopyName => 'Копировать имя колонки';
+
+  @override
+  String get columnMenuPin => 'Закрепить колонку';
+
+  @override
+  String get columnMenuUnpin => 'Открепить колонку';
+
+  @override
+  String get columnMenuPinUpTo => 'Закрепить колонки до этой';
+
+  @override
+  String get columnMenuUnpinAll => 'Открепить все колонки';
+
+  @override
+  String get columnMenuHide => 'Скрыть колонку';
+
+  @override
+  String get columnMenuHideOthers => 'Скрыть остальные колонки';
+
+  @override
+  String get columnMenuShowAll => 'Показать все колонки';
+
+  @override
+  String get columnMenuFitToWindow => 'Вписать колонки в окно';
+
+  @override
+  String get columnMenuResetWidths => 'Сбросить ширину колонок';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY по возрастанию';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY по убыванию';
+
+  @override
+  String get tabMenuClose => 'Закрыть';
+
+  @override
+  String get tabMenuCloseOthers => 'Закрыть другие вкладки';
+
+  @override
+  String get tabMenuCloseAll => 'Закрыть все вкладки';
+
+  @override
+  String get tabMenuCloseBelow => 'Закрыть вкладки ниже';
+
+  @override
+  String get tabMenuCloseRight => 'Закрыть вкладки справа';
+
+  @override
+  String get tabMenuCopyReference => 'Копировать ссылку';
+
+  @override
+  String get tabMenuPin => 'Закрепить вкладку';
+
+  @override
+  String get tabMenuUnpin => 'Открепить вкладку';
+
+  @override
+  String get tabMenuReopenClosed => 'Открыть закрытую вкладку';
+
+  @override
+  String get tabMenuExport => 'Экспортировать данные в файл';
+
+  @override
+  String get unpinTabTooltip => 'Открепить';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Открыть закрытую вкладку';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Снова открывает последнюю закрытую вкладку.';
+
+  @override
+  String get tabMenuUnpinAll => 'Открепить все вкладки';
+
+  @override
+  String get actionModifyTable => 'Изменить таблицу…';
+
+  @override
+  String get actionModifyColumn => 'Изменить колонку…';
+
+  @override
+  String get actionModifyIndex => 'Изменить индекс…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Изменение $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'колонки';
+
+  @override
+  String get structureFolderKeys => 'ключи';
+
+  @override
+  String get structureFolderForeignKeys => 'внешние ключи';
+
+  @override
+  String get structureFolderIndexes => 'индексы';
+
+  @override
+  String get structureFolderChecks => 'проверки';
+
+  @override
+  String get structureFolderTriggers => 'триггеры';
+
+  @override
+  String get structureKindColumn => 'Колонка';
+
+  @override
+  String get structureKindKey => 'Ключ';
+
+  @override
+  String get structureKindForeignKey => 'Внешний ключ';
+
+  @override
+  String get structureKindIndex => 'Индекс';
+
+  @override
+  String get structureKindCheck => 'Проверка';
+
+  @override
+  String get structureKindTrigger => 'Триггер';
+
+  @override
+  String get structureAdd => 'Добавить';
+
+  @override
+  String get structureRemove => 'Удалить';
+
+  @override
+  String get structureDuplicate => 'Дублировать';
+
+  @override
+  String get structureMoveUp => 'Переместить вверх';
+
+  @override
+  String get structureMoveDown => 'Переместить вниз';
+
+  @override
+  String get structureUnnamed => 'без имени';
+
+  @override
+  String get structureAutoIncrementTag => 'автоинкремент';
+
+  @override
+  String get structureName => 'Имя';
+
+  @override
+  String get structureComment => 'Комментарий';
+
+  @override
+  String get structureEngine => 'Движок';
+
+  @override
+  String get structureCollation => 'Сопоставление';
+
+  @override
+  String get structureNextAutoIncrement => 'Следующий автоинкремент';
+
+  @override
+  String get structureOptions => 'Параметры';
+
+  @override
+  String get structureDataType => 'Тип данных';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Автоинкремент';
+
+  @override
+  String get structureColumnKind => 'Вид колонки';
+
+  @override
+  String get structureColumnKindNormal => 'Обычная';
+
+  @override
+  String get structureColumnKindVirtual => 'Вычисляемая, виртуальная';
+
+  @override
+  String get structureColumnKindStored => 'Вычисляемая, хранимая';
+
+  @override
+  String get structureDefault => 'Значение по умолчанию';
+
+  @override
+  String get structureExpression => 'Выражение';
+
+  @override
+  String get structureHidden => 'Скрытая';
+
+  @override
+  String get structureOnUpdate => 'При обновлении';
+
+  @override
+  String get structureColumns => 'Колонки';
+
+  @override
+  String get structurePrimaryKey => 'Первичный ключ';
+
+  @override
+  String get structureUnique => 'Уникальный';
+
+  @override
+  String get structureTargetTable => 'Целевая таблица';
+
+  @override
+  String get structureTargetColumns => 'Целевые колонки';
+
+  @override
+  String get structureOnDelete => 'При удалении';
+
+  @override
+  String get structureCondition => 'Условие';
+
+  @override
+  String get structureTiming => 'Момент';
+
+  @override
+  String get structureEvents => 'События';
+
+  @override
+  String get structureForEachRow => 'Для каждой строки';
+
+  @override
+  String get structureBody => 'Тело';
+
+  @override
+  String get structureAddColumnTo => 'Добавить колонку';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return 'Убрать $column';
+  }
+
+  @override
+  String get structurePreview => 'Предпросмотр';
+
+  @override
+  String get structureNoChanges => 'Нет изменений';
+
+  @override
+  String get structureExecute => 'Выполнить';
+
+  @override
+  String get structureOpenInConsole => 'Открыть в консоли';
+
+  @override
+  String get structureReset => 'Сбросить';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Не удалось подключиться: $error';
+  }
+
+  @override
+  String get hintRequired => 'обязательно';
+
+  @override
+  String get hintNone => 'нет';
+
+  @override
+  String get hintDatabaseDefault => 'по умолчанию в базе';
+
+  @override
+  String get hintNamedByDatabase => 'имя даст база данных';
+
+  @override
+  String get hintNoDefault => 'нет значения по умолчанию';
+
+  @override
+  String get hintNoPassword => 'без пароля';
+
+  @override
+  String get hintEmptyString => 'пустая строка';
+
+  @override
+  String get structureSearchHint => 'Поиск по структуре';
+}

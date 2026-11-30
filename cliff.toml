@@ -1,0 +1,35 @@
+# git-cliff: the draft of CHANGELOG.md's Unreleased section that `make release` writes from the
+# commits since the last tag (docs/development.md#releases). Only the body is generated; the
+# headings and the file around it belong to tool/release.sh.
+
+[changelog]
+header = ""
+# The HTML comments order the groups as Keep a Changelog does; striptags removes them.
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+
+{% for commit in commits -%}
+- {% if commit.breaking %}**Breaking:** {% endif %}\
+{% if commit.scope %}{{ commit.scope | upper_first }}: {{ commit.message | trim }}\
+{% else %}{{ commit.message | trim | upper_first }}{% endif %}
+{% endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+# What a user notices; refactoring, tests, CI, docs, formatting and chores stay out.
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Added" },
+  { message = "^perf", group = "<!-- 1 -->Changed" },
+  { message = "^fix", group = "<!-- 2 -->Fixed" },
+  { message = ".*", skip = true },
+]
+protect_breaking_commits = true
+tag_pattern = "v[0-9].*"
+sort_commits = "oldest"

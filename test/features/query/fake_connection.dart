@@ -1,0 +1,127 @@
+import 'dart:async';
+
+import 'package:rosebase/core/chunk_builder.dart';
+import 'package:rosebase/core/columnar_table.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
+import 'package:rosebase/drivers/structure/table_structure.dart';
+
+/// A connection whose query events the test pushes by hand.
+class FakeConnection implements DatabaseConnection {
+  @override
+  String get name => 'fake.sqlite';
+
+  @override
+  SqlDialect get dialect => const SqliteDialect();
+
+  List<String> schemas = const [];
+  List<SchemaObject> objects = const [];
+  Map<String, TableDetails> details = const {};
+
+  var schemaReads = 0;
+
+  @override
+  Future<List<String>> listSchemas() async => schemas;
+
+  @override
+  Future<List<SchemaObject>> listObjects({String? schema}) async {
+    schemaReads++;
+    return [
+      for (final o in objects)
+        if (o.schema == schema) o,
+    ];
+  }
+
+  @override
+  Future<TableDetails> describeTable(String name, {String? schema}) async =>
+      details[schema == null ? name : '$schema.$name']!;
+
+  String ddl = '';
+
+  Map<String, TableStructure> structures = const {};
+
+  @override
+  Future<TableStructure> tableStructure(String name, {String? schema}) async =>
+      structures[schema == null ? name : '$schema.$name'] ??
+      (throw SqlError('No table named $name'));
+
+  @override
+  Future<String> tableDdl(String name, {String? schema}) async => ddl;
+
+  StreamController<QueryEvent>? query;
+  String? lastSql;
+  int? lastFetchLimit;
+
+  /// Every statement asked for, in order.
+  final executed = <String>[];
+
+  /// Statements it finishes by itself, each changing one row.
+  bool Function(String sql)? changesOneRow;
+  final fetches = <int?>[];
+  var cancels = 0;
+  var closed = false;
+
+  @override
+  Stream<QueryEvent> execute(String sql, {int fetchLimit = defaultFetchLimit}) {
+    lastSql = sql;
+    lastFetchLimit = fetchLimit;
+    executed.add(sql);
+    final controller = StreamController<QueryEvent>();
+    if (changesOneRow?.call(sql) ?? false) {
+      scheduleMicrotask(
+        () => controller
+          ..add(
+            const QueryFinished(
+              rows: 0,
+              affectedRows: 1,
+              statements: 1,
+              elapsed: Duration.zero,
+            ),
+          )
+          ..close(),
+      );
+    } else {
+      query = controller;
+    }
+    return controller.stream;
+  }
+
+  @override
+  void fetchMore({int? limit}) => fetches.add(limit);
+
+  @override
+  void cancel() => cancels++;
+
+  @override
+  Future<void> close() async => closed = true;
+
+  void emit(QueryEvent event) => query!.add(event);
+
+  void fail(SqlError error) => query!
+    ..addError(error)
+    ..close();
+
+  void finish({int rows = 0, int affected = 0, bool cancelled = false}) =>
+      query!
+        ..add(
+          QueryFinished(
+            rows: rows,
+            affectedRows: affected,
+            statements: 1,
+            elapsed: const Duration(milliseconds: 5),
+            cancelled: cancelled,
+          ),
+        )
+        ..close();
+}
+
+/// A chunk with an integer `id` and a text `name` column.
+ColumnarTable people(List<(int, String)> rows) {
+  final builder = ResultChunkBuilder(['id', 'name']);
+  for (final (id, name) in rows) {
+    builder.columns[0].addInt(id);
+    builder.columns[1].addText(name);
+  }
+  return builder.build();
+}

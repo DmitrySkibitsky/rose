@@ -1,0 +1,1353 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Polish (`pl`).
+class AppLocalizationsPl extends AppLocalizations {
+  AppLocalizationsPl([String locale = 'pl']) : super(locale);
+
+  @override
+  String get settingsCategoryAppearance => 'Wygląd';
+
+  @override
+  String get settingsCategoryTabs => 'Karty';
+
+  @override
+  String get settingsCategoryDataViews => 'Widoki danych';
+
+  @override
+  String get settingsCategoryEditor => 'Edytor SQL';
+
+  @override
+  String get systemDefault => 'Domyślne systemowe';
+
+  @override
+  String get settingLanguageTitle => 'Język';
+
+  @override
+  String get settingLanguageDescription =>
+      'Język interfejsu. „Domyślne systemowe” to język pulpitu.';
+
+  @override
+  String get settingLanguageKeywords =>
+      'język, tłumaczenie, lokalizacja, język interfejsu, polski';
+
+  @override
+  String get settingThemeTitle => 'Motyw';
+
+  @override
+  String get settingThemeDescription =>
+      'Jasne lub ciemne kolory albo te, których używa system.';
+
+  @override
+  String get settingThemeKeywords =>
+      'kolor, tryb ciemny, ciemny motyw, noc, schemat kolorów';
+
+  @override
+  String get themeModeSystem => 'Systemowy';
+
+  @override
+  String get themeModeLight => 'Jasny';
+
+  @override
+  String get themeModeDark => 'Ciemny';
+
+  @override
+  String get settingLightSchemeTitle => 'Jasny schemat kolorów';
+
+  @override
+  String get settingLightSchemeDescription =>
+      'Kolory interfejsu, siatki danych i edytora SQL w jasnym motywie.';
+
+  @override
+  String get settingDarkSchemeTitle => 'Ciemny schemat kolorów';
+
+  @override
+  String get settingDarkSchemeDescription =>
+      'Kolory interfejsu, siatki danych i edytora SQL w ciemnym motywie.';
+
+  @override
+  String get settingSchemeKeywords =>
+      'kolor, paleta, składnia, podświetlanie, kolorowanie';
+
+  @override
+  String get settingHighContrastTitle => 'Wysoki kontrast';
+
+  @override
+  String get settingHighContrastDescription =>
+      'Zwiększa kontrast tekstu, linii i kolorów składni w dowolnym schemacie kolorów.';
+
+  @override
+  String get settingHighContrastKeywords =>
+      'kontrast, dostępność, czytelność, kolor';
+
+  @override
+  String get settingInterfaceFontTitle => 'Czcionka interfejsu';
+
+  @override
+  String get settingInterfaceFontDescription =>
+      'Panele, karty, menu i okna dialogowe. „Domyślne systemowe” to czcionka interfejsu pulpitu.';
+
+  @override
+  String get settingFontKeywords => 'czcionka, krój, font, tekst';
+
+  @override
+  String get settingInterfaceFontSizeTitle => 'Rozmiar czcionki interfejsu';
+
+  @override
+  String settingInterfaceFontSizeDescription(int min, int max) {
+    return 'Panele, karty, menu i okna dialogowe, od $min do $max; tabele i edytor SQL mają własny rozmiar.';
+  }
+
+  @override
+  String get settingFontSizeKeywords =>
+      'tekst, czcionka, rozmiar, punkty, większy, mniejszy';
+
+  @override
+  String get settingInterfaceScaleTitle => 'Skala interfejsu';
+
+  @override
+  String get settingInterfaceScaleDescription => 'Rozmiar całego interfejsu.';
+
+  @override
+  String settingInterfaceScaleDescriptionWithKeys(
+    String zoomIn,
+    String zoomOut,
+    String reset,
+  ) {
+    return 'Rozmiar całego interfejsu. $zoomIn i $zoomOut powiększają i pomniejszają, $reset przywraca.';
+  }
+
+  @override
+  String get settingInterfaceScaleKeywords =>
+      'skala, powiększenie, zoom, dpi, większy, mniejszy';
+
+  @override
+  String get settingTabPlacementTitle => 'Położenie kart';
+
+  @override
+  String get settingTabPlacementDescription =>
+      'Rząd kart nad otwartą kartą albo kolumna po prawej o zmiennej szerokości.';
+
+  @override
+  String get settingTabPlacementKeywords =>
+      'położenie, układ, strona, pionowo, poziomo';
+
+  @override
+  String get tabPlacementTop => 'U góry';
+
+  @override
+  String get tabPlacementRight => 'Po prawej';
+
+  @override
+  String get settingGridFontTitle => 'Czcionka';
+
+  @override
+  String get settingGridFontDescription =>
+      'Tekst w siatce danych. „Domyślne systemowe” to czcionka interfejsu pulpitu.';
+
+  @override
+  String get settingGridFontKeywords => 'siatka, tabela, dane';
+
+  @override
+  String get settingGridFontSizeTitle => 'Rozmiar czcionki';
+
+  @override
+  String settingGridFontSizeDescription(int min, int max) {
+    return 'Tekst w siatce danych, od $min do $max; edytor SQL używa o jeden punkt większej.';
+  }
+
+  @override
+  String get settingRowHeightTitle => 'Wysokość wiersza';
+
+  @override
+  String get settingRowHeightDescription =>
+      'Wysokość wiersza siatki danych w pikselach logicznych; nigdy mniejsza, niż wymaga czcionka.';
+
+  @override
+  String get settingRowHeightKeywords => 'wiersz, odstęp, gęstość, kompaktowy';
+
+  @override
+  String get settingPageSizeTitle => 'Rozmiar strony';
+
+  @override
+  String get settingPageSizeDescription =>
+      'Liczba wierszy pobieranych przez zapytanie przed wstrzymaniem; karta tabeli może mieć własną.';
+
+  @override
+  String get settingPageSizeKeywords =>
+      'limit, pobieranie, paginacja, stronicowanie, wyniki';
+
+  @override
+  String get pageSizeAll => 'Wszystkie';
+
+  @override
+  String get settingEditorFontTitle => 'Czcionka';
+
+  @override
+  String get settingEditorFontDescription =>
+      'Edytor SQL i SQL w innych miejscach: filtry, DDL, wartości. „Domyślne systemowe” to czcionka o stałej szerokości pulpitu.';
+
+  @override
+  String get settingEditorFontKeywords =>
+      'konsola, kod, stała szerokość, edytor';
+
+  @override
+  String settingsNoMatch(String query) {
+    return 'Brak ustawień pasujących do „$query”';
+  }
+
+  @override
+  String get settingsSearchHint => 'Szukaj ustawień';
+
+  @override
+  String get clearSearchTooltip => 'Wyczyść (Esc)';
+
+  @override
+  String get fontSearchHint => 'Szukaj czcionek';
+
+  @override
+  String get fontListFailed =>
+      'Nie udało się pobrać listy zainstalowanych czcionek.';
+
+  @override
+  String get fontNoMatch => 'Brak pasujących czcionek.';
+
+  @override
+  String get tabSearchHint => 'Szukaj kart';
+
+  @override
+  String get noTabsHint =>
+      'Kliknij dwukrotnie źródło danych, aby otworzyć konsolę, lub tabelę, aby zobaczyć jej dane';
+
+  @override
+  String get settingsButtonTooltip => 'Ustawienia';
+
+  @override
+  String get hideExplorerTooltip => 'Ukryj drzewo baz danych';
+
+  @override
+  String get showExplorerTooltip => 'Pokaż drzewo baz danych';
+
+  @override
+  String get hideTabColumnTooltip => 'Ukryj karty';
+
+  @override
+  String get showTabColumnTooltip => 'Pokaż karty';
+
+  @override
+  String get allTabsTooltip => 'Wszystkie karty';
+
+  @override
+  String get noMatchingTabs => 'Brak pasujących kart';
+
+  @override
+  String get closeTabTooltip => 'Zamknij';
+
+  @override
+  String get numberSmaller => 'Mniej';
+
+  @override
+  String get numberLarger => 'Więcej';
+
+  @override
+  String get fileTypeAll => 'Wszystkie pliki';
+
+  @override
+  String get fileTypeSqlite => 'Bazy danych SQLite';
+
+  @override
+  String get cancel => 'Anuluj';
+
+  @override
+  String get close => 'Zamknij';
+
+  @override
+  String get copy => 'Kopiuj';
+
+  @override
+  String get save => 'Zapisz';
+
+  @override
+  String get search => 'Szukaj';
+
+  @override
+  String get renameDataSourceTitle => 'Zmień nazwę źródła danych';
+
+  @override
+  String get rename => 'Zmień nazwę';
+
+  @override
+  String get addDataSourceTooltip => 'Dodaj źródło danych';
+
+  @override
+  String addServerSource(String driver) {
+    return '$driver…';
+  }
+
+  @override
+  String addFileSource(String driver) {
+    return 'Plik $driver…';
+  }
+
+  @override
+  String get openSqliteFile => 'Otwórz plik SQLite…';
+
+  @override
+  String get treeSearchHint => 'Szukaj w bazie danych';
+
+  @override
+  String get treeNoTables => 'Brak tabel';
+
+  @override
+  String get treeTables => 'tabele';
+
+  @override
+  String get treeViews => 'widoki';
+
+  @override
+  String get treeRoutines => 'procedury';
+
+  @override
+  String get treeIndexes => 'indeksy';
+
+  @override
+  String get treeNotNull => 'not null';
+
+  @override
+  String get treeUniqueIndex => 'unikalny';
+
+  @override
+  String get loading => 'Wczytywanie…';
+
+  @override
+  String get chooseSchemasTooltip => 'Wybierz schematy do pokazania';
+
+  @override
+  String get chooseDatabasesTooltip => 'Wybierz bazy danych do pokazania';
+
+  @override
+  String shownOfAll(int shown, int all) {
+    return '$shown z $all';
+  }
+
+  @override
+  String get actionOpenConsole => 'Otwórz konsolę';
+
+  @override
+  String get actionRefresh => 'Odśwież';
+
+  @override
+  String get actionEdit => 'Edytuj…';
+
+  @override
+  String get actionRename => 'Zmień nazwę…';
+
+  @override
+  String get actionRemove => 'Usuń';
+
+  @override
+  String get actionOpenData => 'Otwórz dane';
+
+  @override
+  String get nothingFound => 'Nic nie znaleziono';
+
+  @override
+  String get shownSchemas => 'Pokazane schematy';
+
+  @override
+  String get allSchemas => 'Wszystkie schematy';
+
+  @override
+  String get shownDatabases => 'Pokazane bazy danych';
+
+  @override
+  String get allDatabases => 'Wszystkie bazy danych';
+
+  @override
+  String fillIn(String fields) {
+    return 'Wypełnij: $fields';
+  }
+
+  @override
+  String connectedTo(String driver, String version) {
+    return 'Połączono · $driver $version';
+  }
+
+  @override
+  String keyringSaveFailed(String error) {
+    return 'Nie udało się zapisać hasła w pęku kluczy: $error';
+  }
+
+  @override
+  String editSourceTitle(String driver) {
+    return 'Edytuj źródło $driver';
+  }
+
+  @override
+  String newSourceTitle(String driver) {
+    return 'Nowe źródło $driver';
+  }
+
+  @override
+  String get fieldName => 'Nazwa';
+
+  @override
+  String get fieldHost => 'Host';
+
+  @override
+  String get fieldPort => 'Port';
+
+  @override
+  String get fieldDatabase => 'Baza danych';
+
+  @override
+  String get fieldUser => 'Użytkownik';
+
+  @override
+  String get fieldPassword => 'Hasło';
+
+  @override
+  String get fieldDefaultSchema => 'Domyślny schemat';
+
+  @override
+  String get fieldTls => 'TLS';
+
+  @override
+  String get noDatabaseHint => 'brak: podawaj bazę danych w nazwie tabeli';
+
+  @override
+  String get passwordUnchangedHint => 'bez zmian';
+
+  @override
+  String get passwordInKeyring =>
+      'Hasło jest przechowywane w pęku kluczy pulpitu.';
+
+  @override
+  String get testConnection => 'Testuj połączenie';
+
+  @override
+  String copiedTruncated(String size, int rows) {
+    return 'Skopiowano pierwsze $size komórek (łącznie wierszy: $rows): zaznaczenie przekracza limit kopiowania';
+  }
+
+  @override
+  String copiedCells(String size) {
+    return 'Skopiowano komórki: $size';
+  }
+
+  @override
+  String get connecting => 'Łączenie…';
+
+  @override
+  String cannotOpen(String name, String error) {
+    return 'Nie można otworzyć $name: $error';
+  }
+
+  @override
+  String get running => 'Wykonywanie…';
+
+  @override
+  String get noResultSet => 'Zapytanie nie zwróciło wyników';
+
+  @override
+  String runQueryHint(String shortcut) {
+    return 'Wykonaj zapytanie za pomocą $shortcut';
+  }
+
+  @override
+  String get noRows => 'Brak wierszy';
+
+  @override
+  String get noRowsMatchFilter => 'Brak wierszy pasujących do filtra';
+
+  @override
+  String rowCount(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wiersza',
+      many: 'wierszy',
+      few: 'wiersze',
+      one: 'wiersz',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String rowsAffected(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wiersza',
+      many: 'wierszy',
+      few: 'wiersze',
+      one: 'wiersz',
+    );
+    return 'Zmieniono $rows $_temp0';
+  }
+
+  @override
+  String milliseconds(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get valuePanelTooltip => 'Panel wartości (Shift+Enter)';
+
+  @override
+  String get viewOptionsTooltip => 'Opcje widoku';
+
+  @override
+  String get viewTranspose => 'Transponuj';
+
+  @override
+  String errorPosition(int line, int column) {
+    return 'wiersz $line, kolumna $column';
+  }
+
+  @override
+  String get error => 'Błąd';
+
+  @override
+  String errorAt(String position) {
+    return 'Błąd: $position';
+  }
+
+  @override
+  String cannotCount(String error) {
+    return 'Nie można policzyć: $error';
+  }
+
+  @override
+  String get fileTypeDelimited => 'Pliki CSV i TSV';
+
+  @override
+  String cannotRead(String path, String reason) {
+    return 'Nie można odczytać $path: $reason';
+  }
+
+  @override
+  String get csvUnclosedQuote => 'pole w cudzysłowie nie jest zamknięte';
+
+  @override
+  String get csvQuoteInUnquotedField =>
+      'cudzysłów wewnątrz pola bez cudzysłowu';
+
+  @override
+  String get csvTextAfterQuotedField => 'tekst po polu w cudzysłowie';
+
+  @override
+  String fileIsEmpty(String path) {
+    return '$path jest pusty';
+  }
+
+  @override
+  String noSuchColumns(String table, String columns) {
+    return 'Brak takich kolumn w $table: $columns';
+  }
+
+  @override
+  String importFieldCountMismatch(int row, int fields, int header) {
+    return 'W wierszu $row jest pól: $fields, w nagłówku: $header';
+  }
+
+  @override
+  String importedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wiersza',
+      many: '$count wierszy',
+      few: '$count wiersze',
+      one: '$count wiersz',
+    );
+    return 'Dodano $_temp0: zastosuj zmiany, aby zapisać je w tabeli';
+  }
+
+  @override
+  String get submitBeforeSorting =>
+      'Zastosuj lub cofnij zmiany, aby posortować wiersze';
+
+  @override
+  String get zeroRows => '0 wierszy';
+
+  @override
+  String get ofCounting => 'z …';
+
+  @override
+  String ofTotal(String total) {
+    return 'z $total';
+  }
+
+  @override
+  String ofAtLeast(String total) {
+    return 'z $total+';
+  }
+
+  @override
+  String get changesNotWritten => 'Zmiany nie zostały zapisane';
+
+  @override
+  String intervalMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String intervalSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get firstPage => 'Pierwsza strona';
+
+  @override
+  String get previousPage => 'Poprzednia strona';
+
+  @override
+  String get nextPage => 'Następna strona';
+
+  @override
+  String get lastPage => 'Ostatnia strona';
+
+  @override
+  String get pageSize => 'Rozmiar strony';
+
+  @override
+  String get countRows => 'Policz wiersze';
+
+  @override
+  String get reloadTooltip => 'Wczytaj ponownie';
+
+  @override
+  String get autoRefresh => 'Autoodświeżanie';
+
+  @override
+  String autoRefreshEvery(String interval) {
+    return 'Autoodświeżanie co $interval';
+  }
+
+  @override
+  String get autoRefreshOff => 'Wył.';
+
+  @override
+  String everyInterval(String interval) {
+    return 'Co $interval';
+  }
+
+  @override
+  String get stopTooltip => 'Zatrzymaj';
+
+  @override
+  String get addRowTooltip => 'Dodaj wiersz';
+
+  @override
+  String get deleteRowsTooltip => 'Usuń lub przywróć zaznaczone wiersze';
+
+  @override
+  String get revertTooltip => 'Cofnij zmiany';
+
+  @override
+  String get previewChangesTooltip => 'Podgląd zmian';
+
+  @override
+  String get tablePanelChanges => 'Zmiany';
+
+  @override
+  String queryConsoleTitle(String table) {
+    return '$table: konsola';
+  }
+
+  @override
+  String get toConsole => 'Do konsoli';
+
+  @override
+  String get toConsoleTooltip => 'Dodaje zapytanie na końcu konsoli tabeli';
+
+  @override
+  String get submitTooltip => 'Zastosuj';
+
+  @override
+  String get transactionAuto => 'Tx: Auto';
+
+  @override
+  String get transactionManual => 'Tx: Ręcznie';
+
+  @override
+  String get commit => 'Zatwierdź';
+
+  @override
+  String get rollback => 'Wycofaj';
+
+  @override
+  String get importTooltip => 'Importuj wiersze z pliku CSV lub TSV';
+
+  @override
+  String get blockedDefinitionLoading => 'Odczytywanie definicji tabeli…';
+
+  @override
+  String blockedDefinitionUnreadable(String error) {
+    return 'Nie można odczytać definicji tabeli: $error';
+  }
+
+  @override
+  String get blockedNoPrimaryKey =>
+      'Tabela nie ma klucza głównego ani kolumn, po których można znaleźć wiersz, więc edycja jest wyłączona.';
+
+  @override
+  String get rowsFoundByValues =>
+      'Tabela nie ma klucza głównego: wiersz jest wyszukiwany po wszystkich swoich wartościach. Zmiana obejmująca kilka identycznych wierszy jest odrzucana.';
+
+  @override
+  String blockedKeyColumnsMissing(String columns) {
+    return 'W wyniku brakuje kolumny klucza $columns.';
+  }
+
+  @override
+  String rowCountMismatch(String statement, int changed) {
+    return '$statement\nliczba zmienionych wierszy: $changed zamiast jednego, więc nic nie zapisano. Wiersz mógł się zmienić od odczytu: wczytaj dane ponownie i spróbuj jeszcze raz.';
+  }
+
+  @override
+  String get refusedNotConnected => 'Brak połączenia';
+
+  @override
+  String get refusedQueryRunning => 'Trwa wykonywanie zapytania';
+
+  @override
+  String get runStatementTooltip => 'Wykonaj instrukcję przy kursorze';
+
+  @override
+  String get runAllTooltip => 'Wykonaj wszystkie instrukcje';
+
+  @override
+  String get historyTooltip => 'Historia zapytań';
+
+  @override
+  String get historyEmpty =>
+      'W tym źródle danych nie wykonano jeszcze żadnych zapytań';
+
+  @override
+  String get historyEmptyTab => 'Na tej karcie nie uruchomiono jeszcze zapytań';
+
+  @override
+  String get nothingMatches => 'Brak dopasowań';
+
+  @override
+  String get insert => 'Wstaw';
+
+  @override
+  String get valueTitle => 'Wartość';
+
+  @override
+  String get recordTitle => 'Rekord';
+
+  @override
+  String get openInValueTab => 'Otwórz na karcie Wartość';
+
+  @override
+  String get selectCell => 'Zaznacz komórkę';
+
+  @override
+  String valueSubtitle(String type, int row) {
+    return '$type · wiersz $row';
+  }
+
+  @override
+  String characterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count znaku',
+      many: '$count znaków',
+      few: '$count znaki',
+      one: '$count znak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showingFirst(int count) {
+    return 'pokazano pierwsze $count';
+  }
+
+  @override
+  String get formatJson => 'Formatuj JSON';
+
+  @override
+  String get rawValue => 'Surowa';
+
+  @override
+  String cannotSave(String reason) {
+    return 'Nie można zapisać: $reason';
+  }
+
+  @override
+  String savedRows(int count, String path) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wiersza',
+      many: '$count wierszy',
+      few: '$count wiersze',
+      one: '$count wiersz',
+    );
+    return 'Zapisano $_temp0 w $path';
+  }
+
+  @override
+  String get export => 'Eksportuj';
+
+  @override
+  String get exportSqlInserts => 'Instrukcje SQL INSERT';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dopasowania',
+      many: '$count dopasowań',
+      few: '$count dopasowania',
+      one: '$count dopasowanie',
+      zero: 'Brak dopasowań',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerToggleTooltip => 'Pokaż lub ukryj panel wyboru (Alt+Down)';
+
+  @override
+  String get pickerNow => 'Teraz';
+
+  @override
+  String get pickerToday => 'Dzisiaj';
+
+  @override
+  String get pickerCloseTooltip => 'Zamknij panel wyboru i wpisz wartość (Esc)';
+
+  @override
+  String get previousMonth => 'Poprzedni miesiąc';
+
+  @override
+  String get nextMonth => 'Następny miesiąc';
+
+  @override
+  String get previousYear => 'Poprzedni rok';
+
+  @override
+  String get nextYear => 'Następny rok';
+
+  @override
+  String get earlierYears => 'Wcześniejsze lata';
+
+  @override
+  String get laterYears => 'Późniejsze lata';
+
+  @override
+  String get chooseMonth => 'Wybierz miesiąc';
+
+  @override
+  String get chooseYear => 'Wybierz rok';
+
+  @override
+  String get settingsTabTitle => 'Ustawienia';
+
+  @override
+  String get keyringDismissed => 'okno pęku kluczy zostało zamknięte';
+
+  @override
+  String get defaultSchemaTag => 'domyślny';
+
+  @override
+  String get monospaceTag => 'mono';
+
+  @override
+  String get settingsCategoryKeymap => 'Skróty klawiszowe';
+
+  @override
+  String get keymapKeywords =>
+      'skrót, skrót klawiszowy, klawisz skrótu, kombinacja klawiszy, klawiatura';
+
+  @override
+  String actionWithShortcut(String action, String shortcut) {
+    return '$action ($shortcut)';
+  }
+
+  @override
+  String get runQueryHintNoShortcut => 'Wykonaj zapytanie przyciskiem ▶';
+
+  @override
+  String get noShortcut => 'Brak skrótu';
+
+  @override
+  String get addShortcutTooltip => 'Dodaj skrót';
+
+  @override
+  String removeShortcutTooltip(String shortcut) {
+    return 'Usuń $shortcut';
+  }
+
+  @override
+  String get resetShortcutsTooltip => 'Przywróć domyślne skróty';
+
+  @override
+  String get pressShortcut => 'Naciśnij skrót…';
+
+  @override
+  String shortcutNeedsModifier(String shortcut) {
+    return '$shortcut wymaga Ctrl, Alt lub Super';
+  }
+
+  @override
+  String shortcutTaken(String shortcut, String command) {
+    return '$shortcut jest już przypisany do „$command”.';
+  }
+
+  @override
+  String get reassignShortcut => 'Przypisz tutaj';
+
+  @override
+  String get findByShortcutTooltip => 'Znajdź akcję po skrócie';
+
+  @override
+  String shortcutNotBound(String shortcut) {
+    return 'Żadna akcja nie używa $shortcut';
+  }
+
+  @override
+  String get commandOpenFileTitle => 'Otwórz plik bazy danych';
+
+  @override
+  String get commandOpenFileDescription =>
+      'Pyta o plik bazy danych i dodaje go jako źródło danych.';
+
+  @override
+  String get commandNewConsoleTitle => 'Nowa konsola';
+
+  @override
+  String get commandNewConsoleDescription =>
+      'Otwiera konsolę dla źródła danych bieżącej karty.';
+
+  @override
+  String get commandCloseTabTitle => 'Zamknij kartę';
+
+  @override
+  String get commandCloseTabDescription => 'Zamyka bieżącą kartę.';
+
+  @override
+  String get commandNextTabTitle => 'Następna karta';
+
+  @override
+  String get commandNextTabDescription => 'Przechodzi do następnej karty.';
+
+  @override
+  String get commandPreviousTabTitle => 'Poprzednia karta';
+
+  @override
+  String get commandPreviousTabDescription =>
+      'Przechodzi do poprzedniej karty.';
+
+  @override
+  String get commandRunQueryTitle => 'Wykonaj';
+
+  @override
+  String get commandRunQueryDescription =>
+      'Wykonuje instrukcję przy kursorze. Na karcie tabeli zatwierdza oczekujące zmiany lub wczytuje wiersze ponownie.';
+
+  @override
+  String get commandRunScriptTitle => 'Wykonaj wszystko';
+
+  @override
+  String get commandRunScriptDescription =>
+      'Wykonuje wszystkie instrukcje w konsoli.';
+
+  @override
+  String get commandStopQueryTitle => 'Zatrzymaj';
+
+  @override
+  String get commandStopQueryDescription => 'Zatrzymuje wykonywane zapytanie.';
+
+  @override
+  String get commandOpenHistoryTitle => 'Historia zapytań';
+
+  @override
+  String get commandOpenHistoryDescription =>
+      'Pokazuje zapytania wykonane w konsoli.';
+
+  @override
+  String get commandRefreshSchemaTitle => 'Odśwież drzewo bazy danych';
+
+  @override
+  String get commandRefreshSchemaDescription =>
+      'Wczytuje ponownie drzewo źródła danych bieżącej karty.';
+
+  @override
+  String get commandOpenSettingsTitle => 'Ustawienia';
+
+  @override
+  String get commandOpenSettingsDescription => 'Otwiera ustawienia.';
+
+  @override
+  String get commandToggleExplorerTitle => 'Ukryj lub pokaż drzewo baz danych';
+
+  @override
+  String get commandToggleExplorerDescription =>
+      'Ukrywa drzewo baz danych, zostawiając widoczną jego krawędź, lub pokazuje je ponownie.';
+
+  @override
+  String get commandToggleTabColumnTitle => 'Ukryj lub pokaż karty';
+
+  @override
+  String get commandToggleTabColumnDescription =>
+      'Ukrywa kolumnę kart, zostawiając widoczną jej krawędź, lub pokazuje ją ponownie.';
+
+  @override
+  String get commandZoomInTitle => 'Powiększ';
+
+  @override
+  String get commandZoomInDescription => 'Powiększa cały interfejs.';
+
+  @override
+  String get commandZoomOutTitle => 'Pomniejsz';
+
+  @override
+  String get commandZoomOutDescription => 'Pomniejsza cały interfejs.';
+
+  @override
+  String get commandZoomResetTitle => 'Przywróć powiększenie';
+
+  @override
+  String get commandZoomResetDescription => 'Pokazuje interfejs w skali 100%.';
+
+  @override
+  String get commandAddRowTitle => 'Dodaj wiersz';
+
+  @override
+  String get commandAddRowDescription => 'Dodaje wiersz do edytowanej tabeli.';
+
+  @override
+  String get commandDeleteRowsTitle => 'Usuń wiersze';
+
+  @override
+  String get commandDeleteRowsDescription =>
+      'Oznacza zaznaczone wiersze do usunięcia lub je przywraca.';
+
+  @override
+  String get commandSetNullTitle => 'Ustaw NULL';
+
+  @override
+  String get commandSetNullDescription => 'Ustawia zaznaczone komórki na NULL.';
+
+  @override
+  String get commandRevertChangesTitle => 'Cofnij zmiany';
+
+  @override
+  String get commandRevertChangesDescription =>
+      'Odrzuca oczekujące zmiany tabeli.';
+
+  @override
+  String get consoleOutputTab => 'Wynik bazy danych';
+
+  @override
+  String get consoleHistoryTab => 'Historia';
+
+  @override
+  String get historyScopeTab => 'Ta karta';
+
+  @override
+  String get historyScopeDataSource => 'Całe źródło danych';
+
+  @override
+  String get historyScopeTooltip => 'Które zapytania pokazać';
+
+  @override
+  String get columnMenuCopyName => 'Kopiuj nazwę kolumny';
+
+  @override
+  String get columnMenuPin => 'Przypnij kolumnę';
+
+  @override
+  String get columnMenuUnpin => 'Odepnij kolumnę';
+
+  @override
+  String get columnMenuPinUpTo => 'Przypnij kolumny do tej';
+
+  @override
+  String get columnMenuUnpinAll => 'Odepnij wszystkie kolumny';
+
+  @override
+  String get columnMenuHide => 'Ukryj kolumnę';
+
+  @override
+  String get columnMenuHideOthers => 'Ukryj pozostałe kolumny';
+
+  @override
+  String get columnMenuShowAll => 'Pokaż wszystkie kolumny';
+
+  @override
+  String get columnMenuFitToWindow => 'Dopasuj kolumny do okna';
+
+  @override
+  String get columnMenuResetWidths => 'Resetuj szerokość kolumn';
+
+  @override
+  String get columnMenuSortAscending => 'ORDER BY rosnąco';
+
+  @override
+  String get columnMenuSortDescending => 'ORDER BY malejąco';
+
+  @override
+  String get tabMenuClose => 'Zamknij';
+
+  @override
+  String get tabMenuCloseOthers => 'Zamknij pozostałe karty';
+
+  @override
+  String get tabMenuCloseAll => 'Zamknij wszystkie karty';
+
+  @override
+  String get tabMenuCloseBelow => 'Zamknij karty poniżej';
+
+  @override
+  String get tabMenuCloseRight => 'Zamknij karty po prawej';
+
+  @override
+  String get tabMenuCopyReference => 'Kopiuj odwołanie';
+
+  @override
+  String get tabMenuPin => 'Przypnij kartę';
+
+  @override
+  String get tabMenuUnpin => 'Odepnij kartę';
+
+  @override
+  String get tabMenuReopenClosed => 'Otwórz ponownie zamkniętą kartę';
+
+  @override
+  String get tabMenuExport => 'Eksportuj dane do pliku';
+
+  @override
+  String get unpinTabTooltip => 'Odepnij';
+
+  @override
+  String get commandReopenClosedTabTitle => 'Otwórz ponownie zamkniętą kartę';
+
+  @override
+  String get commandReopenClosedTabDescription =>
+      'Ponownie otwiera ostatnio zamkniętą kartę.';
+
+  @override
+  String get tabMenuUnpinAll => 'Odepnij wszystkie karty';
+
+  @override
+  String get actionModifyTable => 'Modyfikuj tabelę…';
+
+  @override
+  String get actionModifyColumn => 'Modyfikuj kolumnę…';
+
+  @override
+  String get actionModifyIndex => 'Modyfikuj indeks…';
+
+  @override
+  String structureTabTitle(String name) {
+    return 'Modyfikacja $name';
+  }
+
+  @override
+  String get structureFolderColumns => 'kolumny';
+
+  @override
+  String get structureFolderKeys => 'klucze';
+
+  @override
+  String get structureFolderForeignKeys => 'klucze obce';
+
+  @override
+  String get structureFolderIndexes => 'indeksy';
+
+  @override
+  String get structureFolderChecks => 'checki';
+
+  @override
+  String get structureFolderTriggers => 'wyzwalacze';
+
+  @override
+  String get structureKindColumn => 'Kolumna';
+
+  @override
+  String get structureKindKey => 'Klucz';
+
+  @override
+  String get structureKindForeignKey => 'Klucz obcy';
+
+  @override
+  String get structureKindIndex => 'Indeks';
+
+  @override
+  String get structureKindCheck => 'Check';
+
+  @override
+  String get structureKindTrigger => 'Wyzwalacz';
+
+  @override
+  String get structureAdd => 'Dodaj';
+
+  @override
+  String get structureRemove => 'Usuń';
+
+  @override
+  String get structureDuplicate => 'Duplikuj';
+
+  @override
+  String get structureMoveUp => 'Przenieś w górę';
+
+  @override
+  String get structureMoveDown => 'Przenieś w dół';
+
+  @override
+  String get structureUnnamed => 'bez nazwy';
+
+  @override
+  String get structureAutoIncrementTag => 'autoinkrementacja';
+
+  @override
+  String get structureName => 'Nazwa';
+
+  @override
+  String get structureComment => 'Komentarz';
+
+  @override
+  String get structureEngine => 'Silnik';
+
+  @override
+  String get structureCollation => 'Porównywanie';
+
+  @override
+  String get structureNextAutoIncrement => 'Następna wartość autoinkrementacji';
+
+  @override
+  String get structureOptions => 'Opcje';
+
+  @override
+  String get structureDataType => 'Typ danych';
+
+  @override
+  String get structureNotNull => 'Not null';
+
+  @override
+  String get structureAutoIncrement => 'Autoinkrementacja';
+
+  @override
+  String get structureColumnKind => 'Rodzaj kolumny';
+
+  @override
+  String get structureColumnKindNormal => 'Zwykła';
+
+  @override
+  String get structureColumnKindVirtual => 'Generowana, wirtualna';
+
+  @override
+  String get structureColumnKindStored => 'Generowana, przechowywana';
+
+  @override
+  String get structureDefault => 'Wyrażenie domyślne';
+
+  @override
+  String get structureExpression => 'Wyrażenie';
+
+  @override
+  String get structureHidden => 'Ukryta';
+
+  @override
+  String get structureOnUpdate => 'Przy aktualizacji';
+
+  @override
+  String get structureColumns => 'Kolumny';
+
+  @override
+  String get structurePrimaryKey => 'Klucz główny';
+
+  @override
+  String get structureUnique => 'Unikalny';
+
+  @override
+  String get structureTargetTable => 'Tabela docelowa';
+
+  @override
+  String get structureTargetColumns => 'Kolumny docelowe';
+
+  @override
+  String get structureOnDelete => 'Przy usunięciu';
+
+  @override
+  String get structureCondition => 'Warunek';
+
+  @override
+  String get structureTiming => 'Moment';
+
+  @override
+  String get structureEvents => 'Zdarzenia';
+
+  @override
+  String get structureForEachRow => 'Dla każdego wiersza';
+
+  @override
+  String get structureBody => 'Treść';
+
+  @override
+  String get structureAddColumnTo => 'Dodaj kolumnę';
+
+  @override
+  String structureRemoveColumnFrom(String column) {
+    return 'Usuń $column';
+  }
+
+  @override
+  String get structurePreview => 'Podgląd';
+
+  @override
+  String get structureNoChanges => 'Brak zmian';
+
+  @override
+  String get structureExecute => 'Wykonaj';
+
+  @override
+  String get structureOpenInConsole => 'Otwórz w konsoli';
+
+  @override
+  String get structureReset => 'Resetuj';
+
+  @override
+  String structureConnectFailed(String error) {
+    return 'Nie udało się połączyć: $error';
+  }
+
+  @override
+  String get hintRequired => 'wymagane';
+
+  @override
+  String get hintNone => 'brak';
+
+  @override
+  String get hintDatabaseDefault => 'domyślne dla bazy';
+
+  @override
+  String get hintNamedByDatabase => 'nazwę nada baza danych';
+
+  @override
+  String get hintNoDefault => 'brak wartości domyślnej';
+
+  @override
+  String get hintNoPassword => 'bez hasła';
+
+  @override
+  String get hintEmptyString => 'pusty ciąg';
+
+  @override
+  String get structureSearchHint => 'Szukaj w strukturze';
+}

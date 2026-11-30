@@ -1,0 +1,1230 @@
+{
+  "@@locale": "en",
+  "settingsCategoryAppearance": "Appearance",
+  "settingsCategoryTabs": "Tabs",
+  "settingsCategoryDataViews": "Data views",
+  "settingsCategoryEditor": "SQL editor",
+  "@settingsCategoryEditor": {
+    "description": "Settings category of the SQL editor."
+  },
+  "systemDefault": "System default",
+  "@systemDefault": {
+    "description": "A choice that follows the desktop's own setting: the system's language or font."
+  },
+  "settingLanguageTitle": "Language",
+  "settingLanguageDescription": "The language of the interface. System default follows the desktop's language.",
+  "settingLanguageKeywords": "locale, translation, localization, interface language",
+  "@settingLanguageKeywords": {
+    "description": "Comma-separated search words that find the setting without being shown. Translate them and add words users of the language would search for."
+  },
+  "settingThemeTitle": "Theme",
+  "settingThemeDescription": "Light or dark colours, or whichever the system uses.",
+  "settingThemeKeywords": "color, colour, dark mode, night, scheme",
+  "@settingThemeKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "themeModeSystem": "System",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "settingLightSchemeTitle": "Light colour scheme",
+  "settingLightSchemeDescription": "Colours of the interface, the data grid and the SQL editor in the light theme.",
+  "settingDarkSchemeTitle": "Dark colour scheme",
+  "settingDarkSchemeDescription": "Colours of the interface, the data grid and the SQL editor in the dark theme.",
+  "settingSchemeKeywords": "color, colour, palette, syntax, highlighting",
+  "@settingSchemeKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingHighContrastTitle": "High contrast",
+  "settingHighContrastDescription": "Raises the contrast of text, lines and syntax colours in either colour scheme.",
+  "settingHighContrastKeywords": "contrast, accessibility, a11y, readability, color, colour",
+  "@settingHighContrastKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingInterfaceFontTitle": "Interface font",
+  "settingInterfaceFontDescription": "Panels, tabs, menus and dialogs. System default is the desktop's interface font.",
+  "settingFontKeywords": "typeface, family, text",
+  "@settingFontKeywords": {
+    "description": "Comma-separated search words of every font setting, see settingLanguageKeywords."
+  },
+  "settingInterfaceFontSizeTitle": "Interface font size",
+  "settingInterfaceFontSizeDescription": "Panels, tabs, menus and dialogs, from {min} to {max}; tables and the SQL editor have their own.",
+  "@settingInterfaceFontSizeDescription": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingFontSizeKeywords": "text, typeface, points, bigger, smaller",
+  "@settingFontSizeKeywords": {
+    "description": "Comma-separated search words of every font size setting, see settingLanguageKeywords."
+  },
+  "settingInterfaceScaleTitle": "Interface scale",
+  "settingInterfaceScaleDescription": "The size of the whole interface.",
+  "settingInterfaceScaleDescriptionWithKeys": "The size of the whole interface. {zoomIn} and {zoomOut} zoom, {reset} resets.",
+  "@settingInterfaceScaleDescriptionWithKeys": {
+    "description": "The zoom commands' shortcuts, such as Ctrl+= and Ctrl+-.",
+    "placeholders": {
+      "zoomIn": {
+        "type": "String"
+      },
+      "zoomOut": {
+        "type": "String"
+      },
+      "reset": {
+        "type": "String"
+      }
+    }
+  },
+  "settingInterfaceScaleKeywords": "zoom, magnify, dpi, bigger, smaller",
+  "@settingInterfaceScaleKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingTabPlacementTitle": "Tab placement",
+  "settingTabPlacementDescription": "A row of tabs over the open tab, or a resizable column on the right.",
+  "settingTabPlacementKeywords": "position, layout, side, vertical, horizontal",
+  "@settingTabPlacementKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "tabPlacementTop": "Top",
+  "tabPlacementRight": "Right",
+  "settingGridFontTitle": "Font",
+  "@settingGridFontTitle": {
+    "description": "The data grid's font, in the Data views category."
+  },
+  "settingGridFontDescription": "Text in the data grid. System default is the desktop's interface font.",
+  "settingGridFontKeywords": "grid, table",
+  "@settingGridFontKeywords": {
+    "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
+  },
+  "settingGridFontSizeTitle": "Font size",
+  "settingGridFontSizeDescription": "Text in the data grid, from {min} to {max}; the SQL editor uses one point more.",
+  "@settingGridFontSizeDescription": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingRowHeightTitle": "Row height",
+  "settingRowHeightDescription": "The height of a data grid row, in logical pixels; never less than the font size needs.",
+  "settingRowHeightKeywords": "line, spacing, density, compact",
+  "@settingRowHeightKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingPageSizeTitle": "Page size",
+  "settingPageSizeDescription": "Rows a query fetches before it pauses; a table tab can pick its own.",
+  "settingPageSizeKeywords": "limit, fetch, pagination, paging, results",
+  "@settingPageSizeKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "pageSizeAll": "All",
+  "@pageSizeAll": {
+    "description": "A page size that fetches every row."
+  },
+  "settingEditorFontTitle": "Font",
+  "@settingEditorFontTitle": {
+    "description": "The SQL editor's font, in the SQL editor category."
+  },
+  "settingEditorFontDescription": "The SQL editor and SQL elsewhere: filters, DDL, values. System default is the desktop's monospace font.",
+  "settingEditorFontKeywords": "console, code, monospace",
+  "@settingEditorFontKeywords": {
+    "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
+  },
+  "settingsNoMatch": "No settings match \"{query}\"",
+  "@settingsNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchHint": "Search settings",
+  "clearSearchTooltip": "Clear (Esc)",
+  "fontSearchHint": "Search fonts",
+  "fontListFailed": "Could not list the installed fonts.",
+  "fontNoMatch": "No fonts match.",
+  "tabSearchHint": "Search tabs",
+  "noTabsHint": "Double-click a data source to open a console, or a table to see its data",
+  "settingsButtonTooltip": "Settings",
+  "hideExplorerTooltip": "Hide the database tree",
+  "showExplorerTooltip": "Show the database tree",
+  "hideTabColumnTooltip": "Hide the tabs",
+  "showTabColumnTooltip": "Show the tabs",
+  "allTabsTooltip": "All tabs",
+  "noMatchingTabs": "No matching tabs",
+  "closeTabTooltip": "Close",
+  "numberSmaller": "Smaller",
+  "@numberSmaller": {
+    "description": "Tooltip of the button that decreases a number."
+  },
+  "numberLarger": "Larger",
+  "@numberLarger": {
+    "description": "Tooltip of the button that increases a number."
+  },
+  "fileTypeAll": "All files",
+  "fileTypeSqlite": "SQLite databases",
+  "cancel": "Cancel",
+  "close": "Close",
+  "copy": "Copy",
+  "save": "Save",
+  "search": "Search",
+  "renameDataSourceTitle": "Rename data source",
+  "rename": "Rename",
+  "addDataSourceTooltip": "Add a data source",
+  "addServerSource": "{driver}…",
+  "@addServerSource": {
+    "description": "Menu item that adds a data source on a database server; driver is a product name such as PostgreSQL.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "addFileSource": "{driver} file…",
+  "@addFileSource": {
+    "description": "Menu item that adds a database file; driver is a product name such as SQLite.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "openSqliteFile": "Open a SQLite file…",
+  "treeSearchHint": "Search database",
+  "treeNoTables": "No tables",
+  "treeTables": "tables",
+  "@treeTables": {
+    "description": "Folder of tables in the database tree; lower case where the language allows."
+  },
+  "treeViews": "views",
+  "@treeViews": {
+    "description": "Folder of views in the database tree."
+  },
+  "treeRoutines": "routines",
+  "@treeRoutines": {
+    "description": "Folder of functions and procedures in the database tree."
+  },
+  "treeIndexes": "indexes",
+  "@treeIndexes": {
+    "description": "Folder of a table's indexes in the database tree."
+  },
+  "treeNotNull": "not null",
+  "@treeNotNull": {
+    "description": "Shown after a column's type when the column does not accept NULL."
+  },
+  "treeUniqueIndex": "unique",
+  "@treeUniqueIndex": {
+    "description": "Shown after an index's columns when the index is unique."
+  },
+  "loading": "Loading…",
+  "chooseSchemasTooltip": "Choose the schemas to show",
+  "chooseDatabasesTooltip": "Choose the databases to show",
+  "shownOfAll": "{shown} of {all}",
+  "@shownOfAll": {
+    "description": "How many of a data source's schemas the tree shows.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "actionOpenConsole": "Open console",
+  "actionRefresh": "Refresh",
+  "actionEdit": "Edit…",
+  "actionRename": "Rename…",
+  "actionRemove": "Remove",
+  "actionOpenData": "Open data",
+  "nothingFound": "Nothing found",
+  "shownSchemas": "Shown schemas",
+  "allSchemas": "All schemas",
+  "shownDatabases": "Shown databases",
+  "allDatabases": "All databases",
+  "fillIn": "Fill in: {fields}",
+  "@fillIn": {
+    "description": "The connection dialog's required fields left empty, as a comma-separated list of their labels.",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "connectedTo": "Connected · {driver} {version}",
+  "@connectedTo": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "keyringSaveFailed": "Could not save the password in the keyring: {error}",
+  "@keyringSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "editSourceTitle": "Edit {driver} source",
+  "@editSourceTitle": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "newSourceTitle": "New {driver} source",
+  "@newSourceTitle": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldName": "Name",
+  "fieldHost": "Host",
+  "fieldPort": "Port",
+  "fieldDatabase": "Database",
+  "fieldUser": "User",
+  "fieldPassword": "Password",
+  "fieldDefaultSchema": "Default schema",
+  "fieldTls": "TLS",
+  "noDatabaseHint": "none: name tables with their database",
+  "@noDatabaseHint": {
+    "description": "Hint of an empty Database field of a MariaDB source."
+  },
+  "passwordUnchangedHint": "unchanged",
+  "@passwordUnchangedHint": {
+    "description": "Hint of the empty password field when editing: the saved password stays."
+  },
+  "passwordInKeyring": "The password is kept in the desktop keyring.",
+  "testConnection": "Test connection",
+  "copiedTruncated": "Copied the first {size} cells of {rows} rows: the selection is larger than the copy limit",
+  "@copiedTruncated": {
+    "description": "size is rows × columns, such as 1000 × 12.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "copiedCells": "Copied {size} cells",
+  "@copiedCells": {
+    "description": "size is rows × columns, such as 3 × 2.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "connecting": "Connecting…",
+  "cannotOpen": "Cannot open {name}: {error}",
+  "@cannotOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "running": "Running…",
+  "noResultSet": "The query returned no result set",
+  "runQueryHint": "Run a query with {shortcut}",
+  "@runQueryHint": {
+    "description": "Shown in an empty result panel; shortcut is the Run command's, such as Ctrl+Enter.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "noRows": "No rows",
+  "noRowsMatchFilter": "No rows match the filter",
+  "rowCount": "{rows} {count, plural, =1{row} other{rows}}",
+  "@rowCount": {
+    "description": "rows is count with its digits grouped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "rowsAffected": "{rows} {count, plural, =1{row} other{rows}} affected",
+  "@rowsAffected": {
+    "description": "rows is count with its digits grouped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "milliseconds": "{ms} ms",
+  "@milliseconds": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "valuePanelTooltip": "Value panel (Shift+Enter)",
+  "viewOptionsTooltip": "View options",
+  "viewTranspose": "Transpose",
+  "errorPosition": "line {line}, column {column}",
+  "@errorPosition": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "error": "Error",
+  "errorAt": "Error at {position}",
+  "@errorAt": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotCount": "Cannot count: {error}",
+  "@cannotCount": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTypeDelimited": "CSV and TSV files",
+  "cannotRead": "Cannot read {path}: {reason}",
+  "@cannotRead": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "csvUnclosedQuote": "a quoted field is not closed",
+  "csvQuoteInUnquotedField": "a quote inside an unquoted field",
+  "csvTextAfterQuotedField": "text after a quoted field",
+  "fileIsEmpty": "{path} is empty",
+  "@fileIsEmpty": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "noSuchColumns": "No such columns in {table}: {columns}",
+  "@noSuchColumns": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      },
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "importFieldCountMismatch": "Row {row} has {fields} fields, the header {header}",
+  "@importFieldCountMismatch": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "fields": {
+        "type": "int"
+      },
+      "header": {
+        "type": "int"
+      }
+    }
+  },
+  "importedRows": "Added {count, plural, =1{1 row} other{{count} rows}}: submit them to write them to the table",
+  "@importedRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submitBeforeSorting": "Submit or revert the changes to sort the rows",
+  "zeroRows": "0 rows",
+  "ofCounting": "of …",
+  "@ofCounting": {
+    "description": "After the shown rows' range, such as 1-500, while the rows are counted."
+  },
+  "ofTotal": "of {total}",
+  "@ofTotal": {
+    "description": "After the shown rows' range, such as 1-500; total has its digits grouped.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "ofAtLeast": "of {total}+",
+  "@ofAtLeast": {
+    "description": "After the shown rows' range when more rows follow; total has its digits grouped.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "changesNotWritten": "The changes were not written",
+  "intervalMinutes": "{minutes} min",
+  "@intervalMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalSeconds": "{seconds} s",
+  "@intervalSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "firstPage": "First page",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "lastPage": "Last page",
+  "pageSize": "Page size",
+  "countRows": "Count rows",
+  "reloadTooltip": "Reload",
+  "autoRefresh": "Auto-refresh",
+  "autoRefreshEvery": "Auto-refresh every {interval}",
+  "@autoRefreshEvery": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRefreshOff": "Off",
+  "everyInterval": "Every {interval}",
+  "@everyInterval": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "stopTooltip": "Stop",
+  "addRowTooltip": "Add row",
+  "deleteRowsTooltip": "Delete or restore the selected rows",
+  "revertTooltip": "Revert the changes",
+  "previewChangesTooltip": "Preview the changes",
+  "tablePanelChanges": "Changes",
+  "@tablePanelChanges": {
+    "description": "The panel of a table tab with the statements that write its pending changes."
+  },
+  "queryConsoleTitle": "{table} console",
+  "@queryConsoleTitle": {
+    "description": "A console tab for queries on a table, taken from its history.",
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "toConsole": "To console",
+  "@toConsole": {
+    "description": "Button in a table's history that puts the chosen query into the table's console."
+  },
+  "toConsoleTooltip": "Adds the query at the end of the table's console",
+  "submitTooltip": "Submit",
+  "transactionAuto": "Tx: Auto",
+  "@transactionAuto": {
+    "description": "Transaction mode: every submit commits at once. Tx is short for transaction."
+  },
+  "transactionManual": "Tx: Manual",
+  "@transactionManual": {
+    "description": "Transaction mode: submits stay in an open transaction until Commit or Rollback."
+  },
+  "commit": "Commit",
+  "rollback": "Rollback",
+  "importTooltip": "Import rows from a CSV or TSV file",
+  "blockedDefinitionLoading": "Reading the table definition…",
+  "blockedDefinitionUnreadable": "Cannot read the table definition: {error}",
+  "@blockedDefinitionUnreadable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedNoPrimaryKey": "The table has no primary key and no column to find a row by, so editing is off.",
+  "rowsFoundByValues": "The table has no primary key: a row is found by all its values. A change that matches several identical rows is refused.",
+  "blockedKeyColumnsMissing": "The result lacks the key column {columns}.",
+  "@blockedKeyColumnsMissing": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "rowCountMismatch": "{statement}\nchanged {changed} rows instead of one, so nothing was written. The row may have changed since it was read: reload and try again.",
+  "@rowCountMismatch": {
+    "placeholders": {
+      "statement": {
+        "type": "String"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
+  "refusedNotConnected": "Not connected",
+  "refusedQueryRunning": "A query is running",
+  "runStatementTooltip": "Run the statement at the caret",
+  "runAllTooltip": "Run all statements",
+  "historyTooltip": "Query history",
+  "historyEmpty": "No queries run on this data source yet",
+  "historyEmptyTab": "No queries run in this tab yet",
+  "nothingMatches": "Nothing matches",
+  "insert": "Insert",
+  "@insert": {
+    "description": "Button that puts a query from the history into the editor."
+  },
+  "valueTitle": "Value",
+  "recordTitle": "Record",
+  "openInValueTab": "Open in the Value tab",
+  "selectCell": "Select a cell",
+  "valueSubtitle": "{type} · row {row}",
+  "@valueSubtitle": {
+    "description": "type is a column type such as int8 or text.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count, plural, =1{1 character} other{{count} characters}}",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showingFirst": "showing the first {count}",
+  "@showingFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formatJson": "Format JSON",
+  "rawValue": "Raw",
+  "@rawValue": {
+    "description": "Shows a JSON value as it is stored, unformatted."
+  },
+  "cannotSave": "Cannot save: {reason}",
+  "@cannotSave": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "savedRows": "Saved {count, plural, =1{1 row} other{{count} rows}} to {path}",
+  "@savedRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "export": "Export",
+  "exportSqlInserts": "SQL INSERT statements",
+  "matchCount": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",
+  "@matchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerToggleTooltip": "Show or hide the picker (Alt+Down)",
+  "pickerNow": "Now",
+  "pickerToday": "Today",
+  "pickerCloseTooltip": "Close the picker and type the value (Esc)",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "previousYear": "Previous year",
+  "nextYear": "Next year",
+  "earlierYears": "Earlier years",
+  "laterYears": "Later years",
+  "chooseMonth": "Choose a month",
+  "chooseYear": "Choose a year",
+  "settingsTabTitle": "Settings",
+  "keyringDismissed": "the keyring prompt was dismissed",
+  "@keyringDismissed": {
+    "description": "Why the password was not saved: the user closed the desktop keyring's unlock prompt."
+  },
+  "defaultSchemaTag": "default",
+  "@defaultSchemaTag": {
+    "description": "Shown next to the schema a data source uses by default."
+  },
+  "monospaceTag": "mono",
+  "@monospaceTag": {
+    "description": "Shown next to a monospace font in the font list; short for monospace."
+  },
+  "settingsCategoryKeymap": "Keymap",
+  "@settingsCategoryKeymap": {
+    "description": "Settings category with the keyboard shortcuts of the commands."
+  },
+  "keymapKeywords": "shortcut, keyboard shortcut, hotkey, key binding, keys",
+  "@keymapKeywords": {
+    "description": "Comma-separated search words that find every command of the keymap."
+  },
+  "actionWithShortcut": "{action} ({shortcut})",
+  "@actionWithShortcut": {
+    "description": "A tooltip with the shortcut of its command, such as Ctrl+Enter; shortcuts are the same in every language.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "runQueryHintNoShortcut": "Run a query with the ▶ button",
+  "@runQueryHintNoShortcut": {
+    "description": "Shown in an empty result panel when the Run command has no shortcut; ▶ is the run button."
+  },
+  "noShortcut": "No shortcut",
+  "@noShortcut": {
+    "description": "In the keymap, a command without any shortcut."
+  },
+  "addShortcutTooltip": "Add a shortcut",
+  "removeShortcutTooltip": "Remove {shortcut}",
+  "@removeShortcutTooltip": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "resetShortcutsTooltip": "Restore the default shortcuts",
+  "pressShortcut": "Press a shortcut…",
+  "@pressShortcut": {
+    "description": "While the keymap listens for the keys of a new shortcut."
+  },
+  "shortcutNeedsModifier": "{shortcut} needs Ctrl, Alt or Super",
+  "@shortcutNeedsModifier": {
+    "description": "A key pressed alone that would type text, such as A.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutTaken": "{shortcut} is already bound to “{command}”.",
+  "@shortcutTaken": {
+    "description": "The shortcut pressed belongs to another command; command is its title.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      },
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "reassignShortcut": "Reassign",
+  "@reassignShortcut": {
+    "description": "Button that takes the shortcut from the other command and gives it to this one."
+  },
+  "findByShortcutTooltip": "Find an action by its shortcut",
+  "shortcutNotBound": "No action is bound to {shortcut}",
+  "@shortcutNotBound": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "commandOpenFileTitle": "Open database file",
+  "commandOpenFileDescription": "Asks for a database file and adds it as a data source.",
+  "@commandOpenFileDescription": {
+    "description": "Keymap: what the command does."
+  },
+  "commandNewConsoleTitle": "New console",
+  "commandNewConsoleDescription": "Opens a console on the data source of the current tab.",
+  "commandCloseTabTitle": "Close tab",
+  "commandCloseTabDescription": "Closes the current tab.",
+  "commandNextTabTitle": "Next tab",
+  "commandNextTabDescription": "Switches to the next tab.",
+  "commandPreviousTabTitle": "Previous tab",
+  "commandPreviousTabDescription": "Switches to the previous tab.",
+  "commandRunQueryTitle": "Run",
+  "commandRunQueryDescription": "Runs the statement at the caret. In a table tab, submits the pending changes or reloads the rows.",
+  "commandRunScriptTitle": "Run all",
+  "commandRunScriptDescription": "Runs every statement in the console.",
+  "commandStopQueryTitle": "Stop",
+  "commandStopQueryDescription": "Stops the running query.",
+  "commandOpenHistoryTitle": "Query history",
+  "commandOpenHistoryDescription": "Shows the queries run in the console.",
+  "commandRefreshSchemaTitle": "Refresh database tree",
+  "commandRefreshSchemaDescription": "Reloads the tree of the current tab's data source.",
+  "commandOpenSettingsTitle": "Settings",
+  "commandOpenSettingsDescription": "Opens the settings.",
+  "commandToggleExplorerTitle": "Hide or show the database tree",
+  "commandToggleExplorerDescription": "Hides the database tree, leaving its edge in sight, or shows it again.",
+  "commandToggleTabColumnTitle": "Hide or show the tabs",
+  "commandToggleTabColumnDescription": "Hides the tab column, leaving its edge in sight, or shows it again.",
+  "commandZoomInTitle": "Zoom in",
+  "commandZoomInDescription": "Makes the whole interface larger.",
+  "commandZoomOutTitle": "Zoom out",
+  "commandZoomOutDescription": "Makes the whole interface smaller.",
+  "commandZoomResetTitle": "Reset zoom",
+  "commandZoomResetDescription": "Shows the interface at 100%.",
+  "commandAddRowTitle": "Add row",
+  "commandAddRowDescription": "Adds a row to the table being edited.",
+  "commandDeleteRowsTitle": "Delete rows",
+  "commandDeleteRowsDescription": "Marks the selected rows for deletion, or restores them.",
+  "commandSetNullTitle": "Set NULL",
+  "commandSetNullDescription": "Sets the selected cells to NULL.",
+  "commandRevertChangesTitle": "Revert changes",
+  "commandRevertChangesDescription": "Drops the pending changes of the table.",
+  "consoleOutputTab": "Database Output",
+  "@consoleOutputTab": {
+    "description": "The tab under a console's editor that shows the result of its query."
+  },
+  "consoleHistoryTab": "History",
+  "@consoleHistoryTab": {
+    "description": "The tab under a console's editor that lists the queries run."
+  },
+  "historyScopeTab": "This tab",
+  "@historyScopeTab": {
+    "description": "History lists the queries run in its tab."
+  },
+  "historyScopeDataSource": "Whole data source",
+  "@historyScopeDataSource": {
+    "description": "History lists the queries run on the console's data source, in any console."
+  },
+  "historyScopeTooltip": "Which queries to list",
+  "columnMenuCopyName": "Copy Column Name",
+  "@columnMenuCopyName": {
+    "description": "A column header menu item: copies the column name."
+  },
+  "columnMenuPin": "Pin Column",
+  "@columnMenuPin": {
+    "description": "A column header menu item: keeps the column at the left while the grid scrolls sideways."
+  },
+  "columnMenuUnpin": "Unpin Column",
+  "@columnMenuUnpin": {
+    "description": "A column header menu item for a pinned column."
+  },
+  "columnMenuPinUpTo": "Pin Columns Up to Here",
+  "@columnMenuPinUpTo": {
+    "description": "A column header menu item: pins every column from the first to this one."
+  },
+  "columnMenuUnpinAll": "Unpin All Columns",
+  "@columnMenuUnpinAll": {
+    "description": "A column header menu item: unpins every pinned column."
+  },
+  "columnMenuHide": "Hide Column",
+  "@columnMenuHide": {
+    "description": "A column header menu item."
+  },
+  "columnMenuHideOthers": "Hide Other Columns",
+  "@columnMenuHideOthers": {
+    "description": "A column header menu item: hides every column but this one."
+  },
+  "columnMenuShowAll": "Show All Columns",
+  "@columnMenuShowAll": {
+    "description": "A column header menu item: shows the hidden columns again."
+  },
+  "columnMenuFitToWindow": "Fit Columns to Window",
+  "@columnMenuFitToWindow": {
+    "description": "A column header menu item: makes every column fit the grid width."
+  },
+  "columnMenuResetWidths": "Reset Column Widths",
+  "@columnMenuResetWidths": {
+    "description": "A column header menu item: fits every column to its content again."
+  },
+  "columnMenuSortAscending": "ORDER BY Ascending",
+  "@columnMenuSortAscending": {
+    "description": "A column header menu item: sorts on the column, ascending."
+  },
+  "columnMenuSortDescending": "ORDER BY Descending",
+  "@columnMenuSortDescending": {
+    "description": "A column header menu item: sorts on the column, descending."
+  },
+  "tabMenuClose": "Close",
+  "@tabMenuClose": {
+    "description": "A tab menu item: closes the tab."
+  },
+  "tabMenuCloseOthers": "Close Other Tabs",
+  "@tabMenuCloseOthers": {
+    "description": "A tab menu item: closes every tab but this one and the pinned ones."
+  },
+  "tabMenuCloseAll": "Close All Tabs",
+  "@tabMenuCloseAll": {
+    "description": "A tab menu item: closes every tab but the pinned ones."
+  },
+  "tabMenuCloseBelow": "Close Tabs Below",
+  "@tabMenuCloseBelow": {
+    "description": "A tab menu item when the tabs are in a column: closes the tabs under this one, but the pinned ones."
+  },
+  "tabMenuCloseRight": "Close Tabs to the Right",
+  "@tabMenuCloseRight": {
+    "description": "A tab menu item when the tabs are in a row: closes the tabs after this one, but the pinned ones."
+  },
+  "tabMenuCopyReference": "Copy Reference",
+  "@tabMenuCopyReference": {
+    "description": "A tab menu item: copies the name of the tab's table, or of its data source."
+  },
+  "tabMenuPin": "Pin Tab",
+  "@tabMenuPin": {
+    "description": "A tab menu item: keeps the tab first and without a close button."
+  },
+  "tabMenuUnpin": "Unpin Tab",
+  "@tabMenuUnpin": {
+    "description": "A tab menu item for a pinned tab."
+  },
+  "tabMenuReopenClosed": "Reopen Closed Tab",
+  "@tabMenuReopenClosed": {
+    "description": "A tab menu item: opens the last closed tab again."
+  },
+  "tabMenuExport": "Export Data to File",
+  "@tabMenuExport": {
+    "description": "A tab menu item: saves the tab's rows in a file."
+  },
+  "unpinTabTooltip": "Unpin",
+  "@unpinTabTooltip": {
+    "description": "The tooltip of a pinned tab's pin button, which unpins it."
+  },
+  "commandReopenClosedTabTitle": "Reopen closed tab",
+  "commandReopenClosedTabDescription": "Opens the last closed tab again.",
+  "tabMenuUnpinAll": "Unpin All Tabs",
+  "@tabMenuUnpinAll": {
+    "description": "A tab menu item for a pinned tab: unpins every tab."
+  },
+  "actionModifyTable": "Modify Table…",
+  "@actionModifyTable": {
+    "description": "Context menu item of a table in the database tree: opens the table's structure editor."
+  },
+  "actionModifyColumn": "Modify Column…",
+  "@actionModifyColumn": {
+    "description": "Context menu item of a column in the database tree: opens the table's structure editor at the column."
+  },
+  "actionModifyIndex": "Modify Index…",
+  "@actionModifyIndex": {
+    "description": "Context menu item of an index in the database tree: opens the table's structure editor at the index."
+  },
+  "structureTabTitle": "Modify {name}",
+  "@structureTabTitle": {
+    "description": "Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "structureFolderColumns": "columns",
+  "@structureFolderColumns": {
+    "description": "Folder of a table's columns in the structure editor's tree."
+  },
+  "structureFolderKeys": "keys",
+  "@structureFolderKeys": {
+    "description": "Folder of a table's primary and unique keys in the structure editor's tree."
+  },
+  "structureFolderForeignKeys": "foreign keys",
+  "@structureFolderForeignKeys": {
+    "description": "Folder of a table's foreign keys in the structure editor's tree."
+  },
+  "structureFolderIndexes": "indexes",
+  "@structureFolderIndexes": {
+    "description": "Folder of a table's indexes in the structure editor's tree."
+  },
+  "structureFolderChecks": "checks",
+  "@structureFolderChecks": {
+    "description": "Folder of a table's check constraints in the structure editor's tree."
+  },
+  "structureFolderTriggers": "triggers",
+  "@structureFolderTriggers": {
+    "description": "Folder of a table's triggers in the structure editor's tree."
+  },
+  "structureKindColumn": "Column",
+  "@structureKindColumn": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureKindKey": "Key",
+  "@structureKindKey": {
+    "description": "An item of the structure editor's Add menu: a primary or unique key."
+  },
+  "structureKindForeignKey": "Foreign Key",
+  "@structureKindForeignKey": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureKindIndex": "Index",
+  "@structureKindIndex": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureKindCheck": "Check",
+  "@structureKindCheck": {
+    "description": "An item of the structure editor's Add menu: a check constraint."
+  },
+  "structureKindTrigger": "Trigger",
+  "@structureKindTrigger": {
+    "description": "An item of the structure editor's Add menu."
+  },
+  "structureAdd": "Add",
+  "@structureAdd": {
+    "description": "Tooltip of the structure editor's button that adds a column, key, index…"
+  },
+  "structureRemove": "Remove",
+  "@structureRemove": {
+    "description": "Tooltip of the structure editor's button that removes the selected item."
+  },
+  "structureDuplicate": "Duplicate",
+  "@structureDuplicate": {
+    "description": "Tooltip of the structure editor's button that copies the selected item."
+  },
+  "structureMoveUp": "Move Up",
+  "@structureMoveUp": {
+    "description": "Tooltip of the structure editor's button that moves the selected item up."
+  },
+  "structureMoveDown": "Move Down",
+  "@structureMoveDown": {
+    "description": "Tooltip of the structure editor's button that moves the selected item down."
+  },
+  "structureUnnamed": "unnamed",
+  "@structureUnnamed": {
+    "description": "Shown in the structure editor's tree for a constraint without a name."
+  },
+  "structureAutoIncrementTag": "auto increment",
+  "@structureAutoIncrementTag": {
+    "description": "Shown after a column's type in the structure editor's tree when its values are numbered automatically."
+  },
+  "structureName": "Name",
+  "@structureName": {
+    "description": "Field label in the structure editor."
+  },
+  "structureComment": "Comment",
+  "@structureComment": {
+    "description": "Field label in the structure editor."
+  },
+  "structureEngine": "Engine",
+  "@structureEngine": {
+    "description": "Field label in the structure editor: a MariaDB table's storage engine."
+  },
+  "structureCollation": "Collation",
+  "@structureCollation": {
+    "description": "Field label in the structure editor: how text is compared and sorted."
+  },
+  "structureNextAutoIncrement": "Next auto increment",
+  "@structureNextAutoIncrement": {
+    "description": "Field label in the structure editor: the next value a MariaDB table's auto increment column gets."
+  },
+  "structureOptions": "Options",
+  "@structureOptions": {
+    "description": "Field label in the structure editor: what follows the column list of a SQLite table, such as STRICT."
+  },
+  "structureDataType": "Data type",
+  "@structureDataType": {
+    "description": "Field label in the structure editor."
+  },
+  "structureNotNull": "Not null",
+  "@structureNotNull": {
+    "description": "Checkbox label in the structure editor: the column does not accept NULL."
+  },
+  "structureAutoIncrement": "Auto increment",
+  "@structureAutoIncrement": {
+    "description": "Checkbox label in the structure editor: the column's values are numbered automatically."
+  },
+  "structureColumnKind": "Column kind",
+  "@structureColumnKind": {
+    "description": "Field label in the structure editor: an ordinary or a generated column."
+  },
+  "structureColumnKindNormal": "Normal",
+  "@structureColumnKindNormal": {
+    "description": "A column kind in the structure editor: values are written into it."
+  },
+  "structureColumnKindVirtual": "Generated, virtual",
+  "@structureColumnKindVirtual": {
+    "description": "A column kind in the structure editor: computed from an expression when read."
+  },
+  "structureColumnKindStored": "Generated, stored",
+  "@structureColumnKindStored": {
+    "description": "A column kind in the structure editor: computed from an expression when written, and stored."
+  },
+  "structureDefault": "Default expression",
+  "@structureDefault": {
+    "description": "Field label in the structure editor: a column's default value as SQL."
+  },
+  "structureExpression": "Expression",
+  "@structureExpression": {
+    "description": "Field label in the structure editor: a generated column's or a check's expression."
+  },
+  "structureHidden": "Hidden",
+  "@structureHidden": {
+    "description": "Checkbox label in the structure editor: the column is left out of SELECT * (MariaDB's INVISIBLE)."
+  },
+  "structureOnUpdate": "On update",
+  "@structureOnUpdate": {
+    "description": "Field label in the structure editor: what a column or a foreign key does when its row is updated."
+  },
+  "structureColumns": "Columns",
+  "@structureColumns": {
+    "description": "Field label in the structure editor: the columns of a key, an index or a foreign key."
+  },
+  "structurePrimaryKey": "Primary key",
+  "@structurePrimaryKey": {
+    "description": "Checkbox label in the structure editor: the key is the table's primary key."
+  },
+  "structureUnique": "Unique",
+  "@structureUnique": {
+    "description": "Checkbox label in the structure editor: the index allows no duplicates."
+  },
+  "structureTargetTable": "Target table",
+  "@structureTargetTable": {
+    "description": "Field label in the structure editor: the table a foreign key refers to."
+  },
+  "structureTargetColumns": "Target columns",
+  "@structureTargetColumns": {
+    "description": "Field label in the structure editor: the columns a foreign key refers to."
+  },
+  "structureOnDelete": "On delete",
+  "@structureOnDelete": {
+    "description": "Field label in the structure editor: what a foreign key does when the referenced row is deleted."
+  },
+  "structureCondition": "Condition",
+  "@structureCondition": {
+    "description": "Field label in the structure editor: a trigger's WHEN condition."
+  },
+  "structureTiming": "Timing",
+  "@structureTiming": {
+    "description": "Field label in the structure editor: whether a trigger fires before or after the change."
+  },
+  "structureEvents": "Events",
+  "@structureEvents": {
+    "description": "Field label in the structure editor: the changes a trigger fires on."
+  },
+  "structureForEachRow": "For each row",
+  "@structureForEachRow": {
+    "description": "Checkbox label in the structure editor: the trigger fires once per row, not once per statement."
+  },
+  "structureBody": "Body",
+  "@structureBody": {
+    "description": "Field label in the structure editor: what a trigger does."
+  },
+  "structureAddColumnTo": "Add a column",
+  "@structureAddColumnTo": {
+    "description": "Tooltip of the button that adds a column to a key's, an index's or a foreign key's column list."
+  },
+  "structureRemoveColumnFrom": "Remove {column}",
+  "@structureRemoveColumnFrom": {
+    "description": "Tooltip of the button that removes a column from a key's, an index's or a foreign key's column list.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "structurePreview": "Preview",
+  "@structurePreview": {
+    "description": "Title of the structure editor's pane with the statements that make the changes."
+  },
+  "structureNoChanges": "No changes",
+  "@structureNoChanges": {
+    "description": "Shown in the structure editor's preview while nothing was changed."
+  },
+  "structureExecute": "Execute",
+  "@structureExecute": {
+    "description": "Button of the structure editor: runs the statements that make the changes."
+  },
+  "structureOpenInConsole": "Open in Console",
+  "@structureOpenInConsole": {
+    "description": "Button of the structure editor: puts the statements into the table's console instead of running them."
+  },
+  "structureReset": "Reset",
+  "@structureReset": {
+    "description": "Button of the structure editor: drops the changes."
+  },
+  "structureConnectFailed": "Could not connect: {error}",
+  "@structureConnectFailed": {
+    "description": "Shown in the structure editor when the connection that runs the changes failed to open.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hintRequired": "required",
+  "@hintRequired": {
+    "description": "Placeholder of an empty field that must be filled in."
+  },
+  "hintNone": "none",
+  "@hintNone": {
+    "description": "Placeholder of an empty optional field: nothing is set."
+  },
+  "hintDatabaseDefault": "database default",
+  "@hintDatabaseDefault": {
+    "description": "Placeholder of an empty field whose value the database chooses (engine, collation, next AUTO_INCREMENT)."
+  },
+  "hintNamedByDatabase": "named by the database",
+  "@hintNamedByDatabase": {
+    "description": "Placeholder of an empty constraint or index name: the database generates one."
+  },
+  "hintNoDefault": "no default",
+  "@hintNoDefault": {
+    "description": "Placeholder of an empty column default."
+  },
+  "hintNoPassword": "no password",
+  "@hintNoPassword": {
+    "description": "Placeholder of the empty password field of a new data source."
+  },
+  "hintEmptyString": "empty string",
+  "@hintEmptyString": {
+    "description": "Placeholder of a cell editor emptied on a non-NULL cell: the value becomes an empty string."
+  },
+  "structureSearchHint": "Search structure",
+  "@structureSearchHint": {
+    "description": "Hint of the search field over a structure tab's tree."
+  }
+}
