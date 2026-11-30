@@ -44,6 +44,8 @@
             # Debugging a hung app and comparing grid screenshots (docs/development.md).
             pkgs.gdb
             pkgs.imagemagick
+            # The changelog draft of `make release` (cliff.toml).
+            pkgs.git-cliff
             # The app icon's layers (assets/icon/README.md).
             pkgs.librsvg
             (pkgs.python3.withPackages (p: [

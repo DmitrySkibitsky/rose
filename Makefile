@@ -3,8 +3,11 @@
 # Dataset for `make bench`: index into `presets` in lib/app/grid_lab_page.dart.
 PRESET ?= 1
 BUNDLE := build/linux/x64/profile/bundle/rosebase
+# pubspec.yaml's version without the build number.
+APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' pubspec.yaml)
+DIST_NAME = rosebase-$(APP_VERSION)-linux-x64
 
-.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard
+.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard release dist
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -25,6 +28,16 @@ check: format-check analyze test ## Everything CI checks, except the Linux build
 
 build: ## Profile build of the Linux app
 	flutter build linux --profile
+
+release: ## Cut a release: make release VERSION=0.2.0-alpha.1 (docs/development.md#releases)
+	@test -n "$(VERSION)" || { echo 'VERSION=<version> is required'; exit 1; }
+	tool/release.sh prepare "$(VERSION)"
+
+dist: ## Release build packed into build/dist/rosebase-<version>-linux-x64.tar.gz, with its SHA-256
+	flutter build linux --release
+	rm -rf build/dist && mkdir -p build/dist
+	tar -C build/linux/x64/release --transform 's,^bundle,$(DIST_NAME),' -czf build/dist/$(DIST_NAME).tar.gz bundle
+	cd build/dist && sha256sum $(DIST_NAME).tar.gz > $(DIST_NAME).tar.gz.sha256
 
 run: ## Run the app in profile mode
 	flutter run --profile -d linux
