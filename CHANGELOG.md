@@ -10,6 +10,8 @@ what they notice, under **Added**, **Changed**, **Fixed** or **Removed**.
 
 ## [Unreleased]
 
+## [0.1.0-alpha.1] - 2026-12-01
+
 ### Added
 
 - Data sources: SQLite, PostgreSQL and MariaDB, browsed in a database tree with search, schema
