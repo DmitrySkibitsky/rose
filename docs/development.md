@@ -93,8 +93,8 @@ the interface scale are saved in `~/.local/share/dev.rosebase.rosebase/rosebase.
 | Shift+Enter                 | Value tab of the side panel (in the grid) |
 | Ctrl+C                      | copy the selected cells as TSV (in the grid) |
 
-In the database tree (a click in it takes the keyboard; Up, Down, Left, Right and Enter work
-the same in its search field):
+In a tree, the database's or a structure tab's (a click in it takes the keyboard; Up, Down,
+Left, Right and Enter work the same in its search field):
 
 | Key                         | Action |
 |-----------------------------|--------|

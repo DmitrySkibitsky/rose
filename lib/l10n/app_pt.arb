@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "nome dado pelo banco de dados",
   "hintNoDefault": "sem valor padrão",
   "hintNoPassword": "sem senha",
-  "hintEmptyString": "string vazia"
+  "hintEmptyString": "string vazia",
+  "structureSearchHint": "Pesquisar na estrutura"
 }

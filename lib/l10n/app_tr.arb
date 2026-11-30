@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "adı veritabanı verir",
   "hintNoDefault": "varsayılan değer yok",
   "hintNoPassword": "parola yok",
-  "hintEmptyString": "boş dize"
+  "hintEmptyString": "boş dize",
+  "structureSearchHint": "Yapıda ara"
 }

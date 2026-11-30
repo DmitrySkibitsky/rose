@@ -1352,4 +1352,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get hintEmptyString => 'пустая строка';
+
+  @override
+  String get structureSearchHint => 'Поиск по структуре';
 }

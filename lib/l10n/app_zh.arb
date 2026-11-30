@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "由数据库命名",
   "hintNoDefault": "无默认值",
   "hintNoPassword": "无密码",
-  "hintEmptyString": "空字符串"
+  "hintEmptyString": "空字符串",
+  "structureSearchHint": "搜索结构"
 }

@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "имя даст база данных",
   "hintNoDefault": "нет значения по умолчанию",
   "hintNoPassword": "без пароля",
-  "hintEmptyString": "пустая строка"
+  "hintEmptyString": "пустая строка",
+  "structureSearchHint": "Поиск по структуре"
 }

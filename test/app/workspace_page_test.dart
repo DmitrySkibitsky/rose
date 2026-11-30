@@ -17,6 +17,7 @@ import 'package:rosebase/app/panel.dart';
 import 'package:rosebase/app/system_fonts.dart';
 import 'package:rosebase/app/ui_scale.dart';
 import 'package:rosebase/app/workspace_tabs.dart';
+import 'package:rosebase/app/tree_view.dart';
 import 'package:rosebase/app/workspace_page.dart';
 import 'package:rosebase/features/editor/completion_field.dart';
 import 'package:rosebase/features/editor/completion_list.dart';
@@ -51,6 +52,7 @@ import 'package:rosebase/state/keymap.dart';
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/pane_sizes.dart';
 import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/structure_editor.dart';
 import 'package:rosebase/state/query_tab.dart';
 import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/state/table_editor.dart';
@@ -3870,6 +3872,45 @@ void main() {
           find.descendant(of: view, matching: find.text('No changes')),
           findsOneWidget,
         );
+        expect(
+          tester
+              .getTopLeft(
+                find.descendant(
+                  of: view,
+                  matching: find.byIcon(Icons.table_chart_outlined),
+                ),
+              )
+              .dx,
+          tester
+              .getTopLeft(
+                find.descendant(of: view, matching: find.byIcon(Icons.add)),
+              )
+              .dx,
+          reason: 'the tree starts under the toolbar\'s first button',
+        );
+        final card = tester.getRect(
+          find.descendant(
+            of: view,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is DecoratedBox &&
+                  w.decoration is BoxDecoration &&
+                  (w.decoration as BoxDecoration).borderRadius != null &&
+                  (w.decoration as BoxDecoration).border != null,
+            ),
+          ),
+        );
+        for (final scroll in tester.widgetList<Scrollable>(
+          find.descendant(of: view, matching: find.byType(Scrollable)),
+        )) {
+          final rect = tester.getRect(find.byWidget(scroll));
+          if (rect.top > card.bottom) continue; // the preview
+          expect(
+            card.deflate(1).expandToInclude(rect),
+            card.deflate(1),
+            reason: 'rows scroll inside the card\'s frame',
+          );
+        }
 
         await tester.enterText(
           find.descendant(
@@ -3895,6 +3936,60 @@ void main() {
         await tester.tap(find.text('Modify Column…'));
         await tester.pumpAndSettle();
         expect(container.read(workspaceProvider).tabs, hasLength(2));
+      });
+
+      testDesktop('a structure tab\'s tree keeps the table and the folder on '
+          'top, and searches its items', (tester) async {
+        fake.structures = {
+          'people': TableStructure(
+            name: 'people',
+            columns: [
+              for (var i = 0; i < 40; i++)
+                ColumnDef(name: 'col_${'$i'.padLeft(2, '0')}', type: 'TEXT'),
+            ],
+          ),
+        };
+        final container = await pumpApp(tester);
+        container
+            .read(workspaceProvider.notifier)
+            .openStructure(container.read(profilesProvider).first, 'people');
+        await tester.pumpAndSettle();
+        final view = find.descendant(
+          of: find.byType(StructureView),
+          matching: find.byType(TreeView),
+        );
+        Finder inStructure(String label) =>
+            find.descendant(of: view, matching: find.text(label));
+        // The first is the search field's.
+        final list = find.descendant(
+          of: view,
+          matching: find.byType(Scrollable),
+        );
+        tester.state<ScrollableState>(list.at(1)).position.jumpTo(400);
+        await tester.pumpAndSettle();
+        final top = tester.getTopLeft(list.at(1)).dy;
+        // The copies are drawn over the list, after its rows.
+        expect(tester.getCenter(inStructure('people').last).dy - top, 12);
+        expect(tester.getCenter(inStructure('columns').last).dy - top, 36);
+
+        await tester.enterText(
+          find.descendant(of: view, matching: find.byType(TextField)).first,
+          'c17',
+        );
+        await tester.pumpAndSettle();
+        expect(inStructure('col_17'), findsOneWidget);
+        expect(inStructure('col_18'), findsNothing);
+        expect(
+          container
+              .read(
+                structureEditorProvider(
+                  container.read(workspaceProvider).active!.id,
+                ),
+              )
+              .selected,
+          (kind: StructureKind.column, index: 17),
+          reason: 'the match is selected',
+        );
       });
 
       testDesktop('arrows walk the tree, opening and closing nodes', (

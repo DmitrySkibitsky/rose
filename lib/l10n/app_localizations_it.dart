@@ -1345,4 +1345,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get hintEmptyString => 'stringa vuota';
+
+  @override
+  String get structureSearchHint => 'Cerca nella struttura';
 }

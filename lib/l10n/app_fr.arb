@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "nommé par la base de données",
   "hintNoDefault": "pas de valeur par défaut",
   "hintNoPassword": "pas de mot de passe",
-  "hintEmptyString": "chaîne vide"
+  "hintEmptyString": "chaîne vide",
+  "structureSearchHint": "Rechercher dans la structure"
 }

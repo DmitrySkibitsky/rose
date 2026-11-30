@@ -118,6 +118,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Every pane is a `Panel` (`lib/app/panel.dart`): header band, line, body with `Panel.inset`.
   Build new panes and toolbars from it instead of setting heights and paddings by hand, so that
   lines and first items of neighbouring panes stay level (`docs/architecture/004-interface.md#visual-style`).
+- Every tree is a `TreeView` (`lib/app/tree_view.dart`): rows built flat with their level; the
+  view gives sticky open nodes, the search field and the keyboard
+  (`docs/architecture/004-interface.md#visual-style`).
 - Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
   size `paneSizesProvider` saves; the main window's geometry goes through `WindowGeometry`
   (`docs/architecture/003-state.md#pane-sizes`).

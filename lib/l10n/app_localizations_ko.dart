@@ -1302,4 +1302,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hintEmptyString => '빈 문자열';
+
+  @override
+  String get structureSearchHint => '구조 검색';
 }

@@ -2409,6 +2409,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'empty string'**
   String get hintEmptyString;
+
+  /// Hint of the search field over a structure tab's tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Search structure'**
+  String get structureSearchHint;
 }
 
 class _AppLocalizationsDelegate

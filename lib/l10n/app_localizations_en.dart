@@ -1332,4 +1332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintEmptyString => 'empty string';
+
+  @override
+  String get structureSearchHint => 'Search structure';
 }

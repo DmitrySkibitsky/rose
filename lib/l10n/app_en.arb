@@ -1222,5 +1222,9 @@
   "hintEmptyString": "empty string",
   "@hintEmptyString": {
     "description": "Placeholder of a cell editor emptied on a non-NULL cell: the value becomes an empty string."
+  },
+  "structureSearchHint": "Search structure",
+  "@structureSearchHint": {
+    "description": "Hint of the search field over a structure tab's tree."
   }
 }

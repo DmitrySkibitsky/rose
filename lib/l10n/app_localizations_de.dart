@@ -1348,4 +1348,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get hintEmptyString => 'leere Zeichenkette';
+
+  @override
+  String get structureSearchHint => 'Struktur durchsuchen';
 }

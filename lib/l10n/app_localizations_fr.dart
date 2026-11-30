@@ -1346,4 +1346,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hintEmptyString => 'chaîne vide';
+
+  @override
+  String get structureSearchHint => 'Rechercher dans la structure';
 }

@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "nazwę nada baza danych",
   "hintNoDefault": "brak wartości domyślnej",
   "hintNoPassword": "bez hasła",
-  "hintEmptyString": "pusty ciąg"
+  "hintEmptyString": "pusty ciąg",
+  "structureSearchHint": "Szukaj w strukturze"
 }

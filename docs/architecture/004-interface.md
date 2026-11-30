@@ -49,6 +49,13 @@ title and search, the tab column) have their lines and their first items level. 
 band or a body is `Panel.fieldHeight` high; a search field is a `SearchField`. A new pane is
 built from these rather than with its own heights and paddings.
 
+Every tree is a `TreeView` (`lib/app/tree_view.dart`): the caller builds its rows flat, each with
+its level, and the view adds what every tree shares. The open nodes stick over the top of the
+list while their rows scroll away, a search field over it shows only the matching rows with the
+nodes they are in, typing into the tree searches it, and the arrows walk it. The database tree
+puts each data source in a card of its own; a structure tab's tree lies in the card it shares
+with the item's properties.
+
 The interface font size and the data views' font size are separate settings, each typed into a
 `NumberBox` and kept within the same bounds. The interface size scales the theme's text styles
 (`appTheme`), so the grid and the SQL editor, which set their own sizes, keep theirs. Fixed heights

@@ -1291,4 +1291,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hintEmptyString => '空字符串';
+
+  @override
+  String get structureSearchHint => '搜索结构';
 }

@@ -1334,4 +1334,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get hintEmptyString => 'boş dize';
+
+  @override
+  String get structureSearchHint => 'Yapıda ara';
 }

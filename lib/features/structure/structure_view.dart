@@ -1,13 +1,12 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/alert.dart';
 import '../../app/app_theme.dart';
 import '../../app/choice_menu.dart';
-import '../../app/controls.dart';
 import '../../app/panel.dart';
 import '../../app/split_view.dart';
+import '../../app/tree_view.dart';
 import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
@@ -48,16 +47,85 @@ class StructureView extends ConsumerWidget {
       initialSize: 200,
       minSize: 80,
       minRestSize: 220,
-      first: SplitView(
-        pane: Pane.structureTree,
-        axis: Axis.horizontal,
-        initialSize: 340,
-        minSize: 200,
-        minRestSize: 300,
-        first: _TreePane(tab: tab, state: state, table: table),
-        second: _PropertiesPane(tab: tab, state: state, table: table),
+      first: _JoinedBodies(
+        child: SplitView(
+          pane: Pane.structureTree,
+          axis: Axis.horizontal,
+          initialSize: 340,
+          minSize: 200,
+          minRestSize: 300,
+          first: _TreePane(tab: tab, state: state, table: table),
+          second: _PropertiesPane(tab: tab, state: state, table: table),
+        ),
       ),
       second: _PreviewPane(tab: tab, state: state),
+    );
+  }
+}
+
+/// One card under the bodies of the tree and the properties, so that the
+/// two read as one block: drawn behind both panes, the split handle's line
+/// crosses it between them. A card in each pane would leave the handle's
+/// width open in its frame.
+class _JoinedBodies extends StatelessWidget {
+  const _JoinedBodies({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            Panel.inset,
+            PanelHeader.height(context) + 1 + Panel.inset,
+            Panel.inset,
+            Panel.inset,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceContainer,
+              borderRadius: BorderRadius.circular(Corners.card),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+/// A body's scroll view inside the card of [_JoinedBodies]: it starts
+/// within the frame and is cut to its corners, so rows scrolled away do
+/// not show over the frame or the gap around it. [start] for the pane on
+/// the left.
+class _InCard extends StatelessWidget {
+  const _InCard({required this.start, required this.child});
+
+  /// From the pane's outer sides to the inside of the card's frame, in
+  /// logical pixels.
+  static const frame = Panel.inset + 1;
+
+  final bool start;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const corner = Radius.circular(Corners.card - 1);
+    return Padding(
+      padding: start
+          ? const EdgeInsets.fromLTRB(frame, frame, 0, frame)
+          : const EdgeInsets.fromLTRB(0, frame, frame, frame),
+      child: ClipRRect(
+        borderRadius: start
+            ? const BorderRadius.horizontal(left: corner)
+            : const BorderRadius.horizontal(right: corner),
+        child: child,
+      ),
     );
   }
 }
@@ -190,18 +258,13 @@ class _TreePane extends ConsumerWidget {
           ),
         ],
       ),
-      body: _StructureTree(tab: tab, state: state, table: table),
+      body: _InCard(
+        start: true,
+        child: _StructureTree(tab: tab, state: state, table: table),
+      ),
     );
   }
 }
-
-/// A line of the tree: the table, a folder or an item.
-typedef _Line = ({
-  int level,
-  StructureNode? node,
-  StructureKind? folder,
-  bool isTable,
-});
 
 class _StructureTree extends ConsumerStatefulWidget {
   const _StructureTree({
@@ -219,217 +282,116 @@ class _StructureTree extends ConsumerStatefulWidget {
 }
 
 class _StructureTreeState extends ConsumerState<_StructureTree> {
-  final _focus = FocusNode(debugLabel: 'StructureTree');
   final _collapsed = <StructureKind>{};
 
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() => setState(() {}));
-  }
+  /// A folder chosen in the tree; it has no properties, so the editor keeps
+  /// its selection. Null when the editor's selection is the tree's.
+  StructureKind? _folder;
 
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
+  static const _tableKey = 'table';
 
-  List<_Line> _lines() => [
-    (level: 0, node: null, folder: null, isTable: true),
-    for (final kind in StructureKind.values) ...[
-      (level: 1, node: null, folder: kind, isTable: false),
-      if (!_collapsed.contains(kind))
-        for (var i = 0; i < widget.table.itemsOf(kind).length; i++)
-          (
-            level: 2,
-            node: (kind: kind, index: i),
-            folder: null,
-            isTable: false,
-          ),
-    ],
-  ];
+  static String _folderKey(StructureKind kind) => 'f:${kind.name}';
+
+  static String _itemKey(StructureNode node) =>
+      '${node.kind.name}:${node.index}';
 
   StructureEditorNotifier get _editor =>
       ref.read(structureEditorProvider(widget.tab.id).notifier);
 
-  bool _isSelected(_Line line) =>
-      (line.isTable && widget.state.selected == null) ||
-      (line.node != null && line.node == widget.state.selected);
+  @override
+  void didUpdateWidget(_StructureTree oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // An item added, removed or chosen elsewhere is the tree's selection.
+    if (widget.state.selected != oldWidget.state.selected) _folder = null;
+  }
 
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
+  void _select(String key) {
+    if (key == _tableKey) {
+      setState(() => _folder = null);
+      _editor.select(null);
+      return;
     }
-    final offset = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowUp => -1,
-      LogicalKeyboardKey.arrowDown => 1,
-      _ => 0,
-    };
-    if (offset == 0) return KeyEventResult.ignored;
-    final selectable = _lines().where((l) => l.isTable || l.node != null);
-    final list = selectable.toList();
-    final at = list.indexWhere(_isSelected);
-    final next = (at + offset).clamp(0, list.length - 1);
-    _editor.select(list[next].node);
-    return KeyEventResult.handled;
+    for (final kind in StructureKind.values) {
+      if (key == _folderKey(kind)) {
+        setState(() => _folder = kind);
+        return;
+      }
+      final items = widget.table.itemsOf(kind);
+      for (var i = 0; i < items.length; i++) {
+        final node = (kind: kind, index: i);
+        if (key == _itemKey(node)) {
+          setState(() => _folder = null);
+          _editor.select(node);
+          return;
+        }
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final lines = _lines();
-    return Focus(
-      focusNode: _focus,
-      onKeyEvent: _onKey,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(Panel.inset),
-        itemCount: lines.length,
-        itemBuilder: (context, i) => _line(context, lines[i]),
-      ),
-    );
-  }
-
-  Widget _line(BuildContext context, _Line line) {
     final l = context.l10n;
     final table = widget.table;
     final state = widget.state;
     final status = StatusColors.from(context);
-    if (line.folder case final kind?) {
-      final collapsed = _collapsed.contains(kind);
-      return _TreeLine(
-        level: line.level,
-        expanded: !collapsed,
-        icon: Icons.folder_outlined,
-        label: structureFolder(l, kind),
-        detail: '${table.itemsOf(kind).length}',
-        selected: false,
-        focused: false,
-        onTap: () => setState(
-          () => collapsed ? _collapsed.remove(kind) : _collapsed.add(kind),
-        ),
-      );
-    }
-    final node = line.node;
-    final item = node == null ? null : table.itemsOf(node.kind)[node.index];
     final original = state.original;
-    final Color? tint = switch (item) {
-      null when original != null && !original.sameTableProperties(table) =>
-        status.info,
-      null => null,
-      StructureItem(origin: null) => status.success,
-      final item when !(state.originalOf(item)?.sameDefinition(item) ?? true) =>
-        status.info,
-      _ => null,
-    };
-    return _TreeLine(
-      level: line.level,
-      icon: structureIcon(item, table),
-      label: switch (item) {
-        null => table.name,
-        StructureItem(name: '') => l.structureUnnamed,
-        StructureItem(:final name) => name,
-      },
-      detail: item == null ? table.schema : _detail(l, item),
-      tint: tint,
-      bold: item == null,
-      selected: _isSelected(line),
-      focused: _focus.hasFocus,
-      onTap: () {
-        _focus.requestFocus();
-        _editor.select(node);
-      },
-    );
-  }
-}
-
-class _TreeLine extends StatelessWidget {
-  const _TreeLine({
-    required this.level,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.focused,
-    required this.onTap,
-    this.detail,
-    this.expanded,
-    this.tint,
-    this.bold = false,
-  });
-
-  final int level;
-  final IconData icon;
-  final String label;
-  final String? detail;
-
-  /// Null for a line that does not open.
-  final bool? expanded;
-
-  /// The label's colour for an added or changed item.
-  final Color? tint;
-  final bool bold;
-  final bool selected;
-  final bool focused;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final expanded = this.expanded;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        height: UiFont.of(context).scale(24),
-        decoration: !selected
-            ? null
-            : BoxDecoration(
-                borderRadius: BorderRadius.circular(Corners.item),
-                // Dimmer while another part of the window has the keyboard.
-                color: focused
-                    ? colors.chosenItem
-                    : colors.onSurface.withValues(alpha: 0.08),
-              ),
-        padding: EdgeInsets.only(left: level * 16.0),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 20,
-              child: expanded == null
-                  ? null
-                  : Icon(
-                      expanded ? Icons.expand_more : Icons.chevron_right,
-                      size: 16,
-                    ),
-            ),
-            Icon(icon, size: 15, color: tint ?? colors.onSurfaceVariant),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: tint,
-                  fontWeight: bold ? FontWeight.w600 : null,
-                ),
-              ),
-            ),
-            if (detail case final detail? when detail.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  detail,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.outline,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+    final rows = <TreeLine>[
+      TreeNode(
+        nodeKey: _tableKey,
+        level: 0,
+        icon: structureIcon(null, table),
+        label: table.name,
+        detail: table.schema,
+        tint: original != null && !original.sameTableProperties(table)
+            ? status.info
+            : null,
       ),
+      for (final kind in StructureKind.values) ...[
+        TreeNode(
+          nodeKey: _folderKey(kind),
+          level: 1,
+          expanded: !_collapsed.contains(kind),
+          icon: Icons.folder_outlined,
+          label: structureFolder(l, kind),
+          detail: '${table.itemsOf(kind).length}',
+          onToggle: () => setState(
+            () => _collapsed.contains(kind)
+                ? _collapsed.remove(kind)
+                : _collapsed.add(kind),
+          ),
+        ),
+        if (!_collapsed.contains(kind))
+          for (final (i, item) in table.itemsOf(kind).indexed)
+            TreeNode(
+              nodeKey: _itemKey((kind: kind, index: i)),
+              level: 2,
+              icon: structureIcon(item, table),
+              label: item.name.isEmpty ? l.structureUnnamed : item.name,
+              detail: _detail(l, item),
+              tint: switch (item) {
+                StructureItem(origin: null) => status.success,
+                _
+                    when !(state.originalOf(item)?.sameDefinition(item) ??
+                        true) =>
+                  status.info,
+                _ => null,
+              },
+            ),
+      ],
+    ];
+    final selected = switch ((_folder, state.selected)) {
+      (final folder?, _) => _folderKey(folder),
+      (null, null) => _tableKey,
+      (null, final node?) => _itemKey(node),
+    };
+    return TreeView(
+      rows: rows,
+      selected: selected,
+      onSelected: _select,
+      searchHint: l.structureSearchHint,
+      background: Theme.of(context).colorScheme.surfaceContainer,
+      // The table's icon under the toolbar's first button.
+      inset: PanelHeader.titlePadding.left - _InCard.frame,
     );
   }
 }
@@ -473,12 +435,15 @@ class _PropertiesPane extends StatelessWidget {
           ),
         ],
       ),
-      body: StructureForm(
-        // A field of another item starts from its own text.
-        key: ValueKey(state.selected),
-        tab: tab,
-        state: state,
-        table: table,
+      body: _InCard(
+        start: false,
+        child: StructureForm(
+          // A field of another item starts from its own text.
+          key: ValueKey(state.selected),
+          tab: tab,
+          state: state,
+          table: table,
+        ),
       ),
     );
   }

@@ -1350,4 +1350,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get hintEmptyString => 'порожній рядок';
+
+  @override
+  String get structureSearchHint => 'Пошук у структурі';
 }

@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "データベースが命名",
   "hintNoDefault": "既定値なし",
   "hintNoPassword": "パスワードなし",
-  "hintEmptyString": "空文字列"
+  "hintEmptyString": "空文字列",
+  "structureSearchHint": "構造を検索"
 }

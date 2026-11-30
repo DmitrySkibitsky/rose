@@ -44,7 +44,9 @@ class StructureForm extends ConsumerWidget {
           node == null ? null : editor.updateItem(node, changed),
     );
     return ListView(
-      padding: const EdgeInsets.all(Panel.inset + 4),
+      // Inside the card StructureView puts it in, from the split handle
+      // on the left: the labels under the header's icon.
+      padding: EdgeInsets.fromLTRB(PanelHeader.titlePadding.left, 8, 8, 8),
       children: switch (item) {
         null => fields.tableProperties(editor.updateTable),
         final ColumnDef c => fields.column(c),

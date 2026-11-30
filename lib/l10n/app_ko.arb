@@ -380,5 +380,6 @@
   "hintNamedByDatabase": "데이터베이스가 이름 지정",
   "hintNoDefault": "기본값 없음",
   "hintNoPassword": "비밀번호 없음",
-  "hintEmptyString": "빈 문자열"
+  "hintEmptyString": "빈 문자열",
+  "structureSearchHint": "구조 검색"
 }

@@ -1300,4 +1300,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hintEmptyString => '空文字列';
+
+  @override
+  String get structureSearchHint => '構造を検索';
 }
