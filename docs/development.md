@@ -3,7 +3,7 @@
 ## Requirements
 
 With Nix, the flake in the repository root provides everything: Flutter, the Linux toolchain from
-the same nixpkgs, `make`, `gdb` and ImageMagick.
+the same nixpkgs, `make`, `gdb`, ImageMagick and git-cliff.
 
 ```bash
 direnv allow          # once; the shell then loads on entering the directory
@@ -14,7 +14,7 @@ nix develop -c make check   # one command, e.g. from a script or an agent's shel
 The shell also clears variables that break native builds when they leak in from outside (see
 [Environment](#environment)), so it works the same in a plain terminal and inside an AppImage's
 sandbox. `nix flake update` moves Flutter forward; keep `FLUTTER_VERSION` in
-`.github/workflows/ci.yml` in step with `flutter --version`.
+`.github/workflows/ci.yml` and `release.yml` in step with `flutter --version`.
 
 The flake's Flutter carries framework fixes that are not released yet, as patches in `nix/`;
 each one names its upstream pull request. After a `nix flake update`, drop the patches that the
@@ -23,7 +23,7 @@ new Flutter already contains (a patch that no longer applies fails the shell's b
 Without Nix:
 
 - Flutter **3.50.1** (stable). CI pins the same version (`FLUTTER_VERSION` in
-  `.github/workflows/ci.yml`). A stock SDK lacks the patches in `nix/`: the app builds and
+  `.github/workflows/ci.yml` and `release.yml`). A stock SDK lacks the patches in `nix/`: the app builds and
   runs, but every frame costs more with many tabs open while accessibility is on.
 - The Linux desktop toolchain: clang, CMake, Ninja, pkg-config and GTK 3 headers
   (`flutter doctor` checks them).
@@ -48,6 +48,8 @@ Without Nix:
 | `make mariadb-stop` | stops the local MariaDB |
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 | `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
+| `make dist`         | release build packed into `build/dist/rosebase-<version>-linux-x64.tar.gz` with its SHA-256 |
+| `make release VERSION=<v>` | cuts a release: see [Releases](#releases)                 |
 
 The demo databases also suit manual checks: add a source from the + in the database tree with
 host `127.0.0.1`, database `demo`, user and password `rosebase`, and port `55432`
@@ -215,6 +217,52 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
   `kernel.yama.ptrace_scope = 1` gdb cannot attach to a running process, but it can start one:
   `nix shell nixpkgs#gdb -c gdb --args build/linux/x64/profile/bundle/rosebase`, then interrupt
   and `thread apply all bt`.
+
+## Releases
+
+Versions follow [Semantic Versioning](https://semver.org/), with the stage as a pre-release
+suffix:
+
+| Stage  | Version         | GitHub release |
+|--------|-----------------|----------------|
+| alpha  | `0.1.0-alpha.1` | pre-release    |
+| beta   | `0.4.0-beta.1`  | pre-release    |
+| stable | `1.0.0`         | latest release |
+
+The alpha and beta counters start at 1 for every version; `0.1.0-alpha.0` in `pubspec.yaml` means
+nothing was released yet. `pubspec.yaml` holds the version of the last release (and is the one
+place it is written), with a build number after `+` that every release raises by one: Flutter
+puts both in the bundle's `data/flutter_assets/version.json` and the CMake build.
+
+`CHANGELOG.md` is required: the GitHub release takes its notes from the version's section, and
+a release cannot be cut without one. The notes are drafted by
+[git-cliff](https://git-cliff.org/) (in the dev shell; rules in `cliff.toml`) from the commits
+since the last tag: `feat` under **Added**, `perf` under **Changed**, `fix` under **Fixed**, the
+other types left out. The draft is the commit titles, written for developers; it is rewritten
+for users before the release. Lines can also be added under **Unreleased** by hand at any time.
+
+To release:
+
+1. On `alpha`: `make release VERSION=0.1.0-alpha.1`. With **Unreleased** empty,
+   `tool/release.sh` writes the draft there and stops.
+2. Rewrite the draft: merge related lines, drop what users do not notice.
+3. `make release VERSION=0.1.0-alpha.1` again (the tree may differ from `HEAD` only in
+   `CHANGELOG.md`). It checks the version, moves **Unreleased** to
+   `## [0.1.0-alpha.1] - <date>`, sets `version: 0.1.0-alpha.1+<build + 1>` and commits
+   `chore(release): 0.1.0-alpha.1`.
+4. Push `alpha` and merge it into `main` through a pull request, as usual.
+5. Tag the merged commit and push the tag:
+   `git fetch origin && git tag v0.1.0-alpha.1 origin/main && git push origin v0.1.0-alpha.1`.
+
+The tag starts `.github/workflows/release.yml`:
+
+| Job       | Steps |
+|-----------|-------|
+| `build`   | the tag equals `v` + the `pubspec.yaml` version, `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist` |
+| `publish` | creates the GitHub release with the notes, the archive and its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+
+Only `publish` gets a token that can write, and it runs no project code. A failed release is
+fixed with a new commit and a new version: a pushed tag is not moved.
 
 ## CI
 

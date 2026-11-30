@@ -30,6 +30,9 @@ Requirements, commands and environment notes are in [docs/development.md](docs/d
   it holds by agreement; the intended rulesets are in
   [docs/development.md](docs/development.md#ci).
 - Run `make check` before pushing.
+- Releases are cut with `make release` and published by a tag on `main`
+  ([docs/development.md](docs/development.md#releases)). The release notes are drafted from the
+  `feat`, `fix` and `perf` commit titles: write them as what the user gets.
 
 ## Definition of done
 
@@ -41,7 +44,7 @@ Also, depending on the change:
 |------------------------------------------|-----------------------------------------------------------------|
 | Grid painting, scrolling or text         | `make bench` before and after (same `PRESET`), and look at the app |
 | The Linux runner (`linux/`)              | `make run`: the window opens and the grid scrolls               |
-| The Flutter version or dependencies      | `FLUTTER_VERSION` in `.github/workflows/ci.yml` matches `flutter --version` |
+| The Flutter version or dependencies      | `FLUTTER_VERSION` in `.github/workflows/ci.yml` and `release.yml` matches `flutter --version` |
 
 ## Tests
 
