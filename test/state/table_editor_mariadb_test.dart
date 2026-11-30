@@ -196,15 +196,24 @@ void main() {
     expect(await names(), ['Anna', 'Bob']);
   }, skip: skip);
 
-  test('a result paused at the fetch limit can still be edited', () async {
+  // A table tab reads one page with LIMIT and does not pause; a console
+  // does, and the editor writes through the same [QueryTabNotifier.execute].
+  test('statements run after a result paused at the fetch limit', () async {
     await queryAll(check, '''
       CREATE TABLE IF NOT EXISTS $schema.big (PRIMARY KEY (id))
         SELECT seq AS id, CONCAT('row ', seq) AS name FROM $schema.seq_1_to_100010;
     ''');
-    final editor = await openTable('big');
-    expect(container.read(queryTabProvider(tabId)).isPaused, isTrue);
-    editor.setValue(0, 1, 'first');
-    expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
+    container.listen(queryTabProvider(tabId), (_, _) {});
+    final query = container.read(queryTabProvider(tabId).notifier);
+    await query.open(profile);
+    await query.run('SELECT * FROM $schema.big');
+    await until(() => container.read(queryTabProvider(tabId)).isPaused);
+    expect(
+      await query.execute([
+        "UPDATE $schema.big SET name = 'first' WHERE id = 1",
+      ]),
+      [1],
+    );
     final t = await queryAll(
       check,
       'SELECT name FROM $schema.big WHERE id = 1',
