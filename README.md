@@ -30,7 +30,7 @@ targets.
 
 ## Install
 
-Releases are on the [releases page](https://github.com/DmitrySkibitsky/rosebase/releases) as a
+Releases are on the [releases page](https://github.com/rose-apps/rose/releases) as a
 Linux x64 archive. On NixOS the flake provides a package and an overlay:
 [docs/development.md](docs/development.md#nix-package).
 
