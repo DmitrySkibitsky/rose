@@ -287,8 +287,7 @@ A system configuration takes a release tag as a flake input:
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     rosebase = {
-      # The repository is private: Nix needs a token or SSH access.
-      url = "git+ssh://git@github.com/DmitrySkibitsky/rosebase?ref=refs/tags/v0.1.0-alpha.1";
+      url = "github:rose-apps/rose/v0.1.0-alpha.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -336,7 +335,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 ### Rulesets
 
 Two rulesets protect the default branch, `main`
-(`gh api repos/rose-apps/rosebase/rulesets`):
+(`gh api repos/rose-apps/rose/rulesets`):
 
 - **main**: no direct pushes, no force pushes, no deletion, linear history, and a pull request is
   merged only when the **CI result** check passed. Nobody can bypass it, the owner included.

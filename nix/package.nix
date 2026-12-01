@@ -81,7 +81,7 @@ flutter.buildFlutterApplication {
 
   meta = {
     description = "Fast desktop database client";
-    homepage = "https://github.com/DmitrySkibitsky/rosebase";
+    homepage = "https://github.com/rose-apps/rose";
     license = lib.licenses.mit;
     mainProgram = "rosebase";
     platforms = lib.platforms.linux;
