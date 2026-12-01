@@ -7,7 +7,6 @@ import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/panel.dart';
 
-import '../../app/commands.dart';
 import '../../app/split_view.dart';
 import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
@@ -447,10 +446,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     );
     if (editing == null) return panel;
     return Shortcuts(
-      shortcuts: shortcutsOf(
-        ref.watch(keymapProvider),
-        CommandScope.tableEditing,
-      ),
+      shortcuts: ref.watch(keymapProvider).shortcutsOf(DbScope.tableEditing),
       child: Actions(
         actions: {
           AddRowIntent: CallbackAction<AddRowIntent>(onInvoke: (_) => addRow()),
@@ -507,7 +503,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
             )
           : state.finished != null
           ? l.noResultSet
-          : switch (ref.watch(keymapProvider).primary(Command.runQuery)) {
+          : switch (ref.watch(keymapProvider).primary(DbCommand.runQuery)) {
               final combo? => l.runQueryHint(combo.label),
               null => l.runQueryHintNoShortcut,
             };

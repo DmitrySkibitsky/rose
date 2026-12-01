@@ -1,0 +1,17 @@
+name: rose_shell
+description: "The frame every rose app shares: keymap, settings, storage, window."
+publish_to: 'none'
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

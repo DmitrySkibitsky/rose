@@ -6,53 +6,77 @@ import 'package:rose_ui/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 
-String commandTitle(AppLocalizations l, Command command) => switch (command) {
-  Command.openFile => l.commandOpenFileTitle,
-  Command.newConsole => l.commandNewConsoleTitle,
-  Command.closeTab => l.commandCloseTabTitle,
-  Command.reopenClosedTab => l.commandReopenClosedTabTitle,
-  Command.nextTab => l.commandNextTabTitle,
-  Command.previousTab => l.commandPreviousTabTitle,
-  Command.runQuery => l.commandRunQueryTitle,
-  Command.runScript => l.commandRunScriptTitle,
-  Command.stopQuery => l.commandStopQueryTitle,
-  Command.openHistory => l.commandOpenHistoryTitle,
-  Command.refreshSchema => l.commandRefreshSchemaTitle,
-  Command.openSettings => l.commandOpenSettingsTitle,
-  Command.toggleExplorer => l.commandToggleExplorerTitle,
-  Command.toggleTabColumn => l.commandToggleTabColumnTitle,
-  Command.zoomIn => l.commandZoomInTitle,
-  Command.zoomOut => l.commandZoomOutTitle,
-  Command.zoomReset => l.commandZoomResetTitle,
-  Command.addRow => l.commandAddRowTitle,
-  Command.deleteRows => l.commandDeleteRowsTitle,
-  Command.setNull => l.commandSetNullTitle,
-  Command.revertChanges => l.commandRevertChangesTitle,
+/// The commands are rosebase's [rosebaseCommands]: a [CommandSpec] of
+/// another kind is not one of them.
+String commandTitle(AppLocalizations l, CommandSpec command) =>
+    switch (command) {
+      CommonCommand() => _commonTitle(l, command),
+      DbCommand() => _dbTitle(l, command),
+      _ => throw ArgumentError.value(command, 'command'),
+    };
+
+String commandDescription(AppLocalizations l, CommandSpec command) =>
+    switch (command) {
+      CommonCommand() => _commonDescription(l, command),
+      DbCommand() => _dbDescription(l, command),
+      _ => throw ArgumentError.value(command, 'command'),
+    };
+
+String _commonTitle(AppLocalizations l, CommonCommand command) =>
+    switch (command) {
+      CommonCommand.closeTab => l.commandCloseTabTitle,
+      CommonCommand.reopenClosedTab => l.commandReopenClosedTabTitle,
+      CommonCommand.nextTab => l.commandNextTabTitle,
+      CommonCommand.previousTab => l.commandPreviousTabTitle,
+      CommonCommand.openSettings => l.commandOpenSettingsTitle,
+      CommonCommand.zoomIn => l.commandZoomInTitle,
+      CommonCommand.zoomOut => l.commandZoomOutTitle,
+      CommonCommand.zoomReset => l.commandZoomResetTitle,
+    };
+
+String _dbTitle(AppLocalizations l, DbCommand command) => switch (command) {
+  DbCommand.openFile => l.commandOpenFileTitle,
+  DbCommand.newConsole => l.commandNewConsoleTitle,
+  DbCommand.runQuery => l.commandRunQueryTitle,
+  DbCommand.runScript => l.commandRunScriptTitle,
+  DbCommand.stopQuery => l.commandStopQueryTitle,
+  DbCommand.openHistory => l.commandOpenHistoryTitle,
+  DbCommand.refreshSchema => l.commandRefreshSchemaTitle,
+  DbCommand.toggleExplorer => l.commandToggleExplorerTitle,
+  DbCommand.toggleTabColumn => l.commandToggleTabColumnTitle,
+  DbCommand.addRow => l.commandAddRowTitle,
+  DbCommand.deleteRows => l.commandDeleteRowsTitle,
+  DbCommand.setNull => l.commandSetNullTitle,
+  DbCommand.revertChanges => l.commandRevertChangesTitle,
 };
 
-String commandDescription(AppLocalizations l, Command command) =>
+String _commonDescription(AppLocalizations l, CommonCommand command) =>
     switch (command) {
-      Command.openFile => l.commandOpenFileDescription,
-      Command.newConsole => l.commandNewConsoleDescription,
-      Command.closeTab => l.commandCloseTabDescription,
-      Command.reopenClosedTab => l.commandReopenClosedTabDescription,
-      Command.nextTab => l.commandNextTabDescription,
-      Command.previousTab => l.commandPreviousTabDescription,
-      Command.runQuery => l.commandRunQueryDescription,
-      Command.runScript => l.commandRunScriptDescription,
-      Command.stopQuery => l.commandStopQueryDescription,
-      Command.openHistory => l.commandOpenHistoryDescription,
-      Command.refreshSchema => l.commandRefreshSchemaDescription,
-      Command.openSettings => l.commandOpenSettingsDescription,
-      Command.toggleExplorer => l.commandToggleExplorerDescription,
-      Command.toggleTabColumn => l.commandToggleTabColumnDescription,
-      Command.zoomIn => l.commandZoomInDescription,
-      Command.zoomOut => l.commandZoomOutDescription,
-      Command.zoomReset => l.commandZoomResetDescription,
-      Command.addRow => l.commandAddRowDescription,
-      Command.deleteRows => l.commandDeleteRowsDescription,
-      Command.setNull => l.commandSetNullDescription,
-      Command.revertChanges => l.commandRevertChangesDescription,
+      CommonCommand.closeTab => l.commandCloseTabDescription,
+      CommonCommand.reopenClosedTab => l.commandReopenClosedTabDescription,
+      CommonCommand.nextTab => l.commandNextTabDescription,
+      CommonCommand.previousTab => l.commandPreviousTabDescription,
+      CommonCommand.openSettings => l.commandOpenSettingsDescription,
+      CommonCommand.zoomIn => l.commandZoomInDescription,
+      CommonCommand.zoomOut => l.commandZoomOutDescription,
+      CommonCommand.zoomReset => l.commandZoomResetDescription,
+    };
+
+String _dbDescription(AppLocalizations l, DbCommand command) =>
+    switch (command) {
+      DbCommand.openFile => l.commandOpenFileDescription,
+      DbCommand.newConsole => l.commandNewConsoleDescription,
+      DbCommand.runQuery => l.commandRunQueryDescription,
+      DbCommand.runScript => l.commandRunScriptDescription,
+      DbCommand.stopQuery => l.commandStopQueryDescription,
+      DbCommand.openHistory => l.commandOpenHistoryDescription,
+      DbCommand.refreshSchema => l.commandRefreshSchemaDescription,
+      DbCommand.toggleExplorer => l.commandToggleExplorerDescription,
+      DbCommand.toggleTabColumn => l.commandToggleTabColumnDescription,
+      DbCommand.addRow => l.commandAddRowDescription,
+      DbCommand.deleteRows => l.commandDeleteRowsDescription,
+      DbCommand.setNull => l.commandSetNullDescription,
+      DbCommand.revertChanges => l.commandRevertChangesDescription,
     };
 
 /// Takes the keyboard and reports the first shortcut pressed. Its key
@@ -129,7 +153,7 @@ class _NeedsModifier extends _Refused {
 class _Taken extends _Refused {
   const _Taken(super.combo, this.owner);
 
-  final Command owner;
+  final CommandSpec owner;
 }
 
 /// A command's shortcuts: each can be removed, one more recorded, and the
@@ -143,7 +167,7 @@ class CommandShortcuts extends StatefulWidget {
     required this.onChanged,
   });
 
-  final Command command;
+  final CommandSpec command;
   final Keymap keymap;
   final ValueChanged<Keymap> onChanged;
 

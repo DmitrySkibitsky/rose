@@ -123,11 +123,13 @@ enum CommonCommand implements CommandSpec { closeTab, nextTab, openSettings, zoo
 enum DbCommand implements CommandSpec { runQuery, stopQuery, addRow, setNull, ... }
 ```
 
-- `Keymap` works on `CommandSpec`s; it stores a changed command under the name of its enum and
-  value (`CommonCommand.closeTab`), so two apps' commands of the same name do not meet. The
-  rule that a shortcut belongs to one command at most holds across the shared and the app's
-  commands. The current `Command` splits into `CommonCommand` (tabs, settings, zoom, panes) and
-  `DbCommand` (queries, schema, table editing).
+- `Keymap` works on the app's list of `CommandSpec`s, and each value carries its scope (an enum
+  implementing `CommandScope`), defaults and intent. It stores a changed command by its name
+  alone: each app has a database of its own, so only its own commands meet, and their names
+  must differ, which keeps the keymaps users already saved. The rule that a shortcut belongs
+  to one command at most holds across the shared and the app's commands. Rosebase's commands
+  are `CommonCommand` (tabs, settings, zoom) and `DbCommand` (queries, schema, panes, table
+  editing).
 - Settings split the same way: `ShellSettings` in `rose_shell` holds what every app has
   (language, theme mode and schemes, high contrast, interface font and size, interface scale,
   tab placement, keymap); each app keeps its own beside it (rosebase: the grid's and editor's

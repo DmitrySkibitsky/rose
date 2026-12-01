@@ -11,98 +11,74 @@ void main() {
   const ctrlF4 = KeyCombo(ShortcutKey.f4, control: true);
   const ctrlShiftK = KeyCombo(ShortcutKey.k, control: true, shift: true);
 
+  test('rosebase lists each of its commands once', () {
+    expect(rosebaseCommands.toSet(), {
+      ...CommonCommand.values,
+      ...DbCommand.values,
+    });
+    expect(rosebaseCommands, hasLength(rosebaseCommands.toSet().length));
+  });
+
   test('no shortcut is a default of two commands', () {
-    final all = [for (final c in Command.values) ...c.defaults];
+    final all = [for (final c in rosebaseCommands) ...c.defaults];
     expect(all.toSet(), hasLength(all.length));
     expect(all.every((c) => c.isValid), isTrue);
   });
 
-  test('a shortcut is named by its US keys, modifiers first', () {
-    expect(
-      const KeyCombo(
-        ShortcutKey.enter,
-        control: true,
-        shift: true,
-        alt: true,
-        meta: true,
-      ).label,
-      'Ctrl+Alt+Shift+Super+Enter',
-    );
-    expect(const KeyCombo(ShortcutKey.equal, control: true).label, 'Ctrl+=');
-    expect(const KeyCombo(ShortcutKey.f5).label, 'F5');
-  });
-
-  test(
-    'a key that types needs Ctrl, Alt or Super; a function key does not',
-    () {
-      expect(const KeyCombo(ShortcutKey.a).isValid, isFalse);
-      expect(const KeyCombo(ShortcutKey.a, shift: true).isValid, isFalse);
-      expect(const KeyCombo(ShortcutKey.a, alt: true).isValid, isTrue);
-      expect(const KeyCombo(ShortcutKey.f2).isValid, isTrue);
-    },
-  );
-
-  test('a shortcut survives storage', () {
-    for (final combo in [ctrlShiftK, ctrlF4, const KeyCombo(ShortcutKey.f1)]) {
-      expect(KeyCombo.parse(combo.storageName), combo);
-    }
-    expect(ctrlShiftK.storageName, 'control+shift+k');
-    expect(KeyCombo.parse('control+nokey'), isNull);
-    expect(KeyCombo.parse('hyper+k'), isNull);
-  });
-
   test('a command keeps its defaults until it is changed', () {
-    const keymap = Keymap();
-    expect(keymap.of(Command.closeTab), [ctrlF4, ctrlW]);
-    expect(keymap.primary(Command.closeTab), ctrlF4);
-    expect(keymap.commandOf(ctrlW), Command.closeTab);
-    expect(keymap.isChanged(Command.closeTab), isFalse);
+    const keymap = defaultKeymap;
+    expect(keymap.of(CommonCommand.closeTab), [ctrlF4, ctrlW]);
+    expect(keymap.primary(CommonCommand.closeTab), ctrlF4);
+    expect(keymap.commandOf(ctrlW), CommonCommand.closeTab);
+    expect(keymap.isChanged(CommonCommand.closeTab), isFalse);
   });
 
   test('adding a shortcut takes it from the command that had it', () {
-    final keymap = const Keymap().add(Command.newConsole, ctrlW);
-    expect(keymap.of(Command.newConsole), [
+    final keymap = defaultKeymap.add(DbCommand.newConsole, ctrlW);
+    expect(keymap.of(DbCommand.newConsole), [
       const KeyCombo(ShortcutKey.t, control: true),
       ctrlW,
     ]);
-    expect(keymap.of(Command.closeTab), [ctrlF4]);
-    expect(keymap.commandOf(ctrlW), Command.newConsole);
-    expect(keymap.isChanged(Command.closeTab), isTrue);
+    expect(keymap.of(CommonCommand.closeTab), [ctrlF4]);
+    expect(keymap.commandOf(ctrlW), DbCommand.newConsole);
+    expect(keymap.isChanged(CommonCommand.closeTab), isTrue);
   });
 
   test('a command whose shortcuts are the defaults again is not changed', () {
-    final keymap = const Keymap()
-        .remove(Command.closeTab, ctrlW)
-        .add(Command.closeTab, ctrlW);
-    expect(keymap.isChanged(Command.closeTab), isFalse);
-    expect(keymap, const Keymap());
+    final keymap = defaultKeymap
+        .remove(CommonCommand.closeTab, ctrlW)
+        .add(CommonCommand.closeTab, ctrlW);
+    expect(keymap.isChanged(CommonCommand.closeTab), isFalse);
+    expect(keymap, defaultKeymap);
   });
 
   test('a reset gives back the defaults no other command has taken', () {
-    final keymap = const Keymap()
-        .bind(Command.closeTab, const [])
-        .add(Command.newConsole, ctrlW);
-    final reset = keymap.reset(Command.closeTab);
-    expect(reset.of(Command.closeTab), [ctrlF4]);
-    expect(reset.commandOf(ctrlW), Command.newConsole);
+    final keymap = defaultKeymap
+        .bind(CommonCommand.closeTab, const [])
+        .add(DbCommand.newConsole, ctrlW);
+    final reset = keymap.reset(CommonCommand.closeTab);
+    expect(reset.of(CommonCommand.closeTab), [ctrlF4]);
+    expect(reset.commandOf(ctrlW), DbCommand.newConsole);
     expect(
-      reset.reset(Command.newConsole).reset(Command.closeTab),
-      const Keymap(),
+      reset.reset(DbCommand.newConsole).reset(CommonCommand.closeTab),
+      defaultKeymap,
     );
   });
 
   test('a keymap survives storage; unknown names are skipped', () {
-    final keymap = const Keymap()
-        .bind(Command.runQuery, const [])
-        .add(Command.openHistory, ctrlShiftK);
-    expect(Keymap.parse(keymap.encode()), keymap);
+    final keymap = defaultKeymap
+        .bind(DbCommand.runQuery, const [])
+        .add(DbCommand.openHistory, ctrlShiftK);
+    expect(Keymap.parse(rosebaseCommands, keymap.encode()), keymap);
     expect(
-      Keymap.parse('{"gone":["control+k"],"openHistory":["nokey","alt+h"]}')
-          .of(Command.openHistory),
+      Keymap.parse(
+        rosebaseCommands,
+        '{"gone":["control+k"],"openHistory":["nokey","alt+h"]}',
+      ).of(DbCommand.openHistory),
       [const KeyCombo(ShortcutKey.h, alt: true)],
     );
-    expect(Keymap.parse('not json'), const Keymap());
-    expect(Keymap.parse(null), const Keymap());
+    expect(Keymap.parse(rosebaseCommands, 'not json'), defaultKeymap);
+    expect(Keymap.parse(rosebaseCommands, null), defaultKeymap);
   });
 
   test('the keymap is saved with the settings', () {
@@ -122,12 +98,12 @@ void main() {
         .read(settingsProvider.notifier)
         .update(
           settings.copyWith(
-            keymap: settings.keymap.add(Command.openHistory, ctrlShiftK),
+            keymap: settings.keymap.add(DbCommand.openHistory, ctrlShiftK),
           ),
         );
     expect(
       start().read(keymapProvider).commandOf(ctrlShiftK),
-      Command.openHistory,
+      DbCommand.openHistory,
     );
   });
 

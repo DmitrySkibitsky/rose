@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/alert.dart';
 import 'package:rose_ui/tab_focus.dart';
 
-import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
@@ -500,7 +499,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
             onLastPage: _lastPage,
             onCount: _countRows,
             onReload: _reload,
-            reloadCommand: Command.runQuery,
+            reloadCommand: DbCommand.runQuery,
             onAutoRefresh: _autoRefresh,
             onStop: _query.cancel,
             onExport: _export,

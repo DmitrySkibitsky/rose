@@ -130,8 +130,9 @@ In a table tab with a primary key:
 
 **Preview** in the edit bar shows the statements before they are written.
 
-All bindings live in `defaultShortcuts` (`lib/app/commands.dart`); they win over the SQL
-editor's own bindings. Completion pops up while typing (tables after FROM/JOIN, columns after
+The defaults are the commands' (`DbCommand` in `lib/state/keymap.dart`, `CommonCommand` in
+`packages/rose_shell/lib/commands.dart`), and the user changes them in the keymap settings;
+they win over the SQL editor's own bindings. Completion pops up while typing (tables after FROM/JOIN, columns after
 `alias.`, keywords elsewhere); arrows and Enter pick, Escape closes.
 
 A console's result pauses after a page of rows (the **Page size** setting, 1,000 by default);

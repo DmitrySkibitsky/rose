@@ -97,7 +97,7 @@ class RowsToolbar extends ConsumerWidget {
   final ValueChanged<Duration?>? onAutoRefresh;
 
   /// The command whose shortcut reloads, named in the tooltip.
-  final Command? reloadCommand;
+  final CommandSpec? reloadCommand;
   final VoidCallback onStop;
   final ValueChanged<ExportFormat> onExport;
   final RowsEditing? editing;
@@ -314,7 +314,10 @@ class RowsToolbar extends ConsumerWidget {
               ],
             ),
             button(
-              l.withShortcut(l.stopTooltip, keymap.primary(Command.stopQuery)),
+              l.withShortcut(
+                l.stopTooltip,
+                keymap.primary(DbCommand.stopQuery),
+              ),
               Icons.stop,
               query.isRunning || query.isPaused ? onStop : null,
             ),
@@ -324,7 +327,7 @@ class RowsToolbar extends ConsumerWidget {
               button(
                 l.withShortcut(
                   l.historyTooltip,
-                  keymap.primary(Command.openHistory),
+                  keymap.primary(DbCommand.openHistory),
                 ),
                 Icons.history,
                 onHistory,
@@ -437,17 +440,23 @@ class RowsToolbar extends ConsumerWidget {
           ),
         ),
       button(
-        l.withShortcut(l.addRowTooltip, keymap.primary(Command.addRow)),
+        l.withShortcut(l.addRowTooltip, keymap.primary(DbCommand.addRow)),
         Icons.add,
         edit ? controls.addRow : null,
       ),
       button(
-        l.withShortcut(l.deleteRowsTooltip, keymap.primary(Command.deleteRows)),
+        l.withShortcut(
+          l.deleteRowsTooltip,
+          keymap.primary(DbCommand.deleteRows),
+        ),
         Icons.remove,
         edit ? controls.deleteSelectedRows : null,
       ),
       button(
-        l.withShortcut(l.revertTooltip, keymap.primary(Command.revertChanges)),
+        l.withShortcut(
+          l.revertTooltip,
+          keymap.primary(DbCommand.revertChanges),
+        ),
         Icons.undo,
         pending ? onRevert : null,
       ),
@@ -459,7 +468,7 @@ class RowsToolbar extends ConsumerWidget {
       IconButton(
         tooltip: l.withShortcut(
           l.submitTooltip,
-          keymap.primary(Command.runQuery),
+          keymap.primary(DbCommand.runQuery),
         ),
         iconSize: 18,
         visualDensity: VisualDensity.compact,
