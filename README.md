@@ -1,19 +1,25 @@
 <p align="center">
-  <img src="apps/rosebase/assets/app_icon.png" alt="Rosebase logo" width="160" height="160">
+  <img src="docs/assets/rose-apps-logo.png" alt="rose-apps logo" width="160" height="160">
 </p>
 
-<h1 align="center">Rosebase</h1>
+<h1 align="center">Rose</h1>
 
 <p align="center">
-  A desktop database client in Flutter, with a data grid that stays smooth on result sets with
-  hundreds of columns and millions of rows. Linux first.
+  A family of fast desktop apps in Flutter that share one look and one frame. Linux first.
 </p>
 
 ---
 
-## Status
+## Apps
 
-Early. What works today:
+| App | What it is | Status |
+|-----|------------|--------|
+| <img src="apps/rosebase/assets/app_icon.png" alt="" width="20" height="20"> [Rosebase](apps/rosebase/) | A database client with a data grid that stays smooth on result sets with hundreds of columns and millions of rows | Alpha, [released](https://github.com/rose-apps/rose/releases) |
+| [Rosegit](apps/rosegit/) | A git client | Started: the window and the shared frame, no repositories yet |
+
+### Rosebase
+
+What works today:
 
 - **Data sources:** SQLite, PostgreSQL and MariaDB, browsed in a database tree.
 - **Query consoles:** completion and a query history. Results stream into the grid.
@@ -23,21 +29,37 @@ Early. What works today:
 - **Workspace:** tabs that can be pinned and reopened, colour schemes (Everforest by default),
   an interface scale, a configurable keymap, and 13 interface languages.
 
+## Repository
+
+One [pub workspace](https://dart.dev/tools/pub/workspaces) holds every app and the packages
+they share ([App family](docs/architecture/006-app-family.md)):
+
+```
+apps/
+  rosebase/      # the database client
+  rosegit/       # the git client
+packages/
+  rose_ui/       # the design system: theme, controls, menus, alerts, panels, trees
+  rose_shell/    # the app frame: keymap, settings, session, window
+```
+
 ## Quick start
 
-With Nix: `direnv allow` (or `nix develop`), then `make run-demo`. `make help` lists the other
-targets.
+With Nix: `direnv allow` (or `nix develop`), then `make run-demo` for Rosebase on a demo
+database, or `make run APP=rosegit`. `make help` lists the other targets; build, run and dist
+targets take `APP` (`rosebase` by default).
 
 ## Install
 
-Releases are on the [releases page](https://github.com/rose-apps/rose/releases) as a
-Linux x64 archive. On NixOS the flake provides a package and an overlay:
+Each app is released on its own, tagged `<app>-v<version>`. Releases are on the
+[releases page](https://github.com/rose-apps/rose/releases) as a Linux x64 archive. On NixOS
+the flake provides Rosebase as a package and an overlay:
 [docs/development.md](docs/development.md#nix-package).
 
 ## Documentation
 
 - Architecture: [docs/architecture/](docs/architecture/README.md)
-- Development, commands and benchmark: [docs/development.md](docs/development.md)
+- Development, commands, benchmark and releases: [docs/development.md](docs/development.md)
 - Rules for changes and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License
