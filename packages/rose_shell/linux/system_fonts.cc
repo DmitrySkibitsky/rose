@@ -5,7 +5,7 @@
 
 namespace {
 
-constexpr char kChannel[] = "rosebase/system_fonts";
+constexpr char kChannel[] = "rose/system_fonts";
 constexpr char kInterfaceSchema[] = "org.gnome.desktop.interface";
 
 // The family of a Pango font description such as "ZedMono Nerd Font 15".

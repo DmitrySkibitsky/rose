@@ -42,9 +42,11 @@ apps/
   rosebase's.
 - The nix package sets the dependencies up at the workspace root and builds the app in its
   directory (`nix/package.nix`).
-- The Linux runner (`linux/`) is per app (its application id, name and icon), but its
-  window code (`window_geometry.cc`, the X11 default) is shared: it moves to a directory the
-  apps' runners compile, not copied into each.
+- The Linux runner (`linux/`) is per app (its application id, name and icon). What every
+  runner needs beyond Flutter's template is `rose_shell`'s Linux plugin
+  (`packages/rose_shell/linux/`: the window's geometry, the desktop's fonts), which each app
+  gets by depending on `rose_shell`; the X11 default (`main.cc`) is a few lines each runner
+  keeps.
 
 ## Packages
 

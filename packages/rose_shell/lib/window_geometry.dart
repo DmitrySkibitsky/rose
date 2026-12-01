@@ -1,13 +1,13 @@
 import 'package:flutter/services.dart';
 
-import '../storage/app_database.dart';
+import 'shell_database.dart';
 
 /// The main window's size, position and maximized state, kept between
-/// sessions in the app database; the Linux runner applies and reports them
-/// (`linux/runner/window_geometry.cc`). Sizes and positions are in the
+/// sessions in the app's database; the shell's Linux plugin applies and
+/// reports them (`packages/rose_shell/linux/window_geometry.cc`). Sizes and positions are in the
 /// desktop's window coordinates, not Flutter's logical pixels.
 abstract final class WindowGeometry {
-  static const _channel = MethodChannel('rosebase/window');
+  static const _channel = MethodChannel('rose/window');
 
   /// The settings keys of the runner's fields, which the runner names the
   /// same in both directions.
@@ -23,7 +23,7 @@ abstract final class WindowGeometry {
   /// Hands the saved geometry to the runner, which applies it before the
   /// first frame shows the window, then saves every change it reports.
   /// Does nothing where no runner answers (a test).
-  static Future<void> restore(AppDatabase db) async {
+  static Future<void> restore(ShellDatabase db) async {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'changed') _save(db, call.arguments);
     });
@@ -42,7 +42,7 @@ abstract final class WindowGeometry {
   /// Saves what the runner reports; it leaves out the size and position
   /// while the desktop places the window (maximized, tiled), so the last
   /// size of its own is kept to restore.
-  static void _save(AppDatabase db, Object? arguments) {
+  static void _save(ShellDatabase db, Object? arguments) {
     if (arguments is! Map) return;
     for (final MapEntry(key: field, value: key) in _ints.entries) {
       if (arguments[field] case final int value) db.setSetting(key, '$value');

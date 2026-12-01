@@ -1,18 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rosebase/app/window_geometry.dart';
-import 'package:rosebase/storage/app_database.dart';
+import 'package:rose_shell/shell_database.dart';
+import 'package:rose_shell/window_geometry.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('rosebase/window');
+  const channel = MethodChannel('rose/window');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
-  late AppDatabase db;
+  late ShellDatabase db;
   late List<MethodCall> calls;
   setUp(() {
-    db = AppDatabase.inMemory();
+    db = ShellDatabase(sqlite3.openInMemory());
     calls = [];
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);

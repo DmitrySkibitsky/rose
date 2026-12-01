@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_shell/system_fonts.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/controls.dart';
 
-import '../../app/system_fonts.dart';
 import '../../l10n/l10n.dart';
 
 /// A font family: the system's or an installed one, each shown in its own
