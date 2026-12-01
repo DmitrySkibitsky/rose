@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
-import '../../app/choice_menu.dart';
-import '../../app/controls.dart';
 import '../../app/system_fonts.dart';
-import '../../app/ui_scale.dart';
 import '../../l10n/l10n.dart';
-import '../../state/color_themes.dart';
 import '../../state/keymap.dart';
 import '../../state/settings.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/choice_menu.dart';
+import '../../ui/color_themes.dart';
+import '../../ui/controls.dart';
+import '../../ui/ui_scale.dart';
 import '../query/result_panel.dart';
 import 'font_choice.dart';
 import 'keymap_settings.dart';

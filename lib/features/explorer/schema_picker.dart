@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
 import '../../drivers/connection_profile.dart';
 import '../../l10n/l10n.dart';
 import '../../state/profiles.dart';
+import '../../ui/app_theme.dart';
 
 /// Opens the list of [choices] under the widget of [context] to pick the
 /// schemas the tree shows for [profileId]. Every change is saved as it is
@@ -112,7 +112,7 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
         ),
       ),
     );
-    // Framed like a choice menu (lib/app/choice_menu.dart).
+    // Framed like a choice menu (lib/ui/choice_menu.dart).
     return Material(
       elevation: 3,
       shape: RoundedRectangleBorder(

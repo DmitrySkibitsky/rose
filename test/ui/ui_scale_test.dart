@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/app/ui_scale.dart';
+import 'package:rosebase/ui/ui_scale.dart';
 
 void main() {
   testWidgets('the interface is laid out smaller and drawn larger', (

@@ -1,13 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
 import '../../app/app_version.dart';
 import '../../app/branding.dart';
-import '../../app/choice_menu.dart';
 import '../../app/pane_toggle.dart';
-import '../../app/panel.dart';
-import '../../app/tree_view.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/structure/table_structure.dart';
@@ -15,9 +11,13 @@ import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
-import '../../state/settings.dart';
 import '../../state/session.dart';
+import '../../state/settings.dart';
 import '../../state/workspace.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/choice_menu.dart';
+import '../../ui/panel.dart';
+import '../../ui/tree_view.dart';
 import 'schema_picker.dart';
 import 'server_source_dialog.dart';
 

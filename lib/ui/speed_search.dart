@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
-import '../../l10n/l10n.dart';
+import 'app_theme.dart';
+import 'ui_strings.dart';
 
 /// Typing into a focused list (the database tree, the tabs) to find an
 /// item: the query grows with each printable key, Backspace shortens it,

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../state/color_themes.dart';
+import 'color_themes.dart';
 
 /// The app's theme in [colorTheme]'s colours. Material roles a palette does
 /// not name come from a scheme seeded with its accent.

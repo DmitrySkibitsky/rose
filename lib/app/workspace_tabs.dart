@@ -6,12 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/fuzzy_match.dart';
 import '../core/table_export.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../features/results/export_result.dart';
-import '../features/search/speed_search.dart';
 import '../features/settings/settings_page.dart';
 import '../features/structure/structure_view.dart';
 import '../grid/move_flash.dart';
@@ -22,14 +20,16 @@ import '../state/query_tab.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
-import 'app_theme.dart';
-import 'choice_menu.dart';
+import '../ui/app_theme.dart';
+import '../ui/choice_menu.dart';
+import '../ui/controls.dart';
+import '../ui/fuzzy_match.dart';
+import '../ui/panel.dart';
+import '../ui/speed_search.dart';
+import '../ui/tab_focus.dart';
 import 'commands.dart';
-import 'controls.dart';
 import 'pane_toggle.dart';
-import 'panel.dart';
 import 'split_view.dart';
-import 'tab_focus.dart';
 
 /// [tab]'s title as the tabs show it: a table's schema only when its data
 /// source shows several.

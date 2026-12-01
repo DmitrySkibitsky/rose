@@ -1,12 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/alert.dart';
-import '../../app/app_theme.dart';
-import '../../app/choice_menu.dart';
-import '../../app/panel.dart';
 import '../../app/split_view.dart';
-import '../../app/tree_view.dart';
 import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
@@ -14,6 +9,11 @@ import '../../state/pane_sizes.dart';
 import '../../state/settings.dart';
 import '../../state/structure_editor.dart';
 import '../../state/workspace.dart';
+import '../../ui/alert.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/choice_menu.dart';
+import '../../ui/panel.dart';
+import '../../ui/tree_view.dart';
 import '../editor/sql_highlight.dart';
 import 'structure_form.dart';
 

@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
-import '../../app/choice_menu.dart';
-import '../../core/fuzzy_match.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/choice_menu.dart';
+import '../../ui/fuzzy_match.dart';
 import 'sql_completion.dart';
 
 /// The list of completions under the caret, shared by the SQL editor and

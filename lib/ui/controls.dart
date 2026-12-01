@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n/l10n.dart';
 import 'app_theme.dart';
 import 'choice_menu.dart';
+import 'ui_strings.dart';
 
 /// A drop-down in a rounded frame, which turns the accent colour while it
 /// has the keyboard or its list is open. The list is a [showChoiceMenu].

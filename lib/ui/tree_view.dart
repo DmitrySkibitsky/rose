@@ -4,12 +4,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/fuzzy_match.dart';
-import '../features/search/speed_search.dart';
 import 'alert.dart';
 import 'app_theme.dart';
 import 'controls.dart';
+import 'fuzzy_match.dart';
 import 'panel.dart';
+import 'speed_search.dart';
 
 /// A tree of rows that the caller builds flat, each with its [TreeLine.level]:
 /// the open nodes stick over the top of the list while their rows scroll

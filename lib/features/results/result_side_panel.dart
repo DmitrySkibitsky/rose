@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
-import '../../app/panel.dart';
 import '../../core/table_data.dart';
 import '../../core/table_edits.dart';
 import '../../grid/cell_editor.dart';
@@ -9,6 +7,8 @@ import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
 import '../../grid/grid_style.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/panel.dart';
 import 'value_presentation.dart';
 import 'value_viewer.dart';
 

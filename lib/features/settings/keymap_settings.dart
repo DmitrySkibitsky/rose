@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/alert.dart';
-import '../../app/app_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
+import '../../ui/alert.dart';
+import '../../ui/app_theme.dart';
 
 String commandTitle(AppLocalizations l, Command command) => switch (command) {
   Command.openFile => l.commandOpenFileTitle,

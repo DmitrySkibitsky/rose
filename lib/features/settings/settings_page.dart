@@ -5,17 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
-import '../../app/controls.dart';
-import '../../app/panel.dart';
 import '../../app/split_view.dart';
-import '../../app/tab_focus.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
-import '../search/speed_search.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/controls.dart';
+import '../../ui/panel.dart';
+import '../../ui/speed_search.dart';
+import '../../ui/tab_focus.dart';
 import 'keymap_settings.dart';
 import 'settings_catalog.dart';
 

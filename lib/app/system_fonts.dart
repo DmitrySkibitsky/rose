@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/settings.dart';
-import 'app_theme.dart';
+import '../ui/app_theme.dart';
 
 /// The desktop's font families, from the Linux runner
 /// (`linux/runner/system_fonts.cc`). A family is null where the desktop

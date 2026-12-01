@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/app/alert.dart';
-import 'package:rosebase/app/app_theme.dart';
+import 'package:rosebase/ui/alert.dart';
+import 'package:rosebase/ui/app_theme.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, Widget child) =>
