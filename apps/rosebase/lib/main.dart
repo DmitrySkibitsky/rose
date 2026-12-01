@@ -3,18 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:rose_shell/app_version.dart';
+import 'package:rose_shell/shell_app.dart';
 import 'package:rose_shell/system_fonts.dart';
 import 'package:rose_shell/window_geometry.dart';
-import 'package:rose_ui/app_theme.dart';
-import 'package:rose_ui/ui_scale.dart';
-import 'package:rose_ui/ui_strings.dart';
 
-import 'app/branding.dart';
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
 import 'app/workspace_page.dart';
 import 'l10n/l10n.dart';
-import 'state/keymap.dart';
 import 'state/profiles.dart';
 import 'state/settings.dart';
 import 'storage/app_database.dart';
@@ -53,54 +49,18 @@ class RosebaseApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final systemFonts = ref.watch(systemFontsProvider);
-    // The grid lab benchmarks a fixed look: no settings apply to it.
-    final shell = gridLabRequested
-        ? const ShellSettings(keymap: defaultKeymap)
-        : ref.watch(shellSettingsProvider);
     final (gridFont, editorFont) = ref.watch(
       dbSettingsProvider.select((s) => (s.gridFont, s.editorFont)),
     );
-    final fonts = gridLabRequested
-        ? const AppFonts()
-        : systemFonts.resolve(
-            interface: shell.interfaceFont,
-            grid: gridFont,
-            code: editorFont,
-          );
-    final (language, mode, uiScale, light, dark, contrast, fontSize) = (
-      shell.language,
-      shell.themeMode,
-      shell.uiScale,
-      shell.lightColorTheme,
-      shell.darkColorTheme,
-      shell.highContrast,
-      shell.uiFontSize,
-    );
-    return MaterialApp(
-      title: appName,
-      debugShowCheckedModeBanner: false,
-      locale: language.locale,
+    return ShellApp(
+      // The grid lab benchmarks a fixed look: no settings apply to it.
+      fixedLook: gridLabRequested,
       supportedLocales: appLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        UiLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      themeMode: mode,
-      // Wraps the navigator, so dialogs and menus scale too.
-      builder: (context, child) => UiScale(scale: uiScale, child: child!),
-      theme: appTheme(
-        light,
-        fontSize: fontSize,
-        fonts: fonts,
-        highContrast: contrast,
-      ),
-      darkTheme: appTheme(
-        dark,
-        fontSize: fontSize,
-        fonts: fonts,
-        highContrast: contrast,
+      localizationsDelegates: const [AppLocalizations.delegate],
+      fonts: (system, settings) => system.resolve(
+        interface: settings.interfaceFont,
+        grid: gridFont,
+        code: editorFont,
       ),
       home: editorBenchRequested
           ? const EditorBenchPage()

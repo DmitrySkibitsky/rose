@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/color_themes.dart';
+import 'package:rose_ui/ui_scale.dart';
 
 import 'app_spec.dart';
 import 'keymap.dart';
@@ -185,4 +186,12 @@ class ShellSettingsNotifier extends Notifier<ShellSettings> {
       ..setSetting('keymap', settings.keymap.encode());
     state = settings;
   }
+
+  /// Makes the whole interface larger (`+1`), smaller (`-1`) or resets it
+  /// (`0`), a step of [UiScale.steps] at a time.
+  void zoom(int direction) => update(
+    state.copyWith(
+      uiScale: direction == 0 ? 1 : UiScale.step(state.uiScale, direction),
+    ),
+  );
 }

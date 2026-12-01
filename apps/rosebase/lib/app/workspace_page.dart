@@ -4,7 +4,6 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/split_view.dart';
-import 'package:rose_ui/ui_scale.dart';
 
 import '../features/explorer/explorer_panel.dart';
 import '../l10n/l10n.dart';
@@ -112,18 +111,8 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
     if (active != null) ref.read(workspaceProvider.notifier).close(active);
   }
 
-  void _zoom(ZoomIntent intent) {
-    final settings = ref.read(shellSettingsProvider);
-    ref
-        .read(shellSettingsProvider.notifier)
-        .update(
-          settings.copyWith(
-            uiScale: intent.direction == 0
-                ? 1
-                : UiScale.step(settings.uiScale, intent.direction),
-          ),
-        );
-  }
+  void _zoom(ZoomIntent intent) =>
+      ref.read(shellSettingsProvider.notifier).zoom(intent.direction);
 
   void _refreshSchema() {
     final profile = ref.read(workspaceProvider).activeProfile;

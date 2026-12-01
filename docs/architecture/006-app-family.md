@@ -104,6 +104,10 @@ its tab contents when the tabs do.
 - **Smaller differences** take the narrowest tool that fits: a widget slot (`leading`,
   `actions`, a builder) when only one call site differs, a `ThemeExtension` when only the look
   differs.
+- Every app's root is a `ShellApp` (`packages/rose_shell/lib/shell_app.dart`): the
+  `MaterialApp` in the theme, language, interface scale and fonts of the shell's settings,
+  with the shared widgets' strings. The app passes its home, its languages and strings, and
+  how its own font settings pick the families.
 - Tests give a fake `AppSpec` like any other provider override
   ([State: Riverpod](003-state.md#state-riverpod)).
 
