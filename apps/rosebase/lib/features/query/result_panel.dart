@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/alert.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/panel.dart';
 
-import '../../app/split_view.dart';
 import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
 import '../../core/order_by.dart';

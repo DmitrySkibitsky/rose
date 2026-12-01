@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/controls.dart';
 import 'package:rose_ui/panel.dart';
 
-import '../../app/split_view.dart';
 import '../../drivers/connection_profile.dart';
 import '../../l10n/l10n.dart';
 import '../../state/pane_sizes.dart';

@@ -64,8 +64,8 @@ class _TableToolPanelState extends ConsumerState<TableToolPanel> {
     setState(() => _grab = _dragged = null);
     if (dragged != null) {
       ref
-          .read(paneSizesProvider.notifier)
-          .resize(Pane.tablePanel, _height(dragged));
+          .read(paneSizeProvider(Pane.tablePanel).notifier)
+          .resize(_height(dragged));
     }
   }
 
@@ -113,8 +113,7 @@ class _TableToolPanelState extends ConsumerState<TableToolPanel> {
     final colors = Theme.of(context).colorScheme;
     final l = context.l10n;
     final saved =
-        ref.watch(paneSizesProvider.select((s) => s[Pane.tablePanel])) ??
-        _defaultHeight;
+        ref.watch(paneSizeProvider(Pane.tablePanel)) ?? _defaultHeight;
     final height = _height(saved);
     return SizedBox(
       height: height,

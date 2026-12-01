@@ -12,9 +12,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-      );
+      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }
@@ -49,9 +47,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-      );
+      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }
@@ -81,9 +77,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-      );
+      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }
@@ -116,9 +110,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-      );
+      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }
@@ -134,9 +126,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-      );
+      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }
@@ -168,9 +158,7 @@ void main() {
       ..setSetting('font_size', '50')
       ..setSetting('ui_font_size', '2');
     addTearDown(db.close);
-    final c = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-    );
+    final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
     addTearDown(c.dispose);
     expect(c.read(settingsProvider).fontSize, AppSettings.maxFontSize);
     expect(c.read(settingsProvider).uiFontSize, AppSettings.minFontSize);
@@ -180,9 +168,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-      );
+      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }

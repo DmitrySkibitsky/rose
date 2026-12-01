@@ -3,6 +3,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/ui_scale.dart';
 
 import '../features/explorer/explorer_panel.dart';
@@ -15,7 +16,6 @@ import '../state/session.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'pane_toggle.dart';
-import 'split_view.dart';
 import 'workspace_tabs.dart';
 
 /// The main window: the database tree on the left, tabs on the right.
@@ -164,7 +164,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
           ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
           TogglePaneIntent: CallbackAction<TogglePaneIntent>(
             onInvoke: (intent) =>
-                ref.read(hiddenPanesProvider.notifier).toggle(intent.pane),
+                ref.read(paneHiddenProvider(intent.pane).notifier).toggle(),
           ),
         },
         // A scope of its own, inside the shortcuts: when a widget lets the

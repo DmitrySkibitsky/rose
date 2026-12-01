@@ -119,7 +119,8 @@ routines list without extension-owned PostgreSQL functions, which belong to the 
 
 - Connection profiles, query history, settings and the session ([Session](003-state.md#session)): a local
   SQLite database through the same `sqlite3` package (no second storage technology). Its schema
-  changes through numbered migrations tracked by `PRAGMA user_version`, applied on start, so new
+  changes through numbered migrations applied on start (`AppDatabase` on the shell's
+  `ShellDatabase`, which counts its own migrations and the app's apart: [App family](006-app-family.md)), so new
   profile fields (e.g. for PostgreSQL) keep the profiles users already saved.
 - Passwords: the desktop keyring, never in the local database. The app speaks the freedesktop
   Secret Service API over D-Bus itself (`package:dbus`, `lib/storage/secret_store.dart`), which

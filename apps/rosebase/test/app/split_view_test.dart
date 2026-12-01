@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/app/split_view.dart';
+import 'package:rose_shell/split_view.dart';
 import 'package:rosebase/state/pane_sizes.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/storage/app_database.dart';
@@ -37,7 +37,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         key: UniqueKey(),
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [...databaseOverrides(db)],
         child: MaterialApp(
           home: Align(
             alignment: Alignment.topLeft,
@@ -145,7 +145,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [...databaseOverrides(db)],
         child: MaterialApp(
           home: Column(
             children: [

@@ -38,7 +38,7 @@ void main() {
       ..changesOneRow = (_) => true;
     container = ProviderContainer(
       overrides: [
-        appDatabaseProvider.overrideWithValue(db),
+        ...databaseOverrides(db),
         connectionOpenerProvider.overrideWithValue(
           (_, {password}) async => connection,
         ),

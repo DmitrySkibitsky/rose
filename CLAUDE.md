@@ -134,8 +134,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   (`packages/rose_ui/lib/l10n/ui_*.arb`, read with `context.uiStrings`) and takes what varies as
   arguments and callbacks; a shared widget never asks which app it is in. Every app lists
   `UiLocalizations.delegate`.
-- Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
-  size `paneSizesProvider` saves; the main window's geometry goes through `WindowGeometry`
+- Every resizable block keeps its size between sessions: a `SplitView`
+  (`packages/rose_shell/lib/split_view.dart`) requires a `Pane`, whose size `paneSizeProvider`
+  saves; the main window's geometry goes through `WindowGeometry`
   (`docs/architecture/003-state.md#pane-sizes`).
 - The tabs, each console's text and the tree's open nodes and scroll are restored on start
   (`docs/architecture/003-state.md#session`). What changes on every key or scroll step is written through

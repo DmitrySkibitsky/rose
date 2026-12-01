@@ -28,7 +28,7 @@ void main() {
     db = AppDatabase.inMemory();
     container = ProviderContainer(
       overrides: [
-        appDatabaseProvider.overrideWithValue(db),
+        ...databaseOverrides(db),
         connectionOpenerProvider.overrideWithValue(
           (_, {password}) async => fake,
         ),
@@ -72,7 +72,7 @@ void main() {
   test('a failed open keeps the error and no connection', () async {
     final failing = ProviderContainer(
       overrides: [
-        appDatabaseProvider.overrideWithValue(db),
+        ...databaseOverrides(db),
         connectionOpenerProvider.overrideWithValue(
           (_, {password}) async => throw const SqlError('unable to open'),
         ),
@@ -395,9 +395,7 @@ void main() {
       SessionTab(id: 't', kind: SessionTabKind.table, table: 'people'),
     ]);
     notifier().setFilter((where: 'id > 1', orderBy: 'name'));
-    final next = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-    );
+    final next = ProviderContainer(overrides: [...databaseOverrides(db)]);
     addTearDown(next.dispose);
     expect(next.read(queryTabProvider('t')).filter, (
       where: 'id > 1',

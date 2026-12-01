@@ -21,7 +21,7 @@ As built in M3 (`lib/state/`):
 
 | Provider | Holds |
 |----------|-------|
-| `appDatabaseProvider` | the local app database; `main` overrides it |
+| `appDatabaseProvider` | the local app database; `main` overrides it and the shell's `shellDatabaseProvider` with `databaseOverrides` |
 | `profilesProvider` | saved data sources, most recently used first |
 | `settingsProvider` | interface language, theme, the light and dark colour schemes, the high-contrast mode, the font families of the interface, the grid and the SQL editor, the data views' and the interface's font sizes, row height, interface scale, tab placement, page size |
 | `workspaceProvider` | open tabs (consoles, table data, table structure, the settings) and the active one |
@@ -31,7 +31,7 @@ As built in M3 (`lib/state/`):
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
 | `structureEditorProvider(tabId)` | a structure tab's table as read and as edited, and the statements between them ([Editing structure](005-editing.md#editing-structure)) |
-| `paneSizesProvider` | the sizes the user dragged the panes to ([Pane sizes](#pane-sizes)) |
+| `paneSizeProvider(pane)`, `paneHiddenProvider(pane)` | the size the user dragged a pane to, and whether it is hidden ([Pane sizes](#pane-sizes)) |
 | `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
 | `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |
 
@@ -91,8 +91,8 @@ database tree with the same nodes open, the same one selected and scrolled to th
   A table's query console keeps its table (`queryConsole`). A table tab's panel and what it
   showed are not kept.
 - A console's text and selection, and the tree's state (`session.tree`, JSON) change on every
-  key or scroll step, so they go through `SessionWriter`: written once they rest for 500 ms,
-  and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
+  key or scroll step, so they go through `SessionWriter` (`packages/rose_shell/lib/session.dart`):
+  written once they rest for 500 ms, and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
   Linux embedder calls on the window's `delete-event`) and when a console's tab closes.
 - A saved console never starts with the example query, even when its saved text is empty.
 - A table tab keeps the WHERE and ORDER BY it last applied (`QueryTabNotifier.setFilter`), not
@@ -113,12 +113,13 @@ database tree with the same nodes open, the same one selected and scrolled to th
 
 Every block the user can resize keeps its size between sessions, the main window included.
 Inside the window these are the panes split by a draggable divider (`SplitView`,
-`lib/app/split_view.dart`): the explorer's width, the console editor's height, the settings'
+`packages/rose_shell/lib/split_view.dart`): the explorer's width, the console editor's height, the settings'
 category list and the tab column on the right.
 
-- Each such pane is a value of `Pane` (`lib/state/pane_sizes.dart`), and `SplitView` requires
+- Each such pane is a value of `Pane` (`lib/state/pane_sizes.dart`, an enum implementing the
+  shell's `PaneSpec`), and `SplitView` requires
   one, so a new divider cannot be added without a saved size. A new resizable block of another
-  kind follows the same rule: a `Pane` value, its size in `paneSizesProvider`.
+  kind follows the same rule: a `Pane` value, its size in `paneSizeProvider`.
 - The size is saved in the app database's settings (`pane_size.<name>`, logical pixels) when a
   drag ends, not on every move. What is saved is the size shown, after the minimums.
 - A pane that was never resized has its default from the call site. The minimums still apply
@@ -128,7 +129,7 @@ category list and the tab column on the right.
   height dragged in any of them.
 - The explorer and the tab column can also be hidden with a toggle in their band
   (`PaneToggle`, `lib/app/pane_toggle.dart`) or a command (Alt+1, Alt+2 by default). The set
-  is saved as `pane_hidden.<name>` (`hiddenPanesProvider`). A hidden pane keeps its size and
+  is saved as `pane_hidden.<name>` (`paneHiddenProvider`). A hidden pane keeps its size and
   slides under the window's edge: its inner edge stays in sight, toggle included, works as
   before (tabs can be clicked by their icons), and casts a shadow over its neighbour. The
   toggle therefore sits at the pane's inner edge of the band.

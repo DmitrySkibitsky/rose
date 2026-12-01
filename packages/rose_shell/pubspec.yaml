@@ -10,6 +10,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  flutter_riverpod: ^3.5.0
+  material_ui: ^1.1.0
+  rose_ui: any
+  sqlite3: ^3.9.2
 
 dev_dependencies:
   flutter_test:
