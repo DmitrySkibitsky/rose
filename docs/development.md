@@ -263,7 +263,8 @@ To release an app (`rosebase` and `0.2.0-alpha.1` here):
    only in the app's changelog). It checks the version, moves **Unreleased** to
    `## [0.2.0-alpha.1] - <date>`, sets `version: 0.2.0-alpha.1+<build + 1>` in the app's
    `pubspec.yaml` and commits `chore(release): rosebase 0.2.0-alpha.1`.
-4. Push `alpha` and merge it into `main` through a pull request, as usual.
+4. Push `alpha` and merge it into `main` through a pull request, as usual, then
+   `make sync-alpha`.
 5. Tag the merged commit and push the tag:
    `git fetch origin && git tag rosebase-v0.2.0-alpha.1 origin/main && git push origin rosebase-v0.2.0-alpha.1`.
 
@@ -357,4 +358,7 @@ Two rulesets protect the default branch, `main`
   organization, so only they can merge. The repository admin role does not grant this.
 
 Linear history rules out merge commits: a pull request into `main` is merged with **Rebase** or
-**Squash**.
+**Squash**. Both copy the commits with new SHAs, so `alpha` is reset to `main` after its pull
+request is merged: `make sync-alpha` (`tool/sync-alpha.sh`) refuses while a change of `alpha` is
+missing from `main` or the working tree has changes, then resets and pushes with
+`--force-with-lease`.

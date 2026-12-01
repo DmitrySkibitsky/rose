@@ -12,7 +12,7 @@ APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' $(APP_DIR)/pubsp
 DIST_NAME = $(APP)-$(APP_VERSION)-linux-x64
 DEMO_DB := $(CURDIR)/build/demo.sqlite
 
-.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard release dist
+.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard release dist sync-alpha
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -35,6 +35,9 @@ check: format-check analyze test ## Everything CI checks, except the Linux build
 
 build: ## Profile build of the Linux app (APP=rosebase)
 	cd $(APP_DIR) && flutter build linux --profile
+
+sync-alpha: ## After alpha's pull request is merged: reset alpha to main and force-push it (CONTRIBUTING.md#workflow)
+	tool/sync-alpha.sh
 
 release: ## Cut a release of APP: make release APP=rosebase VERSION=0.2.0-alpha.1 (docs/development.md#releases)
 	@test -n "$(VERSION)" || { echo 'VERSION=<version> is required'; exit 1; }
