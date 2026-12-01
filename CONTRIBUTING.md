@@ -28,6 +28,12 @@ Paths under `lib/`, `test/` and `linux/` below are inside `apps/rosebase/`
   Formatting-only changes go in their own `style:` commit.
 - One concern per pull request. Every commit should make sense on its own: pull requests are
   usually merged with **Rebase**, which keeps them; a branch with fix-up commits is squashed.
+  `main` keeps a linear history, so merge commits are not possible.
+- Rebase and Squash put copies of the branch's commits on `main`, with new SHAs. Right after
+  `alpha`'s pull request is merged, run `make sync-alpha` before committing anything new: it
+  checks that every change of `alpha` is on `main`, resets `alpha` to `main` and force-pushes
+  it. Without it, the next pull request carries the old commits again and conflicts with their
+  copies.
 - `main` takes a pull request only when the **CI result** check passed, and only the owner
   merges. GitHub enforces this with the rulesets described in
   [docs/development.md](docs/development.md#rulesets).
