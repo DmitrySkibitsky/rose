@@ -64,7 +64,7 @@ class SettingEntry {
   control;
 
   /// The command whose shortcuts the entry edits.
-  final Command? command;
+  final CommandSpec? command;
 
   /// Whether every word of [query] occurs in the category, title,
   /// description, options or keywords of this entry or of [alsoIn] (the
@@ -116,7 +116,7 @@ String _pageSize(AppLocalizations l, int? rows) =>
 List<SettingEntry> findSettings(
   String query,
   AppLocalizations l, [
-  Keymap keymap = const Keymap(),
+  Keymap keymap = defaultKeymap,
 ]) {
   final shown = settingEntries(l, keymap);
   final english = settingEntries(englishStrings, keymap);
@@ -142,7 +142,7 @@ List<SettingEntry> findShortcut(
 /// with the shortcuts of [keymap].
 List<SettingEntry> settingEntries(
   AppLocalizations l, [
-  Keymap keymap = const Keymap(),
+  Keymap keymap = defaultKeymap,
 ]) {
   final cached = _entries[l.localeName];
   if (cached != null && cached.$1 == keymap) return cached.$2;
@@ -261,9 +261,9 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     category: SettingsCategory.appearance,
     title: l.settingInterfaceScaleTitle,
     description: switch ((
-      keymap.primary(Command.zoomIn),
-      keymap.primary(Command.zoomOut),
-      keymap.primary(Command.zoomReset),
+      keymap.primary(CommonCommand.zoomIn),
+      keymap.primary(CommonCommand.zoomOut),
+      keymap.primary(CommonCommand.zoomReset),
     )) {
       (final zoomIn?, final zoomOut?, final reset?) =>
         l.settingInterfaceScaleDescriptionWithKeys(
@@ -371,7 +371,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       onChanged: (f) => update(settings.copyWith(editorFont: () => f)),
     ),
   ),
-  for (final command in Command.values)
+  for (final command in keymap.commands)
     SettingEntry(
       category: SettingsCategory.keymap,
       title: commandTitle(l, command),

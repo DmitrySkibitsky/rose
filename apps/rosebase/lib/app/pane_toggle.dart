@@ -15,14 +15,14 @@ class PaneToggle extends ConsumerWidget {
   const PaneToggle.explorer({super.key})
     : pane = Pane.explorer,
       atEnd = false,
-      command = Command.toggleExplorer,
+      command = DbCommand.toggleExplorer,
       _tooltips = _explorerTooltips;
 
   /// Hides the tab column on the window's right.
   const PaneToggle.tabColumn({super.key})
     : pane = Pane.tabColumn,
       atEnd = true,
-      command = Command.toggleTabColumn,
+      command = DbCommand.toggleTabColumn,
       _tooltips = _tabColumnTooltips;
 
   final Pane pane;
@@ -31,7 +31,7 @@ class PaneToggle extends ConsumerWidget {
   final bool atEnd;
 
   /// The command whose shortcut the tooltip names.
-  final Command command;
+  final CommandSpec command;
 
   /// The tooltips to hide the pane and to show it.
   final (String, String) Function(AppLocalizations) _tooltips;

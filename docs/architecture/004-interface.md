@@ -121,13 +121,16 @@ What is translated and what stays:
 User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Shortcuts`. One
 action serves the menu, the keyboard and, later, a command palette.
 
-The keys come from the keymap (`lib/state/keymap.dart`), which the user edits in the settings:
+The keys come from the keymap (`Keymap`, `packages/rose_shell/lib/keymap.dart`), which the user
+edits in the settings:
 
-- Each command with a shortcut is a value of `Command`, with its scope (the workspace, or a
-  table tab being edited, whose shortcuts win there) and its default shortcuts.
-  `intentOf` (`lib/app/commands.dart`) gives its intent and `shortcutsOf` builds the
-  `Shortcuts` of a scope. A new command is a new value, its intent and its title and
-  description in the ARB files.
+- Each command with a shortcut is a value of an enum that implements `CommandSpec`: the
+  family's `CommonCommand` (tabs, settings, zoom; `packages/rose_shell/lib/commands.dart`) or
+  rosebase's `DbCommand` (`lib/state/keymap.dart`). A value holds its scope (the workspace, or
+  a table tab being edited, whose shortcuts win there), its default shortcuts and its intent;
+  `Keymap.shortcutsOf` builds the `Shortcuts` of a scope. `rosebaseCommands` lists every
+  command in the order the settings show them. A new command is a new value, its place in
+  that list and its title and description in the ARB files.
 - A shortcut (`KeyCombo`) is a key and the modifiers held with it. It matches the key's
   position (`PhysicalKeyboardKey`), not what the key types, and is named by its US-layout label
   (`Ctrl+Alt+S`): a shortcut stays on the same keys and has the same name under a Russian, a

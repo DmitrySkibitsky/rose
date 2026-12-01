@@ -123,8 +123,8 @@ void main() {
     });
 
     test('a command is found by the shortcut the user gave it', () {
-      final keymap = const Keymap().add(
-        Command.openHistory,
+      final keymap = defaultKeymap.add(
+        DbCommand.openHistory,
         const KeyCombo(ShortcutKey.k, control: true, shift: true),
       );
       expect(
@@ -141,10 +141,10 @@ void main() {
     test('a shortcut finds the command bound to it', () {
       const ctrlW = KeyCombo(ShortcutKey.w, control: true);
       expect(
-        findShortcut(ctrlW, englishStrings, const Keymap()).map((e) => e.title),
+        findShortcut(ctrlW, englishStrings, defaultKeymap).map((e) => e.title),
         ['Close tab'],
       );
-      final moved = const Keymap().add(Command.newConsole, ctrlW);
+      final moved = defaultKeymap.add(DbCommand.newConsole, ctrlW);
       expect(findShortcut(ctrlW, englishStrings, moved).map((e) => e.title), [
         'New console',
       ]);
@@ -159,7 +159,7 @@ void main() {
     });
 
     test('every command has an entry', () {
-      expect(english.map((e) => e.command).nonNulls, Command.values);
+      expect(english.map((e) => e.command).nonNulls, rosebaseCommands);
     });
 
     test('the interface scale names the zoom shortcuts the keymap has', () {
@@ -167,13 +167,13 @@ void main() {
         englishStrings,
         keymap,
       ).singleWhere((e) => e.title == 'Interface scale').description;
-      expect(scale(const Keymap()), contains('Ctrl+= and Ctrl+- zoom'));
-      final zoomIn = const Keymap().bind(Command.zoomIn, const [
+      expect(scale(defaultKeymap), contains('Ctrl+= and Ctrl+- zoom'));
+      final zoomIn = defaultKeymap.bind(CommonCommand.zoomIn, const [
         KeyCombo(ShortcutKey.arrowUp, control: true),
       ]);
       expect(scale(zoomIn), contains('Ctrl+Up and Ctrl+- zoom'));
       expect(
-        scale(const Keymap().bind(Command.zoomReset, const [])),
+        scale(defaultKeymap.bind(CommonCommand.zoomReset, const [])),
         'The size of the whole interface.',
       );
     });

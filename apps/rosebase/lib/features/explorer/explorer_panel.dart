@@ -331,7 +331,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                         ? null
                         : ref
                               .read(keymapProvider)
-                              .primary(Command.openFile)
+                              .primary(DbCommand.openFile)
                               ?.label,
                   ),
               ],

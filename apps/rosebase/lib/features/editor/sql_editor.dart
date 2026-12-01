@@ -185,8 +185,8 @@ class _SqlEditorState extends ConsumerState<SqlEditor> {
 class _AppFirstShortcuts extends CodeShortcutsActivatorsBuilder {
   _AppFirstShortcuts(this.keymap)
     : _taken = [
-        for (final command in Command.values)
-          if (command.scope == CommandScope.workspace) ...keymap.of(command),
+        for (final command in keymap.commands)
+          if (command.scope == ShellScope.workspace) ...keymap.of(command),
       ];
 
   final Keymap keymap;

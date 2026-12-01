@@ -1404,7 +1404,7 @@ void main() {
               .commandOf(
                 const KeyCombo(ShortcutKey.k, control: true, shift: true),
               ),
-          Command.openHistory,
+          DbCommand.openHistory,
         );
 
         await tester.tap(
@@ -1414,7 +1414,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(container.read(keymapProvider).of(Command.openHistory), [
+        expect(container.read(keymapProvider).of(DbCommand.openHistory), [
           const KeyCombo(ShortcutKey.k, control: true, shift: true),
         ]);
         await tester.tap(
@@ -1424,7 +1424,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(container.read(keymapProvider), const Keymap());
+        expect(container.read(keymapProvider), defaultKeymap);
         expect(db.setting('keymap'), '{}');
       });
 
@@ -1449,17 +1449,17 @@ void main() {
           find.text('Ctrl+W is already bound to “Close tab”.'),
           findsOneWidget,
         );
-        expect(container.read(keymapProvider), const Keymap());
+        expect(container.read(keymapProvider), defaultKeymap);
 
         await tester.tap(find.text('Reassign'));
         await tester.pumpAndSettle();
         final keymap = container.read(keymapProvider);
-        expect(keymap.of(Command.closeTab), [
+        expect(keymap.of(CommonCommand.closeTab), [
           const KeyCombo(ShortcutKey.f4, control: true),
         ]);
         expect(
           keymap.commandOf(const KeyCombo(ShortcutKey.w, control: true)),
-          Command.newConsole,
+          DbCommand.newConsole,
         );
 
         await press(tester, LogicalKeyboardKey.keyW);
@@ -1477,7 +1477,7 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
         expect(find.text('Press a shortcut…'), findsNothing);
-        expect(container.read(keymapProvider), const Keymap());
+        expect(container.read(keymapProvider), defaultKeymap);
       });
 
       testDesktop('a pressed shortcut finds the command bound to it', (

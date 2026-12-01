@@ -408,7 +408,7 @@ class _SettingsButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
     tooltip: context.l10n.withShortcut(
       context.l10n.settingsButtonTooltip,
-      ref.watch(keymapProvider).primary(Command.openSettings),
+      ref.watch(keymapProvider).primary(CommonCommand.openSettings),
     ),
     iconSize: 18,
     onPressed: () => ref.read(workspaceProvider.notifier).openSettings(),
@@ -1132,7 +1132,9 @@ class _TabTile extends ConsumerWidget {
                     IconButton(
                       tooltip: context.l10n.withShortcut(
                         context.l10n.closeTabTooltip,
-                        ref.watch(keymapProvider).primary(Command.closeTab),
+                        ref
+                            .watch(keymapProvider)
+                            .primary(CommonCommand.closeTab),
                       ),
                       iconSize: 14,
                       padding: EdgeInsets.zero,
@@ -1202,9 +1204,9 @@ enum _TabAction {
   };
 
   /// The command with the same effect, whose shortcut the menu shows.
-  Command? get command => switch (this) {
-    close => Command.closeTab,
-    reopenClosed => Command.reopenClosedTab,
+  CommandSpec? get command => switch (this) {
+    close => CommonCommand.closeTab,
+    reopenClosed => CommonCommand.reopenClosedTab,
     closeOthers ||
     closeAll ||
     closeAfter ||

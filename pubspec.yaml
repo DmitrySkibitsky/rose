@@ -8,6 +8,7 @@ environment:
 
 workspace:
   - apps/rosebase
+  - packages/rose_shell
   - packages/rose_ui
 
 dev_dependencies:

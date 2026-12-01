@@ -14,7 +14,6 @@ import '../state/schema_providers.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
-import 'commands.dart';
 import 'pane_toggle.dart';
 import 'split_view.dart';
 import 'workspace_tabs.dart';
@@ -135,7 +134,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
   Widget build(BuildContext context) {
     final workspace = ref.read(workspaceProvider.notifier);
     return Shortcuts(
-      shortcuts: shortcutsOf(ref.watch(keymapProvider), CommandScope.workspace),
+      shortcuts: ref.watch(keymapProvider).shortcutsOf(ShellScope.workspace),
       child: Actions(
         actions: {
           OpenFileIntent: CallbackAction<OpenFileIntent>(

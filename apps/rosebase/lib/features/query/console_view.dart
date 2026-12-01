@@ -427,7 +427,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   visualDensity: VisualDensity.compact,
                   tooltip: l.withShortcut(
                     l.runStatementTooltip,
-                    keymap.primary(Command.runQuery),
+                    keymap.primary(DbCommand.runQuery),
                   ),
                   onPressed: !state.connected || state.isRunning ? null : _run,
                   icon: Icon(Icons.play_arrow, color: Colors.green.shade600),
@@ -437,7 +437,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   visualDensity: VisualDensity.compact,
                   tooltip: l.withShortcut(
                     l.runAllTooltip,
-                    keymap.primary(Command.runScript),
+                    keymap.primary(DbCommand.runScript),
                   ),
                   onPressed: !state.connected || state.isRunning
                       ? null
@@ -449,7 +449,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   visualDensity: VisualDensity.compact,
                   tooltip: l.withShortcut(
                     l.stopTooltip,
-                    keymap.primary(Command.stopQuery),
+                    keymap.primary(DbCommand.stopQuery),
                   ),
                   onPressed: state.isRunning || state.isPaused
                       ? _query.cancel
@@ -462,7 +462,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                     visualDensity: VisualDensity.compact,
                     tooltip: l.withShortcut(
                       l.historyTooltip,
-                      keymap.primary(Command.openHistory),
+                      keymap.primary(DbCommand.openHistory),
                     ),
                     onPressed: _openHistory,
                     icon: const Icon(Icons.history),

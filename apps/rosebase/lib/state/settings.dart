@@ -58,7 +58,7 @@ class AppSettings {
     this.uiScale = 1,
     this.tabPlacement = TabPlacement.right,
     this.pageSize = defaultPageSize,
-    this.keymap = const Keymap(),
+    this.keymap = defaultKeymap,
   });
 
   static const defaultFontSize = 13.0;
@@ -196,7 +196,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
         _everyRow => null,
         final rows => int.tryParse(rows ?? '') ?? AppSettings.defaultPageSize,
       },
-      keymap: Keymap.parse(db.setting('keymap')),
+      keymap: Keymap.parse(rosebaseCommands, db.setting('keymap')),
     );
   }
 
