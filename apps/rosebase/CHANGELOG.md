@@ -1,12 +1,13 @@
-# Changelog
+# Rosebase changelog
 
-Every release has a section here, and the GitHub release takes its notes from it. The format
+Every release of rosebase has a section here, and the GitHub release takes its notes from it. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/) (`docs/development.md#releases`).
 
-`make release` drafts **Unreleased** from the `feat`, `fix` and `perf` commits since the last
-release (git-cliff, `cliff.toml`) and cuts the release once the draft is rewritten for users:
-what they notice, under **Added**, **Changed**, **Fixed** or **Removed**.
+`make release APP=rosebase` drafts **Unreleased** from the `feat`, `fix` and `perf` commits
+that changed rosebase or a shared package since its last release (git-cliff, `cliff.toml`) and
+cuts the release once the draft is rewritten for users: what they notice, under **Added**,
+**Changed**, **Fixed** or **Removed**.
 
 ## [Unreleased]
 

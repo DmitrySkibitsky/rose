@@ -32,9 +32,10 @@ Paths under `lib/`, `test/` and `linux/` below are inside `apps/rosebase/`
   merges. GitHub enforces this with the rulesets described in
   [docs/development.md](docs/development.md#rulesets).
 - Run `make check` before pushing.
-- Releases are cut with `make release` and published by a tag on `main`
-  ([docs/development.md](docs/development.md#releases)). The release notes are drafted from the
-  `feat`, `fix` and `perf` commit titles: write them as what the user gets.
+- Each app is released on its own: cut with `make release APP=<app>` and published by a tag
+  `<app>-v<version>` on `main` ([docs/development.md](docs/development.md#releases)). An app's
+  release notes are drafted from the titles of the `feat`, `fix` and `perf` commits that
+  changed it or a shared package: write them as what the user gets.
 
 ## Definition of done
 
