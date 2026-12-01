@@ -1,10 +1,10 @@
 name: Release
 
-# A tag v<version> on main publishes that version (docs/development.md#releases). The build gets
-# a read-only token; only the publish job, which runs no project code, can write.
+# A tag <app>-v<version> on main publishes that version of the app (docs/development.md#releases).
+# The build gets a read-only token; only the publish job, which runs no project code, can write.
 on:
   push:
-    tags: ['v*']
+    tags: ['*-v*']
 
 concurrency:
   group: release-${{ github.ref }}
@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
+      app: ${{ steps.version.outputs.app }}
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,11 +31,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: version
-        name: Tag matches pubspec.yaml, CHANGELOG.md has notes, the commit is on main
+        name: Tag matches the app's pubspec.yaml, its CHANGELOG.md has notes, the commit is on main
         run: |
-          version=$(tool/release.sh verify "$GITHUB_REF_NAME")
+          read -r app version < <(tool/release.sh verify "$GITHUB_REF_NAME")
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main ||
             { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
@@ -48,8 +50,10 @@ jobs:
       # The server tests skip without ROSEBASE_PG / ROSEBASE_MARIADB: ci.yml ran them on the
       # pull request that brought the commit to main.
       - run: make check
-      - run: make dist
-      - run: tool/release.sh notes "${{ steps.version.outputs.version }}" > build/dist/notes.md
+      - run: make dist APP="${{ steps.version.outputs.app }}"
+      - run: >-
+          tool/release.sh notes "${{ steps.version.outputs.app }}" "${{ steps.version.outputs.version }}"
+          > build/dist/notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
@@ -72,12 +76,13 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          APP: ${{ needs.build.outputs.app }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           prerelease=()
           [[ $VERSION == *-* ]] && prerelease=(--prerelease --latest=false)
           gh release create "$GITHUB_REF_NAME" \
-            --title "Rosebase $VERSION" \
+            --title "${APP^} $VERSION" \
             --notes-file dist/notes.md \
             --verify-tag \
             "${prerelease[@]}" \

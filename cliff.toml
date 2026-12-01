@@ -1,6 +1,7 @@
-# git-cliff: the draft of CHANGELOG.md's Unreleased section that `make release` writes from the
-# commits since the last tag (docs/development.md#releases). Only the body is generated; the
-# headings and the file around it belong to tool/release.sh.
+# git-cliff: the draft of an app's Unreleased section (apps/<app>/CHANGELOG.md) that
+# `make release` writes from the app's commits since its last tag (docs/development.md#releases).
+# Only the body is generated; the headings and the file around it, and which commits and tags
+# are the app's (--include-path, --tag-pattern), belong to tool/release.sh.
 
 [changelog]
 header = ""
@@ -31,5 +32,4 @@ commit_parsers = [
   { message = ".*", skip = true },
 ]
 protect_breaking_commits = true
-tag_pattern = "v[0-9].*"
 sort_commits = "oldest"

@@ -55,8 +55,8 @@ without git (`make run APP=rosegit`).
 | `make mariadb-stop` | stops the local MariaDB |
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 | `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
-| `make dist`         | release build packed into `build/dist/rosebase-<version>-linux-x64.tar.gz` with its SHA-256 |
-| `make release VERSION=<v>` | cuts a release: see [Releases](#releases)                 |
+| `make dist`         | release build of `APP` packed into `build/dist/<app>-<version>-linux-x64.tar.gz` with its SHA-256 |
+| `make release APP=<app> VERSION=<v>` | cuts a release of the app: see [Releases](#releases) |
 
 The demo databases also suit manual checks: add a source from the + in the database tree with
 host `127.0.0.1`, database `demo`, user and password `rosebase`, and port `55432`
@@ -237,38 +237,42 @@ suffix:
 | beta   | `0.4.0-beta.1`  | pre-release    |
 | stable | `1.0.0`         | latest release |
 
-Releases and `CHANGELOG.md` are rosebase's for now; `v` tags stay its own until another app of
-the family is released. The alpha and beta counters start at 1 for every version;
-`0.1.0-alpha.0` in `apps/rosebase/pubspec.yaml` means nothing was released yet. That file holds
-the version of the last release (and is the one place it is written), with a build number after `+` that every release raises by one: Flutter
-puts both in the bundle's `data/flutter_assets/version.json` and the CMake build.
+Every app is released on its own, with its own versions: its version in
+`apps/<app>/pubspec.yaml`, its notes in `apps/<app>/CHANGELOG.md`, its tags `<app>-v<version>`
+(rosebase's first, `v0.1.0-alpha.1`, predates the app tags and still counts as rosebase's).
+The alpha and beta counters start at 1 for every version; `0.1.0-alpha.0` in an app's
+`pubspec.yaml` means nothing was released yet. That file holds the version of the last release
+(and is the one place it is written), with a build number after `+` that every release raises
+by one: Flutter puts both in the bundle's `data/flutter_assets/version.json` and the CMake build.
 
-`CHANGELOG.md` is required: the GitHub release takes its notes from the version's section, and
-a release cannot be cut without one. The notes are drafted by
+The app's `CHANGELOG.md` is required: the GitHub release takes its notes from the version's
+section, and a release cannot be cut without one. The notes are drafted by
 [git-cliff](https://git-cliff.org/) (in the dev shell; rules in `cliff.toml`) from the commits
-since the last tag: `feat` under **Added**, `perf` under **Changed**, `fix` under **Fixed**, the
-other types left out. The draft is the commit titles, written for developers; it is rewritten
-for users before the release. Lines can also be added under **Unreleased** by hand at any time.
+since the app's last tag that changed `apps/<app>/` or a shared package under `packages/`, which
+every app ships: `feat` under **Added**, `perf` under **Changed**, `fix` under **Fixed**, the
+other types left out. A commit that changes only another app, or only the repository's tooling,
+stays out. The draft is the commit titles, written for developers; it is rewritten for users
+before the release. Lines can also be added under **Unreleased** by hand at any time.
 
-To release:
+To release an app (`rosebase` and `0.2.0-alpha.1` here):
 
-1. On `alpha`: `make release VERSION=0.1.0-alpha.1`. With **Unreleased** empty,
-   `tool/release.sh` writes the draft there and stops.
+1. On `alpha`: `make release APP=rosebase VERSION=0.2.0-alpha.1`. With **Unreleased** in
+   `apps/rosebase/CHANGELOG.md` empty, `tool/release.sh` writes the draft there and stops.
 2. Rewrite the draft: merge related lines, drop what users do not notice.
-3. `make release VERSION=0.1.0-alpha.1` again (the tree may differ from `HEAD` only in
-   `CHANGELOG.md`). It checks the version, moves **Unreleased** to
-   `## [0.1.0-alpha.1] - <date>`, sets `version: 0.1.0-alpha.1+<build + 1>` and commits
-   `chore(release): 0.1.0-alpha.1`.
+3. `make release APP=rosebase VERSION=0.2.0-alpha.1` again (the tree may differ from `HEAD`
+   only in the app's changelog). It checks the version, moves **Unreleased** to
+   `## [0.2.0-alpha.1] - <date>`, sets `version: 0.2.0-alpha.1+<build + 1>` in the app's
+   `pubspec.yaml` and commits `chore(release): rosebase 0.2.0-alpha.1`.
 4. Push `alpha` and merge it into `main` through a pull request, as usual.
 5. Tag the merged commit and push the tag:
-   `git fetch origin && git tag v0.1.0-alpha.1 origin/main && git push origin v0.1.0-alpha.1`.
+   `git fetch origin && git tag rosebase-v0.2.0-alpha.1 origin/main && git push origin rosebase-v0.2.0-alpha.1`.
 
 The tag starts `.github/workflows/release.yml`:
 
 | Job       | Steps |
 |-----------|-------|
-| `build`   | the tag equals `v` + the version in `apps/rosebase/pubspec.yaml`, `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist` |
-| `publish` | creates the GitHub release with the notes, the archive and its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+| `build`   | the tag is `<app>-v` + the version in `apps/<app>/pubspec.yaml`, the app's `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist APP=<app>` |
+| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive and its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
@@ -333,7 +337,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 |-----------|-------|
 | `changes` | decides whether the change is documentation only |
 | `check`   | `make format-check`, `make analyze`, `make test` |
-| `linux`   | `make dist`: the release build of rosebase |
+| `linux`   | `make dist` of every app under `apps/`: their release builds |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 
 - Jobs get a read-only token, and checkouts do not keep it.

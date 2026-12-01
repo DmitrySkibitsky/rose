@@ -36,9 +36,9 @@ check: format-check analyze test ## Everything CI checks, except the Linux build
 build: ## Profile build of the Linux app (APP=rosebase)
 	cd $(APP_DIR) && flutter build linux --profile
 
-release: ## Cut a release: make release VERSION=0.2.0-alpha.1 (docs/development.md#releases)
+release: ## Cut a release of APP: make release APP=rosebase VERSION=0.2.0-alpha.1 (docs/development.md#releases)
 	@test -n "$(VERSION)" || { echo 'VERSION=<version> is required'; exit 1; }
-	tool/release.sh prepare "$(VERSION)"
+	tool/release.sh prepare "$(APP)" "$(VERSION)"
 
 dist: ## Release build packed into build/dist/<app>-<version>-linux-x64.tar.gz, with its SHA-256
 	cd $(APP_DIR) && flutter build linux --release
