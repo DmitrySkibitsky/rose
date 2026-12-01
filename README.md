@@ -39,3 +39,7 @@ Linux x64 archive. On NixOS the flake provides a package and an overlay:
 - Architecture: [docs/architecture/](docs/architecture/README.md)
 - Development, commands and benchmark: [docs/development.md](docs/development.md)
 - Rules for changes and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## License
+
+[MIT](LICENSE)
