@@ -34,6 +34,8 @@ The repository is a Dart pub workspace ([App family](architecture/006-app-family
 apps are under `apps/`, shared packages under `packages/`, and the root's `pubspec.yaml` and
 `pubspec.lock` resolve them together. Run `flutter pub get` and every `make` target at the root.
 Targets that build or run an app take `APP=<directory under apps/>`, `rosebase` by default.
+The apps are rosebase and rosegit, the family's git client, which so far is the shell's frame
+without git (`make run APP=rosegit`).
 
 | Command             | What it does                                                    |
 |---------------------|-----------------------------------------------------------------|

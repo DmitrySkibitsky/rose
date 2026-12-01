@@ -165,10 +165,15 @@ The split comes in steps, each a pull request that leaves rosebase working:
    with ARB files of its own; the package boundary replaces the import check. The Makefile,
    the flake and CI serve the workspace. `rose_table` and `rose_grid` move out the same way
    when rosegit first shows a grid.
-3. **The frame, when rosegit starts.** `CommandSpec`, the split settings, the database frame
-   and `AppSpec` move into `rose_shell`, shaped by what rosegit actually needs; extension
-   points are not designed ahead of a second user. `workspace_tabs` splits into a tab column
-   that knows nothing of its tabs and rosebase's tab contents.
+3. **The frame.** `rose_shell` took the keymap engine (`CommandSpec`, `CommonCommand`), the
+   database frame with migrations counted per part, pane sizes, `SessionWriter`, the shell's
+   settings, `AppSpec`, `ShellApp`, and the window's geometry and the desktop's fonts as a
+   Linux plugin. `apps/rosegit` is the frame's second user from the start: a window with a
+   sidebar whose width, the window's geometry, the theme and the zoom shortcuts all come from
+   the shell, with no git yet and English only until it has strings of its own. Still to move,
+   each when rosegit needs it: the settings page (with the shell's own ARB files for its
+   categories and the common commands' titles), and the tabs, where `workspace_tabs` splits
+   into a tab column that knows nothing of its tabs and rosebase's tab contents.
 4. **The gallery.** `apps/rose_gallery` shows every `rose_ui` widget in every state, in a light
    and a dark scheme and at an interface scale other than 1; its golden tests catch a change to
    the shared look before an app shows it.
