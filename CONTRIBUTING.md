@@ -26,9 +26,8 @@ Requirements, commands and environment notes are in [docs/development.md](docs/d
 - One concern per pull request. Every commit should make sense on its own: pull requests are
   usually merged with **Rebase**, which keeps them; a branch with fix-up commits is squashed.
 - `main` takes a pull request only when the **CI result** check passed, and only the owner
-  merges. GitHub does not enforce this yet (rulesets need a public repository or GitHub Pro), so
-  it holds by agreement; the intended rulesets are in
-  [docs/development.md](docs/development.md#ci).
+  merges. GitHub enforces this with the rulesets described in
+  [docs/development.md](docs/development.md#rulesets).
 - Run `make check` before pushing.
 - Releases are cut with `make release` and published by a tag on `main`
   ([docs/development.md](docs/development.md#releases)). The release notes are drafted from the
