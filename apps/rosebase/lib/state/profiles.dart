@@ -1,13 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:rose_shell/shell_database.dart';
 
 import '../drivers/connection_profile.dart';
 import '../storage/app_database.dart';
 import 'connection_providers.dart';
 
-/// The app database; `main` opens it and overrides this provider.
+/// The app database; `main` opens it and overrides this provider and the
+/// shell's with [databaseOverrides].
 final appDatabaseProvider = Provider<AppDatabase>(
   (ref) => throw StateError('appDatabaseProvider must be overridden'),
 );
+
+/// [db] as rosebase's database and as the shell's, which share the file.
+List<Override> databaseOverrides(AppDatabase db) => [
+  appDatabaseProvider.overrideWithValue(db),
+  shellDatabaseProvider.overrideWithValue(db),
+];
 
 /// Saved data sources, the most recently used first.
 final profilesProvider =

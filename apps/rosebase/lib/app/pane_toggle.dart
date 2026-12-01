@@ -52,9 +52,7 @@ class PaneToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hidden = ref.watch(
-      hiddenPanesProvider.select((s) => s.contains(pane)),
-    );
+    final hidden = ref.watch(paneHiddenProvider(pane));
     final (hide, show) = _tooltips(context.l10n);
     return IconButton(
       tooltip: context.l10n.withShortcut(
@@ -65,7 +63,7 @@ class PaneToggle extends ConsumerWidget {
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: _size, height: _size),
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-      onPressed: () => ref.read(hiddenPanesProvider.notifier).toggle(pane),
+      onPressed: () => ref.read(paneHiddenProvider(pane).notifier).toggle(),
       // The button sets the icon colour for its state below itself.
       icon: Builder(
         builder: (context) => CustomPaint(

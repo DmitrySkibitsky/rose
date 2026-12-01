@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/split_layout.dart';
 
-import '../state/pane_sizes.dart';
+import 'pane_sizes.dart';
 
 /// A [SplitLayout] whose fixed pane keeps its size as [pane]'s: saved when
 /// a drag ends, and taken by every split view of that pane
@@ -21,7 +21,7 @@ class SplitView extends ConsumerWidget {
     this.hiddenSize,
   });
 
-  final Pane pane;
+  final PaneSpec pane;
 
   /// See [SplitLayout.axis].
   final Axis axis;
@@ -41,24 +41,22 @@ class SplitView extends ConsumerWidget {
   final double minRestSize;
 
   /// How much of the fixed pane stays in sight while [pane] is hidden
-  /// (`hiddenPanesProvider`), in logical pixels; null for a pane that
+  /// (`paneHiddenProvider`), in logical pixels; null for a pane that
   /// cannot be hidden.
   final double? hiddenSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hidden = ref.watch(
-      hiddenPanesProvider.select((s) => s.contains(pane)),
-    );
+    final hidden = ref.watch(paneHiddenProvider(pane));
     return SplitLayout(
       axis: axis,
       first: first,
       second: second,
       fixedSecond: fixedSecond,
       initialSize: initialSize,
-      size: ref.watch(paneSizesProvider.select((s) => s[pane])),
+      size: ref.watch(paneSizeProvider(pane)),
       onResized: (size) =>
-          ref.read(paneSizesProvider.notifier).resize(pane, size),
+          ref.read(paneSizeProvider(pane).notifier).resize(size),
       minSize: minSize,
       minRestSize: minRestSize,
       collapsedSize: hidden ? hiddenSize : null,

@@ -85,9 +85,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-      );
+      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }

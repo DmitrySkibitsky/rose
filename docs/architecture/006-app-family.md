@@ -139,7 +139,9 @@ enum DbCommand implements CommandSpec { runQuery, stopQuery, addRow, setNull, ..
   keymap never change another's. The database frame (opening, the settings and session tables,
   migrations) is `rose_shell`'s; an app adds its tables (rosebase: profiles, history). One
   `PRAGMA user_version` cannot number two sets of migrations, so each set keeps its version in
-  a `schema_version` table under its own key (`shell`, `app`), and the shell's run first.
+  a `schema_version` table under its own key (`shell`, `app`), and the shell's run first. A
+  database from before the split counted rosebase's migrations in `user_version`; it is
+  converted once on opening, without running any again.
 - Strings follow the code: `rose_ui` and `rose_shell` have their own ARB files and
   localizations delegates, which every app lists before its own. A shared string never names a
   product. A language is offered when every package has its translation.

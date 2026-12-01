@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/tab_focus.dart';
 
 import '../../app/commands.dart';
-import '../../app/split_view.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/schema.dart';

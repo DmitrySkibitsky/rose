@@ -1,53 +1,12 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rose_shell/session.dart';
 
 import '../storage/app_database.dart';
 import 'profiles.dart';
 
-/// Writes what changes often (a console's text, the tree's scroll) to the
-/// app database once it has rested for [delay], and everything still
-/// pending on [flush]: when the app exits and when the provider is
-/// disposed (`docs/architecture/003-state.md#session`).
-final sessionWriterProvider = Provider<SessionWriter>((ref) {
-  final writer = SessionWriter();
-  ref.onDispose(writer.flush);
-  return writer;
-});
-
-class SessionWriter {
-  SessionWriter({this.delay = const Duration(milliseconds: 500)});
-
-  final Duration delay;
-  final _pending = <Object, void Function()>{};
-  Timer? _timer;
-
-  /// Runs [write] after [delay]; a later write with the same [key] replaces
-  /// it. The write reads its values when it runs, so it may be scheduled on
-  /// every change.
-  void schedule(Object key, void Function() write) {
-    _pending[key] = write;
-    _timer?.cancel();
-    _timer = Timer(delay, flush);
-  }
-
-  /// Runs the pending writes now: all of them, or only [key]'s.
-  void flush([Object? key]) {
-    if (key != null) {
-      _pending.remove(key)?.call();
-      if (_pending.isEmpty) _timer?.cancel();
-      return;
-    }
-    _timer?.cancel();
-    _timer = null;
-    final writes = [..._pending.values];
-    _pending.clear();
-    for (final write in writes) {
-      write();
-    }
-  }
-}
+export 'package:rose_shell/session.dart';
 
 /// Where the database tree was: its open nodes, the selected one, and the
 /// row at the top of the list with how far the list was scrolled past its

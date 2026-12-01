@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/controls.dart';
@@ -29,7 +30,6 @@ import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
 import 'pane_toggle.dart';
-import 'split_view.dart';
 
 /// [tab]'s title as the tabs show it: a table's schema only when its data
 /// source shows several.
@@ -361,7 +361,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
             2 * _TabColumn.padding;
         if (firstOpened) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            ref.read(paneSizesProvider.notifier).resize(Pane.tabColumn, width);
+            ref.read(paneSizeProvider(Pane.tabColumn).notifier).resize(width);
           });
         }
         return SplitView(

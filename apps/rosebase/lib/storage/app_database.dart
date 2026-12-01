@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:rose_shell/shell_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../drivers/connection_profile.dart';
@@ -76,31 +77,22 @@ class SessionTab {
 /// A console's text and selection, as character offsets in [sql].
 typedef ConsoleDraft = ({String sql, int selectionStart, int selectionEnd});
 
-/// The app's own small database: saved connection profiles, settings and
-/// what was open when the app closed.
+/// Rosebase's tables beside the shell's settings: saved connection
+/// profiles, query history and what was open when the app closed.
 ///
-/// Used synchronously from the UI isolate: every call reads or writes a
-/// handful of rows. Query results never go here, and neither do passwords.
-class AppDatabase {
-  AppDatabase._(this._db) {
-    _migrate();
-  }
+/// Query results never go here, and neither do passwords.
+class AppDatabase extends ShellDatabase {
+  AppDatabase._(super.database) : super(appMigrations: _migrations);
 
-  /// The file is written from the UI isolate on every tab change, so commits
-  /// must not wait for the disk: in WAL mode with `synchronous = NORMAL` they
-  /// do not sync (only checkpoints do). A power loss may drop the last
-  /// commits; the file stays consistent.
-  factory AppDatabase.open(String path) => AppDatabase._(
-    sqlite3.open(path)
-      ..execute('PRAGMA journal_mode = WAL')
-      ..execute('PRAGMA synchronous = NORMAL'),
-  );
+  factory AppDatabase.open(String path) =>
+      AppDatabase._(ShellDatabase.openFile(path));
 
   factory AppDatabase.inMemory() => AppDatabase._(sqlite3.openInMemory());
 
-  final Database _db;
+  Database get _db => database;
 
-  /// Schema changes in order; `PRAGMA user_version` counts the applied ones.
+  /// Schema changes in order, counted apart from the shell's
+  /// ([ShellDatabase]).
   static const _migrations = [
     '''
     CREATE TABLE profiles(
@@ -110,7 +102,6 @@ class AppDatabase {
       path TEXT,
       last_used INTEGER
     );
-    CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
     ''',
     '''
     ALTER TABLE profiles ADD COLUMN host TEXT;
@@ -166,16 +157,6 @@ class AppDatabase {
 
   /// Entries kept per profile; older ones are dropped.
   static const historyLimit = 1000;
-
-  void _migrate() {
-    final version = _db.select('PRAGMA user_version').first.columnAt(0) as int;
-    for (var v = version; v < _migrations.length; v++) {
-      _db.execute('BEGIN');
-      _db.execute(_migrations[v]);
-      _db.execute('PRAGMA user_version = ${v + 1}');
-      _db.execute('COMMIT');
-    }
-  }
 
   /// Saved profiles, the most recently used first.
   List<ConnectionProfile> profiles() => [
@@ -415,17 +396,4 @@ class AppDatabase {
         'WHERE id = ?',
         [filter.where, filter.orderBy, tabId],
       );
-
-  String? setting(String key) {
-    final rows = _db.select('SELECT value FROM settings WHERE key = ?', [key]);
-    return rows.isEmpty ? null : rows.first['value'] as String;
-  }
-
-  void setSetting(String key, String value) => _db.execute(
-    'INSERT INTO settings(key, value) VALUES (?, ?) '
-    'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-    [key, value],
-  );
-
-  void close() => _db.close();
 }

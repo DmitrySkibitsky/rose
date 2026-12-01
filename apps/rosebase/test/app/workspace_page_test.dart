@@ -138,7 +138,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          appDatabaseProvider.overrideWithValue(db),
+          ...databaseOverrides(db),
           secretStoreProvider.overrideWithValue(secrets),
           connectionOpenerProvider.overrideWithValue((_, {password}) async {
             await connecting?.future;
@@ -713,7 +713,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            appDatabaseProvider.overrideWithValue(db),
+            ...databaseOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1075,7 +1075,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            appDatabaseProvider.overrideWithValue(db),
+            ...databaseOverrides(db),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
             ),
@@ -1163,7 +1163,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            appDatabaseProvider.overrideWithValue(db),
+            ...databaseOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1190,7 +1190,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            appDatabaseProvider.overrideWithValue(db),
+            ...databaseOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1233,7 +1233,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            appDatabaseProvider.overrideWithValue(db),
+            ...databaseOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1328,7 +1328,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            appDatabaseProvider.overrideWithValue(db),
+            ...databaseOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
           ],
           child: const RosebaseApp(),
@@ -2087,8 +2087,8 @@ void main() {
       db.setSetting('tab_placement', TabPlacement.right.name);
       final container = await pumpApp(tester);
       final workspace = container.read(workspaceProvider.notifier);
-      final sizes = container.read(paneSizesProvider.notifier);
-      double? saved() => container.read(paneSizesProvider)[Pane.tabColumn];
+      final sizes = container.read(paneSizeProvider(Pane.tabColumn).notifier);
+      double? saved() => container.read(paneSizeProvider(Pane.tabColumn));
       // From the window's right edge to the search field's left.
       double column() =>
           1600 -
@@ -2096,7 +2096,7 @@ void main() {
 
       workspace.close(container.read(workspaceProvider).tabs.single.id);
       await tester.pumpAndSettle();
-      sizes.resize(Pane.tabColumn, 600);
+      sizes.resize(600);
       await tester.pumpAndSettle();
       workspace.openTable(
         db.profiles().single,
@@ -2106,7 +2106,7 @@ void main() {
       final fitted = saved()!;
       expect(fitted, inExclusiveRange(200, 600));
 
-      sizes.resize(Pane.tabColumn, 170);
+      sizes.resize(170);
       await tester.pumpAndSettle();
       expect(column(), lessThan(170));
       workspace.openConsole(db.profiles().single);

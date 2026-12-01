@@ -36,7 +36,7 @@ Future<void> main(List<String> args) async {
   runApp(
     ProviderScope(
       overrides: [
-        appDatabaseProvider.overrideWithValue(appDatabase),
+        ...databaseOverrides(appDatabase),
         systemFontsProvider.overrideWithValue(systemFonts),
         appVersionProvider.overrideWithValue(appVersion),
       ],

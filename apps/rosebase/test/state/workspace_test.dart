@@ -22,7 +22,7 @@ void main() {
   final crm = ConnectionProfile.sqliteFile('/data/crm.sqlite');
 
   ProviderContainer newContainer() =>
-      ProviderContainer(overrides: [appDatabaseProvider.overrideWithValue(db)]);
+      ProviderContainer(overrides: [...databaseOverrides(db)]);
 
   setUp(() {
     db = AppDatabase.inMemory()
