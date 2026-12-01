@@ -4,6 +4,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/controls.dart';
+import 'package:rose_ui/panel.dart';
+import 'package:rose_ui/speed_search.dart';
+import 'package:rose_ui/tab_focus.dart';
 
 import '../../app/split_view.dart';
 import '../../l10n/l10n.dart';
@@ -11,11 +16,6 @@ import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
-import '../../ui/app_theme.dart';
-import '../../ui/controls.dart';
-import '../../ui/panel.dart';
-import '../../ui/speed_search.dart';
-import '../../ui/tab_focus.dart';
 import 'keymap_settings.dart';
 import 'settings_catalog.dart';
 

@@ -3,6 +3,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/ui_scale.dart';
 
 import '../features/explorer/explorer_panel.dart';
 import '../l10n/l10n.dart';
@@ -13,7 +14,6 @@ import '../state/schema_providers.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
 import '../state/workspace.dart';
-import '../ui/ui_scale.dart';
 import 'commands.dart';
 import 'pane_toggle.dart';
 import 'split_view.dart';

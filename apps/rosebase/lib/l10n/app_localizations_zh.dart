@@ -229,12 +229,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeTabTooltip => '关闭';
 
   @override
-  String get numberSmaller => '减小';
-
-  @override
-  String get numberLarger => '增大';
-
-  @override
   String get fileTypeAll => '所有文件';
 
   @override
@@ -332,9 +326,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionOpenData => '打开数据';
-
-  @override
-  String get nothingFound => '未找到任何内容';
 
   @override
   String get shownSchemas => '显示的模式';
@@ -763,17 +754,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exportSqlInserts => 'SQL INSERT 语句';
-
-  @override
-  String matchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个匹配',
-      zero: '无匹配',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get pickerToggleTooltip => '显示或隐藏选择器 (Alt+Down)';

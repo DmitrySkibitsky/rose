@@ -1,0 +1,8 @@
+{
+  "@@locale": "zh",
+  "search": "搜索",
+  "nothingFound": "未找到任何内容",
+  "numberSmaller": "减小",
+  "numberLarger": "增大",
+  "matchCount": "{count, plural, =0{无匹配} other{{count} 个匹配}}"
+}

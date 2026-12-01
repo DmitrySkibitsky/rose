@@ -249,12 +249,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get closeTabTooltip => 'Закрити';
 
   @override
-  String get numberSmaller => 'Менше';
-
-  @override
-  String get numberLarger => 'Більше';
-
-  @override
   String get fileTypeAll => 'Усі файли';
 
   @override
@@ -352,9 +346,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get actionOpenData => 'Відкрити дані';
-
-  @override
-  String get nothingFound => 'Нічого не знайдено';
 
   @override
   String get shownSchemas => 'Показані схеми';
@@ -802,20 +793,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get exportSqlInserts => 'Вирази SQL INSERT';
-
-  @override
-  String matchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count збігу',
-      many: '$count збігів',
-      few: '$count збіги',
-      one: '$count збіг',
-      zero: 'Немає збігів',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get pickerToggleTooltip =>

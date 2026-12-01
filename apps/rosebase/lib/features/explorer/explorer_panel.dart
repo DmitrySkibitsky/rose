@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/panel.dart';
+import 'package:rose_ui/tree_view.dart';
 
 import '../../app/app_version.dart';
 import '../../app/branding.dart';
@@ -14,10 +18,6 @@ import '../../state/schema_providers.dart';
 import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
-import '../../ui/app_theme.dart';
-import '../../ui/choice_menu.dart';
-import '../../ui/panel.dart';
-import '../../ui/tree_view.dart';
 import 'schema_picker.dart';
 import 'server_source_dialog.dart';
 

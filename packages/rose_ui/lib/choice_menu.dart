@@ -542,7 +542,7 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
                     },
                     decoration: InputDecoration(
                       isDense: true,
-                      hintText: widget.searchHint ?? context.l10n.search,
+                      hintText: widget.searchHint ?? context.uiStrings.search,
                       prefixIcon: const Icon(Icons.search, size: 16),
                       prefixIconConstraints: const BoxConstraints(minWidth: 28),
                       contentPadding: const EdgeInsets.symmetric(
@@ -557,7 +557,7 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                   child: Text(
-                    widget.emptyMessage ?? context.l10n.nothingFound,
+                    widget.emptyMessage ?? context.uiStrings.nothingFound,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

@@ -6,8 +6,9 @@
 /// and forgiving with half-written statements.
 library;
 
+import 'package:rose_ui/fuzzy_match.dart';
+
 import '../../drivers/sql_dialect.dart';
-import '../../ui/fuzzy_match.dart';
 
 enum SuggestionKind { keyword, schema, table, column }
 

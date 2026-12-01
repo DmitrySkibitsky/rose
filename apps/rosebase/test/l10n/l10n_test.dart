@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rose_ui/ui_strings.dart';
 import 'package:rosebase/l10n/l10n.dart';
 
 void main() {
@@ -21,5 +22,9 @@ void main() {
   test('every translation is offered once', () {
     expect(appLocales.toSet(), AppLocalizations.supportedLocales.toSet());
     expect(appLocales, hasLength(AppLocalizations.supportedLocales.length));
+  });
+
+  test('the shared widgets have a translation for every language', () {
+    expect(UiLocalizations.supportedLocales.toSet(), containsAll(appLocales));
   });
 }

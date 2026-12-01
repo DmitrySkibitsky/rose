@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:rose_ui/panel.dart';
+import 'package:rose_ui/tab_focus.dart';
 
 import '../../app/commands.dart';
 import '../../app/split_view.dart';
@@ -18,8 +20,6 @@ import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../../storage/app_database.dart';
-import '../../ui/panel.dart';
-import '../../ui/tab_focus.dart';
 import '../editor/sql_editor.dart';
 import '../editor/text_positions.dart';
 import 'console_result.dart';

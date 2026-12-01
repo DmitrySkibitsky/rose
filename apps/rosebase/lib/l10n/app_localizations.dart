@@ -532,18 +532,6 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get closeTabTooltip;
 
-  /// Tooltip of the button that decreases a number.
-  ///
-  /// In en, this message translates to:
-  /// **'Smaller'**
-  String get numberSmaller;
-
-  /// Tooltip of the button that increases a number.
-  ///
-  /// In en, this message translates to:
-  /// **'Larger'**
-  String get numberLarger;
-
   /// No description provided for @fileTypeAll.
   ///
   /// In en, this message translates to:
@@ -729,12 +717,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open data'**
   String get actionOpenData;
-
-  /// No description provided for @nothingFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing found'**
-  String get nothingFound;
 
   /// No description provided for @shownSchemas.
   ///
@@ -1401,12 +1383,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SQL INSERT statements'**
   String get exportSqlInserts;
-
-  /// No description provided for @matchCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No matches} =1{1 match} other{{count} matches}}'**
-  String matchCount(int count);
 
   /// No description provided for @pickerToggleTooltip.
   ///

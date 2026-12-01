@@ -115,23 +115,25 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
 - Every drop-down, popup or context menu is a `showChoiceMenu` (`MenuButton`, `SelectBox`,
-  `SelectField` in `lib/ui/choice_menu.dart`), never `PopupMenuButton`, `DropdownButton` or
-  `showMenu`: it opens under its widget and searches as the user types
+  `SelectField` in `packages/rose_ui/lib/choice_menu.dart`), never `PopupMenuButton`,
+  `DropdownButton` or `showMenu`: it opens under its widget and searches as the user types
   (`docs/architecture/004-interface.md#visual-style`).
-- Every error, warning or notice the user is shown is an `Alert` (`lib/ui/alert.dart`): in
-  place, `dense` in a list row, or `showAlert` instead of a plain `SnackBar`; never text in the
-  error colour (`docs/architecture/004-interface.md#visual-style`).
-- Every pane is a `Panel` (`lib/ui/panel.dart`): header band, line, body with `Panel.inset`.
-  Build new panes and toolbars from it instead of setting heights and paddings by hand, so that
-  lines and first items of neighbouring panes stay level (`docs/architecture/004-interface.md#visual-style`).
-- Every tree is a `TreeView` (`lib/ui/tree_view.dart`): rows built flat with their level; the
-  view gives sticky open nodes, the search field and the keyboard
+- Every error, warning or notice the user is shown is an `Alert`
+  (`packages/rose_ui/lib/alert.dart`): in place, `dense` in a list row, or `showAlert` instead of
+  a plain `SnackBar`; never text in the error colour
   (`docs/architecture/004-interface.md#visual-style`).
-- `lib/ui` is the shared look of the app family and becomes the `rose_ui` package
-  (`docs/architecture/006-app-family.md`): it imports only Dart, Flutter, `material_ui` and
-  itself, and reads its strings through `lib/ui/ui_strings.dart`; `test/ui/ui_imports_test.dart`
-  checks it. A shared widget takes what varies as arguments and callbacks, never asks which app
-  it is in.
+- Every pane is a `Panel` (`packages/rose_ui/lib/panel.dart`): header band, line, body with
+  `Panel.inset`. Build new panes and toolbars from it instead of setting heights and paddings
+  by hand, so that lines and first items of neighbouring panes stay level
+  (`docs/architecture/004-interface.md#visual-style`).
+- Every tree is a `TreeView` (`packages/rose_ui/lib/tree_view.dart`): rows built flat with their
+  level; the view gives sticky open nodes, the search field and the keyboard
+  (`docs/architecture/004-interface.md#visual-style`).
+- `packages/rose_ui` is the shared look of the app family (`docs/architecture/006-app-family.md`):
+  it depends only on Flutter, `material_ui` and `intl`, has its own ARB files
+  (`packages/rose_ui/lib/l10n/ui_*.arb`, read with `context.uiStrings`) and takes what varies as
+  arguments and callbacks; a shared widget never asks which app it is in. Every app lists
+  `UiLocalizations.delegate`.
 - Every resizable block keeps its size between sessions: a `SplitView` requires a `Pane`, whose
   size `paneSizesProvider` saves; the main window's geometry goes through `WindowGeometry`
   (`docs/architecture/003-state.md#pane-sizes`).

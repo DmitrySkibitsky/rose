@@ -5,16 +5,16 @@ Part of the [architecture notes](README.md).
 ## Visual style
 
 Controls are rounded and flat rather than Material's underlined fields and pill buttons:
-`appTheme` (`lib/ui/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
+`appTheme` (`packages/rose_ui/lib/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
 tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups and dialogs).
-`lib/ui/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
+`packages/rose_ui/lib/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
 that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. The
 chosen item of a list (the active tab, the selected tree node, the settings category shown) is a
 rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has
 the keyboard. The settings of a category sit in one bordered group, a row per setting, as
 wide as their pane.
 
-Every list that drops down or pops up is a `showChoiceMenu` (`lib/ui/choice_menu.dart`), not
+Every list that drops down or pops up is a `showChoiceMenu` (`packages/rose_ui/lib/choice_menu.dart`), not
 Material's `PopupMenuButton`, `DropdownButton` or `showMenu`: a toolbar's `MenuButton`, a
 setting's `SelectBox`, a dialog's `SelectField`, the tree's context menus. It opens under the
 widget that asked for it, starting at its left edge (over it when there is more room above,
@@ -31,7 +31,7 @@ A list is as wide as its longest suggestion and up to eight rows high (`Completi
 the editor's popup must get that size itself, as `re_editor` lays it out with loose constraints.
 
 Everything the app tells the user about how something went, an error above all, is an `Alert`
-(`lib/ui/alert.dart`): the kind's icon and the message in a rounded frame (`Corners.card`)
+(`packages/rose_ui/lib/alert.dart`): the kind's icon and the message in a rounded frame (`Corners.card`)
 tinted with the kind's colour, the message selectable. The kinds are an `AlertKind`: info in
 the accent, success, warning and error in `StatusColors`, which the palette fills (a scheme
 without its own warning or success gets an amber or a green for its brightness, made to
@@ -42,14 +42,14 @@ snack bar is one too, floating at the bottom (`showAlert`). Coloured text alone 
 report a failure, except where a field or a mark shows its own state (a search without
 matches, an invalid date, a failed statement's gutter mark, the history's status line).
 
-Every pane of the workspace is a `Panel` (`lib/ui/panel.dart`): a `PanelHeader` band, a line,
+Every pane of the workspace is a `Panel` (`packages/rose_ui/lib/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
 edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'
 title and search, the tab column) have their lines and their first items level. A field in a
 band or a body is `Panel.fieldHeight` high; a search field is a `SearchField`. A new pane is
 built from these rather than with its own heights and paddings.
 
-Every tree is a `TreeView` (`lib/ui/tree_view.dart`): the caller builds its rows flat, each with
+Every tree is a `TreeView` (`packages/rose_ui/lib/tree_view.dart`): the caller builds its rows flat, each with
 its level, and the view adds what every tree shares. The open nodes stick over the top of the
 list while their rows scroll away, a search field over it shows only the matching rows with the
 nodes they are in, typing into the tree searches it, and the arrows walk it. The database tree
@@ -93,6 +93,9 @@ holds each translation. The generated `AppLocalizations` is committed; `flutter 
 every build regenerate it when an ARB file changes (`flutter gen-l10n` does it by hand).
 Widgets read the strings with `context.l10n` (`lib/l10n/l10n.dart`), which falls back to English
 where the app's localizations are not set up, as in a widget test that pumps a bare widget.
+The shared widgets of `rose_ui` have ARB files of their own (`packages/rose_ui/lib/l10n/ui_*.arb`,
+`UiLocalizations`, read with `context.uiStrings`), which every app lists among its delegates; a
+language is offered only when `rose_ui` has it too, which `test/l10n/l10n_test.dart` checks.
 
 The language is a setting (`AppLanguage`); its default, **System default**, follows the
 desktop's locale, and a language the app has no translation for falls back to English. Each

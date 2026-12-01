@@ -241,7 +241,7 @@ class _NumberBoxState extends State<NumberBox> {
         mainAxisSize: MainAxisSize.min,
         children: [
           button(
-            context.l10n.numberSmaller,
+            context.uiStrings.numberSmaller,
             Icons.remove,
             -1,
             value > widget.min,
@@ -272,7 +272,12 @@ class _NumberBoxState extends State<NumberBox> {
               ),
             ),
           ),
-          button(context.l10n.numberLarger, Icons.add, 1, value < widget.max),
+          button(
+            context.uiStrings.numberLarger,
+            Icons.add,
+            1,
+            value < widget.max,
+          ),
         ],
       ),
     );

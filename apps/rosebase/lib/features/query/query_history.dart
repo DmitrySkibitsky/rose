@@ -1,6 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/controls.dart';
+import 'package:rose_ui/panel.dart';
 
 import '../../app/split_view.dart';
 import '../../drivers/connection_profile.dart';
@@ -9,10 +13,6 @@ import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
 import '../../state/query_tab.dart';
 import '../../storage/app_database.dart';
-import '../../ui/app_theme.dart';
-import '../../ui/choice_menu.dart';
-import '../../ui/controls.dart';
-import '../../ui/panel.dart';
 import '../editor/sql_highlight.dart';
 
 /// Which queries a history lists.

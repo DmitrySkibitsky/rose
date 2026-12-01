@@ -90,7 +90,7 @@ class SpeedSearchBar extends StatelessWidget {
             ),
           ),
           Text(
-            context.l10n.matchCount(matches),
+            context.uiStrings.matchCount(matches),
             style: theme.textTheme.bodySmall?.copyWith(
               color: matches == 0 ? colors.error : colors.outline,
             ),

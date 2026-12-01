@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:rose_ui/app_theme.dart';
 
 import '../../drivers/connection_profile.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
-import '../../ui/app_theme.dart';
 import 'completion_list.dart';
 import 'sql_completion.dart';
 import 'sql_highlight.dart';

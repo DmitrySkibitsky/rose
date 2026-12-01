@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/ui/app_theme.dart';
-import 'package:rosebase/ui/color_themes.dart';
+import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/color_themes.dart';
 
 void main() {
   test("a theme takes its scheme's brightness and colours", () {

@@ -249,12 +249,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get closeTabTooltip => 'Закрыть';
 
   @override
-  String get numberSmaller => 'Меньше';
-
-  @override
-  String get numberLarger => 'Больше';
-
-  @override
   String get fileTypeAll => 'Все файлы';
 
   @override
@@ -352,9 +346,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionOpenData => 'Открыть данные';
-
-  @override
-  String get nothingFound => 'Ничего не найдено';
 
   @override
   String get shownSchemas => 'Отображаемые схемы';
@@ -803,20 +794,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get exportSqlInserts => 'Выражения SQL INSERT';
-
-  @override
-  String matchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count совпадения',
-      many: '$count совпадений',
-      few: '$count совпадения',
-      one: '$count совпадение',
-      zero: 'Нет совпадений',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get pickerToggleTooltip =>

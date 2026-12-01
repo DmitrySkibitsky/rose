@@ -1,0 +1,8 @@
+{
+  "@@locale": "fr",
+  "search": "Rechercher",
+  "nothingFound": "Aucun résultat",
+  "numberSmaller": "Diminuer",
+  "numberLarger": "Augmenter",
+  "matchCount": "{count, plural, =0{Aucune correspondance} one{{count} correspondance} other{{count} correspondances}}"
+}
