@@ -51,7 +51,7 @@ and titles longer than that are cut and show in full in a tooltip.
 A table tab names its schema only when its data source shows more than one
 (`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
 The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
-the titles (`lib/features/search/speed_search.dart`, shared with the tree), Enter hands the
+the titles (`lib/ui/speed_search.dart`, shared with the tree), Enter hands the
 keyboard to the content. The column's tabs, like the tree, have a search field over them,
 always shown; it shows the same search, and Up, Down, Enter and Escape work in it as in the
 list, which a press on does not end the search. While they search, the column shows only the matching tabs and the tree only the matching
@@ -162,10 +162,10 @@ interface language or in English, hides the categories left without one and mark
 in titles and descriptions; a new setting is an entry there.
 
 The light and the dark theme each have a colour scheme of their own; each picker offers only
-the schemes of its brightness. A scheme (`ColorTheme`, `lib/state/color_themes.dart`) is a
+the schemes of its brightness. A scheme (`ColorTheme`, `lib/ui/color_themes.dart`) is a
 `Palette` of a few colours from the scheme's published palette: background, panels, text,
 muted text, borders, accent, selection, error and eight syntax colours. `appTheme`
-(`lib/app/app_theme.dart`) derives the Material `ColorScheme` from it (the surface ladder is
+(`lib/ui/app_theme.dart`) derives the Material `ColorScheme` from it (the surface ladder is
 mixed from the background, the panel and the text; roles a palette does not name come from a
 scheme seeded with the accent) and hands the syntax colours to the SQL editor as the
 `CodeColors` theme extension. The grid takes its colours from the `ColorScheme`, so it needs

@@ -2,10 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
-import '../../app/choice_menu.dart';
-import '../../app/controls.dart';
-import '../../app/panel.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
@@ -13,6 +9,10 @@ import '../../l10n/l10n.dart';
 import '../../state/schema_providers.dart';
 import '../../state/structure_editor.dart';
 import '../../state/workspace.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/choice_menu.dart';
+import '../../ui/controls.dart';
+import '../../ui/panel.dart';
 
 /// The properties of the table or of the item chosen in a structure tab's
 /// tree, as fields that change it at once.

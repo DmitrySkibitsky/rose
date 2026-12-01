@@ -3,19 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'app/app_theme.dart';
 import 'app/app_version.dart';
 import 'app/branding.dart';
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
 import 'app/system_fonts.dart';
-import 'app/ui_scale.dart';
 import 'app/window_geometry.dart';
 import 'app/workspace_page.dart';
 import 'l10n/l10n.dart';
 import 'state/profiles.dart';
 import 'state/settings.dart';
 import 'storage/app_database.dart';
+import 'ui/app_theme.dart';
+import 'ui/ui_scale.dart';
 
 /// `rosebase [file.sqlite | saved data source name]`: opens a console on
 /// it.

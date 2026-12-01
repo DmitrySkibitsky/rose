@@ -3,11 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/fuzzy_match.dart';
-import '../features/search/speed_search.dart';
-import '../l10n/l10n.dart';
 import 'app_theme.dart';
 import 'controls.dart';
+import 'fuzzy_match.dart';
+import 'speed_search.dart';
+import 'ui_strings.dart';
 
 /// An item of a [showChoiceMenu] list.
 class Choice<T> {

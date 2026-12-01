@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/app/system_fonts.dart';
-import 'package:rosebase/app/ui_scale.dart';
+import 'package:rosebase/ui/ui_scale.dart';
 import 'package:rosebase/features/settings/font_choice.dart';
 
 void main() {

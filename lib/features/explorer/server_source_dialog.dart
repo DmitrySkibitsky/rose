@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/alert.dart';
-import '../../app/choice_menu.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
@@ -11,6 +9,8 @@ import '../../state/connection_providers.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../storage/secret_store.dart';
+import '../../ui/alert.dart';
+import '../../ui/choice_menu.dart';
 
 /// Adds a data source on a database server of kind [driver], or edits
 /// [existing].

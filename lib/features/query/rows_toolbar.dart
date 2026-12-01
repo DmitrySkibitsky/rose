@@ -1,11 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/alert.dart';
-import '../../app/app_theme.dart';
-import '../../app/choice_menu.dart';
 import '../../app/commands.dart';
-import '../../app/panel.dart';
 import '../../core/table_export.dart';
 import '../../drivers/edit_statements.dart';
 import '../../l10n/l10n.dart';
@@ -13,6 +9,10 @@ import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../state/table_editor.dart';
+import '../../ui/alert.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/choice_menu.dart';
+import '../../ui/panel.dart';
 import '../editor/completion_field.dart';
 import '../editor/sql_completion.dart';
 import '../results/export_result.dart';

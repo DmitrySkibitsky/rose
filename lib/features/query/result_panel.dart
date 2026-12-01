@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/alert.dart';
-import '../../app/choice_menu.dart';
-import '../../app/panel.dart';
+import '../../app/commands.dart';
 import '../../app/split_view.dart';
 import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
@@ -21,9 +19,11 @@ import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
-import '../../app/app_theme.dart';
-import '../../app/commands.dart';
 import '../../state/table_editor.dart';
+import '../../ui/alert.dart';
+import '../../ui/app_theme.dart';
+import '../../ui/choice_menu.dart';
+import '../../ui/panel.dart';
 import '../results/result_side_panel.dart';
 
 /// What a table tab's toolbar asks of the result panel under it.

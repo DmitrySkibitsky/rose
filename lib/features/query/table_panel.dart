@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/panel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/workspace.dart';
+import '../../ui/panel.dart';
 import 'console_view.dart';
 import 'query_history.dart';
 

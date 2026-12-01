@@ -54,16 +54,15 @@ apps/*  ──►  rose_shell  ──►  rose_ui
 
 | Package | Contents | May import |
 |---------|----------|------------|
-| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `SplitView`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
+| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
 | `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec` | `rose_ui`, Riverpod, `sqlite3` |
 | `rose_table` | `TableData`, the column vectors, chunks and their codec, sorting, TSV | Dart only |
 | `rose_grid` | `RenderDataGrid` and its text atlas | `rose_table`, `rose_ui`, Flutter |
 | an app | its domain (drivers, git), its features, its tabs, its commands and settings | everything above |
 
 - `rose_ui` has no Riverpod and no storage: its widgets take everything as constructor
-  arguments and callbacks, so the gallery and widget tests pump them bare. `SplitView` takes a
-  `PaneSizeStore` instead of reading `paneSizesProvider`; `rose_shell` gives the store that
-  saves.
+  arguments and callbacks, so the gallery and widget tests pump them bare. `SplitLayout` takes
+  its size and reports a drag's result; `SplitView` in `rose_shell` keeps it as a `Pane`'s.
 - `rose_grid` is the grid's package that [Layers](README.md#layers) planned once its API settled;
   it is shared because rosegit's log and diff views are long, wide tables too. `TableData` goes
   to a pure Dart package of its own, not into the grid's: rosebase's drivers build result sets
@@ -143,19 +142,20 @@ enum DbCommand implements CommandSpec { runQuery, stopQuery, addRow, setNull, ..
 
 The split comes in steps, each a pull request that leaves rosebase working:
 
-1. **Inside rosebase.** Turn the dependencies that point the wrong way: `choice_menu` and
-   `tree_view` stop importing `features/search` and `core/fuzzy_match` (both move next to them),
-   `app_theme` stops importing `state/color_themes` (the schemes move to the theme),
-   `SplitView` takes a `PaneSizeStore`, shared widgets read their strings from a separate ARB
-   file, and `workspace_tabs` splits into a tab column that knows nothing of its tabs and
-   rosebase's tab contents. After this, `lib/app` imports no `features`, `state` or `core`.
-2. **The workspace.** Rosebase moves to `apps/rosebase`, the shared widgets to
-   `packages/rose_ui`; the Makefile, the flake and CI follow. A mechanical change, in a pull
-   request of its own. `rose_table` and `rose_grid` move out the same way when rosegit first
+1. **Inside rosebase.** What becomes `rose_ui` gathers in `lib/ui/`: the theme and the colour
+   schemes, `Alert`, `Panel`, controls, choice menus, `TreeView`, `UiScale`, `TabFocusScope`,
+   speed search and fuzzy matching, and `SplitLayout`, the divider without the saving that
+   `SplitView` adds. `lib/ui` imports only Dart, Flutter, `material_ui` and itself, which
+   `test/ui/ui_imports_test.dart` checks; its strings still come from the app's ARB files,
+   through `lib/ui/ui_strings.dart` alone.
+2. **The workspace.** Rosebase moves to `apps/rosebase`, `lib/ui` to `packages/rose_ui`
+   with ARB files of its own, which replace `ui_strings.dart`; the Makefile, the flake and CI
+   follow. A mechanical change, in a pull request of its own. `rose_table` and `rose_grid` move out the same way when rosegit first
    shows a grid.
 3. **The frame, when rosegit starts.** `CommandSpec`, the split settings, the database frame
    and `AppSpec` move into `rose_shell`, shaped by what rosegit actually needs; extension
-   points are not designed ahead of a second user.
+   points are not designed ahead of a second user. `workspace_tabs` splits into a tab column
+   that knows nothing of its tabs and rosebase's tab contents.
 4. **The gallery.** `apps/rose_gallery` shows every `rose_ui` widget in every state, in a light
    and a dark scheme and at an interface scale other than 1; its golden tests catch a change to
    the shared look before an app shows it.

@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rosebase/app/app_theme.dart';
+import 'package:rosebase/ui/app_theme.dart';
 import 'package:rosebase/app/system_fonts.dart';
 import 'package:rosebase/state/settings.dart';
 

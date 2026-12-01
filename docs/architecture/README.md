@@ -34,8 +34,9 @@ Dependencies point one way only.
 | `core`     | `TableData`, column vectors, value types, result chunks         | Dart only |
 | `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL and MariaDB drivers | `core`, Dart only |
 | `l10n`     | the interface's strings, generated from the ARB files            | Flutter |
+| `ui`       | the shared look: theme, controls, menus, alerts, panels, trees ([App family](006-app-family.md)) | Flutter, `material_ui`, `l10n` through `ui_strings.dart` |
 | `grid`     | the data grid render object and its text rendering               | `core`, `l10n`, Flutter |
-| `state`    | Riverpod providers and notifiers                                 | `core`, `drivers` |
+| `state`    | Riverpod providers and notifiers                                 | `core`, `drivers`, `ui` |
 | `features` | screens and panels: connections, schema tree, editor, results    | everything above |
 
 `core` and `drivers` import no Flutter, so they run in background isolates and are tested with

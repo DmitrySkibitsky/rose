@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/alert.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
 import '../../core/table_export.dart';
@@ -15,6 +14,7 @@ import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
 import '../../state/query_tab.dart';
 import '../../state/workspace.dart';
+import '../../ui/alert.dart';
 import '../editor/sql_completion.dart';
 import '../editor/sql_highlight.dart';
 import '../results/export_result.dart';
