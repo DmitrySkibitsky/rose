@@ -59,9 +59,8 @@ class SettingEntry {
   /// interface scale.
   final List<String> keywords;
 
-  /// Shows [settings]' value and passes a changed copy to [update].
-  final Widget Function(AppSettings settings, ValueChanged<AppSettings> update)
-  control;
+  /// Shows the setting's value and saves a changed one.
+  final Widget Function(WidgetRef ref) control;
 
   /// The command whose shortcuts the entry edits.
   final CommandSpec? command;
@@ -153,6 +152,25 @@ List<SettingEntry> settingEntries(
 
 final _entries = <String, (Keymap, List<SettingEntry>)>{};
 
+/// A control of a shell setting, from its value and how to save a change.
+Widget Function(WidgetRef) _shell(
+  Widget Function(ShellSettings settings, ValueChanged<ShellSettings> update)
+  build,
+) =>
+    (ref) => build(
+      ref.watch(shellSettingsProvider),
+      ref.read(shellSettingsProvider.notifier).update,
+    );
+
+/// A control of a rosebase setting ([DbSettings]).
+Widget Function(WidgetRef) _db(
+  Widget Function(DbSettings settings, ValueChanged<DbSettings> update) build,
+) =>
+    (ref) => build(
+      ref.watch(dbSettingsProvider),
+      ref.read(dbSettingsProvider.notifier).update,
+    );
+
 List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
   SettingEntry(
     category: SettingsCategory.appearance,
@@ -163,18 +181,20 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
         language.nativeName ?? l.systemDefault,
     ],
     keywords: _words(l.settingLanguageKeywords),
-    control: (settings, update) => SelectBox<AppLanguage>(
-      value: settings.language,
-      choices: [
-        for (final language in AppLanguage.values)
-          Choice(
-            language,
-            language.nativeName ?? l.systemDefault,
-            // The language's name in English and in the interface's.
-            alsoMatches: '${language.name} ${englishStrings.systemDefault}',
-          ),
-      ],
-      onChanged: (v) => update(settings.copyWith(language: v)),
+    control: _shell(
+      (settings, update) => SelectBox<AppLanguage>(
+        value: settings.language,
+        choices: [
+          for (final language in AppLanguage.values)
+            Choice(
+              language,
+              language.nativeName ?? l.systemDefault,
+              // The language's name in English and in the interface's.
+              alsoMatches: '${language.name} ${englishStrings.systemDefault}',
+            ),
+        ],
+        onChanged: (v) => update(settings.copyWith(language: v)),
+      ),
     ),
   ),
   SettingEntry(
@@ -183,14 +203,17 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingThemeDescription,
     options: [for (final mode in ThemeMode.values) _themeLabel(l, mode)],
     keywords: _words(l.settingThemeKeywords),
-    control: (settings, update) => SegmentedButton<ThemeMode>(
-      showSelectedIcon: false,
-      segments: [
-        for (final mode in ThemeMode.values)
-          ButtonSegment(value: mode, label: Text(_themeLabel(l, mode))),
-      ],
-      selected: {settings.themeMode},
-      onSelectionChanged: (s) => update(settings.copyWith(themeMode: s.single)),
+    control: _shell(
+      (settings, update) => SegmentedButton<ThemeMode>(
+        showSelectedIcon: false,
+        segments: [
+          for (final mode in ThemeMode.values)
+            ButtonSegment(value: mode, label: Text(_themeLabel(l, mode))),
+        ],
+        selected: {settings.themeMode},
+        onSelectionChanged: (s) =>
+            update(settings.copyWith(themeMode: s.single)),
+      ),
     ),
   ),
   for (final brightness in const [Brightness.light, Brightness.dark])
@@ -206,16 +229,18 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       },
       options: [for (final t in ColorTheme.of(brightness)) t.label],
       keywords: _words(l.settingSchemeKeywords),
-      control: (settings, update) => _ColorThemeChoice(
-        brightness: brightness,
-        value: switch (brightness) {
-          Brightness.light => settings.lightColorTheme,
-          Brightness.dark => settings.darkColorTheme,
-        },
-        onChanged: (t) => update(switch (brightness) {
-          Brightness.light => settings.copyWith(lightColorTheme: t),
-          Brightness.dark => settings.copyWith(darkColorTheme: t),
-        }),
+      control: _shell(
+        (settings, update) => _ColorThemeChoice(
+          brightness: brightness,
+          value: switch (brightness) {
+            Brightness.light => settings.lightColorTheme,
+            Brightness.dark => settings.darkColorTheme,
+          },
+          onChanged: (t) => update(switch (brightness) {
+            Brightness.light => settings.copyWith(lightColorTheme: t),
+            Brightness.dark => settings.copyWith(darkColorTheme: t),
+          }),
+        ),
       ),
     ),
   SettingEntry(
@@ -224,9 +249,11 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingHighContrastDescription,
     options: const [],
     keywords: _words(l.settingHighContrastKeywords),
-    control: (settings, update) => Switch(
-      value: settings.highContrast,
-      onChanged: (v) => update(settings.copyWith(highContrast: v)),
+    control: _shell(
+      (settings, update) => Switch(
+        value: settings.highContrast,
+        onChanged: (v) => update(settings.copyWith(highContrast: v)),
+      ),
     ),
   ),
   SettingEntry(
@@ -235,26 +262,30 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingInterfaceFontDescription,
     options: [l.systemDefault],
     keywords: _words(l.settingFontKeywords),
-    control: (settings, update) => _FontSetting(
-      value: settings.interfaceFont,
-      system: (fonts) => fonts.interface,
-      onChanged: (f) => update(settings.copyWith(interfaceFont: () => f)),
+    control: _shell(
+      (settings, update) => _FontSetting(
+        value: settings.interfaceFont,
+        system: (fonts) => fonts.interface,
+        onChanged: (f) => update(settings.copyWith(interfaceFont: () => f)),
+      ),
     ),
   ),
   SettingEntry(
     category: SettingsCategory.appearance,
     title: l.settingInterfaceFontSizeTitle,
     description: l.settingInterfaceFontSizeDescription(
-      AppSettings.minFontSize,
-      AppSettings.maxFontSize,
+      ShellSettings.minFontSize,
+      ShellSettings.maxFontSize,
     ),
     options: const [],
     keywords: _words(l.settingFontSizeKeywords),
-    control: (settings, update) => NumberBox(
-      value: settings.uiFontSize.round(),
-      min: AppSettings.minFontSize,
-      max: AppSettings.maxFontSize,
-      onChanged: (v) => update(settings.copyWith(uiFontSize: v.toDouble())),
+    control: _shell(
+      (settings, update) => NumberBox(
+        value: settings.uiFontSize.round(),
+        min: ShellSettings.minFontSize,
+        max: ShellSettings.maxFontSize,
+        onChanged: (v) => update(settings.copyWith(uiFontSize: v.toDouble())),
+      ),
     ),
   ),
   SettingEntry(
@@ -275,10 +306,14 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     },
     options: [for (final s in UiScale.steps) _percent(s)],
     keywords: _words(l.settingInterfaceScaleKeywords),
-    control: (settings, update) => SelectBox<double>(
-      value: UiScale.steps.contains(settings.uiScale) ? settings.uiScale : null,
-      choices: [for (final s in UiScale.steps) Choice(s, _percent(s))],
-      onChanged: (v) => update(settings.copyWith(uiScale: v)),
+    control: _shell(
+      (settings, update) => SelectBox<double>(
+        value: UiScale.steps.contains(settings.uiScale)
+            ? settings.uiScale
+            : null,
+        choices: [for (final s in UiScale.steps) Choice(s, _percent(s))],
+        onChanged: (v) => update(settings.copyWith(uiScale: v)),
+      ),
     ),
   ),
   SettingEntry(
@@ -287,15 +322,17 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingTabPlacementDescription,
     options: [for (final p in TabPlacement.values) _placementLabel(l, p)],
     keywords: _words(l.settingTabPlacementKeywords),
-    control: (settings, update) => SegmentedButton<TabPlacement>(
-      showSelectedIcon: false,
-      segments: [
-        for (final p in TabPlacement.values)
-          ButtonSegment(value: p, label: Text(_placementLabel(l, p))),
-      ],
-      selected: {settings.tabPlacement},
-      onSelectionChanged: (s) =>
-          update(settings.copyWith(tabPlacement: s.single)),
+    control: _shell(
+      (settings, update) => SegmentedButton<TabPlacement>(
+        showSelectedIcon: false,
+        segments: [
+          for (final p in TabPlacement.values)
+            ButtonSegment(value: p, label: Text(_placementLabel(l, p))),
+        ],
+        selected: {settings.tabPlacement},
+        onSelectionChanged: (s) =>
+            update(settings.copyWith(tabPlacement: s.single)),
+      ),
     ),
   ),
   SettingEntry(
@@ -307,26 +344,30 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ..._words(l.settingFontKeywords),
       ..._words(l.settingGridFontKeywords),
     ],
-    control: (settings, update) => _FontSetting(
-      value: settings.gridFont,
-      system: (fonts) => fonts.interface,
-      onChanged: (f) => update(settings.copyWith(gridFont: () => f)),
+    control: _db(
+      (settings, update) => _FontSetting(
+        value: settings.gridFont,
+        system: (fonts) => fonts.interface,
+        onChanged: (f) => update(settings.copyWith(gridFont: () => f)),
+      ),
     ),
   ),
   SettingEntry(
     category: SettingsCategory.dataViews,
     title: l.settingGridFontSizeTitle,
     description: l.settingGridFontSizeDescription(
-      AppSettings.minFontSize,
-      AppSettings.maxFontSize,
+      ShellSettings.minFontSize,
+      ShellSettings.maxFontSize,
     ),
     options: const [],
     keywords: _words(l.settingFontSizeKeywords),
-    control: (settings, update) => NumberBox(
-      value: settings.fontSize.round(),
-      min: AppSettings.minFontSize,
-      max: AppSettings.maxFontSize,
-      onChanged: (v) => update(settings.copyWith(fontSize: v.toDouble())),
+    control: _db(
+      (settings, update) => NumberBox(
+        value: settings.fontSize.round(),
+        min: ShellSettings.minFontSize,
+        max: ShellSettings.maxFontSize,
+        onChanged: (v) => update(settings.copyWith(fontSize: v.toDouble())),
+      ),
     ),
   ),
   SettingEntry(
@@ -335,25 +376,29 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingRowHeightDescription,
     options: [for (final v in rowHeights) '${v.round()}'],
     keywords: _words(l.settingRowHeightKeywords),
-    control: (settings, update) => _NumberChoice(
-      value: settings.rowHeight,
-      values: rowHeights,
-      onChanged: (v) => update(settings.copyWith(rowHeight: v)),
+    control: _db(
+      (settings, update) => _NumberChoice(
+        value: settings.rowHeight,
+        values: rowHeights,
+        onChanged: (v) => update(settings.copyWith(rowHeight: v)),
+      ),
     ),
   ),
   SettingEntry(
     category: SettingsCategory.dataViews,
     title: l.settingPageSizeTitle,
     description: l.settingPageSizeDescription,
-    options: [for (final rows in AppSettings.pageSizes) _pageSize(l, rows)],
+    options: [for (final rows in DbSettings.pageSizes) _pageSize(l, rows)],
     keywords: _words(l.settingPageSizeKeywords),
-    control: (settings, update) => SelectBox<int?>(
-      value: settings.pageSize,
-      choices: [
-        for (final rows in AppSettings.pageSizes)
-          Choice(rows, _pageSize(l, rows)),
-      ],
-      onChanged: (rows) => update(settings.copyWith(pageSize: () => rows)),
+    control: _db(
+      (settings, update) => SelectBox<int?>(
+        value: settings.pageSize,
+        choices: [
+          for (final rows in DbSettings.pageSizes)
+            Choice(rows, _pageSize(l, rows)),
+        ],
+        onChanged: (rows) => update(settings.copyWith(pageSize: () => rows)),
+      ),
     ),
   ),
   SettingEntry(
@@ -365,10 +410,12 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ..._words(l.settingFontKeywords),
       ..._words(l.settingEditorFontKeywords),
     ],
-    control: (settings, update) => _FontSetting(
-      value: settings.editorFont,
-      system: (fonts) => fonts.monospace ?? AppFonts.monospace,
-      onChanged: (f) => update(settings.copyWith(editorFont: () => f)),
+    control: _db(
+      (settings, update) => _FontSetting(
+        value: settings.editorFont,
+        system: (fonts) => fonts.monospace ?? AppFonts.monospace,
+        onChanged: (f) => update(settings.copyWith(editorFont: () => f)),
+      ),
     ),
   ),
   for (final command in keymap.commands)
@@ -379,10 +426,12 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       options: [for (final combo in keymap.of(command)) combo.label],
       keywords: _words(l.keymapKeywords),
       command: command,
-      control: (settings, update) => CommandShortcuts(
-        command: command,
-        keymap: settings.keymap,
-        onChanged: (k) => update(settings.copyWith(keymap: k)),
+      control: _shell(
+        (settings, update) => CommandShortcuts(
+          command: command,
+          keymap: settings.keymap,
+          onChanged: (k) => update(settings.copyWith(keymap: k)),
+        ),
       ),
     ),
 ];

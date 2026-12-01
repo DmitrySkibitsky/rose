@@ -1,94 +1,68 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/color_themes.dart';
 import 'package:rosebase/l10n/l10n.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/storage/app_database.dart';
 
 void main() {
-  test('settings start at their defaults and survive a restart', () {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    ProviderContainer start() {
-      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
-      addTearDown(c.dispose);
-      return c;
-    }
+  late AppDatabase db;
+  setUp(() => db = AppDatabase.inMemory());
+  tearDown(() => db.close());
 
-    final first = start();
-    expect(first.read(settingsProvider).fontSize, 13);
-    expect(first.read(settingsProvider).uiFontSize, 14);
-    expect(first.read(settingsProvider).themeMode, ThemeMode.system);
-    expect(first.read(settingsProvider).pageSize, 1000);
-    expect(first.read(settingsProvider).tabPlacement, TabPlacement.right);
-    first
-        .read(settingsProvider.notifier)
+  /// A fresh scope over [db], as at the app's start.
+  ProviderContainer start() {
+    final c = ProviderContainer(overrides: [...appOverrides(db)]);
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  test('settings start at their defaults and survive a restart', () {
+    final first = start().read(dbSettingsProvider);
+    expect(
+      (first.fontSize, first.rowHeight, first.pageSize),
+      (13.0, 28.0, 1000),
+    );
+    expect((first.gridFont, first.editorFont), (null, null));
+    start()
+        .read(dbSettingsProvider.notifier)
         .update(
-          const AppSettings(
-            themeMode: ThemeMode.dark,
+          const DbSettings(
             fontSize: 15,
-            uiFontSize: 18,
             rowHeight: 32,
             pageSize: 500,
+            gridFont: 'Iosevka',
+            editorFont: 'Fira Code',
           ),
         );
 
-    final second = start().read(settingsProvider);
+    final second = start().read(dbSettingsProvider);
     expect(
-      (second.themeMode, second.fontSize, second.rowHeight, second.pageSize),
-      (ThemeMode.dark, 15.0, 32.0, 500),
+      (
+        second.fontSize,
+        second.rowHeight,
+        second.pageSize,
+        second.gridFont,
+        second.editorFont,
+      ),
+      (15.0, 32.0, 500, 'Iosevka', 'Fira Code'),
     );
-    expect(second.uiFontSize, 18);
-  });
-
-  test('the colour schemes of both themes survive a restart', () {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    ProviderContainer start() {
-      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
-      addTearDown(c.dispose);
-      return c;
-    }
-
-    final first = start().read(settingsProvider);
     expect(
-      (first.lightColorTheme, first.darkColorTheme),
-      (ColorTheme.everforestLight, ColorTheme.everforestDark),
-    );
-    start()
-        .read(settingsProvider.notifier)
-        .update(
-          const AppSettings(
-            lightColorTheme: ColorTheme.solarizedLight,
-            darkColorTheme: ColorTheme.dracula,
-          ),
-        );
-    final second = start().read(settingsProvider);
-    expect(
-      (second.lightColorTheme, second.darkColorTheme),
-      (ColorTheme.solarizedLight, ColorTheme.dracula),
+      second.copyWith(gridFont: () => null).gridFont,
+      isNull,
+      reason: 'a copy can go back to the system font',
     );
   });
 
-  test('the language follows the system by default and survives a '
-      'restart', () {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    ProviderContainer start() {
-      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
-      addTearDown(c.dispose);
-      return c;
-    }
-
-    expect(start().read(settingsProvider).language, AppLanguage.system);
+  test("rosebase's settings and the shell's share the database", () {
     start()
-        .read(settingsProvider.notifier)
-        .update(const AppSettings(language: AppLanguage.japanese));
-    expect(start().read(settingsProvider).language, AppLanguage.japanese);
-    db.setSetting('language', 'klingon');
-    expect(start().read(settingsProvider).language, AppLanguage.system);
+        .read(shellSettingsProvider.notifier)
+        .update(start().read(shellSettingsProvider).copyWith(uiFontSize: 18));
+    start()
+        .read(dbSettingsProvider.notifier)
+        .update(const DbSettings(fontSize: 15));
+    expect(start().read(shellSettingsProvider).uiFontSize, 18);
+    expect(start().read(dbSettingsProvider).fontSize, 15);
   });
 
   test('every language but the system\'s has a translation', () {
@@ -105,77 +79,18 @@ void main() {
     );
   });
 
-  test('the high-contrast mode is on by default and survives a '
-      'restart', () {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    ProviderContainer start() {
-      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
-      addTearDown(c.dispose);
-      return c;
-    }
-
-    expect(start().read(settingsProvider).highContrast, isTrue);
-    start()
-        .read(settingsProvider.notifier)
-        .update(const AppSettings(highContrast: false));
-    expect(start().read(settingsProvider).highContrast, isFalse);
-  });
-
-  test('the font families survive a restart; the system\'s is null', () {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    ProviderContainer start() {
-      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
-      addTearDown(c.dispose);
-      return c;
-    }
-
-    final first = start().read(settingsProvider);
-    expect(
-      (first.interfaceFont, first.gridFont, first.editorFont),
-      (null, null, null),
-    );
-    start()
-        .read(settingsProvider.notifier)
-        .update(
-          const AppSettings(gridFont: 'Iosevka', editorFont: 'Fira Code'),
-        );
-    final second = start().read(settingsProvider);
-    expect(
-      (second.interfaceFont, second.gridFont, second.editorFont),
-      (null, 'Iosevka', 'Fira Code'),
-    );
-    expect(
-      second.copyWith(gridFont: () => null).gridFont,
-      isNull,
-      reason: 'a copy can go back to the system font',
-    );
-  });
-
   test('a stored font size outside the range is moved into it', () {
-    final db = AppDatabase.inMemory()
-      ..setSetting('font_size', '50')
-      ..setSetting('ui_font_size', '2');
-    addTearDown(db.close);
-    final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
-    addTearDown(c.dispose);
-    expect(c.read(settingsProvider).fontSize, AppSettings.maxFontSize);
-    expect(c.read(settingsProvider).uiFontSize, AppSettings.minFontSize);
+    db.setSetting('font_size', '50');
+    expect(
+      start().read(dbSettingsProvider).fontSize,
+      ShellSettings.maxFontSize,
+    );
   });
 
   test('a page size of every row survives a restart', () {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    ProviderContainer start() {
-      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
-      addTearDown(c.dispose);
-      return c;
-    }
-
     start()
-        .read(settingsProvider.notifier)
-        .update(const AppSettings(pageSize: null));
-    expect(start().read(settingsProvider).pageSize, isNull);
+        .read(dbSettingsProvider.notifier)
+        .update(const DbSettings(pageSize: null));
+    expect(start().read(dbSettingsProvider).pageSize, isNull);
   });
 }

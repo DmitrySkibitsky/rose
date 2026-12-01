@@ -236,7 +236,7 @@ class RowsToolbar extends ConsumerWidget {
               selected: query.pageSize,
               onSelected: onPageSize,
               choices: () => [
-                for (final rows in AppSettings.pageSizes)
+                for (final rows in DbSettings.pageSizes)
                   Choice(
                     rows,
                     rows == null ? l.pageSizeAll : groupDigits(rows),

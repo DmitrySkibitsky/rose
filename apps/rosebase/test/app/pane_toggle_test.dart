@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         key: UniqueKey(),
-        overrides: [...databaseOverrides(db)],
+        overrides: [...appOverrides(db)],
         child: MaterialApp(
           home: SplitView(
             pane: Pane.explorer,

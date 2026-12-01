@@ -105,20 +105,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         });
       }
     });
-    final settings = ref.watch(settingsProvider);
-    void update(AppSettings next) =>
-        ref.read(settingsProvider.notifier).update(next);
+    final keymap = ref.watch(keymapProvider);
     final query = _byShortcut ? '' : _search.text;
     final l = context.l10n;
     final shortcut = _shortcut;
     final found = !_byShortcut
-        ? findSettings(query, l, settings.keymap)
+        ? findSettings(query, l, keymap)
         : shortcut == null
         ? [
-            for (final e in settingEntries(l, settings.keymap))
+            for (final e in settingEntries(l, keymap))
               if (e.category == SettingsCategory.keymap) e,
           ]
-        : findShortcut(shortcut, l, settings.keymap);
+        : findShortcut(shortcut, l, keymap);
     final categories = [
       for (final c in SettingsCategory.values)
         if (found.any((e) => e.category == c)) c,
@@ -165,8 +163,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       if (e.category == shown) e,
                   ],
                   query: query,
-                  settings: settings,
-                  update: update,
                 ),
         ),
         second: Panel(
@@ -351,21 +347,14 @@ class _SearchField extends StatelessWidget {
   );
 }
 
-class _CategoryView extends StatelessWidget {
-  const _CategoryView({
-    required this.entries,
-    required this.query,
-    required this.settings,
-    required this.update,
-  });
+class _CategoryView extends ConsumerWidget {
+  const _CategoryView({required this.entries, required this.query});
 
   final List<SettingEntry> entries;
   final String query;
-  final AppSettings settings;
-  final ValueChanged<AppSettings> update;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final words = searchWords(query);
@@ -399,7 +388,7 @@ class _CategoryView extends StatelessWidget {
                 ),
               ],
             ),
-            control: entry.control(settings, update),
+            control: entry.control(ref),
           ),
         ),
     ];

@@ -4,18 +4,21 @@ import 'package:rose_shell/shell_database.dart';
 
 import '../drivers/connection_profile.dart';
 import '../storage/app_database.dart';
+import 'app_spec.dart';
 import 'connection_providers.dart';
 
 /// The app database; `main` opens it and overrides this provider and the
-/// shell's with [databaseOverrides].
+/// shell's with [appOverrides].
 final appDatabaseProvider = Provider<AppDatabase>(
   (ref) => throw StateError('appDatabaseProvider must be overridden'),
 );
 
-/// [db] as rosebase's database and as the shell's, which share the file.
-List<Override> databaseOverrides(AppDatabase db) => [
+/// What the shell needs of rosebase: [db] as rosebase's database and as
+/// the shell's, which share the file, and [rosebaseSpec].
+List<Override> appOverrides(AppDatabase db) => [
   appDatabaseProvider.overrideWithValue(db),
   shellDatabaseProvider.overrideWithValue(db),
+  appSpecProvider.overrideWithValue(rosebaseSpec),
 ];
 
 /// Saved data sources, the most recently used first.

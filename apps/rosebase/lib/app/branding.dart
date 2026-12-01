@@ -1,5 +1,4 @@
-/// The product name: not translated.
-const appName = 'Rosebase';
+export '../state/app_spec.dart' show appName;
 
 /// The app's icon, also shown beside its name in the workspace's header;
 /// rendered by `make icon` (assets/icon/README.md).

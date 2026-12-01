@@ -40,7 +40,7 @@ void main() {
     appDb = AppDatabase.inMemory();
     container = ProviderContainer(
       overrides: [
-        ...databaseOverrides(appDb),
+        ...appOverrides(appDb),
         secretStoreProvider.overrideWithValue(MemorySecretStore()),
       ],
     );
