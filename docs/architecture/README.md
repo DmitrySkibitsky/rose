@@ -1,7 +1,8 @@
 # Architecture
 
 Decisions that shape the code, with the reason for each. The rules that follow from these
-decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
+decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Paths under `lib/`, `test/`,
+`linux/` and `assets/` in these notes are inside `apps/rosebase/` ([App family](006-app-family.md)).
 
 - [Data grid and result sets](001-grid.md): Data grid, Result sets
 - [Drivers and storage](002-drivers.md): Drivers, Connections and profiles, Local storage

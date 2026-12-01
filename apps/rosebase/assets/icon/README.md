@@ -10,9 +10,9 @@ change only what differs. `icon.svg` stacks them, bottom to top:
 | `emblem.svg`     | the database in front of the leopard          | replace the file (see below)         |
 | `ring.svg`       | the ring                                      | edit the `stroke` colour             |
 
-`make icon` renders `icon.svg` to `build/icon/rosebase-<size>.png` (1024 down to 16 px) and
-writes the icon at 256 px to `assets/app_icon.png` (committed): the Linux window's icon
-(`linux/runner/my_application.cc`) and the logo beside the app's name in the workspace's header.
+`make icon`, run at the repository root, renders `icon.svg` to `build/icon/rosebase-<size>.png`
+(1024 down to 16 px) and writes the icon at 256 px to `assets/app_icon.png` (committed): the Linux
+window's icon (`linux/runner/my_application.cc`) and the logo beside the app's name in the workspace's header.
 
 ## Geometry
 
@@ -29,7 +29,7 @@ interface in the default colour scheme (Everforest Light): change both together.
 
 ## Replacing the leopard
 
-`tool/icon/import_leopard.py` takes a picture of a drawing on white inside a dark ring, such as
+`tool/icon/import_leopard.py` (at the repository root) takes a picture of a drawing on white inside a dark ring, such as
 the generated original. It fits the ring (generated rings are slightly elliptical), maps it onto
 the geometry above, makes the white background around the drawing transparent and cuts off
 everything from the ring outwards. The background is the light area connected to the ring above

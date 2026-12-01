@@ -5,6 +5,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# The releases and CHANGELOG.md are rosebase's until another app of the family is released
+# (docs/architecture/006-app-family.md#repository-one-pub-workspace).
+readonly PUBSPEC=apps/rosebase/pubspec.yaml
+
 # Released versions only: a stable one, or an alpha or beta numbered from 1.
 readonly VERSION_PATTERN='^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)\.[1-9][0-9]*)?$'
 
@@ -28,11 +32,11 @@ die() {
 
 # The `version:` line of pubspec.yaml, without the build number.
 pubspec_version() {
-  sed -n 's/^version: *\([^+ ]*\).*$/\1/p' pubspec.yaml
+  sed -n 's/^version: *\([^+ ]*\).*$/\1/p' "$PUBSPEC"
 }
 
 pubspec_build() {
-  sed -n 's/^version: *[^+ ]*+\([0-9]*\).*$/\1/p' pubspec.yaml
+  sed -n 's/^version: *[^+ ]*+\([0-9]*\).*$/\1/p' "$PUBSPEC"
 }
 
 # The body of the `## [<name>]` section: up to the next `## ` heading or the
@@ -98,9 +102,9 @@ prepare() {
     { print }
   ' CHANGELOG.md >CHANGELOG.md.tmp
   mv CHANGELOG.md.tmp CHANGELOG.md
-  sed -i "s/^version: .*/version: $version+$build/" pubspec.yaml
+  sed -i "s/^version: .*/version: $version+$build/" "$PUBSPEC"
 
-  git add CHANGELOG.md pubspec.yaml
+  git add CHANGELOG.md "$PUBSPEC"
   git commit -q -m "chore(release): $version"
   cat <<EOF
 Committed chore(release): $version (build $build).

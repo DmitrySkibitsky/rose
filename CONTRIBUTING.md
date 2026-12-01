@@ -5,6 +5,9 @@ Requirements, commands and environment notes are in [docs/development.md](docs/d
 
 ## Ground rules
 
+Paths under `lib/`, `test/` and `linux/` below are inside `apps/rosebase/`
+([App family](docs/architecture/006-app-family.md)).
+
 - **Self-contained.** Tests and benchmarks run on synthetic data or on databases created for the
   purpose, never on a third-party or work database.
 - **Performance is a feature.** A change to grid painting or scrolling is measured with

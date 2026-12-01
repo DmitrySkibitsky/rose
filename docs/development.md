@@ -30,10 +30,15 @@ Without Nix:
 
 ## Commands
 
+The repository is a Dart pub workspace ([App family](architecture/006-app-family.md)): the
+apps are under `apps/`, shared packages under `packages/`, and the root's `pubspec.yaml` and
+`pubspec.lock` resolve them together. Run `flutter pub get` and every `make` target at the root.
+Targets that build or run an app take `APP=<directory under apps/>`, `rosebase` by default.
+
 | Command             | What it does                                                    |
 |---------------------|-----------------------------------------------------------------|
-| `make check`        | formatting check, analysis (infos fail too), unit and widget tests |
-| `make format`       | formats `lib/` and `test/`                                      |
+| `make check`        | formatting check, analysis (infos fail too), unit and widget tests of every package |
+| `make format`       | formats every package                                           |
 | `make build`        | profile build of the Linux app                                  |
 | `make run`          | runs the app in profile mode                                    |
 | `make dev`          | runs the app in debug mode with hot reload (see below)          |
@@ -215,7 +220,7 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
 - **Debugging a hang.** A profile build prints its VM service URL; when no window shows up,
   `ext.flutter.didSendFirstFrameRasterizedEvent` tells whether a frame was ever produced. With
   `kernel.yama.ptrace_scope = 1` gdb cannot attach to a running process, but it can start one:
-  `nix shell nixpkgs#gdb -c gdb --args build/linux/x64/profile/bundle/rosebase`, then interrupt
+  `nix shell nixpkgs#gdb -c gdb --args apps/rosebase/build/linux/x64/profile/bundle/rosebase`, then interrupt
   and `thread apply all bt`.
 
 ## Releases
@@ -229,9 +234,10 @@ suffix:
 | beta   | `0.4.0-beta.1`  | pre-release    |
 | stable | `1.0.0`         | latest release |
 
-The alpha and beta counters start at 1 for every version; `0.1.0-alpha.0` in `pubspec.yaml` means
-nothing was released yet. `pubspec.yaml` holds the version of the last release (and is the one
-place it is written), with a build number after `+` that every release raises by one: Flutter
+Releases and `CHANGELOG.md` are rosebase's for now; `v` tags stay its own until another app of
+the family is released. The alpha and beta counters start at 1 for every version;
+`0.1.0-alpha.0` in `apps/rosebase/pubspec.yaml` means nothing was released yet. That file holds
+the version of the last release (and is the one place it is written), with a build number after `+` that every release raises by one: Flutter
 puts both in the bundle's `data/flutter_assets/version.json` and the CMake build.
 
 `CHANGELOG.md` is required: the GitHub release takes its notes from the version's section, and
@@ -258,7 +264,7 @@ The tag starts `.github/workflows/release.yml`:
 
 | Job       | Steps |
 |-----------|-------|
-| `build`   | the tag equals `v` + the `pubspec.yaml` version, `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist` |
+| `build`   | the tag equals `v` + the version in `apps/rosebase/pubspec.yaml`, `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist` |
 | `publish` | creates the GitHub release with the notes, the archive and its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
@@ -275,10 +281,11 @@ nix build              # result/bin/rosebase
 nix run . -- file.sqlite
 ```
 
-The dependencies come from `pubspec.lock` (`autoPubspecLock`, an import from derivation). The
-sandbox has no network, so `package:sqlite3` does not download its library there: the package
-appends `hooks.user_defines.sqlite3.source: system` to `pubspec.yaml` and loads nixpkgs' SQLite
-through `LD_LIBRARY_PATH`. `make dist` keeps the library the hook downloads.
+The dependencies come from the workspace's `pubspec.lock` (`autoPubspecLock`, an import from
+derivation); they are set up at the root and the app is built in `apps/rosebase`. The sandbox
+has no network, so `package:sqlite3` does not download its library there: the package appends
+`hooks.user_defines.sqlite3.source: system` to the root's `pubspec.yaml` and loads nixpkgs'
+SQLite through `LD_LIBRARY_PATH`. `make dist` keeps the library the hook downloads.
 
 A system configuration takes a release tag as a flake input:
 
@@ -323,7 +330,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 |-----------|-------|
 | `changes` | decides whether the change is documentation only |
 | `check`   | `make format-check`, `make analyze`, `make test` |
-| `linux`   | `flutter build linux --release` |
+| `linux`   | `make dist`: the release build of rosebase |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 
 - Jobs get a read-only token, and checkouts do not keep it.
