@@ -4,6 +4,11 @@ A desktop database client in Flutter, Linux first; the goal is a data grid that 
 very wide and long result sets. Requirements, commands and environment notes:
 `docs/development.md` and `make help`. Design decisions: `docs/architecture/` (index in `README.md`).
 
+Rosebase is the first app of a family that shares its look and frame: the repository is a pub
+workspace with the apps under `apps/` and shared packages under `packages/`
+(`docs/architecture/006-app-family.md`). Paths under `lib/`, `test/`, `linux/` and `assets/` in
+these notes are inside `apps/rosebase/`.
+
 ## Rules
 
 Ground rules, workflow, the definition of done, test rules and the pull request template are in
@@ -29,7 +34,8 @@ On top of it, for agents:
 The development machine is NixOS; terminals usually run inside Orca. Details and fixes are in
 `docs/development.md#environment`.
 
-- Run every Flutter, Dart and make command in the dev shell: `nix develop -c <command>`. direnv
+- Run every Flutter, Dart and make command in the dev shell: `nix develop -c <command>`, make
+  and `flutter pub get` at the repository root. direnv
   does not load in non-interactive shells, and outside the dev shell the variables listed below
   break native builds.
 

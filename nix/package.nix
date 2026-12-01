@@ -9,27 +9,30 @@
 }:
 
 let
-  pubspec = builtins.readFile ../pubspec.yaml;
+  pubspec = builtins.readFile ../apps/rosebase/pubspec.yaml;
   # `version: 0.1.0-alpha.1+1` gives 0.1.0-alpha.1.
   version = builtins.head (builtins.match ".*\nversion: ([^+\n]+).*" pubspec);
-  # Must match APPLICATION_ID in linux/CMakeLists.txt: the runner names its window class after
-  # it, which ties the window to the desktop entry and its icon.
+  # Must match APPLICATION_ID in apps/rosebase/linux/CMakeLists.txt: the runner names its window
+  # class after it, which ties the window to the desktop entry and its icon.
   appId = "dev.rosebase.rosebase";
 in
 flutter.buildFlutterApplication {
   pname = "rosebase";
   inherit version;
 
+  # The whole workspace (docs/architecture/006-app-family.md): its root resolves the
+  # dependencies of every member, so every member's pubspec.yaml must be there.
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
       ../pubspec.yaml
       ../pubspec.lock
-      ../l10n.yaml
       ../analysis_options.yaml
-      ../lib
-      ../linux
-      ../assets/app_icon.png
+      ../apps/rosebase/pubspec.yaml
+      ../apps/rosebase/l10n.yaml
+      ../apps/rosebase/lib
+      ../apps/rosebase/linux
+      ../apps/rosebase/assets/app_icon.png
     ];
   };
 
@@ -41,7 +44,7 @@ flutter.buildFlutterApplication {
 
   # package:sqlite3 downloads its library while building, which the sandbox forbids: here it
   # loads the one from nixpkgs instead. Only this package sets it; `make dist` keeps the bundled
-  # library.
+  # library. Hook user defines are read from the workspace root's pubspec.yaml.
   postPatch = ''
     cat >> pubspec.yaml <<'EOF'
 
@@ -50,6 +53,15 @@ flutter.buildFlutterApplication {
         sqlite3:
           source: system
     EOF
+  '';
+
+  # The dependencies are set up for the workspace at the root; the app is built in its directory,
+  # where the install phase also runs. `pub get` would leave the member a reference to the
+  # workspace root; without it, `flutter build` resolves the app on its own over the network.
+  preBuild = ''
+    cd apps/rosebase
+    mkdir -p .dart_tool/pub
+    echo '{"workspaceRoot": "../../../.."}' > .dart_tool/pub/workspace_ref.json
   '';
 
   # Prefix, not suffix: a global LD_LIBRARY_PATH must not bring another SQLite.
@@ -75,8 +87,11 @@ flutter.buildFlutterApplication {
     })
   ];
 
+  # Back at the root at the end: the install hooks that follow save the workspace's
+  # package_config.json.
   postInstall = ''
     install -Dm644 assets/app_icon.png $out/share/icons/hicolor/256x256/apps/${appId}.png
+    cd ../..
   '';
 
   meta = {

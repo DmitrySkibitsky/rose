@@ -36,8 +36,12 @@ apps/
   The workspace resolves one set of dependency versions for every package, so the apps cannot
   drift apart on Flutter or Riverpod either. It needs no extra tool (melos is not used).
 - The flake, the Makefile and CI serve the whole workspace: `make check` analyzes and tests
-  every package; build, run and release targets take the app (`APP=rosegit`, `rosebase` by
-  default). Each app is released on its own, tagged `<app>-v<version>`.
+  every package; build, run and dist targets take the app (`APP=rosegit`, `rosebase` by
+  default). Each app is to be released on its own, tagged `<app>-v<version>` with a changelog
+  of its own; until a second app is released, `v` tags, `CHANGELOG.md` and `make release` stay
+  rosebase's.
+- The nix package sets the dependencies up at the workspace root and builds the app in its
+  directory (`nix/package.nix`).
 - The Linux runner (`linux/`) is per app (its application id, name and icon), but its
   window code (`window_geometry.cc`, the X11 default) is shared: it moves to a directory the
   apps' runners compile, not copied into each.

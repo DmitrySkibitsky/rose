@@ -1,8 +1,8 @@
-"""Turns a generated picture (a drawing on white inside a dark ring) into assets/icon/leopard.png.
+"""Turns a generated picture (a drawing on white inside a dark ring) into apps/rosebase/assets/icon/leopard.png.
 
 The ring is found and its ellipse mapped onto the icon geometry, the white background around the
 drawing becomes transparent, and everything from the ring outwards is cut off: the ring and the
-background are layers of their own (assets/icon/README.md). With --axis the drawing is moved so
+background are layers of their own (apps/rosebase/assets/icon/README.md). With --axis the drawing is moved so
 that this vertical line of the source (px) runs through the icon's centre.
 
 Usage: python3 tool/icon/import_leopard.py SOURCE [--axis X] [--output PATH]
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-# Shared with assets/icon/*.svg: canvas size, ring centre, ring outer radius and width (px).
+# Shared with apps/rosebase/assets/icon/*.svg: canvas size, ring centre, ring outer radius and width (px).
 SIZE = 1024
 CENTER = 512
 RING_OUTER = 496
@@ -64,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('source')
     parser.add_argument('--axis', type=float, help='source x (px) to put on the vertical centre line')
-    parser.add_argument('--output', default='assets/icon/leopard.png')
+    parser.add_argument('--output', default='apps/rosebase/assets/icon/leopard.png')
     args = parser.parse_args()
 
     image = Image.open(args.source).convert('RGB')
