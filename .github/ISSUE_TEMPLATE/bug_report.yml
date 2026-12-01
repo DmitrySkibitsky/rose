@@ -1,0 +1,71 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Reproduce the problem on synthetic data if you can. Remove passwords, host names and
+        real data from queries, logs and screenshots: issues are public.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you saw, with the exact text of any error. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest way to see the problem, with the table definition or query if it matters.
+      placeholder: |
+        1. Open ...
+        2. Run ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Rosebase version
+      description: A release version, or the commit you built from.
+      placeholder: 0.1.0-alpha.1
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite
+        - PostgreSQL
+        - MariaDB
+        - Not related to a database
+    validations:
+      required: true
+  - type: input
+    id: database-version
+    attributes:
+      label: Database server version
+      placeholder: PostgreSQL 17.2
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Distribution, desktop environment, and X11 or Wayland.
+      placeholder: NixOS 25.11, KDE Plasma, Wayland
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Terminal output, if there is any.
+      render: shell
