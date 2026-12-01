@@ -3,14 +3,10 @@
 #include <flutter_linux/flutter_linux.h>
 
 #include "flutter/generated_plugin_registrant.h"
-#include "system_fonts.h"
-#include "window_geometry.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
-  FlMethodChannel* system_fonts;
-  FlMethodChannel* window_geometry;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -42,7 +38,7 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   // The first start's size: the app restores the saved one before the window
-  // shows (window_geometry.cc).
+  // shows (rose_shell's window_geometry.cc).
   gtk_window_set_default_size(window, 1280, 720);
 
   // If you want to use a header bar, uncomment the following lines.
@@ -75,11 +71,9 @@ static void my_application_activate(GApplication* application) {
                            self);
   gtk_widget_realize(GTK_WIDGET(view));
 
+  // rose_shell's plugin answers the window's geometry and the desktop's
+  // fonts: the view must be in the window by now.
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
-  FlBinaryMessenger* messenger =
-      fl_engine_get_binary_messenger(fl_view_get_engine(view));
-  self->system_fonts = system_fonts_channel_new(messenger);
-  self->window_geometry = window_geometry_channel_new(messenger, window);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -127,8 +121,6 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
-  g_clear_object(&self->system_fonts);
-  g_clear_object(&self->window_geometry);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

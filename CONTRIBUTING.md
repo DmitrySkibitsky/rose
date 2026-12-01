@@ -45,7 +45,7 @@ Also, depending on the change:
 | Change                                   | Also run                                                        |
 |------------------------------------------|-----------------------------------------------------------------|
 | Grid painting, scrolling or text         | `make bench` before and after (same `PRESET`), and look at the app |
-| The Linux runner (`linux/`)              | `make run`: the window opens and the grid scrolls               |
+| The Linux runner (`linux/`) or `rose_shell`'s plugin (`packages/rose_shell/linux/`) | `make run`: the window opens and the grid scrolls |
 | The Flutter version or dependencies      | `FLUTTER_VERSION` in `.github/workflows/ci.yml` and `release.yml` matches `flutter --version` |
 
 ## Tests

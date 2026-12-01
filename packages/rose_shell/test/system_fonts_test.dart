@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rose_shell/system_fonts.dart';
 import 'package:rose_ui/app_theme.dart';
-import 'package:rosebase/app/system_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('rosebase/system_fonts');
+  const channel = MethodChannel('rose/system_fonts');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

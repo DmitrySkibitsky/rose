@@ -2,7 +2,7 @@
 
 namespace {
 
-constexpr char kChannel[] = "rosebase/window";
+constexpr char kChannel[] = "rose/window";
 
 // A drag or a resize sends a configure event per step; the app hears of
 // the geometry once it has rested this long.

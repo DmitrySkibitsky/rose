@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   material_ui: ^1.1.0
+  package_info_plus: ^10.2.2
   rose_ui: any
   sqlite3: ^3.9.2
 
@@ -19,3 +20,11 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+flutter:
+  # The Linux side answers the window's geometry and the desktop's fonts
+  # (linux/rose_shell_plugin.cc).
+  plugin:
+    platforms:
+      linux:
+        pluginClass: RoseShellPlugin

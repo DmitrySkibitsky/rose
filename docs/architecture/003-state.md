@@ -135,12 +135,13 @@ category list and the tab column on the right.
   toggle therefore sits at the pane's inner edge of the band.
 
 The main window keeps its size, position and maximized state the same way
-(`lib/app/window_geometry.dart`, `linux/runner/window_geometry.cc`):
+(`packages/rose_shell/lib/window_geometry.dart`, and `window_geometry.cc` in the shell's Linux
+plugin, `packages/rose_shell/linux/`):
 
-- Before `runApp`, the app hands the saved geometry to the runner over `rosebase/window`. The
+- Before `runApp`, the app hands the saved geometry to the plugin over `rose/window`. The
   window is shown only on the first frame (`my_application.cc`), so it opens in place. The grid
   lab and the benchmarks skip this and keep the default 1280×720, so their reports compare.
-- The runner reports a change once the window has rested for 300 ms, and at once when the
+- The plugin reports a change once the window has rested for 300 ms, and at once when the
   window is closed; the app saves it in the settings (`window_x`, `window_y`, `window_width`,
   `window_height`, `window_maximized`), in the desktop's window coordinates.
 - While the desktop places the window (maximized, tiled, full screen), only the maximized flag

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rosebase/app/app_version.dart';
+import 'package:rose_shell/app_version.dart';
 
 void main() {
   test('the pre-release suffix names the channel', () {

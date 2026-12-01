@@ -67,15 +67,15 @@ with the text; icons keep their size. A grid row is never lower than its font ne
 
 The interface, the data grid and the SQL editor each have a font family setting; null, the
 default, is the system's. Flutter's own default on Linux is a fixed list (Roboto, then Ubuntu,
-Cantarell, DejaVu Sans…), not the desktop's font, so the Linux runner answers the
-`rosebase/system_fonts` channel (`linux/runner/system_fonts.cc`): `defaults` reads the
+Cantarell, DejaVu Sans…), not the desktop's font, so the shell's Linux plugin answers the
+`rose/system_fonts` channel (`packages/rose_shell/linux/system_fonts.cc`): `defaults` reads the
 `font-name` and `monospace-font-name` keys of `org.gnome.desktop.interface`, which desktops
 other than GNOME fill in too, falling back to GTK's `gtk-font-name` for the interface font;
 `families` lists the installed families through Pango, each with whether it is monospaced.
 `main` asks for the defaults before the first frame, so the text never changes font after it;
 the families are listed when the settings first show.
 
-`SystemFonts.resolve` (`lib/app/system_fonts.dart`) turns the settings into `AppFonts`, a theme
+`SystemFonts.resolve` (`packages/rose_shell/lib/system_fonts.dart`) turns the settings into `AppFonts`, a theme
 extension: the system default is the desktop's interface font for the interface and the grid,
 and its monospace font for the editor and other SQL text (filters, DDL, value viewer). Without a
 desktop font the interface and the grid keep Flutter's default and SQL text uses fontconfig's

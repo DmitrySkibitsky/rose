@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rose_ui/app_theme.dart';
 
-/// The desktop's font families, from the Linux runner
-/// (`linux/runner/system_fonts.cc`). A family is null where the desktop
+/// The desktop's font families, from the shell's Linux plugin
+/// (`packages/rose_shell/linux/system_fonts.cc`). A family is null where the desktop
 /// does not name one, and on other platforms.
 class SystemFonts {
   const SystemFonts({this.interface, this.monospace});
@@ -11,7 +11,7 @@ class SystemFonts {
   final String? interface;
   final String? monospace;
 
-  static const _channel = MethodChannel('rosebase/system_fonts');
+  static const _channel = MethodChannel('rose/system_fonts');
 
   /// Asks the runner; none are known where it does not answer (a test).
   static Future<SystemFonts> load() async {

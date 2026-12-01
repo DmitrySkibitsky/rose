@@ -35,6 +35,7 @@ flutter.buildFlutterApplication {
       ../apps/rosebase/assets/app_icon.png
       ../packages/rose_shell/pubspec.yaml
       ../packages/rose_shell/lib
+      ../packages/rose_shell/linux
       ../packages/rose_ui/pubspec.yaml
       ../packages/rose_ui/lib
     ];
