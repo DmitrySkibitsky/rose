@@ -335,15 +335,13 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 
 ### Rulesets
 
-Intended protection for `main`, the same as in `DmitrySkibitsky/nuxt-backend-lens`. GitHub
-offers rulesets for private repositories only on paid plans, so they are not active yet and the
-rules hold by agreement.
+Two rulesets protect the default branch, `main`
+(`gh api repos/rose-apps/rosebase/rulesets`):
 
 - **main**: no direct pushes, no force pushes, no deletion, linear history, and a pull request is
   merged only when the **CI result** check passed. Nobody can bypass it, the owner included.
-- **main: only the owner merges**: nobody may update `main` except the repository admin (the
-  owner), and only through a pull request.
+- **main: only the owner merges**: nobody may update `main` except the owners of the `rose-apps`
+  organization, so only they can merge. The repository admin role does not grant this.
 
-To enable them later, copy the two rulesets of `nuxt-backend-lens`
-(`gh api repos/DmitrySkibitsky/nuxt-backend-lens/rulesets/<id>`) to this repository with
-`gh api -X POST repos/DmitrySkibitsky/rosebase/rulesets --input <file>`.
+Linear history rules out merge commits: a pull request into `main` is merged with **Rebase** or
+**Squash**.
