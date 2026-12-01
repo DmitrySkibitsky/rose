@@ -273,7 +273,9 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
 
   Widget _build(BuildContext context) {
     final workspace = ref.watch(workspaceProvider);
-    final placement = ref.watch(settingsProvider.select((s) => s.tabPlacement));
+    final placement = ref.watch(
+      shellSettingsProvider.select((s) => s.tabPlacement),
+    );
     final tabs = workspace.tabs;
     _tabKeys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
     _titles = [for (final tab in tabs) tabTitle(context, ref, tab)];

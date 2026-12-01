@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rosebase/app/system_fonts.dart';
-import 'package:rosebase/state/settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -54,23 +53,17 @@ void main() {
   test('a chosen family wins over the system one', () {
     const system = SystemFonts(interface: 'Inter', monospace: 'Fira Code');
     expect(
-      system.resolve(const AppSettings()),
+      system.resolve(),
       const AppFonts(interface: 'Inter', grid: 'Inter', code: 'Fira Code'),
     );
     expect(
-      system.resolve(
-        const AppSettings(
-          interfaceFont: 'Ubuntu',
-          gridFont: 'Iosevka',
-          editorFont: 'Hack',
-        ),
-      ),
+      system.resolve(interface: 'Ubuntu', grid: 'Iosevka', code: 'Hack'),
       const AppFonts(interface: 'Ubuntu', grid: 'Iosevka', code: 'Hack'),
     );
   });
 
   test('the editor falls back to the monospace alias, the rest to Flutter', () {
-    expect(const SystemFonts().resolve(const AppSettings()), const AppFonts());
+    expect(const SystemFonts().resolve(), const AppFonts());
     expect(const AppFonts().code, AppFonts.monospace);
   });
 }

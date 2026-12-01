@@ -80,20 +80,20 @@ A shared widget never asks which app it is in. Where its behaviour depends on th
 package declares what it needs, and each app gives it:
 
 ```dart
-// rose_shell
-abstract class AppSpec {
-  String get name;                       // the product name, not translated
-  String get iconAsset;
-  List<CommandSpec> get commands;        // the app's own, besides CommonCommand
-  List<SettingsSection> get settings;    // the app's categories in the settings page
-  Widget buildTab(WorkspaceTab tab);
-  ...
+// rose_shell (packages/rose_shell/lib/app_spec.dart)
+class AppSpec {
+  const AppSpec({required this.name, required this.commands});
+  final String name;                 // the product name, not translated
+  final List<CommandSpec> commands;  // CommonCommand and the app's own, in keymap order
 }
 
-final appSpecProvider = Provider<AppSpec>((ref) => throw UnimplementedError());
+final appSpecProvider = Provider<AppSpec>((ref) => throw StateError(...));
 ```
 
-The app's `main` overrides it: `ProviderScope(overrides: [appSpecProvider.overrideWithValue(...)])`.
+The app's `main` overrides it: `ProviderScope(overrides: [appSpecProvider.overrideWithValue(...)])`;
+rosebase passes it with its database through `appOverrides`. `AppSpec` grows with what the
+shell takes over: the app's settings categories when the settings page moves into the shell,
+its tab contents when the tabs do.
 
 - **Why not an enum of the apps.** An `enum RoseApp { rosebase, rosegit }` switched over in
   shared widgets would make the shared packages know every app: a third app would change
@@ -133,8 +133,9 @@ enum DbCommand implements CommandSpec { runQuery, stopQuery, addRow, setNull, ..
 - Settings split the same way: `ShellSettings` in `rose_shell` holds what every app has
   (language, theme mode and schemes, high contrast, interface font and size, interface scale,
   tab placement, keymap); each app keeps its own beside it (rosebase: the grid's and editor's
-  fonts, font size, row height, page size). The settings page lists the shell's categories and
-  then the app's `AppSpec.settings`; each entry stays a `SettingEntry`, so the search covers both.
+  fonts, font size, row height, page size: `DbSettings`). Each `SettingEntry`'s control reads
+  and saves its own provider, so the settings page lists the shell's and the app's settings
+  alike, and its search covers both.
 - Each app has its own data directory and its own app database: one app's settings, session or
   keymap never change another's. The database frame (opening, the settings and session tables,
   migrations) is `rose_shell`'s; an app adds its tables (rosebase: profiles, history). One

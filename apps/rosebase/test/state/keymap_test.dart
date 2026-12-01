@@ -85,15 +85,15 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     ProviderContainer start() {
-      final c = ProviderContainer(overrides: [...databaseOverrides(db)]);
+      final c = ProviderContainer(overrides: [...appOverrides(db)]);
       addTearDown(c.dispose);
       return c;
     }
 
     final first = start();
-    final settings = first.read(settingsProvider);
+    final settings = first.read(shellSettingsProvider);
     first
-        .read(settingsProvider.notifier)
+        .read(shellSettingsProvider.notifier)
         .update(
           settings.copyWith(
             keymap: settings.keymap.add(DbCommand.openHistory, ctrlShiftK),

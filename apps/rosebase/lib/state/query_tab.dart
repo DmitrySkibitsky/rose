@@ -64,7 +64,7 @@ class QueryTabState {
     this.rowsFetched = 0,
     this.finished,
     this.error,
-    this.pageSize = AppSettings.defaultPageSize,
+    this.pageSize = DbSettings.defaultPageSize,
     this.filter = noTableFilter,
     this.page,
     this.statementRuns = const [],
@@ -212,11 +212,11 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       unawaited(_subscription?.cancel());
       unawaited(_connection?.close());
     });
-    ref.listen(settingsProvider.select((s) => s.pageSize), (_, rows) {
+    ref.listen(dbSettingsProvider.select((s) => s.pageSize), (_, rows) {
       if (!_ownPageSize) state = state.copyWith(pageSize: () => rows);
     });
     return QueryTabState(
-      pageSize: ref.read(settingsProvider).pageSize,
+      pageSize: ref.read(dbSettingsProvider).pageSize,
       filter: ref.read(appDatabaseProvider).tableFilter(tabId) ?? noTableFilter,
     );
   }

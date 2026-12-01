@@ -14,6 +14,7 @@ import 'app/system_fonts.dart';
 import 'app/window_geometry.dart';
 import 'app/workspace_page.dart';
 import 'l10n/l10n.dart';
+import 'state/keymap.dart';
 import 'state/profiles.dart';
 import 'state/settings.dart';
 import 'storage/app_database.dart';
@@ -36,7 +37,7 @@ Future<void> main(List<String> args) async {
   runApp(
     ProviderScope(
       overrides: [
-        ...databaseOverrides(appDatabase),
+        ...appOverrides(appDatabase),
         systemFontsProvider.overrideWithValue(systemFonts),
         appVersionProvider.overrideWithValue(appVersion),
       ],
@@ -53,30 +54,28 @@ class RosebaseApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final systemFonts = ref.watch(systemFontsProvider);
-    final (
-      language,
-      mode,
-      uiScale,
-      light,
-      dark,
-      contrast,
-      fontSize,
-      fonts,
-    ) = ref.watch(
-      settingsProvider.select((s) {
-        // The grid lab benchmarks a fixed look: no settings apply to it.
-        final shown = gridLabRequested ? const AppSettings() : s;
-        return (
-          shown.language,
-          shown.themeMode,
-          shown.uiScale,
-          shown.lightColorTheme,
-          shown.darkColorTheme,
-          shown.highContrast,
-          shown.uiFontSize,
-          gridLabRequested ? const AppFonts() : systemFonts.resolve(s),
-        );
-      }),
+    // The grid lab benchmarks a fixed look: no settings apply to it.
+    final shell = gridLabRequested
+        ? const ShellSettings(keymap: defaultKeymap)
+        : ref.watch(shellSettingsProvider);
+    final (gridFont, editorFont) = ref.watch(
+      dbSettingsProvider.select((s) => (s.gridFont, s.editorFont)),
+    );
+    final fonts = gridLabRequested
+        ? const AppFonts()
+        : systemFonts.resolve(
+            interface: shell.interfaceFont,
+            grid: gridFont,
+            code: editorFont,
+          );
+    final (language, mode, uiScale, light, dark, contrast, fontSize) = (
+      shell.language,
+      shell.themeMode,
+      shell.uiScale,
+      shell.lightColorTheme,
+      shell.darkColorTheme,
+      shell.highContrast,
+      shell.uiFontSize,
     );
     return MaterialApp(
       title: appName,

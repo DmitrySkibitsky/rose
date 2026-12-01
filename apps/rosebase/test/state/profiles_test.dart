@@ -16,7 +16,7 @@ void main() {
     secrets = MemorySecretStore();
     container = ProviderContainer(
       overrides: [
-        ...databaseOverrides(db),
+        ...appOverrides(db),
         secretStoreProvider.overrideWithValue(secrets),
       ],
     );

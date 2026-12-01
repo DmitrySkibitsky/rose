@@ -475,7 +475,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       return _ErrorPanel(error: error, sql: widget.sql?.call() ?? '');
     }
     final filter = widget.filter ?? state.filter;
-    final fontSize = ref.watch(settingsProvider.select((s) => s.fontSize));
+    final fontSize = ref.watch(dbSettingsProvider.select((s) => s.fontSize));
     final edited = editing?.table;
     final table = switch (edited ?? state.table) {
       final table? => _arranged(_windowed(table)),
@@ -596,7 +596,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
           : l.noRowsMatchFilter,
       fontSize: fontSize,
       fontFamily: AppFonts.of(context).grid,
-      rowHeight: ref.watch(settingsProvider.select((s) => s.rowHeight)),
+      rowHeight: ref.watch(dbSettingsProvider.select((s) => s.rowHeight)),
       onSelectionChanged: (s) => setState(() => _selection = s),
       onCopy: _showCopied,
       onOpenValue: _openValue,

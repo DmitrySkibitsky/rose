@@ -113,9 +113,9 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
   }
 
   void _zoom(ZoomIntent intent) {
-    final settings = ref.read(settingsProvider);
+    final settings = ref.read(shellSettingsProvider);
     ref
-        .read(settingsProvider.notifier)
+        .read(shellSettingsProvider.notifier)
         .update(
           settings.copyWith(
             uiScale: intent.direction == 0

@@ -28,7 +28,7 @@ void main() {
     db = AppDatabase.inMemory();
     container = ProviderContainer(
       overrides: [
-        ...databaseOverrides(db),
+        ...appOverrides(db),
         connectionOpenerProvider.overrideWithValue(
           (_, {password}) async => fake,
         ),
@@ -72,7 +72,7 @@ void main() {
   test('a failed open keeps the error and no connection', () async {
     final failing = ProviderContainer(
       overrides: [
-        ...databaseOverrides(db),
+        ...appOverrides(db),
         connectionOpenerProvider.overrideWithValue(
           (_, {password}) async => throw const SqlError('unable to open'),
         ),
@@ -263,7 +263,7 @@ void main() {
     fake.emit(const QueryPaused(200000));
     await settle();
     notifier().fetchMore(all: true);
-    expect(fake.fetches, [AppSettings.defaultPageSize, null]);
+    expect(fake.fetches, [DbSettings.defaultPageSize, null]);
   });
 
   test(
@@ -337,9 +337,9 @@ void main() {
   });
 
   test('a tab follows the page size setting until it picks its own', () async {
-    final settings = container.read(settingsProvider.notifier);
+    final settings = container.read(dbSettingsProvider.notifier);
     void setting(int? rows) => settings.update(
-      container.read(settingsProvider).copyWith(pageSize: () => rows),
+      container.read(dbSettingsProvider).copyWith(pageSize: () => rows),
     );
 
     notifier().run('SELECT 1');
@@ -395,7 +395,7 @@ void main() {
       SessionTab(id: 't', kind: SessionTabKind.table, table: 'people'),
     ]);
     notifier().setFilter((where: 'id > 1', orderBy: 'name'));
-    final next = ProviderContainer(overrides: [...databaseOverrides(db)]);
+    final next = ProviderContainer(overrides: [...appOverrides(db)]);
     addTearDown(next.dispose);
     expect(next.read(queryTabProvider('t')).filter, (
       where: 'id > 1',

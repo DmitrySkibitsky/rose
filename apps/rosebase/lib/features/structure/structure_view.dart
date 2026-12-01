@@ -461,7 +461,8 @@ class _PreviewPane extends ConsumerWidget {
     final l = context.l10n;
     final editor = ref.read(structureEditorProvider(tab.id).notifier);
     final ready = state.hasChanges && !state.applying;
-    final fontSize = ref.watch(settingsProvider.select((s) => s.fontSize)) + 1;
+    final fontSize =
+        ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1;
     final code = TextStyle(
       fontFamily: AppFonts.of(context).code,
       fontSize: fontSize,

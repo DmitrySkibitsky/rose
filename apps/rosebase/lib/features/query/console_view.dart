@@ -493,7 +493,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                 completion: _completion,
                 statementRuns: state.statementRuns,
                 fontSize:
-                    ref.watch(settingsProvider.select((s) => s.fontSize)) + 1,
+                    ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1,
               ),
               second: widget.embedded
                   ? ConsoleResult(tab: widget.tab, sql: () => _editor.text)

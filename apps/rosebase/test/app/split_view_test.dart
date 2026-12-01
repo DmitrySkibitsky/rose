@@ -37,7 +37,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         key: UniqueKey(),
-        overrides: [...databaseOverrides(db)],
+        overrides: [...appOverrides(db)],
         child: MaterialApp(
           home: Align(
             alignment: Alignment.topLeft,
@@ -145,7 +145,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...databaseOverrides(db)],
+        overrides: [...appOverrides(db)],
         child: MaterialApp(
           home: Column(
             children: [

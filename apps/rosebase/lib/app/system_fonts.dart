@@ -2,8 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rose_ui/app_theme.dart';
 
-import '../state/settings.dart';
-
 /// The desktop's font families, from the Linux runner
 /// (`linux/runner/system_fonts.cc`). A family is null where the desktop
 /// does not name one, and on other platforms.
@@ -46,13 +44,13 @@ class SystemFonts {
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
-  /// The families [settings] pick, with these where a setting is the
-  /// system default: the interface font for the interface and the grid,
-  /// the monospace font for the SQL editor.
-  AppFonts resolve(AppSettings settings) => AppFonts(
-    interface: settings.interfaceFont ?? interface,
-    grid: settings.gridFont ?? interface,
-    code: settings.editorFont ?? monospace ?? AppFonts.monospace,
+  /// The families the settings pick, with these where a setting is the
+  /// system default (null): the interface font for the interface and the
+  /// grid, the monospace font for code.
+  AppFonts resolve({String? interface, String? grid, String? code}) => AppFonts(
+    interface: interface ?? this.interface,
+    grid: grid ?? this.interface,
+    code: code ?? monospace ?? AppFonts.monospace,
   );
 }
 

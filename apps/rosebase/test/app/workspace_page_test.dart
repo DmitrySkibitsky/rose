@@ -138,7 +138,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...databaseOverrides(db),
+          ...appOverrides(db),
           secretStoreProvider.overrideWithValue(secrets),
           connectionOpenerProvider.overrideWithValue((_, {password}) async {
             await connecting?.future;
@@ -713,7 +713,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...databaseOverrides(db),
+            ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1048,7 +1048,7 @@ void main() {
       tester,
     ) async {
       final container = await pumpApp(tester);
-      double scale() => container.read(settingsProvider).uiScale;
+      double scale() => container.read(shellSettingsProvider).uiScale;
       Future<void> ctrl(LogicalKeyboardKey key) async {
         await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
         await tester.sendKeyEvent(key);
@@ -1075,7 +1075,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...databaseOverrides(db),
+            ...appOverrides(db),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
             ),
@@ -1083,7 +1083,9 @@ void main() {
           child: Consumer(
             builder: (context, ref, _) => MaterialApp(
               builder: (context, child) => UiScale(
-                scale: ref.watch(settingsProvider.select((s) => s.uiScale)),
+                scale: ref.watch(
+                  shellSettingsProvider.select((s) => s.uiScale),
+                ),
                 child: child!,
               ),
               home: const WorkspacePage(initialDatabase: '/data/shop.sqlite'),
@@ -1118,8 +1120,8 @@ void main() {
       await tester.pumpAndSettle();
 
       container
-          .read(settingsProvider.notifier)
-          .update(const AppSettings(fontSize: 16, rowHeight: 36));
+          .read(dbSettingsProvider.notifier)
+          .update(const DbSettings(fontSize: 16, rowHeight: 36));
       await tester.pumpAndSettle();
       final grid = tester.widget<DataGrid>(find.byType(DataGrid));
       expect((grid.fontSize, grid.rowHeight), (16.0, 36.0));
@@ -1141,15 +1143,15 @@ void main() {
       await tester.enterText(field, '24');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      expect(container.read(settingsProvider).fontSize, 24);
+      expect(container.read(dbSettingsProvider).fontSize, 24);
       expect(db.setting('font_size'), '24.0');
 
       await tester.enterText(field, '99');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(
-        container.read(settingsProvider).fontSize,
-        AppSettings.maxFontSize,
+        container.read(dbSettingsProvider).fontSize,
+        ShellSettings.maxFontSize,
       );
     });
 
@@ -1163,7 +1165,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...databaseOverrides(db),
+            ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1177,7 +1179,7 @@ void main() {
       expect(Theme.of(page).textTheme.bodyMedium!.fontSize, 21);
       expect(
         tester.widget<CodeEditor>(editor()).style!.fontSize,
-        AppSettings.defaultFontSize + 1,
+        DbSettings.defaultFontSize + 1,
       );
     });
 
@@ -1190,7 +1192,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...databaseOverrides(db),
+            ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1233,7 +1235,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...databaseOverrides(db),
+            ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
               (_, {password}) async => fake,
@@ -1248,12 +1250,19 @@ void main() {
       );
       final ukrainian = lookupAppLocalizations(const Locale('uk'));
       final russian = lookupAppLocalizations(const Locale('ru'));
-      expect(container.read(settingsProvider).language, AppLanguage.system);
+      expect(
+        container.read(shellSettingsProvider).language,
+        AppLanguage.system,
+      );
       expect(find.byTooltip(ukrainian.addDataSourceTooltip), findsOneWidget);
 
       container
-          .read(settingsProvider.notifier)
-          .update(const AppSettings(language: AppLanguage.russian));
+          .read(shellSettingsProvider.notifier)
+          .update(
+            container
+                .read(shellSettingsProvider)
+                .copyWith(language: AppLanguage.russian),
+          );
       await tester.pumpAndSettle();
       expect(find.byTooltip(russian.addDataSourceTooltip), findsOneWidget);
       expect(
@@ -1282,10 +1291,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Fira Code'));
       await tester.pumpAndSettle();
-      expect(container.read(settingsProvider).editorFont, 'Fira Code');
+      expect(container.read(dbSettingsProvider).editorFont, 'Fira Code');
       expect(db.setting('editor_font'), 'Fira Code');
       expect(
-        container.read(settingsProvider).gridFont,
+        container.read(dbSettingsProvider).gridFont,
         isNull,
         reason: 'the other fonts stay the system\'s',
       );
@@ -1328,7 +1337,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...databaseOverrides(db),
+            ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
           ],
           child: const RosebaseApp(),
@@ -1339,9 +1348,10 @@ void main() {
       Color surface() => Theme.of(page()).colorScheme.surface;
       expect(surface(), ColorTheme.dracula.palette.background);
 
-      final settings = ProviderScope.containerOf(page()).read(settingsProvider);
+      final settings = ProviderScope.containerOf(page())
+          .read(shellSettingsProvider);
       ProviderScope.containerOf(page())
-          .read(settingsProvider.notifier)
+          .read(shellSettingsProvider.notifier)
           .update(settings.copyWith(themeMode: ThemeMode.light));
       await tester.pumpAndSettle();
       expect(surface(), ColorTheme.solarizedLight.palette.background);
@@ -2071,10 +2081,10 @@ void main() {
     testDesktop('moving the tabs keeps what the console holds', (tester) async {
       final container = await pumpApp(tester);
       await typeSql(tester, 'SELECT 42');
-      final settings = container.read(settingsProvider.notifier);
+      final settings = container.read(shellSettingsProvider.notifier);
       settings.update(
         container
-            .read(settingsProvider)
+            .read(shellSettingsProvider)
             .copyWith(tabPlacement: TabPlacement.right),
       );
       await tester.pumpAndSettle();
