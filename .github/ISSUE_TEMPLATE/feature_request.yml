@@ -7,6 +7,17 @@ body:
       value: >-
         One feature per issue. If something is broken, use the bug report instead. Remove real
         data from examples and screenshots: issues are public.
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      description: The app of the rose family this is about.
+      options:
+        - Rosebase (database client)
+        - Rosegit (git client)
+        - Several apps (the shared look, settings, keymap or window)
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
@@ -30,6 +41,7 @@ body:
     id: database
     attributes:
       label: Databases concerned
+      description: Rosebase only.
       multiple: true
       options:
         - SQLite

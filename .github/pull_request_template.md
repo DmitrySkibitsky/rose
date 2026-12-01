@@ -16,7 +16,7 @@
 - [ ] `make check`
 - [ ] `make build`
 - [ ] `make bench` before and after: grid painting, scrolling or text changed (both reports below)
-- [ ] `make run`: the Linux runner changed
+- [ ] `make run APP=<app>`: an app's Linux runner or `rose_shell`'s plugin changed
 - [ ] New tests fail without the fix
 
 <!-- Anything else you verified, and how. Benchmark reports go here. -->
