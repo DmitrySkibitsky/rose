@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/ui/controls.dart';
+import 'package:rose_ui/controls.dart';
 
 void main() {
   late List<int> changes;

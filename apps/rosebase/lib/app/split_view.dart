@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/split_layout.dart';
 
 import '../state/pane_sizes.dart';
-import '../ui/split_layout.dart';
 
 /// A [SplitLayout] whose fixed pane keeps its size as [pane]'s: saved when
 /// a drag ends, and taken by every split view of that pane

@@ -1,0 +1,8 @@
+{
+  "@@locale": "tr",
+  "search": "Ara",
+  "nothingFound": "Hiçbir şey bulunamadı",
+  "numberSmaller": "Azalt",
+  "numberLarger": "Artır",
+  "matchCount": "{count, plural, =0{Eşleşme yok} =1{1 eşleşme} other{{count} eşleşme}}"
+}

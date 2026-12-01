@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/ui/ui_scale.dart';
+import 'package:rose_ui/ui_scale.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_edits.dart';
 import 'package:rosebase/grid/cell_editor.dart';

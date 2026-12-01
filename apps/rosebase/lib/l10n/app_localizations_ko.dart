@@ -236,12 +236,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get closeTabTooltip => '닫기';
 
   @override
-  String get numberSmaller => '줄이기';
-
-  @override
-  String get numberLarger => '늘리기';
-
-  @override
   String get fileTypeAll => '모든 파일';
 
   @override
@@ -339,9 +333,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get actionOpenData => '데이터 열기';
-
-  @override
-  String get nothingFound => '찾은 항목 없음';
 
   @override
   String get shownSchemas => '표시할 스키마';
@@ -771,17 +762,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get exportSqlInserts => 'SQL INSERT 문';
-
-  @override
-  String matchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 일치',
-      zero: '일치 항목 없음',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get pickerToggleTooltip => '선택기 표시/숨기기 (Alt+Down)';

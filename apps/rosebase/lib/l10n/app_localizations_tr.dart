@@ -248,12 +248,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get closeTabTooltip => 'Kapat';
 
   @override
-  String get numberSmaller => 'Azalt';
-
-  @override
-  String get numberLarger => 'Artır';
-
-  @override
   String get fileTypeAll => 'Tüm dosyalar';
 
   @override
@@ -351,9 +345,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get actionOpenData => 'Verileri aç';
-
-  @override
-  String get nothingFound => 'Hiçbir şey bulunamadı';
 
   @override
   String get shownSchemas => 'Gösterilen şemalar';
@@ -792,18 +783,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exportSqlInserts => 'SQL INSERT ifadeleri';
-
-  @override
-  String matchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count eşleşme',
-      one: '1 eşleşme',
-      zero: 'Eşleşme yok',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get pickerToggleTooltip => 'Seçiciyi göster veya gizle (Alt+Down)';

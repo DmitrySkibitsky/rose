@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/color_themes.dart';
 import 'package:rosebase/l10n/l10n.dart';
-import 'package:rosebase/ui/color_themes.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/storage/app_database.dart';

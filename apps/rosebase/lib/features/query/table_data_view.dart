@@ -4,6 +4,8 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/alert.dart';
+import 'package:rose_ui/tab_focus.dart';
 
 import '../../app/commands.dart';
 import '../../app/file_dialogs.dart';
@@ -20,8 +22,6 @@ import '../../state/query_tab.dart';
 import '../../state/schema_providers.dart';
 import '../../state/table_editor.dart';
 import '../../state/workspace.dart';
-import '../../ui/alert.dart';
-import '../../ui/tab_focus.dart';
 import '../editor/sql_completion.dart';
 import '../editor/sql_highlight.dart';
 import '../results/export_result.dart';

@@ -1,0 +1,8 @@
+{
+  "@@locale": "pl",
+  "search": "Szukaj",
+  "nothingFound": "Nic nie znaleziono",
+  "numberSmaller": "Mniej",
+  "numberLarger": "Więcej",
+  "matchCount": "{count, plural, =0{Brak dopasowań} one{{count} dopasowanie} few{{count} dopasowania} many{{count} dopasowań} other{{count} dopasowania}}"
+}

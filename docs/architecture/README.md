@@ -28,16 +28,16 @@ features (UI)  ──►  state (Riverpod)  ──►  drivers  ──►  core
       └──────────────►  grid  ─────────────────────────────┘
 ```
 
-Dependencies point one way only.
+Dependencies point one way only. Every layer may also import `rose_ui`, the family's shared
+look ([App family](006-app-family.md)), except `core` and `drivers`.
 
 | Layer      | Contents                                                        | May import |
 |------------|-----------------------------------------------------------------|------------|
 | `core`     | `TableData`, column vectors, value types, result chunks         | Dart only |
 | `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL and MariaDB drivers | `core`, Dart only |
 | `l10n`     | the interface's strings, generated from the ARB files            | Flutter |
-| `ui`       | the shared look: theme, controls, menus, alerts, panels, trees ([App family](006-app-family.md)) | Flutter, `material_ui`, `l10n` through `ui_strings.dart` |
 | `grid`     | the data grid render object and its text rendering               | `core`, `l10n`, Flutter |
-| `state`    | Riverpod providers and notifiers                                 | `core`, `drivers`, `ui` |
+| `state`    | Riverpod providers and notifiers                                 | `core`, `drivers` |
 | `features` | screens and panels: connections, schema tree, editor, results    | everything above |
 
 `core` and `drivers` import no Flutter, so they run in background isolates and are tested with

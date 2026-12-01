@@ -247,12 +247,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get closeTabTooltip => 'Fechar';
 
   @override
-  String get numberSmaller => 'Diminuir';
-
-  @override
-  String get numberLarger => 'Aumentar';
-
-  @override
   String get fileTypeAll => 'Todos os arquivos';
 
   @override
@@ -350,9 +344,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get actionOpenData => 'Abrir dados';
-
-  @override
-  String get nothingFound => 'Nada encontrado';
 
   @override
   String get shownSchemas => 'Esquemas mostrados';
@@ -793,18 +784,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exportSqlInserts => 'Instruções SQL INSERT';
-
-  @override
-  String matchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count correspondências',
-      one: '1 correspondência',
-      zero: 'Nenhuma correspondência',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get pickerToggleTooltip => 'Mostrar ou ocultar o seletor (Alt+Down)';

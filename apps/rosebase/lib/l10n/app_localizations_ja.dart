@@ -236,12 +236,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get closeTabTooltip => '閉じる';
 
   @override
-  String get numberSmaller => '小さく';
-
-  @override
-  String get numberLarger => '大きく';
-
-  @override
   String get fileTypeAll => 'すべてのファイル';
 
   @override
@@ -339,9 +333,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionOpenData => 'データを開く';
-
-  @override
-  String get nothingFound => '見つかりません';
 
   @override
   String get shownSchemas => '表示するスキーマ';
@@ -771,17 +762,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exportSqlInserts => 'SQL INSERT 文';
-
-  @override
-  String matchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 件一致',
-      zero: '一致なし',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get pickerToggleTooltip => 'ピッカーの表示/非表示 (Alt+Down)';

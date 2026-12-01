@@ -160,14 +160,6 @@
   "allTabsTooltip": "All tabs",
   "noMatchingTabs": "No matching tabs",
   "closeTabTooltip": "Close",
-  "numberSmaller": "Smaller",
-  "@numberSmaller": {
-    "description": "Tooltip of the button that decreases a number."
-  },
-  "numberLarger": "Larger",
-  "@numberLarger": {
-    "description": "Tooltip of the button that increases a number."
-  },
   "fileTypeAll": "All files",
   "fileTypeSqlite": "SQLite databases",
   "cancel": "Cancel",
@@ -244,7 +236,6 @@
   "actionRename": "Rename…",
   "actionRemove": "Remove",
   "actionOpenData": "Open data",
-  "nothingFound": "Nothing found",
   "shownSchemas": "Shown schemas",
   "allSchemas": "All schemas",
   "shownDatabases": "Shown databases",
@@ -677,14 +668,6 @@
   },
   "export": "Export",
   "exportSqlInserts": "SQL INSERT statements",
-  "matchCount": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",
-  "@matchCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "pickerToggleTooltip": "Show or hide the picker (Alt+Down)",
   "pickerNow": "Now",
   "pickerToday": "Today",

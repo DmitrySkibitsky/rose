@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/color_themes.dart';
 
-import '../ui/color_themes.dart';
 import 'keymap.dart';
 import 'profiles.dart';
 

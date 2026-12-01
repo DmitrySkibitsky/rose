@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/re_highlight.dart';
+import 'package:rose_ui/app_theme.dart';
 
 import '../../core/table_data.dart';
 import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
 import '../../l10n/l10n.dart';
-import '../../ui/app_theme.dart';
 import 'value_presentation.dart';
 
 /// The Value tab of the result's side panel: the full value of the

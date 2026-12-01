@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+template-arb-file: ui_en.arb
+output-localization-file: ui_localizations.dart
+output-class: UiLocalizations
+nullable-getter: false
+format: true

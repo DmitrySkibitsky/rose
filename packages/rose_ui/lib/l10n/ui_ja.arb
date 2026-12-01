@@ -1,0 +1,8 @@
+{
+  "@@locale": "ja",
+  "search": "検索",
+  "nothingFound": "見つかりません",
+  "numberSmaller": "小さく",
+  "numberLarger": "大きく",
+  "matchCount": "{count, plural, =0{一致なし} other{{count} 件一致}}"
+}

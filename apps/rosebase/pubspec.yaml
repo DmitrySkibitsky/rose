@@ -37,6 +37,7 @@ dependencies:
   postgres: ^3.7.0
   re_editor: ^0.10.0
   re_highlight: ^0.0.3
+  rose_ui: any
   sqlite3: ^3.9.2
 
 

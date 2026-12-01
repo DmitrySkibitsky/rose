@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/ui/color_themes.dart';
+import 'package:rose_ui/color_themes.dart';
 
 void main() {
   test('every scheme has a background of its own brightness', () {

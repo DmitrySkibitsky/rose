@@ -146,16 +146,14 @@ enum DbCommand implements CommandSpec { runQuery, stopQuery, addRow, setNull, ..
 
 The split comes in steps, each a pull request that leaves rosebase working:
 
-1. **Inside rosebase.** What becomes `rose_ui` gathers in `lib/ui/`: the theme and the colour
-   schemes, `Alert`, `Panel`, controls, choice menus, `TreeView`, `UiScale`, `TabFocusScope`,
-   speed search and fuzzy matching, and `SplitLayout`, the divider without the saving that
-   `SplitView` adds. `lib/ui` imports only Dart, Flutter, `material_ui` and itself, which
-   `test/ui/ui_imports_test.dart` checks; its strings still come from the app's ARB files,
-   through `lib/ui/ui_strings.dart` alone.
-2. **The workspace.** Rosebase moves to `apps/rosebase`, `lib/ui` to `packages/rose_ui`
-   with ARB files of its own, which replace `ui_strings.dart`; the Makefile, the flake and CI
-   follow. A mechanical change, in a pull request of its own. `rose_table` and `rose_grid` move out the same way when rosegit first
-   shows a grid.
+1. **Inside rosebase.** What becomes `rose_ui` gathered in `lib/ui/` behind an import check:
+   the theme and the colour schemes, `Alert`, `Panel`, controls, choice menus, `TreeView`,
+   `UiScale`, `TabFocusScope`, speed search and fuzzy matching, and `SplitLayout`, the divider
+   without the saving that `SplitView` adds.
+2. **The workspace.** Rosebase moved to `apps/rosebase` and `lib/ui` to `packages/rose_ui`,
+   with ARB files of its own; the package boundary replaces the import check. The Makefile,
+   the flake and CI serve the workspace. `rose_table` and `rose_grid` move out the same way
+   when rosegit first shows a grid.
 3. **The frame, when rosegit starts.** `CommandSpec`, the split settings, the database frame
    and `AppSpec` move into `rose_shell`, shaped by what rosegit actually needs; extension
    points are not designed ahead of a second user. `workspace_tabs` splits into a tab column

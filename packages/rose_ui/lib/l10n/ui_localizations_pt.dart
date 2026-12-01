@@ -1,0 +1,35 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'ui_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class UiLocalizationsPt extends UiLocalizations {
+  UiLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get search => 'Pesquisar';
+
+  @override
+  String get nothingFound => 'Nada encontrado';
+
+  @override
+  String get numberSmaller => 'Diminuir';
+
+  @override
+  String get numberLarger => 'Aumentar';
+
+  @override
+  String matchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count correspondências',
+      one: '1 correspondência',
+      zero: 'Nenhuma correspondência',
+    );
+    return '$_temp0';
+  }
+}

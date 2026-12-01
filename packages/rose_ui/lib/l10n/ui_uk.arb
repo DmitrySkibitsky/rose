@@ -1,0 +1,8 @@
+{
+  "@@locale": "uk",
+  "search": "Пошук",
+  "nothingFound": "Нічого не знайдено",
+  "numberSmaller": "Менше",
+  "numberLarger": "Більше",
+  "matchCount": "{count, plural, =0{Немає збігів} one{{count} збіг} few{{count} збіги} many{{count} збігів} other{{count} збігу}}"
+}

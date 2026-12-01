@@ -1,0 +1,8 @@
+{
+  "@@locale": "es",
+  "search": "Buscar",
+  "nothingFound": "No se encontró nada",
+  "numberSmaller": "Reducir",
+  "numberLarger": "Aumentar",
+  "matchCount": "{count, plural, =0{Sin coincidencias} =1{1 coincidencia} other{{count} coincidencias}}"
+}

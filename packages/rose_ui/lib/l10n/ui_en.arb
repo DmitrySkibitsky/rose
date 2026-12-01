@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "search": "Search",
+  "nothingFound": "Nothing found",
+  "numberSmaller": "Smaller",
+  "@numberSmaller": {
+    "description": "Tooltip of the button that decreases a number."
+  },
+  "numberLarger": "Larger",
+  "@numberLarger": {
+    "description": "Tooltip of the button that increases a number."
+  },
+  "matchCount": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",
+  "@matchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

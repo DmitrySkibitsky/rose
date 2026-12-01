@@ -1,0 +1,8 @@
+{
+  "@@locale": "ko",
+  "search": "검색",
+  "nothingFound": "찾은 항목 없음",
+  "numberSmaller": "줄이기",
+  "numberLarger": "늘리기",
+  "matchCount": "{count, plural, =0{일치 항목 없음} other{{count}개 일치}}"
+}
