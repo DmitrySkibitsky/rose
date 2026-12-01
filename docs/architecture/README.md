@@ -8,6 +8,8 @@ decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 - [App state](003-state.md): State: Riverpod, Tabs, Session, Pane sizes, Settings
 - [Interface](004-interface.md): Visual style, Localization, Commands and shortcuts, SQL editor
 - [Editing data](005-editing.md): Editing data, Editing structure
+- [App family](006-app-family.md): Repository, Packages, What an app adds, Commands, settings and
+  storage across packages, Migration
 
 ## UI/UX reference: DataGrip
 
@@ -59,9 +61,9 @@ lib/
   app/           # shell, theme, shortcuts, routing
 ```
 
-Once the grid's API settles (after milestone 1) it moves into a local package
-(`packages/rosebase_grid`, Dart pub workspace), which makes the "grid knows only `TableData`"
-rule a compile-time boundary.
+The grid, `TableData` and the shared interface move into packages of a Dart pub workspace
+([App family](006-app-family.md)), which makes the "grid knows only `TableData`" rule a
+compile-time boundary.
 
 ## Platform
 
