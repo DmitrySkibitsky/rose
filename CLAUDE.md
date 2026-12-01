@@ -132,8 +132,11 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - `packages/rose_ui` is the shared look of the app family (`docs/architecture/006-app-family.md`):
   it depends only on Flutter, `material_ui` and `intl`, has its own ARB files
   (`packages/rose_ui/lib/l10n/ui_*.arb`, read with `context.uiStrings`) and takes what varies as
-  arguments and callbacks; a shared widget never asks which app it is in. Every app lists
-  `UiLocalizations.delegate`.
+  arguments and callbacks; a shared widget never asks which app it is in.
+- `packages/rose_shell` is the family's frame: keymap and `CommonCommand`, `ShellDatabase`,
+  pane sizes, `SessionWriter`, `ShellSettings`, `AppSpec`, `ShellApp` (every app's root, which
+  lists `UiLocalizations.delegate`) and a Linux plugin for the window's geometry and the
+  desktop's fonts (`docs/architecture/006-app-family.md`).
 - Every resizable block keeps its size between sessions: a `SplitView`
   (`packages/rose_shell/lib/split_view.dart`) requires a `Pane`, whose size `paneSizeProvider`
   saves; the main window's geometry goes through `WindowGeometry`
