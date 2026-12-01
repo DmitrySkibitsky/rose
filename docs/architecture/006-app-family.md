@@ -1,0 +1,165 @@
+# App family
+
+Part of the [architecture notes](README.md).
+
+Rosebase is the first of a family of desktop apps; rosegit, a git client, is the next. The apps
+share their look and their frame: the theme and colour schemes, fields, select boxes, menus,
+alerts, panels, trees, split panes, the tab column, the settings page, the keymap, the session
+and the window. These are written once and every app takes them, so that the work is not done
+twice and the apps look and behave as one family. What each app does on top of them (databases,
+repositories) is its own.
+
+## Repository: one pub workspace
+
+The family lives in one repository, [rose-apps/rose](https://github.com/rose-apps/rose), named
+after the family rather than one app, as a Dart pub workspace (`workspace:` in the root
+`pubspec.yaml`, `resolution: workspace` in each package):
+
+```
+pubspec.yaml            # the workspace; no code of its own
+packages/
+  rose_ui/              # the design system
+  rose_shell/           # the app frame
+  rose_table/           # TableData and the columnar result sets, pure Dart
+  rose_grid/            # the data grid
+apps/
+  rosebase/
+  rosegit/
+  rose_gallery/         # every rose_ui widget in every state, for golden tests
+```
+
+- One repository, not a UI repository the apps depend on through git: a change to a shared
+  widget and its use in every app land in one commit and one pull request, CI checks all apps
+  against it, and there are no versions to keep in step.
+- A pub workspace, not directories inside one package: a package boundary is checked by the
+  compiler, so `rose_ui` cannot import an app, where a directory rule holds only by review.
+  The workspace resolves one set of dependency versions for every package, so the apps cannot
+  drift apart on Flutter or Riverpod either. It needs no extra tool (melos is not used).
+- The flake, the Makefile and CI serve the whole workspace: `make check` analyzes and tests
+  every package; build, run and release targets take the app (`APP=rosegit`, `rosebase` by
+  default). Each app is released on its own, tagged `<app>-v<version>`.
+- The Linux runner (`linux/`) is per app (its application id, name and icon), but its
+  window code (`window_geometry.cc`, the X11 default) is shared: it moves to a directory the
+  apps' runners compile, not copied into each.
+
+## Packages
+
+```
+apps/*  ──►  rose_shell  ──►  rose_ui
+   │                             ▲
+   ├──────►  rose_grid  ─────────┘
+   │             │
+   └──────►  rose_table
+```
+
+| Package | Contents | May import |
+|---------|----------|------------|
+| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `SplitView`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
+| `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec` | `rose_ui`, Riverpod, `sqlite3` |
+| `rose_table` | `TableData`, the column vectors, chunks and their codec, sorting, TSV | Dart only |
+| `rose_grid` | `RenderDataGrid` and its text atlas | `rose_table`, `rose_ui`, Flutter |
+| an app | its domain (drivers, git), its features, its tabs, its commands and settings | everything above |
+
+- `rose_ui` has no Riverpod and no storage: its widgets take everything as constructor
+  arguments and callbacks, so the gallery and widget tests pump them bare. `SplitView` takes a
+  `PaneSizeStore` instead of reading `paneSizesProvider`; `rose_shell` gives the store that
+  saves.
+- `rose_grid` is the grid's package that [Layers](README.md#layers) planned once its API settled;
+  it is shared because rosegit's log and diff views are long, wide tables too. `TableData` goes
+  to a pure Dart package of its own, not into the grid's: rosebase's drivers build result sets
+  in background isolates and must not depend on Flutter.
+- The layer rules inside an app ([Layers](README.md#layers)) stay as they are; `drivers` and
+  what is left of `core` (editing, export, temporal values) remain rosebase's.
+
+## What an app adds: `AppSpec`
+
+A shared widget never asks which app it is in. Where its behaviour depends on the app, the shared
+package declares what it needs, and each app gives it:
+
+```dart
+// rose_shell
+abstract class AppSpec {
+  String get name;                       // the product name, not translated
+  String get iconAsset;
+  List<CommandSpec> get commands;        // the app's own, besides CommonCommand
+  List<SettingsSection> get settings;    // the app's categories in the settings page
+  Widget buildTab(WorkspaceTab tab);
+  ...
+}
+
+final appSpecProvider = Provider<AppSpec>((ref) => throw UnimplementedError());
+```
+
+The app's `main` overrides it: `ProviderScope(overrides: [appSpecProvider.overrideWithValue(...)])`.
+
+- **Why not an enum of the apps.** An `enum RoseApp { rosebase, rosegit }` switched over in
+  shared widgets would make the shared packages know every app: a third app would change
+  `rose_ui`, and a fix for one app would run through code paths of the other. An interface
+  turns the dependency around: the shared code names what it needs, the app supplies it.
+- **Smaller differences** take the narrowest tool that fits: a widget slot (`leading`,
+  `actions`, a builder) when only one call site differs, a `ThemeExtension` when only the look
+  differs.
+- Tests give a fake `AppSpec` like any other provider override
+  ([State: Riverpod](003-state.md#state-riverpod)).
+
+## Commands, settings and storage across packages
+
+A Dart enum cannot gain values from another package, but it can implement an interface, which
+keeps commands and settings as enums ([CLAUDE.md](../../CLAUDE.md#enums-not-strings)):
+
+```dart
+// rose_shell
+abstract interface class CommandSpec implements Enum {
+  CommandScope get scope;
+  List<KeyCombo> get defaults;
+}
+
+enum CommonCommand implements CommandSpec { closeTab, nextTab, openSettings, zoomIn, ... }
+
+// rosebase
+enum DbCommand implements CommandSpec { runQuery, stopQuery, addRow, setNull, ... }
+```
+
+- `Keymap` works on `CommandSpec`s; it stores a changed command under the name of its enum and
+  value (`CommonCommand.closeTab`), so two apps' commands of the same name do not meet. The
+  rule that a shortcut belongs to one command at most holds across the shared and the app's
+  commands. The current `Command` splits into `CommonCommand` (tabs, settings, zoom, panes) and
+  `DbCommand` (queries, schema, table editing).
+- Settings split the same way: `ShellSettings` in `rose_shell` holds what every app has
+  (language, theme mode and schemes, high contrast, interface font and size, interface scale,
+  tab placement, keymap); each app keeps its own beside it (rosebase: the grid's and editor's
+  fonts, font size, row height, page size). The settings page lists the shell's categories and
+  then the app's `AppSpec.settings`; each entry stays a `SettingEntry`, so the search covers both.
+- Each app has its own data directory and its own app database: one app's settings, session or
+  keymap never change another's. The database frame (opening, the settings and session tables,
+  migrations) is `rose_shell`'s; an app adds its tables (rosebase: profiles, history). One
+  `PRAGMA user_version` cannot number two sets of migrations, so each set keeps its version in
+  a `schema_version` table under its own key (`shell`, `app`), and the shell's run first.
+- Strings follow the code: `rose_ui` and `rose_shell` have their own ARB files and
+  localizations delegates, which every app lists before its own. A shared string never names a
+  product. A language is offered when every package has its translation.
+
+## Migration
+
+The split comes in steps, each a pull request that leaves rosebase working:
+
+1. **Inside rosebase.** Turn the dependencies that point the wrong way: `choice_menu` and
+   `tree_view` stop importing `features/search` and `core/fuzzy_match` (both move next to them),
+   `app_theme` stops importing `state/color_themes` (the schemes move to the theme),
+   `SplitView` takes a `PaneSizeStore`, shared widgets read their strings from a separate ARB
+   file, and `workspace_tabs` splits into a tab column that knows nothing of its tabs and
+   rosebase's tab contents. After this, `lib/app` imports no `features`, `state` or `core`.
+2. **The workspace.** Rosebase moves to `apps/rosebase`, the shared widgets to
+   `packages/rose_ui`; the Makefile, the flake and CI follow. A mechanical change, in a pull
+   request of its own. `rose_table` and `rose_grid` move out the same way when rosegit first
+   shows a grid.
+3. **The frame, when rosegit starts.** `CommandSpec`, the split settings, the database frame
+   and `AppSpec` move into `rose_shell`, shaped by what rosegit actually needs; extension
+   points are not designed ahead of a second user.
+4. **The gallery.** `apps/rose_gallery` shows every `rose_ui` widget in every state, in a light
+   and a dark scheme and at an interface scale other than 1; its golden tests catch a change to
+   the shared look before an app shows it.
+
+Rules that hold from step 2 go into [CONTRIBUTING.md](../../CONTRIBUTING.md) and
+[CLAUDE.md](../../CLAUDE.md): which package may import which, and that a shared widget never
+branches on the app.
