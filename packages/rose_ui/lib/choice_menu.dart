@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'controls.dart';
 import 'fuzzy_match.dart';
+import 'gliding_scroll.dart';
 import 'speed_search.dart';
 import 'ui_strings.dart';
 
@@ -357,7 +358,7 @@ class _ChoiceList<T> extends StatefulWidget {
 
 class _ChoiceListState<T> extends State<_ChoiceList<T>> {
   final _query = TextEditingController();
-  final _scroll = ScrollController();
+  final _scroll = GlidingScrollController();
 
   /// The shown choices with the positions the query marks in their labels.
   late List<(Choice<T>, List<int>)> _shown = _filter();

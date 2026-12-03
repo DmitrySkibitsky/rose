@@ -129,6 +129,10 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Every tree is a `TreeView` (`packages/rose_ui/lib/tree_view.dart`): rows built flat with their
   level; the view gives sticky open nodes, the search field and the keyboard
   (`docs/architecture/004-interface.md#visual-style`).
+- Every scroll view takes a `GlidingScrollController` (`packages/rose_ui/lib/gliding_scroll.dart`),
+  never a plain `ScrollController` or none: the wheel glides only through its scroll position. A
+  stateless widget builds its view in a `GlidingScroll`; code that handles the wheel itself calls
+  `ScrollPosition.pointerScroll` (`docs/architecture/004-interface.md#scrolling`).
 - `packages/rose_ui` is the shared look of the app family (`docs/architecture/006-app-family.md`):
   it depends only on Flutter, `material_ui` and `intl`, has its own ARB files
   (`packages/rose_ui/lib/l10n/ui_*.arb`, read with `context.uiStrings`) and takes what varies as

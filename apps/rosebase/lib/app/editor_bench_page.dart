@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 
 import '../drivers/connection_profile.dart';
 import '../features/editor/sql_highlight.dart';
@@ -28,7 +29,12 @@ class _EditorBenchPageState extends State<EditorBenchPage> {
     defaultValue: 10000,
   );
   final _controller = CodeLineEditingController.fromText(_script(lines));
-  final _scroll = CodeScrollController();
+  // The page lives until the process exits: its controllers are not
+  // disposed.
+  final _scroll = CodeScrollController(
+    verticalScroller: GlidingScrollController(),
+    horizontalScroller: GlidingScrollController(),
+  );
   final _frames = FrameStats();
 
   @override

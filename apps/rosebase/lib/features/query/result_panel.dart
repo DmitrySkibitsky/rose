@@ -6,6 +6,7 @@ import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/alert.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 
 import '../../core/column_view.dart';
@@ -99,7 +100,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   bool _showValue = false;
   SidePanelTab _sideTab = SidePanelTab.record;
   final GlobalKey<DataGridState> _grid = GlobalKey();
-  final ScrollController _vertical = ScrollController();
+  final ScrollController _vertical = GlidingScrollController();
 
   @override
   void didUpdateWidget(ResultPanel old) {
@@ -492,11 +493,14 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final l = context.l10n;
     if (table == null) {
       if (state.openError case final openError? when !state.opening) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(Panel.inset + 4),
-          child: Alert(
-            kind: AlertKind.error,
-            message: l.cannotOpen(state.profile?.name ?? '', openError),
+        return GlidingScroll(
+          builder: (context, scroll) => SingleChildScrollView(
+            controller: scroll,
+            padding: const EdgeInsets.all(Panel.inset + 4),
+            child: Alert(
+              kind: AlertKind.error,
+              message: l.cannotOpen(state.profile?.name ?? '', openError),
+            ),
           ),
         );
       }
@@ -731,15 +735,18 @@ class _ErrorPanel extends StatelessWidget {
     }
     // Scrolls: a long message does not fit a low result, such as a
     // console's in a table tab's panel.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(Panel.inset + 4),
-      child: Alert(
-        kind: AlertKind.error,
-        title: position == null
-            ? context.l10n.error
-            : context.l10n.errorAt(position),
-        message: error.message,
-        code: true,
+    return GlidingScroll(
+      builder: (context, scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: const EdgeInsets.all(Panel.inset + 4),
+        child: Alert(
+          kind: AlertKind.error,
+          title: position == null
+              ? context.l10n.error
+              : context.l10n.errorAt(position),
+          message: error.message,
+          code: true,
+        ),
       ),
     );
   }

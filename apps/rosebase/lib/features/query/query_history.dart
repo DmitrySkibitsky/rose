@@ -5,6 +5,7 @@ import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/controls.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 
 import '../../drivers/connection_profile.dart';
@@ -56,7 +57,7 @@ class QueryHistory extends ConsumerStatefulWidget {
 
 class _QueryHistoryState extends ConsumerState<QueryHistory> {
   final _search = TextEditingController();
-  final _scroll = ScrollController();
+  final _scroll = GlidingScrollController();
   HistoryScope _scope = HistoryScope.tab;
   List<HistoryEntry> _entries = const [];
   int _selected = 0;
@@ -285,15 +286,18 @@ class _QueryHistoryState extends ConsumerState<QueryHistory> {
       ),
       body: entry == null
           ? const SizedBox()
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(Panel.inset + 4),
-              child: SelectableText.rich(
-                highlightSql(
-                  context,
-                  widget.profile.driver,
-                  entry.sql,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontFamily: AppFonts.of(context).code,
+          : GlidingScroll(
+              builder: (context, scroll) => SingleChildScrollView(
+                controller: scroll,
+                padding: const EdgeInsets.all(Panel.inset + 4),
+                child: SelectableText.rich(
+                  highlightSql(
+                    context,
+                    widget.profile.driver,
+                    entry.sql,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontFamily: AppFonts.of(context).code,
+                    ),
                   ),
                 ),
               ),

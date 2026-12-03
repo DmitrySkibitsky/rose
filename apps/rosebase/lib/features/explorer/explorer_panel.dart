@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/app_version.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/tree_view.dart';
 
@@ -38,7 +39,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   String? _selected;
 
   final _tree = GlobalKey<TreeViewState>();
-  final _scroll = ScrollController();
+  final _scroll = GlidingScrollController();
 
   /// Every row of the last build, in order: [TreeNode]s and messages.
   List<TreeLine> _rows = const [];

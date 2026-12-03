@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 
 import '../core/sorting.dart';
 import '../core/table_data.dart';
@@ -205,10 +206,11 @@ class DataGridState extends State<DataGrid>
   double _editorMinWidth = 0;
 
   ScrollController get _vertical =>
-      widget.verticalController ?? (_ownVertical ??= ScrollController());
+      widget.verticalController ?? (_ownVertical ??= GlidingScrollController());
 
   ScrollController get _horizontal =>
-      widget.horizontalController ?? (_ownHorizontal ??= ScrollController());
+      widget.horizontalController ??
+      (_ownHorizontal ??= GlidingScrollController());
 
   RenderDataGrid? get _renderGrid =>
       _viewportKey.currentContext?.findRenderObject() as RenderDataGrid?;

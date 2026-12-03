@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/re_highlight.dart';
 import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 
 import '../../core/table_data.dart';
 import '../../grid/column_fitting.dart';
@@ -112,11 +113,14 @@ class _ValueViewerState extends State<ValueViewer> {
           ),
       ],
       footer: footer,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: value.isJson
-            ? SelectableText.rich(_json(context, value.text, mono))
-            : SelectableText(value.text, style: mono),
+      child: GlidingScroll(
+        builder: (context, scroll) => SingleChildScrollView(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: value.isJson
+              ? SelectableText.rich(_json(context, value.text, mono))
+              : SelectableText(value.text, style: mono),
+        ),
       ),
     );
   }

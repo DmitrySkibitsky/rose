@@ -61,7 +61,7 @@ apps/*  ──►  rose_shell  ──►  rose_ui
 
 | Package | Contents | May import |
 |---------|----------|------------|
-| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
+| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
 | `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec` | `rose_ui`, Riverpod, `sqlite3` |
 | `rose_table` | `TableData`, the column vectors, chunks and their codec, sorting, TSV | Dart only |
 | `rose_grid` | `RenderDataGrid` and its text atlas | `rose_table`, `rose_ui`, Flutter |

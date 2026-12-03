@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/controls.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/speed_search.dart';
 import 'package:rose_ui/tab_focus.dart';
@@ -197,28 +198,31 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(Panel.inset),
-            children: [
-              if (categories.isNotEmpty)
-                _Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Column(
-                      spacing: 2,
-                      children: [
-                        for (final c in categories)
-                          NavItem(
-                            icon: c.icon,
-                            label: c.label(l),
-                            selected: c == shown,
-                            onTap: () => setState(() => _category = c),
-                          ),
-                      ],
+          body: GlidingScroll(
+            builder: (context, scroll) => ListView(
+              controller: scroll,
+              padding: const EdgeInsets.all(Panel.inset),
+              children: [
+                if (categories.isNotEmpty)
+                  _Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Column(
+                        spacing: 2,
+                        children: [
+                          for (final c in categories)
+                            NavItem(
+                              icon: c.icon,
+                              label: c.label(l),
+                              selected: c == shown,
+                              onTap: () => setState(() => _category = c),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -392,32 +396,39 @@ class _CategoryView extends ConsumerWidget {
           ),
         ),
     ];
-    final page = ListView(
-      padding: const EdgeInsets.all(Panel.inset),
-      children: [
-        _Card(
-          child: Column(
-            children: [
-              for (final (i, row) in rows.indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
-                row,
+    final page = GlidingScroll(
+      builder: (context, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.all(Panel.inset),
+        children: [
+          _Card(
+            child: Column(
+              children: [
+                for (final (i, row) in rows.indexed) ...[
+                  if (i > 0)
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                  row,
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     // Narrower than the settings stay readable, the page scrolls sideways.
     return LayoutBuilder(
       builder: (context, constraints) {
         final min = _pageMinWidth(context);
         if (constraints.maxWidth >= min) return page;
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: min,
-            height: constraints.maxHeight,
-            child: page,
+        return GlidingScroll(
+          builder: (context, scroll) => SingleChildScrollView(
+            controller: scroll,
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: min,
+              height: constraints.maxHeight,
+              child: page,
+            ),
           ),
         );
       },
