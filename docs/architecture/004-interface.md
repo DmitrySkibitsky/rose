@@ -85,6 +85,25 @@ takes its family as `GridStyle.fontFamily`, which its glyph atlas and column fit
 `FontChoice` is the picker: a button with the family's name in that family, and a list under it
 that narrows as the user types.
 
+### Scrolling
+
+A wheel tick glides: the view scrolls by it in a short animation (100 ms, easing out) instead of
+jumping, so the content and the scrollbar's thumb move smoothly however short the list is. Ticks
+that come during a glide add to where it goes, and a drag of the thumb takes over at once. While
+a glide runs, the scrolled content ignores the pointer, as it does in any animated scroll.
+
+Flutter decides how a wheel tick scrolls in the scroll position, which the controller creates;
+neither `ScrollBehavior` nor scroll physics reach it, and a view without a controller makes a
+plain one. So every scroll view of the app family takes a `GlidingScrollController`
+(`packages/rose_ui/lib/gliding_scroll.dart`): a `State` owns one, and a widget without state
+builds its view in a `GlidingScroll`, which owns it. Views that take controllers for their axes
+take gliding ones: the grid's two, the SQL editor's (`CodeScrollController`). A widget that
+handles the wheel itself, such as the tree over its stuck rows or the tab row turning the
+vertical wheel into horizontal scrolling, passes the tick to `ScrollPosition.pointerScroll`
+instead of jumping, so that it glides the same way. Text fields are left out: the multi-line ones
+grow with their text and do not scroll. `test/app/scrolling_rule_test.dart` fails on a
+`ScrollController()` or a scroll view without a controller.
+
 ## Localization
 
 The interface is translated with `gen-l10n` (`l10n.yaml`): `lib/l10n/app_en.arb` is the source,

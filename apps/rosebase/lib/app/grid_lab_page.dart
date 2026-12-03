@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 
 import '../core/chunked_table.dart';
 import '../core/columnar_table.dart';
@@ -78,8 +79,8 @@ class GridLabPage extends StatefulWidget {
 class _GridLabPageState extends State<GridLabPage> {
   final FrameStats _frameStats = FrameStats();
   final GridPaintStats _paintStats = GridPaintStats();
-  final ScrollController _vertical = ScrollController();
-  final ScrollController _horizontal = ScrollController();
+  final ScrollController _vertical = GlidingScrollController();
+  final ScrollController _horizontal = GlidingScrollController();
   final GlobalKey _gridKey = GlobalKey();
 
   GridTextMode _textMode = GridTextMode.values.firstWhere(

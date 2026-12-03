@@ -8,6 +8,7 @@ import 'alert.dart';
 import 'app_theme.dart';
 import 'controls.dart';
 import 'fuzzy_match.dart';
+import 'gliding_scroll.dart';
 import 'panel.dart';
 import 'speed_search.dart';
 
@@ -46,6 +47,9 @@ class TreeView extends StatefulWidget {
   /// From the sides to the search field and the rows (or the cards), in
   /// logical pixels.
   final double inset;
+
+  /// A [GlidingScrollController], so that the wheel glides; the view owns
+  /// one when it is null.
   final ScrollController? controller;
 
   /// The user scrolled, clicked or pressed a key in the tree.
@@ -72,7 +76,7 @@ class TreeViewState extends State<TreeView> {
   final _focus = FocusNode(debugLabel: 'tree');
   ScrollController? _ownScroll;
   ScrollController get _scroll =>
-      widget.controller ?? (_ownScroll ??= ScrollController());
+      widget.controller ?? (_ownScroll ??= GlidingScrollController());
 
   /// The rows of the last build, in order: the matches while searching.
   List<TreeLine> _rows = const [];
@@ -601,12 +605,8 @@ class TreeViewState extends State<TreeView> {
     if (event is! PointerScrollEvent || !_scroll.hasClients) return;
     GestureBinding.instance.pointerSignalResolver.register(event, (event) {
       widget.onUserMove?.call();
-      final position = _scroll.position;
-      _scroll.jumpTo(
-        (position.pixels + (event as PointerScrollEvent).scrollDelta.dy).clamp(
-          position.minScrollExtent,
-          position.maxScrollExtent,
-        ),
+      _scroll.position.pointerScroll(
+        (event as PointerScrollEvent).scrollDelta.dy,
       );
     });
   }

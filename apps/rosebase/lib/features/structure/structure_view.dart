@@ -4,6 +4,7 @@ import 'package:rose_shell/split_view.dart';
 import 'package:rose_ui/alert.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/tree_view.dart';
 
@@ -515,30 +516,33 @@ class _PreviewPane extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(Panel.inset + 4),
-        children: [
-          if (error != null) ...[
-            Alert(kind: AlertKind.error, message: error, code: true),
-            const SizedBox(height: Panel.inset),
+      body: GlidingScroll(
+        builder: (context, scroll) => ListView(
+          controller: scroll,
+          padding: const EdgeInsets.all(Panel.inset + 4),
+          children: [
+            if (error != null) ...[
+              Alert(kind: AlertKind.error, message: error, code: true),
+              const SizedBox(height: Panel.inset),
+            ],
+            if (state.hasChanges)
+              SelectableText.rich(
+                highlightSql(
+                  context,
+                  tab.profile.driver,
+                  state.script,
+                  style: code,
+                ),
+              )
+            else
+              Text(
+                l.structureNoChanges,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.outline,
+                ),
+              ),
           ],
-          if (state.hasChanges)
-            SelectableText.rich(
-              highlightSql(
-                context,
-                tab.profile.driver,
-                state.script,
-                style: code,
-              ),
-            )
-          else
-            Text(
-              l.structureNoChanges,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }

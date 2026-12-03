@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/fuzzy_match.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 
 import 'sql_completion.dart';
 
@@ -76,7 +77,7 @@ class CompletionList extends StatefulWidget {
 }
 
 class _CompletionListState extends State<CompletionList> {
-  final ScrollController _scroll = ScrollController();
+  final ScrollController _scroll = GlidingScrollController();
 
   @override
   void didUpdateWidget(CompletionList oldWidget) {

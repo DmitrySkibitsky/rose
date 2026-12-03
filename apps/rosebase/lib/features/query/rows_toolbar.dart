@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/alert.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 
 import '../../app/commands.dart';
@@ -214,163 +215,166 @@ class RowsToolbar extends ConsumerWidget {
 
     return PanelHeader(
       padding: EdgeInsets.zero,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(
-          children: [
-            button(
-              l.firstPage,
-              Icons.first_page,
-              canPage && _offset > 0 ? () => onPage(0) : null,
-            ),
-            button(
-              l.previousPage,
-              Icons.chevron_left,
-              canPage && _offset > 0 && size != null
-                  ? () => onPage(_offset - size)
-                  : null,
-            ),
-            MenuButton<int?>(
-              tooltip: l.pageSize,
-              selected: query.pageSize,
-              onSelected: onPageSize,
-              choices: () => [
-                for (final rows in DbSettings.pageSizes)
-                  Choice(
-                    rows,
-                    rows == null ? l.pageSizeAll : groupDigits(rows),
-                  ),
-              ],
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
-                child: Row(
-                  children: [
-                    Text(_range(l), style: theme.textTheme.bodySmall),
-                    const Icon(Icons.arrow_drop_down, size: 18),
-                  ],
-                ),
+      child: GlidingScroll(
+        builder: (context, scroll) => SingleChildScrollView(
+          controller: scroll,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              button(
+                l.firstPage,
+                Icons.first_page,
+                canPage && _offset > 0 ? () => onPage(0) : null,
               ),
-            ),
-            if (_of(l) case final of?)
-              Tooltip(
-                message: l.countRows,
-                child: InkWell(
-                  onTap: query.connected && !counting ? onCount : null,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 8,
+              button(
+                l.previousPage,
+                Icons.chevron_left,
+                canPage && _offset > 0 && size != null
+                    ? () => onPage(_offset - size)
+                    : null,
+              ),
+              MenuButton<int?>(
+                tooltip: l.pageSize,
+                selected: query.pageSize,
+                onSelected: onPageSize,
+                choices: () => [
+                  for (final rows in DbSettings.pageSizes)
+                    Choice(
+                      rows,
+                      rows == null ? l.pageSizeAll : groupDigits(rows),
                     ),
-                    child: Text(of, style: theme.textTheme.bodySmall),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
+                  child: Row(
+                    children: [
+                      Text(_range(l), style: theme.textTheme.bodySmall),
+                      const Icon(Icons.arrow_drop_down, size: 18),
+                    ],
                   ),
                 ),
               ),
-            button(
-              l.nextPage,
-              Icons.chevron_right,
-              canPage && page.hasNext && size != null
-                  ? () => onPage(_offset + size)
-                  : null,
-            ),
-            button(
-              l.lastPage,
-              Icons.last_page,
-              canPage &&
-                      size != null &&
-                      (page.hasNext ||
-                          (total != null && _offset + size < total))
-                  ? onLastPage
-                  : null,
-            ),
-            separator(),
-            button(
-              switch (reloadCommand) {
-                final command? => l.withShortcut(
-                  l.reloadTooltip,
-                  keymap.primary(command),
+              if (_of(l) case final of?)
+                Tooltip(
+                  message: l.countRows,
+                  child: InkWell(
+                    onTap: query.connected && !counting ? onCount : null,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 8,
+                      ),
+                      child: Text(of, style: theme.textTheme.bodySmall),
+                    ),
+                  ),
                 ),
-                null => l.reloadTooltip,
-              },
-              Icons.refresh,
-              idle ? onReload : null,
-            ),
-            MenuButton<Duration?>(
-              enabled: onAutoRefresh != null,
-              tooltip: refreshEvery == null
-                  ? l.autoRefresh
-                  : l.autoRefreshEvery(_interval(l, refreshEvery!)),
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                Icons.schedule,
-                color: refreshEvery == null ? null : colors.primary,
+              button(
+                l.nextPage,
+                Icons.chevron_right,
+                canPage && page.hasNext && size != null
+                    ? () => onPage(_offset + size)
+                    : null,
               ),
-              selected: refreshEvery,
-              onSelected: (every) => onAutoRefresh?.call(every),
-              choices: () => [
-                Choice(null, l.autoRefreshOff),
-                for (final d in _refreshIntervals)
-                  Choice(d, l.everyInterval(_interval(l, d))),
-              ],
-            ),
-            button(
-              l.withShortcut(
-                l.stopTooltip,
-                keymap.primary(DbCommand.stopQuery),
+              button(
+                l.lastPage,
+                Icons.last_page,
+                canPage &&
+                        size != null &&
+                        (page.hasNext ||
+                            (total != null && _offset + size < total))
+                    ? onLastPage
+                    : null,
               ),
-              Icons.stop,
-              query.isRunning || query.isPaused ? onStop : null,
-            ),
-            if (edits != null) ..._editing(context, ref, edits),
-            if (onHistory case final onHistory?) ...[
               separator(),
               button(
-                l.withShortcut(
-                  l.historyTooltip,
-                  keymap.primary(DbCommand.openHistory),
+                switch (reloadCommand) {
+                  final command? => l.withShortcut(
+                    l.reloadTooltip,
+                    keymap.primary(command),
+                  ),
+                  null => l.reloadTooltip,
+                },
+                Icons.refresh,
+                idle ? onReload : null,
+              ),
+              MenuButton<Duration?>(
+                enabled: onAutoRefresh != null,
+                tooltip: refreshEvery == null
+                    ? l.autoRefresh
+                    : l.autoRefreshEvery(_interval(l, refreshEvery!)),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.schedule,
+                  color: refreshEvery == null ? null : colors.primary,
                 ),
-                Icons.history,
-                onHistory,
+                selected: refreshEvery,
+                onSelected: (every) => onAutoRefresh?.call(every),
+                choices: () => [
+                  Choice(null, l.autoRefreshOff),
+                  for (final d in _refreshIntervals)
+                    Choice(d, l.everyInterval(_interval(l, d))),
+                ],
+              ),
+              button(
+                l.withShortcut(
+                  l.stopTooltip,
+                  keymap.primary(DbCommand.stopQuery),
+                ),
+                Icons.stop,
+                query.isRunning || query.isPaused ? onStop : null,
+              ),
+              if (edits != null) ..._editing(context, ref, edits),
+              if (onHistory case final onHistory?) ...[
+                separator(),
+                button(
+                  l.withShortcut(
+                    l.historyTooltip,
+                    keymap.primary(DbCommand.openHistory),
+                  ),
+                  Icons.history,
+                  onHistory,
+                ),
+              ],
+              separator(),
+              ExportButton(
+                enabled: query.table != null && !query.isRunning,
+                onExport: onExport,
+              ),
+              if (edits != null)
+                button(
+                  l.importTooltip,
+                  Icons.upload,
+                  edits.state.canEdit ? edits.onImport : null,
+                ),
+              separator(),
+              IconButton(
+                tooltip: l.valuePanelTooltip,
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                isSelected: controls.showValue,
+                onPressed: controls.toggleValue,
+                icon: const Icon(Icons.vertical_split_outlined),
+              ),
+              MenuButton<_ViewOption>(
+                tooltip: l.viewOptionsTooltip,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.visibility_outlined),
+                selected: controls.transposed ? _ViewOption.transpose : null,
+                choices: () => [
+                  for (final option in _ViewOption.values)
+                    Choice(
+                      option,
+                      option.label(l),
+                      alsoMatches: option.label(englishStrings),
+                    ),
+                ],
+                onSelected: (option) => switch (option) {
+                  _ViewOption.transpose => controls.toggleTransposed(),
+                },
               ),
             ],
-            separator(),
-            ExportButton(
-              enabled: query.table != null && !query.isRunning,
-              onExport: onExport,
-            ),
-            if (edits != null)
-              button(
-                l.importTooltip,
-                Icons.upload,
-                edits.state.canEdit ? edits.onImport : null,
-              ),
-            separator(),
-            IconButton(
-              tooltip: l.valuePanelTooltip,
-              iconSize: 18,
-              visualDensity: VisualDensity.compact,
-              isSelected: controls.showValue,
-              onPressed: controls.toggleValue,
-              icon: const Icon(Icons.vertical_split_outlined),
-            ),
-            MenuButton<_ViewOption>(
-              tooltip: l.viewOptionsTooltip,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.visibility_outlined),
-              selected: controls.transposed ? _ViewOption.transpose : null,
-              choices: () => [
-                for (final option in _ViewOption.values)
-                  Choice(
-                    option,
-                    option.label(l),
-                    alsoMatches: option.label(englishStrings),
-                  ),
-              ],
-              onSelected: (option) => switch (option) {
-                _ViewOption.transpose => controls.toggleTransposed(),
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );

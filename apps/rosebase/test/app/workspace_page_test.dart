@@ -1655,7 +1655,7 @@ void main() {
           scrollDelta: const Offset(0, -300),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(scrollable.position.pixels, before - 300);
 
       await tester.tap(find.byTooltip('All tabs'));
@@ -1758,6 +1758,42 @@ void main() {
         await tester.pumpAndSettle();
         expect(scrollable.position.pixels, lessThan(10));
         expect(lines(), isEmpty, reason: 'nothing has scrolled under it');
+      });
+    }
+
+    for (final placement in ['top', 'right']) {
+      testDesktop('the wheel glides the tabs, adding up ticks ($placement)', (
+        tester,
+      ) async {
+        db.setSetting('tab_placement', placement);
+        await openTables(tester, [for (var i = 0; i < 60; i++) 'table_$i']);
+        final scrollable = tester.state<ScrollableState>(
+          find
+              .ancestor(
+                of: find.text('table_59'),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        final before = scrollable.position.pixels;
+        // A point that stays over the tabs while they move.
+        final over = tester.getCenter(find.byWidget(scrollable.widget));
+        void tick() => tester.binding.handlePointerEvent(
+          PointerScrollEvent(
+            position: over,
+            scrollDelta: const Offset(0, -100),
+          ),
+        );
+
+        tick();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 30));
+        final midway = scrollable.position.pixels;
+        expect(midway, lessThan(before));
+        expect(midway, greaterThan(before - 100), reason: 'not a jump');
+        tick();
+        await tester.pumpAndSettle();
+        expect(scrollable.position.pixels, before - 200);
       });
     }
 

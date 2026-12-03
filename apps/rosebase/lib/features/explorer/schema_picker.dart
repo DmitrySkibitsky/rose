@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/ui_strings.dart';
 
 import '../../drivers/connection_profile.dart';
@@ -155,24 +156,27 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
                       style: theme.textTheme.bodySmall,
                     ),
                   )
-                : ListView(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    children: [
-                      if (shown.isNotEmpty) ...[
-                        heading(switch (widget.noun) {
-                          SchemaNoun.schemas => l.shownSchemas,
-                          SchemaNoun.databases => l.shownDatabases,
-                        }),
-                        ...shown.map(row),
-                        const Divider(height: 9),
-                        heading(switch (widget.noun) {
-                          SchemaNoun.schemas => l.allSchemas,
-                          SchemaNoun.databases => l.allDatabases,
-                        }),
+                : GlidingScroll(
+                    builder: (context, scroll) => ListView(
+                      controller: scroll,
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      children: [
+                        if (shown.isNotEmpty) ...[
+                          heading(switch (widget.noun) {
+                            SchemaNoun.schemas => l.shownSchemas,
+                            SchemaNoun.databases => l.shownDatabases,
+                          }),
+                          ...shown.map(row),
+                          const Divider(height: 9),
+                          heading(switch (widget.noun) {
+                            SchemaNoun.schemas => l.allSchemas,
+                            SchemaNoun.databases => l.allDatabases,
+                          }),
+                        ],
+                        ...all.map(row),
                       ],
-                      ...all.map(row),
-                    ],
+                    ),
                   ),
           ),
         ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 
 import '../../core/table_data.dart';
@@ -140,7 +141,7 @@ class RecordView extends StatefulWidget {
 }
 
 class _RecordViewState extends State<RecordView> {
-  final ScrollController _scroll = ScrollController();
+  final ScrollController _scroll = GlidingScrollController();
 
   /// The field being edited and its edit.
   CellPosition? _editing;

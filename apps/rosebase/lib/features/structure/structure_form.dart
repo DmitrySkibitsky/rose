@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/controls.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 
 import '../../drivers/schema.dart';
@@ -43,19 +44,22 @@ class StructureForm extends ConsumerWidget {
       update: (changed) =>
           node == null ? null : editor.updateItem(node, changed),
     );
-    return ListView(
-      // Inside the card StructureView puts it in, from the split handle
-      // on the left: the labels under the header's icon.
-      padding: EdgeInsets.fromLTRB(PanelHeader.titlePadding.left, 8, 8, 8),
-      children: switch (item) {
-        null => fields.tableProperties(editor.updateTable),
-        final ColumnDef c => fields.column(c),
-        final KeyDef k => fields.key(k),
-        final ForeignKeyDef k => fields.foreignKey(k),
-        final IndexDef i => fields.index(i),
-        final CheckDef c => fields.check(c),
-        final TriggerDef t => fields.trigger(t),
-      },
+    return GlidingScroll(
+      builder: (context, scroll) => ListView(
+        controller: scroll,
+        // Inside the card StructureView puts it in, from the split handle
+        // on the left: the labels under the header's icon.
+        padding: EdgeInsets.fromLTRB(PanelHeader.titlePadding.left, 8, 8, 8),
+        children: switch (item) {
+          null => fields.tableProperties(editor.updateTable),
+          final ColumnDef c => fields.column(c),
+          final KeyDef k => fields.key(k),
+          final ForeignKeyDef k => fields.foreignKey(k),
+          final IndexDef i => fields.index(i),
+          final CheckDef c => fields.check(c),
+          final TriggerDef t => fields.trigger(t),
+        },
+      ),
     );
   }
 }

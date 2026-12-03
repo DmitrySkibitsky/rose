@@ -10,6 +10,7 @@ import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/controls.dart';
 import 'package:rose_ui/fuzzy_match.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/speed_search.dart';
 import 'package:rose_ui/tab_focus.dart';
@@ -445,7 +446,8 @@ class _TabRow extends ConsumerStatefulWidget {
 }
 
 class _TabRowState extends ConsumerState<_TabRow> {
-  final _scroll = ScrollController();
+  final _scroll = GlidingScrollController();
+  final _pinnedScroll = GlidingScrollController();
   final _keys = <String, GlobalKey>{};
 
   @override
@@ -466,6 +468,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
   @override
   void dispose() {
     _scroll.dispose();
+    _pinnedScroll.dispose();
     super.dispose();
   }
 
@@ -485,13 +488,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
     if (event is! PointerScrollEvent || !_scroll.hasClients) return;
     GestureBinding.instance.pointerSignalResolver.register(event, (event) {
       final delta = (event as PointerScrollEvent).scrollDelta;
-      final position = _scroll.position;
-      _scroll.jumpTo(
-        (position.pixels + (delta.dy != 0 ? delta.dy : delta.dx)).clamp(
-          position.minScrollExtent,
-          position.maxScrollExtent,
-        ),
-      );
+      _scroll.position.pointerScroll(delta.dy != 0 ? delta.dy : delta.dx);
     });
   }
 
@@ -505,22 +502,24 @@ class _TabRowState extends ConsumerState<_TabRow> {
     };
     final (:pinned, :rest) = _PinnedSplit.of(tabs, widget.pinned);
     // Every tile is built, so any of them can be scrolled to.
-    Widget line(List<WorkspaceTab> tabs, {ScrollController? controller}) =>
-        SingleChildScrollView(
-          controller: controller,
-          scrollDirection: Axis.horizontal,
-          child: _TabLine(
-            axis: Axis.horizontal,
-            tabs: tabs,
-            keys: {
-              for (final tab in tabs)
-                tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
-            },
-            activeId: widget.activeId,
-            query: widget.query,
-            focused: widget.focused,
-          ),
-        );
+    Widget line(
+      List<WorkspaceTab> tabs, {
+      required ScrollController controller,
+    }) => SingleChildScrollView(
+      controller: controller,
+      scrollDirection: Axis.horizontal,
+      child: _TabLine(
+        axis: Axis.horizontal,
+        tabs: tabs,
+        keys: {
+          for (final tab in tabs)
+            tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
+        },
+        activeId: widget.activeId,
+        query: widget.query,
+        focused: widget.focused,
+      ),
+    );
     return SizedBox(
       height: UiFont.of(context).scale(34),
       child: Row(
@@ -540,7 +539,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
                             maxWidth:
                                 constraints.maxWidth * _PinnedSplit.maxShare,
                           ),
-                          child: line(pinned),
+                          child: line(pinned, controller: _pinnedScroll),
                         ),
                       Expanded(
                         child: _StuckLine(
@@ -604,11 +603,12 @@ class _TabColumn extends StatefulWidget {
 
 class _TabColumnState extends State<_TabColumn> {
   final _keys = <String, GlobalKey>{};
-  final _scroll = ScrollController();
-
+  final _scroll = GlidingScrollController();
+  final _pinnedScroll = GlidingScrollController();
   @override
   void dispose() {
     _scroll.dispose();
+    _pinnedScroll.dispose();
     super.dispose();
   }
 
@@ -649,22 +649,24 @@ class _TabColumnState extends State<_TabColumn> {
     }
     final (:pinned, :rest) = _PinnedSplit.of(tabs, widget.pinned);
     // Every tile is built, so any of them can be scrolled to.
-    Widget line(List<WorkspaceTab> tabs, {ScrollController? controller}) =>
-        SingleChildScrollView(
-          controller: controller,
-          padding: const EdgeInsets.symmetric(horizontal: _TabColumn.padding),
-          child: _TabLine(
-            axis: Axis.vertical,
-            tabs: tabs,
-            keys: {
-              for (final tab in tabs)
-                tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
-            },
-            activeId: widget.activeId,
-            query: widget.query,
-            focused: widget.focused,
-          ),
-        );
+    Widget line(
+      List<WorkspaceTab> tabs, {
+      required ScrollController controller,
+    }) => SingleChildScrollView(
+      controller: controller,
+      padding: const EdgeInsets.symmetric(horizontal: _TabColumn.padding),
+      child: _TabLine(
+        axis: Axis.vertical,
+        tabs: tabs,
+        keys: {
+          for (final tab in tabs)
+            tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
+        },
+        activeId: widget.activeId,
+        query: widget.query,
+        focused: widget.focused,
+      ),
+    );
     return LayoutBuilder(
       builder: (context, constraints) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -674,7 +676,7 @@ class _TabColumnState extends State<_TabColumn> {
               constraints: BoxConstraints(
                 maxHeight: constraints.maxHeight * _PinnedSplit.maxShare,
               ),
-              child: line(pinned),
+              child: line(pinned, controller: _pinnedScroll),
             ),
           Expanded(
             child: _StuckLine(

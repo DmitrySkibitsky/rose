@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/gliding_scroll.dart';
 
 import '../../drivers/connection_profile.dart';
 import '../../l10n/l10n.dart';
@@ -47,6 +48,12 @@ class _SqlEditorState extends ConsumerState<SqlEditor> {
     ..runs = widget.statementRuns;
   final _lines = EditorLines();
   final _gutter = GlobalKey();
+  final _vertical = GlidingScrollController();
+  final _horizontal = GlidingScrollController();
+  late final _scroll = CodeScrollController(
+    verticalScroller: _vertical,
+    horizontalScroller: _horizontal,
+  );
 
   @override
   void didUpdateWidget(SqlEditor old) {
@@ -62,6 +69,9 @@ class _SqlEditorState extends ConsumerState<SqlEditor> {
   void dispose() {
     _marks.dispose();
     _lines.dispose();
+    _scroll.dispose();
+    _vertical.dispose();
+    _horizontal.dispose();
     super.dispose();
   }
 
@@ -95,6 +105,7 @@ class _SqlEditorState extends ConsumerState<SqlEditor> {
     final l = context.l10n;
     final editor = CodeEditor(
       controller: widget.controller,
+      scrollController: _scroll,
       focusNode: widget.focusNode,
       shortcutsActivatorsBuilder: _AppFirstShortcuts(ref.watch(keymapProvider)),
       hint: 'SQL',
