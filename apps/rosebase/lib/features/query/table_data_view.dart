@@ -13,6 +13,8 @@ import '../../core/sorting.dart';
 import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
+import '../../drivers/schema.dart';
+import '../../drivers/structure/table_structure.dart';
 import '../../drivers/sql_dialect.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
@@ -332,6 +334,30 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     }
   }
 
+  /// The tab shows a table, not a view: only a table's structure opens
+  /// for a change. Watches the schema's objects, so call it from build.
+  bool _isTable() {
+    final objects = ref.watch(
+      schemaObjectsProvider((
+        profileId: widget.tab.profile.id,
+        schema: widget.tab.schema,
+      )),
+    );
+    return objects.value?.any(
+          (o) => o.name == widget.tab.table && o.kind == SchemaObjectKind.table,
+        ) ??
+        false;
+  }
+
+  void _modifyColumn(String column) => ref
+      .read(workspaceProvider.notifier)
+      .openStructure(
+        widget.tab.profile,
+        widget.tab.table,
+        schema: widget.tab.schema,
+        target: (kind: StructureKind.column, name: column),
+      );
+
   /// A click on [column]'s sort icon: the column's next direction (or
   /// [direction], from its header's menu) goes into ORDER BY, alone or,
   /// with [add], after the columns sorted already, and the first page is
@@ -475,6 +501,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     tabId: widget.tab.id,
     editor: _editorKey,
     onSort: _sort,
+    onModifyColumn: _isTable() ? _modifyColumn : null,
     toolbar: (controls) {
       _controls = controls;
       final query = ref.watch(queryTabProvider(widget.tab.id));

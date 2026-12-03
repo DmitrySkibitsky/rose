@@ -2645,10 +2645,10 @@ void main() {
         find.descendant(of: menu, matching: find.byIcon(Icons.arrow_downward)),
         findsOneWidget,
       );
-      // Name | pinning | hiding | widths | sorting.
+      // Name | pinning | hiding | widths | sorting | structure.
       expect(
         find.descendant(of: menu, matching: find.byType(Divider)),
-        findsNWidgets(4),
+        findsNWidgets(5),
       );
 
       await tester.enterText(
@@ -2749,6 +2749,57 @@ void main() {
       await openPeople(tester);
       await headerMenu(tester, 1, 'Copy Column Name');
       expect(clipboard, 'name');
+    });
+
+    testDesktop("a header's menu opens the table's one structure tab at its "
+        'column', (tester) async {
+      final container = await openPeople(tester);
+      final table = container.read(workspaceProvider).active!;
+      await headerMenu(tester, 1, 'Modify Column…');
+      final structure = container.read(workspaceProvider).active;
+      expect(
+        structure,
+        isA<StructureTab>().having((t) => t.table, 'table', 'people').having(
+          (t) => t.target,
+          'target',
+          (kind: StructureKind.column, name: 'name'),
+        ),
+      );
+
+      container.read(workspaceProvider.notifier).activate(table.id);
+      await tester.pumpAndSettle();
+      await headerMenu(tester, 0, 'Modify Column…');
+      expect(
+        container.read(workspaceProvider).active,
+        isA<StructureTab>().having((t) => t.id, 'id', structure!.id).having(
+          (t) => t.target,
+          'target',
+          (kind: StructureKind.column, name: 'id'),
+        ),
+      );
+      expect(
+        container.read(workspaceProvider).tabs.whereType<StructureTab>(),
+        hasLength(1),
+      );
+    });
+
+    testDesktop("a view's header menu has no item to modify the column", (
+      tester,
+    ) async {
+      fake.details = {...fake.details, 'top_people': fake.details['people']!};
+      final container = await pumpApp(tester);
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'top_people');
+      await tester.pumpAndSettle();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+      await headerMenu(tester, 1);
+      expect(find.text('Copy Column Name'), findsOneWidget);
+      expect(find.text('Modify Column…'), findsNothing);
     });
 
     testDesktop("a header's menu opens at the pointer at any scale", (

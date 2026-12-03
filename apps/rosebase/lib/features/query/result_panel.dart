@@ -52,6 +52,7 @@ class ResultPanel extends ConsumerStatefulWidget {
     this.onSort,
     this.filter,
     this.window,
+    this.onModifyColumn,
   });
 
   final String tabId;
@@ -83,6 +84,10 @@ class ResultPanel extends ConsumerStatefulWidget {
   /// Shows only these rows of the result, numbered from their place in
   /// it ([RowWindow]): a console's page.
   final ({int offset, int? size})? window;
+
+  /// Opens the structure of the table the rows come from at [column];
+  /// null when they come from no table whose structure can change.
+  final void Function(String column)? onModifyColumn;
 
   @override
   ConsumerState<ResultPanel> createState() => _ResultPanelState();
@@ -206,6 +211,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
         _ColumnAction.sortAscending,
         _ColumnAction.sortDescending,
       ],
+      if (widget.onModifyColumn != null) _ColumnAction.modifyColumn,
     ]);
   }
 
@@ -301,6 +307,8 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
           add: false,
           direction: SortDirection.descending,
         );
+      case _ColumnAction.modifyColumn:
+        widget.onModifyColumn?.call(name);
     }
   }
 
@@ -639,7 +647,8 @@ enum _ColumnAction {
   fitToWindow,
   resetWidths,
   sortAscending,
-  sortDescending;
+  sortDescending,
+  modifyColumn;
 
   String label(AppLocalizations l) => switch (this) {
     copyName => l.columnMenuCopyName,
@@ -654,6 +663,7 @@ enum _ColumnAction {
     resetWidths => l.columnMenuResetWidths,
     sortAscending => l.columnMenuSortAscending,
     sortDescending => l.columnMenuSortDescending,
+    modifyColumn => l.actionModifyColumn,
   };
 
   IconData get icon => switch (this) {
@@ -670,12 +680,18 @@ enum _ColumnAction {
     // As the header's sort icon points: the way the values grow.
     sortAscending => Icons.arrow_upward,
     sortDescending => Icons.arrow_downward,
+    modifyColumn => Icons.edit_note,
   };
 
   /// The first item of its group in the menu: name, pinning, hiding,
-  /// widths, sorting.
+  /// widths, sorting, structure.
   bool get startsGroup => switch (this) {
-    pin || unpin || hide || fitToWindow || sortAscending => true,
+    pin ||
+    unpin ||
+    hide ||
+    fitToWindow ||
+    sortAscending ||
+    modifyColumn => true,
     copyName ||
     pinUpTo ||
     unpinAll ||
