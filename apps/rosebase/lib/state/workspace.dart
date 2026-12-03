@@ -105,11 +105,11 @@ final class StructureTab extends ConnectionTab {
   final String table;
   final String? schema;
 
-  /// Null for the table itself.
+  /// The item shown first; null for the table itself.
   final StructureTarget? target;
 
   @override
-  String get title => [?schema, table, ?target?.name].join('.');
+  String get title => schema == null ? table : '$schema.$table';
 
   StructureTab copyWith({String? table, StructureTarget? Function()? target}) =>
       StructureTab(
@@ -438,8 +438,9 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     return tab;
   }
 
-  /// Shows the structure of [table], with [target] chosen in it; a tab
-  /// already open for the same table and target is reused.
+  /// Shows the structure of [table], with [target] chosen in it. A table
+  /// has one structure tab: one already open is shown, its changes kept,
+  /// and [target] is chosen in it.
   StructureTab openStructure(
     ConnectionProfile profile,
     String table, {
@@ -452,13 +453,20 @@ class WorkspaceNotifier extends Notifier<Workspace> {
           (t) =>
               t.profile.id == profile.id &&
               t.table == table &&
-              t.schema == schema &&
-              t.target == target,
+              t.schema == schema,
         )
         .firstOrNull;
     if (existing != null) {
-      activate(existing.id);
-      return existing;
+      // A new tab object even for the same target: its editor chooses the
+      // target again on every request.
+      final shown = target == null
+          ? existing
+          : existing.copyWith(target: () => target);
+      state = state._copyWith(
+        tabs: [for (final t in state.tabs) identical(t, existing) ? shown : t],
+        activeId: existing.id,
+      );
+      return shown;
     }
     final tab = StructureTab(
       id: _nextId(),

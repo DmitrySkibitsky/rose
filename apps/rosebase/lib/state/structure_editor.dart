@@ -122,11 +122,48 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
     // Keeps the schema connection open without reading the table again
     // when it changes.
     ref.listen(schemaReaderProvider(tab.profile.id), (_, _) {});
-    Future.microtask(() => _load(target: tab.target));
+    // The workspace shows this tab again for another target
+    // ([WorkspaceNotifier.openStructure]): it is chosen, the changes kept.
+    ref.listen(
+      workspaceProvider.select(
+        (w) => w.tabs.where((t) => t.id == tabId).firstOrNull,
+      ),
+      (_, next) {
+        if (_retargeting || next is! StructureTab) return;
+        if (next.target case final target?) _choose(target);
+      },
+    );
+    Future.microtask(() => _load(initial: true));
     return StructureEditorState(dialect: tab.profile.driver.structure);
   }
 
-  Future<void> _load({StructureTarget? target, StructureNode? keep}) async {
+  /// Set while [apply] renames the tab's target: that is no request to
+  /// choose it.
+  bool _retargeting = false;
+
+  /// Chooses the item [target] names in the table as read, wherever the
+  /// changes moved or renamed it, or an added item of that name.
+  void _choose(StructureTarget target) {
+    final original = state.original;
+    final edited = state.edited;
+    // While the table is read, the initial load chooses the tab's target.
+    if (original == null || edited == null) return;
+    final items = edited.itemsOf(target.kind);
+    final origin = original
+        .itemsOf(target.kind)
+        .where((i) => i.name == target.name)
+        .firstOrNull
+        ?.origin;
+    var index = origin == null
+        ? -1
+        : items.indexWhere((i) => i.origin == origin);
+    if (index < 0) index = items.indexWhere((i) => i.name == target.name);
+    if (index >= 0) select((kind: target.kind, index: index));
+  }
+
+  /// Reads the table; the [initial] read chooses the tab's target, later
+  /// ones the item at [keep].
+  Future<void> _load({bool initial = false, StructureNode? keep}) async {
     final tab = _tab;
     try {
       final reader = await ref.read(
@@ -137,6 +174,8 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
         schema: tab.schema,
       )).numbered();
       if (!ref.mounted) return;
+      // The tab may have been shown for another target while it was read.
+      final target = initial ? _tab.target : null;
       StructureNode? find(StructureTarget target) {
         final index = table
             .itemsOf(target.kind)
@@ -372,9 +411,14 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
     _refreshSchema(tab, original, edited);
     final target = _renamedTarget(tab.target, original, edited);
     if (edited.name != tab.table || target != tab.target) {
-      ref
-          .read(workspaceProvider.notifier)
-          .retargetStructure(tabId, table: edited.name, target: target);
+      _retargeting = true;
+      try {
+        ref
+            .read(workspaceProvider.notifier)
+            .retargetStructure(tabId, table: edited.name, target: target);
+      } finally {
+        _retargeting = false;
+      }
     }
     state = state.copyWith(applying: false);
     await _load(keep: state.selected);

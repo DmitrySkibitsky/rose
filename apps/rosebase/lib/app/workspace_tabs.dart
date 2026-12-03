@@ -48,8 +48,9 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
         TableConsole.ddl || TableConsole.changes => tab.title,
       },
     ConsoleTab(:final title) => title,
-    StructureTab(table: final name, :final schema, :final target) =>
-      l.structureTabTitle([table(tab, name, schema), ?target?.name].join('.')),
+    StructureTab(table: final name, :final schema) => l.structureTabTitle(
+      table(tab, name, schema),
+    ),
     SettingsTab() => l.settingsTabTitle,
   };
 }
