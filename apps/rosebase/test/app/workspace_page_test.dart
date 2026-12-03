@@ -1678,6 +1678,89 @@ void main() {
       expect(strip.contains(tester.getCenter(find.text('table_0'))), isTrue);
     });
 
+    for (final placement in ['top', 'right']) {
+      testDesktop('pinned tabs stay in view while the others scroll '
+          '($placement)', (tester) async {
+        db.setSetting('tab_placement', placement);
+        final names = [for (var i = 0; i < 60; i++) 'table_$i'];
+        final container = await openTables(tester, names);
+        final workspace = container.read(workspaceProvider.notifier);
+        String idOf(String name) => container
+            .read(workspaceProvider)
+            .tabs
+            .whereType<TableTab>()
+            .firstWhere((t) => t.table == name)
+            .id;
+        workspace
+          ..pin(idOf('table_0'))
+          ..pin(idOf('table_1'))
+          ..activate(idOf('table_59'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('table_59').hitTestable(), findsOneWidget);
+        expect(
+          find.text('table_2').hitTestable(),
+          findsNothing,
+          reason: 'the unpinned tabs scrolled',
+        );
+        for (final name in ['table_0', 'table_1']) {
+          expect(find.text(name).hitTestable(), findsOneWidget);
+        }
+        await tester.tap(find.text('table_1'));
+        await tester.pumpAndSettle();
+        expect(container.read(workspaceProvider).activeId, idOf('table_1'));
+        expect(
+          find.text('table_59').hitTestable(),
+          findsOneWidget,
+          reason: 'a pinned tab is shown without scrolling the others',
+        );
+
+        final pinnedEnd = tester.getRect(find.text('table_1'));
+        final outline = Theme.of(tester.element(find.byType(WorkspaceTabs)))
+            .colorScheme
+            .outlineVariant;
+        // The line across the scrolling tabs' start: one pixel thick.
+        Iterable<Rect> lines() => tester
+            .widgetList<ColoredBox>(
+              find.descendant(
+                of: find.byType(WorkspaceTabs),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .where((box) => box.color == outline)
+            .map((box) => tester.getRect(find.byWidget(box)))
+            .where(
+              (r) => placement == 'top'
+                  ? r.width == 1 &&
+                        r.top <= pinnedEnd.top &&
+                        r.bottom >= pinnedEnd.bottom
+                  : r.height == 1 &&
+                        r.left <= pinnedEnd.left &&
+                        r.right >= pinnedEnd.right,
+            );
+        expect(lines(), hasLength(1), reason: 'the others are scrolled');
+        expect(
+          placement == 'top' ? lines().single.left : lines().single.top,
+          greaterThan(placement == 'top' ? pinnedEnd.right : pinnedEnd.bottom),
+          reason: 'after the pinned tabs',
+        );
+
+        final scrollable = tester.state<ScrollableState>(
+          find
+              .ancestor(
+                of: find.text('table_59'),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        // The first unpinned tab, after the two pinned ones.
+        workspace.activate(container.read(workspaceProvider).tabs[2].id);
+        await tester.pumpAndSettle();
+        expect(scrollable.position.pixels, lessThan(10));
+        expect(lines(), isEmpty, reason: 'nothing has scrolled under it');
+      });
+    }
+
     testDesktop('tabs on the right are as wide as the first one needs', (
       tester,
     ) async {

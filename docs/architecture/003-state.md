@@ -74,7 +74,11 @@ list scrolling to it. Pinned tabs come first and are saved with the session; a p
 tab shows an unpin button instead of the close button, a middle click does not close it, and
 closing several tabs at once leaves it open. A tab moves only among its group: pinning puts
 it after the other pinned tabs, unpinning right after those that stay pinned, which is where
-it already is when it was the last of them. `WorkspaceNotifier` keeps the last
+it already is when it was the last of them. The pinned tabs stay at the start of the row (or
+the top of the column) while the others scroll: they are a line of their own before the
+scrolling one, taking at most `_PinnedSplit.maxShare` of the length and scrolling on their own
+beyond it. While the others are scrolled, a line along their start edge shows it, as under a
+tree's stuck rows. `WorkspaceNotifier` keeps the last
 `closedLimit` closed tabs of the session with their console text and table filter, which go
 with the tab's session row: reopening puts a tab back where it was, or shows its table (or
 the settings) if that was opened again meanwhile, and skips one whose data source is gone.

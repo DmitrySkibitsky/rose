@@ -342,6 +342,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
             _focusable(
               _TabRow(
                 tabs: tabs,
+                pinned: workspace.pinned,
                 activeId: workspace.activeId,
                 query: _query,
                 focused: focused,
@@ -391,6 +392,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
                           for (final (i, tab) in tabs.indexed)
                             if (_matches(i)) tab,
                         ],
+                  pinned: workspace.pinned,
                   activeId: workspace.activeId,
                   query: _query,
                   focused: focused,
@@ -420,16 +422,18 @@ class _SettingsButton extends ConsumerWidget {
 }
 
 /// Tabs side by side; the mouse wheel scrolls them, and the active tab is
-/// scrolled into view.
+/// scrolled into view. The pinned tabs ([_PinnedSplit]) stay at the start.
 class _TabRow extends ConsumerStatefulWidget {
   const _TabRow({
     required this.tabs,
+    required this.pinned,
     required this.activeId,
     required this.query,
     required this.focused,
   });
 
   final List<WorkspaceTab> tabs;
+  final Set<String> pinned;
   final String? activeId;
   final String query;
 
@@ -499,6 +503,24 @@ class _TabRowState extends ConsumerState<_TabRow> {
     final titles = {
       for (final tab in tabs) tab.id: tabTitle(context, ref, tab),
     };
+    final (:pinned, :rest) = _PinnedSplit.of(tabs, widget.pinned);
+    // Every tile is built, so any of them can be scrolled to.
+    Widget line(List<WorkspaceTab> tabs, {ScrollController? controller}) =>
+        SingleChildScrollView(
+          controller: controller,
+          scrollDirection: Axis.horizontal,
+          child: _TabLine(
+            axis: Axis.horizontal,
+            tabs: tabs,
+            keys: {
+              for (final tab in tabs)
+                tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
+            },
+            activeId: widget.activeId,
+            query: widget.query,
+            focused: widget.focused,
+          ),
+        );
     return SizedBox(
       height: UiFont.of(context).scale(34),
       child: Row(
@@ -506,27 +528,33 @@ class _TabRowState extends ConsumerState<_TabRow> {
           Expanded(
             child: Listener(
               onPointerSignal: _wheel,
-              child: Scrollbar(
-                controller: _scroll,
-                thickness: 3,
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context)
-                      .copyWith(scrollbars: false),
-                  // Every tile is built, so any of them can be scrolled to.
-                  child: SingleChildScrollView(
-                    controller: _scroll,
-                    scrollDirection: Axis.horizontal,
-                    child: _TabLine(
-                      axis: Axis.horizontal,
-                      tabs: tabs,
-                      keys: {
-                        for (final tab in tabs)
-                          tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
-                      },
-                      activeId: widget.activeId,
-                      query: widget.query,
-                      focused: widget.focused,
-                    ),
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    children: [
+                      if (pinned.isNotEmpty)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth:
+                                constraints.maxWidth * _PinnedSplit.maxShare,
+                          ),
+                          child: line(pinned),
+                        ),
+                      Expanded(
+                        child: _StuckLine(
+                          scroll: _scroll,
+                          axis: Axis.horizontal,
+                          shown: pinned.isNotEmpty,
+                          child: Scrollbar(
+                            controller: _scroll,
+                            thickness: 3,
+                            child: line(rest, controller: _scroll),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -554,12 +582,14 @@ class _TabRowState extends ConsumerState<_TabRow> {
 class _TabColumn extends StatefulWidget {
   const _TabColumn({
     required this.tabs,
+    required this.pinned,
     required this.activeId,
     required this.query,
     required this.focused,
   });
 
   final List<WorkspaceTab> tabs;
+  final Set<String> pinned;
   final String? activeId;
   final String query;
   final bool focused;
@@ -574,6 +604,13 @@ class _TabColumn extends StatefulWidget {
 
 class _TabColumnState extends State<_TabColumn> {
   final _keys = <String, GlobalKey>{};
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(_TabColumn old) {
@@ -610,22 +647,129 @@ class _TabColumnState extends State<_TabColumn> {
         ),
       );
     }
+    final (:pinned, :rest) = _PinnedSplit.of(tabs, widget.pinned);
     // Every tile is built, so any of them can be scrolled to.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: _TabColumn.padding),
-      child: _TabLine(
-        axis: Axis.vertical,
-        tabs: tabs,
-        keys: {
-          for (final tab in tabs)
-            tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
-        },
-        activeId: widget.activeId,
-        query: widget.query,
-        focused: widget.focused,
+    Widget line(List<WorkspaceTab> tabs, {ScrollController? controller}) =>
+        SingleChildScrollView(
+          controller: controller,
+          padding: const EdgeInsets.symmetric(horizontal: _TabColumn.padding),
+          child: _TabLine(
+            axis: Axis.vertical,
+            tabs: tabs,
+            keys: {
+              for (final tab in tabs)
+                tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
+            },
+            activeId: widget.activeId,
+            query: widget.query,
+            focused: widget.focused,
+          ),
+        );
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (pinned.isNotEmpty)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * _PinnedSplit.maxShare,
+              ),
+              child: line(pinned),
+            ),
+          Expanded(
+            child: _StuckLine(
+              scroll: _scroll,
+              axis: Axis.vertical,
+              shown: pinned.isNotEmpty,
+              child: line(rest, controller: _scroll),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// The line along the start edge of the scrolling tabs while they are
+/// scrolled, as under a tree's stuck rows: the pinned tabs before it stay
+/// while the others pass under it. It lies over the tabs, so they do not
+/// move when it shows.
+class _StuckLine extends StatelessWidget {
+  const _StuckLine({
+    required this.scroll,
+    required this.axis,
+    required this.shown,
+    required this.child,
+  });
+
+  final ScrollController scroll;
+  final Axis axis;
+
+  /// There are pinned tabs to stick.
+  final bool shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The same structure without pinned tabs: pinning the first one must
+    // not build the scrolling tabs again, which would lose their offset.
+    final vertical = axis == Axis.vertical;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        child,
+        Positioned(
+          left: 0,
+          top: 0,
+          right: vertical ? 0 : null,
+          bottom: vertical ? null : 0,
+          width: vertical ? null : 1,
+          height: vertical ? 1 : null,
+          child: IgnorePointer(
+            child: ListenableBuilder(
+              listenable: scroll,
+              builder: (context, _) => Visibility(
+                visible:
+                    shown &&
+                    // Revealing the first tab scrolls by up to its tile's
+                    // gap, which hides nothing.
+                    scroll.positions.any(
+                      (p) => p.hasPixels && p.pixels > _TabTile._gap,
+                    ),
+                child: ColoredBox(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The pinned tabs stay at the start of the tab row or column while the
+/// others scroll: they are a line of their own before the scrolling one.
+/// The workspace keeps them first and moves a tab only within its group
+/// ([WorkspaceNotifier.move]), so dragging stays within each line.
+abstract final class _PinnedSplit {
+  /// The most of the row's width (or the column's height) the pinned tabs
+  /// take; beyond it they scroll on their own, and the others stay in view.
+  static const maxShare = 0.6;
+
+  static ({List<WorkspaceTab> pinned, List<WorkspaceTab> rest}) of(
+    List<WorkspaceTab> tabs,
+    Set<String> pinned,
+  ) => (
+    pinned: [
+      for (final t in tabs)
+        if (pinned.contains(t.id)) t,
+    ],
+    rest: [
+      for (final t in tabs)
+        if (!pinned.contains(t.id)) t,
+    ],
+  );
 }
 
 /// Tiles one after another along [axis]; dragging a tile moves its tab.
