@@ -230,10 +230,11 @@ Under a console's editor are two tabs: **Database Output** and **History**.
 
 A table's definition is changed in a structure tab, the counterpart of DataGrip's Modify Table
 dialog. The tree's context menu opens it: Modify Table on a table, Modify Column on a column,
-Modify Index on an index. A tab is opened for the table or for one item of it, which it shows
-first and names in its title (`Modify orders`, `Modify orders.total`); the same target shows the
-same tab again, so several columns or tables can be edited side by side. The tab and its target
-are saved with the session.
+Modify Index on an index. A table has one structure tab (`Modify orders`), where all of its
+definition is changed:
+opening it again for another item shows the same tab with its pending changes and chooses that
+item, found by the name it was read with even when the changes renamed it. The tab and the item
+it was last opened for are saved with the session.
 
 The tab has three panes: the table's items in a tree (columns, keys, foreign keys, indexes,
 checks, triggers; added items are tinted as a success, changed ones as information), the chosen

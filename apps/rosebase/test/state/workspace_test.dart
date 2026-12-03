@@ -61,32 +61,33 @@ void main() {
     expect(state().tabs, hasLength(3));
   });
 
-  test('a structure tab opens once per table and target, and is restored '
-      'with its target', () {
+  test('a structure tab opens once per table, shown for the last target, '
+      'and is restored with it', () {
     const column = (kind: StructureKind.column, name: 'id');
     final table = workspace().openStructure(shop, 'orders');
+    workspace().openConsole(shop);
     final first = workspace().openStructure(shop, 'orders', target: column);
+    expect(first.id, table.id);
+    expect(first.target, column);
+    expect(state().activeId, table.id);
     final other = workspace().openStructure(
       shop,
       'orders',
       target: (kind: StructureKind.column, name: 'total'),
     );
-    expect({table.id, first.id, other.id}, hasLength(3));
-    expect(
-      workspace().openStructure(shop, 'orders', target: column).id,
-      first.id,
-    );
-    expect(state().activeId, first.id);
+    expect(other.id, table.id);
+    expect(workspace().openStructure(shop, 'orders').target, (
+      kind: StructureKind.column,
+      name: 'total',
+    ), reason: 'the table itself keeps the chosen item');
+    workspace().openStructure(shop, 'items');
+    expect(state().tabs.whereType<StructureTab>(), hasLength(2));
 
     container.dispose();
     container = newContainer();
     final restored = state().tabs.whereType<StructureTab>().toList();
-    expect(restored.map((t) => t.title), [
-      'orders',
-      'orders.id',
-      'orders.total',
-    ]);
-    expect(restored[1].target, column);
+    expect(restored.map((t) => t.title), ['orders', 'items']);
+    expect(restored.first.target, (kind: StructureKind.column, name: 'total'));
   });
 
   group('a table\'s query console', () {

@@ -3911,7 +3911,7 @@ void main() {
             name: 'name',
           )),
         );
-        expect(find.text('Modify people.name'), findsOneWidget);
+        expect(find.text('Modify people'), findsOneWidget);
         final view = find.byType(StructureView);
         expect(
           find.descendant(of: view, matching: find.text('No changes')),
@@ -3975,12 +3975,26 @@ void main() {
           findsOneWidget,
         );
 
-        // The same column's menu again shows the same tab.
-        await tester.tap(inTree('name'), buttons: kSecondaryButton);
+        // Another column's menu shows the same tab at that column, with
+        // the rename kept.
+        await tester.tap(inTree('id'), buttons: kSecondaryButton);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Modify Column…'));
         await tester.pumpAndSettle();
         expect(container.read(workspaceProvider).tabs, hasLength(2));
+        final editor = container.read(structureEditorProvider(tab!.id));
+        expect(editor.selected, (kind: StructureKind.column, index: 0));
+        expect(editor.statements, hasLength(1));
+
+        // The renamed column is chosen by the name it was read with.
+        await tester.tap(inTree('name'), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Modify Column…'));
+        await tester.pumpAndSettle();
+        expect(container.read(structureEditorProvider(tab.id)).selected, (
+          kind: StructureKind.column,
+          index: 1,
+        ));
       });
 
       testDesktop('a structure tab\'s tree keeps the table and the folder on '
