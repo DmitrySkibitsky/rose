@@ -302,7 +302,7 @@ A system configuration takes a release tag as a flake input:
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     rosebase = {
-      url = "github:rose-apps/rose/v0.1.0-alpha.1";
+      url = "github:DmitrySkibitsky/rose/v0.1.0-alpha.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -350,12 +350,12 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 ### Rulesets
 
 Two rulesets protect the default branch, `main`
-(`gh api repos/rose-apps/rose/rulesets`):
+(`gh api repos/DmitrySkibitsky/rose/rulesets`):
 
 - **main**: no direct pushes, no force pushes, no deletion, linear history, and a pull request is
   merged only when the **CI result** check passed. Nobody can bypass it, the owner included.
-- **main: only the owner merges**: nobody may update `main` except the owners of the `rose-apps`
-  organization, so only they can merge. The repository admin role does not grant this.
+- **main: only the owner merges**: nobody may update `main` except the repository admin role,
+  which in a personal repository only the owner has, so only the owner can merge.
 
 Linear history rules out merge commits: a pull request into `main` is merged with **Rebase** or
 **Squash**. Both copy the commits with new SHAs, so `alpha` is reset to `main` after its pull

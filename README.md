@@ -14,7 +14,7 @@
 
 | App | What it is | Status |
 |-----|------------|--------|
-| <img src="apps/rosebase/assets/app_icon.png" alt="" width="20" height="20"> [Rosebase](apps/rosebase/) | A database client with a data grid that stays smooth on result sets with hundreds of columns and millions of rows | Alpha, [released](https://github.com/rose-apps/rose/releases) |
+| <img src="apps/rosebase/assets/app_icon.png" alt="" width="20" height="20"> [Rosebase](apps/rosebase/) | A database client with a data grid that stays smooth on result sets with hundreds of columns and millions of rows | Alpha, [released](https://github.com/DmitrySkibitsky/rose/releases) |
 | [Rosegit](apps/rosegit/) | A git client | Started: the window and the shared frame, no repositories yet |
 
 ### Rosebase
@@ -52,7 +52,7 @@ targets take `APP` (`rosebase` by default).
 ## Install
 
 Each app is released on its own, tagged `<app>-v<version>`. Releases are on the
-[releases page](https://github.com/rose-apps/rose/releases) as a Linux x64 archive. On NixOS
+[releases page](https://github.com/DmitrySkibitsky/rose/releases) as a Linux x64 archive. On NixOS
 the flake provides Rosebase as a package and an overlay:
 [docs/development.md](docs/development.md#nix-package).
 
