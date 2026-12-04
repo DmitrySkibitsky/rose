@@ -24,6 +24,13 @@ Enter picks, Escape or a click outside closes. Rows are `UiFont.scale(28)` high 
 text size, the chosen value ticked, and the list as wide as its longest item. The schema
 picker, which ticks several values, is framed the same way.
 
+Every item of a context menu has an icon (`Choice.leading`: 16 pixels, `onSurfaceVariant`), and
+so does every item of a menu of actions opened from a button: the icons make the actions quick
+to tell apart. An action that opens a
+tab takes the icon that tab shows (`Icons.terminal` for a console, `Icons.table_chart_outlined`
+for a table's data, `Icons.edit_note` for a structure tab). Lists of values are left without:
+formats, column names, a field's suggestions, a setting's options.
+
 Completion lists (`CompletionList`: the SQL editor, the WHERE and ORDER BY fields) are built
 from the same `ChoicePanel` and `ChoiceRow`, with the typed part of the word marked, but are
 not a route: the keyboard stays in the text, which keeps taking keys while the list is open.
