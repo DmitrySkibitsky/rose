@@ -4049,6 +4049,36 @@ void main() {
         expect(isSelected('shop.sqlite'), isFalse);
       });
 
+      testDesktop('every item of the tree\'s menus has an icon', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(treeExpanders().first);
+          await tester.pumpAndSettle();
+        }
+        for (final (row, item) in [
+          ('shop.sqlite', 'Refresh'),
+          ('people', 'Open data'),
+          ('name', 'Modify Column…'),
+        ]) {
+          await tester.tap(inTree(row), buttons: kSecondaryButton);
+          await tester.pumpAndSettle();
+          expect(find.text(item), findsOneWidget, reason: row);
+          final choices = tester.widgetList<ChoiceRow>(find.byType(ChoiceRow));
+          expect(choices, isNotEmpty);
+          for (final choice in choices) {
+            expect(
+              choice.leading,
+              isA<Icon>(),
+              reason: '$row: ${choice.label}',
+            );
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
+      });
+
       testDesktop('a column\'s menu opens its table\'s structure at the '
           'column, whose rename shows as a statement', (tester) async {
         fake.structures = const {

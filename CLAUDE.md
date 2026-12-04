@@ -116,8 +116,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
 - Every drop-down, popup or context menu is a `showChoiceMenu` (`MenuButton`, `SelectBox`,
   `SelectField` in `packages/rose_ui/lib/choice_menu.dart`), never `PopupMenuButton`,
-  `DropdownButton` or `showMenu`: it opens under its widget and searches as the user types
-  (`docs/architecture/004-interface.md#visual-style`).
+  `DropdownButton` or `showMenu`: it opens under its widget and searches as the user types.
+  Every item of a context menu, or of any menu of actions, has an icon (`Choice.leading`); lists
+  of values do not (`docs/architecture/004-interface.md#visual-style`).
 - Every error, warning or notice the user is shown is an `Alert`
   (`packages/rose_ui/lib/alert.dart`): in place, `dense` in a list row, or `showAlert` instead of
   a plain `SnackBar`; never text in the error colour

@@ -224,6 +224,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           Choice(
             item,
             item.label(context.l10n),
+            leading: Icon(
+              item.icon,
+              size: 16,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             alsoMatches: item.label(englishStrings),
           ),
       ],
@@ -688,6 +693,8 @@ class _SchemaCount extends StatelessWidget {
 /// An item of a context menu.
 abstract interface class _MenuAction {
   String label(AppLocalizations l);
+
+  IconData get icon;
 }
 
 enum _ProfileAction implements _MenuAction {
@@ -705,6 +712,15 @@ enum _ProfileAction implements _MenuAction {
     rename => l.actionRename,
     remove => l.actionRemove,
   };
+
+  @override
+  IconData get icon => switch (this) {
+    console => Icons.terminal,
+    refresh => Icons.refresh,
+    edit => Icons.tune,
+    rename => Icons.drive_file_rename_outline,
+    remove => Icons.delete_outline,
+  };
 }
 
 enum _ObjectAction implements _MenuAction {
@@ -718,6 +734,14 @@ enum _ObjectAction implements _MenuAction {
     modify => l.actionModifyTable,
     console => l.actionOpenConsole,
   };
+
+  /// As the tabs they open show.
+  @override
+  IconData get icon => switch (this) {
+    data => Icons.table_chart_outlined,
+    modify => Icons.edit_note,
+    console => Icons.terminal,
+  };
 }
 
 enum _ItemAction implements _MenuAction {
@@ -728,6 +752,12 @@ enum _ItemAction implements _MenuAction {
   String label(AppLocalizations l) => switch (this) {
     modifyColumn => l.actionModifyColumn,
     modifyIndex => l.actionModifyIndex,
+  };
+
+  /// As the structure tab shows.
+  @override
+  IconData get icon => switch (this) {
+    modifyColumn || modifyIndex => Icons.edit_note,
   };
 }
 
