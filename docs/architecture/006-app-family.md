@@ -11,7 +11,7 @@ repositories) is its own.
 
 ## Repository: one pub workspace
 
-The family lives in one repository, [rose-apps/rose](https://github.com/rose-apps/rose), named
+The family lives in one repository, [DmitrySkibitsky/rose](https://github.com/DmitrySkibitsky/rose), named
 after the family rather than one app, as a Dart pub workspace (`workspace:` in the root
 `pubspec.yaml`, `resolution: workspace` in each package):
 
