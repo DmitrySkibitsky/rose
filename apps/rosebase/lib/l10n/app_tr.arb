@@ -329,6 +329,8 @@
   "truncateCascade": "CASCADE: ona başvuran tabloların tüm satırlarını da sil",
   "dropConfirm": "Sil",
   "truncateConfirm": "Boşalt",
+  "removeSourceTitle": "{name} kaldırılsın mı?",
+  "removeSourceWarning": "Veri kaynağı, bağlantı ayarları ve kayıtlı parolasıyla birlikte listeden kaldırılır. Veritabanının kendisi değişmez.",
   "structureTabTitle": "Değiştir: {name}",
   "structureFolderColumns": "sütunlar",
   "structureFolderKeys": "anahtarlar",

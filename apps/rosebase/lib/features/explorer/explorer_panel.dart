@@ -5,6 +5,7 @@ import 'package:rose_shell/app_version.dart';
 import 'package:rose_ui/alert.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/confirm_dialog.dart';
 import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/tree_view.dart';
@@ -167,9 +168,22 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           ref.read(profilesProvider.notifier).rename(profile.id, name);
         }
       case _ProfileAction.remove:
-        ref.read(profilesProvider.notifier).remove(profile.id);
+        await _removeProfile(profile);
     }
   }
+
+  Future<void> _removeProfile(ConnectionProfile profile) => showDialog<void>(
+    context: context,
+    builder: (context) => ConfirmDialog(
+      title: context.l10n.removeSourceTitle(profile.name),
+      warning: context.l10n.removeSourceWarning,
+      confirmLabel: context.l10n.actionRemove,
+      onConfirm: () {
+        ref.read(profilesProvider.notifier).remove(profile.id);
+        Navigator.of(context).pop();
+      },
+    ),
+  );
 
   Future<void> _schemaMenu(
     Offset at,

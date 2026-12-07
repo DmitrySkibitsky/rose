@@ -1192,6 +1192,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get truncateConfirm => 'Очистить';
 
   @override
+  String removeSourceTitle(String name) {
+    return 'Убрать $name?';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      'Источник данных будет убран из списка вместе с настройками подключения и сохранённым паролем. Сама база данных не изменится.';
+
+  @override
   String structureTabTitle(String name) {
     return 'Изменение $name';
   }

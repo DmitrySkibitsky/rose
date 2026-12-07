@@ -1129,6 +1129,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get truncateConfirm => '清空';
 
   @override
+  String removeSourceTitle(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String get removeSourceWarning => '数据源及其连接设置和保存的密码将从列表中移除。数据库本身不会改变。';
+
+  @override
   String structureTabTitle(String name) {
     return '修改 $name';
   }

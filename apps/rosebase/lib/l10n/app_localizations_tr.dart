@@ -1176,6 +1176,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get truncateConfirm => 'Boşalt';
 
   @override
+  String removeSourceTitle(String name) {
+    return '$name kaldırılsın mı?';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      'Veri kaynağı, bağlantı ayarları ve kayıtlı parolasıyla birlikte listeden kaldırılır. Veritabanının kendisi değişmez.';
+
+  @override
   String structureTabTitle(String name) {
     return 'Değiştir: $name';
   }

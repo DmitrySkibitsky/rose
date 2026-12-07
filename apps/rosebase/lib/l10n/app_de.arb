@@ -329,6 +329,8 @@
   "truncateCascade": "CASCADE: auch alle Zeilen der Tabellen löschen, die darauf verweisen",
   "dropConfirm": "Löschen",
   "truncateConfirm": "Leeren",
+  "removeSourceTitle": "{name} entfernen?",
+  "removeSourceWarning": "Die Datenquelle wird mit Verbindungseinstellungen und gespeichertem Passwort aus der Liste entfernt. Die Datenbank selbst bleibt unverändert.",
   "structureTabTitle": "{name} ändern",
   "structureFolderColumns": "spalten",
   "structureFolderKeys": "schlüssel",

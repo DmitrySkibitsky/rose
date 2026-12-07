@@ -1138,6 +1138,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get truncateConfirm => '全行を削除';
 
   @override
+  String removeSourceTitle(String name) {
+    return '$name を削除しますか？';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      'データソースが、接続設定と保存されたパスワードとともに一覧から削除されます。データベース自体は変更されません。';
+
+  @override
   String structureTabTitle(String name) {
     return '$name の変更';
   }

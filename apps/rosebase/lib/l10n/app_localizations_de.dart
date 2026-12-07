@@ -1190,6 +1190,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get truncateConfirm => 'Leeren';
 
   @override
+  String removeSourceTitle(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      'Die Datenquelle wird mit Verbindungseinstellungen und gespeichertem Passwort aus der Liste entfernt. Die Datenbank selbst bleibt unverändert.';
+
+  @override
   String structureTabTitle(String name) {
     return '$name ändern';
   }

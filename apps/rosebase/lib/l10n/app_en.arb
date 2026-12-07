@@ -1002,6 +1002,15 @@
   "@truncateConfirm": {
     "description": "Button that deletes all rows of the table."
   },
+  "removeSourceTitle": "Remove {name}?",
+  "@removeSourceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeSourceWarning": "The data source is removed from the list with its connection settings and saved password. The database itself is not changed.",
   "structureTabTitle": "Modify {name}",
   "@structureTabTitle": {
     "description": "Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.",

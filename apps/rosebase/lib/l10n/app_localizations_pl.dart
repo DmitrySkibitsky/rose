@@ -1187,6 +1187,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get truncateConfirm => 'Opróżnij';
 
   @override
+  String removeSourceTitle(String name) {
+    return 'Usunąć $name?';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      'Źródło danych zostanie usunięte z listy wraz z ustawieniami połączenia i zapisanym hasłem. Sama baza danych się nie zmieni.';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modyfikacja $name';
   }

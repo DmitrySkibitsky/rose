@@ -1188,6 +1188,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get truncateConfirm => 'Vider';
 
   @override
+  String removeSourceTitle(String name) {
+    return 'Retirer $name ?';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      'La source de données est retirée de la liste avec ses paramètres de connexion et son mot de passe enregistré. La base de données elle-même n’est pas modifiée.';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modifier $name';
   }

@@ -329,6 +329,8 @@
   "truncateCascade": "CASCADE : supprimer aussi toutes les lignes des tables qui y font référence",
   "dropConfirm": "Supprimer",
   "truncateConfirm": "Vider",
+  "removeSourceTitle": "Retirer {name} ?",
+  "removeSourceWarning": "La source de données est retirée de la liste avec ses paramètres de connexion et son mot de passe enregistré. La base de données elle-même n’est pas modifiée.",
   "structureTabTitle": "Modifier {name}",
   "structureFolderColumns": "colonnes",
   "structureFolderKeys": "clés",

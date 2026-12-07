@@ -1140,6 +1140,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get truncateConfirm => '비우기';
 
   @override
+  String removeSourceTitle(String name) {
+    return '$name을(를) 제거할까요?';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      '데이터 소스가 연결 설정 및 저장된 비밀번호와 함께 목록에서 제거됩니다. 데이터베이스 자체는 변경되지 않습니다.';
+
+  @override
   String structureTabTitle(String name) {
     return '$name 수정';
   }
