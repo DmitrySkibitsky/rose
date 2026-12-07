@@ -1,6 +1,7 @@
 {
   "@@locale": "pl",
   "search": "Szukaj",
+  "cancel": "Anuluj",
   "nothingFound": "Nic nie znaleziono",
   "numberSmaller": "Mniej",
   "numberLarger": "Więcej",

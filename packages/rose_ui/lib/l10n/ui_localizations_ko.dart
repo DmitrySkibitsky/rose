@@ -13,6 +13,9 @@ class UiLocalizationsKo extends UiLocalizations {
   String get search => '검색';
 
   @override
+  String get cancel => '취소';
+
+  @override
   String get nothingFound => '찾은 항목 없음';
 
   @override

@@ -13,6 +13,9 @@ class UiLocalizationsZh extends UiLocalizations {
   String get search => '搜索';
 
   @override
+  String get cancel => '取消';
+
+  @override
   String get nothingFound => '未找到任何内容';
 
   @override

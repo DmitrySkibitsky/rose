@@ -123,6 +123,10 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   (`packages/rose_ui/lib/alert.dart`): in place, `dense` in a list row, or `showAlert` instead of
   a plain `SnackBar`; never text in the error colour
   (`docs/architecture/004-interface.md#visual-style`).
+- Everything that cannot be undone is confirmed in a `ConfirmDialog`
+  (`packages/rose_ui/lib/confirm_dialog.dart`), never in an `AlertDialog` of its own: Cancel has
+  the keyboard, and the dialog stays while the work runs
+  (`docs/architecture/004-interface.md#visual-style`).
 - Every pane is a `Panel` (`packages/rose_ui/lib/panel.dart`): header band, line, body with
   `Panel.inset`. Build new panes and toolbars from it instead of setting heights and paddings
   by hand, so that lines and first items of neighbouring panes stay level

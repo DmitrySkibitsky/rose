@@ -1,6 +1,7 @@
 {
   "@@locale": "it",
   "search": "Cerca",
+  "cancel": "Annulla",
   "nothingFound": "Nessun risultato",
   "numberSmaller": "Diminuisci",
   "numberLarger": "Aumenta",

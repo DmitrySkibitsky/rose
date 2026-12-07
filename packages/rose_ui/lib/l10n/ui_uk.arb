@@ -1,6 +1,7 @@
 {
   "@@locale": "uk",
   "search": "Пошук",
+  "cancel": "Скасувати",
   "nothingFound": "Нічого не знайдено",
   "numberSmaller": "Менше",
   "numberLarger": "Більше",

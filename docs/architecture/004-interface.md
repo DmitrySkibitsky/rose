@@ -54,6 +54,13 @@ snack bar is one too, floating at the bottom (`showAlert`). Coloured text alone 
 report a failure, except where a field or a mark shows its own state (a search without
 matches, an invalid date, a failed statement's gutter mark, the history's status line).
 
+What cannot be undone is asked about in a `ConfirmDialog` (`packages/rose_ui/lib/confirm_dialog.dart`):
+the question in the title, what is lost as a warning `Alert`, then what the app adds (the exact
+statement, options), and a button in the error colour named after the action. Cancel has the
+keyboard, so Enter pressed out of habit deletes nothing. While the action runs the dialog cannot be
+closed and Cancel stops it; a failure is shown in the dialog. Changes that wait for Execute or Submit
+need none.
+
 Every pane of the workspace is a `Panel` (`packages/rose_ui/lib/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
 edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'

@@ -126,6 +126,12 @@ abstract class UiLocalizations {
   /// **'Search'**
   String get search;
 
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
   /// No description provided for @nothingFound.
   ///
   /// In en, this message translates to:

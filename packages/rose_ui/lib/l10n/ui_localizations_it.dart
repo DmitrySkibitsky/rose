@@ -13,6 +13,9 @@ class UiLocalizationsIt extends UiLocalizations {
   String get search => 'Cerca';
 
   @override
+  String get cancel => 'Annulla';
+
+  @override
   String get nothingFound => 'Nessun risultato';
 
   @override

@@ -13,6 +13,9 @@ class UiLocalizationsUk extends UiLocalizations {
   String get search => 'Пошук';
 
   @override
+  String get cancel => 'Скасувати';
+
+  @override
   String get nothingFound => 'Нічого не знайдено';
 
   @override

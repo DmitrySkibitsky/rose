@@ -1,6 +1,7 @@
 {
   "@@locale": "ko",
   "search": "검색",
+  "cancel": "취소",
   "nothingFound": "찾은 항목 없음",
   "numberSmaller": "줄이기",
   "numberLarger": "늘리기",

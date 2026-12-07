@@ -13,6 +13,9 @@ class UiLocalizationsJa extends UiLocalizations {
   String get search => '検索';
 
   @override
+  String get cancel => 'キャンセル';
+
+  @override
   String get nothingFound => '見つかりません';
 
   @override

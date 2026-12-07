@@ -1,6 +1,7 @@
 {
   "@@locale": "ru",
   "search": "Поиск",
+  "cancel": "Отмена",
   "nothingFound": "Ничего не найдено",
   "numberSmaller": "Меньше",
   "numberLarger": "Больше",
