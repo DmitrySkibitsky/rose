@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -13,7 +14,7 @@ import 'ui_strings.dart';
 /// An item of a [showChoiceMenu] list.
 class Choice<T> {
   const Choice(
-    this.value,
+    T value,
     this.label, {
     this.leading,
     this.detail,
@@ -21,9 +22,31 @@ class Choice<T> {
     this.alsoMatches = '',
     this.enabled = true,
     this.startsGroup = false,
-  });
+  }) : _value = value,
+       children = const [];
 
-  final T value;
+  /// An item that is not picked itself but opens [children] beside it. A
+  /// submenu holds no submenus.
+  const Choice.submenu(
+    this.label, {
+    required this.children,
+    this.leading,
+    this.alsoMatches = '',
+    this.startsGroup = false,
+  }) : _value = null,
+       detail = null,
+       labelStyle = null,
+       enabled = true;
+
+  final T? _value;
+
+  /// Not to be read from a submenu, which has none.
+  T get value => _value as T;
+
+  /// The items of a submenu; empty for an item that is picked.
+  final List<Choice<T>> children;
+
+  bool get isSubmenu => children.isNotEmpty;
 
   /// The item's text, which typing searches and marks.
   final String label;
@@ -53,6 +76,10 @@ class Choice<T> {
 /// narrows the list, Up and Down move, Enter picks, Escape or a click
 /// outside closes. [selected] is ticked and highlighted first.
 ///
+/// A submenu ([Choice.submenu]) opens under the pointer, on a click, Enter
+/// or Right; Left or Escape closes it. The search finds its items too and
+/// lists them in its place.
+///
 /// Returns the picked choice, or null when the list was closed.
 Future<Choice<T>?> showChoiceMenu<T>(
   BuildContext context, {
@@ -62,6 +89,7 @@ Future<Choice<T>?> showChoiceMenu<T>(
   String? searchHint,
   String? emptyMessage,
 }) {
+  assert(choices.every((c) => c.children.every((child) => !child.isSubmenu)));
   final navigator = Navigator.of(context);
   // In the overlay's coordinates: the interface scale sits between the
   // screen and the navigator.
@@ -142,6 +170,7 @@ class ChoiceRow extends StatelessWidget {
     this.detail,
     this.labelStyle,
     this.enabled = true,
+    this.submenu = false,
   });
 
   final String label;
@@ -161,6 +190,11 @@ class ChoiceRow extends StatelessWidget {
   /// Merged into the label's style.
   final TextStyle? labelStyle;
   final bool enabled;
+
+  /// Ends with an arrow: the item opens a submenu.
+  final bool submenu;
+
+  static const _arrowSize = 16.0;
 
   static TextStyle? _label(BuildContext context) =>
       Theme.of(context).textTheme.bodyMedium;
@@ -202,6 +236,7 @@ class ChoiceRow extends StatelessWidget {
       if (row.detail case final detail?) w += 12 + measure(detail, muted);
       if (row.leading != null) w += ui.scale(28);
       if (row.chosen != null) w += ui.scale(22);
+      if (row.submenu) w += 12 + _arrowSize;
       widest = math.max(widest, w);
     }
     // The paddings of the row and of the list, and a scrollbar.
@@ -254,6 +289,14 @@ class ChoiceRow extends StatelessWidget {
               if (detail case final detail?) ...[
                 const SizedBox(width: 12),
                 Text(detail, style: _muted(context)),
+              ],
+              if (submenu) ...[
+                const SizedBox(width: 12),
+                Icon(
+                  Icons.chevron_right,
+                  size: _arrowSize,
+                  color: colors.onSurfaceVariant,
+                ),
               ],
             ],
           ),
@@ -335,6 +378,48 @@ class _Placement extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap || old.downwards != downwards;
 }
 
+/// Beside the [row] that opens it, its first item level with the row: on
+/// the right, or on the left where the right has no room.
+class _SubmenuPlacement extends SingleChildLayoutDelegate {
+  _SubmenuPlacement(this.row, {required this.gap});
+
+  final Rect row;
+  final double gap;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen().deflate(EdgeInsets.all(gap));
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    const padding = ChoiceMetrics.padding;
+    final right = row.right + padding;
+    final left = row.left - padding - child.width;
+    final lastLeft = size.width - child.width - gap;
+    return Offset(
+      right <= lastLeft || left < 0 ? math.min(right, lastLeft) : left,
+      math.max(
+        gap,
+        math.min(row.top - padding, size.height - child.height - gap),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_SubmenuPlacement old) =>
+      old.row != row || old.gap != gap;
+}
+
+/// A choice the list shows: with the positions the query marks in its
+/// label and, when the search found it in a submenu, that submenu.
+class _Shown<T> {
+  const _Shown(this.choice, {this.marks = const [], this.parent});
+
+  final Choice<T> choice;
+  final List<int> marks;
+  final Choice<T>? parent;
+}
+
 class _ChoiceList<T> extends StatefulWidget {
   const _ChoiceList({
     required this.choices,
@@ -360,11 +445,30 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
   final _query = TextEditingController();
   final _scroll = GlidingScrollController();
 
-  /// The shown choices with the positions the query marks in their labels.
-  late List<(Choice<T>, List<int>)> _shown = _filter();
+  final _submenuScroll = GlidingScrollController();
+
+  late List<_Shown<T>> _shown = _filter();
 
   /// The item Enter picks, an index into [_shown].
   late int _highlight = _initialHighlight();
+
+  /// The open submenu, an index into [_shown].
+  int? _open;
+
+  /// The item of the open submenu Enter picks; null while the keyboard is
+  /// in the list itself, as after the pointer opened the submenu.
+  int? _submenuHighlight;
+
+  final _portals = <Choice<T>, OverlayPortalController>{};
+
+  /// Opens or closes a submenu after the pointer rested on an item.
+  Timer? _hover;
+
+  static const _openDelay = Duration(milliseconds: 150);
+
+  /// Longer: on its way into the open submenu the pointer crosses other
+  /// items.
+  static const _leaveDelay = Duration(milliseconds: 300);
 
   @override
   void initState() {
@@ -374,85 +478,168 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
 
   @override
   void dispose() {
+    _hover?.cancel();
     _query.dispose();
     _scroll.dispose();
+    _submenuScroll.dispose();
     super.dispose();
   }
 
-  List<(Choice<T>, List<int>)> _filter() {
+  List<_Shown<T>> _filter() {
     final query = _query.text.trim();
+    if (query.isEmpty) return [for (final c in widget.choices) _Shown(c)];
     return [
-      for (final c in widget.choices)
-        if (_match(query, c) case final marks?) (c, marks),
+      for (final found in _pickable())
+        if (_match(query, found) case final marks?)
+          _Shown(found.choice, marks: marks, parent: found.parent),
     ];
   }
 
-  static List<int>? _match(String query, Choice<Object?> c) {
-    if (query.isEmpty) return const [];
+  /// Every choice that can be picked, those of submenus included.
+  Iterable<_Shown<T>> _pickable() sync* {
+    for (final c in widget.choices) {
+      if (c.isSubmenu) {
+        yield* c.children.map((child) => _Shown(child, parent: c));
+      } else {
+        yield _Shown(c);
+      }
+    }
+  }
+
+  static List<int>? _match(String query, _Shown<Object?> item) {
+    final c = item.choice;
     final words = query.toLowerCase().split(RegExp(r'\s+'));
-    final text = '${c.label} ${c.detail ?? ''} ${c.alsoMatches}'.toLowerCase();
+    final text = [
+      c.label,
+      ?c.detail,
+      c.alsoMatches,
+      ?item.parent?.label,
+      ?item.parent?.alsoMatches,
+    ].join(' ').toLowerCase();
     if (words.every(text.contains)) {
       return fuzzyMatch(query, c.label) ?? const [];
     }
     return fuzzyMatch(query, c.label);
   }
 
+  bool _isSelected(Choice<T> c) => !c.isSubmenu && c.value == widget.selected;
+
   int _initialHighlight() {
     final chosen = _shown.indexWhere(
-      (e) => e.$1.enabled && e.$1.value == widget.selected,
+      (e) => e.choice.enabled && _isSelected(e.choice),
     );
-    if (chosen >= 0) return chosen;
-    return math.max(0, _shown.indexWhere((e) => e.$1.enabled));
+    return chosen >= 0 ? chosen : _firstEnabled(_shown);
   }
+
+  static int _firstEnabled(List<_Shown<Object?>> items) =>
+      math.max(0, items.indexWhere((e) => e.choice.enabled));
 
   double get _itemHeight => UiFont.of(context).scale(ChoiceMetrics.itemHeight);
 
-  bool _separated(int index) =>
-      index > 0 && _shown[index].$1.startsGroup && _query.text.trim().isEmpty;
+  bool _separated(List<_Shown<T>> items, int index) =>
+      index > 0 &&
+      items[index].choice.startsGroup &&
+      _query.text.trim().isEmpty;
 
-  /// Where item [index] starts in the list, its separator left out.
-  double _topOf(int index) {
+  /// Where item [index] starts in its list, its separator left out.
+  double _topOf(List<_Shown<T>> items, int index) {
     final separator = UiFont.of(context).scale(ChoiceMetrics.separatorHeight);
     var top = 0.0;
-    for (var i = 0; i <= index && i < _shown.length; i++) {
-      if (_separated(i)) top += separator;
+    for (var i = 0; i <= index && i < items.length; i++) {
+      if (_separated(items, i)) top += separator;
       if (i < index) top += _itemHeight;
     }
     return top;
   }
 
-  void _onQuery() => setState(() {
-    _shown = _filter();
-    _highlight = math.max(0, _shown.indexWhere((e) => e.$1.enabled));
-    if (_scroll.hasClients) _scroll.jumpTo(0);
-  });
+  void _onQuery() {
+    _closeSubmenu();
+    setState(() {
+      _shown = _filter();
+      _highlight = _firstEnabled(_shown);
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
+
+  List<_Shown<T>> get _submenuItems => switch (_open) {
+    final open? => [for (final c in _shown[open].choice.children) _Shown(c)],
+    null => const [],
+  };
+
+  /// Shows the submenu of item [index]; [enter] gives it the keyboard.
+  void _openSubmenu(int index, {bool enter = false}) {
+    _hover?.cancel();
+    if (_open != index) _closeSubmenu();
+    setState(() {
+      _open = _highlight = index;
+      if (enter) _submenuHighlight = _firstEnabled(_submenuItems);
+    });
+    _portalOf(_shown[index].choice).show();
+  }
+
+  void _closeSubmenu() {
+    _hover?.cancel();
+    final open = _open;
+    if (open == null) return;
+    _portalOf(_shown[open].choice).hide();
+    setState(() => _open = _submenuHighlight = null);
+  }
+
+  OverlayPortalController _portalOf(Choice<T> choice) =>
+      _portals.putIfAbsent(choice, OverlayPortalController.new);
+
+  void _pointerOver(int index) {
+    _hover?.cancel();
+    if (index == _open) return;
+    final delay = _open == null ? _openDelay : _leaveDelay;
+    if (_shown[index].choice.isSubmenu) {
+      _hover = Timer(delay, () => _openSubmenu(index));
+    } else if (_open != null) {
+      _hover = Timer(delay, _closeSubmenu);
+    }
+  }
 
   void _move(int by) {
-    if (_shown.isEmpty) return;
-    var next = _highlight;
+    if (_submenuHighlight case final highlight?) {
+      final next = _moved(_submenuItems, highlight, by);
+      setState(() => _submenuHighlight = next);
+    } else {
+      _closeSubmenu();
+      setState(() => _highlight = _moved(_shown, _highlight, by));
+    }
+    _reveal();
+  }
+
+  /// [by] items from [from], over disabled ones, to the last enabled one in
+  /// reach.
+  static int _moved(List<_Shown<Object?>> items, int from, int by) {
+    var next = from;
     var left = by.abs();
     final step = by.sign;
-    // Over disabled items, to the last enabled one in reach.
-    for (var i = _highlight + step; i >= 0 && i < _shown.length; i += step) {
-      if (_shown[i].$1.enabled) {
+    for (var i = from + step; i >= 0 && i < items.length; i += step) {
+      if (items[i].choice.enabled) {
         next = i;
         if (--left == 0) break;
       }
     }
-    setState(() => _highlight = next);
-    _reveal();
+    return next;
   }
 
   /// Scrolls the highlighted item into view.
   void _reveal() {
-    if (!mounted || !_scroll.hasClients) return;
-    final top = _topOf(_highlight);
-    final position = _scroll.position;
+    if (!mounted) return;
+    final (items, index, scroll) = switch (_submenuHighlight) {
+      final highlight? => (_submenuItems, highlight, _submenuScroll),
+      null => (_shown, _highlight, _scroll),
+    };
+    if (!scroll.hasClients) return;
+    final top = _topOf(items, index);
+    final position = scroll.position;
     final view = position.viewportDimension;
     if (top < position.pixels) {
-      _scroll.jumpTo(top);
+      scroll.jumpTo(top);
     } else if (top + _itemHeight > position.pixels + view) {
-      _scroll.jumpTo(
+      scroll.jumpTo(
         math.min(top + _itemHeight - view, position.maxScrollExtent),
       );
     }
@@ -472,6 +659,19 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
     if (choice.enabled) _close(choice);
   }
 
+  bool get _onSubmenu =>
+      _highlight < _shown.length && _shown[_highlight].choice.isSubmenu;
+
+  void _enter() {
+    if (_submenuHighlight case final highlight?) {
+      _pick(_submenuItems[highlight].choice);
+    } else if (_onSubmenu) {
+      _openSubmenu(_highlight, enter: true);
+    } else if (_highlight < _shown.length) {
+      _pick(_shown[_highlight].choice);
+    }
+  }
+
   KeyEventResult _key(FocusNode _, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     switch (event.logicalKey) {
@@ -483,28 +683,104 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
         _move(10);
       case LogicalKeyboardKey.pageUp:
         _move(-10);
+      case LogicalKeyboardKey.arrowRight when _onSubmenu:
+        if (_submenuHighlight == null) _openSubmenu(_highlight, enter: true);
+      case LogicalKeyboardKey.arrowLeft when _open != null:
+        _closeSubmenu();
       case LogicalKeyboardKey.escape:
-        _close();
+        _open == null ? _close() : _closeSubmenu();
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
-        if (_highlight < _shown.length) _pick(_shown[_highlight].$1);
+        // A held Enter that opened a submenu must not pick in it.
+        if (event is KeyDownEvent) _enter();
       default:
         return KeyEventResult.ignored;
     }
     return KeyEventResult.handled;
   }
 
-  ChoiceRow _row((Choice<T>, List<int>) entry, {required bool highlighted}) {
-    final (choice, marks) = entry;
+  ChoiceRow _row(_Shown<T> item, {bool highlighted = false, int? index}) {
+    final choice = item.choice;
+    final detail = [?item.parent?.label, ?choice.detail].join('  ');
     return ChoiceRow(
       label: choice.label,
-      marks: marks,
+      marks: item.marks,
       highlighted: highlighted,
-      onTap: () => _pick(choice),
-      chosen: choice.value == widget.selected,
+      onTap: () => choice.isSubmenu ? _openSubmenu(index!) : _pick(choice),
+      chosen: _isSelected(choice),
       leading: choice.leading,
-      detail: choice.detail,
+      detail: detail.isEmpty ? null : detail,
       labelStyle: choice.labelStyle,
       enabled: choice.enabled,
+      submenu: choice.isSubmenu,
+    );
+  }
+
+  /// [row] of [items] at its height, under the line that starts its group.
+  Widget _spaced(List<_Shown<T>> items, int index, Widget row) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (_separated(items, index))
+        Divider(
+          height: UiFont.of(context).scale(ChoiceMetrics.separatorHeight),
+          thickness: 1,
+          indent: 6,
+          endIndent: 6,
+        ),
+      SizedBox(height: _itemHeight, child: row),
+    ],
+  );
+
+  Widget _listRow(int index) {
+    final item = _shown[index];
+    final row = MouseRegion(
+      onEnter: (_) => _pointerOver(index),
+      onExit: (_) => _hover?.cancel(),
+      child: _row(
+        item,
+        index: index,
+        highlighted: index == _highlight && _submenuHighlight == null,
+      ),
+    );
+    if (!item.choice.isSubmenu) return row;
+    return OverlayPortal.overlayChildLayoutBuilder(
+      controller: _portalOf(item.choice),
+      overlayChildBuilder: (context, info) => CustomSingleChildLayout(
+        delegate: _SubmenuPlacement(
+          MatrixUtils.transformRect(
+            info.childPaintTransform,
+            Offset.zero & info.childSize,
+          ),
+          gap: UiFont.of(context).scale(ChoiceMetrics.gap),
+        ),
+        child: _submenu(context),
+      ),
+      child: row,
+    );
+  }
+
+  Widget _submenu(BuildContext context) {
+    final items = _submenuItems;
+    return MouseRegion(
+      onEnter: (_) => _hover?.cancel(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: ChoiceRow.listWidth(context, items.map(_row)),
+          maxHeight: UiFont.of(context).scale(ChoiceMetrics.maxHeight),
+        ),
+        child: ChoicePanel(
+          child: ListView.builder(
+            controller: _submenuScroll,
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(ChoiceMetrics.padding),
+            itemCount: items.length,
+            itemBuilder: (_, i) => _spaced(
+              items,
+              i,
+              _row(items[i], highlighted: i == _submenuHighlight),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -515,7 +791,9 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
     // Every choice, not only the shown ones: the list keeps its width
     // while the search narrows it.
     final width = ChoiceRow.listWidth(context, [
-      for (final c in widget.choices) _row((c, const []), highlighted: false),
+      for (final c in widget.choices) _row(_Shown(c)),
+      for (final item in _pickable())
+        if (item.parent != null) _row(item),
     ], minWidth: widget.anchorWidth);
     const padding = ChoiceMetrics.padding;
     return ConstrainedBox(
@@ -536,10 +814,13 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
                     autofocus: true,
                     style: labelStyle,
                     onChanged: (_) => _onQuery(),
+                    // A click that opens a submenu and Enter on one leave
+                    // the keyboard here.
+                    onTapOutside: (_) {},
+                    onEditingComplete: () {},
+                    // With a submenu open, the key has already been handled.
                     onSubmitted: (_) {
-                      if (_highlight < _shown.length) {
-                        _pick(_shown[_highlight].$1);
-                      }
+                      if (_open == null) _enter();
                     },
                     decoration: InputDecoration(
                       isDense: true,
@@ -577,23 +858,7 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
                       padding,
                     ),
                     itemCount: _shown.length,
-                    itemBuilder: (context, i) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_separated(i))
-                          Divider(
-                            height: UiFont.of(context)
-                                .scale(ChoiceMetrics.separatorHeight),
-                            thickness: 1,
-                            indent: 6,
-                            endIndent: 6,
-                          ),
-                        SizedBox(
-                          height: _itemHeight,
-                          child: _row(_shown[i], highlighted: i == _highlight),
-                        ),
-                      ],
-                    ),
+                    itemBuilder: (_, i) => _spaced(_shown, i, _listRow(i)),
                   ),
                 ),
             ],

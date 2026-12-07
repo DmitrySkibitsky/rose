@@ -16,6 +16,7 @@ void main() {
     Alignment at = Alignment.topLeft,
     String? selected,
     Set<String> disabled = const {},
+    List<Choice<String>>? choices,
   }) async {
     picked = [];
     tester.view.physicalSize = const Size(1000, 700);
@@ -32,10 +33,12 @@ void main() {
               selected: selected,
               icon: const Icon(Icons.expand_more),
               onSelected: picked.add,
-              choices: () => [
-                for (final f in fruits)
-                  Choice(f, f, enabled: !disabled.contains(f)),
-              ],
+              choices: () =>
+                  choices ??
+                  [
+                    for (final f in fruits)
+                      Choice(f, f, enabled: !disabled.contains(f)),
+                  ],
             ),
           ),
         ),
@@ -152,6 +155,134 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked, ['Date']);
     expect(search(), findsNothing);
+  });
+
+  group('a submenu', () {
+    Future<void> openMenu(
+      WidgetTester tester, {
+      double scale = 1,
+      Alignment at = Alignment.topLeft,
+    }) async {
+      await pump(
+        tester,
+        scale: scale,
+        at: at,
+        choices: const [
+          Choice.submenu(
+            'New',
+            children: [
+              Choice('column', 'Column'),
+              Choice('key', 'Key', enabled: false),
+              Choice('index', 'Index'),
+            ],
+          ),
+          Choice('open', 'Open'),
+          Choice('rename', 'Rename'),
+        ],
+      );
+      await open(tester);
+    }
+
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opens beside its item, on the side with room, at any '
+        'interface scale', (tester) async {
+      for (final scale in [1.0, 1.5]) {
+        for (final at in [Alignment.topLeft, Alignment.topRight]) {
+          await openMenu(tester, scale: scale, at: at);
+          await tester.tap(find.text('New'));
+          await tester.pumpAndSettle();
+          final list = menu(tester);
+          final submenu = tester.getRect(
+            find
+                .ancestor(
+                  of: find.text('Column'),
+                  matching: find.byType(ChoicePanel),
+                )
+                .first,
+          );
+          final reason = 'scale $scale, $at';
+          if (at == Alignment.topLeft) {
+            expect(submenu.left, closeTo(list.right, 2), reason: reason);
+          } else {
+            expect(submenu.right, closeTo(list.left, 2), reason: reason);
+          }
+          expect(
+            tester.getCenter(find.text('Column')).dy,
+            closeTo(tester.getCenter(find.text('New')).dy, 1),
+            reason: reason,
+          );
+          await tester.tap(find.text('Index'));
+          await tester.pumpAndSettle();
+          expect(picked, ['index']);
+          expect(search(), findsNothing);
+        }
+      }
+    });
+
+    testWidgets('is walked with the keyboard, also after a click opened it', (
+      tester,
+    ) async {
+      await openMenu(tester);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(find.text('Column'), findsOneWidget);
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(find.text('Column'), findsNothing);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.text('Column'), findsOneWidget);
+      expect(picked, isEmpty);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(find.text('Column'), findsNothing);
+      expect(search(), findsOneWidget);
+
+      await tester.tap(find.text('New'), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(picked, ['index']);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+    testWidgets('opens under the pointer, stays while it crosses to the '
+        'submenu, closes on another item', (tester) async {
+      await openMenu(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(900, 600));
+      Future<void> rest(String label, int milliseconds) async {
+        await mouse.moveTo(tester.getCenter(find.text(label)));
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: milliseconds));
+        await tester.pump();
+      }
+
+      await rest('New', 200);
+      expect(find.text('Column'), findsOneWidget);
+      await rest('Open', 100);
+      await rest('Index', 500);
+      expect(find.text('Column'), findsOneWidget);
+      await rest('Rename', 400);
+      expect(find.text('Column'), findsNothing);
+    });
+
+    testWidgets('has its items found by the search, by its name too', (
+      tester,
+    ) async {
+      await openMenu(tester);
+      await tester.tap(find.text('New'));
+      await tester.pumpAndSettle();
+      await tester.enterText(search(), 'new');
+      await tester.pumpAndSettle();
+      expect(find.byType(ChoiceRow), findsNWidgets(3));
+      expect(find.text('New'), findsNWidgets(3), reason: 'after each item');
+      await tester.enterText(search(), 'new ind');
+      await tester.pumpAndSettle();
+      expect(find.byType(ChoiceRow), findsOneWidget);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(picked, ['index']);
+    });
   });
 
   testWidgets('a search without matches says so', (tester) async {
