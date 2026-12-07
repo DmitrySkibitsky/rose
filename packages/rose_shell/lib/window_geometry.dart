@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import 'shell_database.dart';
 
@@ -39,6 +40,24 @@ abstract final class WindowGeometry {
     }
   }
 
+  /// The smallest window the apps' layouts are made for, in logical pixels
+  /// of the interface at scale 1.
+  static const minimumSize = Size(360, 320);
+
+  /// Keeps the window from getting smaller than [minimumSize] at the
+  /// interface scale [scale]. Does nothing where no runner answers (a test).
+  static Future<void> setMinimumSize(double scale) async {
+    final size = minimumSize * scale;
+    try {
+      await _channel.invokeMethod<void>('setMinimumSize', {
+        'width': size.width.ceil(),
+        'height': size.height.ceil(),
+      });
+    } on MissingPluginException {
+      return;
+    }
+  }
+
   /// Saves what the runner reports; it leaves out the size and position
   /// while the desktop places the window (maximized, tiled), so the last
   /// size of its own is kept to restore.
@@ -51,4 +70,36 @@ abstract final class WindowGeometry {
       db.setSetting(_maximizedKey, '$maximized');
     }
   }
+}
+
+/// Keeps the window's minimum size in step with the interface [scale].
+class WindowMinimumSize extends StatefulWidget {
+  const WindowMinimumSize({
+    super.key,
+    required this.scale,
+    required this.child,
+  });
+
+  final double scale;
+  final Widget child;
+
+  @override
+  State<WindowMinimumSize> createState() => _WindowMinimumSizeState();
+}
+
+class _WindowMinimumSizeState extends State<WindowMinimumSize> {
+  @override
+  void initState() {
+    super.initState();
+    WindowGeometry.setMinimumSize(widget.scale);
+  }
+
+  @override
+  void didUpdateWidget(WindowMinimumSize old) {
+    super.didUpdateWidget(old);
+    if (old.scale != widget.scale) WindowGeometry.setMinimumSize(widget.scale);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

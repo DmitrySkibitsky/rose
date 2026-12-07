@@ -130,12 +130,30 @@ void restore(Tracker* tracker, FlValue* args) {
   tracker->tracking = true;
 }
 
+// Takes {"width", "height"}: the window cannot be made smaller.
+void set_minimum_size(Tracker* tracker, FlValue* args) {
+  int width, height;
+  if (tracker->window == nullptr ||
+      fl_value_get_type(args) != FL_VALUE_TYPE_MAP ||
+      !int_arg(args, "width", &width) || !int_arg(args, "height", &height)) {
+    return;
+  }
+  GdkGeometry hints = {};
+  hints.min_width = width;
+  hints.min_height = height;
+  gtk_window_set_geometry_hints(tracker->window, nullptr, &hints,
+                                GDK_HINT_MIN_SIZE);
+}
+
 void handle(FlMethodChannel*, FlMethodCall* call, gpointer data) {
   auto* tracker = static_cast<Tracker*>(data);
   const gchar* method = fl_method_call_get_name(call);
   g_autoptr(FlMethodResponse) response = nullptr;
   if (g_strcmp0(method, "restore") == 0) {
     restore(tracker, fl_method_call_get_args(call));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "setMinimumSize") == 0) {
+    set_minimum_size(tracker, fl_method_call_get_args(call));
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());

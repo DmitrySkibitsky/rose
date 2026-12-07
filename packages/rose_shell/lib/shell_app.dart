@@ -9,6 +9,7 @@ import 'app_spec.dart';
 import 'keymap.dart';
 import 'settings.dart';
 import 'system_fonts.dart';
+import 'window_geometry.dart';
 
 /// An app of the family: its [home] in the theme, language, interface
 /// scale and fonts of the shell's settings.
@@ -72,8 +73,10 @@ class ShellApp extends ConsumerWidget {
       ],
       themeMode: settings.themeMode,
       // Wraps the navigator, so dialogs and menus scale too.
-      builder: (context, child) =>
-          UiScale(scale: settings.uiScale, child: child!),
+      builder: (context, child) => WindowMinimumSize(
+        scale: settings.uiScale,
+        child: UiScale(scale: settings.uiScale, child: child!),
+      ),
       theme: theme(settings.lightColorTheme),
       darkTheme: theme(settings.darkColorTheme),
       home: home,

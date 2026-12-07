@@ -5,7 +5,8 @@
 #include <gtk/gtk.h>
 
 // Answers the `rose/window` channel: applies the size, position and
-// maximized state the app saved, then reports every change of them. The
+// maximized state the app saved, then reports every change of them, and
+// keeps the window from getting smaller than the app asks. The
 // returned channel must stay referenced while the view lives.
 FlMethodChannel* window_geometry_channel_new(FlBinaryMessenger* messenger,
                                              GtkWindow* window);
