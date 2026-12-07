@@ -160,25 +160,39 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
     }
   }
 
+  /// The item [target] names in [table]. The index of a key is listed among
+  /// the indexes by the databases, but defined by the key of its name.
+  static StructureItem? _named(TableStructure table, StructureTarget target) {
+    StructureItem? find(StructureKind kind) =>
+        table.itemsOf(kind).where((i) => i.name == target.name).firstOrNull;
+    return find(target.kind) ??
+        (target.kind == StructureKind.tableIndex
+            ? find(StructureKind.key)
+            : null);
+  }
+
   /// Chooses the item [target] names in the table as read, wherever the
-  /// changes moved or renamed it, or an added item of that name.
-  void _choose(StructureTarget target) {
+  /// changes moved or renamed it, or an added item of that name. False when
+  /// there is none.
+  bool _choose(StructureTarget target) {
     final original = state.original;
     final edited = state.edited;
     // While the table is read, the initial load chooses the tab's target.
-    if (original == null || edited == null) return;
-    final items = edited.itemsOf(target.kind);
-    final origin = original
-        .itemsOf(target.kind)
-        .where((i) => i.name == target.name)
-        .firstOrNull
-        ?.origin;
-    var index = origin == null
-        ? -1
-        : items.indexWhere((i) => i.origin == origin);
-    if (index < 0) index = items.indexWhere((i) => i.name == target.name);
-    if (index >= 0) select((kind: target.kind, index: index));
+    if (original == null || edited == null) return false;
+    final read = _named(original, target);
+    final item =
+        switch (read?.origin) {
+          final origin? => edited.byOrigin<StructureItem>(read!.kind, origin),
+          null => null,
+        } ??
+        _named(edited, target);
+    if (item == null) return false;
+    select(_nodeOf(edited, item));
+    return true;
   }
+
+  static StructureNode _nodeOf(TableStructure table, StructureItem item) =>
+      (kind: item.kind, index: table.itemsOf(item.kind).indexOf(item));
 
   /// Reads the table; the [initial] read chooses the tab's target, later
   /// ones the item at [keep].
@@ -196,12 +210,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
       if (!ref.mounted) return;
       // The tab may have been shown for another target while it was read.
       final target = initial ? _tab.target : null;
-      StructureNode? find(StructureTarget target) {
-        final index = table
-            .itemsOf(target.kind)
-            .indexWhere((i) => i.name == target.name);
-        return index < 0 ? null : (kind: target.kind, index: index);
-      }
+      final item = target == null ? null : _named(table, target);
 
       state = state.copyWith(
         original: () => table,
@@ -209,7 +218,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
         loadError: () => null,
         statements: const [],
         selected: () => switch ((target, keep)) {
-          (final target?, _) => find(target),
+          (_?, _) => item == null ? null : _nodeOf(table, item),
           (_, (:final kind, :final index)?)
               when index < table.itemsOf(kind).length =>
             keep,
@@ -475,13 +484,10 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
     TableStructure edited,
   ) {
     if (target == null) return null;
-    final item = original
-        .itemsOf(target.kind)
-        .where((i) => i.name == target.name)
-        .firstOrNull;
+    final item = _named(original, target);
     final origin = item?.origin;
-    if (origin == null) return target;
-    final now = edited.byOrigin<StructureItem>(target.kind, origin);
+    if (item == null || origin == null) return target;
+    final now = edited.byOrigin<StructureItem>(item.kind, origin);
     return now == null ? null : (kind: target.kind, name: now.name);
   }
 }
