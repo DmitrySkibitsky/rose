@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rose_shell/split_view.dart';
+import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/controls.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/tab_focus.dart';
 
@@ -54,11 +56,19 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   late final SchemaCompletionSource _completion = SchemaCompletionSource(
     ref,
     widget.tab.profile,
+    defaultSchema: _schema,
   );
-  late final ProviderSubscription<AsyncValue<List<SchemaObject>>> _tables;
+  ProviderSubscription<AsyncValue<List<SchemaObject>>>? _tables;
+  late final ProviderSubscription<String?> _schemaChoice;
   late final ProviderSubscription<List<String>?> _schemas;
   late final ProviderSubscription<List<ConsoleEdit>> _appends;
   ProviderSubscription<AsyncValue<String>>? _ddl;
+
+  /// The schema the queries run in: a table's console starts in the table's.
+  String? get _schema =>
+      ref.read(queryTabProvider(widget.tab.id)).schema ??
+      widget.tab.target?.schema ??
+      widget.tab.profile.sessionSchema;
 
   QueryTabNotifier get _query =>
       ref.read(queryTabProvider(widget.tab.id).notifier);
@@ -88,17 +98,12 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
       );
     }
     _editor.addListener(_saveDraft);
-    // Keeps the profile's schema connection open and the table list fresh.
-    _tables = ref.listenManual(
-      schemaObjectsProvider((
-        profileId: widget.tab.profile.id,
-        schema: _completion.defaultSchema,
-      )),
-      (_, objects) => _completion.tables = [
-        for (final o in objects.value ?? const <SchemaObject>[])
-          if (o.kind != SchemaObjectKind.routine) o.name,
-      ],
-      fireImmediately: true,
+    _readTables();
+    _schemaChoice = ref.listenManual(
+      queryTabProvider(widget.tab.id).select((s) => s.schema),
+      (_, _) {
+        if (_schema != _completion.defaultSchema) _readTables();
+      },
     );
     _appends = ref.listenManual(consoleAppendsProvider(widget.tab.id), (
       _,
@@ -135,6 +140,25 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         _start();
       }
     });
+  }
+
+  /// Offers the tables of [_schema] for completion. Keeps the profile's
+  /// schema connection open and the table list fresh.
+  void _readTables() {
+    final before = _tables;
+    _completion.defaultSchema = _schema;
+    _tables = ref.listenManual(
+      schemaObjectsProvider((
+        profileId: widget.tab.profile.id,
+        schema: _schema,
+      )),
+      (_, objects) => _completion.tables = [
+        for (final o in objects.value ?? const <SchemaObject>[])
+          if (o.kind != SchemaObjectKind.routine) o.name,
+      ],
+      fireImmediately: true,
+    );
+    before?.close();
   }
 
   /// Puts the statements that create [table] into the empty editor, once.
@@ -236,7 +260,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   void dispose() {
     _historySearch.dispose();
     _focusRequests?.removeListener(_takeFocusIfActive);
-    _tables.close();
+    _tables?.close();
+    _schemaChoice.close();
     _schemas.close();
     _appends.close();
     _completion.dispose();
@@ -250,7 +275,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
 
   Future<void> _connect() async {
     _focusIfActive();
-    await _query.open(widget.tab.profile);
+    await _query.open(widget.tab.profile, schema: widget.tab.target?.schema);
     if (!mounted) return;
     if (ref.read(queryTabProvider(widget.tab.id)).connected &&
         !_restored &&
@@ -468,10 +493,30 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                     icon: const Icon(Icons.history),
                   ),
                 const SizedBox(width: 8),
-                Text(
-                  widget.tab.profile.name,
-                  style: Theme.of(context).textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    widget.tab.profile.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
+                if (widget.tab.profile.driver.structure.sql.hasSchemas)
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: _SchemaSelect(
+                        profile: widget.tab.profile,
+                        schema: _schema,
+                        onChanged: state.isRunning
+                            ? null
+                            : (schema) {
+                                _query.setSchema(schema);
+                                _editorFocus.requestFocus();
+                              },
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -548,6 +593,56 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Picks the schema a console's queries run in, from all of the profile's,
+/// not only those the tree shows.
+class _SchemaSelect extends ConsumerWidget {
+  const _SchemaSelect({
+    required this.profile,
+    required this.schema,
+    required this.onChanged,
+  });
+
+  final ConnectionProfile profile;
+  final String? schema;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final listed = profile.schemaChoices(
+      ref.watch(schemasProvider(profile.id)).value ?? const [],
+    );
+    final onChanged = this.onChanged;
+    return Tooltip(
+      message: switch (profile.driver.schemaNoun) {
+        SchemaNoun.schemas => l.consoleSchemaTooltip,
+        SchemaNoun.databases => l.consoleDatabaseTooltip,
+      },
+      child: SelectBox<String?>(
+        height: Panel.fieldHeight(context),
+        value: schema,
+        choices: [
+          if (schema == null) Choice(null, l.consoleNoDatabase),
+          // A system schema, or one that is gone, is not listed.
+          if (schema case final schema? when !listed.contains(schema))
+            Choice(schema, schema),
+          for (final name in listed)
+            Choice(
+              name,
+              name,
+              detail: name == profile.sessionSchema ? l.defaultSchemaTag : null,
+            ),
+        ],
+        onChanged: onChanged == null
+            ? null
+            : (schema) {
+                if (schema != null) onChanged(schema);
+              },
       ),
     );
   }

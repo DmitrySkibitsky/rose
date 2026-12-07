@@ -45,6 +45,11 @@ bool isSchemaChange(String sql) =>
 /// Whether [sql], one statement, commits a transaction.
 bool isCommit(String sql) => const {'COMMIT', 'END'}.contains(_firstWord(sql));
 
+/// Whether [sql], or the first statement of it, ends a transaction or goes
+/// back in it.
+bool endsTransaction(String sql) =>
+    isCommit(sql) || const {'ROLLBACK', 'ABORT'}.contains(_firstWord(sql));
+
 String? _firstWord(String sql) =>
     RegExp(r'[A-Za-z]+')
         .firstMatch(_withoutComments(sql))
@@ -72,6 +77,18 @@ abstract class SqlDialect {
   String qualifiedName(String table, {String? schema}) => schema == null
       ? quoteIdentifier(table)
       : '${quoteIdentifier(schema)}.${quoteIdentifier(table)}';
+
+  /// A session has a schema that unqualified names are looked up in, and can
+  /// change it ([useSchema]).
+  bool get hasSchemas => false;
+
+  /// The statement that makes [schema] the session's.
+  String useSchema(String schema) =>
+      throw UnsupportedError('$runtimeType has no schemas');
+
+  /// The schema that [sql], or the first statement of it, makes the
+  /// session's; null for any other statement.
+  String? usedSchema(String sql) => null;
 
   /// What a query reads [source] from: a query goes on lines of its own, so
   /// that a line comment at its end does not swallow what follows, without
@@ -128,6 +145,37 @@ class PostgresDialect extends SqlDialect {
   /// PostgreSQL folds a bare name to lower case.
   @override
   bool readsBare(String name) => _bareLowerCase.hasMatch(name);
+
+  @override
+  bool get hasSchemas => true;
+
+  /// `public` stays on the path, for the extensions installed there.
+  @override
+  String useSchema(String schema) => [
+    'SET search_path TO ${quoteIdentifier(schema)}',
+    if (schema != 'public') 'public',
+  ].join(', ');
+
+  @override
+  String? usedSchema(String sql) {
+    final path = _setSearchPath.matchAsPrefix(sql)?.group(1);
+    if (path == null) return null;
+    for (final item in path.split(',')) {
+      final name = item.trim();
+      final quote = name.startsWith('"') || name.startsWith("'")
+          ? name[0]
+          : null;
+      final schema = quote != null && name.length > 1 && name.endsWith(quote)
+          ? name.substring(1, name.length - 1).replaceAll(quote * 2, quote)
+          : name.toLowerCase();
+      // The user's own schema, which most databases do not have.
+      if (schema == r'$user') continue;
+      return schema.isEmpty || (quote == null && schema == 'default')
+          ? null
+          : schema;
+    }
+    return null;
+  }
 }
 
 class MariaDbDialect extends SqlDialect {
@@ -146,7 +194,34 @@ class MariaDbDialect extends SqlDialect {
 
   @override
   String insertDefaults(String target) => 'INSERT INTO $target () VALUES ()';
+
+  @override
+  bool get hasSchemas => true;
+
+  @override
+  String useSchema(String schema) => 'USE ${quoteIdentifier(schema)}';
+
+  @override
+  String? usedSchema(String sql) {
+    final use = _use.matchAsPrefix(sql);
+    return use?.group(1)?.replaceAll('``', '`') ?? use?.group(2);
+  }
 }
+
+/// Blank space and comments before a statement.
+const _lead = r'(?:\s|--[^\n]*\n|#[^\n]*\n|/\*[\s\S]*?\*/)*';
+
+final _use = RegExp(
+  '$_lead'
+  r'USE(?:\s+|(?=`))(?:`((?:[^`]|``)+)`|([^\s;`#]+))',
+  caseSensitive: false,
+);
+
+final _setSearchPath = RegExp(
+  '$_lead'
+  r'SET\s+(?:SESSION\s+)?search_path\s*(?:=|\bTO\b)\s*([^;]+)',
+  caseSensitive: false,
+);
 
 final _bareMixedCase = RegExp(r'^[A-Za-z_][A-Za-z0-9_$]*$');
 final _bareLowerCase = RegExp(r'^[a-z_][a-z0-9_$]*$');

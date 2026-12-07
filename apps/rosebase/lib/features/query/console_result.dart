@@ -211,6 +211,12 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
     try {
       connection = await ref.read(connectionOpenerProvider)(widget.tab.profile);
       if (!mounted) return;
+      final schema = _query.resultSchema;
+      if (schema != null &&
+          dialect.hasSchemas &&
+          schema != widget.tab.profile.sessionSchema) {
+        await queryAll(connection, dialect.useSchema(schema));
+      }
       final count = await queryAll(
         connection,
         dialect.countAll(QuerySource(source), where: _applied.where),

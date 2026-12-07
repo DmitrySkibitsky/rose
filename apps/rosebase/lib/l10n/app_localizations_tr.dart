@@ -1185,6 +1185,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Veri kaynağı, bağlantı ayarları ve kayıtlı parolasıyla birlikte listeden kaldırılır. Veritabanının kendisi değişmez.';
 
   @override
+  String get consoleDatabaseTooltip =>
+      'Sorguların çalıştığı veritabanı; sorgudaki USE bunu değiştirir';
+
+  @override
+  String get consoleSchemaTooltip =>
+      'Sorguların çalıştığı şema; sorgudaki SET search_path bunu değiştirir';
+
+  @override
+  String get consoleNoDatabase => 'Veritabanı yok';
+
+  @override
   String structureTabTitle(String name) {
     return 'Değiştir: $name';
   }

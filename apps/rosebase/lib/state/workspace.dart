@@ -300,6 +300,7 @@ typedef _ClosedTab = ({
   int index,
   bool pinned,
   ConsoleDraft? draft,
+  String? consoleSchema,
   ({String where, String orderBy})? filter,
 });
 
@@ -451,13 +452,24 @@ class WorkspaceNotifier extends Notifier<Workspace> {
         ),
       };
 
-  ConsoleTab openConsole(ConnectionProfile profile) {
+  /// Opens a console on [profile]; its queries run in [schema], or in the
+  /// profile's own one when null.
+  ConsoleTab openConsole(ConnectionProfile profile, {String? schema}) {
     final tab = ConsoleTab(
       id: _nextId(),
       profile: profile,
       number: _nextConsoleNumber(profile),
     );
-    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
+    final workspace = state._copyWith(
+      tabs: [...state.tabs, tab],
+      activeId: tab.id,
+    );
+    if (schema != null) {
+      // The row first: the tab's view reads its schema when it is built.
+      _save(workspace);
+      _db.saveConsoleSchema(tab.id, schema);
+    }
+    state = workspace;
     return tab;
   }
 
@@ -654,6 +666,7 @@ class WorkspaceNotifier extends Notifier<Workspace> {
         index: index,
         pinned: state.isPinned(tab.id),
         draft: _db.consoleDraft(tab.id),
+        consoleSchema: _db.consoleSchema(tab.id),
         filter: _db.tableFilter(tab.id),
       ));
     }
@@ -760,6 +773,9 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       // The row first: the tab's view reads its text when it is built.
       _save(workspace);
       if (closed.draft case final draft?) _db.saveConsoleDraft(tab.id, draft);
+      if (closed.consoleSchema case final schema?) {
+        _db.saveConsoleSchema(tab.id, schema);
+      }
       if (closed.filter case final filter?) {
         _db.saveTableFilter(tab.id, filter);
       }

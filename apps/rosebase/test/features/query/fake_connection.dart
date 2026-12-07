@@ -13,7 +13,7 @@ class FakeConnection implements DatabaseConnection {
   String get name => 'fake.sqlite';
 
   @override
-  SqlDialect get dialect => const SqliteDialect();
+  SqlDialect dialect = const SqliteDialect();
 
   List<String> schemas = const [];
   List<SchemaObject> objects = const [];

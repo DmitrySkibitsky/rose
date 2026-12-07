@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
 import 'package:rosebase/state/query_tab.dart';
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/profiles.dart';
@@ -401,5 +402,115 @@ void main() {
       where: 'id > 1',
       orderBy: 'name',
     ));
+  });
+
+  group('the schema of a console', () {
+    const server = ConnectionProfile(
+      id: 'mariadb:1',
+      name: 'server',
+      driver: DriverKind.mariadb,
+      host: 'localhost',
+      user: 'me',
+      database: 'shop',
+    );
+
+    /// Runs [sql], one statement; the change of schema before it, if any,
+    /// ends by itself.
+    Future<void> run(String sql) async {
+      unawaited(notifier().run(sql));
+      await settle();
+      expect(fake.executed.last, sql);
+      fake
+        ..emit(
+          QueryStatementFinished(
+            start: 0,
+            end: sql.length,
+            elapsed: Duration.zero,
+          ),
+        )
+        ..finish();
+      await settle();
+    }
+
+    List<String> ran() {
+      final sql = [...fake.executed];
+      fake.executed.clear();
+      return sql;
+    }
+
+    setUp(() async {
+      fake
+        ..dialect = const MariaDbDialect()
+        ..changesOneRow = (sql) => sql.startsWith('USE `');
+      await notifier().open(server);
+    });
+
+    test('starts as the profile\'s, or the one it is opened with', () async {
+      expect(read().schema, 'shop');
+      await run('SELECT 1');
+      expect(ran(), ['SELECT 1']);
+      await notifier().open(server, schema: 'crm');
+      expect(read().schema, 'crm');
+      await run('SELECT 1');
+      expect(ran(), ['USE `crm`', 'SELECT 1']);
+    });
+
+    test('is entered once, by the next run and not by a requery', () async {
+      await run('SELECT 1');
+      ran();
+      notifier().setSchema('crm');
+      unawaited(notifier().requery('SELECT 1'));
+      await settle();
+      fake.finish();
+      await settle();
+      expect(ran(), ['SELECT 1']);
+      expect(notifier().resultSchema, 'shop');
+      await run('SELECT 2');
+      await run('SELECT 3');
+      expect(ran(), ['USE `crm`', 'SELECT 2', 'SELECT 3']);
+      expect(notifier().resultSchema, 'crm');
+    });
+
+    test('follows USE, which wins over the chosen one', () async {
+      notifier().setSchema('gone');
+      await run('use crm;');
+      expect(read().schema, 'crm');
+      await run('SELECT 1');
+      expect(ran(), ['use crm;', 'SELECT 1']);
+    });
+
+    test('is entered again after a transaction ends', () async {
+      notifier().setSchema('crm');
+      await run('SELECT 1');
+      await run('ROLLBACK');
+      await run('SELECT 2');
+      expect(ran(), [
+        'USE `crm`',
+        'SELECT 1',
+        'ROLLBACK',
+        'USE `crm`',
+        'SELECT 2',
+      ]);
+    });
+
+    test('that cannot be entered keeps the query from running', () async {
+      fake.changesOneRow = null;
+      notifier().setSchema('gone');
+      unawaited(notifier().run('DROP TABLE orders'));
+      await settle();
+      fake.fail(const SqlError('Unknown database', offset: 4));
+      await settle();
+      expect(ran(), ['USE `gone`']);
+      expect(read().status, QueryStatus.failed);
+      expect(read().error!.offset, isNull);
+
+      unawaited(notifier().run('DROP TABLE orders'));
+      await settle();
+      notifier().cancel();
+      fake.finish(cancelled: true);
+      await settle();
+      expect(ran(), ['USE `gone`']);
+      expect(read().status, QueryStatus.cancelled);
+    });
   });
 }

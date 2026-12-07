@@ -273,7 +273,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case _ObjectAction.rename:
         request(const RenameStructureItem(null));
       case _ObjectAction.console:
-        workspace.openConsole(profile);
+        workspace.openConsole(profile, schema: object.schema);
       case _ObjectAction.refresh:
         _refresh.table(profile.id, object);
       case _ObjectAction.truncate:

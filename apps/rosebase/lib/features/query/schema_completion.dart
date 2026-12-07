@@ -5,11 +5,11 @@ import '../../drivers/schema.dart';
 import '../../state/schema_providers.dart';
 import '../editor/sql_completion.dart';
 
-/// Completion data for a console: the tables of the profile's default
-/// schema, the schemas the tree shows with their tables, and columns
+/// Completion data for a console: the tables of the schema its queries run
+/// in, the schemas the tree shows with their tables, and columns
 /// loaded as statements mention their tables.
 class SchemaCompletionSource implements CompletionSource {
-  SchemaCompletionSource(this._ref, this.profile);
+  SchemaCompletionSource(this._ref, this.profile, {this.defaultSchema});
 
   final WidgetRef _ref;
   final ConnectionProfile profile;
@@ -66,20 +66,16 @@ class SchemaCompletionSource implements CompletionSource {
   }
 
   /// The schema unqualified names resolve in.
-  String? get defaultSchema => switch (profile.driver) {
-    DriverKind.sqlite => null,
-    DriverKind.postgres => profile.searchPath ?? 'public',
-    DriverKind.mariadb => profile.database,
-  };
+  String? defaultSchema;
 
   @override
   List<({String name, String type})>? columnsOf(String table) {
-    final key = table.toLowerCase();
-    final cached = _columns[key];
-    if (cached != null || !_loading.add(key)) return cached;
     final dot = table.lastIndexOf('.');
     final schema = dot < 0 ? defaultSchema : table.substring(0, dot);
     final name = dot < 0 ? table : table.substring(dot + 1);
+    final key = '$schema.$name'.toLowerCase();
+    final cached = _columns[key];
+    if (cached != null || !_loading.add(key)) return cached;
     _ref
         .read(schemaReaderProvider(profile.id).future)
         .then((reader) => reader.describeTable(name, schema: schema))
