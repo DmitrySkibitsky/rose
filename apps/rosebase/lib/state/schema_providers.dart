@@ -79,9 +79,67 @@ final schemaReaderProvider = FutureProvider.autoDispose
       ),
     );
 
+/// What is to be read again: everything of a profile, of one of its schemas
+/// (null for a database without schemas), or of one table.
+typedef SchemaScope = ({
+  String profileId,
+  ({String? name})? schema,
+  String? table,
+});
+
+/// Asks for a part of the schema to be read again, over the same
+/// connection. What is shown of it follows; the rest stays unread.
+final schemaRefreshProvider = NotifierProvider<SchemaRefresh, SchemaScope?>(
+  SchemaRefresh.new,
+);
+
+class SchemaRefresh extends Notifier<SchemaScope?> {
+  @override
+  SchemaScope? build() => null;
+
+  /// The same scope twice is two requests.
+  @override
+  bool updateShouldNotify(SchemaScope? previous, SchemaScope? next) => true;
+
+  void profile(String profileId) =>
+      state = (profileId: profileId, schema: null, table: null);
+
+  void schema(String profileId, String? schema) =>
+      state = (profileId: profileId, schema: (name: schema), table: null);
+
+  void table(String profileId, SchemaObject object) => state = (
+    profileId: profileId,
+    schema: (name: object.schema),
+    table: object.name,
+  );
+}
+
+/// Reads the provider of [ref] again when [covers] its part of the schema.
+/// Invalidated rather than rebuilt by a dependency, it shows what it had
+/// meanwhile.
+void _followRefresh(Ref ref, bool Function(SchemaScope scope) covers) =>
+    ref.listen(schemaRefreshProvider, (_, scope) {
+      if (scope != null && covers(scope)) ref.invalidateSelf();
+    });
+
+void _followTableRefresh(
+  Ref ref,
+  ({String profileId, String? schema, String table}) key,
+) => _followRefresh(
+  ref,
+  (scope) =>
+      scope.profileId == key.profileId &&
+      (scope.schema == null || scope.schema == (name: key.schema)) &&
+      (scope.table == null || scope.table == key.table),
+);
+
 /// Schemas of a profile; empty for databases without schemas.
 final schemasProvider = FutureProvider.autoDispose.family<List<String>, String>(
   (ref, profileId) async {
+    _followRefresh(
+      ref,
+      (scope) => scope.profileId == profileId && scope.schema == null,
+    );
     final reader = await ref.watch(schemaReaderProvider(profileId).future);
     return reader.listSchemas();
   },
@@ -93,6 +151,13 @@ final schemaObjectsProvider = FutureProvider.autoDispose
       ref,
       key,
     ) async {
+      _followRefresh(
+        ref,
+        (scope) =>
+            scope.profileId == key.profileId &&
+            scope.table == null &&
+            (scope.schema == null || scope.schema == (name: key.schema)),
+      );
       final reader = await ref.watch(
         schemaReaderProvider(key.profileId).future,
       );
@@ -105,6 +170,7 @@ final tableDetailsProvider = FutureProvider.autoDispose
       ref,
       key,
     ) async {
+      _followTableRefresh(ref, key);
       final reader = await ref.watch(
         schemaReaderProvider(key.profileId).future,
       );
@@ -117,6 +183,7 @@ final tableDdlProvider = FutureProvider.autoDispose
       ref,
       key,
     ) async {
+      _followTableRefresh(ref, key);
       final reader = await ref.watch(
         schemaReaderProvider(key.profileId).future,
       );

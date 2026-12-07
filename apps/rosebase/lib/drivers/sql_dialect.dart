@@ -25,10 +25,7 @@ final class QuerySource extends RowSource {
 /// and be read as a derived table: SELECT, VALUES and TABLE, and WITH
 /// without data-modifying statements.
 bool isReadQuery(String sql) {
-  final first = RegExp(r'[A-Za-z]+')
-      .firstMatch(_withoutComments(sql))
-      ?.group(0)
-      ?.toUpperCase();
+  final first = _firstWord(sql);
   final modifies = RegExp(
     r'\b(INSERT|UPDATE|DELETE|MERGE|INTO)\b',
     caseSensitive: false,
@@ -39,6 +36,20 @@ bool isReadQuery(String sql) {
     _ => false,
   };
 }
+
+/// Whether [sql], one statement, may add, change or remove tables, views or
+/// other objects.
+bool isSchemaChange(String sql) =>
+    const {'CREATE', 'ALTER', 'DROP', 'RENAME'}.contains(_firstWord(sql));
+
+/// Whether [sql], one statement, commits a transaction.
+bool isCommit(String sql) => const {'COMMIT', 'END'}.contains(_firstWord(sql));
+
+String? _firstWord(String sql) =>
+    RegExp(r'[A-Za-z]+')
+        .firstMatch(_withoutComments(sql))
+        ?.group(0)
+        ?.toUpperCase();
 
 String _withoutComments(String sql) =>
     sql.replaceAll(RegExp(r'--[^\n]*|/\*[\s\S]*?\*/'), ' ');

@@ -184,32 +184,24 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case null:
         break;
       case _SchemaAction.refresh:
-        _refreshSchema(profile, schema);
+        _refresh.schema(profile.id, schema);
       case _SchemaAction.copyName:
         await _copy(schema);
     }
   }
 
-  void _refreshSchema(ConnectionProfile profile, String schema) {
-    final objects = schemaObjectsProvider((
-      profileId: profile.id,
-      schema: schema,
-    ));
-    for (final object in ref.read(objects).value ?? const <SchemaObject>[]) {
-      _refreshTable(profile, object);
-    }
-    ref.invalidate(objects);
+  /// The menu of a folder of [schema]'s objects.
+  Future<void> _folderMenu(
+    Offset at,
+    ConnectionProfile profile,
+    String? schema,
+  ) async {
+    final choice = await _showMenu(at, [_choice(_SchemaAction.refresh)]);
+    if (!mounted || choice == null) return;
+    _refresh.schema(profile.id, schema);
   }
 
-  void _refreshTable(ConnectionProfile profile, SchemaObject object) {
-    final table = (
-      profileId: profile.id,
-      schema: object.schema,
-      table: object.name,
-    );
-    ref.invalidate(tableDetailsProvider(table));
-    ref.invalidate(tableDdlProvider(table));
-  }
+  SchemaRefresh get _refresh => ref.read(schemaRefreshProvider.notifier);
 
   Future<void> _copy(String text) =>
       Clipboard.setData(ClipboardData(text: text));
@@ -269,7 +261,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case _ObjectAction.console:
         workspace.openConsole(profile);
       case _ObjectAction.refresh:
-        _refreshTable(profile, object);
+        _refresh.table(profile.id, object);
       case _ObjectAction.truncate:
         await change(ObjectChange.truncate);
       case _ObjectAction.drop:
@@ -684,6 +676,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         detail: '${objects.length}',
         nodeKey: key,
         onToggle: () => _toggle(key),
+        onSecondaryTap: (at) => _folderMenu(at, profile, objects.first.schema),
       ),
     );
     if (!expanded) return;

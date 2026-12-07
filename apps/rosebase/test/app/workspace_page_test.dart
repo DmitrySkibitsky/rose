@@ -4421,6 +4421,59 @@ void main() {
           expect(inTree('name'), findsNothing);
         });
 
+        testDesktop('refresh of a folder reads the tables again', (
+          tester,
+        ) async {
+          await pumpTree(tester);
+          fake.objects = [
+            ...fake.objects,
+            const SchemaObject('pets', SchemaObjectKind.table),
+          ];
+          await pick(tester, 'tables', 'refresh');
+          expect(inTree('pets'), findsOneWidget);
+          expect(inTree('name'), findsOneWidget, reason: 'nodes stay open');
+        });
+
+        testDesktop('a table created in a console appears in the tree', (
+          tester,
+        ) async {
+          final container = await pumpTree(tester);
+          final tab = container.read(workspaceProvider).active!;
+          final query = container.read(queryTabProvider(tab.id).notifier);
+          Future<void> run(String sql) async {
+            unawaited(query.run(sql));
+            await tester.pump();
+            fake
+              ..emit(
+                QueryStatementFinished(
+                  start: 0,
+                  end: sql.length,
+                  elapsed: Duration.zero,
+                ),
+              )
+              ..finish();
+            await tester.pumpAndSettle();
+          }
+
+          fake.objects = [
+            ...fake.objects,
+            const SchemaObject('pets', SchemaObjectKind.table),
+          ];
+          final reads = fake.schemaReads;
+          await run('UPDATE people SET id = 1');
+          expect(fake.schemaReads, reads);
+          await run('CREATE TABLE pets (id INTEGER)');
+          expect(inTree('pets'), findsOneWidget);
+
+          // In a transaction the tree's connection sees it at the commit.
+          fake.objects = [
+            ...fake.objects,
+            const SchemaObject('toys', SchemaObjectKind.table),
+          ];
+          await run('COMMIT');
+          expect(inTree('toys'), findsOneWidget);
+        });
+
         testDesktop('refresh of a schema reads its objects again', (
           tester,
         ) async {

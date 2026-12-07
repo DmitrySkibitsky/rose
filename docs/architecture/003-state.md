@@ -29,6 +29,7 @@ As built in M3 (`lib/state/`):
 | `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
+| `schemaRefreshProvider` | asks for a profile, a schema or a table to be read again: Refresh in the tree, and a console that ran CREATE, ALTER, DROP or RENAME (again at the COMMIT that follows) |
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
 | `structureEditorProvider(tabId)` | a structure tab's table as read and as edited, and the statements between them ([Editing structure](005-editing.md#editing-structure)) |
 | `paneSizeProvider(pane)`, `paneHiddenProvider(pane)` | the size the user dragged a pane to, and whether it is hidden ([Pane sizes](#pane-sizes)) |
