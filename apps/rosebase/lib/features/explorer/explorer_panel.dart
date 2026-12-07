@@ -13,6 +13,7 @@ import '../../app/branding.dart';
 import '../../app/pane_toggle.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
+import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
@@ -22,6 +23,7 @@ import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../structure/structure_view.dart';
+import 'object_change_dialog.dart';
 import 'schema_picker.dart';
 import 'server_source_dialog.dart';
 
@@ -238,6 +240,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       _choice(_ObjectAction.console),
       _copySubmenu(_CopyAction.values, startsGroup: true),
       _choice(_ObjectAction.refresh),
+      if (isTable) _choice(_ObjectAction.truncate, startsGroup: true),
+      _choice(_ObjectAction.drop, startsGroup: !isTable),
     ]);
     if (!mounted) return;
     final workspace = ref.read(workspaceProvider.notifier);
@@ -246,6 +250,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       object.name,
       request,
       schema: object.schema,
+    );
+    Future<void> change(ObjectChange change) => showObjectChangeDialog(
+      context,
+      profile: profile,
+      object: object,
+      change: change,
     );
     switch (choice) {
       case null:
@@ -260,6 +270,10 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         workspace.openConsole(profile);
       case _ObjectAction.refresh:
         _refreshTable(profile, object);
+      case _ObjectAction.truncate:
+        await change(ObjectChange.truncate);
+      case _ObjectAction.drop:
+        await change(ObjectChange.drop);
       case _NewItemAction(:final kind):
         request(AddStructureItem(kind));
       case _CopyAction.name:
@@ -957,7 +971,9 @@ enum _ObjectAction implements _ObjectMenuAction {
   modify,
   rename,
   console,
-  refresh;
+  refresh,
+  truncate,
+  drop;
 
   @override
   String label(AppLocalizations l) => switch (this) {
@@ -966,6 +982,8 @@ enum _ObjectAction implements _ObjectMenuAction {
     rename => l.actionRename,
     console => l.actionOpenConsole,
     refresh => l.actionRefresh,
+    truncate => l.actionTruncate,
+    drop => l.actionDrop,
   };
 
   /// Those that open a tab, as the tab shows.
@@ -976,6 +994,8 @@ enum _ObjectAction implements _ObjectMenuAction {
     rename => Icons.drive_file_rename_outline,
     console => Icons.terminal,
     refresh => Icons.refresh,
+    truncate => Icons.cleaning_services_outlined,
+    drop => Icons.delete_outline,
   };
 }
 

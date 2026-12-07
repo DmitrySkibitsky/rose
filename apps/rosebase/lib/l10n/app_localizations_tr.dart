@@ -1132,6 +1132,50 @@ class AppLocalizationsTr extends AppLocalizations {
   String get copyQualifiedName => 'Nitelikli ad';
 
   @override
+  String get actionTruncate => 'Boşalt…';
+
+  @override
+  String dropTableTitle(String name) {
+    return '$name tablosu silinsin mi?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return '$name görünümü silinsin mi?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return '$name içindeki tüm satırlar silinsin mi?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'Tablo tüm satırlarıyla silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.';
+
+  @override
+  String get dropViewWarning =>
+      'Görünüm silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.';
+
+  @override
+  String get truncateWarning =>
+      'Tablo kalır, tüm satırları silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: görünümler ve yabancı anahtarlar gibi ona bağlı her şeyi de sil';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: ona başvuran tabloların tüm satırlarını da sil';
+
+  @override
+  String get dropConfirm => 'Sil';
+
+  @override
+  String get truncateConfirm => 'Boşalt';
+
+  @override
   String structureTabTitle(String name) {
     return 'Değiştir: $name';
   }

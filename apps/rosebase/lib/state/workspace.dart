@@ -691,6 +691,27 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     }
   }
 
+  /// Closes the tabs of [table], which is gone, pinned ones included, and
+  /// forgets those closed before. Its consoles stay: they hold what the
+  /// user wrote.
+  void closeTable(TableRef table) {
+    bool shows(WorkspaceTab tab) => switch (tab) {
+      TableTab(:final profile, table: final name, :final schema) ||
+      StructureTab(
+        :final profile,
+        table: final name,
+        :final schema,
+      ) => (profileId: profile.id, schema: schema, table: name) == table,
+      ConsoleTab() || SettingsTab() => false,
+    };
+    _close({
+      for (final t in state.tabs)
+        if (shows(t)) t.id,
+    });
+    _closed.removeWhere((c) => shows(c.tab));
+    state = state._copyWith(canReopen: _closed.isNotEmpty);
+  }
+
   /// Opens the last closed tab again where it was, with a console's text
   /// and a table's filter. A tab whose data source is gone is skipped; one
   /// that is open again (its table, the settings) comes to the front.

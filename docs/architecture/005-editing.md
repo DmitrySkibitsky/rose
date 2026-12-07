@@ -226,6 +226,19 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   (`Pane.resultSidePanel`, shared by every result); the grid keeps its state across the split
   through its global key.
 
+## Dropping and truncating
+
+Drop on a table or a view of the tree, and Truncate on a table, run at once and cannot be undone, so
+a `ConfirmDialog` shows the exact statement first (`showObjectChangeDialog`). CASCADE is
+offered where the database has it (`StructureFeature.cascade`), off by default. `StructureDialect.change`
+writes the statement: SQLite has no TRUNCATE, and PostgreSQL's materialized views and foreign tables
+have a DROP of their own (`SchemaObjectVariant`).
+
+The statement runs over a connection of its own (`objectChangeProvider`), because it may wait for
+another session's lock; Cancel then stops it. A dropped table's data and structure tabs are closed and
+cannot be reopened, its consoles stay, as they hold what the user wrote; a truncated table's tab reads
+its rows again.
+
 ## Editing structure
 
 A table's definition is changed in a structure tab, the counterpart of DataGrip's Modify Table

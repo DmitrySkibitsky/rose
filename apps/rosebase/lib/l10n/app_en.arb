@@ -955,6 +955,53 @@
   "@copyQualifiedName": {
     "description": "Item of the Copy submenu in the database tree: the name with its schema and table, quoted for SQL."
   },
+  "actionTruncate": "Truncate…",
+  "@actionTruncate": {
+    "description": "Context menu item of a table in the database tree: asks to delete all its rows."
+  },
+  "dropTableTitle": "Drop table {name}?",
+  "@dropTableTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropViewTitle": "Drop view {name}?",
+  "@dropViewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "truncateTitle": "Delete all rows of {name}?",
+  "@truncateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropTableWarning": "The table is deleted with all its rows, and its tabs are closed. This cannot be undone.",
+  "dropViewWarning": "The view is deleted, and its tabs are closed. This cannot be undone.",
+  "truncateWarning": "The table stays, all its rows are deleted. This cannot be undone.",
+  "dropCascade": "CASCADE: also drop everything that depends on it, such as views and foreign keys",
+  "@dropCascade": {
+    "description": "Checkbox that adds CASCADE to a DROP statement."
+  },
+  "truncateCascade": "CASCADE: also delete all rows of the tables that refer to it",
+  "@truncateCascade": {
+    "description": "Checkbox that adds CASCADE to a TRUNCATE statement."
+  },
+  "dropConfirm": "Drop",
+  "@dropConfirm": {
+    "description": "Button that drops the table or view."
+  },
+  "truncateConfirm": "Truncate",
+  "@truncateConfirm": {
+    "description": "Button that deletes all rows of the table."
+  },
   "structureTabTitle": "Modify {name}",
   "@structureTabTitle": {
     "description": "Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.",

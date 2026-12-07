@@ -1143,6 +1143,50 @@ class AppLocalizationsPl extends AppLocalizations {
   String get copyQualifiedName => 'Nazwa kwalifikowana';
 
   @override
+  String get actionTruncate => 'Opróżnij…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'Usunąć tabelę $name?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'Usunąć widok $name?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return 'Usunąć wszystkie wiersze z $name?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'Tabela zostanie usunięta ze wszystkimi wierszami, a jej karty zamknięte. Tego nie można cofnąć.';
+
+  @override
+  String get dropViewWarning =>
+      'Widok zostanie usunięty, a jego karty zamknięte. Tego nie można cofnąć.';
+
+  @override
+  String get truncateWarning =>
+      'Tabela pozostanie, wszystkie jej wiersze zostaną usunięte. Tego nie można cofnąć.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: usuń też wszystko, co od niej zależy, np. widoki i klucze obce';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: usuń też wszystkie wiersze tabel, które się do niej odwołują';
+
+  @override
+  String get dropConfirm => 'Usuń';
+
+  @override
+  String get truncateConfirm => 'Opróżnij';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modyfikacja $name';
   }

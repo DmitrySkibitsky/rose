@@ -1,8 +1,26 @@
 /// Database objects as the schema tree shows them.
 enum SchemaObjectKind { table, view, routine }
 
+/// Tables and views that are listed with the others but have statements of
+/// their own.
+enum SchemaObjectVariant {
+  plain,
+
+  /// A view that stores its rows.
+  materialized,
+
+  /// A table whose rows are on another server.
+  foreign,
+}
+
 class SchemaObject {
-  const SchemaObject(this.name, this.kind, {this.schema, this.detail});
+  const SchemaObject(
+    this.name,
+    this.kind, {
+    this.schema,
+    this.detail,
+    this.variant = SchemaObjectVariant.plain,
+  });
 
   final String name;
   final SchemaObjectKind kind;
@@ -13,6 +31,7 @@ class SchemaObject {
   /// What tells same-named routines apart in the tree: their arguments, or
   /// whether it is a procedure or a function.
   final String? detail;
+  final SchemaObjectVariant variant;
 
   @override
   bool operator ==(Object other) =>
@@ -20,10 +39,11 @@ class SchemaObject {
       other.name == name &&
       other.kind == kind &&
       other.schema == schema &&
-      other.detail == detail;
+      other.detail == detail &&
+      other.variant == variant;
 
   @override
-  int get hashCode => Object.hash(name, kind, schema, detail);
+  int get hashCode => Object.hash(name, kind, schema, detail, variant);
 
   @override
   String toString() =>

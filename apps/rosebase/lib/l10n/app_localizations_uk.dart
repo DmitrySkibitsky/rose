@@ -1146,6 +1146,50 @@ class AppLocalizationsUk extends AppLocalizations {
   String get copyQualifiedName => 'Повна назва';
 
   @override
+  String get actionTruncate => 'Очистити…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'Видалити таблицю $name?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'Видалити подання $name?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return 'Видалити всі рядки з $name?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'Таблицю буде видалено з усіма рядками, а її вкладки закрито. Скасувати це неможливо.';
+
+  @override
+  String get dropViewWarning =>
+      'Подання буде видалено, а його вкладки закрито. Скасувати це неможливо.';
+
+  @override
+  String get truncateWarning =>
+      'Таблиця залишиться, усі її рядки буде видалено. Скасувати це неможливо.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: видалити й усе, що від неї залежить, наприклад подання та зовнішні ключі';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: видалити й усі рядки таблиць, які на неї посилаються';
+
+  @override
+  String get dropConfirm => 'Видалити';
+
+  @override
+  String get truncateConfirm => 'Очистити';
+
+  @override
   String structureTabTitle(String name) {
     return 'Зміна $name';
   }

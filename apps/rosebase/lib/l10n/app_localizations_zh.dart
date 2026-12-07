@@ -1090,6 +1090,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyQualifiedName => '限定名称';
 
   @override
+  String get actionTruncate => '清空…';
+
+  @override
+  String dropTableTitle(String name) {
+    return '删除表 $name？';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return '删除视图 $name？';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return '删除 $name 的所有行？';
+  }
+
+  @override
+  String get dropTableWarning => '表及其所有行将被删除，相关标签页将关闭。此操作无法撤销。';
+
+  @override
+  String get dropViewWarning => '视图将被删除，相关标签页将关闭。此操作无法撤销。';
+
+  @override
+  String get truncateWarning => '表会保留，其所有行将被删除。此操作无法撤销。';
+
+  @override
+  String get dropCascade => 'CASCADE：同时删除依赖它的所有对象，例如视图和外键';
+
+  @override
+  String get truncateCascade => 'CASCADE：同时删除引用它的表中的所有行';
+
+  @override
+  String get dropConfirm => '删除';
+
+  @override
+  String get truncateConfirm => '清空';
+
+  @override
   String structureTabTitle(String name) {
     return '修改 $name';
   }

@@ -1146,6 +1146,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copyQualifiedName => 'Nombre cualificado';
 
   @override
+  String get actionTruncate => 'Vaciar…';
+
+  @override
+  String dropTableTitle(String name) {
+    return '¿Eliminar la tabla $name?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return '¿Eliminar la vista $name?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return '¿Eliminar todas las filas de $name?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'Se elimina la tabla con todas sus filas y se cierran sus pestañas. No se puede deshacer.';
+
+  @override
+  String get dropViewWarning =>
+      'Se elimina la vista y se cierran sus pestañas. No se puede deshacer.';
+
+  @override
+  String get truncateWarning =>
+      'La tabla se conserva, se eliminan todas sus filas. No se puede deshacer.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: eliminar también todo lo que depende de ella, como vistas y claves foráneas';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: eliminar también todas las filas de las tablas que la referencian';
+
+  @override
+  String get dropConfirm => 'Eliminar';
+
+  @override
+  String get truncateConfirm => 'Vaciar';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modificar $name';
   }

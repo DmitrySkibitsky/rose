@@ -2032,6 +2032,72 @@ abstract class AppLocalizations {
   /// **'Qualified Name'**
   String get copyQualifiedName;
 
+  /// Context menu item of a table in the database tree: asks to delete all its rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Truncate…'**
+  String get actionTruncate;
+
+  /// No description provided for @dropTableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop table {name}?'**
+  String dropTableTitle(String name);
+
+  /// No description provided for @dropViewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop view {name}?'**
+  String dropViewTitle(String name);
+
+  /// No description provided for @truncateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all rows of {name}?'**
+  String truncateTitle(String name);
+
+  /// No description provided for @dropTableWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The table is deleted with all its rows, and its tabs are closed. This cannot be undone.'**
+  String get dropTableWarning;
+
+  /// No description provided for @dropViewWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The view is deleted, and its tabs are closed. This cannot be undone.'**
+  String get dropViewWarning;
+
+  /// No description provided for @truncateWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The table stays, all its rows are deleted. This cannot be undone.'**
+  String get truncateWarning;
+
+  /// Checkbox that adds CASCADE to a DROP statement.
+  ///
+  /// In en, this message translates to:
+  /// **'CASCADE: also drop everything that depends on it, such as views and foreign keys'**
+  String get dropCascade;
+
+  /// Checkbox that adds CASCADE to a TRUNCATE statement.
+  ///
+  /// In en, this message translates to:
+  /// **'CASCADE: also delete all rows of the tables that refer to it'**
+  String get truncateCascade;
+
+  /// Button that drops the table or view.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get dropConfirm;
+
+  /// Button that deletes all rows of the table.
+  ///
+  /// In en, this message translates to:
+  /// **'Truncate'**
+  String get truncateConfirm;
+
   /// Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.
   ///
   /// In en, this message translates to:
