@@ -1146,6 +1146,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get copyQualifiedName => 'Qualifizierter Name';
 
   @override
+  String get actionTruncate => 'Leeren…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'Tabelle $name löschen?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'View $name löschen?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return 'Alle Zeilen von $name löschen?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'Die Tabelle wird mit allen Zeilen gelöscht, ihre Tabs werden geschlossen. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get dropViewWarning =>
+      'Die View wird gelöscht, ihre Tabs werden geschlossen. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get truncateWarning =>
+      'Die Tabelle bleibt, alle ihre Zeilen werden gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: auch alles löschen, was davon abhängt, etwa Views und Fremdschlüssel';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: auch alle Zeilen der Tabellen löschen, die darauf verweisen';
+
+  @override
+  String get dropConfirm => 'Löschen';
+
+  @override
+  String get truncateConfirm => 'Leeren';
+
+  @override
   String structureTabTitle(String name) {
     return '$name ändern';
   }

@@ -4353,6 +4353,52 @@ void main() {
           expect(fake.executed, isEmpty);
         });
 
+        testDesktop('drop of a table asks first, with the statement', (
+          tester,
+        ) async {
+          fake.changesOneRow = (_) => true;
+          await pumpTree(tester);
+          await pick(tester, 'people', 'drop');
+          expect(find.text('Drop table people?'), findsOneWidget);
+          expect(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is SelectableText &&
+                  w.textSpan?.toPlainText() == 'DROP TABLE "people";',
+            ),
+            findsOneWidget,
+          );
+          expect(find.byType(CheckboxListTile), findsNothing);
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+          expect(find.text('Drop table people?'), findsNothing);
+          expect(fake.executed, isEmpty, reason: 'Enter is on Cancel');
+
+          await pick(tester, 'people', 'drop');
+          fake.objects = const [];
+          await tester.tap(find.widgetWithText(FilledButton, 'Drop'));
+          await tester.pumpAndSettle();
+          expect(fake.executed, ['DROP TABLE "people"']);
+          expect(find.text('Drop table people?'), findsNothing);
+          expect(inTree('people'), findsNothing);
+        });
+
+        testDesktop('a view has no Truncate', (tester) async {
+          await pumpTree(tester);
+          for (
+            var i = 0;
+            i < 3 && inTree('top_people').evaluate().isEmpty;
+            i++
+          ) {
+            await tester.tap(treeExpanders().last);
+            await tester.pumpAndSettle();
+          }
+          await tester.tap(inTree('top_people'), buttons: kSecondaryButton);
+          await tester.pumpAndSettle();
+          expect(find.text('Drop…'), findsOneWidget);
+          expect(find.text('Truncate…'), findsNothing);
+        });
+
         testDesktop('refresh reads the table again', (tester) async {
           await pumpTree(tester);
           fake.details = {

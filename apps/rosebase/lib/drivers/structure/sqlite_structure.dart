@@ -21,6 +21,10 @@ class SqliteStructure extends StructureDialect {
     StructureFeature.triggerCondition,
   };
 
+  /// SQLite has no TRUNCATE; a DELETE without WHERE is its fast form.
+  @override
+  String truncate(String target) => 'DELETE FROM $target';
+
   @override
   List<String> get dataTypes => const [
     'INTEGER',

@@ -1099,6 +1099,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyQualifiedName => '修飾名';
 
   @override
+  String get actionTruncate => '全行を削除…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'テーブル $name を削除しますか？';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'ビュー $name を削除しますか？';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return '$name のすべての行を削除しますか？';
+  }
+
+  @override
+  String get dropTableWarning => 'テーブルとそのすべての行が削除され、タブが閉じられます。元に戻せません。';
+
+  @override
+  String get dropViewWarning => 'ビューが削除され、タブが閉じられます。元に戻せません。';
+
+  @override
+  String get truncateWarning => 'テーブルは残り、すべての行が削除されます。元に戻せません。';
+
+  @override
+  String get dropCascade => 'CASCADE：ビューや外部キーなど、依存するものもすべて削除';
+
+  @override
+  String get truncateCascade => 'CASCADE：参照しているテーブルのすべての行も削除';
+
+  @override
+  String get dropConfirm => '削除';
+
+  @override
+  String get truncateConfirm => '全行を削除';
+
+  @override
   String structureTabTitle(String name) {
     return '$name の変更';
   }

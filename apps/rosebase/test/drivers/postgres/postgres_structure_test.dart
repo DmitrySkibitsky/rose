@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:postgres/postgres.dart' show SslMode;
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/postgres/postgres_connection.dart';
+import 'package:rosebase/drivers/query_all.dart';
+import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/drivers/structure/postgres_structure.dart';
+import 'package:rosebase/drivers/structure/structure_dialect.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
 
 /// Server for these tests, e.g. from `make pg-start`; they are skipped
@@ -75,6 +78,48 @@ void main() {
 
   Future<void> apply(TableStructure from, TableStructure to) =>
       run(dialect.script(dialect.alter(from, to)));
+
+  test('drops and truncates every kind of object', () async {
+    await run('''
+      CREATE VIEW plain AS SELECT id FROM orders;
+      CREATE MATERIALIZED VIEW stored AS SELECT id FROM customers;
+      CREATE FOREIGN DATA WRAPPER ${schema}_fdw;
+      CREATE SERVER ${schema}_server FOREIGN DATA WRAPPER ${schema}_fdw;
+      CREATE FOREIGN TABLE remote (id integer) SERVER ${schema}_server;
+    ''');
+    addTearDown(() async {
+      final admin = await PostgresConnection.open(_target());
+      await admin
+          .execute('DROP FOREIGN DATA WRAPPER ${schema}_fdw CASCADE')
+          .drain<void>();
+      await admin.close();
+    });
+    Future<Map<String, SchemaObject>> objects() async => {
+      for (final o in await c.listObjects(schema: schema))
+        if (o.kind != SchemaObjectKind.routine) o.name: o,
+    };
+    final before = await objects();
+    Future<void> change(String name, ObjectChange change, {bool all = false}) =>
+        run(dialect.change(before[name]!, change, cascade: all));
+
+    await change('stored', ObjectChange.drop);
+    await change('remote', ObjectChange.drop);
+    await expectLater(
+      change('customers', ObjectChange.truncate),
+      throwsA(isA<SqlError>()),
+      reason: 'orders refers to it',
+    );
+    await change('customers', ObjectChange.truncate, all: true);
+    final left = await queryAll(c, 'SELECT count(*) FROM orders');
+    expect(left.format(0, 0), '0');
+    await expectLater(
+      change('orders', ObjectChange.drop),
+      throwsA(isA<SqlError>()),
+      reason: 'a view reads it',
+    );
+    await change('orders', ObjectChange.drop, all: true);
+    expect((await objects()).keys, ['customers']);
+  }, skip: _url == null);
 
   test('reads every kind of item', () async {
     final t = await read();

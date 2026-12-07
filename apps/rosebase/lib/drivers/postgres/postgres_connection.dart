@@ -80,6 +80,11 @@ class PostgresConnection extends WorkerConnection {
               ? SchemaObjectKind.view
               : SchemaObjectKind.table,
           schema: schema,
+          variant: switch (rows.format(r, 1)) {
+            'm' => SchemaObjectVariant.materialized,
+            'f' => SchemaObjectVariant.foreign,
+            _ => SchemaObjectVariant.plain,
+          },
         ),
       for (var r = 0; r < routines.rowCount; r++)
         SchemaObject(

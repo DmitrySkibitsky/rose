@@ -17,6 +17,7 @@ class PostgresStructure extends StructureDialect {
     StructureFeature.statementTriggers,
     StructureFeature.triggerEvents,
     StructureFeature.unnamedIndexes,
+    StructureFeature.cascade,
   };
 
   @override

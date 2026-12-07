@@ -1144,6 +1144,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copyQualifiedName => 'Nom qualifié';
 
   @override
+  String get actionTruncate => 'Vider…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'Supprimer la table $name ?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'Supprimer la vue $name ?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return 'Supprimer toutes les lignes de $name ?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'La table est supprimée avec toutes ses lignes et ses onglets sont fermés. Cette action est irréversible.';
+
+  @override
+  String get dropViewWarning =>
+      'La vue est supprimée et ses onglets sont fermés. Cette action est irréversible.';
+
+  @override
+  String get truncateWarning =>
+      'La table est conservée, toutes ses lignes sont supprimées. Cette action est irréversible.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE : supprimer aussi tout ce qui en dépend, comme les vues et les clés étrangères';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE : supprimer aussi toutes les lignes des tables qui y font référence';
+
+  @override
+  String get dropConfirm => 'Supprimer';
+
+  @override
+  String get truncateConfirm => 'Vider';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modifier $name';
   }

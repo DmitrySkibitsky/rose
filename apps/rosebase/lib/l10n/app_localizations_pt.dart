@@ -1135,6 +1135,50 @@ class AppLocalizationsPt extends AppLocalizations {
   String get copyQualifiedName => 'Nome qualificado';
 
   @override
+  String get actionTruncate => 'Esvaziar…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'Eliminar a tabela $name?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'Eliminar a vista $name?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return 'Eliminar todas as linhas de $name?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'A tabela é eliminada com todas as linhas e os seus separadores são fechados. Não é possível anular.';
+
+  @override
+  String get dropViewWarning =>
+      'A vista é eliminada e os seus separadores são fechados. Não é possível anular.';
+
+  @override
+  String get truncateWarning =>
+      'A tabela mantém-se, todas as suas linhas são eliminadas. Não é possível anular.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: eliminar também tudo o que depende dela, como vistas e chaves estrangeiras';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: eliminar também todas as linhas das tabelas que a referenciam';
+
+  @override
+  String get dropConfirm => 'Eliminar';
+
+  @override
+  String get truncateConfirm => 'Esvaziar';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modificar $name';
   }

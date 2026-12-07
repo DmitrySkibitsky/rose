@@ -1,3 +1,4 @@
+import '../schema.dart';
 import '../sql_dialect.dart';
 import 'table_structure.dart';
 
@@ -41,6 +42,17 @@ enum StructureFeature {
 
   /// An index created without a name gets one from the database.
   unnamedIndexes,
+
+  /// An [ObjectChange] can take what depends on the object with it.
+  cascade,
+}
+
+/// What is done to a whole table or view, at once and for good.
+enum ObjectChange {
+  drop,
+
+  /// Deletes every row of a table.
+  truncate,
 }
 
 /// How one database's tables are changed: the statements that turn one
@@ -71,6 +83,38 @@ abstract class StructureDialect {
   /// ([TableStructure.numbered]), into [to]; empty when they define the
   /// same table. Each statement is without its closing semicolon.
   List<String> alter(TableStructure from, TableStructure to);
+
+  /// The statement that makes [change] to [object], a table or a view,
+  /// without its closing semicolon. [cascade] needs
+  /// [StructureFeature.cascade].
+  String change(
+    SchemaObject object,
+    ObjectChange change, {
+    bool cascade = false,
+  }) {
+    assert(!cascade || has(StructureFeature.cascade));
+    final name = sql.qualifiedName(object.name, schema: object.schema);
+    final statement = switch (change) {
+      ObjectChange.drop => 'DROP ${_keyword(object)} $name',
+      ObjectChange.truncate => truncate(name),
+    };
+    return cascade ? '$statement CASCADE' : statement;
+  }
+
+  static String _keyword(SchemaObject object) => switch ((
+    object.kind,
+    object.variant,
+  )) {
+    (SchemaObjectKind.view, SchemaObjectVariant.materialized) =>
+      'MATERIALIZED VIEW',
+    (SchemaObjectKind.view, _) => 'VIEW',
+    (SchemaObjectKind.table, SchemaObjectVariant.foreign) => 'FOREIGN TABLE',
+    (SchemaObjectKind.table, _) => 'TABLE',
+    (SchemaObjectKind.routine, _) => throw ArgumentError.value(object),
+  };
+
+  /// Deletes every row of [target], already quoted.
+  String truncate(String target) => 'TRUNCATE TABLE $target';
 
   /// [statements] as a script for a console.
   String script(List<String> statements) =>

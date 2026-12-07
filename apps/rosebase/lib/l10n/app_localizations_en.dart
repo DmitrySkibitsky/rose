@@ -1130,6 +1130,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyQualifiedName => 'Qualified Name';
 
   @override
+  String get actionTruncate => 'Truncate…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'Drop table $name?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'Drop view $name?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return 'Delete all rows of $name?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'The table is deleted with all its rows, and its tabs are closed. This cannot be undone.';
+
+  @override
+  String get dropViewWarning =>
+      'The view is deleted, and its tabs are closed. This cannot be undone.';
+
+  @override
+  String get truncateWarning =>
+      'The table stays, all its rows are deleted. This cannot be undone.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: also drop everything that depends on it, such as views and foreign keys';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: also delete all rows of the tables that refer to it';
+
+  @override
+  String get dropConfirm => 'Drop';
+
+  @override
+  String get truncateConfirm => 'Truncate';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modify $name';
   }

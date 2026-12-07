@@ -1148,6 +1148,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get copyQualifiedName => 'Полное имя';
 
   @override
+  String get actionTruncate => 'Очистить…';
+
+  @override
+  String dropTableTitle(String name) {
+    return 'Удалить таблицу $name?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return 'Удалить представление $name?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return 'Удалить все строки из $name?';
+  }
+
+  @override
+  String get dropTableWarning =>
+      'Таблица будет удалена со всеми строками, а её вкладки закрыты. Отменить это нельзя.';
+
+  @override
+  String get dropViewWarning =>
+      'Представление будет удалено, а его вкладки закрыты. Отменить это нельзя.';
+
+  @override
+  String get truncateWarning =>
+      'Таблица останется, все её строки будут удалены. Отменить это нельзя.';
+
+  @override
+  String get dropCascade =>
+      'CASCADE: удалить и всё, что от неё зависит, например представления и внешние ключи';
+
+  @override
+  String get truncateCascade =>
+      'CASCADE: удалить и все строки таблиц, которые на неё ссылаются';
+
+  @override
+  String get dropConfirm => 'Удалить';
+
+  @override
+  String get truncateConfirm => 'Очистить';
+
+  @override
   String structureTabTitle(String name) {
     return 'Изменение $name';
   }

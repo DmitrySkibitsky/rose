@@ -1101,6 +1101,45 @@ class AppLocalizationsKo extends AppLocalizations {
   String get copyQualifiedName => '정규화된 이름';
 
   @override
+  String get actionTruncate => '비우기…';
+
+  @override
+  String dropTableTitle(String name) {
+    return '테이블 $name을(를) 삭제할까요?';
+  }
+
+  @override
+  String dropViewTitle(String name) {
+    return '뷰 $name을(를) 삭제할까요?';
+  }
+
+  @override
+  String truncateTitle(String name) {
+    return '$name의 모든 행을 삭제할까요?';
+  }
+
+  @override
+  String get dropTableWarning => '테이블과 모든 행이 삭제되고 해당 탭이 닫힙니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get dropViewWarning => '뷰가 삭제되고 해당 탭이 닫힙니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get truncateWarning => '테이블은 남고 모든 행이 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get dropCascade => 'CASCADE: 뷰와 외래 키 등 종속된 항목도 모두 삭제';
+
+  @override
+  String get truncateCascade => 'CASCADE: 이 테이블을 참조하는 테이블의 모든 행도 삭제';
+
+  @override
+  String get dropConfirm => '삭제';
+
+  @override
+  String get truncateConfirm => '비우기';
+
+  @override
   String structureTabTitle(String name) {
     return '$name 수정';
   }
