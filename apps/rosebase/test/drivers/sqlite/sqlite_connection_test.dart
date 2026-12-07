@@ -267,6 +267,16 @@ void main() {
     expect(index.columns, ['name', 'score']);
   });
 
+  test('tells the indexes SQLite made for keys from created ones', () async {
+    await run(connection, 'CREATE TABLE codes(code TEXT UNIQUE, label TEXT)');
+    await run(connection, 'CREATE INDEX by_label ON codes(label)');
+    final codes = await connection.describeTable('codes');
+    expect(codes.indexes.map((i) => (i.name, i.automatic)), [
+      ('by_label', false),
+      ('sqlite_autoindex_codes_1', true),
+    ]);
+  });
+
   test('describes a table whose name needs quoting', () async {
     final odd = await connection.describeTable('odd "name"');
     final column = odd.columns.single;

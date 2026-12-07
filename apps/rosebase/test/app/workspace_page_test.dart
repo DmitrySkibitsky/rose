@@ -4249,6 +4249,151 @@ void main() {
         expect(editor().edited!.columns, hasLength(3));
       });
 
+      group('menu actions', () {
+        late String? clipboard;
+
+        Future<ProviderContainer> pumpTree(WidgetTester tester) async {
+          clipboard = null;
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            (call) async {
+              if (call.method == 'Clipboard.setData') {
+                clipboard = (call.arguments as Map)['text'] as String;
+              }
+              return null;
+            },
+          );
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger
+                .setMockMethodCallHandler(SystemChannels.platform, null),
+          );
+          fake.structures = const {
+            'people': TableStructure(
+              name: 'people',
+              columns: [
+                ColumnDef(name: 'id', type: 'INTEGER', notNull: true),
+                ColumnDef(name: 'name', type: 'TEXT'),
+              ],
+            ),
+          };
+          final container = await pumpApp(tester);
+          for (var i = 0; i < 3; i++) {
+            await tester.tap(treeExpanders().first);
+            await tester.pumpAndSettle();
+          }
+          return container;
+        }
+
+        Future<void> pick(
+          WidgetTester tester,
+          String row,
+          String search,
+        ) async {
+          await tester.tap(inTree(row), buttons: kSecondaryButton);
+          await tester.pumpAndSettle();
+          tester.testTextInput.enterText(search);
+          await tester.pumpAndSettle();
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+        }
+
+        testDesktop('copy names and the DDL', (tester) async {
+          fake.ddl = 'CREATE TABLE people (id INTEGER);';
+          await pumpTree(tester);
+          for (final (row, search, text) in [
+            ('people', 'copy name', 'people'),
+            ('people', 'qualified', '"people"'),
+            ('people', 'ddl', fake.ddl),
+            ('name', 'copy name', 'name'),
+            ('name', 'qualified', '"people"."name"'),
+          ]) {
+            await pick(tester, row, search);
+            expect(clipboard, text, reason: '$row: $search');
+          }
+        });
+
+        testDesktop('rename puts the keyboard into the name', (tester) async {
+          final container = await pumpTree(tester);
+          for (final (row, name) in [
+            ('people', 'people'),
+            ('name', 'name'),
+            // Already selected in the open tab.
+            ('name', 'name'),
+          ]) {
+            await pick(tester, row, 'rename');
+            expect(
+              container.read(workspaceProvider).active,
+              isA<StructureTab>(),
+            );
+            final field = tester.widget<EditableText>(
+              find.descendant(
+                of: find.byType(StructureView),
+                matching: find.byWidgetPredicate(
+                  (w) => w is EditableText && w.focusNode.hasFocus,
+                ),
+              ),
+            );
+            expect(field.controller.text, name);
+            expect(
+              field.controller.selection.textInside(field.controller.text),
+              name,
+            );
+          }
+        });
+
+        testDesktop('drop removes the column in the structure tab only', (
+          tester,
+        ) async {
+          final container = await pumpTree(tester);
+          await pick(tester, 'name', 'drop');
+          final tab = container.read(workspaceProvider).active!;
+          final editor = container.read(structureEditorProvider(tab.id));
+          expect(editor.edited!.columns.single.name, 'id');
+          expect(editor.hasChanges, isTrue);
+          expect(fake.executed, isEmpty);
+        });
+
+        testDesktop('refresh reads the table again', (tester) async {
+          await pumpTree(tester);
+          fake.details = {
+            ...fake.details,
+            'people': const TableDetails(
+              name: 'people',
+              columns: [
+                ColumnInfo(
+                  name: 'nickname',
+                  declaredType: 'TEXT',
+                  notNull: false,
+                  primaryKeyPosition: 0,
+                ),
+              ],
+              indexes: [],
+            ),
+          };
+          await pick(tester, 'people', 'refresh');
+          expect(inTree('nickname'), findsOneWidget);
+          expect(inTree('name'), findsNothing);
+        });
+
+        testDesktop('refresh of a schema reads its objects again', (
+          tester,
+        ) async {
+          fake
+            ..schemas = const ['shop']
+            ..objects = const [
+              SchemaObject('orders', SchemaObjectKind.table, schema: 'shop'),
+            ];
+          await pumpTree(tester);
+          expect(inTree('orders'), findsOneWidget);
+          fake.objects = const [
+            SchemaObject('invoices', SchemaObjectKind.table, schema: 'shop'),
+          ];
+          await pick(tester, 'shop', 'refresh');
+          expect(inTree('invoices'), findsOneWidget);
+          expect(inTree('orders'), findsNothing);
+        });
+      });
+
       testDesktop('a structure tab\'s tree keeps the table and the folder on '
           'top, and searches its items', (tester) async {
         fake.structures = {

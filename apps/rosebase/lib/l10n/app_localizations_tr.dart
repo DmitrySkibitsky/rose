@@ -1123,6 +1123,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get actionNew => 'Yeni';
 
   @override
+  String get actionDrop => 'Sil…';
+
+  @override
+  String get actionCopyName => 'Adı kopyala';
+
+  @override
+  String get copyQualifiedName => 'Nitelikli ad';
+
+  @override
   String structureTabTitle(String name) {
     return 'Değiştir: $name';
   }

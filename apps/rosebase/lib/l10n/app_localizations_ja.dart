@@ -1090,6 +1090,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionNew => '新規';
 
   @override
+  String get actionDrop => '削除…';
+
+  @override
+  String get actionCopyName => '名前をコピー';
+
+  @override
+  String get copyQualifiedName => '修飾名';
+
+  @override
   String structureTabTitle(String name) {
     return '$name の変更';
   }

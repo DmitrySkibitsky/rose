@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/app_version.dart';
+import 'package:rose_ui/alert.dart';
 import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/gliding_scroll.dart';
@@ -140,7 +142,8 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
     final choice = await _showMenu(at, [
       for (final action in _ProfileAction.values)
-        if (action != _ProfileAction.edit || profile.driver.isServer) action,
+        if (action != _ProfileAction.edit || profile.driver.isServer)
+          _choice(action),
     ]);
     if (!mounted) return;
     switch (choice) {
@@ -166,6 +169,59 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     }
   }
 
+  Future<void> _schemaMenu(
+    Offset at,
+    ConnectionProfile profile,
+    String schema,
+  ) async {
+    final choice = await _showMenu(at, [
+      for (final action in _SchemaAction.values) _choice(action),
+    ]);
+    if (!mounted) return;
+    switch (choice) {
+      case null:
+        break;
+      case _SchemaAction.refresh:
+        _refreshSchema(profile, schema);
+      case _SchemaAction.copyName:
+        await _copy(schema);
+    }
+  }
+
+  void _refreshSchema(ConnectionProfile profile, String schema) {
+    final objects = schemaObjectsProvider((
+      profileId: profile.id,
+      schema: schema,
+    ));
+    for (final object in ref.read(objects).value ?? const <SchemaObject>[]) {
+      _refreshTable(profile, object);
+    }
+    ref.invalidate(objects);
+  }
+
+  void _refreshTable(ConnectionProfile profile, SchemaObject object) {
+    final table = (
+      profileId: profile.id,
+      schema: object.schema,
+      table: object.name,
+    );
+    ref.invalidate(tableDetailsProvider(table));
+    ref.invalidate(tableDdlProvider(table));
+  }
+
+  Future<void> _copy(String text) =>
+      Clipboard.setData(ClipboardData(text: text));
+
+  Future<void> _copyDdl(ConnectionProfile profile, SchemaObject object) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final reader = await ref.read(schemaReaderProvider(profile.id).future);
+      await _copy(await reader.tableDdl(object.name, schema: object.schema));
+    } on Object catch (e) {
+      if (messenger.mounted) showAlert(messenger, AlertKind.error, '$e');
+    }
+  }
+
   Future<void> _objectMenu(
     Offset at,
     ConnectionProfile profile,
@@ -173,11 +229,24 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   ) async {
     final isTable = object.kind == SchemaObjectKind.table;
     final choice = await _showMenu<_ObjectMenuAction>(at, [
-      for (final action in _ObjectAction.values)
-        if (action != _ObjectAction.modify || isTable) action,
-    ], newItems: isTable ? _NewItemAction.all : const []);
+      if (isTable) _newSubmenu(),
+      _choice(_ObjectAction.data),
+      if (isTable) ...[
+        _choice(_ObjectAction.modify),
+        _choice(_ObjectAction.rename),
+      ],
+      _choice(_ObjectAction.console),
+      _copySubmenu(_CopyAction.values, startsGroup: true),
+      _choice(_ObjectAction.refresh),
+    ]);
     if (!mounted) return;
     final workspace = ref.read(workspaceProvider.notifier);
+    void request(StructureRequest request) => workspace.requestStructure(
+      profile,
+      object.name,
+      request,
+      schema: object.schema,
+    );
     switch (choice) {
       case null:
         break;
@@ -185,39 +254,87 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         workspace.openTable(profile, object.name, schema: object.schema);
       case _ObjectAction.modify:
         workspace.openStructure(profile, object.name, schema: object.schema);
+      case _ObjectAction.rename:
+        request(const RenameStructureItem(null));
       case _ObjectAction.console:
         workspace.openConsole(profile);
+      case _ObjectAction.refresh:
+        _refreshTable(profile, object);
       case _NewItemAction(:final kind):
-        workspace.addToStructure(
-          profile,
-          object.name,
-          schema: object.schema,
-          kind: kind,
-        );
+        request(AddStructureItem(kind));
+      case _CopyAction.name:
+        await _copy(object.name);
+      case _CopyAction.qualifiedName:
+        await _copy(_qualifiedName(profile, object));
+      case _CopyAction.ddl:
+        await _copyDdl(profile, object);
     }
   }
 
-  /// The menu of a table's column or index: opens the table's structure
-  /// at it, or with a new item for the column.
+  /// The name of [object] as SQL takes it, quoted.
+  static String _qualifiedName(
+    ConnectionProfile profile,
+    SchemaObject object,
+  ) => profile.driver.structure.sql.qualifiedName(
+    object.name,
+    schema: object.schema,
+  );
+
+  Future<void> _columnMenu(
+    Offset at,
+    ConnectionProfile profile,
+    SchemaObject table,
+    String column,
+  ) => _itemMenu(
+    at,
+    profile,
+    table,
+    (kind: StructureKind.column, name: column),
+    [
+      _newSubmenu(),
+      _choice(_ItemAction.modifyColumn),
+      _choice(_ItemAction.rename),
+      _copySubmenu(const [_CopyAction.name, _CopyAction.qualifiedName]),
+      _choice(_ItemAction.drop, startsGroup: true),
+    ],
+  );
+
+  Future<void> _indexMenu(
+    Offset at,
+    ConnectionProfile profile,
+    SchemaObject table,
+    IndexInfo index,
+  ) => _itemMenu(
+    at,
+    profile,
+    table,
+    (kind: StructureKind.tableIndex, name: index.name),
+    [
+      _choice(_ItemAction.modifyIndex),
+      if (!index.automatic) _choice(_ItemAction.rename),
+      _choice(_ItemAction.copyName),
+      if (!index.automatic) _choice(_ItemAction.drop, startsGroup: true),
+    ],
+  );
+
+  /// The menu of [target], a column or an index of [table]. What changes it
+  /// does so in the table's structure tab.
   Future<void> _itemMenu(
     Offset at,
     ConnectionProfile profile,
     SchemaObject table,
     StructureTarget target,
+    List<Choice<_ItemMenuAction>> choices,
   ) async {
-    final action = switch (target.kind) {
-      StructureKind.tableIndex => _ItemAction.modifyIndex,
-      _ => _ItemAction.modifyColumn,
-    };
-    final choice = await _showMenu<_ItemMenuAction>(
-      at,
-      [action],
-      newItems: target.kind == StructureKind.column
-          ? _NewItemAction.all
-          : const [],
-    );
+    final choice = await _showMenu(at, choices);
     if (!mounted) return;
     final workspace = ref.read(workspaceProvider.notifier);
+    void request(StructureRequest request) => workspace.requestStructure(
+      profile,
+      table.name,
+      request,
+      schema: table.schema,
+    );
     switch (choice) {
       case null:
         break;
@@ -228,52 +345,73 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           schema: table.schema,
           target: target,
         );
+      case _ItemAction.rename:
+        request(RenameStructureItem(target));
+      case _ItemAction.drop:
+        request(DropStructureItem(target));
       case _NewItemAction(:final kind):
-        workspace.addToStructure(
-          profile,
-          table.name,
-          schema: table.schema,
-          kind: kind,
-          column: target.name,
+        request(AddStructureItem(kind, column: target.name));
+      case _ItemAction.copyName || _CopyAction.name:
+        await _copy(target.name);
+      case _CopyAction.qualifiedName:
+        final column = profile.driver.structure.sql.quoteIdentifier(
+          target.name,
         );
+        await _copy('${_qualifiedName(profile, table)}.$column');
+      case _CopyAction.ddl:
+        await _copyDdl(profile, table);
     }
   }
 
-  /// A menu at [at], a pointer position on the screen; [newItems] are in
-  /// its New submenu.
+  /// A menu at [at], a pointer position on the screen.
   Future<T?> _showMenu<T extends _MenuAction>(
     Offset at,
-    List<T> items, {
-    List<T> newItems = const [],
-  }) async {
-    final l = context.l10n;
-    Widget icon(IconData data) => Icon(
-      data,
-      size: 16,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-    Choice<T> choiceOf(T item) => Choice(
-      item,
-      item.label(l),
-      leading: icon(item.icon),
-      alsoMatches: item.label(englishStrings),
-    );
+    List<Choice<T>> choices,
+  ) async {
     final choice = await showChoiceMenu<T>(
       context,
       position: at,
-      choices: [
-        if (newItems.isNotEmpty)
-          Choice.submenu(
-            l.actionNew,
-            leading: icon(Icons.add),
-            alsoMatches: englishStrings.actionNew,
-            children: [for (final item in newItems) choiceOf(item)],
-          ),
-        for (final item in items) choiceOf(item),
-      ],
+      choices: choices,
     );
     return choice?.value;
   }
+
+  Choice<T> _choice<T extends _MenuAction>(
+    T action, {
+    bool startsGroup = false,
+  }) => Choice(
+    action,
+    action.label(context.l10n),
+    leading: _menuIcon(action.icon),
+    alsoMatches: action.label(englishStrings),
+    startsGroup: startsGroup,
+  );
+
+  Choice<_NewItemAction> _newSubmenu() => Choice.submenu(
+    context.l10n.actionNew,
+    leading: _menuIcon(Icons.add),
+    alsoMatches: englishStrings.actionNew,
+    children: [
+      for (final kind in StructureKind.values) _choice(_NewItemAction(kind)),
+    ],
+  );
+
+  Choice<_CopyAction> _copySubmenu(
+    List<_CopyAction> actions, {
+    bool startsGroup = false,
+  }) => Choice.submenu(
+    context.l10n.copy,
+    leading: _menuIcon(Icons.copy_outlined),
+    alsoMatches: englishStrings.copy,
+    startsGroup: startsGroup,
+    children: [for (final action in actions) _choice(action)],
+  );
+
+  Widget _menuIcon(IconData icon) => Icon(
+    icon,
+    size: 16,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  );
 
   Future<String?> _askName(String current) {
     final controller = TextEditingController(text: current);
@@ -462,6 +600,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                   : null,
               nodeKey: schemaKey,
               onToggle: () => _toggle(schemaKey),
+              onSecondaryTap: (at) => _schemaMenu(at, profile, schema),
             ),
           );
           if (schemaExpanded) {
@@ -612,10 +751,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
               ].join(' '),
               nodeKey: columnKey,
               onSecondaryTap: object.kind == SchemaObjectKind.table
-                  ? (at) => _itemMenu(at, profile, object, (
-                      kind: StructureKind.column,
-                      name: column.name,
-                    ))
+                  ? (at) => _columnMenu(at, profile, object, column.name)
                   : null,
             ),
           );
@@ -627,10 +763,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             value.indexes,
             level + 1,
             onMenu: object.kind == SchemaObjectKind.table
-                ? (at, index) => _itemMenu(at, profile, object, (
-                    kind: StructureKind.tableIndex,
-                    name: index.name,
-                  ))
+                ? (at, index) => _indexMenu(at, profile, object, index)
                 : null,
           );
         }
@@ -772,10 +905,6 @@ sealed class _ItemMenuAction implements _MenuAction {}
 final class _NewItemAction implements _ObjectMenuAction, _ItemMenuAction {
   const _NewItemAction(this.kind);
 
-  static final all = [
-    for (final kind in StructureKind.values) _NewItemAction(kind),
-  ];
-
   final StructureKind kind;
 
   @override
@@ -785,41 +914,94 @@ final class _NewItemAction implements _ObjectMenuAction, _ItemMenuAction {
   IconData get icon => structureKindIcon(kind);
 }
 
+/// What of an item goes to the clipboard.
+enum _CopyAction implements _ObjectMenuAction, _ItemMenuAction {
+  name,
+  qualifiedName,
+  ddl;
+
+  @override
+  String label(AppLocalizations l) => switch (this) {
+    name => l.fieldName,
+    qualifiedName => l.copyQualifiedName,
+    ddl => 'DDL',
+  };
+
+  @override
+  IconData get icon => switch (this) {
+    name => Icons.label_outline,
+    qualifiedName => Icons.account_tree_outlined,
+    ddl => Icons.code,
+  };
+}
+
+enum _SchemaAction implements _MenuAction {
+  refresh,
+  copyName;
+
+  @override
+  String label(AppLocalizations l) => switch (this) {
+    refresh => l.actionRefresh,
+    copyName => l.actionCopyName,
+  };
+
+  @override
+  IconData get icon => switch (this) {
+    refresh => Icons.refresh,
+    copyName => Icons.copy_outlined,
+  };
+}
+
 enum _ObjectAction implements _ObjectMenuAction {
   data,
   modify,
-  console;
+  rename,
+  console,
+  refresh;
 
   @override
   String label(AppLocalizations l) => switch (this) {
     data => l.actionOpenData,
     modify => l.actionModifyTable,
+    rename => l.actionRename,
     console => l.actionOpenConsole,
+    refresh => l.actionRefresh,
   };
 
-  /// As the tabs they open show.
+  /// Those that open a tab, as the tab shows.
   @override
   IconData get icon => switch (this) {
     data => Icons.table_chart_outlined,
     modify => Icons.edit_note,
+    rename => Icons.drive_file_rename_outline,
     console => Icons.terminal,
+    refresh => Icons.refresh,
   };
 }
 
 enum _ItemAction implements _ItemMenuAction {
   modifyColumn,
-  modifyIndex;
+  modifyIndex,
+  rename,
+  copyName,
+  drop;
 
   @override
   String label(AppLocalizations l) => switch (this) {
     modifyColumn => l.actionModifyColumn,
     modifyIndex => l.actionModifyIndex,
+    rename => l.actionRename,
+    copyName => l.actionCopyName,
+    drop => l.actionDrop,
   };
 
-  /// As the structure tab shows.
   @override
   IconData get icon => switch (this) {
+    // As the structure tab shows.
     modifyColumn || modifyIndex => Icons.edit_note,
+    rename => Icons.drive_file_rename_outline,
+    copyName => Icons.copy_outlined,
+    drop => Icons.delete_outline,
   };
 }
 

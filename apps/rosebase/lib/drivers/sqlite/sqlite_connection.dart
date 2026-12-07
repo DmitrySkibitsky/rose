@@ -86,14 +86,20 @@ class SqliteConnection extends WorkerConnection {
     );
     final indexes = await queryAll(
       this,
-      'SELECT il.name, il."unique", ii.name FROM pragma_index_list($table) il '
+      'SELECT il.name, il."unique", ii.name, il.origin FROM pragma_index_list($table) il '
       'JOIN pragma_index_info(il.name) ii ORDER BY il.name, ii.seqno',
     );
-    final byIndex = <String, ({bool unique, List<String> columns})>{};
+    final byIndex =
+        <String, ({bool unique, bool automatic, List<String> columns})>{};
     for (var r = 0; r < indexes.rowCount; r++) {
       final index = byIndex.putIfAbsent(
         indexes.format(r, 0),
-        () => (unique: indexes.format(r, 1) == '1', columns: <String>[]),
+        () => (
+          unique: indexes.format(r, 1) == '1',
+          // Not from a CREATE INDEX.
+          automatic: indexes.format(r, 3) != 'c',
+          columns: <String>[],
+        ),
       );
       // An expression index has no column name.
       index.columns.add(
@@ -114,7 +120,12 @@ class SqliteConnection extends WorkerConnection {
       ],
       indexes: [
         for (final MapEntry(:key, :value) in byIndex.entries)
-          IndexInfo(name: key, unique: value.unique, columns: value.columns),
+          IndexInfo(
+            name: key,
+            unique: value.unique,
+            columns: value.columns,
+            automatic: value.automatic,
+          ),
       ],
     );
   }

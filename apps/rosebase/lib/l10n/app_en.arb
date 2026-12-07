@@ -943,6 +943,18 @@
   "@actionNew": {
     "description": "Context menu item of a table or a column in the database tree: opens a submenu of what can be added to the table (Column, Key, Index…)."
   },
+  "actionDrop": "Drop…",
+  "@actionDrop": {
+    "description": "Context menu item of a column or an index in the database tree: opens the table's structure editor with it removed, for the user to run."
+  },
+  "actionCopyName": "Copy Name",
+  "@actionCopyName": {
+    "description": "Context menu item of a schema or an index in the database tree."
+  },
+  "copyQualifiedName": "Qualified Name",
+  "@copyQualifiedName": {
+    "description": "Item of the Copy submenu in the database tree: the name with its schema and table, quoted for SQL."
+  },
   "structureTabTitle": "Modify {name}",
   "@structureTabTitle": {
     "description": "Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.",

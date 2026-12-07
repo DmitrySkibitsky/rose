@@ -1092,6 +1092,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionNew => '새로 만들기';
 
   @override
+  String get actionDrop => '삭제…';
+
+  @override
+  String get actionCopyName => '이름 복사';
+
+  @override
+  String get copyQualifiedName => '정규화된 이름';
+
+  @override
   String structureTabTitle(String name) {
     return '$name 수정';
   }

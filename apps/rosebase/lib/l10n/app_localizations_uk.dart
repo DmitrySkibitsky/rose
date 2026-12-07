@@ -1137,6 +1137,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get actionNew => 'Створити';
 
   @override
+  String get actionDrop => 'Видалити…';
+
+  @override
+  String get actionCopyName => 'Копіювати назву';
+
+  @override
+  String get copyQualifiedName => 'Повна назва';
+
+  @override
   String structureTabTitle(String name) {
     return 'Зміна $name';
   }

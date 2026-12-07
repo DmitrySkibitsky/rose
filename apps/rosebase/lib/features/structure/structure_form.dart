@@ -41,6 +41,8 @@ class StructureForm extends ConsumerWidget {
       dialect: state.dialect,
       table: table,
       enabled: !state.applying,
+      renaming: state.renaming,
+      onRenaming: editor.renamingStarted,
       update: (changed) =>
           node == null ? null : editor.updateItem(node, changed),
     );
@@ -73,6 +75,8 @@ class _Fields {
     required this.dialect,
     required this.table,
     required this.enabled,
+    required this.renaming,
+    required this.onRenaming,
     required this.update,
   });
 
@@ -82,6 +86,8 @@ class _Fields {
   final StructureDialect dialect;
   final TableStructure table;
   final bool enabled;
+  final bool renaming;
+  final VoidCallback onRenaming;
   final void Function(StructureItem item) update;
 
   AppLocalizations get l => context.l10n;
@@ -93,6 +99,8 @@ class _Fields {
     child: _TextBox(
       value: item.name,
       enabled: enabled,
+      takesFocus: renaming,
+      onFocusTaken: onRenaming,
       hint: switch (item) {
         KeyDef() || ForeignKeyDef() || CheckDef() => l.hintNamedByDatabase,
         IndexDef() when has(StructureFeature.unnamedIndexes) =>
@@ -111,6 +119,8 @@ class _Fields {
       child: _TextBox(
         value: table.name,
         enabled: enabled,
+        takesFocus: renaming,
+        onFocusTaken: onRenaming,
         hint: l.hintRequired,
         onChanged: (name) => change((t) => t.copyWith(name: name)),
       ),
@@ -617,6 +627,8 @@ class _TextBox extends StatefulWidget {
     this.minLines = 2,
     this.digits = false,
     this.suggestions = const [],
+    this.takesFocus = false,
+    this.onFocusTaken,
   });
 
   final String value;
@@ -635,22 +647,45 @@ class _TextBox extends StatefulWidget {
   /// Offered in a list from a button at the field's end.
   final List<String> suggestions;
 
+  /// Takes the keyboard, its text selected, then calls [onFocusTaken].
+  final bool takesFocus;
+  final VoidCallback? onFocusTaken;
+
   @override
   State<_TextBox> createState() => _TextBoxState();
 }
 
 class _TextBoxState extends State<_TextBox> {
   late final _controller = TextEditingController(text: widget.value);
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.takesFocus) _takeFocus();
+  }
 
   @override
   void didUpdateWidget(_TextBox old) {
     super.didUpdateWidget(old);
     if (widget.value != _controller.text) _controller.text = widget.value;
+    if (widget.takesFocus && !old.takesFocus) _takeFocus();
   }
+
+  void _takeFocus() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    _focus.requestFocus();
+    _controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _controller.text.length,
+    );
+    widget.onFocusTaken?.call();
+  });
 
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -677,6 +712,7 @@ class _TextBoxState extends State<_TextBox> {
     return Builder(
       builder: (fieldContext) => TextField(
         controller: _controller,
+        focusNode: _focus,
         enabled: widget.enabled,
         style: style,
         minLines: widget.multiline ? widget.minLines : 1,

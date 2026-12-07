@@ -1134,6 +1134,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionNew => 'Nuovo';
 
   @override
+  String get actionDrop => 'Elimina…';
+
+  @override
+  String get actionCopyName => 'Copia nome';
+
+  @override
+  String get copyQualifiedName => 'Nome qualificato';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modifica $name';
   }
