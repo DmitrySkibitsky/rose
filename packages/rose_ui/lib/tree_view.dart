@@ -770,41 +770,99 @@ class TreeNode extends TreeLine {
                 ),
               Icon(icon, size: 15, color: tint ?? colors.onSurfaceVariant),
               const SizedBox(width: 6),
-              Flexible(
-                child: Text.rich(
-                  highlightMatches(
-                    label,
-                    scope.query.isEmpty ? null : fuzzyMatch(scope.query, label),
-                    colors,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: tint,
-                    fontWeight: level == 0 ? FontWeight.w600 : null,
-                  ),
+              Expanded(
+                child: CustomMultiChildLayout(
+                  delegate: _RowTextLayout(),
+                  children: [
+                    LayoutId(
+                      id: _RowText.label,
+                      child: Text.rich(
+                        highlightMatches(
+                          label,
+                          scope.query.isEmpty
+                              ? null
+                              : fuzzyMatch(scope.query, label),
+                          colors,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: tint,
+                          fontWeight: level == 0 ? FontWeight.w600 : null,
+                        ),
+                      ),
+                    ),
+                    if (trailing case final trailing?)
+                      LayoutId(id: _RowText.trailing, child: trailing),
+                    if (detail case final detail? when detail.isNotEmpty)
+                      LayoutId(
+                        id: _RowText.detail,
+                        child: Text(
+                          detail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.outline,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 6), trailing!],
-              if (detail != null && detail!.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    detail!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.outline,
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+enum _RowText { label, trailing, detail }
+
+/// A row's label, trailing widget and detail, one after another. A flex
+/// would halve the row between label and detail; here the detail has only
+/// what the label leaves.
+class _RowTextLayout extends MultiChildLayoutDelegate {
+  static const _trailingGap = 6.0;
+  static const _detailGap = 8.0;
+
+  /// The largest share of the row the trailing widget takes.
+  static const _trailingShare = 0.6;
+
+  @override
+  void performLayout(Size size) {
+    var x = 0.0;
+    void place(_RowText id, Size child) {
+      positionChild(id, Offset(x, (size.height - child.height) / 2));
+      x += child.width;
+    }
+
+    BoxConstraints within(double width) =>
+        BoxConstraints.loose(Size(math.max(0, width), size.height));
+
+    final trailing = hasChild(_RowText.trailing)
+        ? layoutChild(_RowText.trailing, within(size.width * _trailingShare))
+        : null;
+    final reserved = trailing == null ? 0 : trailing.width + _trailingGap;
+    place(
+      _RowText.label,
+      layoutChild(_RowText.label, within(size.width - reserved)),
+    );
+    if (trailing != null) {
+      x += _trailingGap;
+      place(_RowText.trailing, trailing);
+    }
+    if (hasChild(_RowText.detail)) {
+      x += _detailGap;
+      place(
+        _RowText.detail,
+        layoutChild(_RowText.detail, within(size.width - x)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRelayout(_RowTextLayout old) => false;
 }
 
 /// Space above each card, or above the first row without cards, and below
