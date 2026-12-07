@@ -1,6 +1,7 @@
 {
   "@@locale": "tr",
   "search": "Ara",
+  "cancel": "İptal",
   "nothingFound": "Hiçbir şey bulunamadı",
   "numberSmaller": "Azalt",
   "numberLarger": "Artır",

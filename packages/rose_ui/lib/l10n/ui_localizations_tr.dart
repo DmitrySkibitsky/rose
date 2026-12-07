@@ -13,6 +13,9 @@ class UiLocalizationsTr extends UiLocalizations {
   String get search => 'Ara';
 
   @override
+  String get cancel => 'İptal';
+
+  @override
   String get nothingFound => 'Hiçbir şey bulunamadı';
 
   @override

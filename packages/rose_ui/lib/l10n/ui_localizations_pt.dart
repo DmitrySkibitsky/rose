@@ -13,6 +13,9 @@ class UiLocalizationsPt extends UiLocalizations {
   String get search => 'Pesquisar';
 
   @override
+  String get cancel => 'Cancelar';
+
+  @override
   String get nothingFound => 'Nada encontrado';
 
   @override

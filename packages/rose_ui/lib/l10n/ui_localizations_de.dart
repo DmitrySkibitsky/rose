@@ -13,6 +13,9 @@ class UiLocalizationsDe extends UiLocalizations {
   String get search => 'Suchen';
 
   @override
+  String get cancel => 'Abbrechen';
+
+  @override
   String get nothingFound => 'Nichts gefunden';
 
   @override

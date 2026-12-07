@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "search": "Search",
+  "cancel": "Cancel",
   "nothingFound": "Nothing found",
   "numberSmaller": "Smaller",
   "@numberSmaller": {

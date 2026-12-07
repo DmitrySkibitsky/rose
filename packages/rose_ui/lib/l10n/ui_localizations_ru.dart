@@ -13,6 +13,9 @@ class UiLocalizationsRu extends UiLocalizations {
   String get search => 'Поиск';
 
   @override
+  String get cancel => 'Отмена';
+
+  @override
   String get nothingFound => 'Ничего не найдено';
 
   @override

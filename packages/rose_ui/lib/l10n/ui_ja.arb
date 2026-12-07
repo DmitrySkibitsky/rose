@@ -1,6 +1,7 @@
 {
   "@@locale": "ja",
   "search": "検索",
+  "cancel": "キャンセル",
   "nothingFound": "見つかりません",
   "numberSmaller": "小さく",
   "numberLarger": "大きく",

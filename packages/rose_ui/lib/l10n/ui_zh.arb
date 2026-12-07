@@ -1,6 +1,7 @@
 {
   "@@locale": "zh",
   "search": "搜索",
+  "cancel": "取消",
   "nothingFound": "未找到任何内容",
   "numberSmaller": "减小",
   "numberLarger": "增大",
