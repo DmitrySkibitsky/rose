@@ -163,6 +163,20 @@ void main() {
     expect(stateOf(id).statements, hasLength(1));
   });
 
+  test('the index of a key stands for the key', () async {
+    connection.structures = {
+      'orders': orders.copyWith(
+        keys: [
+          ...orders.keys,
+          const KeyDef(name: 'orders_total_key', columns: ['total']),
+        ],
+      ),
+    };
+    const index = (kind: StructureKind.tableIndex, name: 'orders_total_key');
+    final (id, _) = await open(target: index);
+    expect(stateOf(id).selected, (kind: StructureKind.key, index: 1));
+  });
+
   test('runs the statements in a transaction and follows a rename', () async {
     final (id, editor) = await open(
       target: (kind: StructureKind.column, name: 'total'),
