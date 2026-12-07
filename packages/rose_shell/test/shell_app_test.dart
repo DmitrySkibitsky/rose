@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:rose_shell/commands.dart';
 import 'package:rose_shell/settings.dart';
 import 'package:rose_shell/shell_app.dart';
 import 'package:rose_shell/shell_database.dart';
+import 'package:rose_shell/window_geometry.dart';
 import 'package:rose_ui/color_themes.dart';
 import 'package:rose_ui/ui_scale.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -67,5 +69,32 @@ void main() {
     expect(db.setting('ui_scale'), '${UiScale.step(UiScale.step(1, 1), 1)}');
     container.read(shellSettingsProvider.notifier).zoom(0);
     expect(container.read(shellSettingsProvider).uiScale, 1);
+  });
+
+  testWidgets("the window's minimum size follows the interface scale", (
+    tester,
+  ) async {
+    const channel = MethodChannel('rose/window');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final sizes = <Object?>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'setMinimumSize') sizes.add(call.arguments);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    Map<String, int> at(double scale) => {
+      'width': (WindowGeometry.minimumSize.width * scale).ceil(),
+      'height': (WindowGeometry.minimumSize.height * scale).ceil(),
+    };
+
+    db.setSetting('ui_scale', '1.5');
+    await pump(tester);
+    expect(sizes, [at(1.5)]);
+
+    ProviderScope.containerOf(tester.element(find.byKey(const Key('home'))))
+        .read(shellSettingsProvider.notifier)
+        .zoom(0);
+    await tester.pumpAndSettle();
+    expect(sizes, [at(1.5), at(1)]);
   });
 }

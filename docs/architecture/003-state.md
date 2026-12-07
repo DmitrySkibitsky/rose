@@ -153,6 +153,9 @@ plugin, `packages/rose_shell/linux/`):
   is reported: the last size of its own stays saved to restore when the window is restored.
 - A saved position is used only when at least 100×50 of the window falls on a monitor's work
   area, so a window saved on a monitor that is gone does not open out of reach.
+- The window cannot be made smaller than `WindowGeometry.minimumSize`, the smallest size the
+  layouts are tested at, times the interface scale; `ShellApp` sends it again when the scale
+  changes.
 - The desktop has the last word: a tiling compositor (niri, for one) gives the window its
   column's size whatever is restored, and under XWayland it never sees a position.
 
