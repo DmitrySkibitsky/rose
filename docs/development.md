@@ -234,8 +234,10 @@ suffix:
 | Stage  | Version         | GitHub release |
 |--------|-----------------|----------------|
 | alpha  | `0.1.0-alpha.1` | pre-release    |
-| beta   | `0.4.0-beta.1`  | pre-release    |
+| beta   | `0.7.0-beta.1`  | pre-release    |
 | stable | `1.0.0`         | latest release |
+
+When rosebase moves from one stage to the next is in [roadmap.md](roadmap.md#stages).
 
 Every app is released on its own, with its own versions: its version in
 `apps/<app>/pubspec.yaml`, its notes in `apps/<app>/CHANGELOG.md`, its tags `<app>-v<version>`
