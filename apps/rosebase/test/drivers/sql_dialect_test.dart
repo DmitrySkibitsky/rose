@@ -72,4 +72,22 @@ void main() {
     expect(const SqliteDialect().readsBare(r'Total$'), isTrue);
     expect(const MariaDbDialect().readsBare('2nd'), isFalse);
   });
+
+  test('tells statements that change the schema', () {
+    for (final sql in [
+      'create table t (id int)',
+      '-- DROP\nALTER TABLE t ADD c int',
+      '/* x */ DROP VIEW v',
+      'RENAME TABLE a TO b',
+    ]) {
+      expect(isSchemaChange(sql), isTrue, reason: sql);
+    }
+    for (final sql in [
+      'SELECT 1 -- CREATE',
+      'use demo1',
+      'UPDATE t SET c = 1',
+    ]) {
+      expect(isSchemaChange(sql), isFalse, reason: sql);
+    }
+  });
 }

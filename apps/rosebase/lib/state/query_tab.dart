@@ -11,6 +11,7 @@ import '../drivers/sql_dialect.dart';
 import '../storage/app_database.dart';
 import 'connection_providers.dart';
 import 'profiles.dart';
+import 'schema_providers.dart';
 import 'settings.dart';
 
 enum QueryStatus { idle, running, paused, finished, cancelled, failed }
@@ -448,7 +449,9 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         );
       case QueryStatementFinished(:final start, :final end, :final elapsed):
         _addRun(start, end, StatementOutcome.succeeded, elapsed);
+        _noteSchemaChange(start, end);
       case QueryPaused():
+        _refreshSchema();
         // The query has run: the history does not wait for the rest of
         // its rows, which may never be fetched.
         _record(rows: _table?.rowCount ?? 0, duration: _runWatch.elapsed);
@@ -478,6 +481,32 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
               : QueryStatus.finished,
         );
     }
+  }
+
+  /// A statement the user ran changed the schema, and no commit came after
+  /// it: inside a transaction, other connections see the change only then.
+  bool _uncommittedChange = false;
+
+  /// The shown schema is to be read again when the running query ends.
+  bool _schemaChanged = false;
+
+  void _noteSchemaChange(int start, int end) {
+    final sql = _runSql;
+    if (sql == null || start < 0 || end > sql.length || start >= end) return;
+    final statement = sql.substring(start, end);
+    if (isSchemaChange(statement)) {
+      _schemaChanged = _uncommittedChange = true;
+    } else if (_uncommittedChange && isCommit(statement)) {
+      _schemaChanged = true;
+      _uncommittedChange = false;
+    }
+  }
+
+  void _refreshSchema() {
+    final profile = state.profile;
+    if (!_schemaChanged || profile == null) return;
+    _schemaChanged = false;
+    ref.read(schemaRefreshProvider.notifier).profile(profile.id);
   }
 
   /// Keeps the outcome of the statement at `[start, end)` of the running
@@ -564,6 +593,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
 
   void _onDone() {
     _subscription = null;
+    _refreshSchema();
     _queryDone?.complete();
     _queryDone = null;
     final table = _table;
