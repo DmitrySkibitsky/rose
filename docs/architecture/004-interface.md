@@ -24,6 +24,11 @@ Enter picks, Escape or a click outside closes. Rows are `UiFont.scale(28)` high 
 text size, the chosen value ticked, and the list as wide as its longest item. The schema
 picker, which ticks several values, is framed the same way.
 
+An item may open a submenu beside it (`Choice.submenu`, one level deep): when the pointer rests on
+it, on a click, Enter or Right; Left or Escape closes it. The one search field stays in charge:
+typing lists the submenus' items among the others, each with its submenu's name after it, so an
+item is as quick to reach by typing as in a flat list.
+
 Every item of a context menu has an icon (`Choice.leading`: 16 pixels, `onSurfaceVariant`), and
 so does every item of a menu of actions opened from a button: the icons make the actions quick
 to tell apart. An action that opens a
