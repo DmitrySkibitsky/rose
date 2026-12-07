@@ -230,6 +230,7 @@ class _QueryHistoryState extends ConsumerState<QueryHistory> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  _Place(profile: widget.profile, entry: entry),
                   _Summary(entry: entry),
                 ],
               ),
@@ -248,7 +249,17 @@ class _QueryHistoryState extends ConsumerState<QueryHistory> {
       header: Row(
         children: [
           Expanded(
-            child: entry == null ? const SizedBox() : _Summary(entry: entry),
+            child: entry == null
+                ? const SizedBox()
+                : Row(
+                    children: [
+                      Flexible(
+                        child: _Place(profile: widget.profile, entry: entry),
+                      ),
+                      const SizedBox(width: 12),
+                      Flexible(child: _Summary(entry: entry)),
+                    ],
+                  ),
           ),
           IconButton(
             tooltip: l.copy,
@@ -302,6 +313,27 @@ class _QueryHistoryState extends ConsumerState<QueryHistory> {
                 ),
               ),
             ),
+    );
+  }
+}
+
+/// Where a query ran: its data source and schema.
+class _Place extends StatelessWidget {
+  const _Place({required this.profile, required this.entry});
+
+  final ConnectionProfile profile;
+  final HistoryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      [profile.name, ?entry.schema].join(' · '),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

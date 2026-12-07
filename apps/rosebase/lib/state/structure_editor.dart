@@ -424,7 +424,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
     state = state.copyWith(applying: true, applyError: () => null);
     final query = ref.read(queryTabProvider(tabId).notifier);
     if (!ref.read(queryTabProvider(tabId)).connected) {
-      await query.open(tab.profile);
+      await query.open(tab.profile, schema: tab.schema);
       if (!ref.mounted) return;
       final opened = ref.read(queryTabProvider(tabId));
       if (!opened.connected) {

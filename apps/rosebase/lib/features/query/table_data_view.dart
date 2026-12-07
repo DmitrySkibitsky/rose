@@ -123,7 +123,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     if (_loaded) return;
     _loaded = true;
     if (!ref.read(queryTabProvider(widget.tab.id)).connected) {
-      await _query.open(widget.tab.profile);
+      await _query.open(widget.tab.profile, schema: widget.tab.schema);
       // The tab may close while it connects.
       if (!mounted) return;
     }
