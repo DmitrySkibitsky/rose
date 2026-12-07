@@ -553,15 +553,18 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                             child: Row(
                               children: [
                                 for (final tab in ConsoleBottom.values)
-                                  PanelTab(
-                                    label: switch (tab) {
-                                      ConsoleBottom.output =>
-                                        l.consoleOutputTab,
-                                      ConsoleBottom.history =>
-                                        l.consoleHistoryTab,
-                                    },
-                                    selected: tab == _bottom,
-                                    onTap: () => setState(() => _bottom = tab),
+                                  Flexible(
+                                    child: PanelTab(
+                                      label: switch (tab) {
+                                        ConsoleBottom.output =>
+                                          l.consoleOutputTab,
+                                        ConsoleBottom.history =>
+                                          l.consoleHistoryTab,
+                                      },
+                                      selected: tab == _bottom,
+                                      onTap: () =>
+                                          setState(() => _bottom = tab),
+                                    ),
                                   ),
                               ],
                             ),

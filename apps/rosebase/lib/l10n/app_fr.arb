@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Afficher l’arborescence des bases",
   "hideTabColumnTooltip": "Masquer les onglets",
   "showTabColumnTooltip": "Afficher les onglets",
+  "hideSettingsCategoriesTooltip": "Masquer les catégories",
+  "showSettingsCategoriesTooltip": "Afficher les catégories",
   "allTabsTooltip": "Tous les onglets",
   "noMatchingTabs": "Aucun onglet ne correspond",
   "closeTabTooltip": "Fermer",

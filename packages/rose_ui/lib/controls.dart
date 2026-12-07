@@ -427,6 +427,8 @@ class SearchField extends StatelessWidget {
         filled: true,
         fillColor: colors.surface,
         hintText: hint,
+        // The field's text may wrap, the hint is cut.
+        hintMaxLines: 1,
         hintStyle: text?.copyWith(color: colors.onSurfaceVariant),
         // The theme's compact density moves centred text down.
         visualDensity: VisualDensity.standard,

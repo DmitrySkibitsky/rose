@@ -241,6 +241,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showTabColumnTooltip => 'Tabs einblenden';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Kategorien ausblenden';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Kategorien einblenden';
+
+  @override
   String get allTabsTooltip => 'Alle Tabs';
 
   @override

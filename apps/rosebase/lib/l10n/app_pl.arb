@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Pokaż drzewo baz danych",
   "hideTabColumnTooltip": "Ukryj karty",
   "showTabColumnTooltip": "Pokaż karty",
+  "hideSettingsCategoriesTooltip": "Ukryj kategorie",
+  "showSettingsCategoriesTooltip": "Pokaż kategorie",
   "allTabsTooltip": "Wszystkie karty",
   "noMatchingTabs": "Brak pasujących kart",
   "closeTabTooltip": "Zamknij",

@@ -18,6 +18,7 @@ import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
+import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
@@ -159,7 +160,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
           existing: profile,
         );
       case _ProfileAction.console:
-        ref.read(workspaceProvider.notifier).openConsole(profile);
+        _goTo((w) => w.openConsole(profile));
       case _ProfileAction.refresh:
         ref.invalidate(schemaConnectionProvider(profile.id));
       case _ProfileAction.rename:
@@ -250,12 +251,13 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       _choice(_ObjectAction.drop, startsGroup: !isTable),
     ]);
     if (!mounted) return;
-    final workspace = ref.read(workspaceProvider.notifier);
-    void request(StructureRequest request) => workspace.requestStructure(
-      profile,
-      object.name,
-      request,
-      schema: object.schema,
+    void request(StructureRequest request) => _goTo(
+      (w) => w.requestStructure(
+        profile,
+        object.name,
+        request,
+        schema: object.schema,
+      ),
     );
     Future<void> change(ObjectChange change) => showObjectChangeDialog(
       context,
@@ -267,13 +269,15 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case null:
         break;
       case _ObjectAction.data:
-        workspace.openTable(profile, object.name, schema: object.schema);
+        _goTo((w) => w.openTable(profile, object.name, schema: object.schema));
       case _ObjectAction.modify:
-        workspace.openStructure(profile, object.name, schema: object.schema);
+        _goTo(
+          (w) => w.openStructure(profile, object.name, schema: object.schema),
+        );
       case _ObjectAction.rename:
         request(const RenameStructureItem(null));
       case _ObjectAction.console:
-        workspace.openConsole(profile, schema: object.schema);
+        _goTo((w) => w.openConsole(profile, schema: object.schema));
       case _ObjectAction.refresh:
         _refresh.table(profile.id, object);
       case _ObjectAction.truncate:
@@ -348,22 +352,25 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
   ) async {
     final choice = await _showMenu(at, choices);
     if (!mounted) return;
-    final workspace = ref.read(workspaceProvider.notifier);
-    void request(StructureRequest request) => workspace.requestStructure(
-      profile,
-      table.name,
-      request,
-      schema: table.schema,
+    void request(StructureRequest request) => _goTo(
+      (w) => w.requestStructure(
+        profile,
+        table.name,
+        request,
+        schema: table.schema,
+      ),
     );
     switch (choice) {
       case null:
         break;
       case _ItemAction.modifyColumn || _ItemAction.modifyIndex:
-        workspace.openStructure(
-          profile,
-          table.name,
-          schema: table.schema,
-          target: target,
+        _goTo(
+          (w) => w.openStructure(
+            profile,
+            table.name,
+            schema: table.schema,
+            target: target,
+          ),
         );
       case _ItemAction.rename:
         request(RenameStructureItem(target));
@@ -381,6 +388,13 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       case _CopyAction.ddl:
         await _copyDdl(profile, table);
     }
+  }
+
+  /// Shows the tab that [open] opens, uncovering it when the tree is over
+  /// the tabs.
+  void _goTo(void Function(WorkspaceNotifier workspace) open) {
+    ref.read(floatingPaneProvider.notifier).close();
+    open(ref.read(workspaceProvider.notifier));
   }
 
   /// A menu at [at], a pointer position on the screen.
@@ -504,12 +518,15 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                       ),
                       if (version.channel.label case final stage?) ...[
                         const SizedBox(width: 6),
-                        Text(
-                          stage,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.outline,
+                        Flexible(
+                          child: Text(
+                            stage,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.outline,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
                         ),
                       ],
                     ],
@@ -596,7 +613,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         detail: profile.description,
         nodeKey: key,
         onToggle: () => _toggle(key),
-        onOpen: () => ref.read(workspaceProvider.notifier).openConsole(profile),
+        onOpen: () => _goTo((w) => w.openConsole(profile)),
         onSecondaryTap: (at) => _profileMenu(at, profile),
       ),
     );
@@ -740,9 +757,9 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         label: object.name,
         nodeKey: key,
         onToggle: () => _toggle(key),
-        onOpen: () => ref
-            .read(workspaceProvider.notifier)
-            .openTable(profile, object.name, schema: object.schema),
+        onOpen: () => _goTo(
+          (w) => w.openTable(profile, object.name, schema: object.schema),
+        ),
         onSecondaryTap: (at) => _objectMenu(at, profile, object),
       ),
     );
@@ -873,6 +890,8 @@ class _SchemaCount extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: Text(
             l.shownOfAll(shown, choices.length),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.primary,
             ),

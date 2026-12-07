@@ -65,6 +65,8 @@
   "showExplorerTooltip": "데이터베이스 트리 표시",
   "hideTabColumnTooltip": "탭 숨기기",
   "showTabColumnTooltip": "탭 표시",
+  "hideSettingsCategoriesTooltip": "카테고리 숨기기",
+  "showSettingsCategoriesTooltip": "카테고리 표시",
   "allTabsTooltip": "모든 탭",
   "noMatchingTabs": "일치하는 탭이 없습니다",
   "closeTabTooltip": "닫기",

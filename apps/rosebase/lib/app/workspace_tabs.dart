@@ -156,6 +156,12 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
 
   void _next() => _activate(_tabFrom(_activeIndex + 1, 1));
 
+  /// Gives the keyboard to the active tab's content, uncovering it.
+  void _enterContent() {
+    ref.read(floatingPaneProvider.notifier).close();
+    _contentFocusRequests.value++;
+  }
+
   /// Arrows go to the previous or next tab (the previous or next match
   /// while searching), typing searches the titles, Enter gives the
   /// keyboard to the tab's content.
@@ -175,7 +181,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
       case LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.arrowLeft:
         _previous();
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
-        _contentFocusRequests.value++;
+        _enterContent();
       default:
         return KeyEventResult.ignored;
     }
@@ -193,7 +199,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
       case LogicalKeyboardKey.arrowUp:
         _previous();
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
-        _contentFocusRequests.value++;
+        _enterContent();
       case LogicalKeyboardKey.escape when _query.isNotEmpty:
         _setQuery('');
       default:
@@ -302,9 +308,12 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     final content = KeyedSubtree(
       key: _content,
       child: tabs.isEmpty
-          ? Center(
+          ? Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(16),
               child: Text(
                 context.l10n.noTabsHint,
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             )
@@ -417,7 +426,10 @@ class _SettingsButton extends ConsumerWidget {
       ref.watch(keymapProvider).primary(CommonCommand.openSettings),
     ),
     iconSize: 18,
-    onPressed: () => ref.read(workspaceProvider.notifier).openSettings(),
+    onPressed: () {
+      ref.read(floatingPaneProvider.notifier).close();
+      ref.read(workspaceProvider.notifier).openSettings();
+    },
     icon: const Icon(Icons.settings_outlined),
   );
 }
@@ -1241,7 +1253,10 @@ class _TabTile extends ConsumerWidget {
           shape: shape,
           child: InkWell(
             customBorder: shape,
-            onTap: () => workspace.activate(tab.id),
+            onTap: () {
+              ref.read(floatingPaneProvider.notifier).close();
+              workspace.activate(tab.id);
+            },
             onSecondaryTapUp: (d) => showTabMenu(
               context,
               ref,

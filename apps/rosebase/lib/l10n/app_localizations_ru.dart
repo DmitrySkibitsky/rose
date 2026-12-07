@@ -240,6 +240,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showTabColumnTooltip => 'Показать вкладки';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Скрыть категории';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Показать категории';
+
+  @override
   String get allTabsTooltip => 'Все вкладки';
 
   @override

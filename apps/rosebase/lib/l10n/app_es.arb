@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Mostrar el árbol de bases de datos",
   "hideTabColumnTooltip": "Ocultar las pestañas",
   "showTabColumnTooltip": "Mostrar las pestañas",
+  "hideSettingsCategoriesTooltip": "Ocultar las categorías",
+  "showSettingsCategoriesTooltip": "Mostrar las categorías",
   "allTabsTooltip": "Todas las pestañas",
   "noMatchingTabs": "Ninguna pestaña coincide",
   "closeTabTooltip": "Cerrar",

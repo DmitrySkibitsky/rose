@@ -238,6 +238,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get showTabColumnTooltip => 'Mostrar as abas';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Ocultar as categorias';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Mostrar as categorias';
+
+  @override
   String get allTabsTooltip => 'Todas as abas';
 
   @override

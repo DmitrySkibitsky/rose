@@ -227,6 +227,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showTabColumnTooltip => '탭 표시';
 
   @override
+  String get hideSettingsCategoriesTooltip => '카테고리 숨기기';
+
+  @override
+  String get showSettingsCategoriesTooltip => '카테고리 표시';
+
+  @override
   String get allTabsTooltip => '모든 탭';
 
   @override

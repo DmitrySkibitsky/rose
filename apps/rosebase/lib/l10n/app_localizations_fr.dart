@@ -240,6 +240,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showTabColumnTooltip => 'Afficher les onglets';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Masquer les catégories';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Afficher les catégories';
+
+  @override
   String get allTabsTooltip => 'Tous les onglets';
 
   @override

@@ -225,44 +225,50 @@ class _TreePane extends ConsumerWidget {
         );
     return Panel(
       headerPadding: const EdgeInsets.symmetric(horizontal: 4),
-      header: Row(
-        children: [
-          MenuButton<StructureKind>(
-            tooltip: l.structureAdd,
-            enabled: enabled,
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.add),
-            choices: () => [
-              for (final kind in StructureKind.values)
-                Choice(
-                  kind,
-                  structureKindLabel(l, kind),
-                  alsoMatches: structureKindLabel(englishStrings, kind),
-                ),
+      header: GlidingScroll(
+        builder: (context, scroll) => SingleChildScrollView(
+          controller: scroll,
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              MenuButton<StructureKind>(
+                tooltip: l.structureAdd,
+                enabled: enabled,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.add),
+                choices: () => [
+                  for (final kind in StructureKind.values)
+                    Choice(
+                      kind,
+                      structureKindLabel(l, kind),
+                      alsoMatches: structureKindLabel(englishStrings, kind),
+                    ),
+                ],
+                onSelected: editor.add,
+              ),
+              button(
+                Icons.remove,
+                l.structureRemove,
+                item == null ? null : editor.removeSelected,
+              ),
+              button(
+                Icons.copy_outlined,
+                l.structureDuplicate,
+                item == null ? null : editor.duplicateSelected,
+              ),
+              button(
+                Icons.arrow_upward,
+                l.structureMoveUp,
+                _canMove(state, -1) ? () => editor.moveSelected(-1) : null,
+              ),
+              button(
+                Icons.arrow_downward,
+                l.structureMoveDown,
+                _canMove(state, 1) ? () => editor.moveSelected(1) : null,
+              ),
             ],
-            onSelected: editor.add,
           ),
-          button(
-            Icons.remove,
-            l.structureRemove,
-            item == null ? null : editor.removeSelected,
-          ),
-          button(
-            Icons.copy_outlined,
-            l.structureDuplicate,
-            item == null ? null : editor.duplicateSelected,
-          ),
-          button(
-            Icons.arrow_upward,
-            l.structureMoveUp,
-            _canMove(state, -1) ? () => editor.moveSelected(-1) : null,
-          ),
-          button(
-            Icons.arrow_downward,
-            l.structureMoveDown,
-            _canMove(state, 1) ? () => editor.moveSelected(1) : null,
-          ),
-        ],
+        ),
       ),
       body: _InCard(
         start: true,
@@ -487,37 +493,54 @@ class _PreviewPane extends ConsumerWidget {
       header: Row(
         children: [
           Text(l.structurePreview, style: theme.textTheme.titleSmall),
-          const Spacer(),
-          if (state.applying)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: SizedBox.square(
-                dimension: 14,
-                child: CircularProgressIndicator(strokeWidth: 2),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: GlidingScroll(
+                builder: (context, scroll) => SingleChildScrollView(
+                  controller: scroll,
+                  scrollDirection: Axis.horizontal,
+                  // Without room for every button, the one that executes is in sight.
+                  reverse: true,
+                  child: Row(
+                    children: [
+                      if (state.applying)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          child: SizedBox.square(
+                            dimension: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      TextButton(
+                        onPressed: ready ? editor.reset : null,
+                        child: Text(l.structureReset),
+                      ),
+                      const SizedBox(width: 4),
+                      TextButton(
+                        onPressed: ready
+                            ? () => ref
+                                  .read(workspaceProvider.notifier)
+                                  .appendToTableConsole(
+                                    tab.profile,
+                                    state.original!.name,
+                                    state.script,
+                                    schema: tab.schema,
+                                  )
+                            : null,
+                        child: Text(l.structureOpenInConsole),
+                      ),
+                      const SizedBox(width: 4),
+                      FilledButton(
+                        onPressed: ready ? editor.apply : null,
+                        child: Text(l.structureExecute),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          TextButton(
-            onPressed: ready ? editor.reset : null,
-            child: Text(l.structureReset),
-          ),
-          const SizedBox(width: 4),
-          TextButton(
-            onPressed: ready
-                ? () => ref
-                      .read(workspaceProvider.notifier)
-                      .appendToTableConsole(
-                        tab.profile,
-                        state.original!.name,
-                        state.script,
-                        schema: tab.schema,
-                      )
-                : null,
-            child: Text(l.structureOpenInConsole),
-          ),
-          const SizedBox(width: 4),
-          FilledButton(
-            onPressed: ready ? editor.apply : null,
-            child: Text(l.structureExecute),
           ),
         ],
       ),

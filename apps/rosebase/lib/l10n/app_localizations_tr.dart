@@ -239,6 +239,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get showTabColumnTooltip => 'Sekmeleri göster';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Kategorileri gizle';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Kategorileri göster';
+
+  @override
   String get allTabsTooltip => 'Tüm sekmeler';
 
   @override

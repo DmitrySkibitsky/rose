@@ -242,6 +242,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get showTabColumnTooltip => 'Mostra le schede';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Nascondi le categorie';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Mostra le categorie';
+
+  @override
   String get allTabsTooltip => 'Tutte le schede';
 
   @override

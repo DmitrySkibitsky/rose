@@ -41,13 +41,23 @@ class SplitView extends ConsumerWidget {
   final double minRestSize;
 
   /// How much of the fixed pane stays in sight while [pane] is hidden
-  /// (`paneHiddenProvider`), in logical pixels; null for a pane that
-  /// cannot be hidden.
+  /// (`paneHiddenProvider`) or folded in a narrow window
+  /// ([PaneSpec.foldsBelow]), in logical pixels; null for a pane that can be
+  /// neither.
   final double? hiddenSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hidden = ref.watch(paneHiddenProvider(pane));
+    final folds = hiddenSize != null && pane.foldsIn(context);
+    final hidden = folds || ref.watch(paneHiddenProvider(pane));
+    final floating = ref.watch(floatingPaneProvider) == pane;
+    final floatingPane = ref.read(floatingPaneProvider.notifier);
+    if (floating && !folds && hiddenSize != null) {
+      // The window grew: the pane is not to open by itself when it shrinks.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) floatingPane.close();
+      });
+    }
     return SplitLayout(
       axis: axis,
       first: first,
@@ -60,6 +70,8 @@ class SplitView extends ConsumerWidget {
       minSize: minSize,
       minRestSize: minRestSize,
       collapsedSize: hidden ? hiddenSize : null,
+      floating: folds && floating,
+      onDismissed: floatingPane.close,
     );
   }
 }

@@ -220,6 +220,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showTabColumnTooltip => '显示标签页';
 
   @override
+  String get hideSettingsCategoriesTooltip => '隐藏类别';
+
+  @override
+  String get showSettingsCategoriesTooltip => '显示类别';
+
+  @override
   String get allTabsTooltip => '所有标签页';
 
   @override

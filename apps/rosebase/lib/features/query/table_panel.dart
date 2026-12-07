@@ -163,13 +163,20 @@ class _TableToolPanelState extends ConsumerState<TableToolPanel> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
                 children: [
-                  for (final panel in TablePanel.values)
-                    PanelTab(
-                      label: _label(l, panel),
-                      selected: panel == widget.shown,
-                      onTap: () => widget.onShow(panel),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        for (final panel in TablePanel.values)
+                          Flexible(
+                            child: PanelTab(
+                              label: _label(l, panel),
+                              selected: panel == widget.shown,
+                              onTap: () => widget.onShow(panel),
+                            ),
+                          ),
+                      ],
                     ),
-                  const Spacer(),
+                  ),
                   IconButton(
                     tooltip: l.close,
                     iconSize: 18,

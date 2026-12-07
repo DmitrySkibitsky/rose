@@ -514,6 +514,18 @@ abstract class AppLocalizations {
   /// **'Show the tabs'**
   String get showTabColumnTooltip;
 
+  /// No description provided for @hideSettingsCategoriesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the categories'**
+  String get hideSettingsCategoriesTooltip;
+
+  /// No description provided for @showSettingsCategoriesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the categories'**
+  String get showSettingsCategoriesTooltip;
+
   /// No description provided for @allTabsTooltip.
   ///
   /// In en, this message translates to:
