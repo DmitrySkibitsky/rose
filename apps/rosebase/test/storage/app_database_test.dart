@@ -111,10 +111,12 @@ void main() {
       String sql, {
       String profile = 'p',
       String? tab,
+      String? schema,
       int minute = 0,
     }) => HistoryEntry(
       profileId: profile,
       tabId: tab,
+      schema: schema,
       sql: sql,
       executedAt: DateTime(2026, 1, 1, 12, minute),
       rows: 1,
@@ -145,6 +147,16 @@ void main() {
         ..addHistory(entry('SELECT 1', minute: 5));
       final only = db.history('p').single;
       expect(only.executedAt, DateTime(2026, 1, 1, 12, 5));
+    });
+
+    test('the same SQL in another schema is another entry', () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      db
+        ..addHistory(entry('SELECT 1', schema: 'shop', minute: 1))
+        ..addHistory(entry('SELECT 1', schema: 'crm', minute: 2))
+        ..addHistory(entry('SELECT 1', schema: 'crm', minute: 3));
+      expect(db.history('p').map((e) => e.schema), ['crm', 'shop']);
     });
 
     test('a console lists its own queries, kept for its next session', () {

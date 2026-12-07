@@ -113,8 +113,8 @@ class QueryTabState {
   /// a new result starts on its first page, unfiltered.
   final int resultRun;
 
-  /// The schema the next query a console runs starts in; null when there is
-  /// none, and until the tab connects.
+  /// The schema the next query a console runs starts in, or that of the table
+  /// the tab is for; null when there is none, and until the tab connects.
   final String? schema;
 
   /// Whether rows follow the shown [page]: it reads one row past its end.
@@ -250,8 +250,9 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     state = state.copyWith(schema: () => schema);
   }
 
-  /// Connects to [profile]. A console's queries run in [schema] unless
-  /// another was chosen, or in the profile's own one when null.
+  /// Connects to [profile]. [schema] is the tab's table's: a console's
+  /// queries run in it unless another was chosen, or in the profile's own one
+  /// when null.
   Future<void> open(ConnectionProfile profile, {String? schema}) async {
     state = state.copyWith(
       profile: profile,
@@ -677,6 +678,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
           HistoryEntry(
             profileId: profile.id,
             tabId: historyTabOf(tabId),
+            schema: state.schema,
             sql: sql.trim(),
             executedAt: DateTime.now(),
             duration: duration,

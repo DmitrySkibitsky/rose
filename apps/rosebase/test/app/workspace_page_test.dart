@@ -4929,6 +4929,14 @@ void main() {
         expect(fake.executed, ['USE `staging`', 'SELECT 1']);
         expect(db.consoleSchema(tab.id), 'staging');
 
+        await tester.tap(find.widgetWithText(PanelTab, 'History'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('${mariadb.name} · staging'),
+          findsNWidgets(2),
+          reason: 'in the list and over the chosen query',
+        );
+
         workspace
           ..close(tab.id)
           ..openTableConsole(mariadb, 'daily', schema: 'analytics');

@@ -154,6 +154,8 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   chosen one is shown whole beside it, both highlighted with the editor's grammar, to copy or
   put into the editor. A history entry keeps its console's id (`history.tab_id`), and a
   console keeps its id between sessions, so a console opened again shows its own queries.
+  Each entry names its data source and the schema it ran in (`history.schema_name`; the table's for
+  a table or structure tab): the same SQL run in another schema is another entry.
   The history command (Ctrl+H by default) shows the tab with the keyboard in the search.
 - A table tab has a history too: every query it sends (its pages, counts, the statements a
   submit writes, and those its panel's consoles run) goes into the history with its id, and

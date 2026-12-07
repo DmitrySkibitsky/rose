@@ -479,6 +479,34 @@ void main() {
       expect(ran(), ['use crm;', 'SELECT 1']);
     });
 
+    test('is recorded with the query: where it ran, or was to run', () async {
+      await run('SELECT 1');
+      await run('use crm;');
+      await run('SELECT 1');
+      fake.changesOneRow = null;
+      notifier().setSchema('gone');
+      unawaited(notifier().run('SELECT 1'));
+      await settle();
+      fake.fail(const SqlError('Unknown database'));
+      await settle();
+      expect(db.history(server.id).map((e) => (e.sql, e.schema)), [
+        ('SELECT 1', 'gone'),
+        ('SELECT 1', 'crm'),
+        ('use crm;', 'crm'),
+        ('SELECT 1', 'shop'),
+      ]);
+    });
+
+    test('a table\'s queries are recorded with the table\'s', () async {
+      await notifier().open(server, schema: 'crm');
+      unawaited(notifier().showTable('leads', schema: 'crm'));
+      await settle();
+      fake.finish();
+      await settle();
+      expect(db.history(server.id).single.schema, 'crm');
+      expect(fake.executed, hasLength(1), reason: 'no change of schema');
+    });
+
     test('is entered again after a transaction ends', () async {
       notifier().setSchema('crm');
       await run('SELECT 1');

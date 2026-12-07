@@ -12,6 +12,7 @@ class HistoryEntry {
     required this.sql,
     required this.executedAt,
     this.tabId,
+    this.schema,
     this.duration,
     this.rows,
     this.error,
@@ -23,6 +24,10 @@ class HistoryEntry {
   /// opened again shows its own queries. Null for queries saved before
   /// entries knew their console.
   final String? tabId;
+
+  /// The schema it ran in; null for a database without schemas, and for
+  /// queries saved before entries knew theirs.
+  final String? schema;
   final String sql;
   final DateTime executedAt;
   final Duration? duration;
@@ -155,6 +160,7 @@ class AppDatabase extends ShellDatabase {
     'ALTER TABLE session_tabs ADD COLUMN target TEXT;',
     // Where a console's queries run; NULL until it is chosen.
     'ALTER TABLE session_tabs ADD COLUMN console_schema TEXT;',
+    'ALTER TABLE history ADD COLUMN schema_name TEXT;',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -225,11 +231,11 @@ class AppDatabase extends ShellDatabase {
   void deleteProfile(String id) =>
       _db.execute('DELETE FROM profiles WHERE id = ?', [id]);
 
-  /// Records a query run on [profileId]. Running the same SQL again moves
-  /// its entry to the top instead of adding another one.
+  /// Records a query run on [profileId]. Running the same SQL again in the
+  /// same schema moves its entry to the top instead of adding another one.
   void addHistory(HistoryEntry entry) {
     final last = _db.select(
-      'SELECT id, sql FROM history WHERE profile_id = ? AND tab_id IS ? '
+      'SELECT id, sql, schema_name FROM history WHERE profile_id = ? AND tab_id IS ? '
       'ORDER BY executed_at DESC, id DESC LIMIT 1',
       [entry.profileId, entry.tabId],
     );
@@ -239,7 +245,9 @@ class AppDatabase extends ShellDatabase {
       entry.rows,
       entry.error,
     ];
-    if (last.isNotEmpty && last.first['sql'] == entry.sql) {
+    if (last.isNotEmpty &&
+        last.first['sql'] == entry.sql &&
+        last.first['schema_name'] == entry.schema) {
       _db.execute(
         'UPDATE history SET executed_at = ?, duration_ms = ?, row_count = ?, '
         'error = ? WHERE id = ?',
@@ -248,9 +256,9 @@ class AppDatabase extends ShellDatabase {
       return;
     }
     _db.execute(
-      'INSERT INTO history(profile_id, tab_id, sql, executed_at, duration_ms, '
-      'row_count, error) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [entry.profileId, entry.tabId, entry.sql, ...values],
+      'INSERT INTO history(profile_id, tab_id, schema_name, sql, executed_at, '
+      'duration_ms, row_count, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [entry.profileId, entry.tabId, entry.schema, entry.sql, ...values],
     );
     _db.execute(
       'DELETE FROM history WHERE profile_id = ? AND id NOT IN ('
@@ -269,7 +277,7 @@ class AppDatabase extends ShellDatabase {
     int limit = 200,
   }) => [
     for (final row in _db.select(
-      'SELECT profile_id, tab_id, sql, executed_at, duration_ms, row_count, '
+      'SELECT profile_id, tab_id, schema_name, sql, executed_at, duration_ms, row_count, '
       'error FROM history WHERE profile_id = ? '
       '${tabId == null ? '' : 'AND tab_id = ? '}'
       'AND instr(lower(sql), lower(?)) > 0 '
@@ -279,6 +287,7 @@ class AppDatabase extends ShellDatabase {
       HistoryEntry(
         profileId: row['profile_id'] as String,
         tabId: row['tab_id'] as String?,
+        schema: row['schema_name'] as String?,
         sql: row['sql'] as String,
         executedAt: DateTime.fromMillisecondsSinceEpoch(
           row['executed_at'] as int,
