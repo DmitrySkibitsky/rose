@@ -4174,7 +4174,8 @@ void main() {
           find.descendant(of: view, matching: find.byType(Scrollable)),
         )) {
           final rect = tester.getRect(find.byWidget(scroll));
-          if (rect.top > card.bottom) continue; // the preview
+          // The toolbar over the card and the preview under it.
+          if (rect.bottom <= card.top || rect.top > card.bottom) continue;
           expect(
             card.deflate(1).expandToInclude(rect),
             card.deflate(1),

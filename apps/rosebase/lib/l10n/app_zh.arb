@@ -65,6 +65,8 @@
   "showExplorerTooltip": "显示数据库树",
   "hideTabColumnTooltip": "隐藏标签页",
   "showTabColumnTooltip": "显示标签页",
+  "hideSettingsCategoriesTooltip": "隐藏类别",
+  "showSettingsCategoriesTooltip": "显示类别",
   "allTabsTooltip": "所有标签页",
   "noMatchingTabs": "没有匹配的标签页",
   "closeTabTooltip": "关闭",

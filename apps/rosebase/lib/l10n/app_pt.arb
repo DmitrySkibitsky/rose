@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Mostrar a árvore de bancos de dados",
   "hideTabColumnTooltip": "Ocultar as abas",
   "showTabColumnTooltip": "Mostrar as abas",
+  "hideSettingsCategoriesTooltip": "Ocultar as categorias",
+  "showSettingsCategoriesTooltip": "Mostrar as categorias",
   "allTabsTooltip": "Todas as abas",
   "noMatchingTabs": "Nenhuma aba corresponde",
   "closeTabTooltip": "Fechar",

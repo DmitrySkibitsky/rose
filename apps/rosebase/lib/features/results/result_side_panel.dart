@@ -76,13 +76,20 @@ class ResultSidePanel extends StatelessWidget {
         headerPadding: const EdgeInsets.only(left: 4, right: 4),
         header: Row(
           children: [
-            for (final t in SidePanelTab.values)
-              PanelTab(
-                label: t.label(l),
-                selected: t == tab,
-                onTap: () => onTab(t),
+            Expanded(
+              child: Row(
+                children: [
+                  for (final t in SidePanelTab.values)
+                    Flexible(
+                      child: PanelTab(
+                        label: t.label(l),
+                        selected: t == tab,
+                        onTap: () => onTab(t),
+                      ),
+                    ),
+                ],
               ),
-            const Spacer(),
+            ),
             if (onClose != null)
               IconButton(
                 tooltip: l.close,

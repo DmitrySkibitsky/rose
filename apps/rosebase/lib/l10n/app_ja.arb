@@ -65,6 +65,8 @@
   "showExplorerTooltip": "データベースツリーを表示",
   "hideTabColumnTooltip": "タブを隠す",
   "showTabColumnTooltip": "タブを表示",
+  "hideSettingsCategoriesTooltip": "カテゴリを隠す",
+  "showSettingsCategoriesTooltip": "カテゴリを表示",
   "allTabsTooltip": "すべてのタブ",
   "noMatchingTabs": "一致するタブはありません",
   "closeTabTooltip": "閉じる",

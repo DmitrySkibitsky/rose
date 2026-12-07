@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Показати дерево баз даних",
   "hideTabColumnTooltip": "Сховати вкладки",
   "showTabColumnTooltip": "Показати вкладки",
+  "hideSettingsCategoriesTooltip": "Сховати категорії",
+  "showSettingsCategoriesTooltip": "Показати категорії",
   "allTabsTooltip": "Усі вкладки",
   "noMatchingTabs": "Вкладок не знайдено",
   "closeTabTooltip": "Закрити",

@@ -239,6 +239,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get showTabColumnTooltip => 'Pokaż karty';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Ukryj kategorie';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Pokaż kategorie';
+
+  @override
   String get allTabsTooltip => 'Wszystkie karty';
 
   @override

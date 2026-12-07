@@ -519,12 +519,16 @@ class _Fields {
   ];
 }
 
-/// A field with its label on the left; a checkbox row has none.
+/// A field with its label on the left, or above it where the form is too
+/// narrow for both; a checkbox row has none.
 class _Row extends StatelessWidget {
   const _Row({this.label, required this.child});
 
   /// Logical pixels.
   static const labelWidth = 170.0;
+
+  /// The narrowest field beside its label, in logical pixels.
+  static const _minFieldWidth = 160.0;
 
   final String? label;
   final Widget child;
@@ -532,21 +536,35 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: labelWidth,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8, right: 12),
-            child: Text(
-              label ?? '',
-              style: Theme.of(context).textTheme.bodyMedium,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final above = constraints.maxWidth < labelWidth + _minFieldWidth;
+        // The same structure either way: the field keeps its state and the
+        // keyboard as the form is resized.
+        return Flex(
+          direction: above ? Axis.vertical : Axis.horizontal,
+          mainAxisSize: above ? MainAxisSize.min : MainAxisSize.max,
+          crossAxisAlignment: above
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: above ? null : labelWidth,
+              height: above && label == null ? 0 : null,
+              child: Padding(
+                padding: above
+                    ? const EdgeInsets.only(bottom: 4)
+                    : const EdgeInsets.only(top: 8, right: 12),
+                child: Text(
+                  label ?? '',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
             ),
-          ),
-        ),
-        Expanded(child: child),
-      ],
+            Expanded(flex: above ? 0 : 1, child: child),
+          ],
+        );
+      },
     ),
   );
 }
@@ -577,10 +595,12 @@ class _Check extends StatelessWidget {
             value: value,
             onChanged: enabled ? (v) => onChanged(v ?? false) : null,
           ),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: enabled ? null : Theme.of(context).disabledColor,
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: enabled ? null : Theme.of(context).disabledColor,
+              ),
             ),
           ),
         ],

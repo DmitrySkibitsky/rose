@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Mostra l’albero dei database",
   "hideTabColumnTooltip": "Nascondi le schede",
   "showTabColumnTooltip": "Mostra le schede",
+  "hideSettingsCategoriesTooltip": "Nascondi le categorie",
+  "showSettingsCategoriesTooltip": "Mostra le categorie",
   "allTabsTooltip": "Tutte le schede",
   "noMatchingTabs": "Nessuna scheda corrispondente",
   "closeTabTooltip": "Chiudi",

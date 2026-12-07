@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Datenbankbaum einblenden",
   "hideTabColumnTooltip": "Tabs ausblenden",
   "showTabColumnTooltip": "Tabs einblenden",
+  "hideSettingsCategoriesTooltip": "Kategorien ausblenden",
+  "showSettingsCategoriesTooltip": "Kategorien einblenden",
   "allTabsTooltip": "Alle Tabs",
   "noMatchingTabs": "Keine passenden Tabs",
   "closeTabTooltip": "Schließen",

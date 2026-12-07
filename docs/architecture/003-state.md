@@ -33,6 +33,7 @@ As built in M3 (`lib/state/`):
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
 | `structureEditorProvider(tabId)` | a structure tab's table as read and as edited, and the statements between them ([Editing structure](005-editing.md#editing-structure)) |
 | `paneSizeProvider(pane)`, `paneHiddenProvider(pane)` | the size the user dragged a pane to, and whether it is hidden ([Pane sizes](#pane-sizes)) |
+| `floatingPaneProvider` | the pane shown over its neighbour in a narrow window, not saved ([Pane sizes](#pane-sizes)) |
 | `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
 | `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |
 
@@ -138,6 +139,15 @@ category list and the tab column on the right.
   slides under the window's edge: its inner edge stays in sight, toggle included, works as
   before (tabs can be clicked by their icons), and casts a shadow over its neighbour. The
   toggle therefore sits at the pane's inner edge of the band.
+- In a window too narrow for all panes, the explorer, the tab column and the settings'
+  categories fold to the same strip by themselves: each below its `PaneSpec.foldsBelow`, a
+  width of the window in scaled logical pixels, the explorer before the tab column because it
+  gives the most room back. The toggle and the command then show the pane over its neighbour,
+  which keeps its size (`floatingPaneProvider`, one pane at a time). A press beside it, Escape
+  or going to a tab from it closes it. None of this is saved: `pane_hidden` is the choice for
+  wide windows, and a wide window shows the panes as they were.
+- Without room for both minimums, the two panes of a split share what there is in proportion
+  to them.
 
 The main window keeps its size, position and maximized state the same way
 (`packages/rose_shell/lib/window_geometry.dart`, and `window_geometry.cc` in the shell's Linux

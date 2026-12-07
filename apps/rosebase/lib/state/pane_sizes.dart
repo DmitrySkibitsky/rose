@@ -5,7 +5,7 @@ export 'package:rose_shell/pane_sizes.dart';
 /// Rosebase's panes ([PaneSpec]).
 enum Pane implements PaneSpec {
   /// The width of the database explorer left of the tabs.
-  explorer,
+  explorer(foldsBelow: 900),
 
   /// The height of a console's SQL editor; every console shares it.
   consoleEditor,
@@ -23,10 +23,10 @@ enum Pane implements PaneSpec {
   panelResult,
 
   /// The width of the settings' category list.
-  settingsCategories,
+  settingsCategories(foldsBelow: 1080),
 
   /// The width of the tab column when the tabs are on the right.
-  tabColumn,
+  tabColumn(foldsBelow: 640),
 
   /// The width of the Record and Value panel beside a result's grid;
   /// every result shares it.
@@ -37,5 +37,10 @@ enum Pane implements PaneSpec {
 
   /// The height of the statements' preview in a structure tab; every one
   /// shares it.
-  structurePreview,
+  structurePreview;
+
+  const Pane({this.foldsBelow});
+
+  @override
+  final double? foldsBelow;
 }

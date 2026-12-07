@@ -175,7 +175,12 @@ class PanelTab extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Center(
               widthFactor: 1,
-              child: Text(label, style: theme.textTheme.bodySmall),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              ),
             ),
           ),
         ),

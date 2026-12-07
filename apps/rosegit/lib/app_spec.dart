@@ -14,5 +14,8 @@ const rosegitSpec = AppSpec(name: appName, commands: rosegitCommands);
 /// Rosegit's panes ([PaneSpec]).
 enum GitPane implements PaneSpec {
   /// The width of the repository list left of the main view.
-  sidebar,
+  sidebar;
+
+  @override
+  double? get foldsBelow => null;
 }

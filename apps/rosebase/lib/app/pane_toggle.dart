@@ -25,13 +25,21 @@ class PaneToggle extends ConsumerWidget {
       command = DbCommand.toggleTabColumn,
       _tooltips = _tabColumnTooltips;
 
+  /// Shows the settings' categories where the window is too narrow for
+  /// them; elsewhere they cannot be hidden.
+  const PaneToggle.settingsCategories({super.key})
+    : pane = Pane.settingsCategories,
+      atEnd = true,
+      command = null,
+      _tooltips = _settingsCategoriesTooltips;
+
   final Pane pane;
 
-  /// The pane sits at the window's right edge, not its left.
+  /// The pane sits on the right, not on the left.
   final bool atEnd;
 
-  /// The command whose shortcut the tooltip names.
-  final CommandSpec command;
+  /// The command whose shortcut the tooltip names, if there is one.
+  final CommandSpec? command;
 
   /// The tooltips to hide the pane and to show it.
   final (String, String) Function(AppLocalizations) _tooltips;
@@ -50,20 +58,23 @@ class PaneToggle extends ConsumerWidget {
   static (String, String) _tabColumnTooltips(AppLocalizations l) =>
       (l.hideTabColumnTooltip, l.showTabColumnTooltip);
 
+  static (String, String) _settingsCategoriesTooltips(AppLocalizations l) =>
+      (l.hideSettingsCategoriesTooltip, l.showSettingsCategoriesTooltip);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hidden = ref.watch(paneHiddenProvider(pane));
+    final shown = pane.watchShown(context, ref);
     final (hide, show) = _tooltips(context.l10n);
     return IconButton(
-      tooltip: context.l10n.withShortcut(
-        hidden ? show : hide,
-        ref.watch(keymapProvider).primary(command),
-      ),
+      tooltip: context.l10n.withShortcut(shown ? hide : show, switch (command) {
+        final command? => ref.watch(keymapProvider).primary(command),
+        null => null,
+      }),
       iconSize: 18,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: _size, height: _size),
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-      onPressed: () => ref.read(paneHiddenProvider(pane).notifier).toggle(),
+      onPressed: () => pane.toggle(context, ref),
       // The button sets the icon colour for its state below itself.
       icon: Builder(
         builder: (context) => CustomPaint(
@@ -71,7 +82,7 @@ class PaneToggle extends ConsumerWidget {
           painter: _PaneIconPainter(
             color: IconTheme.of(context).color ?? Colors.grey,
             atEnd: atEnd,
-            shown: !hidden,
+            shown: shown,
           ),
         ),
       ),

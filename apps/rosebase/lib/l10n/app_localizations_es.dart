@@ -241,6 +241,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showTabColumnTooltip => 'Mostrar las pestañas';
 
   @override
+  String get hideSettingsCategoriesTooltip => 'Ocultar las categorías';
+
+  @override
+  String get showSettingsCategoriesTooltip => 'Mostrar las categorías';
+
+  @override
   String get allTabsTooltip => 'Todas las pestañas';
 
   @override

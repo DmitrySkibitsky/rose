@@ -157,6 +157,8 @@
   "showExplorerTooltip": "Show the database tree",
   "hideTabColumnTooltip": "Hide the tabs",
   "showTabColumnTooltip": "Show the tabs",
+  "hideSettingsCategoriesTooltip": "Hide the categories",
+  "showSettingsCategoriesTooltip": "Show the categories",
   "allTabsTooltip": "All tabs",
   "noMatchingTabs": "No matching tabs",
   "closeTabTooltip": "Close",

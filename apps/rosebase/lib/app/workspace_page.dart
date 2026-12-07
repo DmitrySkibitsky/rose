@@ -153,9 +153,12 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
           ),
           ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
           TogglePaneIntent: CallbackAction<TogglePaneIntent>(
-            onInvoke: (intent) =>
-                ref.read(paneHiddenProvider(intent.pane).notifier).toggle(),
+            onInvoke: (intent) => intent.pane.toggle(context, ref),
           ),
+          if (ref.watch(floatingPaneProvider) != null)
+            DismissIntent: CallbackAction<DismissIntent>(
+              onInvoke: (_) => ref.read(floatingPaneProvider.notifier).close(),
+            ),
         },
         // A scope of its own, inside the shortcuts: when a widget lets the
         // focus go (the editor does on a click elsewhere), it falls back

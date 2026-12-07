@@ -65,6 +65,8 @@
   "showExplorerTooltip": "Veritabanı ağacını göster",
   "hideTabColumnTooltip": "Sekmeleri gizle",
   "showTabColumnTooltip": "Sekmeleri göster",
+  "hideSettingsCategoriesTooltip": "Kategorileri gizle",
+  "showSettingsCategoriesTooltip": "Kategorileri göster",
   "allTabsTooltip": "Tüm sekmeler",
   "noMatchingTabs": "Eşleşen sekme yok",
   "closeTabTooltip": "Kapat",

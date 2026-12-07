@@ -12,6 +12,7 @@ import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/speed_search.dart';
 import 'package:rose_ui/tab_focus.dart';
 
+import '../../app/pane_toggle.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
@@ -128,6 +129,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ? _category
         : categories.firstOrNull;
     final theme = Theme.of(context);
+    final folds = Pane.settingsCategories.foldsIn(context);
 
     // A Material, not a ColoredBox: the category tiles paint on it.
     return Material(
@@ -140,6 +142,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         initialSize: 240,
         minSize: 160,
         minRestSize: _pageMinWidth(context),
+        // The strip has the categories' icons, which work.
+        hiddenSize: PaneToggle.hiddenWidth,
         first: Panel(
           header: Text(
             shown?.label(l) ?? '',
@@ -167,11 +171,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
         ),
         second: Panel(
-          headerPadding: PanelHeader.fieldPadding,
+          headerPadding: folds
+              ? PanelHeader.fieldPadding.copyWith(left: 4)
+              : PanelHeader.fieldPadding,
           header: Row(
             spacing: 4,
             children: [
+              if (folds) const PaneToggle.settingsCategories(),
               Expanded(
+                key: const ValueKey('search'),
                 child: _byShortcut
                     ? ShortcutSearchBox(
                         focusNode: _shortcutFocus,
@@ -215,7 +223,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               icon: c.icon,
                               label: c.label(l),
                               selected: c == shown,
-                              onTap: () => setState(() => _category = c),
+                              onTap: () {
+                                ref.read(floatingPaneProvider.notifier).close();
+                                setState(() => _category = c);
+                              },
                             ),
                         ],
                       ),
@@ -230,10 +241,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 }
 
-/// The narrowest a category's page gets, in logical pixels: its card stays
-/// wide enough for the widest control with some text beside or above it.
+/// The narrowest the categories beside it leave a category's page, in
+/// logical pixels.
 double _pageMinWidth(BuildContext context) =>
     UiFont.of(context).scale(420) + 2 * Panel.inset;
+
+/// The width below which a category's page scrolls sideways, in logical
+/// pixels: its card stays wide enough for the widest control.
+double _pageScrollWidth(BuildContext context) =>
+    UiFont.of(context).scale(340) + 2 * Panel.inset;
 
 /// A setting's text and its control: side by side while the text keeps at
 /// least [minTextWidth] logical pixels beside the control, and the control
@@ -418,7 +434,7 @@ class _CategoryView extends ConsumerWidget {
     // Narrower than the settings stay readable, the page scrolls sideways.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final min = _pageMinWidth(context);
+        final min = _pageScrollWidth(context);
         if (constraints.maxWidth >= min) return page;
         return GlidingScroll(
           builder: (context, scroll) => SingleChildScrollView(
