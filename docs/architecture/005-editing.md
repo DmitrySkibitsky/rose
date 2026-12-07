@@ -236,6 +236,12 @@ opening it again for another item shows the same tab with its pending changes an
 item, found by the name it was read with even when the changes renamed it. The tab and the item
 it was last opened for are saved with the session.
 
+The menus of a table and of a column also add an item, from their New submenu (Column, Key,
+Foreign Key, Index, Check, Trigger): the structure tab opens with the item added to its pending
+changes and chosen. From a column's menu a key, foreign key or index starts with that column, and a new
+column follows it. The request (`structureAdditionsProvider`) is kept apart from the tab and taken
+once, when the table has been read, so a restored session does not add the item again.
+
 The tab has three panes: the table's items in a tree (columns, keys, foreign keys, indexes,
 checks, triggers; added items are tinted as a success, changed ones as information), the chosen
 item's properties beside it, and under both the statements that make the changes, which follow

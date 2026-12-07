@@ -314,6 +314,7 @@
   "actionModifyTable": "修改表…",
   "actionModifyColumn": "修改列…",
   "actionModifyIndex": "修改索引…",
+  "actionNew": "新建",
   "structureTabTitle": "修改 {name}",
   "structureFolderColumns": "列",
   "structureFolderKeys": "键",

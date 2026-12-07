@@ -4197,6 +4197,58 @@ void main() {
         ));
       });
 
+      testDesktop('a table\'s and a column\'s menus add items in the '
+          'structure tab', (tester) async {
+        fake.structures = const {
+          'people': TableStructure(
+            name: 'people',
+            columns: [
+              ColumnDef(name: 'id', type: 'INTEGER', notNull: true),
+              ColumnDef(name: 'name', type: 'TEXT'),
+            ],
+          ),
+        };
+        final container = await pumpApp(tester);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(treeExpanders().first);
+          await tester.pumpAndSettle();
+        }
+        Future<void> pick(String row, String item) async {
+          await tester.tap(inTree(row), buttons: kSecondaryButton);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('New'));
+          await tester.pumpAndSettle();
+          final choice = find.widgetWithText(ChoiceRow, item);
+          expect(tester.widget<ChoiceRow>(choice).leading, isA<Icon>());
+          await tester.tap(choice);
+          await tester.pumpAndSettle();
+        }
+
+        await pick('people', 'Column');
+        final tab = container.read(workspaceProvider).active!;
+        expect(tab, isA<StructureTab>());
+        StructureEditorState editor() =>
+            container.read(structureEditorProvider(tab.id));
+        expect(editor().edited!.columns.map((c) => c.name), [
+          'id',
+          'name',
+          'column',
+        ]);
+        expect(
+          find.descendant(
+            of: find.byType(StructureView),
+            matching: find.widgetWithText(TextField, 'column'),
+          ),
+          findsOneWidget,
+          reason: 'the new column\'s properties are shown',
+        );
+
+        await pick('name', 'Index');
+        expect(container.read(workspaceProvider).active!.id, tab.id);
+        expect(editor().edited!.indexes.single.columns, ['name']);
+        expect(editor().edited!.columns, hasLength(3));
+      });
+
       testDesktop('a structure tab\'s tree keeps the table and the folder on '
           'top, and searches its items', (tester) async {
         fake.structures = {

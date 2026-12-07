@@ -104,6 +104,65 @@ void main() {
     expect(stateOf(id).hasChanges, isFalse);
   });
 
+  StructureTab request(StructureKind kind, {String? column}) => container
+      .read(workspaceProvider.notifier)
+      .addToStructure(shop, 'orders', kind: kind, column: column);
+
+  test('a requested item is added once the table is read, only once', () async {
+    final tab = request(StructureKind.tableIndex, column: 'total');
+    final editor = container.listen(structureEditorProvider(tab.id), (_, _) {});
+    await pumpEventQueue();
+    expect(stateOf(tab.id).selectedItem?.origin, isNull);
+    expect(stateOf(tab.id).edited!.indexes.last.columns, ['total']);
+    expect(stateOf(tab.id).statements, hasLength(1));
+
+    editor.close();
+    await pumpEventQueue();
+    container.listen(structureEditorProvider(tab.id), (_, _) {});
+    await pumpEventQueue();
+    expect(stateOf(tab.id).original, isNotNull);
+    expect(stateOf(tab.id).hasChanges, isFalse);
+  });
+
+  test('a requested item joins the changes of an open tab', () async {
+    final (id, editor) = await open(
+      target: (kind: StructureKind.column, name: 'total'),
+    );
+    editor.updateItem((
+      kind: StructureKind.column,
+      index: 0,
+    ), stateOf(id).edited!.columns[0].renamed('number'));
+
+    expect(request(StructureKind.column, column: 'id').id, id);
+    await pumpEventQueue();
+    expect(stateOf(id).edited!.columns.map((c) => c.name), [
+      'number',
+      'column',
+      'total',
+    ]);
+
+    // For the table, not for the column chosen in the tab.
+    request(StructureKind.tableIndex);
+    await pumpEventQueue();
+    expect(stateOf(id).edited!.indexes.last.columns, isEmpty);
+    expect(stateOf(id).selected, (kind: StructureKind.tableIndex, index: 1));
+  });
+
+  test('an item requested while the changes run is added after them', () async {
+    final (id, editor) = await open();
+    editor.updateItem((
+      kind: StructureKind.column,
+      index: 1,
+    ), stateOf(id).edited!.columns[1].renamed('amount'));
+    final applied = editor.apply();
+    request(StructureKind.column);
+    expect(stateOf(id).edited!.columns, hasLength(2));
+    await applied;
+    await pumpEventQueue();
+    expect(stateOf(id).edited!.columns.last.name, 'column');
+    expect(stateOf(id).statements, hasLength(1));
+  });
+
   test('runs the statements in a transaction and follows a rename', () async {
     final (id, editor) = await open(
       target: (kind: StructureKind.column, name: 'total'),

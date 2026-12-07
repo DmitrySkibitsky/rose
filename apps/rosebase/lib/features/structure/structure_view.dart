@@ -142,13 +142,23 @@ String structureFolder(AppLocalizations l, StructureKind kind) =>
       StructureKind.trigger => l.structureFolderTriggers,
     };
 
-String _kindLabel(AppLocalizations l, StructureKind kind) => switch (kind) {
-  StructureKind.column => l.structureKindColumn,
-  StructureKind.key => l.structureKindKey,
-  StructureKind.foreignKey => l.structureKindForeignKey,
-  StructureKind.tableIndex => l.structureKindIndex,
-  StructureKind.check => l.structureKindCheck,
-  StructureKind.trigger => l.structureKindTrigger,
+String structureKindLabel(AppLocalizations l, StructureKind kind) =>
+    switch (kind) {
+      StructureKind.column => l.structureKindColumn,
+      StructureKind.key => l.structureKindKey,
+      StructureKind.foreignKey => l.structureKindForeignKey,
+      StructureKind.tableIndex => l.structureKindIndex,
+      StructureKind.check => l.structureKindCheck,
+      StructureKind.trigger => l.structureKindTrigger,
+    };
+
+IconData structureKindIcon(StructureKind kind) => switch (kind) {
+  StructureKind.column => Icons.view_column_outlined,
+  StructureKind.key => Icons.vpn_key_outlined,
+  StructureKind.foreignKey => Icons.link,
+  StructureKind.tableIndex => Icons.bolt_outlined,
+  StructureKind.check => Icons.rule,
+  StructureKind.trigger => Icons.play_circle_outline,
 };
 
 IconData structureIcon(StructureItem? item, TableStructure table) =>
@@ -157,13 +167,8 @@ IconData structureIcon(StructureItem? item, TableStructure table) =>
       ColumnDef(:final name)
           when table.primaryKey?.columns.contains(name) ?? false =>
         Icons.key,
-      ColumnDef() => Icons.view_column_outlined,
       KeyDef(primary: true) => Icons.key,
-      KeyDef() => Icons.vpn_key_outlined,
-      ForeignKeyDef() => Icons.link,
-      IndexDef() => Icons.bolt_outlined,
-      CheckDef() => Icons.rule,
-      TriggerDef() => Icons.play_circle_outline,
+      _ => structureKindIcon(item.kind),
     };
 
 /// What the tree shows after an item's name.
@@ -231,8 +236,8 @@ class _TreePane extends ConsumerWidget {
               for (final kind in StructureKind.values)
                 Choice(
                   kind,
-                  _kindLabel(l, kind),
-                  alsoMatches: _kindLabel(englishStrings, kind),
+                  structureKindLabel(l, kind),
+                  alsoMatches: structureKindLabel(englishStrings, kind),
                 ),
             ],
             onSelected: editor.add,

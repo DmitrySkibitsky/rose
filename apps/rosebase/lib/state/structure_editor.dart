@@ -133,6 +133,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
         if (next.target case final target?) _choose(target);
       },
     );
+    ref.listen(structureAdditionsProvider(tabId), (_, _) => _addRequested());
     Future.microtask(() => _load(initial: true));
     return StructureEditorState(dialect: tab.profile.driver.structure);
   }
@@ -140,6 +141,24 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
   /// Set while [apply] renames the tab's target: that is no request to
   /// choose it.
   bool _retargeting = false;
+
+  /// The table is being read, which replaces the edited one.
+  bool _loading = false;
+
+  /// Adds the items the workspace asked for
+  /// ([WorkspaceNotifier.addToStructure]). Those asked for while the table
+  /// is read or changed wait until that is done.
+  void _addRequested() {
+    if (_loading || state.applying || state.edited == null) return;
+    final additions = ref
+        .read(structureAdditionsProvider(tabId).notifier)
+        .take();
+    for (final (:kind, :column) in additions) {
+      select(null);
+      if (column != null) _choose((kind: StructureKind.column, name: column));
+      add(kind);
+    }
+  }
 
   /// Chooses the item [target] names in the table as read, wherever the
   /// changes moved or renamed it, or an added item of that name.
@@ -165,6 +184,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
   /// ones the item at [keep].
   Future<void> _load({bool initial = false, StructureNode? keep}) async {
     final tab = _tab;
+    _loading = true;
     try {
       final reader = await ref.read(
         schemaReaderProvider(tab.profile.id).future,
@@ -198,7 +218,10 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
       );
     } on Object catch (e) {
       if (ref.mounted) state = state.copyWith(loadError: () => e);
+    } finally {
+      _loading = false;
     }
+    if (ref.mounted) _addRequested();
   }
 
   /// Reads the table again, dropping the changes.
@@ -375,10 +398,8 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
       if (!ref.mounted) return;
       final opened = ref.read(queryTabProvider(tabId));
       if (!opened.connected) {
-        state = state.copyWith(
-          applying: false,
-          applyError: () =>
-              StructureConnectFailed(opened.openError ?? 'not connected'),
+        _applyFailed(
+          StructureConnectFailed(opened.openError ?? 'not connected'),
         );
         return;
       }
@@ -399,12 +420,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
           // The transaction may not have started.
         }
       }
-      if (ref.mounted) {
-        state = state.copyWith(
-          applying: false,
-          applyError: () => StructureStatementFailed(e),
-        );
-      }
+      if (ref.mounted) _applyFailed(StructureStatementFailed(e));
       return;
     }
     if (!ref.mounted) return;
@@ -422,6 +438,13 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
     }
     state = state.copyWith(applying: false);
     await _load(keep: state.selected);
+  }
+
+  void _applyFailed(StructureApplyError error) {
+    state = state.copyWith(applying: false);
+    // Before the error is shown: an edit clears it.
+    _addRequested();
+    state = state.copyWith(applyError: () => error);
   }
 
   /// Tells the tree and the tabs that show the table that it changed.

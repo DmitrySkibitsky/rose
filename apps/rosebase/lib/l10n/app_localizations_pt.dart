@@ -1123,6 +1123,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionModifyIndex => 'Modificar índice…';
 
   @override
+  String get actionNew => 'Novo';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modificar $name';
   }

@@ -2008,6 +2008,12 @@ abstract class AppLocalizations {
   /// **'Modify Index…'**
   String get actionModifyIndex;
 
+  /// Context menu item of a table or a column in the database tree: opens a submenu of what can be added to the table (Column, Key, Index…).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get actionNew;
+
   /// Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.
   ///
   /// In en, this message translates to:
@@ -2050,7 +2056,7 @@ abstract class AppLocalizations {
   /// **'triggers'**
   String get structureFolderTriggers;
 
-  /// An item of the structure editor's Add menu.
+  /// An item of the structure editor's Add menu and of the database tree's New submenu.
   ///
   /// In en, this message translates to:
   /// **'Column'**
@@ -2062,13 +2068,13 @@ abstract class AppLocalizations {
   /// **'Key'**
   String get structureKindKey;
 
-  /// An item of the structure editor's Add menu.
+  /// An item of the structure editor's Add menu and of the database tree's New submenu.
   ///
   /// In en, this message translates to:
   /// **'Foreign Key'**
   String get structureKindForeignKey;
 
-  /// An item of the structure editor's Add menu.
+  /// An item of the structure editor's Add menu and of the database tree's New submenu.
   ///
   /// In en, this message translates to:
   /// **'Index'**
@@ -2080,7 +2086,7 @@ abstract class AppLocalizations {
   /// **'Check'**
   String get structureKindCheck;
 
-  /// An item of the structure editor's Add menu.
+  /// An item of the structure editor's Add menu and of the database tree's New submenu.
   ///
   /// In en, this message translates to:
   /// **'Trigger'**
