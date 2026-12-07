@@ -2014,6 +2014,24 @@ abstract class AppLocalizations {
   /// **'New'**
   String get actionNew;
 
+  /// Context menu item of a column or an index in the database tree: opens the table's structure editor with it removed, for the user to run.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop…'**
+  String get actionDrop;
+
+  /// Context menu item of a schema or an index in the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Name'**
+  String get actionCopyName;
+
+  /// Item of the Copy submenu in the database tree: the name with its schema and table, quoted for SQL.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified Name'**
+  String get copyQualifiedName;
+
   /// Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.
   ///
   /// In en, this message translates to:

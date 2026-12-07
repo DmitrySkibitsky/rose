@@ -38,6 +38,7 @@ class StructureEditorState {
     this.statements = const [],
     this.applying = false,
     this.applyError,
+    this.renaming = false,
   });
 
   final StructureDialect dialect;
@@ -59,6 +60,9 @@ class StructureEditorState {
   /// The statements are running.
   final bool applying;
   final StructureApplyError? applyError;
+
+  /// The name of what is selected is to get the keyboard.
+  final bool renaming;
 
   bool get hasChanges => statements.isNotEmpty;
 
@@ -86,6 +90,7 @@ class StructureEditorState {
     List<String>? statements,
     bool? applying,
     StructureApplyError? Function()? applyError,
+    bool? renaming,
   }) => StructureEditorState(
     dialect: dialect,
     original: original == null ? this.original : original(),
@@ -95,6 +100,7 @@ class StructureEditorState {
     statements: statements ?? this.statements,
     applying: applying ?? this.applying,
     applyError: applyError == null ? this.applyError : applyError(),
+    renaming: renaming ?? this.renaming,
   );
 }
 
@@ -133,7 +139,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
         if (next.target case final target?) _choose(target);
       },
     );
-    ref.listen(structureAdditionsProvider(tabId), (_, _) => _addRequested());
+    ref.listen(structureRequestsProvider(tabId), (_, _) => _takeRequests());
     Future.microtask(() => _load(initial: true));
     return StructureEditorState(dialect: tab.profile.driver.structure);
   }
@@ -145,20 +151,35 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
   /// The table is being read, which replaces the edited one.
   bool _loading = false;
 
-  /// Adds the items the workspace asked for
-  /// ([WorkspaceNotifier.addToStructure]). Those asked for while the table
+  /// Carries out what the workspace asked for
+  /// ([WorkspaceNotifier.requestStructure]). Requests made while the table
   /// is read or changed wait until that is done.
-  void _addRequested() {
+  void _takeRequests() {
     if (_loading || state.applying || state.edited == null) return;
-    final additions = ref
-        .read(structureAdditionsProvider(tabId).notifier)
-        .take();
-    for (final (:kind, :column) in additions) {
-      select(null);
-      if (column != null) _choose((kind: StructureKind.column, name: column));
-      add(kind);
+    final requests = ref.read(structureRequestsProvider(tabId).notifier).take();
+    for (final request in requests) {
+      switch (request) {
+        case AddStructureItem(:final kind, :final column):
+          select(null);
+          if (column != null) {
+            _choose((kind: StructureKind.column, name: column));
+          }
+          add(kind);
+        case RenameStructureItem(:final target):
+          if (target == null) {
+            select(null);
+          } else if (!_choose(target)) {
+            continue;
+          }
+          state = state.copyWith(renaming: true);
+        case DropStructureItem(:final target):
+          if (_choose(target)) removeSelected();
+      }
     }
   }
+
+  /// The name's field has the keyboard ([StructureEditorState.renaming]).
+  void renamingStarted() => state = state.copyWith(renaming: false);
 
   /// The item [target] names in [table]. The index of a key is listed among
   /// the indexes by the databases, but defined by the key of its name.
@@ -230,7 +251,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
     } finally {
       _loading = false;
     }
-    if (ref.mounted) _addRequested();
+    if (ref.mounted) _takeRequests();
   }
 
   /// Reads the table again, dropping the changes.
@@ -452,7 +473,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
   void _applyFailed(StructureApplyError error) {
     state = state.copyWith(applying: false);
     // Before the error is shown: an edit clears it.
-    _addRequested();
+    _takeRequests();
     state = state.copyWith(applyError: () => error);
   }
 

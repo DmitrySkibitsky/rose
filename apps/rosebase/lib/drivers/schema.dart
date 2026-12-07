@@ -60,11 +60,16 @@ class IndexInfo {
     required this.name,
     required this.unique,
     required this.columns,
+    this.automatic = false,
   });
 
   final String name;
   final bool unique;
   final List<String> columns;
+
+  /// Made by the database for a key, under a name of its own: it cannot be
+  /// renamed or dropped by that name.
+  final bool automatic;
 }
 
 class TableDetails {

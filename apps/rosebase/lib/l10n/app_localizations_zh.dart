@@ -1081,6 +1081,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionNew => '新建';
 
   @override
+  String get actionDrop => '删除…';
+
+  @override
+  String get actionCopyName => '复制名称';
+
+  @override
+  String get copyQualifiedName => '限定名称';
+
+  @override
   String structureTabTitle(String name) {
     return '修改 $name';
   }

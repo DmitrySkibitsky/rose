@@ -121,28 +121,52 @@ final class StructureTab extends ConnectionTab {
       );
 }
 
-/// A request to add an item of [kind] to a table, made for its [column]
-/// or, when null, for the table.
-typedef StructureAddition = ({StructureKind kind, String? column});
+/// What a structure tab is asked to do with its table once it is read. Only
+/// the tab's pending changes are affected, never the database.
+sealed class StructureRequest {
+  const StructureRequest();
+}
 
-/// The items to add in the structure tab of an id, until its editor has
-/// read the table and takes them. Apart from the tab, which the session
-/// saves: an item is added once, not on every start.
-final structureAdditionsProvider =
+/// Adds an item of [kind], for [column] when given.
+final class AddStructureItem extends StructureRequest {
+  const AddStructureItem(this.kind, {this.column});
+
+  final StructureKind kind;
+  final String? column;
+}
+
+/// Puts the keyboard into the name of [target], or of the table when null.
+final class RenameStructureItem extends StructureRequest {
+  const RenameStructureItem(this.target);
+
+  final StructureTarget? target;
+}
+
+/// Removes [target].
+final class DropStructureItem extends StructureRequest {
+  const DropStructureItem(this.target);
+
+  final StructureTarget target;
+}
+
+/// The requests to the structure tab of an id, until its editor has read
+/// the table and takes them. Apart from the tab, which the session saves:
+/// each is carried out once, not on every start.
+final structureRequestsProvider =
     NotifierProvider.family<
-      StructureAdditionsNotifier,
-      List<StructureAddition>,
+      StructureRequestsNotifier,
+      List<StructureRequest>,
       String
-    >((_) => StructureAdditionsNotifier());
+    >((_) => StructureRequestsNotifier());
 
-class StructureAdditionsNotifier extends Notifier<List<StructureAddition>> {
+class StructureRequestsNotifier extends Notifier<List<StructureRequest>> {
   @override
-  List<StructureAddition> build() => const [];
+  List<StructureRequest> build() => const [];
 
-  void request(StructureAddition addition) => state = [...state, addition];
+  void add(StructureRequest request) => state = [...state, request];
 
   /// The requests, which are then gone.
-  List<StructureAddition> take() {
+  List<StructureRequest> take() {
     final taken = state;
     if (taken.isNotEmpty) state = const [];
     return taken;
@@ -507,20 +531,15 @@ class WorkspaceNotifier extends Notifier<Workspace> {
     return tab;
   }
 
-  /// Shows the structure of [table] with a new item of [kind] added to its
-  /// changes, for [column] when given.
-  StructureTab addToStructure(
+  /// Shows the structure of [table] and carries out [request] in it.
+  StructureTab requestStructure(
     ConnectionProfile profile,
-    String table, {
+    String table,
+    StructureRequest request, {
     String? schema,
-    required StructureKind kind,
-    String? column,
   }) {
     final tab = openStructure(profile, table, schema: schema);
-    ref.read(structureAdditionsProvider(tab.id).notifier).request((
-      kind: kind,
-      column: column,
-    ));
+    ref.read(structureRequestsProvider(tab.id).notifier).add(request);
     return tab;
   }
 

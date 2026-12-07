@@ -1139,6 +1139,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionNew => 'Создать';
 
   @override
+  String get actionDrop => 'Удалить…';
+
+  @override
+  String get actionCopyName => 'Копировать имя';
+
+  @override
+  String get copyQualifiedName => 'Полное имя';
+
+  @override
   String structureTabTitle(String name) {
     return 'Изменение $name';
   }

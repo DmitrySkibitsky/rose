@@ -106,7 +106,7 @@ void main() {
 
   StructureTab request(StructureKind kind, {String? column}) => container
       .read(workspaceProvider.notifier)
-      .addToStructure(shop, 'orders', kind: kind, column: column);
+      .requestStructure(shop, 'orders', AddStructureItem(kind, column: column));
 
   test('a requested item is added once the table is read, only once', () async {
     final tab = request(StructureKind.tableIndex, column: 'total');
@@ -163,6 +163,30 @@ void main() {
     expect(stateOf(id).statements, hasLength(1));
   });
 
+  void ask(StructureRequest request) => container
+      .read(workspaceProvider.notifier)
+      .requestStructure(shop, 'orders', request);
+
+  test('a requested drop removes the item, however it was renamed', () async {
+    final (id, editor) = await open();
+    editor.updateItem((
+      kind: StructureKind.tableIndex,
+      index: 0,
+    ), stateOf(id).edited!.indexes.single.renamed('by_total'));
+    const index = (kind: StructureKind.tableIndex, name: 'orders_total');
+    ask(const DropStructureItem(index));
+    await pumpEventQueue();
+    expect(stateOf(id).edited!.indexes, isEmpty);
+    expect(stateOf(id).statements, ['DROP INDEX "orders_total"']);
+
+    // Nothing is left to drop, and nothing else is.
+    editor.select((kind: StructureKind.column, index: 0));
+    ask(const DropStructureItem(index));
+    await pumpEventQueue();
+    expect(stateOf(id).statements, hasLength(1));
+    expect(stateOf(id).edited!.columns, hasLength(2));
+  });
+
   test('the index of a key stands for the key', () async {
     connection.structures = {
       'orders': orders.copyWith(
@@ -175,6 +199,10 @@ void main() {
     const index = (kind: StructureKind.tableIndex, name: 'orders_total_key');
     final (id, _) = await open(target: index);
     expect(stateOf(id).selected, (kind: StructureKind.key, index: 1));
+    ask(const DropStructureItem(index));
+    await pumpEventQueue();
+    expect(stateOf(id).edited!.keys.single.primary, isTrue);
+    expect(stateOf(id).edited!.indexes, hasLength(1));
   });
 
   test('runs the statements in a transaction and follows a rename', () async {

@@ -239,8 +239,12 @@ it was last opened for are saved with the session.
 The menus of a table and of a column also add an item, from their New submenu (Column, Key,
 Foreign Key, Index, Check, Trigger): the structure tab opens with the item added to its pending
 changes and chosen. From a column's menu a key, foreign key or index starts with that column, and a new
-column follows it. The request (`structureAdditionsProvider`) is kept apart from the tab and taken
-once, when the table has been read, so a restored session does not add the item again.
+column follows it. Rename opens the tab with the keyboard in the name's field, and Drop, on a column
+or an index, with the item removed: like every change there, nothing reaches the database before
+Execute. The index of a key, which the tree lists among the indexes, stands for that key; SQLite's
+automatic ones have no name to be changed by, so their menu has neither. These requests
+(`structureRequestsProvider`) are kept apart from the tab and taken once, when the table has been
+read, so a restored session does not carry them out again.
 
 The tab has three panes: the table's items in a tree (columns, keys, foreign keys, indexes,
 checks, triggers; added items are tinted as a success, changed ones as information), the chosen
