@@ -30,17 +30,19 @@ class WorkspacePage extends ConsumerWidget {
         child: Focus(
           autofocus: true,
           child: Scaffold(
-            body: SplitView(
-              pane: GitPane.sidebar,
-              axis: Axis.horizontal,
-              initialSize: 280,
-              first: Panel(
-                header: Text('$appName ${version.version}', style: title),
-                body: const SizedBox.expand(),
-              ),
-              second: const Panel(
-                header: SizedBox.shrink(),
-                body: SizedBox.expand(),
+            body: WindowFrame(
+              child: SplitView(
+                pane: GitPane.sidebar,
+                axis: Axis.horizontal,
+                initialSize: 280,
+                first: Panel(
+                  header: Text('$appName ${version.version}', style: title),
+                  body: const SizedBox.expand(),
+                ),
+                second: const Panel(
+                  header: SizedBox.shrink(),
+                  body: SizedBox.expand(),
+                ),
               ),
             ),
           ),

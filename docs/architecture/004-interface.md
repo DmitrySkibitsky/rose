@@ -61,6 +61,12 @@ keyboard, so Enter pressed out of habit deletes nothing. While the action runs t
 closed and Cancel stops it; a failure is shown in the dialog. Changes that wait for Execute or Submit
 need none.
 
+The window's content is in a `WindowFrame` (`packages/rose_ui/lib/panel.dart`), which keeps
+`WindowFrame.inset` around it in every app of the family. Bands along the window's top edge add the
+same below their content, so that what is in them stands midway between the edge and their line;
+bands further down do not. `WindowEdge` tells them apart: a `Panel`'s body and the lower pane of a
+split take it back, and so must a widget that puts a `PanelHeader` over other content by hand.
+
 Every pane of the workspace is a `Panel` (`packages/rose_ui/lib/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
 edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'

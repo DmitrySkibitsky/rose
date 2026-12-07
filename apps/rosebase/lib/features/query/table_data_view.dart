@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/alert.dart';
+import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/tab_focus.dart';
 
 import '../../app/file_dialogs.dart';
@@ -476,14 +477,17 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
               child: LayoutBuilder(
                 builder: (context, constraints) => Align(
                   alignment: Alignment.bottomCenter,
-                  child: TableToolPanel(
-                    tab: widget.tab,
-                    shown: panel,
-                    // The toolbar and the filter stay in view.
-                    maxHeight: constraints.maxHeight - 120,
-                    historySearch: _historySearch,
-                    onShow: _showPanel,
-                    onClose: () => _showPanel(null),
+                  child: WindowEdge(
+                    atTop: false,
+                    child: TableToolPanel(
+                      tab: widget.tab,
+                      shown: panel,
+                      // The toolbar and the filter stay in view.
+                      maxHeight: constraints.maxHeight - 120,
+                      historySearch: _historySearch,
+                      onShow: _showPanel,
+                      onClose: () => _showPanel(null),
+                    ),
                   ),
                 ),
               ),

@@ -3,6 +3,44 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'controls.dart';
 
+/// The space every app of the family keeps around its window's content.
+///
+/// The bands along the window's top edge have it above them, so they add it
+/// below their content too ([WindowEdge]): what is in them stands midway
+/// between the edge and their line.
+class WindowFrame extends StatelessWidget {
+  const WindowFrame({super.key, required this.child});
+
+  /// Logical pixels, on every side.
+  static const inset = 5.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(inset),
+    child: WindowEdge(atTop: true, child: child),
+  );
+}
+
+/// Says whether the content under it starts at the window's top edge.
+/// [WindowFrame] says so; what puts a band or a pane over other content
+/// takes it back for that content.
+class WindowEdge extends InheritedWidget {
+  const WindowEdge({super.key, required this.atTop, required super.child});
+
+  final bool atTop;
+
+  /// What a band here adds below its content, in logical pixels.
+  static double insetBelow(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<WindowEdge>()?.atTop ?? false
+      ? WindowFrame.inset
+      : 0;
+
+  @override
+  bool updateShouldNotify(WindowEdge old) => old.atTop != atTop;
+}
+
 /// The layout every pane of the workspace shares: a header band, a line
 /// under it, and the body.
 ///
@@ -27,7 +65,7 @@ class Panel extends StatelessWidget {
   /// less [PanelHeader.fieldMargin] above and below. Fields of the same
   /// kind in a body are as high.
   static double fieldHeight(BuildContext context) =>
-      PanelHeader.height(context) - 2 * PanelHeader.fieldMargin;
+      PanelHeader._contentHeight(context) - 2 * PanelHeader.fieldMargin;
 
   final Widget header;
   final Widget body;
@@ -51,7 +89,7 @@ class Panel extends StatelessWidget {
         child: header,
       ),
       const Divider(height: 1),
-      Expanded(child: body),
+      Expanded(child: WindowEdge(atTop: false, child: body)),
     ],
   );
 }
@@ -79,7 +117,13 @@ class PanelHeader extends StatelessWidget {
   /// Above and below a field in a band, in logical pixels.
   static const fieldMargin = 3.0;
 
-  static double height(BuildContext context) => UiFont.of(context).scale(34);
+  static double _contentHeight(BuildContext context) =>
+      UiFont.of(context).scale(34);
+
+  /// The band's height at [context], the line not included: more along the
+  /// window's top edge ([WindowFrame]).
+  static double height(BuildContext context) =>
+      _contentHeight(context) + WindowEdge.insetBelow(context);
 
   final Widget child;
   final EdgeInsets padding;
@@ -91,7 +135,11 @@ class PanelHeader extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: bandHeight ?? height(context),
     color: Theme.of(context).colorScheme.surfaceContainerLow,
-    padding: padding,
+    padding: bandHeight == null
+        ? padding.copyWith(
+            bottom: padding.bottom + WindowEdge.insetBelow(context),
+          )
+        : padding,
     alignment: Alignment.centerLeft,
     child: child,
   );

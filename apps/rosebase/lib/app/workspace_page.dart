@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/split_view.dart';
+import 'package:rose_ui/panel.dart';
 
 import '../features/explorer/explorer_panel.dart';
 import '../l10n/l10n.dart';
@@ -162,8 +163,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> {
         child: FocusScope(
           autofocus: true,
           child: Scaffold(
-            body: Padding(
-              padding: const EdgeInsets.all(5),
+            body: WindowFrame(
               child: SplitView(
                 pane: Pane.explorer,
                 axis: Axis.horizontal,
