@@ -351,7 +351,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
               column: false,
             ),
             const Divider(height: 1),
-            Expanded(child: content),
+            Expanded(child: WindowEdge(atTop: false, child: content)),
           ],
         );
       case TabPlacement.right:
@@ -520,8 +520,10 @@ class _TabRowState extends ConsumerState<_TabRow> {
         focused: widget.focused,
       ),
     );
-    return SizedBox(
-      height: UiFont.of(context).scale(34),
+    return Container(
+      // As high as the bands of the panes beside it.
+      height: PanelHeader.height(context),
+      padding: EdgeInsets.only(bottom: WindowEdge.insetBelow(context)),
       child: Row(
         children: [
           Expanded(

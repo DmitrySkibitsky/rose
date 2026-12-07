@@ -477,69 +477,74 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
           ),
           const Divider(height: 1),
           Expanded(
-            child: SplitView(
-              // In a panel the result keeps its height and the editor gives
-              // way when the panel is lowered: an error stays in view.
-              pane: widget.embedded ? Pane.panelResult : Pane.consoleEditor,
-              axis: Axis.vertical,
-              fixedSecond: widget.embedded,
-              initialSize: widget.embedded ? 140 : 220,
-              minSize: widget.embedded ? 100 : 60,
-              minRestSize: widget.embedded ? 60 : 120,
-              first: SqlEditor(
-                controller: _editor,
-                focusNode: _editorFocus,
-                driver: widget.tab.profile.driver,
-                completion: _completion,
-                statementRuns: state.statementRuns,
-                fontSize:
-                    ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1,
-              ),
-              second: widget.embedded
-                  ? ConsoleResult(tab: widget.tab, sql: () => _editor.text)
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        PanelHeader(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Row(
-                            children: [
-                              for (final tab in ConsoleBottom.values)
-                                PanelTab(
-                                  label: switch (tab) {
-                                    ConsoleBottom.output => l.consoleOutputTab,
-                                    ConsoleBottom.history =>
-                                      l.consoleHistoryTab,
+            child: WindowEdge(
+              atTop: false,
+              child: SplitView(
+                // In a panel the result keeps its height and the editor gives
+                // way when the panel is lowered: an error stays in view.
+                pane: widget.embedded ? Pane.panelResult : Pane.consoleEditor,
+                axis: Axis.vertical,
+                fixedSecond: widget.embedded,
+                initialSize: widget.embedded ? 140 : 220,
+                minSize: widget.embedded ? 100 : 60,
+                minRestSize: widget.embedded ? 60 : 120,
+                first: SqlEditor(
+                  controller: _editor,
+                  focusNode: _editorFocus,
+                  driver: widget.tab.profile.driver,
+                  completion: _completion,
+                  statementRuns: state.statementRuns,
+                  fontSize:
+                      ref.watch(dbSettingsProvider.select((s) => s.fontSize)) +
+                      1,
+                ),
+                second: widget.embedded
+                    ? ConsoleResult(tab: widget.tab, sql: () => _editor.text)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PanelHeader(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Row(
+                              children: [
+                                for (final tab in ConsoleBottom.values)
+                                  PanelTab(
+                                    label: switch (tab) {
+                                      ConsoleBottom.output =>
+                                        l.consoleOutputTab,
+                                      ConsoleBottom.history =>
+                                        l.consoleHistoryTab,
+                                    },
+                                    selected: tab == _bottom,
+                                    onTap: () => setState(() => _bottom = tab),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          Expanded(
+                            child: IndexedStack(
+                              index: _bottom.index,
+                              children: [
+                                for (final tab in ConsoleBottom.values)
+                                  switch (tab) {
+                                    ConsoleBottom.output => ConsoleResult(
+                                      tab: widget.tab,
+                                      sql: () => _editor.text,
+                                    ),
+                                    ConsoleBottom.history => QueryHistory(
+                                      profile: widget.tab.profile,
+                                      tabId: widget.tab.id,
+                                      searchFocus: _historySearch,
+                                      onInsert: _insert,
+                                    ),
                                   },
-                                  selected: tab == _bottom,
-                                  onTap: () => setState(() => _bottom = tab),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        const Divider(height: 1),
-                        Expanded(
-                          child: IndexedStack(
-                            index: _bottom.index,
-                            children: [
-                              for (final tab in ConsoleBottom.values)
-                                switch (tab) {
-                                  ConsoleBottom.output => ConsoleResult(
-                                    tab: widget.tab,
-                                    sql: () => _editor.text,
-                                  ),
-                                  ConsoleBottom.history => QueryHistory(
-                                    profile: widget.tab.profile,
-                                    tabId: widget.tab.id,
-                                    searchFocus: _historySearch,
-                                    onInsert: _insert,
-                                  ),
-                                },
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
           ),
         ],

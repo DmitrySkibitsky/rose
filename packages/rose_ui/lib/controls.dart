@@ -16,6 +16,7 @@ class SelectBox<T> extends StatefulWidget {
     this.searchHint,
     this.emptyMessage,
     this.maxWidth = 260,
+    this.height,
   });
 
   /// The chosen item's value; a value no choice has shows none chosen.
@@ -31,6 +32,10 @@ class SelectBox<T> extends StatefulWidget {
 
   /// The frame's widest, in logical pixels; the text is cut short beyond.
   final double maxWidth;
+
+  /// Logical pixels, such as [Panel.fieldHeight] in a band; null for the
+  /// text's height with room around it.
+  final double? height;
 
   @override
   State<SelectBox<T>> createState() => _SelectBoxState<T>();
@@ -77,8 +82,13 @@ class _SelectBoxState<T> extends State<SelectBox<T>> {
         .where((c) => c.value == widget.value)
         .firstOrNull;
     final enabled = widget.onChanged != null;
+    final room = widget.height == null ? 6.0 : 0.0;
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: widget.maxWidth),
+      constraints: BoxConstraints(
+        maxWidth: widget.maxWidth,
+        minHeight: widget.height ?? 0,
+        maxHeight: widget.height ?? double.infinity,
+      ),
       child: Material(
         color: colors.surface,
         shape: RoundedRectangleBorder(
@@ -96,7 +106,7 @@ class _SelectBoxState<T> extends State<SelectBox<T>> {
             borderRadius: radius,
             onTap: enabled ? () => _show(context) : null,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+              padding: EdgeInsets.fromLTRB(10, room, 6, room),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

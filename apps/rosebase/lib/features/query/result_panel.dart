@@ -450,7 +450,12 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       children: [
         widget.toolbar(this),
         const Divider(height: 1),
-        Expanded(child: _body(context, state, editing)),
+        Expanded(
+          child: WindowEdge(
+            atTop: false,
+            child: _body(context, state, editing),
+          ),
+        ),
       ],
     );
     if (editing == null) return panel;
