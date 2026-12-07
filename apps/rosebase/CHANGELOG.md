@@ -11,6 +11,36 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.2.0-alpha.1] - 2026-12-07
+
+### Added
+
+- Narrow windows: the database tree, the tab column and the settings' categories fold to a strip
+  when there is no room for them, and open over the content with their button, Alt+1 (the tree)
+  or Alt+2 (the tabs). Forms and toolbars fit a small window too.
+- Consoles: choose the database or schema the queries run in. A table's console starts in the
+  table's own.
+- Query history: each query shows the data source and the database it ran in.
+- Database tree menus: add columns, keys and indexes, rename, drop and truncate, copy a name or
+  the DDL, refresh a single table, folder or schema. Dropping and truncating a table show the
+  statement first; other changes wait in the structure tab until Execute.
+- Open a column's structure from its header menu in a table tab.
+
+### Changed
+
+- The tree refreshes by itself after a console changes the schema.
+- A table has one structure tab: choosing another column or index goes to it there and keeps the
+  changes not yet executed.
+- Pinned tabs stay in view while the others scroll.
+- The mouse wheel scrolls smoothly everywhere.
+- Removing a data source asks first.
+- The window has a minimum size, which follows the interface scale.
+
+### Fixed
+
+- Modify Index on the index of a primary or unique key opens that key; it used to choose nothing.
+- Names in the database tree are no longer cut short to make room for the details beside them.
+
 ## [0.1.0-alpha.1] - 2026-12-01
 
 ### Added
