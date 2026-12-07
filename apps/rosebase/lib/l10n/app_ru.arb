@@ -314,6 +314,7 @@
   "actionModifyTable": "Изменить таблицу…",
   "actionModifyColumn": "Изменить колонку…",
   "actionModifyIndex": "Изменить индекс…",
+  "actionNew": "Создать",
   "structureTabTitle": "Изменение {name}",
   "structureFolderColumns": "колонки",
   "structureFolderKeys": "ключи",

@@ -1078,6 +1078,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionModifyIndex => '修改索引…';
 
   @override
+  String get actionNew => '新建';
+
+  @override
   String structureTabTitle(String name) {
     return '修改 $name';
   }

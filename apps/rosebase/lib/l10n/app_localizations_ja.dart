@@ -1087,6 +1087,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionModifyIndex => 'インデックスを変更…';
 
   @override
+  String get actionNew => '新規';
+
+  @override
   String structureTabTitle(String name) {
     return '$name の変更';
   }

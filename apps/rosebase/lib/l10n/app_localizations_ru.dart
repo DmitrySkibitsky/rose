@@ -1136,6 +1136,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionModifyIndex => 'Изменить индекс…';
 
   @override
+  String get actionNew => 'Создать';
+
+  @override
   String structureTabTitle(String name) {
     return 'Изменение $name';
   }

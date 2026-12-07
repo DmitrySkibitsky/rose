@@ -19,6 +19,7 @@ import '../../state/schema_providers.dart';
 import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
+import '../structure/structure_view.dart';
 import 'schema_picker.dart';
 import 'server_source_dialog.dart';
 
@@ -170,12 +171,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     ConnectionProfile profile,
     SchemaObject object,
   ) async {
-    final choice = await _showMenu(at, [
+    final isTable = object.kind == SchemaObjectKind.table;
+    final choice = await _showMenu<_ObjectMenuAction>(at, [
       for (final action in _ObjectAction.values)
-        if (action != _ObjectAction.modify ||
-            object.kind == SchemaObjectKind.table)
-          action,
-    ]);
+        if (action != _ObjectAction.modify || isTable) action,
+    ], newItems: isTable ? _NewItemAction.all : const []);
     if (!mounted) return;
     final workspace = ref.read(workspaceProvider.notifier);
     switch (choice) {
@@ -187,11 +187,18 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         workspace.openStructure(profile, object.name, schema: object.schema);
       case _ObjectAction.console:
         workspace.openConsole(profile);
+      case _NewItemAction(:final kind):
+        workspace.addToStructure(
+          profile,
+          object.name,
+          schema: object.schema,
+          kind: kind,
+        );
     }
   }
 
   /// The menu of a table's column or index: opens the table's structure
-  /// at it.
+  /// at it, or with a new item for the column.
   Future<void> _itemMenu(
     Offset at,
     ConnectionProfile profile,
@@ -202,35 +209,67 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       StructureKind.tableIndex => _ItemAction.modifyIndex,
       _ => _ItemAction.modifyColumn,
     };
-    final choice = await _showMenu(at, [action]);
-    if (!mounted || choice == null) return;
-    ref
-        .read(workspaceProvider.notifier)
-        .openStructure(
+    final choice = await _showMenu<_ItemMenuAction>(
+      at,
+      [action],
+      newItems: target.kind == StructureKind.column
+          ? _NewItemAction.all
+          : const [],
+    );
+    if (!mounted) return;
+    final workspace = ref.read(workspaceProvider.notifier);
+    switch (choice) {
+      case null:
+        break;
+      case _ItemAction.modifyColumn || _ItemAction.modifyIndex:
+        workspace.openStructure(
           profile,
           table.name,
           schema: table.schema,
           target: target,
         );
+      case _NewItemAction(:final kind):
+        workspace.addToStructure(
+          profile,
+          table.name,
+          schema: table.schema,
+          kind: kind,
+          column: target.name,
+        );
+    }
   }
 
-  /// A menu at [at], a pointer position on the screen.
-  Future<T?> _showMenu<T extends _MenuAction>(Offset at, List<T> items) async {
+  /// A menu at [at], a pointer position on the screen; [newItems] are in
+  /// its New submenu.
+  Future<T?> _showMenu<T extends _MenuAction>(
+    Offset at,
+    List<T> items, {
+    List<T> newItems = const [],
+  }) async {
+    final l = context.l10n;
+    Widget icon(IconData data) => Icon(
+      data,
+      size: 16,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    Choice<T> choiceOf(T item) => Choice(
+      item,
+      item.label(l),
+      leading: icon(item.icon),
+      alsoMatches: item.label(englishStrings),
+    );
     final choice = await showChoiceMenu<T>(
       context,
       position: at,
       choices: [
-        for (final item in items)
-          Choice(
-            item,
-            item.label(context.l10n),
-            leading: Icon(
-              item.icon,
-              size: 16,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            alsoMatches: item.label(englishStrings),
+        if (newItems.isNotEmpty)
+          Choice.submenu(
+            l.actionNew,
+            leading: icon(Icons.add),
+            alsoMatches: englishStrings.actionNew,
+            children: [for (final item in newItems) choiceOf(item)],
           ),
+        for (final item in items) choiceOf(item),
       ],
     );
     return choice?.value;
@@ -723,7 +762,30 @@ enum _ProfileAction implements _MenuAction {
   };
 }
 
-enum _ObjectAction implements _MenuAction {
+/// An item of a table's or a view's menu.
+sealed class _ObjectMenuAction implements _MenuAction {}
+
+/// An item of a column's or an index's menu.
+sealed class _ItemMenuAction implements _MenuAction {}
+
+/// Adds an item of [kind] in the table's structure tab.
+final class _NewItemAction implements _ObjectMenuAction, _ItemMenuAction {
+  const _NewItemAction(this.kind);
+
+  static final all = [
+    for (final kind in StructureKind.values) _NewItemAction(kind),
+  ];
+
+  final StructureKind kind;
+
+  @override
+  String label(AppLocalizations l) => structureKindLabel(l, kind);
+
+  @override
+  IconData get icon => structureKindIcon(kind);
+}
+
+enum _ObjectAction implements _ObjectMenuAction {
   data,
   modify,
   console;
@@ -744,7 +806,7 @@ enum _ObjectAction implements _MenuAction {
   };
 }
 
-enum _ItemAction implements _MenuAction {
+enum _ItemAction implements _ItemMenuAction {
   modifyColumn,
   modifyIndex;
 

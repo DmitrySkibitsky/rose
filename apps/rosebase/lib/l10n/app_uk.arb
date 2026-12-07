@@ -314,6 +314,7 @@
   "actionModifyTable": "Змінити таблицю…",
   "actionModifyColumn": "Змінити стовпець…",
   "actionModifyIndex": "Змінити індекс…",
+  "actionNew": "Створити",
   "structureTabTitle": "Зміна {name}",
   "structureFolderColumns": "стовпці",
   "structureFolderKeys": "ключі",

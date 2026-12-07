@@ -314,6 +314,7 @@
   "actionModifyTable": "테이블 수정…",
   "actionModifyColumn": "열 수정…",
   "actionModifyIndex": "인덱스 수정…",
+  "actionNew": "새로 만들기",
   "structureTabTitle": "{name} 수정",
   "structureFolderColumns": "열",
   "structureFolderKeys": "키",

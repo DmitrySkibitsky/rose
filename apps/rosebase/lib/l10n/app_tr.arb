@@ -314,6 +314,7 @@
   "actionModifyTable": "Tabloyu değiştir…",
   "actionModifyColumn": "Sütunu değiştir…",
   "actionModifyIndex": "İndeksi değiştir…",
+  "actionNew": "Yeni",
   "structureTabTitle": "Değiştir: {name}",
   "structureFolderColumns": "sütunlar",
   "structureFolderKeys": "anahtarlar",

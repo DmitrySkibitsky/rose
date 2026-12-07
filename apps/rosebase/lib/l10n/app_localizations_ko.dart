@@ -1089,6 +1089,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionModifyIndex => '인덱스 수정…';
 
   @override
+  String get actionNew => '새로 만들기';
+
+  @override
   String structureTabTitle(String name) {
     return '$name 수정';
   }

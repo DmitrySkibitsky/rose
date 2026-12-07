@@ -121,6 +121,34 @@ final class StructureTab extends ConnectionTab {
       );
 }
 
+/// A request to add an item of [kind] to a table, made for its [column]
+/// or, when null, for the table.
+typedef StructureAddition = ({StructureKind kind, String? column});
+
+/// The items to add in the structure tab of an id, until its editor has
+/// read the table and takes them. Apart from the tab, which the session
+/// saves: an item is added once, not on every start.
+final structureAdditionsProvider =
+    NotifierProvider.family<
+      StructureAdditionsNotifier,
+      List<StructureAddition>,
+      String
+    >((_) => StructureAdditionsNotifier());
+
+class StructureAdditionsNotifier extends Notifier<List<StructureAddition>> {
+  @override
+  List<StructureAddition> build() => const [];
+
+  void request(StructureAddition addition) => state = [...state, addition];
+
+  /// The requests, which are then gone.
+  List<StructureAddition> take() {
+    final taken = state;
+    if (taken.isNotEmpty) state = const [];
+    return taken;
+  }
+}
+
 /// [target] as the session saves it.
 String? encodeStructureTarget(StructureTarget? target) =>
     target == null ? null : '${target.kind.name}:${target.name}';
@@ -476,6 +504,23 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       target: target,
     );
     state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
+    return tab;
+  }
+
+  /// Shows the structure of [table] with a new item of [kind] added to its
+  /// changes, for [column] when given.
+  StructureTab addToStructure(
+    ConnectionProfile profile,
+    String table, {
+    String? schema,
+    required StructureKind kind,
+    String? column,
+  }) {
+    final tab = openStructure(profile, table, schema: schema);
+    ref.read(structureAdditionsProvider(tab.id).notifier).request((
+      kind: kind,
+      column: column,
+    ));
     return tab;
   }
 

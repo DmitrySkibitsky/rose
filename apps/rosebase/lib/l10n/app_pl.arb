@@ -314,6 +314,7 @@
   "actionModifyTable": "Modyfikuj tabelę…",
   "actionModifyColumn": "Modyfikuj kolumnę…",
   "actionModifyIndex": "Modyfikuj indeks…",
+  "actionNew": "Nowy",
   "structureTabTitle": "Modyfikacja {name}",
   "structureFolderColumns": "kolumny",
   "structureFolderKeys": "klucze",

@@ -1134,6 +1134,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get actionModifyIndex => 'Змінити індекс…';
 
   @override
+  String get actionNew => 'Створити';
+
+  @override
   String structureTabTitle(String name) {
     return 'Зміна $name';
   }
