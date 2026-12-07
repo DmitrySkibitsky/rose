@@ -1147,6 +1147,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'データソースが、接続設定と保存されたパスワードとともに一覧から削除されます。データベース自体は変更されません。';
 
   @override
+  String get consoleDatabaseTooltip => 'クエリを実行するデータベース。クエリ内の USE で切り替わります';
+
+  @override
+  String get consoleSchemaTooltip =>
+      'クエリを実行するスキーマ。クエリ内の SET search_path で切り替わります';
+
+  @override
+  String get consoleNoDatabase => 'データベースなし';
+
+  @override
   String structureTabTitle(String name) {
     return '$name の変更';
   }

@@ -27,6 +27,7 @@ import 'package:rosebase/core/transposed_table.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/schema.dart';
+import 'package:rosebase/drivers/sql_dialect.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/features/editor/completion_field.dart';
 import 'package:rosebase/features/editor/completion_list.dart';
@@ -4897,6 +4898,43 @@ void main() {
         of: find.byType(ExplorerPanel),
         matching: find.text(name),
       );
+
+      testDesktop('a console runs in the database picked in its toolbar', (
+        tester,
+      ) async {
+        fake
+          ..dialect = const MariaDbDialect()
+          ..changesOneRow = (_) => true;
+        db.saveProfile(mariadb);
+        final container = await pumpApp(tester, database: null);
+        final workspace = container.read(workspaceProvider.notifier);
+        Finder select() => find.descendant(
+          of: find.byType(ConsoleView),
+          matching: find.byType(SelectBox<String?>),
+        );
+        String shown() => tester.widget<SelectBox<String?>>(select()).value!;
+
+        final tab = workspace.openConsole(mariadb);
+        await tester.pumpAndSettle();
+        expect(shown(), 'shop');
+        await tester.tap(select());
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ChoiceRow, 'staging'));
+        await tester.pumpAndSettle();
+        expect(shown(), 'staging');
+        code(tester).text = 'SELECT 1';
+        await tester.pump();
+        await tester.tap(find.byIcon(Icons.fast_forward));
+        await tester.pumpAndSettle();
+        expect(fake.executed, ['USE `staging`', 'SELECT 1']);
+        expect(db.consoleSchema(tab.id), 'staging');
+
+        workspace
+          ..close(tab.id)
+          ..openTableConsole(mariadb, 'daily', schema: 'analytics');
+        await tester.pumpAndSettle();
+        expect(shown(), 'analytics');
+      });
 
       testDesktop('a default database is the only one shown at first', (
         tester,

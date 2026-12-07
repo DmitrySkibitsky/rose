@@ -1201,6 +1201,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Источник данных будет убран из списка вместе с настройками подключения и сохранённым паролем. Сама база данных не изменится.';
 
   @override
+  String get consoleDatabaseTooltip =>
+      'База данных, в которой выполняются запросы; USE в запросе меняет её';
+
+  @override
+  String get consoleSchemaTooltip =>
+      'Схема, в которой выполняются запросы; SET search_path в запросе меняет её';
+
+  @override
+  String get consoleNoDatabase => 'Без базы данных';
+
+  @override
   String structureTabTitle(String name) {
     return 'Изменение $name';
   }

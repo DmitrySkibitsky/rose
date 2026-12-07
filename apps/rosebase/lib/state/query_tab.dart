@@ -71,6 +71,7 @@ class QueryTabState {
     this.statementRuns = const [],
     this.resultQuery,
     this.resultRun = 0,
+    this.schema,
   });
 
   final ConnectionProfile? profile;
@@ -112,6 +113,10 @@ class QueryTabState {
   /// a new result starts on its first page, unfiltered.
   final int resultRun;
 
+  /// The schema the next query a console runs starts in; null when there is
+  /// none, and until the tab connects.
+  final String? schema;
+
   /// Whether rows follow the shown [page]: it reads one row past its end.
   bool get hasNextPage => switch (page) {
     (:final size, offset: _) => rowsFetched > size,
@@ -137,6 +142,7 @@ class QueryTabState {
     List<StatementRun>? statementRuns,
     String? Function()? resultQuery,
     int? resultRun,
+    String? Function()? schema,
   }) => QueryTabState(
     profile: profile ?? this.profile,
     connected: connected ?? this.connected,
@@ -153,6 +159,7 @@ class QueryTabState {
     statementRuns: statementRuns ?? this.statementRuns,
     resultQuery: resultQuery == null ? this.resultQuery : resultQuery(),
     resultRun: resultRun ?? this.resultRun,
+    schema: schema == null ? this.schema : schema(),
   );
 }
 
@@ -222,9 +229,33 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     );
   }
 
-  Future<void> open(ConnectionProfile profile) async {
+  /// The schema picked for this tab, or that a statement it ran changed to;
+  /// null while it follows its default.
+  late String? _ownSchema = ref.read(appDatabaseProvider).consoleSchema(tabId);
+
+  /// The schema the connection is in; null when there is none or it is not
+  /// known.
+  String? _sessionSchema;
+
+  /// The schema the shown result was read in, for a query about it on
+  /// another connection.
+  String? get resultSchema => _sessionSchema ?? state.schema;
+
+  /// Has the next [run] start in [schema]. The connection changes to it only
+  /// then: until then the shown result is paged and sorted where it was
+  /// read.
+  void setSchema(String schema) {
+    _ownSchema = schema;
+    ref.read(appDatabaseProvider).saveConsoleSchema(tabId, schema);
+    state = state.copyWith(schema: () => schema);
+  }
+
+  /// Connects to [profile]. A console's queries run in [schema] unless
+  /// another was chosen, or in the profile's own one when null.
+  Future<void> open(ConnectionProfile profile, {String? schema}) async {
     state = state.copyWith(
       profile: profile,
+      schema: () => _ownSchema ?? schema ?? profile.sessionSchema,
       opening: true,
       openError: () => null,
     );
@@ -233,6 +264,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       await _subscription?.cancel();
       await _connection?.close();
       _connection = next;
+      _sessionSchema = profile.sessionSchema;
       _resetResult();
       state = state.copyWith(connected: true, opening: false);
     } on SqlError catch (e) {
@@ -256,6 +288,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         fetchLimit: state.pageSize ?? _everyRow,
         page: null,
         keepShown: false,
+        entersSchema: true,
         readQuery: () => readQuery,
       );
 
@@ -280,6 +313,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     required int fetchLimit,
     required TablePage? page,
     required bool keepShown,
+    bool entersSchema = false,
     String? Function()? readQuery,
   }) async {
     final connection = _connection;
@@ -318,9 +352,70 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     _runWatch
       ..reset()
       ..start();
+    if (entersSchema) {
+      if (_schemaToEnter(connection.dialect, sql) case final schema?) {
+        if (!await _enterSchema(connection, schema)) return;
+      }
+    }
     _subscription = connection
         .execute(sql, fetchLimit: fetchLimit)
         .listen(_onEvent, onError: _onError, onDone: _onDone);
+  }
+
+  /// The schema the connection has to change to before it runs [sql].
+  String? _schemaToEnter(SqlDialect dialect, String sql) {
+    final schema = state.schema;
+    if (!dialect.hasSchemas || schema == null || schema == _sessionSchema) {
+      return null;
+    }
+    // SQL that names its schema needs no other, which may not even exist;
+    // and a failed transaction takes nothing but its end.
+    return dialect.usedSchema(sql) != null || endsTransaction(sql)
+        ? null
+        : schema;
+  }
+
+  /// Changes the connection to [schema]. False when it failed or was
+  /// cancelled: the running query has then ended that way.
+  Future<bool> _enterSchema(
+    DatabaseConnection connection,
+    String schema,
+  ) async {
+    try {
+      QueryFinished? cancelled;
+      final use = connection.dialect.useSchema(schema);
+      await for (final event in connection.execute(use)) {
+        if (event is QueryFinished && event.cancelled) cancelled = event;
+      }
+      if (!ref.mounted || connection != _connection) return false;
+      if (cancelled != null) {
+        _onEvent(cancelled);
+        _onDone();
+        return false;
+      }
+      _sessionSchema = schema;
+      return true;
+    } on SqlError catch (e) {
+      if (ref.mounted && connection == _connection) {
+        // Its places are in a statement the user did not write.
+        _onError(SqlError(e.message, code: e.code));
+        _onDone();
+      }
+      return false;
+    }
+  }
+
+  /// Follows a statement the user ran that changed the session's schema.
+  void _followSession(String statement) {
+    final schema = _connection?.dialect.usedSchema(statement);
+    if (schema != null) {
+      _sessionSchema = schema;
+      setSchema(schema);
+    } else if (endsTransaction(statement)) {
+      // PostgreSQL takes a change of schema back with its transaction: the
+      // next run enters the chosen one again.
+      _sessionSchema = null;
+    }
   }
 
   /// A fetch limit no result reaches.
@@ -449,7 +544,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         );
       case QueryStatementFinished(:final start, :final end, :final elapsed):
         _addRun(start, end, StatementOutcome.succeeded, elapsed);
-        _noteSchemaChange(start, end);
+        _noteStatement(start, end);
       case QueryPaused():
         _refreshSchema();
         // The query has run: the history does not wait for the rest of
@@ -490,10 +585,11 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// The shown schema is to be read again when the running query ends.
   bool _schemaChanged = false;
 
-  void _noteSchemaChange(int start, int end) {
+  void _noteStatement(int start, int end) {
     final sql = _runSql;
     if (sql == null || start < 0 || end > sql.length || start >= end) return;
     final statement = sql.substring(start, end);
+    _followSession(statement);
     if (isSchemaChange(statement)) {
       _schemaChanged = _uncommittedChange = true;
     } else if (_uncommittedChange && isCommit(statement)) {

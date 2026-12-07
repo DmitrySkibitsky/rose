@@ -1196,6 +1196,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'Źródło danych zostanie usunięte z listy wraz z ustawieniami połączenia i zapisanym hasłem. Sama baza danych się nie zmieni.';
 
   @override
+  String get consoleDatabaseTooltip =>
+      'Baza danych, w której działają zapytania; USE w zapytaniu ją zmienia';
+
+  @override
+  String get consoleSchemaTooltip =>
+      'Schemat, w którym działają zapytania; SET search_path w zapytaniu go zmienia';
+
+  @override
+  String get consoleNoDatabase => 'Brak bazy danych';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modyfikacja $name';
   }

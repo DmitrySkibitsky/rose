@@ -114,6 +114,23 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
   (`lib/features/query/rows_toolbar.dart`), shared with a console's result; the editing controls,
   the DDL and Import are the table tab's (`RowsEditing`).
 
+### A console's schema
+
+A drop-down at the end of a console's toolbar names the schema its queries run in (MariaDB's
+database; SQLite has none), picked from all of the connection's, not only those the tree shows. It
+starts as the table's for the consoles of a table (its query console, and the DDL and Changes panels)
+and for a console opened from a table's menu, otherwise as the profile's own (`sessionSchema`).
+
+- It always names where the next query runs. `USE` (`SET search_path` in PostgreSQL) in a query wins:
+  the drop-down follows it (`SqlDialect.usedSchema`), so that the next statement, run on its own, goes
+  to the same place.
+- A choice reaches the connection with the next run (`QueryTabNotifier.setSchema`): the shown result
+  is paged, sorted and counted where it was read. When the schema cannot be entered the query does
+  not run. SQL that starts with `USE` is run without entering the chosen one first.
+- The end of a transaction has it entered again: PostgreSQL takes `SET search_path` back on ROLLBACK.
+- Completion offers that schema's tables. The choice is saved with the session
+  (`session_tabs.console_schema`).
+
 ### A console's result and history
 
 Under a console's editor are two tabs: **Database Output** and **History**.

@@ -1199,6 +1199,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Джерело даних буде прибрано зі списку разом із налаштуваннями підключення та збереженим паролем. Сама база даних не зміниться.';
 
   @override
+  String get consoleDatabaseTooltip =>
+      'База даних, у якій виконуються запити; USE у запиті змінює її';
+
+  @override
+  String get consoleSchemaTooltip =>
+      'Схема, у якій виконуються запити; SET search_path у запиті змінює її';
+
+  @override
+  String get consoleNoDatabase => 'Без бази даних';
+
+  @override
   String structureTabTitle(String name) {
     return 'Зміна $name';
   }

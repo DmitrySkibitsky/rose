@@ -90,4 +90,34 @@ void main() {
       expect(isSchemaChange(sql), isFalse, reason: sql);
     }
   });
+
+  test('reads the schema a statement changes to', () {
+    const maria = MariaDbDialect();
+    for (final (sql, schema) in [
+      ('use demo1;', 'demo1'),
+      ('-- first\n# then\n/* this */ USE `my``db`; SELECT 1', 'my`db'),
+      ('USE`a--b`', 'a--b'),
+      ('SELECT 1; USE demo1', null),
+      ('used demo1', null),
+    ]) {
+      expect(maria.usedSchema(sql), schema, reason: sql);
+    }
+    const pg = PostgresDialect();
+    for (final (sql, schema) in [
+      ('SET search_path TO Sales, public;', 'sales'),
+      ('set session search_path = "My Schema"', 'My Schema'),
+      ('SET search_path TO "\$user", public', 'public'),
+      ("SET search_path TO 'sales'", 'sales'),
+      ('SET search_path TO DEFAULT', null),
+      ('SET LOCAL search_path TO sales', null),
+      ('USE sales', null),
+    ]) {
+      expect(pg.usedSchema(sql), schema, reason: sql);
+    }
+    for (final dialect in [maria, pg]) {
+      for (final name in ['shop', 'public', 'My Shop']) {
+        expect(dialect.usedSchema(dialect.useSchema(name)), name);
+      }
+    }
+  });
 }

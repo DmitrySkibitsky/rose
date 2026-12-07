@@ -2110,6 +2110,24 @@ abstract class AppLocalizations {
   /// **'The data source is removed from the list with its connection settings and saved password. The database itself is not changed.'**
   String get removeSourceWarning;
 
+  /// No description provided for @consoleDatabaseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Database the queries run in; USE in a query changes it'**
+  String get consoleDatabaseTooltip;
+
+  /// No description provided for @consoleSchemaTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Schema the queries run in; SET search_path in a query changes it'**
+  String get consoleSchemaTooltip;
+
+  /// No description provided for @consoleNoDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'No database'**
+  String get consoleNoDatabase;
+
   /// Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.
   ///
   /// In en, this message translates to:

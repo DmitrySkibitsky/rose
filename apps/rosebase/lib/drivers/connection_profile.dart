@@ -162,6 +162,14 @@ class ConnectionProfile {
   /// default database.
   String? get defaultSchema => driver.databaseIsSchema ? database : null;
 
+  /// The schema a new session looks unqualified names up in; null when there
+  /// is none.
+  String? get sessionSchema => switch (driver) {
+    DriverKind.sqlite => null,
+    DriverKind.postgres => searchPath ?? 'public',
+    DriverKind.mariadb => database,
+  };
+
   /// The schemas to choose from: [listed] plus [defaultSchema], which a
   /// server may not list (e.g. a system database).
   List<String> schemaChoices(List<String> listed) {

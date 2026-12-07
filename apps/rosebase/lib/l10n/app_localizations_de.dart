@@ -1199,6 +1199,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Datenquelle wird mit Verbindungseinstellungen und gespeichertem Passwort aus der Liste entfernt. Die Datenbank selbst bleibt unverändert.';
 
   @override
+  String get consoleDatabaseTooltip =>
+      'Datenbank, in der die Abfragen laufen; USE in einer Abfrage ändert sie';
+
+  @override
+  String get consoleSchemaTooltip =>
+      'Schema, in dem die Abfragen laufen; SET search_path in einer Abfrage ändert es';
+
+  @override
+  String get consoleNoDatabase => 'Keine Datenbank';
+
+  @override
   String structureTabTitle(String name) {
     return '$name ändern';
   }

@@ -411,4 +411,15 @@ void main() {
       expect(db.consoleDraft(tab.id), isNull);
     });
   });
+
+  test('a console keeps the schema it is opened in, closed and reopened', () {
+    final notifier = container.read(workspaceProvider.notifier);
+    final tab = notifier.openConsole(shop, schema: 'crm');
+    expect(db.consoleSchema(tab.id), 'crm');
+    db.saveConsoleSchema(tab.id, 'sales');
+    notifier.close(tab.id);
+    expect(db.consoleSchema(tab.id), isNull);
+    notifier.reopenClosed();
+    expect(db.consoleSchema(tab.id), 'sales');
+  });
 }

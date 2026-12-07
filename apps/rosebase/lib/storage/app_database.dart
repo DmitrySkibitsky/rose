@@ -153,6 +153,8 @@ class AppDatabase extends ShellDatabase {
     'ALTER TABLE session_tabs ADD COLUMN owner_tab TEXT;',
     'ALTER TABLE session_tabs ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;',
     'ALTER TABLE session_tabs ADD COLUMN target TEXT;',
+    // Where a console's queries run; NULL until it is chosen.
+    'ALTER TABLE session_tabs ADD COLUMN console_schema TEXT;',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -372,6 +374,20 @@ class AppDatabase extends ShellDatabase {
     'UPDATE session_tabs SET sql = ?, selection_start = ?, selection_end = ? '
     'WHERE id = ?',
     [draft.sql, draft.selectionStart, draft.selectionEnd, tabId],
+  );
+
+  /// The schema chosen for console [tabId]'s queries, or null if none was.
+  String? consoleSchema(String tabId) =>
+      _db.select('SELECT console_schema FROM session_tabs WHERE id = ?', [
+            tabId,
+          ]).firstOrNull?['console_schema']
+          as String?;
+
+  /// Saves the schema of console [tabId]; does nothing once the tab is
+  /// closed.
+  void saveConsoleSchema(String tabId, String schema) => _db.execute(
+    'UPDATE session_tabs SET console_schema = ? WHERE id = ?',
+    [schema, tabId],
   );
 
   /// The WHERE and ORDER BY last applied in table tab [tabId], or null if

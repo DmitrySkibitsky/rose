@@ -1199,6 +1199,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'La fuente de datos se quita de la lista junto con sus ajustes de conexión y su contraseña guardada. La base de datos no cambia.';
 
   @override
+  String get consoleDatabaseTooltip =>
+      'Base de datos en la que se ejecutan las consultas; USE en una consulta la cambia';
+
+  @override
+  String get consoleSchemaTooltip =>
+      'Esquema en el que se ejecutan las consultas; SET search_path en una consulta lo cambia';
+
+  @override
+  String get consoleNoDatabase => 'Sin base de datos';
+
+  @override
   String structureTabTitle(String name) {
     return 'Modificar $name';
   }
