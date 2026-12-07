@@ -329,6 +329,8 @@
   "truncateCascade": "CASCADE: видалити й усі рядки таблиць, які на неї посилаються",
   "dropConfirm": "Видалити",
   "truncateConfirm": "Очистити",
+  "removeSourceTitle": "Прибрати {name}?",
+  "removeSourceWarning": "Джерело даних буде прибрано зі списку разом із налаштуваннями підключення та збереженим паролем. Сама база даних не зміниться.",
   "structureTabTitle": "Зміна {name}",
   "structureFolderColumns": "стовпці",
   "structureFolderKeys": "ключі",

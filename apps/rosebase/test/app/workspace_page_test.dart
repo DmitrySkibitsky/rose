@@ -4383,6 +4383,17 @@ void main() {
           expect(inTree('people'), findsNothing);
         });
 
+        testDesktop('removing a data source asks first', (tester) async {
+          final container = await pumpTree(tester);
+          await pick(tester, 'shop.sqlite', 'remove');
+          expect(find.text('Remove shop.sqlite?'), findsOneWidget);
+          expect(container.read(profilesProvider), hasLength(1));
+          await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+          await tester.pumpAndSettle();
+          expect(container.read(profilesProvider), isEmpty);
+          expect(find.text('Remove shop.sqlite?'), findsNothing);
+        });
+
         testDesktop('a view has no Truncate', (tester) async {
           await pumpTree(tester);
           for (

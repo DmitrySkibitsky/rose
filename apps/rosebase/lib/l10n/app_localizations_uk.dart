@@ -1190,6 +1190,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get truncateConfirm => 'Очистити';
 
   @override
+  String removeSourceTitle(String name) {
+    return 'Прибрати $name?';
+  }
+
+  @override
+  String get removeSourceWarning =>
+      'Джерело даних буде прибрано зі списку разом із налаштуваннями підключення та збереженим паролем. Сама база даних не зміниться.';
+
+  @override
   String structureTabTitle(String name) {
     return 'Зміна $name';
   }

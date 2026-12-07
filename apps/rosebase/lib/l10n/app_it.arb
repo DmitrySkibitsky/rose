@@ -329,6 +329,8 @@
   "truncateCascade": "CASCADE: elimina anche tutte le righe delle tabelle che vi fanno riferimento",
   "dropConfirm": "Elimina",
   "truncateConfirm": "Svuota",
+  "removeSourceTitle": "Rimuovere {name}?",
+  "removeSourceWarning": "L’origine dati viene rimossa dall’elenco con le impostazioni di connessione e la password salvata. Il database non viene modificato.",
   "structureTabTitle": "Modifica {name}",
   "structureFolderColumns": "colonne",
   "structureFolderKeys": "chiavi",

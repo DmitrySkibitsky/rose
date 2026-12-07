@@ -329,6 +329,8 @@
   "truncateCascade": "CASCADE: usuń też wszystkie wiersze tabel, które się do niej odwołują",
   "dropConfirm": "Usuń",
   "truncateConfirm": "Opróżnij",
+  "removeSourceTitle": "Usunąć {name}?",
+  "removeSourceWarning": "Źródło danych zostanie usunięte z listy wraz z ustawieniami połączenia i zapisanym hasłem. Sama baza danych się nie zmieni.",
   "structureTabTitle": "Modyfikacja {name}",
   "structureFolderColumns": "kolumny",
   "structureFolderKeys": "klucze",

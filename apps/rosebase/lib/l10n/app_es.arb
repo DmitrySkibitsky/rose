@@ -329,6 +329,8 @@
   "truncateCascade": "CASCADE: eliminar también todas las filas de las tablas que la referencian",
   "dropConfirm": "Eliminar",
   "truncateConfirm": "Vaciar",
+  "removeSourceTitle": "¿Quitar {name}?",
+  "removeSourceWarning": "La fuente de datos se quita de la lista junto con sus ajustes de conexión y su contraseña guardada. La base de datos no cambia.",
   "structureTabTitle": "Modificar {name}",
   "structureFolderColumns": "columnas",
   "structureFolderKeys": "claves",

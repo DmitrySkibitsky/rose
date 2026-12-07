@@ -2098,6 +2098,18 @@ abstract class AppLocalizations {
   /// **'Truncate'**
   String get truncateConfirm;
 
+  /// No description provided for @removeSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeSourceTitle(String name);
+
+  /// No description provided for @removeSourceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The data source is removed from the list with its connection settings and saved password. The database itself is not changed.'**
+  String get removeSourceWarning;
+
   /// Title of a tab with a table's structure editor; name is the table, or the table and the column or index it was opened for.
   ///
   /// In en, this message translates to:
