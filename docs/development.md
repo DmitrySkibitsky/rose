@@ -170,6 +170,9 @@ Other start-up options (`--dart-define`, combine as needed):
 A change to text rendering is checked by comparing screenshots of both renderers: they should
 differ only in a fraction of a percent of anti-aliased pixels
 (`magick compare -metric AE a.png b.png null:`).
+`test/grid/text/atlas_golden_test.dart` keeps goldens of what the atlas paints (in the test font,
+so they hold on any machine); a change meant to alter the text updates them with
+`flutter test --update-goldens` after the screenshots were compared.
 
 Reading the report:
 
