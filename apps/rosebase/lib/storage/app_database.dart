@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:rose_shell/shell_database.dart';
+import 'package:rose_shell/rose_shell.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../drivers/connection_profile.dart';

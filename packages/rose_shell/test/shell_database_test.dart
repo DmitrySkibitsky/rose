@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rose_shell/shell_database.dart';
+import 'package:rose_shell/rose_shell.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {

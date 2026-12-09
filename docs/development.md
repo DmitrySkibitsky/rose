@@ -134,7 +134,7 @@ In a table tab with a primary key:
 **Preview** in the edit bar shows the statements before they are written.
 
 The defaults are the commands' (`DbCommand` in `lib/state/keymap.dart`, `CommonCommand` in
-`packages/rose_shell/lib/commands.dart`), and the user changes them in the keymap settings;
+`packages/rose_shell/lib/src/commands.dart`), and the user changes them in the keymap settings;
 they win over the SQL editor's own bindings. Completion pops up while typing (tables after FROM/JOIN, columns after
 `alias.`, keywords elsewhere); arrows and Enter pick, Escape closes.
 

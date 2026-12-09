@@ -6,7 +6,7 @@
 /// and forgiving with half-written statements.
 library;
 
-import 'package:rose_ui/fuzzy_match.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../drivers/sql_dialect.dart';
 

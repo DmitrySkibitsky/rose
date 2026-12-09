@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
-import 'package:rose_ui/choice_menu.dart';
+import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/file_dialogs.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_data.dart';

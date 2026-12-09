@@ -1,8 +1,8 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_shell/split_view.dart';
-import 'package:rose_ui/panel.dart';
+import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../features/explorer/explorer_panel.dart';
 import '../l10n/l10n.dart';
@@ -10,8 +10,6 @@ import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
-import '../state/session.dart';
-import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'pane_toggle.dart';
 import 'workspace_tabs.dart';

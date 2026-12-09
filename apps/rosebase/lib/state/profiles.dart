@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:rose_shell/shell_database.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 import '../drivers/connection_profile.dart';
 import '../storage/app_database.dart';

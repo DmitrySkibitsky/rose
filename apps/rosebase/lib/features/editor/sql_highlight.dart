@@ -3,7 +3,7 @@ import 'package:re_editor/re_editor.dart';
 import 'package:re_highlight/languages/pgsql.dart';
 import 'package:re_highlight/languages/sql.dart';
 import 'package:re_highlight/re_highlight.dart';
-import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../drivers/connection_profile.dart';
 

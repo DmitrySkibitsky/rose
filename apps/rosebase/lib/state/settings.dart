@@ -1,9 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rose_shell/settings.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 import 'profiles.dart';
 
-export 'package:rose_shell/settings.dart';
+export 'package:rose_shell/rose_shell.dart'
+    show
+        AppLanguage,
+        ShellSettings,
+        ShellSettingsNotifier,
+        TabPlacement,
+        keymapProvider,
+        shellSettingsProvider;
 
 /// Rosebase's settings besides the shell's [ShellSettings], saved in the
 /// app database as they change.

@@ -1,8 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/alert.dart';
-import 'package:rose_ui/confirm_dialog.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 void main() {
   late int confirmed;

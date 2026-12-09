@@ -1,6 +1,15 @@
-import 'package:rose_shell/pane_sizes.dart';
+import 'package:rose_shell/rose_shell.dart';
 
-export 'package:rose_shell/pane_sizes.dart';
+export 'package:rose_shell/rose_shell.dart'
+    show
+        FloatingPaneNotifier,
+        PaneFolding,
+        PaneHiddenNotifier,
+        PaneSizeNotifier,
+        PaneSpec,
+        floatingPaneProvider,
+        paneHiddenProvider,
+        paneSizeProvider;
 
 /// Rosebase's panes ([PaneSpec]).
 enum Pane({@override final double? foldsBelow}) implements PaneSpec {

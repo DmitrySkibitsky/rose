@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:rose_ui/context_menu.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import 'keymap.dart';
 

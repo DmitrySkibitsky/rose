@@ -1,7 +1,4 @@
-import 'package:rose_shell/app_spec.dart';
-import 'package:rose_shell/commands.dart';
-import 'package:rose_shell/keymap.dart';
-import 'package:rose_shell/pane_sizes.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 /// The product name: not translated.
 const appName = 'Rosegit';

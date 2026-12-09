@@ -1,11 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/app_theme.dart';
-import 'package:rose_ui/choice_menu.dart';
-import 'package:rose_ui/controls.dart';
-import 'package:rose_ui/gliding_scroll.dart';
-import 'package:rose_ui/panel.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../drivers/schema.dart';
 import '../../drivers/structure/structure_dialect.dart';

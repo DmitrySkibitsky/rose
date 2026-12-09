@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_shell/system_fonts.dart';
-import 'package:rose_ui/choice_menu.dart';
-import 'package:rose_ui/controls.dart';
+import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../l10n/l10n.dart';
 

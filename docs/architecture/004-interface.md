@@ -5,16 +5,16 @@ Part of the [architecture notes](README.md).
 ## Visual style
 
 Controls are rounded and flat rather than Material's underlined fields and pill buttons:
-`appTheme` (`packages/rose_ui/lib/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
+`appTheme` (`packages/rose_ui/lib/src/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
 tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups and dialogs).
-`packages/rose_ui/lib/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
+`packages/rose_ui/lib/src/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
 that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. The
 chosen item of a list (the active tab, the selected tree node, the settings category shown) is a
 rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has
 the keyboard. The settings of a category sit in one bordered group, a row per setting, as
 wide as their pane.
 
-Every list that drops down or pops up is a `showChoiceMenu` (`packages/rose_ui/lib/choice_menu.dart`), not
+Every list that drops down or pops up is a `showChoiceMenu` (`packages/rose_ui/lib/src/choice_menu.dart`), not
 Material's `PopupMenuButton`, `DropdownButton` or `showMenu`: a toolbar's `MenuButton`, a
 setting's `SelectBox`, a dialog's `SelectField`, the tree's context menus. It opens under the
 widget that asked for it, starting at its left edge (over it when there is more room above,
@@ -43,7 +43,7 @@ A list is as wide as its longest suggestion and up to eight rows high (`Completi
 the editor's popup must get that size itself, as `re_editor` lays it out with loose constraints.
 
 Everything the app tells the user about how something went, an error above all, is an `Alert`
-(`packages/rose_ui/lib/alert.dart`): the kind's icon and the message in a rounded frame (`Corners.card`)
+(`packages/rose_ui/lib/src/alert.dart`): the kind's icon and the message in a rounded frame (`Corners.card`)
 tinted with the kind's colour, the message selectable. The kinds are an `AlertKind`: info in
 the accent, success, warning and error in `StatusColors`, which the palette fills (a scheme
 without its own warning or success gets an amber or a green for its brightness, made to
@@ -54,27 +54,27 @@ snack bar is one too, floating at the bottom (`showAlert`). Coloured text alone 
 report a failure, except where a field or a mark shows its own state (a search without
 matches, an invalid date, a failed statement's gutter mark, the history's status line).
 
-What cannot be undone is asked about in a `ConfirmDialog` (`packages/rose_ui/lib/confirm_dialog.dart`):
+What cannot be undone is asked about in a `ConfirmDialog` (`packages/rose_ui/lib/src/confirm_dialog.dart`):
 the question in the title, what is lost as a warning `Alert`, then what the app adds (the exact
 statement, options), and a button in the error colour named after the action. Cancel has the
 keyboard, so Enter pressed out of habit deletes nothing. While the action runs the dialog cannot be
 closed and Cancel stops it; a failure is shown in the dialog. Changes that wait for Execute or Submit
 need none.
 
-The window's content is in a `WindowFrame` (`packages/rose_ui/lib/panel.dart`), which keeps
+The window's content is in a `WindowFrame` (`packages/rose_ui/lib/src/panel.dart`), which keeps
 `WindowFrame.inset` around it in every app of the family. Bands along the window's top edge add the
 same below their content, so that what is in them stands midway between the edge and their line;
 bands further down do not. `WindowEdge` tells them apart: a `Panel`'s body and the lower pane of a
 split take it back, and so must a widget that puts a `PanelHeader` over other content by hand.
 
-Every pane of the workspace is a `Panel` (`packages/rose_ui/lib/panel.dart`): a `PanelHeader` band, a line,
+Every pane of the workspace is a `Panel` (`packages/rose_ui/lib/src/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
 edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'
 title and search, the tab column) have their lines and their first items level. A field in a
 band or a body is `Panel.fieldHeight` high; a search field is a `SearchField`. A new pane is
 built from these rather than with its own heights and paddings.
 
-Every tree is a `TreeView` (`packages/rose_ui/lib/tree_view.dart`): the caller builds its rows flat, each with
+Every tree is a `TreeView` (`packages/rose_ui/lib/src/tree_view.dart`): the caller builds its rows flat, each with
 its level, and the view adds what every tree shares. The open nodes stick over the top of the
 list while their rows scroll away, a search field over it shows only the matching rows with the
 nodes they are in, typing into the tree searches it, and the arrows walk it. The database tree
@@ -100,7 +100,7 @@ other than GNOME fill in too, falling back to GTK's `gtk-font-name` for the inte
 `main` asks for the defaults before the first frame, so the text never changes font after it;
 the families are listed when the settings first show.
 
-`SystemFonts.resolve` (`packages/rose_shell/lib/system_fonts.dart`) turns the settings into `AppFonts`, a theme
+`SystemFonts.resolve` (`packages/rose_shell/lib/src/system_fonts.dart`) turns the settings into `AppFonts`, a theme
 extension: the system default is the desktop's interface font for the interface and the grid,
 and its monospace font for the editor and other SQL text (filters, DDL, value viewer). Without a
 desktop font the interface and the grid keep Flutter's default and SQL text uses fontconfig's
@@ -126,7 +126,7 @@ a glide runs, the scrolled content ignores the pointer, as it does in any animat
 Flutter decides how a wheel tick scrolls in the scroll position, which the controller creates;
 neither `ScrollBehavior` nor scroll physics reach it, and a view without a controller makes a
 plain one. So every scroll view of the app family takes a `GlidingScrollController`
-(`packages/rose_ui/lib/gliding_scroll.dart`): a `State` owns one, and a widget without state
+(`packages/rose_ui/lib/src/gliding_scroll.dart`): a `State` owns one, and a widget without state
 builds its view in a `GlidingScroll`, which owns it. Views that take controllers for their axes
 take gliding ones: the grid's two, the SQL editor's (`CodeScrollController`). A widget that
 handles the wheel itself, such as the tree over its stuck rows or the tab row turning the
@@ -171,11 +171,11 @@ What is translated and what stays:
 User actions are Flutter `Intent`s handled by `Action`s, bound to keys with `Shortcuts`. One
 action serves the menu, the keyboard and, later, a command palette.
 
-The keys come from the keymap (`Keymap`, `packages/rose_shell/lib/keymap.dart`), which the user
+The keys come from the keymap (`Keymap`, `packages/rose_shell/lib/src/keymap.dart`), which the user
 edits in the settings:
 
 - Each command with a shortcut is a value of an enum that implements `CommandSpec`: the
-  family's `CommonCommand` (tabs, settings, zoom; `packages/rose_shell/lib/commands.dart`) or
+  family's `CommonCommand` (tabs, settings, zoom; `packages/rose_shell/lib/src/commands.dart`) or
   rosebase's `DbCommand` (`lib/state/keymap.dart`). A value holds its scope (the workspace, or
   a table tab being edited, whose shortcuts win there), its default shortcuts and its intent;
   `Keymap.shortcutsOf` builds the `Shortcuts` of a scope. `rosebaseCommands` lists every

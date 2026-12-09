@@ -1,14 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_shell/app_version.dart';
-import 'package:rose_ui/alert.dart';
-import 'package:rose_ui/app_theme.dart';
-import 'package:rose_ui/choice_menu.dart';
-import 'package:rose_ui/confirm_dialog.dart';
-import 'package:rose_ui/gliding_scroll.dart';
-import 'package:rose_ui/panel.dart';
-import 'package:rose_ui/tree_view.dart';
+import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../app/branding.dart';
 import '../../app/pane_toggle.dart';
@@ -18,11 +12,9 @@ import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
-import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
-import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../structure/structure_view.dart';
 import 'object_change_dialog.dart';

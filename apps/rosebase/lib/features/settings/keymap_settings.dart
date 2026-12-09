@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/alert.dart';
-import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';

@@ -2,10 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:rose_shell/app_version.dart';
-import 'package:rose_shell/shell_app.dart';
-import 'package:rose_shell/system_fonts.dart';
-import 'package:rose_shell/window_geometry.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';

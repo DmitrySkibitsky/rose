@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/gliding_scroll.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../core/chunked_table.dart';
 import '../core/columnar_table.dart';

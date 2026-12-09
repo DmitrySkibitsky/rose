@@ -1,12 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_shell/app_spec.dart';
-import 'package:rose_shell/commands.dart';
-import 'package:rose_shell/keymap.dart';
-import 'package:rose_shell/settings.dart';
-import 'package:rose_shell/shell_database.dart';
-import 'package:rose_ui/color_themes.dart';
+import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {

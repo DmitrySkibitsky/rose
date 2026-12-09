@@ -59,6 +59,10 @@ apps/*  ──►  rose_shell  ──►  rose_ui
    └──────►  rose_table
 ```
 
+A package's code lives under `lib/src/`, and one library at the top of `lib/`
+(`package:rose_ui/rose_ui.dart`, `package:rose_shell/rose_shell.dart`) exports its public API:
+apps import that library, never a file under `src/`.
+
 | Package | Contents | May import |
 |---------|----------|------------|
 | `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
@@ -83,7 +87,7 @@ A shared widget never asks which app it is in. Where its behaviour depends on th
 package declares what it needs, and each app gives it:
 
 ```dart
-// rose_shell (packages/rose_shell/lib/app_spec.dart)
+// rose_shell (packages/rose_shell/lib/src/app_spec.dart)
 class AppSpec {
   const AppSpec({required this.name, required this.commands});
   final String name;                 // the product name, not translated
@@ -105,7 +109,7 @@ its tab contents when the tabs do.
 - **Smaller differences** take the narrowest tool that fits: a widget slot (`leading`,
   `actions`, a builder) when only one call site differs, a `ThemeExtension` when only the look
   differs.
-- Every app's root is a `ShellApp` (`packages/rose_shell/lib/shell_app.dart`): the
+- Every app's root is a `ShellApp` (`packages/rose_shell/lib/src/shell_app.dart`): the
   `MaterialApp` in the theme, language, interface scale and fonts of the shell's settings,
   with the shared widgets' strings. The app passes its home, its languages and strings, and
   how its own font settings pick the families.

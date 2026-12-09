@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rose_ui/fuzzy_match.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 String marked(String query, String text) {
   final at = fuzzyMatch(query, text);

@@ -1,11 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_shell/app_version.dart';
-import 'package:rose_shell/commands.dart';
-import 'package:rose_shell/keymap.dart';
-import 'package:rose_shell/settings.dart';
-import 'package:rose_shell/split_view.dart';
-import 'package:rose_ui/panel.dart';
+import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import 'app_spec.dart';
 

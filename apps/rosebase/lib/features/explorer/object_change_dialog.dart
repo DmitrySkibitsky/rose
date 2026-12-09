@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/app_theme.dart';
-import 'package:rose_ui/confirm_dialog.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
-import 'package:rose_ui/ui_scale.dart';
+import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/branding.dart';
 import 'package:rosebase/app/workspace_page.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
