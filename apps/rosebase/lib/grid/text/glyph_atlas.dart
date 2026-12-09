@@ -19,6 +19,10 @@ class const AtlasGlyph({
   required final int baseline,
 }) {}
 
+/// A text style registered in a [GlyphAtlas]: an index into its styles,
+/// which only that atlas gives out.
+extension type const GlyphStyle._(int id) {}
+
 /// Metrics of a registered text style, in logical pixels.
 class const GlyphStyleMetrics({
   required final double lineHeight,
@@ -83,7 +87,7 @@ class GlyphAtlas({
   ui.Image? get image => _image;
 
   /// Registers a text style and returns its id.
-  int addStyle({
+  GlyphStyle addStyle({
     required double fontSize,
     String? fontFamily,
     ui.FontWeight? fontWeight,
@@ -111,17 +115,17 @@ class GlyphAtlas({
     );
     probe.dispose();
     _styles.add(_Style(paragraphStyle, textStyle, fontSize, metrics));
-    return _styles.length - 1;
+    return GlyphStyle._(_styles.length - 1);
   }
 
-  GlyphStyleMetrics metrics(int style) => _styles[style].metrics;
+  GlyphStyleMetrics metrics(GlyphStyle style) => _styles[style.id].metrics;
 
   /// Horizontal advance of a UTF-16 code unit, in logical pixels.
-  double advance(int style, int codeUnit) {
-    final key = (style << 16) | codeUnit;
+  double advance(GlyphStyle style, int codeUnit) {
+    final key = (style.id << 16) | codeUnit;
     final cached = _advances[key];
     if (cached != null) return cached;
-    final s = _styles[style];
+    final s = _styles[style.id];
     return _advances[key] = measureAdvance(
       s.paragraphStyle,
       s.textStyle,
@@ -131,12 +135,12 @@ class GlyphAtlas({
 
   /// Sprite for [codeUnit] rendered at subpixel offset `bin / subpixelBins`,
   /// allocating it on first use. Returns null when the atlas is full.
-  AtlasGlyph? glyph(int style, int codeUnit, int bin) {
-    final key = (((style << 16) | codeUnit) * subpixelBins) + bin;
+  AtlasGlyph? glyph(GlyphStyle style, int codeUnit, int bin) {
+    final key = (((style.id << 16) | codeUnit) * subpixelBins) + bin;
     final cached = _glyphs[key];
     if (cached != null || _full) return cached;
 
-    final s = _styles[style];
+    final s = _styles[style.id];
     final dpr = devicePixelRatio;
     final paragraph = _layout(
       s.paragraphStyle,

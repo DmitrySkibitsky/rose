@@ -56,7 +56,7 @@ const _ellipsis = 0x2026;
 CellTextRun? buildCellTextRun({
   required String text,
   required GlyphAtlas atlas,
-  required int style,
+  required GlyphStyle style,
   required double startX,
   required double maxWidth,
   required bool alignRight,
