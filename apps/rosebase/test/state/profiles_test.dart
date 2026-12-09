@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/state/clock.dart';
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/storage/secret_store.dart';
@@ -10,6 +11,7 @@ void main() {
   late AppDatabase db;
   late MemorySecretStore secrets;
   late ProviderContainer container;
+  var ticks = 0;
 
   setUp(() {
     db = AppDatabase.inMemory();
@@ -18,6 +20,10 @@ void main() {
       overrides: [
         ...appOverrides(db),
         secretStoreProvider.overrideWithValue(secrets),
+        // Every use a second later than the one before.
+        clockProvider.overrideWithValue(
+          () => DateTime(2026).add(Duration(seconds: ++ticks)),
+        ),
       ],
     );
   });
@@ -37,9 +43,8 @@ void main() {
     expect(db.profiles().single.name, 'shop.sqlite');
   });
 
-  test('the most recently opened file comes first', () async {
+  test('the most recently opened file comes first', () {
     profiles().addSqliteFile('/data/a.sqlite');
-    await Future<void>.delayed(const Duration(milliseconds: 5));
     profiles().addSqliteFile('/data/b.sqlite');
     expect(container.read(profilesProvider).map((p) => p.name), [
       'b.sqlite',

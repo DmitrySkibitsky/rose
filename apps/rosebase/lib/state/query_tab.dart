@@ -9,6 +9,7 @@ import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/sql_dialect.dart';
 import '../storage/app_database.dart';
+import 'clock.dart';
 import 'connection_providers.dart';
 import 'profiles.dart';
 import 'schema_providers.dart';
@@ -700,7 +701,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
             tabId: historyTabOf(tabId),
             schema: state.schema,
             sql: sql.trim(),
-            executedAt: DateTime.now(),
+            executedAt: ref.read(clockProvider)(),
             duration: duration,
             rows: rows,
             error: error,

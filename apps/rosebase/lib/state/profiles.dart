@@ -7,6 +7,7 @@ import 'package:rose_shell/shell_database.dart';
 import '../drivers/connection_profile.dart';
 import '../storage/app_database.dart';
 import 'app_spec.dart';
+import 'clock.dart';
 import 'connection_providers.dart';
 
 /// The app database; `main` opens it and overrides this provider and the
@@ -39,7 +40,7 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
   ConnectionProfile addSqliteFile(String path) {
     final existing = state.where((p) => p.path == path).firstOrNull;
     final profile = (existing ?? ConnectionProfile.sqliteFile(path)).copyWith(
-      lastUsed: DateTime.now(),
+      lastUsed: ref.read(clockProvider)(),
     );
     _db.saveProfile(profile);
     state = _db.profiles();
@@ -49,7 +50,7 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
   void markUsed(String id) {
     final profile = state.where((p) => p.id == id).firstOrNull;
     if (profile == null) return;
-    _db.saveProfile(profile.copyWith(lastUsed: DateTime.now()));
+    _db.saveProfile(profile.copyWith(lastUsed: ref.read(clockProvider)()));
     state = _db.profiles();
   }
 
