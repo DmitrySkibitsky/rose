@@ -12,14 +12,14 @@ import 'commands.dart';
 /// is hidden.
 class PaneToggle extends ConsumerWidget {
   /// Hides the database tree on the window's left.
-  const PaneToggle.explorer({super.key})
+  const new explorer({super.key})
     : pane = Pane.explorer,
       atEnd = false,
       command = DbCommand.toggleExplorer,
       _tooltips = _explorerTooltips;
 
   /// Hides the tab column on the window's right.
-  const PaneToggle.tabColumn({super.key})
+  const new tabColumn({super.key})
     : pane = Pane.tabColumn,
       atEnd = true,
       command = DbCommand.toggleTabColumn,
@@ -27,7 +27,7 @@ class PaneToggle extends ConsumerWidget {
 
   /// Shows the settings' categories where the window is too narrow for
   /// them; elsewhere they cannot be hidden.
-  const PaneToggle.settingsCategories({super.key})
+  const new settingsCategories({super.key})
     : pane = Pane.settingsCategories,
       atEnd = true,
       command = null,
@@ -90,17 +90,11 @@ class PaneToggle extends ConsumerWidget {
   }
 }
 
-class _PaneIconPainter extends CustomPainter {
-  const _PaneIconPainter({
-    required this.color,
-    required this.atEnd,
-    required this.shown,
-  });
-
-  final Color color;
-  final bool atEnd;
-  final bool shown;
-
+class const _PaneIconPainter({
+  required final Color color,
+  required final bool atEnd,
+  required final bool shown,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const stroke = 1.5;

@@ -2,25 +2,17 @@ import 'column_vector.dart';
 import 'table_data.dart';
 
 /// In-memory result set stored column by column.
-class ColumnarTable implements TableData {
-  ColumnarTable({
-    required this.rowCount,
-    required this.columns,
-    required this.vectors,
-    this.sharedBytes = 0,
-  }) : assert(columns.length == vectors.length),
-       assert(vectors.every((v) => v.length == rowCount));
-
-  @override
-  final int rowCount;
-
-  @override
-  final List<ColumnSpec> columns;
-
-  final List<ColumnVector> vectors;
+class ColumnarTable({
+  @override required final int rowCount,
+  @override required final List<ColumnSpec> columns,
+  required final List<ColumnVector> vectors,
 
   /// Memory shared between columns (e.g. a text dictionary).
-  final int sharedBytes;
+  final int sharedBytes = 0,
+}) implements TableData {
+  this
+    : assert(columns.length == vectors.length),
+      assert(vectors.every((v) => v.length == rowCount));
 
   int get cellCount => rowCount * columns.length;
 

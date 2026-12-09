@@ -33,7 +33,7 @@ MariaDbTarget target({
   );
 }
 
-class Result {
+class Result() {
   final events = <QueryEvent>[];
   Object? error;
 

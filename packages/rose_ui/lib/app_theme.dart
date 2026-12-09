@@ -179,14 +179,12 @@ ThemeData _build(
 /// given for the base size and grow and shrink with the text through
 /// [scale]; the data grid and the SQL editor have a font size of their own.
 @immutable
-class UiFont extends ThemeExtension<UiFont> {
-  const UiFont(this.size);
-
+class const UiFont(
+  /// In logical pixels.
+  final double size,
+) extends ThemeExtension<UiFont> {
   /// The body text size the theme's text styles are designed for.
   static const base = 14.0;
-
-  /// In logical pixels.
-  final double size;
 
   /// [height], given for the base size, at this size, in whole logical
   /// pixels.
@@ -213,16 +211,14 @@ class UiFont extends ThemeExtension<UiFont> {
 /// Font families of the interface, the data grid and SQL text (the editor,
 /// DDL, values), as the settings and the desktop pick them.
 @immutable
-class AppFonts extends ThemeExtension<AppFonts> {
-  const AppFonts({this.interface, this.grid, this.code = monospace});
-
+class const AppFonts({
+  /// Null is Flutter's default family.
+  final String? interface,
+  final String? grid,
+  final String code = monospace,
+}) extends ThemeExtension<AppFonts> {
   /// Fontconfig's alias of the system's default monospace family.
   static const monospace = 'monospace';
-
-  /// Null is Flutter's default family.
-  final String? interface;
-  final String? grid;
-  final String code;
 
   /// The families in [context]'s theme; a theme without them (a test's)
   /// has the defaults.
@@ -253,7 +249,7 @@ class AppFonts extends ThemeExtension<AppFonts> {
 }
 
 /// Corner radii of the interface, in logical pixels.
-abstract final class Corners {
+abstract final class Corners() {
   /// Buttons, fields, drop-downs and menus.
   static const control = 8.0;
 
@@ -273,15 +269,13 @@ Color _onColor(Color background) =>
 /// The colours of what the app tells the user, by how it went: an
 /// `Alert`'s icon, frame and tint (`alert.dart`), a statement's outcome.
 @immutable
-class StatusColors extends ThemeExtension<StatusColors> {
-  const StatusColors({
-    required this.info,
-    required this.success,
-    required this.warning,
-    required this.error,
-  });
-
-  factory StatusColors.of(Palette p) => StatusColors(
+class const StatusColors({
+  required final Color info,
+  required final Color success,
+  required final Color warning,
+  required final Color error,
+}) extends ThemeExtension<StatusColors> {
+  factory of(Palette p) => StatusColors(
     info: p.accent,
     success: p.success,
     warning: p.warning,
@@ -295,11 +289,6 @@ class StatusColors extends ThemeExtension<StatusColors> {
   static StatusColors ofTheme(ThemeData theme) =>
       theme.extension<StatusColors>() ??
       StatusColors.of(ColorTheme.defaultFor(theme.brightness).palette);
-
-  final Color info;
-  final Color success;
-  final Color warning;
-  final Color error;
 
   @override
   StatusColors copyWith({
@@ -328,10 +317,9 @@ class StatusColors extends ThemeExtension<StatusColors> {
 /// Syntax highlighting styles of the SQL editor and of JSON values, keyed
 /// by the highlighter's scope names.
 @immutable
-class CodeColors extends ThemeExtension<CodeColors> {
-  const CodeColors(this.styles);
-
-  factory CodeColors.of(Palette p) {
+class const CodeColors(final Map<String, TextStyle> styles)
+    extends ThemeExtension<CodeColors> {
+  factory of(Palette p) {
     TextStyle c(Color color) => TextStyle(color: color);
     return CodeColors({
       'root': c(p.foreground),
@@ -361,8 +349,6 @@ class CodeColors extends ThemeExtension<CodeColors> {
             CodeColors.of(ColorTheme.defaultFor(theme.brightness).palette))
         .styles;
   }
-
-  final Map<String, TextStyle> styles;
 
   @override
   CodeColors copyWith({Map<String, TextStyle>? styles}) =>

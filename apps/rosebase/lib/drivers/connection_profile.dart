@@ -6,12 +6,45 @@ import 'structure/sqlite_structure.dart';
 import 'structure/structure_dialect.dart';
 
 /// What a kind of database calls the level of names under a data source.
-enum SchemaNoun { schemas, databases }
+enum SchemaNoun() {
+  schemas,
+  databases,
+}
 
 /// A kind of database, with what the rest of the app needs to know about
 /// it. Code that varies by kind beyond these fields switches over the enum
 /// exhaustively.
-enum DriverKind {
+enum DriverKind({
+  /// The product name, as the UI shows it.
+  required final String label,
+
+  /// Starts the ids of its profiles (`pg:…`); saved, so it never changes.
+  required final String idPrefix,
+
+  /// What its schemas are called in the UI.
+  required final SchemaNoun schemaNoun,
+
+  /// Null for a database in a file.
+  final int? defaultPort,
+
+  /// The database a new data source suggests.
+  final String? defaultDatabase,
+
+  /// A session cannot start without a database.
+  final bool requiresDatabase = false,
+
+  /// A profile can name a schema to put first on the search path.
+  final bool hasSearchPath = false,
+
+  /// Its databases are the tree's schemas, the profile's one the default.
+  final bool databaseIsSchema = false,
+
+  /// A query for the server's version, to test a connection.
+  final String? versionQuery,
+
+  /// How its tables' definitions are changed.
+  required final StructureDialect structure,
+}) {
   sqlite(
     label: 'SQLite',
     idPrefix: 'sqlite',
@@ -39,55 +72,12 @@ enum DriverKind {
     structure: MariaDbStructure(),
   );
 
-  const DriverKind({
-    required this.label,
-    required this.idPrefix,
-    required this.schemaNoun,
-    this.defaultPort,
-    this.defaultDatabase,
-    this.requiresDatabase = false,
-    this.hasSearchPath = false,
-    this.databaseIsSchema = false,
-    this.versionQuery,
-    required this.structure,
-  });
-
-  /// How its tables' definitions are changed.
-  final StructureDialect structure;
-
-  /// The product name, as the UI shows it.
-  final String label;
-
-  /// Starts the ids of its profiles (`pg:…`); saved, so it never changes.
-  final String idPrefix;
-
-  /// What its schemas are called in the UI.
-  final SchemaNoun schemaNoun;
-
-  /// Null for a database in a file.
-  final int? defaultPort;
-
-  /// The database a new data source suggests.
-  final String? defaultDatabase;
-
-  /// A session cannot start without a database.
-  final bool requiresDatabase;
-
-  /// A profile can name a schema to put first on the search path.
-  final bool hasSearchPath;
-
-  /// Its databases are the tree's schemas, the profile's one the default.
-  final bool databaseIsSchema;
-
-  /// A query for the server's version, to test a connection.
-  final String? versionQuery;
-
   /// Reached over the network, with a host, a user and a password.
   bool get isServer => defaultPort != null;
 }
 
 /// How a connection to a database server uses TLS.
-enum SslMode {
+enum SslMode(final String label) {
   /// No TLS; fine for localhost.
   disable('disable'),
 
@@ -95,65 +85,45 @@ enum SslMode {
   require('require'),
 
   /// TLS with the certificate checked against the host name.
-  verifyFull('verify-full');
-
-  const SslMode(this.label);
-
-  final String label;
+  verifyFull('verify-full'),
 }
 
 /// What to connect to and how: a saved data source. The password is not
 /// part of it; it lives in the keyring under [passwordKey].
-class ConnectionProfile {
-  const ConnectionProfile({
-    required this.id,
-    required this.name,
-    required this.driver,
-    this.path,
-    this.host,
-    this.port,
-    this.database,
-    this.user,
-    this.sslMode = SslMode.disable,
-    this.searchPath,
-    this.shownSchemas,
-    this.lastUsed,
-  });
-
-  /// A profile for a SQLite file, named after it.
-  factory ConnectionProfile.sqliteFile(String path, {String? id}) =>
-      ConnectionProfile(
-        id: id ?? '${DriverKind.sqlite.idPrefix}:$path',
-        name: p.basename(path),
-        driver: DriverKind.sqlite,
-        path: path,
-      );
-
-  final String id;
-  final String name;
-  final DriverKind driver;
+class const ConnectionProfile({
+  required final String id,
+  required final String name,
+  required final DriverKind driver,
 
   /// The database file, for SQLite.
-  final String? path;
+  final String? path,
 
   /// Server, database and user, for database servers. MariaDB may have
   /// no default [database].
-  final String? host;
-  final int? port;
-  final String? database;
-  final String? user;
-  final SslMode sslMode;
+  final String? host,
+  final int? port,
+  final String? database,
+  final String? user,
+  final SslMode sslMode = SslMode.disable,
 
   /// Schema to put first on the search path of new sessions (PostgreSQL).
-  final String? searchPath;
+  final String? searchPath,
 
   /// Schemas the tree shows besides [defaultSchema], chosen by the user.
   /// Null until a choice is made: then the tree shows only [defaultSchema]
   /// when there is one, every schema otherwise.
-  final List<String>? shownSchemas;
+  final List<String>? shownSchemas,
 
   /// When the profile was last opened, for ordering recent sources.
-  final DateTime? lastUsed;
+  final DateTime? lastUsed,
+}) {
+  /// A profile for a SQLite file, named after it.
+  factory sqliteFile(String path, {String? id}) => ConnectionProfile(
+    id: id ?? '${DriverKind.sqlite.idPrefix}:$path',
+    name: p.basename(path),
+    driver: DriverKind.sqlite,
+    path: path,
+  );
 
   /// The keyring entry holding this profile's password.
   String get passwordKey => 'password:$id';

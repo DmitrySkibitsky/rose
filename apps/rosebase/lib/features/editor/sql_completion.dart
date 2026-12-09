@@ -10,17 +10,20 @@ import 'package:rose_ui/fuzzy_match.dart';
 
 import '../../drivers/sql_dialect.dart';
 
-enum SuggestionKind { keyword, schema, table, column }
+enum SuggestionKind() {
+  keyword,
+  schema,
+  table,
+  column,
+}
 
-class Suggestion {
-  const Suggestion(this.word, this.kind, [this.detail = '']);
-
-  final String word;
-  final SuggestionKind kind;
+class const Suggestion(
+  final String word,
+  final SuggestionKind kind, [
 
   /// A column's type, or a table's schema.
-  final String detail;
-
+  final String detail = '',
+]) {
   @override
   bool operator ==(Object other) =>
       other is Suggestion && other.word == word && other.kind == kind;
@@ -35,7 +38,7 @@ class Suggestion {
 /// What completion knows about the database, read synchronously while
 /// typing. Columns of a table may not be loaded yet: [columnsOf] returns
 /// null and starts loading them for the next keystroke.
-abstract interface class CompletionSource {
+abstract interface class CompletionSource() {
   /// Tables and views of the schema unqualified names resolve in.
   List<String> get tables;
 

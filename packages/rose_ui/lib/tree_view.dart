@@ -17,50 +17,39 @@ import 'speed_search.dart';
 /// the open nodes stick over the top of the list while their rows scroll
 /// away, a search field over it shows only the matching rows with the nodes
 /// they are in, and the keyboard moves through it.
-class TreeView extends StatefulWidget {
-  const TreeView({
-    super.key,
-    required this.rows,
-    required this.selected,
-    required this.onSelected,
-    required this.searchHint,
-    required this.background,
-    this.cards = false,
-    this.inset = Panel.inset,
-    this.controller,
-    this.onUserMove,
-  });
+class const TreeView({
+  super.key,
 
   /// Every row, in order; a search shows those that match.
-  final List<TreeLine> rows;
+  required final List<TreeLine> rows,
 
   /// The [TreeNode.nodeKey] of the selected row.
-  final String? selected;
-  final ValueChanged<String> onSelected;
-  final String searchHint;
+  required final String? selected,
+  required final ValueChanged<String> onSelected,
+  required final String searchHint,
 
   /// The colour behind the rows, under the rows stuck over the list.
-  final Color background;
+  required final Color background,
 
   /// Each root and the rows inside it make a card, apart from the next.
-  final bool cards;
+  final bool cards = false,
 
   /// From the sides to the search field and the rows (or the cards), in
   /// logical pixels.
-  final double inset;
+  final double inset = Panel.inset,
 
   /// A [GlidingScrollController], so that the wheel glides; the view owns
   /// one when it is null.
-  final ScrollController? controller;
+  final ScrollController? controller,
 
   /// The user scrolled, clicked or pressed a key in the tree.
-  final VoidCallback? onUserMove;
-
+  final VoidCallback? onUserMove,
+}) extends StatefulWidget {
   @override
   State<TreeView> createState() => TreeViewState();
 }
 
-class TreeViewState extends State<TreeView> {
+class TreeViewState() extends State<TreeView> {
   ({String key, Duration time})? _lastDown;
   bool _arrowDown = false;
   final _listKey = GlobalKey();
@@ -648,28 +637,19 @@ class TreeViewState extends State<TreeView> {
 }
 
 /// The tree's selection and focus, and its handler of clicks on rows.
-class _TreeScope extends InheritedWidget {
-  const _TreeScope({
-    required this.selected,
-    required this.focused,
-    required this.query,
-    required this.onPress,
-    required this.onArrowPress,
-    required this.onToggle,
-    required super.child,
-  });
-
-  final String? selected;
-  final bool focused;
+class const _TreeScope({
+  required final String? selected,
+  required final bool focused,
 
   /// The search typed into the tree; matching letters are highlighted.
-  final String query;
-  final void Function(TreeNode row, PointerDownEvent event) onPress;
+  required final String query,
+  required final void Function(TreeNode row, PointerDownEvent event) onPress,
 
   /// A press on a node's arrow, which reaches [onPress] next.
-  final VoidCallback onArrowPress;
-  final void Function(TreeNode row) onToggle;
-
+  required final VoidCallback onArrowPress,
+  required final void Function(TreeNode row) onToggle,
+  required super.child,
+}) extends InheritedWidget {
   static _TreeScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TreeScope>()!;
 
@@ -679,29 +659,20 @@ class _TreeScope extends InheritedWidget {
 }
 
 /// A line of a [TreeView], [level] steps deep: a node or a message.
-abstract class TreeLine extends StatelessWidget {
-  const TreeLine({super.key, required this.level});
-
-  final int level;
-}
+abstract class const TreeLine({super.key, required final int level})
+    extends StatelessWidget {}
 
 /// A line that is not a node: loading, empty or an error. One row high,
 /// like the nodes; an error is a dense [Alert].
-class TreeMessage extends TreeLine {
-  const TreeMessage(
-    this.text, {
-    super.key,
-    required super.level,
-    this.isError = false,
-    this.isLoading = false,
-  });
-
-  final String text;
-  final bool isError;
+class const TreeMessage(
+  final String text, {
+  super.key,
+  required super.level,
+  final bool isError = false,
 
   /// Rows will take its place.
-  final bool isLoading;
-
+  final bool isLoading = false,
+}) extends TreeLine {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -726,44 +697,32 @@ class TreeMessage extends TreeLine {
 }
 
 /// A node of a [TreeView]: a root's label is bold.
-class TreeNode extends TreeLine {
-  const TreeNode({
-    super.key,
-    required this.nodeKey,
-    required super.level,
-    required this.icon,
-    required this.label,
-    this.onOpen,
-    this.expanded,
-    this.detail,
-    this.trailing,
-    this.tint,
-    this.onToggle,
-    this.onSecondaryTap,
-  });
+class const TreeNode({
+  super.key,
 
   /// Identifies the node across rebuilds, for the selection.
-  final String nodeKey;
-
-  /// Null for a node that does not open or close. A root that does not
-  /// has no room for the arrow either.
-  final bool? expanded;
-  final IconData icon;
-  final String label;
-  final String? detail;
-
-  /// Shown right after the label.
-  final Widget? trailing;
-
-  /// The colour of the icon and the label, such as a changed item's.
-  final Color? tint;
-  final VoidCallback? onToggle;
+  required final String nodeKey,
+  required super.level,
+  required final IconData icon,
+  required final String label,
 
   /// What a double click or Enter does; without it they open or close the
   /// node.
-  final VoidCallback? onOpen;
-  final void Function(Offset globalPosition)? onSecondaryTap;
+  final VoidCallback? onOpen,
 
+  /// Null for a node that does not open or close. A root that does not
+  /// has no room for the arrow either.
+  final bool? expanded,
+  final String? detail,
+
+  /// Shown right after the label.
+  final Widget? trailing,
+
+  /// The colour of the icon and the label, such as a changed item's.
+  final Color? tint,
+  final VoidCallback? onToggle,
+  final void Function(Offset globalPosition)? onSecondaryTap,
+}) extends TreeLine {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -869,12 +828,16 @@ class TreeNode extends TreeLine {
   }
 }
 
-enum _RowText { label, trailing, detail }
+enum _RowText() {
+  label,
+  trailing,
+  detail,
+}
 
 /// A row's label, trailing widget and detail, one after another. A flex
 /// would halve the row between label and detail; here the detail has only
 /// what the label leaves.
-class _RowTextLayout extends MultiChildLayoutDelegate {
+class _RowTextLayout() extends MultiChildLayoutDelegate {
   static const _trailingGap = 6.0;
   static const _detailGap = 8.0;
 
@@ -927,9 +890,12 @@ const _cardPadding = 3.0;
 /// Where the tree's rows sit in the list and how they nest. With [cards],
 /// a root and the rows inside it make one card, [_cardGap] apart from the
 /// next.
-class _TreeLayout {
-  _TreeLayout(List<TreeLine> rows, this.rowHeight, {required this.cards})
-    : levels = [for (final row in rows) row.level] {
+class _TreeLayout(
+  List<TreeLine> rows,
+  final double rowHeight, {
+  required final bool cards,
+}) {
+  this : levels = [for (final row in rows) row.level] {
     final open = <int>[];
     var y = 0.0;
     for (var i = 0; i < levels.length; i++) {
@@ -953,8 +919,6 @@ class _TreeLayout {
     }
   }
 
-  final double rowHeight;
-  final bool cards;
   final List<int> levels;
 
   /// Each row's parent, or -1 for a root.
@@ -1021,29 +985,20 @@ class _TreeLayout {
 
 /// A row's slice of its root's card: the top edge on the root's row, the
 /// bottom edge on the card's last row and the sides on every row.
-class _CardSlice extends StatelessWidget {
-  const _CardSlice({
-    required this.child,
-    required this.margin,
-    this.gap = 0,
-    this.first = false,
-    this.last = false,
-    this.divider = false,
-  });
-
-  final Widget child;
+class const _CardSlice({
+  required final Widget child,
 
   /// From the list's sides to the card, in logical pixels.
-  final double margin;
+  required final double margin,
 
   /// Space above the card, in logical pixels.
-  final double gap;
-  final bool first;
-  final bool last;
+  final double gap = 0,
+  final bool first = false,
+  final bool last = false,
 
   /// A line under the row: the lowest of the rows stuck over the list.
-  final bool divider;
-
+  final bool divider = false,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -1071,21 +1026,13 @@ class _CardSlice extends StatelessWidget {
   }
 }
 
-class _CardPainter extends CustomPainter {
-  _CardPainter({
-    required this.first,
-    required this.last,
-    required this.divider,
-    required this.fill,
-    required this.border,
-  });
-
-  final bool first;
-  final bool last;
-  final bool divider;
-  final Color fill;
-  final Color border;
-
+class _CardPainter({
+  required final bool first,
+  required final bool last,
+  required final bool divider,
+  required final Color fill,
+  required final Color border,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // The whole card's outline, cut to this slice. Without anti-aliasing

@@ -92,14 +92,12 @@ void main() {
   });
 }
 
-class _KeepsState extends StatefulWidget {
-  const _KeepsState({super.key});
-
+class const _KeepsState({super.key}) extends StatefulWidget {
   @override
   State<_KeepsState> createState() => _KeepsStateState();
 }
 
-class _KeepsStateState extends State<_KeepsState> {
+class _KeepsStateState() extends State<_KeepsState> {
   @override
   Widget build(BuildContext context) => const SizedBox.expand();
 }

@@ -11,62 +11,48 @@ import 'panel.dart';
 /// their minimum; without room for both minimums, they share what there is
 /// in proportion to them. Where the size is kept is up to the caller: it passes
 /// [size] and hears of a drag's result in [onResized].
-class SplitLayout extends StatefulWidget {
-  const SplitLayout({
-    super.key,
-    required this.axis,
-    required this.first,
-    required this.second,
-    required this.initialSize,
-    this.size,
-    this.onResized,
-    this.fixedSecond = false,
-    this.minSize = 120,
-    this.minRestSize = 120,
-    this.collapsedSize,
-    this.floating = false,
-    this.onDismissed,
-  });
+class const SplitLayout({
+  super.key,
 
   /// [Axis.horizontal]: side by side; [Axis.vertical]: one above the other.
-  final Axis axis;
-  final Widget first;
-  final Widget second;
-
-  /// The second pane keeps its size instead of the first.
-  final bool fixedSecond;
+  required final Axis axis,
+  required final Widget first,
+  required final Widget second,
 
   /// Size of the fixed pane while [size] is null.
-  final double initialSize;
+  required final double initialSize,
 
   /// Size of the fixed pane, in logical pixels; the minimums still apply.
-  final double? size;
+  final double? size,
 
   /// Called once when a drag ends, with the size shown after the minimums.
-  final ValueChanged<double>? onResized;
+  final ValueChanged<double>? onResized,
+
+  /// The second pane keeps its size instead of the first.
+  final bool fixedSecond = false,
 
   /// Smallest size of the fixed pane.
-  final double minSize;
+  final double minSize = 120,
 
   /// Smallest size of the other pane.
-  final double minRestSize;
+  final double minRestSize = 120,
 
   /// How much of the fixed pane stays in sight while it is folded away, in
   /// logical pixels; null while it is shown.
-  final double? collapsedSize;
+  final double? collapsedSize,
 
   /// The folded pane is shown over the other one, which keeps its place
   /// beside the strip. Only with [collapsedSize].
-  final bool floating;
+  final bool floating = false,
 
   /// Called on a press beside the [floating] pane.
-  final VoidCallback? onDismissed;
-
+  final VoidCallback? onDismissed,
+}) extends StatefulWidget {
   @override
   State<SplitLayout> createState() => _SplitLayoutState();
 }
 
-class _SplitLayoutState extends State<SplitLayout> {
+class _SplitLayoutState() extends State<SplitLayout> {
   static const _handle = 6.0;
 
   bool _hovered = false;
@@ -255,20 +241,24 @@ class _SplitLayoutState extends State<SplitLayout> {
   }
 }
 
-enum _Part { rest, barrier, shadow, fixed, handle }
+enum _Part() {
+  rest,
+  barrier,
+  shadow,
+  fixed,
+  handle,
+}
 
 /// A shadow cast over the other pane by a folded pane's strip, which tells
 /// that something is folded away at that edge, or by a floating pane.
-class _FoldedPaneShadow extends StatelessWidget {
-  const _FoldedPaneShadow({required this.axis, required this.fromEnd});
-
-  /// Logical pixels.
-  static const depth = 10.0;
-
-  final Axis axis;
+class const _FoldedPaneShadow({
+  required final Axis axis,
 
   /// The folded pane is after the other: right of it or below it.
-  final bool fromEnd;
+  required final bool fromEnd,
+}) extends StatelessWidget {
+  /// Logical pixels.
+  static const depth = 10.0;
 
   @override
   Widget build(BuildContext context) {

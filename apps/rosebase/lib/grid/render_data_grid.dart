@@ -20,7 +20,7 @@ import 'text/glyph_atlas.dart';
 import 'text/sprite_batch.dart';
 
 /// How cell text is drawn.
-enum GridTextMode {
+enum GridTextMode() {
   /// Sprites from a shared [GlyphAtlas], one draw call per frame; text that
   /// needs shaping falls back to paragraphs.
   atlas,
@@ -43,28 +43,33 @@ enum GridTextMode {
 /// Layout: a pinned header on top, a pinned gutter on the left with the
 /// row numbers or the [rowHeaders], and the scrollable body; the first
 /// [pinnedColumns] columns stay left of it when it scrolls sideways.
-class RenderDataGrid extends RenderBox {
-  RenderDataGrid({
-    required this._data,
-    required ColumnLayout columnLayout,
-    required this._style,
-    required this._verticalOffset,
-    required this._horizontalOffset,
-    required this._selection,
-    required this._devicePixelRatio,
-    this._textMode = GridTextMode.atlas,
-    this.cellChange,
-    this.stats,
-    this._firstRowNumber = 1,
-    this._columnSorts,
-    this._pinnedColumns = 0,
-    this._rowHeaders,
-    this._rowHeaderWidth = 0,
-    this._rowSorts,
-    this._columnFlash,
-  }) : _layout = columnLayout,
-       _rowCount = _data.rowCount,
-       _text = _TextStyles(_style) {
+class RenderDataGrid({
+  required var TableData _data,
+  required ColumnLayout columnLayout,
+  required var GridStyle _style,
+  required var ViewportOffset _verticalOffset,
+  required var ViewportOffset _horizontalOffset,
+  required var ValueListenable<GridSelection?> _selection,
+  required var double _devicePixelRatio,
+  var GridTextMode _textMode = GridTextMode.atlas,
+
+  /// How each cell differs from the database, for tables being edited.
+  var CellChange Function(int row, int column)? cellChange,
+
+  /// Optional sink for paint timings, read by the performance overlay.
+  var GridPaintStats? stats,
+  var int _firstRowNumber = 1,
+  var List<ColumnSort?>? _columnSorts,
+  var int _pinnedColumns = 0,
+  var List<ColumnSpec>? _rowHeaders,
+  var double _rowHeaderWidth = 0,
+  var List<ColumnSort?>? _rowSorts,
+  var ValueListenable<ColumnFlash?>? _columnFlash,
+}) extends RenderBox {
+  this
+    : _layout = columnLayout,
+      _rowCount = _data.rowCount,
+      _text = _TextStyles(_style) {
     _updatePaints();
   }
 
@@ -75,7 +80,6 @@ class RenderDataGrid extends RenderBox {
   // Properties
 
   TableData get data => _data;
-  TableData _data;
   set data(TableData value) {
     if (identical(value, _data)) return;
     _data = value;
@@ -103,7 +107,6 @@ class RenderDataGrid extends RenderBox {
   /// The number shown beside the first row: a table page counts from its
   /// place in the table.
   int get firstRowNumber => _firstRowNumber;
-  int _firstRowNumber;
   set firstRowNumber(int value) {
     if (value == _firstRowNumber) return;
     _firstRowNumber = value;
@@ -116,7 +119,6 @@ class RenderDataGrid extends RenderBox {
   /// numbers, as a column's header shows them: the data is a table turned
   /// on its side, whose columns' headers then show their names alone.
   List<ColumnSpec>? get rowHeaders => _rowHeaders;
-  List<ColumnSpec>? _rowHeaders;
   set rowHeaders(List<ColumnSpec>? value) {
     if (identical(value, _rowHeaders)) return;
     _rowHeaders = value;
@@ -132,7 +134,6 @@ class RenderDataGrid extends RenderBox {
   /// How each row of [rowHeaders] is sorted, null for an unsorted one;
   /// when the list is null, the row headers show no sort icon.
   List<ColumnSort?>? get rowSorts => _rowSorts;
-  List<ColumnSort?>? _rowSorts;
   set rowSorts(List<ColumnSort?>? value) {
     if (listEquals(value, _rowSorts)) return;
     _rowSorts = value;
@@ -181,7 +182,6 @@ class RenderDataGrid extends RenderBox {
 
   /// The gutter's width while it shows [rowHeaders], in logical pixels.
   double get rowHeaderWidth => _rowHeaderWidth;
-  double _rowHeaderWidth;
   set rowHeaderWidth(double value) {
     if (value == _rowHeaderWidth) return;
     _rowHeaderWidth = value;
@@ -222,7 +222,6 @@ class RenderDataGrid extends RenderBox {
   /// How each column is sorted, null for an unsorted one; when the list is
   /// null, headers show no sort icon.
   List<ColumnSort?>? get columnSorts => _columnSorts;
-  List<ColumnSort?>? _columnSorts;
   set columnSorts(List<ColumnSort?>? value) {
     final old = _columnSorts;
     if (listEquals(value, old)) return;
@@ -244,7 +243,6 @@ class RenderDataGrid extends RenderBox {
   /// How many of the first columns stay in place when the body scrolls
   /// sideways.
   int get pinnedColumns => _pinnedColumns;
-  int _pinnedColumns;
   set pinnedColumns(int value) {
     if (value == _pinnedColumns) return;
     _pinnedColumns = value;
@@ -268,7 +266,6 @@ class RenderDataGrid extends RenderBox {
   }
 
   GridStyle get style => _style;
-  GridStyle _style;
   set style(GridStyle value) {
     if (value == _style) return;
     _style = value;
@@ -279,7 +276,6 @@ class RenderDataGrid extends RenderBox {
   }
 
   ViewportOffset get verticalOffset => _verticalOffset;
-  ViewportOffset _verticalOffset;
   set verticalOffset(ViewportOffset value) {
     if (value == _verticalOffset) return;
     if (attached) _verticalOffset.removeListener(markNeedsPaint);
@@ -289,7 +285,6 @@ class RenderDataGrid extends RenderBox {
   }
 
   ViewportOffset get horizontalOffset => _horizontalOffset;
-  ViewportOffset _horizontalOffset;
   set horizontalOffset(ViewportOffset value) {
     if (value == _horizontalOffset) return;
     if (attached) _horizontalOffset.removeListener(markNeedsPaint);
@@ -299,11 +294,9 @@ class RenderDataGrid extends RenderBox {
   }
 
   ValueListenable<GridSelection?> get selection => _selection;
-  ValueListenable<GridSelection?> _selection;
 
   /// Columns that moved, painted over in the accent for a while.
   ValueListenable<ColumnFlash?>? get columnFlash => _columnFlash;
-  ValueListenable<ColumnFlash?>? _columnFlash;
   set columnFlash(ValueListenable<ColumnFlash?>? value) {
     if (value == _columnFlash) return;
     if (attached) _columnFlash?.removeListener(markNeedsPaint);
@@ -323,7 +316,6 @@ class RenderDataGrid extends RenderBox {
   /// Glyph sprites are rasterized for this ratio and snapped to whole
   /// physical pixels.
   double get devicePixelRatio => _devicePixelRatio;
-  double _devicePixelRatio;
   set devicePixelRatio(double value) {
     if (value == _devicePixelRatio) return;
     _devicePixelRatio = value;
@@ -332,19 +324,12 @@ class RenderDataGrid extends RenderBox {
   }
 
   GridTextMode get textMode => _textMode;
-  GridTextMode _textMode;
   set textMode(GridTextMode value) {
     if (value == _textMode) return;
     _textMode = value;
     _clearTextCaches();
     markNeedsPaint();
   }
-
-  /// Optional sink for paint timings, read by the performance overlay.
-  GridPaintStats? stats;
-
-  /// How each cell differs from the database, for tables being edited.
-  CellChange Function(int row, int column)? cellChange;
 
   /// Changes when values of [data] change in place (edits): the cached
   /// text of its cells is dropped.
@@ -1459,12 +1444,11 @@ class RenderDataGrid extends RenderBox {
 
 /// Converts local logical coordinates to whole physical pixels, taking the
 /// paint offset into account so sprites stay crisp on screen.
-class _PixelGrid {
-  _PixelGrid(Offset offset, this.devicePixelRatio)
+class _PixelGrid(Offset offset, final double devicePixelRatio) {
+  this
     : _originX = offset.dx * devicePixelRatio,
       _originY = offset.dy * devicePixelRatio;
 
-  final double devicePixelRatio;
   final double _originX;
   final double _originY;
 
@@ -1477,7 +1461,7 @@ class _PixelGrid {
 }
 
 /// Paragraphs to draw in a frame, with their positions.
-class _ParagraphList {
+class _ParagraphList() {
   final List<ui.Paragraph> _paragraphs = [];
   final List<double> _positions = [];
 
@@ -1506,15 +1490,13 @@ class _ParagraphList {
 }
 
 /// A column header's text, laid out for the column's width.
-class _HeaderText {
-  _HeaderText(this.name, this.type, this.order);
-
-  final ui.Paragraph name;
-  final ui.Paragraph type;
+class _HeaderText(
+  final ui.Paragraph name,
+  final ui.Paragraph type,
 
   /// The column's place among the sorted columns, when there are several.
-  final ui.Paragraph? order;
-
+  final ui.Paragraph? order,
+) {
   double get orderWidth => order?.maxIntrinsicWidth.ceilToDouble() ?? 0;
 
   void dispose() {
@@ -1528,8 +1510,8 @@ const _tabular = [ui.FontFeature.tabularFigures()];
 
 /// The text styles the grid builds paragraphs with, and its text colours
 /// as ARGB for the atlas.
-final class _TextStyles {
-  _TextStyles(GridStyle style)
+final class _TextStyles(GridStyle style) {
+  this
     : left = ui.ParagraphStyle(
         textDirection: ui.TextDirection.ltr,
         maxLines: 1,
@@ -1597,8 +1579,13 @@ final class _TextStyles {
 }
 
 /// The glyph atlas and the ids of the grid's text styles in it.
-final class _AtlasText {
-  factory _AtlasText(GridStyle style, {required double devicePixelRatio}) {
+final class _AtlasText._(
+  final GlyphAtlas atlas, {
+  required final int cell,
+  required final int nullText,
+  required final int rowNumber,
+}) {
+  factory(GridStyle style, {required double devicePixelRatio}) {
     final atlas = GlyphAtlas(devicePixelRatio: devicePixelRatio);
     return _AtlasText._(
       atlas,
@@ -1618,16 +1605,4 @@ final class _AtlasText {
       ),
     );
   }
-
-  _AtlasText._(
-    this.atlas, {
-    required this.cell,
-    required this.nullText,
-    required this.rowNumber,
-  });
-
-  final GlyphAtlas atlas;
-  final int cell;
-  final int nullText;
-  final int rowNumber;
 }

@@ -10,28 +10,20 @@ import 'structure/table_structure.dart';
 const defaultFetchLimit = 100000;
 
 /// An error reported by the database, with where it happened in the SQL.
-class SqlError implements Exception {
-  const SqlError(
-    this.message, {
-    this.offset,
-    this.statementStart,
-    this.statementEnd,
-    this.code,
-  });
-
-  final String message;
+class const SqlError(
+  final String message, {
 
   /// Character index in the executed text where the error was found.
-  final int? offset;
+  final int? offset,
 
   /// The statement that failed, as a character range `[start, end)` of the
   /// executed text.
-  final int? statementStart;
-  final int? statementEnd;
+  final int? statementStart,
+  final int? statementEnd,
 
   /// Database-specific error code.
-  final int? code;
-
+  final int? code,
+}) implements Exception {
   @override
   String toString() => offset == null ? message : '$message (at $offset)';
 }
@@ -41,81 +33,54 @@ class SqlError implements Exception {
 /// [QueryStatementFinished] follows each statement that succeeds, or comes
 /// before its result's first [QueryPaused]. A failure
 /// arrives as a [SqlError] on the stream instead of [QueryFinished].
-sealed class QueryEvent {
-  const QueryEvent();
-}
+sealed class const QueryEvent();
 
 /// The result's columns, sent before its rows, also when there are none.
 /// A script sends this for its last statement that returns rows.
-final class QueryColumns extends QueryEvent {
-  const QueryColumns(this.names, {this.kinds});
-
-  final List<String> names;
+final class const QueryColumns(
+  final List<String> names, {
 
   /// How the columns show, when the driver knows before any row arrives
   /// (an empty result keeps its types); null when it does not (SQLite
   /// types values, not columns).
-  final List<ColumnKind>? kinds;
-}
+  final List<ColumnKind>? kinds,
+}) extends QueryEvent {}
 
-final class QueryRows extends QueryEvent {
-  const QueryRows(this.chunk);
-
-  final ColumnarTable chunk;
-}
+final class const QueryRows(final ColumnarTable chunk) extends QueryEvent {}
 
 /// The fetch limit was reached after [rows] rows and more may follow:
 /// call [DatabaseConnection.fetchMore] to continue.
-final class QueryPaused extends QueryEvent {
-  const QueryPaused(this.rows);
-
-  final int rows;
-}
+final class const QueryPaused(final int rows) extends QueryEvent {}
 
 /// A statement of the executed text ran to its end, or to its result's first
 /// pause: the rest of its rows wait for [DatabaseConnection.fetchMore].
-final class QueryStatementFinished extends QueryEvent {
-  const QueryStatementFinished({
-    required this.start,
-    required this.end,
-    required this.elapsed,
-  });
-
+final class const QueryStatementFinished({
   /// The statement's range `[start, end)` in the executed text, its
   /// delimiter included.
-  final int start;
-  final int end;
+  required final int start,
+  required final int end,
 
   /// To its end, or to its first page when its result paused.
-  final Duration elapsed;
-}
+  required final Duration elapsed,
+}) extends QueryEvent {}
 
-final class QueryFinished extends QueryEvent {
-  const QueryFinished({
-    required this.rows,
-    required this.affectedRows,
-    required this.statements,
-    required this.elapsed,
-    this.cancelled = false,
-  });
-
+final class const QueryFinished({
   /// Rows returned by the last statement that returns rows.
-  final int rows;
+  required final int rows,
 
   /// Rows changed by INSERT, UPDATE and DELETE statements.
-  final int affectedRows;
+  required final int affectedRows,
 
   /// Statements executed.
-  final int statements;
-
-  final Duration elapsed;
+  required final int statements,
+  required final Duration elapsed,
 
   /// Whether [DatabaseConnection.cancel] stopped the query early.
-  final bool cancelled;
-}
+  final bool cancelled = false,
+}) extends QueryEvent {}
 
 /// An open connection to a database. It runs one query at a time.
-abstract interface class DatabaseConnection {
+abstract interface class DatabaseConnection() {
   /// What the connection points at, e.g. a file name.
   String get name;
 

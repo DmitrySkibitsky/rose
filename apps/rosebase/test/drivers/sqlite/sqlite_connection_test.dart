@@ -10,7 +10,7 @@ import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/drivers/sqlite/sqlite_connection.dart';
 
 /// Everything a query produced.
-class Result {
+class Result() {
   final events = <QueryEvent>[];
   Object? error;
 

@@ -17,7 +17,7 @@ import '../../storage/app_database.dart';
 import '../editor/sql_highlight.dart';
 
 /// Which queries a history lists.
-enum HistoryScope {
+enum HistoryScope() {
   /// The queries run in its tab, kept with it between sessions.
   tab,
 
@@ -27,35 +27,27 @@ enum HistoryScope {
 
 /// The queries a tab ran, newest first, with a search; the chosen one whole
 /// beside the list, to read, copy, or put into a console's editor.
-class QueryHistory extends ConsumerStatefulWidget {
-  const QueryHistory({
-    super.key,
-    required this.profile,
-    required this.tabId,
-    required this.searchFocus,
-    this.onInsert,
-    this.onToConsole,
-  });
-
-  final ConnectionProfile profile;
+class const QueryHistory({
+  super.key,
+  required final ConnectionProfile profile,
 
   /// The tab whose queries it lists: a console, or a table tab.
-  final String tabId;
+  required final String tabId,
 
   /// The search field's focus, which the history command requests.
-  final FocusNode searchFocus;
+  required final FocusNode searchFocus,
 
   /// Puts a query into the editor; null where there is none.
-  final ValueChanged<String>? onInsert;
+  final ValueChanged<String>? onInsert,
 
   /// Puts a query into a console of its own; null leaves the button out.
-  final ValueChanged<String>? onToConsole;
-
+  final ValueChanged<String>? onToConsole,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<QueryHistory> createState() => _QueryHistoryState();
 }
 
-class _QueryHistoryState extends ConsumerState<QueryHistory> {
+class _QueryHistoryState() extends ConsumerState<QueryHistory> {
   final _search = TextEditingController();
   final _scroll = GlidingScrollController();
   HistoryScope _scope = HistoryScope.tab;
@@ -318,12 +310,10 @@ class _QueryHistoryState extends ConsumerState<QueryHistory> {
 }
 
 /// Where a query ran: its data source and schema.
-class _Place extends StatelessWidget {
-  const _Place({required this.profile, required this.entry});
-
-  final ConnectionProfile profile;
-  final HistoryEntry entry;
-
+class const _Place({
+  required final ConnectionProfile profile,
+  required final HistoryEntry entry,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -339,11 +329,8 @@ class _Place extends StatelessWidget {
 }
 
 /// When a query ran and how it ended: rows and time, or its error.
-class _Summary extends StatelessWidget {
-  const _Summary({required this.entry});
-
-  final HistoryEntry entry;
-
+class const _Summary({required final HistoryEntry entry})
+    extends StatelessWidget {
   static String _text(AppLocalizations l, HistoryEntry e) {
     final t = e.executedAt;
     final now = DateTime.now();

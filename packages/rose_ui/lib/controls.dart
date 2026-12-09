@@ -10,41 +10,32 @@ import 'ui_strings.dart';
 
 /// A drop-down in a rounded frame, which turns the accent colour while it
 /// has the keyboard or its list is open. The list is a [showChoiceMenu].
-class SelectBox<T> extends StatefulWidget {
-  const SelectBox({
-    super.key,
-    required this.value,
-    required this.choices,
-    required this.onChanged,
-    this.searchHint,
-    this.emptyMessage,
-    this.maxWidth = 260,
-    this.height,
-  });
+class const SelectBox<T>({
+  super.key,
 
   /// The chosen item's value; a value no choice has shows none chosen.
-  final T? value;
-  final List<Choice<T>> choices;
+  required final T? value,
+  required final List<Choice<T>> choices,
 
   /// Null disables the drop-down.
-  final ValueChanged<T>? onChanged;
-  final String? searchHint;
+  required final ValueChanged<T>? onChanged,
+  final String? searchHint,
 
   /// Shown when no choice matches the search, or there are none.
-  final String? emptyMessage;
+  final String? emptyMessage,
 
   /// The frame's widest, in logical pixels; the text is cut short beyond.
-  final double maxWidth;
+  final double maxWidth = 260,
 
   /// Logical pixels, such as [Panel.fieldHeight] in a band; null for the
   /// text's height with room around it.
-  final double? height;
-
+  final double? height,
+}) extends StatefulWidget {
   @override
   State<SelectBox<T>> createState() => _SelectBoxState<T>();
 }
 
-class _SelectBoxState<T> extends State<SelectBox<T>> {
+class _SelectBoxState<T>() extends State<SelectBox<T>> {
   final _focus = FocusNode(debugLabel: 'SelectBox');
   bool _open = false;
 
@@ -148,25 +139,18 @@ class _SelectBoxState<T> extends State<SelectBox<T>> {
 /// A whole number from [min] to [max] in a rounded frame: typed, stepped
 /// with the buttons or the Up and Down keys. A typed number applies on
 /// Enter or when the field loses the keyboard, moved into the range.
-class NumberBox extends StatefulWidget {
-  const NumberBox({
-    super.key,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.onChanged,
-  });
-
-  final int value;
-  final int min;
-  final int max;
-  final ValueChanged<int> onChanged;
-
+class const NumberBox({
+  super.key,
+  required final int value,
+  required final int min,
+  required final int max,
+  required final ValueChanged<int> onChanged,
+}) extends StatefulWidget {
   @override
   State<NumberBox> createState() => _NumberBoxState();
 }
 
-class _NumberBoxState extends State<NumberBox> {
+class _NumberBoxState() extends State<NumberBox> {
   late final _text = TextEditingController(text: '${widget.value}');
   final _focus = FocusNode(debugLabel: 'Number');
 
@@ -308,20 +292,13 @@ extension ChosenItemColors on ColorScheme {
 
 /// An item of a navigation list, such as the settings categories: a
 /// rounded row that is filled while [selected].
-class NavItem extends StatelessWidget {
-  const NavItem({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
+class const NavItem({
+  super.key,
+  required final IconData icon,
+  required final String label,
+  required final bool selected,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -371,34 +348,23 @@ class NavItem extends StatelessWidget {
 
 /// A search field that fills the height it is given ([Panel.fieldHeight]
 /// in a band or a body), its text in the middle.
-class SearchField extends StatelessWidget {
-  const SearchField({
-    super.key,
-    required this.controller,
-    required this.focusNode,
-    required this.hint,
-    this.noMatches = false,
-    this.onChanged,
-    this.suffix,
-    this.squareBottom = false,
-  });
+class const SearchField({
+  super.key,
+  required final TextEditingController controller,
+  required final FocusNode focusNode,
+  required final String hint,
 
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final String hint;
+  /// The search finds nothing: its text turns red.
+  final bool noMatches = false,
+  final ValueChanged<String>? onChanged,
+
+  /// At the field's end, such as a button that clears it.
+  final Widget? suffix,
 
   /// Square bottom corners, for rows that stick under the field and join
   /// it.
-  final bool squareBottom;
-
-  /// The search finds nothing: its text turns red.
-  final bool noMatches;
-
-  final ValueChanged<String>? onChanged;
-
-  /// At the field's end, such as a button that clears it.
-  final Widget? suffix;
-
+  final bool squareBottom = false,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

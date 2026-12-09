@@ -80,14 +80,10 @@ void main() {
   });
 }
 
-class _Growing implements GrowingTableData {
-  _Growing(this._base, this.rowCountChanges);
-
-  final TableData _base;
-
-  @override
-  final Stream<int> rowCountChanges;
-
+class _Growing(
+  final TableData _base,
+  @override final Stream<int> rowCountChanges,
+) implements GrowingTableData {
   @override
   bool get isComplete => false;
 

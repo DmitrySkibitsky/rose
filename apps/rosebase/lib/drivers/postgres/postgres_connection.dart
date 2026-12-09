@@ -14,8 +14,9 @@ export 'pg_worker.dart' show PgTarget;
 /// The worker reads messages while a statement runs on the server, so
 /// cancelling needs nothing from this isolate: the worker asks the server
 /// to stop the statement.
-class PostgresConnection extends WorkerConnection {
-  PostgresConnection._(super.worker, this.name) {
+class PostgresConnection._(super._worker, @override final String name)
+    extends WorkerConnection {
+  this {
     attach();
   }
 
@@ -30,9 +31,6 @@ class PostgresConnection extends WorkerConnection {
       '${target.user}@${target.host}/${target.database}',
     );
   }
-
-  @override
-  final String name;
 
   @override
   SqlDialect get dialect => const PostgresDialect();

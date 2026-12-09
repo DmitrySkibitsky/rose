@@ -7,36 +7,26 @@ import '../grid/grid_paint_stats.dart';
 import 'frame_stats.dart';
 
 /// Result of one scripted scroll phase.
-class BenchmarkPhase {
-  BenchmarkPhase(this.name, this.summary, this.paints, this.deferredCells);
-
-  final String name;
-  final FrameSummary summary;
+class BenchmarkPhase(
+  final String name,
+  final FrameSummary summary,
 
   /// Grid paints during the phase and cells they left blank (text budget).
-  final int paints;
-  final int deferredCells;
-}
+  final int paints,
+  final int deferredCells,
+) {}
 
 /// Scripted scrolling scenarios that produce reproducible frame timings.
-class ScrollBenchmark {
-  ScrollBenchmark({
-    required this.vertical,
-    required this.horizontal,
-    required this.frames,
-    required this.paint,
-    this.reload,
-  });
-
-  final ScrollController vertical;
-  final ScrollController horizontal;
-  final FrameStats frames;
-  final GridPaintStats paint;
+class ScrollBenchmark({
+  required final ScrollController vertical,
+  required final ScrollController horizontal,
+  required final FrameStats frames,
+  required final GridPaintStats paint,
 
   /// Reloads a streamed table; completes when all rows have arrived. When
   /// set, the benchmark starts with scrolling while rows arrive.
-  final Future<void> Function()? reload;
-
+  final Future<void> Function()? reload,
+}) {
   Future<List<BenchmarkPhase>> run() async {
     final v = vertical.position;
     final h = horizontal.position;

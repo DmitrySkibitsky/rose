@@ -2,13 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/core/table_export.dart';
 
-class _Table implements TableData {
-  _Table(this.columns, this.cells);
-
-  @override
-  final List<ColumnSpec> columns;
-  final List<List<String?>> cells;
-
+class _Table(
+  @override final List<ColumnSpec> columns,
+  final List<List<String?>> cells,
+) implements TableData {
   @override
   int get rowCount => cells.length;
 

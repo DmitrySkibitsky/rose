@@ -9,7 +9,7 @@ export 'package:rose_shell/commands.dart';
 export 'package:rose_shell/keymap.dart';
 
 /// Rosebase's scopes besides [ShellScope.workspace].
-enum DbScope implements CommandScope {
+enum DbScope() implements CommandScope {
   /// In a table tab whose rows can be edited; there they win over the
   /// workspace's.
   tableEditing,
@@ -19,7 +19,11 @@ enum DbScope implements CommandScope {
 }
 
 /// Rosebase's own commands.
-enum DbCommand implements CommandSpec {
+enum DbCommand(
+  @override final CommandScope scope,
+  @override final List<KeyCombo> defaults,
+  @override final Intent intent,
+) implements CommandSpec {
   openFile(ShellScope.workspace, [
     KeyCombo(ShortcutKey.o, control: true),
   ], OpenFileIntent()),
@@ -66,16 +70,7 @@ enum DbCommand implements CommandSpec {
     KeyCombo(ShortcutKey.c, control: true),
     KeyCombo(ShortcutKey.insert, control: true),
   ], CopySelectionTextIntent.copy),
-  editCell(DbScope.grid, [KeyCombo(ShortcutKey.f2)], EditCellIntent());
-
-  const DbCommand(this.scope, this.defaults, this.intent);
-
-  @override
-  final CommandScope scope;
-  @override
-  final List<KeyCombo> defaults;
-  @override
-  final Intent intent;
+  editCell(DbScope.grid, [KeyCombo(ShortcutKey.f2)], EditCellIntent()),
 }
 
 /// Every command of rosebase, in the order the keymap settings list them;
@@ -111,62 +106,36 @@ const rosebaseCommands = <CommandSpec>[
 /// Rosebase's shortcuts before the user changes any.
 const defaultKeymap = Keymap(rosebaseCommands);
 
-class OpenFileIntent extends Intent {
-  const OpenFileIntent();
-}
+class const OpenFileIntent() extends Intent;
 
 /// A new console on the data source of the current tab.
-class NewConsoleIntent extends Intent {
-  const NewConsoleIntent();
-}
+class const NewConsoleIntent() extends Intent;
 
 /// Runs the console's SQL, or reloads a table tab.
-class RunQueryIntent extends Intent {
-  const RunQueryIntent();
-}
+class const RunQueryIntent() extends Intent;
 
 /// Runs every statement in the console.
-class RunScriptIntent extends Intent {
-  const RunScriptIntent();
-}
+class const RunScriptIntent() extends Intent;
 
 /// Adds a row to the table being edited.
-class AddRowIntent extends Intent {
-  const AddRowIntent();
-}
+class const AddRowIntent() extends Intent;
 
 /// Marks the selected rows for deletion, or restores them.
-class DeleteRowsIntent extends Intent {
-  const DeleteRowsIntent();
-}
+class const DeleteRowsIntent() extends Intent;
 
 /// Sets the selected cells to NULL.
-class SetNullIntent extends Intent {
-  const SetNullIntent();
-}
+class const SetNullIntent() extends Intent;
 
 /// Drops the pending changes of the table being edited.
-class RevertChangesIntent extends Intent {
-  const RevertChangesIntent();
-}
+class const RevertChangesIntent() extends Intent;
 
 /// Shows the console's query history.
-class OpenHistoryIntent extends Intent {
-  const OpenHistoryIntent();
-}
+class const OpenHistoryIntent() extends Intent;
 
-class StopQueryIntent extends Intent {
-  const StopQueryIntent();
-}
+class const StopQueryIntent() extends Intent;
 
 /// Reloads the schema tree of the current tab's data source.
-class RefreshSchemaIntent extends Intent {
-  const RefreshSchemaIntent();
-}
+class const RefreshSchemaIntent() extends Intent;
 
 /// Hides [pane], or shows it again.
-class TogglePaneIntent extends Intent {
-  const TogglePaneIntent(this.pane);
-
-  final Pane pane;
-}
+class const TogglePaneIntent(final Pane pane) extends Intent {}

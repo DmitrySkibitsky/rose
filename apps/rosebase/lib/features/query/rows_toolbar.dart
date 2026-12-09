@@ -31,81 +31,50 @@ typedef RowsPage = ({
 });
 
 /// What a table tab adds to its [RowsToolbar]: editing, the DDL, import.
-class RowsEditing {
-  const RowsEditing({
-    required this.state,
-    required this.onRevert,
-    required this.onSubmit,
-    required this.onMode,
-    required this.onFinish,
-    required this.onPreview,
-    required this.onDdl,
-    required this.onImport,
-  });
-
-  final TableEditorState state;
-  final VoidCallback onRevert;
-  final VoidCallback onSubmit;
-  final ValueChanged<TransactionMode> onMode;
-  final void Function({required bool commit}) onFinish;
-  final VoidCallback onPreview;
-  final VoidCallback onDdl;
-  final VoidCallback onImport;
-}
+class const RowsEditing({
+  required final TableEditorState state,
+  required final VoidCallback onRevert,
+  required final VoidCallback onSubmit,
+  required final ValueChanged<TransactionMode> onMode,
+  required final void Function({required bool commit}) onFinish,
+  required final VoidCallback onPreview,
+  required final VoidCallback onDdl,
+  required final VoidCallback onImport,
+}) {}
 
 /// The toolbar over a grid of rows read page by page: pages and their
 /// size, the count, reload, auto-refresh, stop, export, the value panel,
 /// and for a table tab [editing].
-class RowsToolbar extends ConsumerWidget {
-  const RowsToolbar({
-    super.key,
-    required this.query,
-    required this.page,
-    required this.controls,
-    required this.total,
-    required this.counting,
-    required this.refreshEvery,
-    required this.onPageSize,
-    required this.onPage,
-    required this.onLastPage,
-    required this.onCount,
-    required this.onReload,
-    required this.onAutoRefresh,
-    required this.onStop,
-    required this.onExport,
-    this.reloadCommand,
-    this.editing,
-    this.onHistory,
-  });
-
-  final QueryTabState query;
-  final RowsPage page;
-  final ResultPanelControls controls;
-  final int? total;
-  final bool counting;
-  final Duration? refreshEvery;
-  final ValueChanged<int?> onPageSize;
+class const RowsToolbar({
+  super.key,
+  required final QueryTabState query,
+  required final RowsPage page,
+  required final ResultPanelControls controls,
+  required final int? total,
+  required final bool counting,
+  required final Duration? refreshEvery,
+  required final ValueChanged<int?> onPageSize,
 
   /// Shows the page that starts at the given row.
-  final ValueChanged<int> onPage;
-  final VoidCallback onLastPage;
+  required final ValueChanged<int> onPage,
+  required final VoidCallback onLastPage,
 
   /// Null when the rows cannot be counted.
-  final VoidCallback? onCount;
+  required final VoidCallback? onCount,
 
   /// Null, with [onAutoRefresh], when the rows cannot be read again.
-  final VoidCallback? onReload;
-  final ValueChanged<Duration?>? onAutoRefresh;
+  required final VoidCallback? onReload,
+  required final ValueChanged<Duration?>? onAutoRefresh,
+  required final VoidCallback onStop,
+  required final ValueChanged<ExportFormat> onExport,
 
   /// The command whose shortcut reloads, named in the tooltip.
-  final CommandSpec? reloadCommand;
-  final VoidCallback onStop;
-  final ValueChanged<ExportFormat> onExport;
-  final RowsEditing? editing;
+  final CommandSpec? reloadCommand,
+  final RowsEditing? editing,
 
   /// Shows the queries the tab ran; null leaves the button out.
-  final VoidCallback? onHistory;
-
+  final VoidCallback? onHistory,
+}) extends ConsumerWidget {
   static const _refreshIntervals = [
     Duration(seconds: 5),
     Duration(seconds: 10),
@@ -542,22 +511,14 @@ class RowsToolbar extends ConsumerWidget {
 
 /// WHERE and ORDER BY of the rows' query, completing the column names;
 /// Enter applies both.
-class FilterBar extends StatelessWidget {
-  const FilterBar({
-    super.key,
-    required this.where,
-    required this.orderBy,
-    required this.columns,
-    required this.insertText,
-    required this.onApply,
-  });
-
-  final TextEditingController where;
-  final TextEditingController orderBy;
-  final List<({String name, String type})> columns;
-  final String Function(Suggestion column) insertText;
-  final VoidCallback onApply;
-
+class const FilterBar({
+  super.key,
+  required final TextEditingController where,
+  required final TextEditingController orderBy,
+  required final List<({String name, String type})> columns,
+  required final String Function(Suggestion column) insertText,
+  required final VoidCallback onApply,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -600,7 +561,7 @@ class FilterBar extends StatelessWidget {
 }
 
 /// A way to show the rows, ticked in the view menu while it applies.
-enum _ViewOption {
+enum _ViewOption() {
   /// The rows as columns and the columns as rows.
   transpose;
 

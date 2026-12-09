@@ -6,14 +6,13 @@ import 'package:material_ui/material_ui.dart';
 /// resolution, so text stays sharp, and code that rasterizes for the
 /// device pixel ratio (the grid's glyph atlas) renders at the true pixel
 /// size.
-class UiScale extends StatelessWidget {
-  const UiScale({super.key, required this.scale, required this.child});
-
+class const UiScale({
+  super.key,
+  required final double scale,
+  required final Widget child,
+}) extends StatelessWidget {
   /// The available steps, as in the settings.
   static const steps = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
-
-  final double scale;
-  final Widget child;
 
   /// The next step up (`+1`) or down (`-1`) from [scale].
   static double step(double scale, int direction) {

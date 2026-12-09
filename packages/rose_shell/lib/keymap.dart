@@ -7,7 +7,20 @@ import 'package:flutter/widgets.dart' show Intent, ShortcutActivator;
 /// A key a shortcut can end with. Shortcuts match the key's position
 /// ([physical]), and every key is named by its US-layout label, whatever
 /// layout is active (`docs/architecture/004-interface.md#commands-and-shortcuts`).
-enum ShortcutKey {
+enum ShortcutKey(
+  final PhysicalKeyboardKey physical,
+
+  /// The key this one types on a US layout: what the SQL editor's own
+  /// bindings are compared with.
+  final LogicalKeyboardKey logical,
+
+  /// The key's name in a shortcut, the same in every interface language.
+  final String label, {
+
+  /// Whether the key makes a shortcut without Ctrl, Alt or Super: every
+  /// other key types or moves the caret on its own.
+  final bool standalone = false,
+}) {
   a(PhysicalKeyboardKey.keyA, LogicalKeyboardKey.keyA, 'A'),
   b(PhysicalKeyboardKey.keyB, LogicalKeyboardKey.keyB, 'B'),
   c(PhysicalKeyboardKey.keyC, LogicalKeyboardKey.keyC, 'C'),
@@ -157,26 +170,6 @@ enum ShortcutKey {
     'Num Enter',
   );
 
-  const ShortcutKey(
-    this.physical,
-    this.logical,
-    this.label, {
-    this.standalone = false,
-  });
-
-  final PhysicalKeyboardKey physical;
-
-  /// The key this one types on a US layout: what the SQL editor's own
-  /// bindings are compared with.
-  final LogicalKeyboardKey logical;
-
-  /// The key's name in a shortcut, the same in every interface language.
-  final String label;
-
-  /// Whether the key makes a shortcut without Ctrl, Alt or Super: every
-  /// other key types or moves the caret on its own.
-  final bool standalone;
-
   static final _byPhysical = {for (final k in values) k.physical: k};
 
   static ShortcutKey? ofPhysical(PhysicalKeyboardKey key) => _byPhysical[key];
@@ -184,29 +177,23 @@ enum ShortcutKey {
 
 /// A key held with a shortcut's [ShortcutKey], in the order a shortcut
 /// names them.
-enum KeyModifier {
+enum KeyModifier(final String label) {
   control('Ctrl'),
   alt('Alt'),
   shift('Shift'),
-  meta('Super');
-
-  const KeyModifier(this.label);
-
-  final String label;
+  meta('Super'),
 }
 
 /// A key with the modifiers held with it. It matches an event by the key's
 /// position, so Ctrl+S is the same key under any keyboard layout.
 @immutable
-class KeyCombo implements ShortcutActivator {
-  const KeyCombo(
-    this.key, {
-    this.control = false,
-    this.alt = false,
-    this.shift = false,
-    this.meta = false,
-  });
-
+class const KeyCombo(
+  final ShortcutKey key, {
+  final bool control = false,
+  final bool alt = false,
+  final bool shift = false,
+  final bool meta = false,
+}) implements ShortcutActivator {
   /// The shortcut of [event], or null when its key is a modifier or no
   /// [ShortcutKey].
   static KeyCombo? fromEvent(KeyEvent event, HardwareKeyboard keyboard) {
@@ -220,12 +207,6 @@ class KeyCombo implements ShortcutActivator {
       meta: keyboard.isMetaPressed,
     );
   }
-
-  final ShortcutKey key;
-  final bool control;
-  final bool alt;
-  final bool shift;
-  final bool meta;
 
   bool has(KeyModifier modifier) => switch (modifier) {
     KeyModifier.control => control,
@@ -306,9 +287,9 @@ class KeyCombo implements ShortcutActivator {
 
 /// Where a command's shortcuts work. The shell's scope is [ShellScope];
 /// an app adds its own as an enum that implements this.
-abstract interface class CommandScope implements Enum {}
+abstract interface class CommandScope() implements Enum {}
 
-enum ShellScope implements CommandScope {
+enum ShellScope() implements CommandScope {
   /// Anywhere in the window.
   workspace,
 }
@@ -316,7 +297,7 @@ enum ShellScope implements CommandScope {
 /// A command the user can bind keys to. Each app lists its commands as an
 /// enum that implements this, beside the shell's `CommonCommand`
 /// (`docs/architecture/006-app-family.md#commands-settings-and-storage-across-packages`).
-abstract interface class CommandSpec implements Enum {
+abstract interface class CommandSpec() implements Enum {
   CommandScope get scope;
 
   /// The keys the command has until the user changes them.
@@ -330,12 +311,17 @@ abstract interface class CommandSpec implements Enum {
 /// changed them. A shortcut belongs to one command at most, whatever the
 /// scopes: a narrower scope's shortcuts would hide the wider one's.
 @immutable
-class Keymap {
-  const Keymap(this.commands, [this._changed = const {}]);
+class const Keymap(
+  /// Every command of the app, in the order the keymap settings list them.
+  final List<CommandSpec> commands, [
 
+  /// The commands whose shortcuts differ from the defaults; an empty list
+  /// is a command without any.
+  final Map<CommandSpec, List<KeyCombo>> _changed = const {},
+]) {
   /// The stored keymap; a command it does not name keeps its defaults.
   /// Commands are stored by name, so names are unique among [commands].
-  factory Keymap.parse(List<CommandSpec> commands, String? stored) {
+  factory parse(List<CommandSpec> commands, String? stored) {
     final defaults = Keymap(commands);
     if (stored == null || stored.isEmpty) return defaults;
     final Object? json;
@@ -355,13 +341,6 @@ class Keymap {
           ],
     });
   }
-
-  /// Every command of the app, in the order the keymap settings list them.
-  final List<CommandSpec> commands;
-
-  /// The commands whose shortcuts differ from the defaults; an empty list
-  /// is a command without any.
-  final Map<CommandSpec, List<KeyCombo>> _changed;
 
   List<KeyCombo> of(CommandSpec command) =>
       _changed[command] ?? command.defaults;

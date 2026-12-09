@@ -7,8 +7,8 @@ import '../core/table_data.dart';
 /// Column start offsets are kept as a prefix sum, so finding the column
 /// under an x coordinate is a binary search: O(log n) even for thousands
 /// of columns.
-class ColumnLayout {
-  ColumnLayout(List<double> widths) : _starts = Float64List(widths.length + 1) {
+class ColumnLayout(List<double> widths) {
+  this : _starts = Float64List(widths.length + 1) {
     for (var i = 0; i < widths.length; i++) {
       assert(widths[i] > 0, 'column width must be positive');
       _starts[i + 1] = _starts[i] + widths[i];
@@ -16,7 +16,7 @@ class ColumnLayout {
   }
 
   /// Default widths derived from column types.
-  factory ColumnLayout.forColumns(List<ColumnSpec> columns) {
+  factory forColumns(List<ColumnSpec> columns) {
     return ColumnLayout([for (final c in columns) defaultWidthFor(c)]);
   }
 

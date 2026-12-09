@@ -2,15 +2,10 @@
 library;
 
 /// What a date or time column holds.
-enum TemporalKind {
+enum TemporalKind({required final bool hasDate, required final bool hasTime}) {
   date(hasDate: true, hasTime: false),
   time(hasDate: false, hasTime: true),
   dateTime(hasDate: true, hasTime: true);
-
-  const TemporalKind({required this.hasDate, required this.hasTime});
-
-  final bool hasDate;
-  final bool hasTime;
 
   static final _typeName = RegExp(r'^\s*([a-z]+)');
 
@@ -32,21 +27,25 @@ enum TemporalKind {
 /// A date and a time of day as written in a cell. What the picker does not
 /// change is kept as written: fractional seconds, a time zone offset and
 /// the separator between the date and the time.
-class TemporalValue {
-  const TemporalValue({
-    this.year = 1970,
-    this.month = 1,
-    this.day = 1,
-    this.hour = 0,
-    this.minute = 0,
-    this.second = 0,
-    this.fraction = '',
-    this.zone = '',
-    this.separator = ' ',
-  });
+class const TemporalValue({
+  final int year = 1970,
+  final int month = 1,
+  final int day = 1,
+  final int hour = 0,
+  final int minute = 0,
+  final int second = 0,
 
+  /// `.` and digits, or empty.
+  final String fraction = '',
+
+  /// `Z`, `+03`, `-05:30` or empty.
+  final String zone = '',
+
+  /// ` ` or `T`.
+  final String separator = ' ',
+}) {
   /// [time]'s wall clock to the second, without a time zone.
-  factory TemporalValue.of(DateTime time) => TemporalValue(
+  factory of(DateTime time) => TemporalValue(
     year: time.year,
     month: time.month,
     day: time.day,
@@ -54,22 +53,6 @@ class TemporalValue {
     minute: time.minute,
     second: time.second,
   );
-
-  final int year;
-  final int month;
-  final int day;
-  final int hour;
-  final int minute;
-  final int second;
-
-  /// `.` and digits, or empty.
-  final String fraction;
-
-  /// `Z`, `+03`, `-05:30` or empty.
-  final String zone;
-
-  /// ` ` or `T`.
-  final String separator;
 
   DateTime get date => DateTime(year, month, day);
 

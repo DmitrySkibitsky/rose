@@ -25,16 +25,13 @@ import 'settings_catalog.dart';
 /// chosen category's settings on the right. Every change applies and is
 /// saved at once. The search can instead take a pressed shortcut and show
 /// the command it is bound to.
-class SettingsPage extends ConsumerStatefulWidget {
-  const SettingsPage({super.key, required this.tab});
-
-  final SettingsTab tab;
-
+class const SettingsPage({super.key, required final SettingsTab tab})
+    extends ConsumerStatefulWidget {
   @override
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends ConsumerState<SettingsPage> {
+class _SettingsPageState() extends ConsumerState<SettingsPage> {
   final _search = TextEditingController();
   final _searchFocus = FocusNode(debugLabel: 'Settings search');
   final _shortcutFocus = FocusNode(debugLabel: 'Settings shortcut search');
@@ -254,14 +251,13 @@ double _pageScrollWidth(BuildContext context) =>
 /// A setting's text and its control: side by side while the text keeps at
 /// least [minTextWidth] logical pixels beside the control, and the control
 /// under the text otherwise.
-class _SettingLayout extends MultiChildRenderObjectWidget {
-  _SettingLayout({
-    required Widget text,
-    required Widget control,
-    required this.minTextWidth,
-  }) : super(children: [text, control]);
-
-  final double minTextWidth;
+// ignore: prefer_const_constructors_in_immutables, its children list is built at run time.
+class _SettingLayout({
+  required Widget text,
+  required Widget control,
+  required final double minTextWidth,
+}) extends MultiChildRenderObjectWidget {
+  this : super(children: [text, control]);
 
   @override
   _RenderSettingLayout createRenderObject(BuildContext context) =>
@@ -274,20 +270,18 @@ class _SettingLayout extends MultiChildRenderObjectWidget {
   ) => renderObject.minTextWidth = minTextWidth;
 }
 
-class _SettingParentData extends ContainerBoxParentData<RenderBox> {}
+class _SettingParentData() extends ContainerBoxParentData<RenderBox> {}
 
-class _RenderSettingLayout extends RenderBox
+class _RenderSettingLayout(var double _minTextWidth)
+    extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SettingParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _SettingParentData> {
-  _RenderSettingLayout(this._minTextWidth);
-
   /// Between the text and the control beside it, and above the control
   /// under it, in logical pixels.
   static const _besideGap = 16.0;
   static const _belowGap = 10.0;
 
-  double _minTextWidth;
   set minTextWidth(double value) {
     if (value == _minTextWidth) return;
     _minTextWidth = value;
@@ -338,12 +332,10 @@ class _RenderSettingLayout extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.focusNode});
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-
+class const _SearchField({
+  required final TextEditingController controller,
+  required final FocusNode focusNode,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
     bindings: {
@@ -367,12 +359,10 @@ class _SearchField extends StatelessWidget {
   );
 }
 
-class _CategoryView extends ConsumerWidget {
-  const _CategoryView({required this.entries, required this.query});
-
-  final List<SettingEntry> entries;
-  final String query;
-
+class const _CategoryView({
+  required final List<SettingEntry> entries,
+  required final String query,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -472,11 +462,7 @@ class _CategoryView extends ConsumerWidget {
 
 /// A group of rows on the panel: the settings of a category, or the
 /// categories.
-class _Card extends StatelessWidget {
-  const _Card({required this.child});
-
-  final Widget child;
-
+class const _Card({required final Widget child}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;

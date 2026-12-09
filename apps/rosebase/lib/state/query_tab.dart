@@ -16,7 +16,14 @@ import 'schema_providers.dart';
 import 'settings.dart';
 import 'tab_lifetime.dart';
 
-enum QueryStatus { idle, running, paused, finished, cancelled, failed }
+enum QueryStatus() {
+  idle,
+  running,
+  paused,
+  finished,
+  cancelled,
+  failed,
+}
 
 /// What a table tab adds to its SELECT: SQL written by the user, empty for
 /// none.
@@ -29,105 +36,79 @@ const noTableFilter = (where: '', orderBy: '');
 typedef TablePage = ({int offset, int size});
 
 /// How a statement a console ran ended.
-enum StatementOutcome { succeeded, failed }
+enum StatementOutcome() {
+  succeeded,
+  failed,
+}
 
 /// A statement a console ran: where it starts in the editor text, its text
 /// then, and how it ended.
-class StatementRun {
-  const StatementRun({
-    required this.start,
-    required this.sql,
-    required this.outcome,
-    this.elapsed,
-  });
-
-  final int start;
+class const StatementRun({
+  required final int start,
 
   /// The statement as it ran: the editor shows the outcome only while its
   /// text at [start] is still this.
-  final String sql;
-  final StatementOutcome outcome;
+  required final String sql,
+  required final StatementOutcome outcome,
 
   /// How long it ran; null for a failure.
-  final Duration? elapsed;
-
+  final Duration? elapsed,
+}) {
   int get end => start + sql.length;
 }
 
 /// What a query tab shows: its connection and the result of its last
 /// query.
-class QueryTabState {
-  const QueryTabState({
-    this.profile,
-    this.connected = false,
-    this.opening = false,
-    this.openError,
-    this.status = QueryStatus.idle,
-    this.table,
-    this.rowsFetched = 0,
-    this.finished,
-    this.error,
-    this.pageSize = DbSettings.defaultPageSize,
-    this.filter = noTableFilter,
-    this.page,
-    this.statementRuns = const [],
-    this.resultQuery,
-    this.resultRun = 0,
-    this.schema,
-    this.dialect,
-    this.sessionSchema,
-  });
-
-  final ConnectionProfile? profile;
-  final bool connected;
-  final bool opening;
-  final String? openError;
-
-  final QueryStatus status;
+class const QueryTabState({
+  final ConnectionProfile? profile,
+  final bool connected = false,
+  final bool opening = false,
+  final String? openError,
+  final QueryStatus status = QueryStatus.idle,
 
   /// Rows of the last statement that returns rows; null if there is none
   /// (yet). It grows while rows arrive.
-  final TableData? table;
-  final int rowsFetched;
-  final QueryFinished? finished;
+  final TableData? table,
+  final int rowsFetched = 0,
+  final QueryFinished? finished,
 
   /// The failure of the last query, with offsets in the editor text.
-  final SqlError? error;
+  final SqlError? error,
 
   /// Rows fetched before a query pauses, and per [QueryTabNotifier.fetchMore];
   /// null fetches every row.
-  final int? pageSize;
+  final int? pageSize = DbSettings.defaultPageSize,
 
   /// A table tab's WHERE and ORDER BY.
-  final TableFilter filter;
+  final TableFilter filter = noTableFilter,
 
   /// The page of the table [QueryTabNotifier.showTable] shows; null when it
   /// reads every row, and for a console's queries.
-  final TablePage? page;
+  final TablePage? page,
 
   /// The outcomes of the statements a console ran, in editor order. A run
   /// replaces those of the statements in the text it runs.
-  final List<StatementRun> statementRuns;
+  final List<StatementRun> statementRuns = const [],
 
   /// The query whose rows the result shows, when it only reads rows and so
   /// may run again (paged, filtered, sorted, counted); null otherwise.
-  final String? resultQuery;
+  final String? resultQuery,
 
   /// Grows with every query the user runs, not with [QueryTabNotifier.requery]:
   /// a new result starts on its first page, unfiltered.
-  final int resultRun;
+  final int resultRun = 0,
 
   /// The schema the next query a console runs starts in, or that of the table
   /// the tab is for; null when there is none, and until the tab connects.
-  final String? schema;
+  final String? schema,
 
   /// The SQL dialect of the open connection; null until it is open.
-  final SqlDialect? dialect;
+  final SqlDialect? dialect,
 
   /// The schema the connection is in; null when there is none or it is not
   /// known.
-  final String? sessionSchema;
-
+  final String? sessionSchema,
+}) {
   /// The schema the shown result was read in, for a query about it on
   /// another connection.
   String? get resultSchema => sessionSchema ?? schema;
@@ -189,11 +170,7 @@ class QueryTabState {
 final queryTabProvider = NotifierProvider.autoDispose
     .family<QueryTabNotifier, QueryTabState, String>(QueryTabNotifier.new);
 
-class QueryTabNotifier extends Notifier<QueryTabState> {
-  QueryTabNotifier(this.tabId);
-
-  final String tabId;
-
+class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   DatabaseConnection? _connection;
   StreamSubscription<QueryEvent>? _subscription;
   Completer<void>? _queryDone;
@@ -771,7 +748,7 @@ final historyRevisionProvider = NotifierProvider<HistoryRevision, int>(
   HistoryRevision.new,
 );
 
-class HistoryRevision extends Notifier<int> {
+class HistoryRevision() extends Notifier<int> {
   @override
   int build() => 0;
 
@@ -779,12 +756,13 @@ class HistoryRevision extends Notifier<int> {
 }
 
 /// Why [QueryTabNotifier.execute] runs nothing.
-enum ExecuteRefusal { notConnected, queryRunning }
+enum ExecuteRefusal() {
+  notConnected,
+  queryRunning,
+}
 
-class ExecuteRefused extends SqlError {
-  const ExecuteRefused(this.reason) : super('execute refused');
-
-  final ExecuteRefusal reason;
+class const ExecuteRefused(final ExecuteRefusal reason) extends SqlError {
+  this : super('execute refused');
 
   @override
   String toString() => reason.name;

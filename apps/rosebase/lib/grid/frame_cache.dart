@@ -3,12 +3,10 @@
 /// When the cache grows past [capacity], every entry not used in the
 /// current frame is evicted and passed to [onEvict] (e.g. to free native
 /// resources).
-class FrameCache<V extends Object> {
-  FrameCache({this.capacity = 8000, this.onEvict});
-
-  final int capacity;
-  final void Function(V value)? onEvict;
-
+class FrameCache<V extends Object>({
+  final int capacity = 8000,
+  final void Function(V value)? onEvict,
+}) {
   final Map<int, _Entry<V>> _entries = {};
   int _frame = 0;
   int _storedThisFrame = 0;
@@ -66,9 +64,4 @@ class FrameCache<V extends Object> {
   }
 }
 
-class _Entry<V> {
-  _Entry(this.value, this.frame);
-
-  final V value;
-  int frame;
-}
+class _Entry<V>(final V value, var int frame) {}

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/sql_dialect.dart';
 import 'package:rosebase/features/editor/sql_completion.dart';
 
-class FakeSchema implements CompletionSource {
+class FakeSchema() implements CompletionSource {
   final requested = <String>[];
 
   @override

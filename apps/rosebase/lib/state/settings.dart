@@ -7,15 +7,21 @@ export 'package:rose_shell/settings.dart';
 
 /// Rosebase's settings besides the shell's [ShellSettings], saved in the
 /// app database as they change.
-class DbSettings {
-  const DbSettings({
-    this.gridFont,
-    this.editorFont,
-    this.fontSize = defaultFontSize,
-    this.rowHeight = defaultRowHeight,
-    this.pageSize = defaultPageSize,
-  });
+class const DbSettings({
+  /// Font families of the data grid and the SQL editor; null is the
+  /// system's (the desktop's interface font for the grid, its monospace
+  /// font for the editor).
+  final String? gridFont,
+  final String? editorFont,
 
+  /// Grid text size; the SQL editor uses one point more.
+  final double fontSize = defaultFontSize,
+  final double rowHeight = defaultRowHeight,
+
+  /// Rows a query fetches before it pauses, and per **Fetch more**; null
+  /// fetches every row. A table tab can pick its own.
+  final int? pageSize = defaultPageSize,
+}) {
   static const defaultFontSize = 13.0;
   static const defaultRowHeight = 28.0;
   static const defaultPageSize = 1000;
@@ -23,20 +29,6 @@ class DbSettings {
   /// The page sizes the settings and a table's toolbar offer; null fetches
   /// every row.
   static const pageSizes = <int?>[100, 500, 1000, 10000, 100000, null];
-
-  /// Font families of the data grid and the SQL editor; null is the
-  /// system's (the desktop's interface font for the grid, its monospace
-  /// font for the editor).
-  final String? gridFont;
-  final String? editorFont;
-
-  /// Grid text size; the SQL editor uses one point more.
-  final double fontSize;
-  final double rowHeight;
-
-  /// Rows a query fetches before it pauses, and per **Fetch more**; null
-  /// fetches every row. A table tab can pick its own.
-  final int? pageSize;
 
   DbSettings copyWith({
     String? Function()? gridFont,
@@ -57,7 +49,7 @@ final dbSettingsProvider = NotifierProvider<DbSettingsNotifier, DbSettings>(
   DbSettingsNotifier.new,
 );
 
-class DbSettingsNotifier extends Notifier<DbSettings> {
+class DbSettingsNotifier() extends Notifier<DbSettings> {
   /// How the setting stores a page size of every row.
   static const _everyRow = 'all';
 

@@ -8,23 +8,17 @@ import '../../l10n/l10n.dart';
 
 /// A font family: the system's or an installed one, each shown in its own
 /// font, picked from a [SelectBox].
-class FontChoice extends ConsumerWidget {
-  const FontChoice({
-    super.key,
-    required this.value,
-    required this.system,
-    required this.onChanged,
-  });
+class const FontChoice({
+  super.key,
 
   /// The chosen family; null is the system's.
-  final String? value;
+  required final String? value,
 
   /// The family the system's stands for; null where the desktop names
   /// none and Flutter's default applies.
-  final String? system;
-
-  final ValueChanged<String?> onChanged;
-
+  required final String? system,
+  required final ValueChanged<String?> onChanged,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;

@@ -48,10 +48,7 @@ Future<void> until(
 /// Real connections opened through [override], to close and wait for in
 /// a test's tear-down: disposing a container closes them without waiting,
 /// and a worker may still hold a file the test then deletes.
-final class OpenedConnections {
-  OpenedConnections(this._secrets);
-
-  final SecretStore _secrets;
+final class OpenedConnections(final SecretStore _secrets) {
   final _opened = <DatabaseConnection>[];
 
   Override get override =>

@@ -10,42 +10,32 @@ import 'ui_strings.dart';
 ///
 /// Cancel has the keyboard: Enter pressed out of habit must not delete
 /// anything.
-class ConfirmDialog extends StatelessWidget {
-  const ConfirmDialog({
-    super.key,
-    required this.title,
-    required this.warning,
-    required this.confirmLabel,
-    required this.onConfirm,
-    this.content,
-    this.running = false,
-    this.onStop,
-    this.error,
-  });
+class const ConfirmDialog({
+  super.key,
 
   /// The question, naming what is affected.
-  final String title;
+  required final String title,
 
   /// What is lost.
-  final String warning;
+  required final String warning,
 
   /// The action's own verb, not "OK".
-  final String confirmLabel;
-  final VoidCallback onConfirm;
+  required final String confirmLabel,
+  required final VoidCallback onConfirm,
 
   /// Under the warning, such as what exactly runs, or options.
-  final Widget? content;
+  final Widget? content,
 
   /// [onConfirm] is at work: the dialog cannot be closed, which would leave
   /// it running out of sight, and Cancel calls [onStop].
-  final bool running;
+  final bool running = false,
 
   /// Null when the work cannot be stopped.
-  final VoidCallback? onStop;
+  final VoidCallback? onStop,
 
   /// Why the last attempt failed, in the words of what failed.
-  final String? error;
-
+  final String? error,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;

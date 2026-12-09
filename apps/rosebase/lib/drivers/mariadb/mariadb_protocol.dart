@@ -12,25 +12,16 @@ import '../connection_profile.dart';
 import '../database_connection.dart';
 
 /// Where to connect; sent to the worker isolate.
-class MariaDbTarget {
-  const MariaDbTarget({
-    required this.host,
-    required this.port,
-    required this.user,
-    required this.password,
-    this.database,
-    this.sslMode = SslMode.disable,
-  });
-
-  final String host;
-  final int port;
-  final String user;
-  final String? password;
+class const MariaDbTarget({
+  required final String host,
+  required final int port,
+  required final String user,
+  required final String? password,
 
   /// The default database; none if null.
-  final String? database;
-  final SslMode sslMode;
-}
+  final String? database,
+  final SslMode sslMode = SslMode.disable,
+}) {}
 
 // Capability flags.
 const _longPassword = 0x1;
@@ -82,10 +73,7 @@ SqlError serverError(Uint8List packet) {
 }
 
 /// Reads a packet's fields from [packet], in order.
-class Payload {
-  Payload(this.packet);
-
-  final Uint8List packet;
+class Payload(final Uint8List packet) {
   int position = 0;
 
   bool get atEnd => position >= packet.length;
@@ -153,7 +141,7 @@ class Payload {
 /// Reading stops while more than [_highWater] bytes wait unread: a result
 /// whose reader paused (at the fetch limit) leaves rows in the socket and
 /// the server's send buffer instead of in memory.
-class PacketReader {
+class PacketReader() {
   static const _highWater = 4 << 20;
   static const _lowWater = 1 << 20;
 
@@ -306,16 +294,14 @@ void _writePacket(IOSink sink, List<int> payload, int sequence) {
 }
 
 /// The server's first packet.
-final class _Greeting {
-  const _Greeting({
-    required this.serverVersion,
-    required this.connectionId,
-    required this.capabilities,
-    required this.scramble,
-    required this.authPlugin,
-  });
-
-  factory _Greeting.parse(Uint8List packet) {
+final class const _Greeting({
+  required final String serverVersion,
+  required final int connectionId,
+  required final int capabilities,
+  required final Uint8List scramble,
+  required final String authPlugin,
+}) {
+  factory parse(Uint8List packet) {
     final p = Payload(packet);
     final protocol = p.u8();
     if (protocol != 10) {
@@ -347,12 +333,6 @@ final class _Greeting {
           : 'mysql_native_password',
     );
   }
-
-  final String serverVersion;
-  final int connectionId;
-  final int capabilities;
-  final Uint8List scramble;
-  final String authPlugin;
 }
 
 List<int> _xor(List<int> a, List<int> b) => [
@@ -378,16 +358,14 @@ Uint8List cachingSha2Token(String password, List<int> scramble) {
 }
 
 /// An open, authenticated connection to a MariaDB server.
-class MariaDbSession {
-  MariaDbSession._(this._socket, this.reader, this.connectionId, this.version);
-
-  final Socket _socket;
-  final PacketReader reader;
+class MariaDbSession._(
+  final Socket _socket,
+  final PacketReader reader,
 
   /// The server's thread id, the one `KILL QUERY` takes.
-  final int connectionId;
-  final String version;
-
+  final int connectionId,
+  final String version,
+) {
   static Future<MariaDbSession> connect(MariaDbTarget target) async {
     final Socket plain;
     try {
@@ -572,15 +550,13 @@ List<int> _lenenc(int v) => v < 0xFB
     : [0xFD, v & 0xFF, v >> 8 & 0xFF, v >> 16];
 
 /// A column of a result, from its definition packet.
-final class MariaDbColumn {
-  const MariaDbColumn({
-    required this.name,
-    required this.charset,
-    required this.type,
-    required this.flags,
-  });
-
-  factory MariaDbColumn.parse(Uint8List packet) {
+final class const MariaDbColumn({
+  required final String name,
+  required final int charset,
+  required final int type,
+  required final int flags,
+}) {
+  factory parse(Uint8List packet) {
     final p = Payload(packet);
     p.lenencString(); // catalog
     p.lenencString(); // schema
@@ -600,11 +576,6 @@ final class MariaDbColumn {
       flags: flags,
     );
   }
-
-  final String name;
-  final int charset;
-  final int type;
-  final int flags;
 }
 
 /// OK packets start with 0; so does an EOF (0xFE) shorter than 9 bytes.

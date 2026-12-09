@@ -5,12 +5,7 @@ import 'package:rose_ui/app_theme.dart';
 /// The desktop's font families, from the shell's Linux plugin
 /// (`packages/rose_shell/linux/system_fonts.cc`). A family is null where the desktop
 /// does not name one, and on other platforms.
-class SystemFonts {
-  const SystemFonts({this.interface, this.monospace});
-
-  final String? interface;
-  final String? monospace;
-
+class const SystemFonts({final String? interface, final String? monospace}) {
   static const _channel = MethodChannel('rose/system_fonts');
 
   /// Asks the runner; none are known where it does not answer (a test).
@@ -55,14 +50,12 @@ class SystemFonts {
 }
 
 /// An installed font family.
-class FontFamily {
-  const FontFamily(this.name, {this.monospace = false});
-
-  final String name;
+class const FontFamily(
+  final String name, {
 
   /// Whether every character is as wide as the others.
-  final bool monospace;
-}
+  final bool monospace = false,
+}) {}
 
 /// The desktop's fonts, loaded before the app starts; tests replace them.
 final systemFontsProvider = Provider<SystemFonts>((ref) => const SystemFonts());

@@ -8,29 +8,22 @@ import 'glyph_atlas.dart';
 /// cell baseline (y). The cell origin and baseline are snapped to whole
 /// physical pixels when drawing, so a run can be reused at any scroll
 /// position.
-class CellTextRun {
-  CellTextRun({
-    required this.dx,
-    required this.dy,
-    required this.rects,
-    required this.color,
-  });
+class CellTextRun({
+  required final Float32List dx,
+  required final Float32List dy,
 
+  /// Atlas rectangles, 4 values (left, top, right, bottom) per glyph.
+  required final Float32List rects,
+
+  /// ARGB color applied to every glyph.
+  required final int color,
+}) {
   static final CellTextRun empty = CellTextRun(
     dx: Float32List(0),
     dy: Float32List(0),
     rects: Float32List(0),
     color: 0,
   );
-
-  final Float32List dx;
-  final Float32List dy;
-
-  /// Atlas rectangles, 4 values (left, top, right, bottom) per glyph.
-  final Float32List rects;
-
-  /// ARGB color applied to every glyph.
-  final int color;
 
   int get length => dx.length;
 }

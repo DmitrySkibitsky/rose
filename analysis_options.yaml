@@ -42,3 +42,7 @@ linter:
     - unnecessary_parenthesis
     - unnecessary_statements
     - use_enums
+    - use_primary_constructors
+    - unnecessary_type_name_in_constructor
+    - use_declaring_parameters
+    - unnecessary_primary_constructor_body

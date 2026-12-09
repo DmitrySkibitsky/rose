@@ -5,7 +5,7 @@ import 'package:rosebase/state/schema_providers.dart';
 import '../support/fake_connection.dart';
 
 /// Fails like a real connection when asked twice at once.
-class _OneAtATime extends FakeConnection {
+class _OneAtATime() extends FakeConnection {
   var busy = false;
 
   @override

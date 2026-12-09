@@ -13,33 +13,25 @@ import 'window_geometry.dart';
 
 /// An app of the family: its [home] in the theme, language, interface
 /// scale and fonts of the shell's settings.
-class ShellApp extends ConsumerWidget {
-  const ShellApp({
-    super.key,
-    required this.home,
-    required this.supportedLocales,
-    this.localizationsDelegates = const [],
-    this.fonts,
-    this.fixedLook = false,
-  });
-
-  final Widget home;
+class const ShellApp({
+  super.key,
+  required final Widget home,
 
   /// The app's languages, English first: Flutter falls back to the first
   /// when the system's language has no translation.
-  final List<Locale> supportedLocales;
+  required final List<Locale> supportedLocales,
 
   /// The app's own strings; the shared widgets' and Material's follow.
-  final List<LocalizationsDelegate<Object?>> localizationsDelegates;
+  final List<LocalizationsDelegate<Object?>> localizationsDelegates = const [],
 
   /// The families the app shows text in, from the desktop's and the
   /// settings; by default the interface font everywhere but code.
-  final AppFonts Function(SystemFonts system, ShellSettings settings)? fonts;
+  final AppFonts Function(SystemFonts system, ShellSettings settings)? fonts,
 
   /// Shows the defaults instead of the settings: a benchmark compares
   /// runs only in a fixed look.
-  final bool fixedLook;
-
+  final bool fixedLook = false,
+}) extends ConsumerWidget {
   static AppFonts _interfaceFonts(SystemFonts system, ShellSettings settings) =>
       system.resolve(interface: settings.interfaceFont);
 

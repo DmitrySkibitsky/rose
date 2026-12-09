@@ -43,11 +43,8 @@ TextSpan highlightSql(
 }
 
 /// A text field's controller that colors SQL as the editor does.
-class SqlHighlightController extends TextEditingController {
-  SqlHighlightController(this.driver);
-
-  final DriverKind driver;
-
+class SqlHighlightController(final DriverKind driver)
+    extends TextEditingController {
   @override
   TextSpan buildTextSpan({
     required BuildContext context,

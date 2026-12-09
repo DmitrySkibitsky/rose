@@ -53,13 +53,11 @@ Future<void> mariaDbWorkerMain((SendPort, MariaDbTarget) message) async {
   });
 }
 
-class _MariaDbWorker {
-  _MariaDbWorker(this.session, this.target, this.replies);
-
-  final MariaDbSession session;
-  final MariaDbTarget target;
-  final SendPort replies;
-
+class _MariaDbWorker(
+  final MariaDbSession session,
+  final MariaDbTarget target,
+  final SendPort replies,
+) {
   PacketReader get reader => session.reader;
 
   int current = -1;

@@ -12,30 +12,22 @@ import 'grid_style.dart';
 /// keyboard; everything else is clicked, so the editor keeps the keyboard
 /// for typing the value. Shape, fill and shadow are the theme's popup
 /// menu's.
-class TemporalPicker extends StatefulWidget {
-  const TemporalPicker({
-    super.key,
-    required this.kind,
-    required this.value,
-    required this.style,
-    required this.onChanged,
-    required this.onClose,
-  });
-
-  final TemporalKind kind;
+class const TemporalPicker({
+  super.key,
+  required final TemporalKind kind,
 
   /// The editor's value, or null when its text is not one: the panel then
   /// shows the current time and changes nothing until a pick.
-  final TemporalValue? value;
-  final GridStyle style;
-  final ValueChanged<TemporalValue> onChanged;
-  final VoidCallback onClose;
-
+  required final TemporalValue? value,
+  required final GridStyle style,
+  required final ValueChanged<TemporalValue> onChanged,
+  required final VoidCallback onClose,
+}) extends StatefulWidget {
   @override
   State<TemporalPicker> createState() => _TemporalPickerState();
 }
 
-class _TemporalPickerState extends State<TemporalPicker> {
+class _TemporalPickerState() extends State<TemporalPicker> {
   final List<FocusNode> _timeFocus = [
     for (final label in const ['Hours', 'Minutes', 'Seconds'])
       FocusNode(debugLabel: label),
@@ -173,8 +165,8 @@ TextStyle _textStyle(GridStyle style) => TextStyle(
 );
 
 /// Sizes that follow the grid's font size, in logical pixels.
-class _Metrics {
-  _Metrics(double fontSize)
+class _Metrics(double fontSize) {
+  this
     : day = Size(
         (fontSize * 2.4).roundToDouble(),
         (fontSize * 1.8).roundToDouble(),
@@ -198,7 +190,7 @@ class _Metrics {
 }
 
 /// What the calendar shows under its title.
-enum _CalendarView {
+enum _CalendarView() {
   /// A month's days; the title shows the months of its year.
   days,
 
@@ -213,24 +205,17 @@ enum _CalendarView {
 /// size: a click on the title goes up from days to months to years, a
 /// click on a year or a month goes down again. The arrows and the mouse
 /// wheel turn the pages.
-class _Calendar extends StatefulWidget {
-  const _Calendar({
-    required this.selected,
-    required this.metrics,
-    required this.style,
-    required this.onPicked,
-  });
-
-  final DateTime selected;
-  final _Metrics metrics;
-  final GridStyle style;
-  final ValueChanged<DateTime> onPicked;
-
+class const _Calendar({
+  required final DateTime selected,
+  required final _Metrics metrics,
+  required final GridStyle style,
+  required final ValueChanged<DateTime> onPicked,
+}) extends StatefulWidget {
   @override
   State<_Calendar> createState() => _CalendarState();
 }
 
-class _CalendarState extends State<_Calendar> {
+class _CalendarState() extends State<_Calendar> {
   static const _firstYear = 1;
   static const _lastYear = 9999;
 
@@ -508,32 +493,22 @@ class _CalendarState extends State<_Calendar> {
 /// Hours, minutes or seconds in a small frame: typed, or stepped through
 /// [count] values with its arrows, the mouse wheel or Up and Down,
 /// wrapping around. A typed number applies at once when it is in range.
-class _TimeUnit extends StatefulWidget {
-  const _TimeUnit({
-    required this.value,
-    required this.count,
-    required this.metrics,
-    required this.style,
-    required this.focusNode,
-    required this.onChanged,
-    required this.onTab,
-  });
-
-  final int value;
-  final int count;
-  final _Metrics metrics;
-  final GridStyle style;
-  final FocusNode focusNode;
-  final ValueChanged<int> onChanged;
+class const _TimeUnit({
+  required final int value,
+  required final int count,
+  required final _Metrics metrics,
+  required final GridStyle style,
+  required final FocusNode focusNode,
+  required final ValueChanged<int> onChanged,
 
   /// Whether Tab (or Shift+Tab with `back`) moved to another field.
-  final bool Function({required bool back}) onTab;
-
+  required final bool Function({required bool back}) onTab,
+}) extends StatefulWidget {
   @override
   State<_TimeUnit> createState() => _TimeUnitState();
 }
 
-class _TimeUnitState extends State<_TimeUnit> {
+class _TimeUnitState() extends State<_TimeUnit> {
   late final TextEditingController _text = TextEditingController(
     text: _padded(widget.value),
   );
@@ -699,12 +674,8 @@ class _TimeUnitState extends State<_TimeUnit> {
 /// A small triangle pointing up or down, drawn next to the middle of the
 /// field so the pair sits around the digits: icon glyphs carry their own
 /// margins and leave the pair off centre.
-class _Arrow extends CustomPainter {
-  const _Arrow({required this.up, required this.color});
-
-  final bool up;
-  final Color color;
-
+class const _Arrow({required final bool up, required final Color color})
+    extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final width = (size.width * 0.5).roundToDouble();
@@ -728,9 +699,7 @@ class _Arrow extends CustomPainter {
       oldDelegate.up != up || oldDelegate.color != color;
 }
 
-class _Colon extends StatelessWidget {
-  const _Colon();
-
+class const _Colon() extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.symmetric(horizontal: 2),
@@ -740,25 +709,17 @@ class _Colon extends StatelessWidget {
 
 /// A flat, rounded target: a day, an arrow, a text button. Without [size]
 /// it fits its child with a little padding. It never takes the keyboard.
-class _FlatButton extends StatelessWidget {
-  const _FlatButton({
-    super.key,
-    required this.onTap,
-    required this.child,
-    this.size,
-    this.fill,
-    this.border,
-    this.tooltip,
-  });
+class const _FlatButton({
+  super.key,
 
   /// Null shows the child without reacting to the mouse.
-  final VoidCallback? onTap;
-  final Widget child;
-  final Size? size;
-  final Color? fill;
-  final Color? border;
-  final String? tooltip;
-
+  required final VoidCallback? onTap,
+  required final Widget child,
+  final Size? size,
+  final Color? fill,
+  final Color? border,
+  final String? tooltip,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(4);

@@ -14,7 +14,7 @@ import 'value_presentation.dart';
 import 'value_viewer.dart';
 
 /// A tab of the result's side panel.
-enum SidePanelTab {
+enum SidePanelTab() {
   /// Every column of the current row.
   record,
 
@@ -32,40 +32,29 @@ enum SidePanelTab {
 ///
 /// [data] and [cell] are in the result's coordinates, whichever way the
 /// grid shows it.
-class ResultSidePanel extends StatelessWidget {
-  const ResultSidePanel({
-    super.key,
-    required this.data,
-    required this.cell,
-    required this.tab,
-    required this.onTab,
-    required this.onSelectColumn,
-    this.editing,
-    this.change,
-    this.onClose,
-    this.headerHeight,
-  });
-
-  final TableData data;
-  final CellPosition? cell;
-  final SidePanelTab tab;
-  final ValueChanged<SidePanelTab> onTab;
+class const ResultSidePanel({
+  super.key,
+  required final TableData data,
+  required final CellPosition? cell,
+  required final SidePanelTab tab,
+  required final ValueChanged<SidePanelTab> onTab,
 
   /// A field of the Record tab was clicked or left: the grid goes to that
   /// column of the current row, taking the keyboard when `keyboard`.
-  final void Function(int column, {required bool keyboard}) onSelectColumn;
+  required final void Function(int column, {required bool keyboard})
+  onSelectColumn,
 
   /// Makes the record's fields editable, by the grid's rules.
-  final CellEditing? editing;
+  final CellEditing? editing,
 
   /// The cells' changes not written yet, tinted as in the grid.
-  final CellChange Function(CellPosition cell)? change;
-  final VoidCallback? onClose;
+  final CellChange Function(CellPosition cell)? change,
+  final VoidCallback? onClose,
 
   /// The grid's header height beside the panel, in logical pixels, so
   /// that both lines meet ([Panel.headerHeight]).
-  final double? headerHeight;
-
+  final double? headerHeight,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -119,26 +108,18 @@ class ResultSidePanel extends StatelessWidget {
 /// The Record tab: each column of [cell]'s row, its name above its value;
 /// [cell]'s column is outlined and kept in view. With [editing], a click
 /// on a field edits it in the grid's [CellEditor], by the grid's rules.
-class RecordView extends StatefulWidget {
-  const RecordView({
-    super.key,
-    required this.data,
-    required this.cell,
-    required this.onSelectColumn,
-    this.editing,
-    this.change,
-    this.onOpenValue,
-  });
-
-  final TableData data;
-  final CellPosition? cell;
-  final void Function(int column, {required bool keyboard}) onSelectColumn;
-  final CellEditing? editing;
-  final CellChange Function(CellPosition cell)? change;
+class const RecordView({
+  super.key,
+  required final TableData data,
+  required final CellPosition? cell,
+  required final void Function(int column, {required bool keyboard})
+  onSelectColumn,
+  final CellEditing? editing,
+  final CellChange Function(CellPosition cell)? change,
 
   /// Shows the current field's whole value.
-  final VoidCallback? onOpenValue;
-
+  final VoidCallback? onOpenValue,
+}) extends StatefulWidget {
   /// Logical pixels per field: fixed, so that the current one can be
   /// scrolled to without laying out the others.
   static const fieldExtent = 58.0;
@@ -147,7 +128,7 @@ class RecordView extends StatefulWidget {
   State<RecordView> createState() => _RecordViewState();
 }
 
-class _RecordViewState extends State<RecordView> {
+class _RecordViewState() extends State<RecordView> {
   final ScrollController _scroll = GlidingScrollController();
 
   /// The field being edited and its edit.

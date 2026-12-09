@@ -7,34 +7,37 @@ import '../core/table_edits.dart';
 
 /// Colors and metrics of the data grid.
 @immutable
-class GridStyle {
-  const GridStyle({
-    required this.background,
-    required this.alternateRow,
-    required this.header,
-    required this.gutter,
-    required this.gridLine,
-    required this.text,
-    required this.mutedText,
-    required this.nullText,
-    required this.selectionFill,
-    required this.selectionBorder,
-    required this.modifiedFill,
-    required this.insertedFill,
-    required this.deletedFill,
-    this.rowHeight = 28,
-    this.headerHeight = 32,
-    this.cellPadding = 8,
-    this.fontSize = 13,
-    this.fontFamily,
-    this.capHeight,
-  });
+class const GridStyle({
+  required final Color background,
+  required final Color alternateRow,
+  required final Color header,
+  required final Color gutter,
+  required final Color gridLine,
+  required final Color text,
+  required final Color mutedText,
+  required final Color nullText,
+  required final Color selectionFill,
+  required final Color selectionBorder,
 
+  /// Backgrounds of cells with changes not written to the database yet.
+  required final Color modifiedFill,
+  required final Color insertedFill,
+  required final Color deletedFill,
+  final double rowHeight = 28,
+  final double headerHeight = 32,
+  final double cellPadding = 8,
+  final double fontSize = 13,
+  final String? fontFamily,
+
+  /// The height of the font's capitals, in logical pixels; null while it is
+  /// unknown (`CapHeights`).
+  final double? capHeight,
+}) {
   /// Colors from [theme]; [fontSize], [rowHeight] and [capHeight] in
   /// logical pixels, [fontFamily] null for Flutter's default.
   /// A row is never lower than a line of [fontSize] needs, and the header
   /// fits one line: a column's name and type side by side.
-  factory GridStyle.fromTheme(
+  factory fromTheme(
     ThemeData theme, {
     double fontSize = 13,
     double rowHeight = 28,
@@ -75,22 +78,6 @@ class GridStyle {
   static double minRowHeight(double fontSize) =>
       (fontSize * 1.4).ceilToDouble() + 2;
 
-  final Color background;
-  final Color alternateRow;
-  final Color header;
-  final Color gutter;
-  final Color gridLine;
-  final Color text;
-  final Color mutedText;
-  final Color nullText;
-  final Color selectionFill;
-  final Color selectionBorder;
-
-  /// Backgrounds of cells with changes not written to the database yet.
-  final Color modifiedFill;
-  final Color insertedFill;
-  final Color deletedFill;
-
   /// The background of a cell with [change], wherever the cell is shown;
   /// null without one.
   Color? changeFill(CellChange change) => switch (change) {
@@ -99,16 +86,6 @@ class GridStyle {
     CellChange.inserted => insertedFill,
     CellChange.deleted => deletedFill,
   };
-
-  final double rowHeight;
-  final double headerHeight;
-  final double cellPadding;
-  final double fontSize;
-  final String? fontFamily;
-
-  /// The height of the font's capitals, in logical pixels; null while it is
-  /// unknown (`CapHeights`).
-  final double? capHeight;
 
   /// From a row's top to the top of a line of its text, [lineHeight] high
   /// with its baseline [baseline] below its top, in logical pixels. The

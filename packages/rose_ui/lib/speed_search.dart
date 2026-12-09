@@ -63,12 +63,11 @@ TextSpan highlightMatches(
 }
 
 /// The query typed into a list, shown over it with the number of matches.
-class SpeedSearchBar extends StatelessWidget {
-  const SpeedSearchBar({super.key, required this.query, required this.matches});
-
-  final String query;
-  final int matches;
-
+class const SpeedSearchBar({
+  super.key,
+  required final String query,
+  required final int matches,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

@@ -18,7 +18,7 @@ String ownerTabOf(String id) => id.split(panelSeparator).first;
 /// and keep themselves alive here until [TabLifetimes.release].
 final tabLifetimesProvider = Provider<TabLifetimes>((_) => TabLifetimes());
 
-class TabLifetimes {
+class TabLifetimes() {
   final _links = <String, Set<KeepAliveLink>>{};
 
   void _keep(String tabId, Ref ref) {

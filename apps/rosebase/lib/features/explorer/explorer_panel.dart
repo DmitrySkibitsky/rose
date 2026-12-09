@@ -31,17 +31,17 @@ import 'server_source_dialog.dart';
 
 /// The database tree: saved data sources, their tables and views, and
 /// each table's columns and indexes, loaded as nodes are expanded.
-class ExplorerPanel extends ConsumerStatefulWidget {
-  const ExplorerPanel({super.key, required this.onOpenFile});
+class const ExplorerPanel({
+  super.key,
 
   /// Asks for a database file to add (Ctrl+O).
-  final VoidCallback onOpenFile;
-
+  required final VoidCallback onOpenFile,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ExplorerPanel> createState() => _ExplorerPanelState();
 }
 
-class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
+class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   final Set<String> _expanded = {};
   String? _selected;
 
@@ -855,17 +855,11 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
 }
 
 /// "shown of all" schemas next to a data source; a click opens the picker.
-class _SchemaCount extends StatelessWidget {
-  const _SchemaCount({
-    required this.profile,
-    required this.shown,
-    required this.choices,
-  });
-
-  final ConnectionProfile profile;
-  final int shown;
-  final List<String> choices;
-
+class const _SchemaCount({
+  required final ConnectionProfile profile,
+  required final int shown,
+  required final List<String> choices,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -900,13 +894,13 @@ class _SchemaCount extends StatelessWidget {
 }
 
 /// An item of a context menu.
-abstract interface class _MenuAction {
+abstract interface class _MenuAction() {
   String label(AppLocalizations l);
 
   IconData get icon;
 }
 
-enum _ProfileAction implements _MenuAction {
+enum _ProfileAction() implements _MenuAction {
   console,
   refresh,
   edit,
@@ -933,17 +927,14 @@ enum _ProfileAction implements _MenuAction {
 }
 
 /// An item of a table's or a view's menu.
-sealed class _ObjectMenuAction implements _MenuAction {}
+sealed class _ObjectMenuAction() implements _MenuAction {}
 
 /// An item of a column's or an index's menu.
-sealed class _ItemMenuAction implements _MenuAction {}
+sealed class _ItemMenuAction() implements _MenuAction {}
 
 /// Adds an item of [kind] in the table's structure tab.
-final class _NewItemAction implements _ObjectMenuAction, _ItemMenuAction {
-  const _NewItemAction(this.kind);
-
-  final StructureKind kind;
-
+final class const _NewItemAction(final StructureKind kind)
+    implements _ObjectMenuAction, _ItemMenuAction {
   @override
   String label(AppLocalizations l) => structureKindLabel(l, kind);
 
@@ -952,7 +943,7 @@ final class _NewItemAction implements _ObjectMenuAction, _ItemMenuAction {
 }
 
 /// What of an item goes to the clipboard.
-enum _CopyAction implements _ObjectMenuAction, _ItemMenuAction {
+enum _CopyAction() implements _ObjectMenuAction, _ItemMenuAction {
   name,
   qualifiedName,
   ddl;
@@ -972,7 +963,7 @@ enum _CopyAction implements _ObjectMenuAction, _ItemMenuAction {
   };
 }
 
-enum _SchemaAction implements _MenuAction {
+enum _SchemaAction() implements _MenuAction {
   refresh,
   copyName;
 
@@ -989,7 +980,7 @@ enum _SchemaAction implements _MenuAction {
   };
 }
 
-enum _ObjectAction implements _ObjectMenuAction {
+enum _ObjectAction() implements _ObjectMenuAction {
   data,
   modify,
   rename,
@@ -1022,7 +1013,7 @@ enum _ObjectAction implements _ObjectMenuAction {
   };
 }
 
-enum _ItemAction implements _ItemMenuAction {
+enum _ItemAction() implements _ItemMenuAction {
   modifyColumn,
   modifyIndex,
   rename,

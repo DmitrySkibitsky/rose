@@ -23,17 +23,16 @@ Future<void> showServerSourceDialog(
   builder: (_) => ServerSourceDialog(driver: driver, existing: existing),
 );
 
-class ServerSourceDialog extends ConsumerStatefulWidget {
-  const ServerSourceDialog({super.key, required this.driver, this.existing});
-
-  final DriverKind driver;
-  final ConnectionProfile? existing;
-
+class const ServerSourceDialog({
+  super.key,
+  required final DriverKind driver,
+  final ConnectionProfile? existing,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ServerSourceDialog> createState() => _ServerSourceDialogState();
 }
 
-class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
+class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
   DriverKind get _driver => widget.driver;
 
   late final _name = TextEditingController(text: widget.existing?.name);

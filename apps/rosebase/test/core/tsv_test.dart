@@ -2,11 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/core/tsv.dart';
 
-class _Grid implements TableData {
-  _Grid(this.cells);
-
-  final List<List<String?>> cells;
-
+class _Grid(final List<List<String?>> cells) implements TableData {
   @override
   int get rowCount => cells.length;
 

@@ -7,9 +7,9 @@ import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/storage/app_database.dart';
 import 'package:rosebase/storage/secret_store.dart';
 
-class _MockSecretStore extends Mock implements SecretStore {}
+class _MockSecretStore() extends Mock implements SecretStore {}
 
-class _KeyringUnavailable implements Exception {}
+class _KeyringUnavailable() implements Exception {}
 
 void main() {
   late AppDatabase db;

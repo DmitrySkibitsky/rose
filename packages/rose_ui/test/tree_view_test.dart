@@ -7,15 +7,13 @@ import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/tree_view.dart';
 
 /// A node of the test tree: [children] null for a leaf.
-class _Item {
-  const _Item(this.label, [this.children, this.openable = false]);
-
-  final String label;
-  final List<_Item>? children;
+class const _Item(
+  final String label, [
+  final List<_Item>? children,
 
   /// Has an action of its own for a double click or Enter.
-  final bool openable;
-}
+  final bool openable = false,
+]) {}
 
 const _items = [
   _Item('db', [

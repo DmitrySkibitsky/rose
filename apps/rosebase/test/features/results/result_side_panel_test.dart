@@ -12,11 +12,7 @@ import 'package:rosebase/grid/temporal_picker.dart';
 
 /// [columns] columns named `c0`…, row r of column c holds `r:c`; the
 /// last column is null.
-class _Table implements TableData {
-  _Table(this.columnCount);
-
-  final int columnCount;
-
+class _Table(final int columnCount) implements TableData {
   @override
   int get rowCount => 3;
 
@@ -34,7 +30,7 @@ class _Table implements TableData {
 }
 
 /// One row: a JSON object, text that only starts like one, plain text.
-class _Values implements TableData {
+class _Values() implements TableData {
   static const values = ['{"a":"b","n":1}', '{not json', 'plain'];
 
   @override

@@ -5,7 +5,11 @@ import 'keymap.dart';
 
 /// The commands every app of the family has; an app lists them before its
 /// own in its [Keymap].
-enum CommonCommand implements CommandSpec {
+enum CommonCommand(
+  @override final CommandScope scope,
+  @override final List<KeyCombo> defaults,
+  @override final Intent intent,
+) implements CommandSpec {
   closeTab(ShellScope.workspace, [
     KeyCombo(ShortcutKey.f4, control: true),
     KeyCombo(ShortcutKey.w, control: true),
@@ -39,42 +43,19 @@ enum CommonCommand implements CommandSpec {
   showContextMenu(ShellScope.workspace, [
     KeyCombo(ShortcutKey.f10, shift: true),
     KeyCombo(ShortcutKey.contextMenu),
-  ], ShowContextMenuIntent());
-
-  const CommonCommand(this.scope, this.defaults, this.intent);
-
-  @override
-  final CommandScope scope;
-  @override
-  final List<KeyCombo> defaults;
-  @override
-  final Intent intent;
+  ], ShowContextMenuIntent()),
 }
 
-class CloseTabIntent extends Intent {
-  const CloseTabIntent();
-}
+class const CloseTabIntent() extends Intent;
 
-class ReopenClosedTabIntent extends Intent {
-  const ReopenClosedTabIntent();
-}
+class const ReopenClosedTabIntent() extends Intent;
 
-class NextTabIntent extends Intent {
-  const NextTabIntent();
-}
+class const NextTabIntent() extends Intent;
 
-class PreviousTabIntent extends Intent {
-  const PreviousTabIntent();
-}
+class const PreviousTabIntent() extends Intent;
 
-class OpenSettingsIntent extends Intent {
-  const OpenSettingsIntent();
-}
+class const OpenSettingsIntent() extends Intent;
 
 /// Makes the whole interface larger (`+1`), smaller (`-1`) or resets it
 /// (`0`).
-class ZoomIntent extends Intent {
-  const ZoomIntent(this.direction);
-
-  final int direction;
-}
+class const ZoomIntent(final int direction) extends Intent {}

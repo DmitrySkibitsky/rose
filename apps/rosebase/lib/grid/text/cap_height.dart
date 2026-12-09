@@ -9,7 +9,7 @@ import 'dart:ui' as ui;
 /// the grid uses, as the glyph atlas draws it: hinting moves the top of
 /// small capitals by a pixel or more from what the font's outlines say.
 /// Drawing takes a frame or two: until then [of] returns null.
-abstract final class CapHeights {
+abstract final class CapHeights() {
   static final _heights = <_Key, double?>{};
   static final _measuring = <_Key, Future<double?>>{};
 

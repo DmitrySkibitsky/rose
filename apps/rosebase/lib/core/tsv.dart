@@ -3,23 +3,16 @@ import 'dart:math' as math;
 import 'table_data.dart';
 
 /// Text copied from a table range, and how much of the range it covers.
-class TsvCopy {
-  const TsvCopy({
-    required this.text,
-    required this.rows,
-    required this.columns,
-    required this.requestedRows,
-  });
-
-  final String text;
+class const TsvCopy({
+  required final String text,
 
   /// Rows and columns in [text] (without the header line).
-  final int rows;
-  final int columns;
+  required final int rows,
+  required final int columns,
 
   /// Rows in the requested range; more than [rows] when it was cut.
-  final int requestedRows;
-
+  required final int requestedRows,
+}) {
   bool get truncated => rows < requestedRows;
 }
 

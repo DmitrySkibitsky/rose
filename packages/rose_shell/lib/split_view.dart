@@ -7,45 +7,33 @@ import 'pane_sizes.dart';
 /// A [SplitLayout] whose fixed pane keeps its size as [pane]'s: saved when
 /// a drag ends, and taken by every split view of that pane
 /// (`docs/architecture/003-state.md#pane-sizes`).
-class SplitView extends ConsumerWidget {
-  const SplitView({
-    super.key,
-    required this.pane,
-    required this.axis,
-    required this.first,
-    required this.second,
-    required this.initialSize,
-    this.fixedSecond = false,
-    this.minSize = 120,
-    this.minRestSize = 120,
-    this.hiddenSize,
-  });
-
-  final PaneSpec pane;
+class const SplitView({
+  super.key,
+  required final PaneSpec pane,
 
   /// See [SplitLayout.axis].
-  final Axis axis;
-  final Widget first;
-  final Widget second;
-
-  /// The second pane keeps its size instead of the first.
-  final bool fixedSecond;
+  required final Axis axis,
+  required final Widget first,
+  required final Widget second,
 
   /// Size of the fixed pane while [pane] has no saved size.
-  final double initialSize;
+  required final double initialSize,
+
+  /// The second pane keeps its size instead of the first.
+  final bool fixedSecond = false,
 
   /// Smallest size of the fixed pane.
-  final double minSize;
+  final double minSize = 120,
 
   /// Smallest size of the other pane.
-  final double minRestSize;
+  final double minRestSize = 120,
 
   /// How much of the fixed pane stays in sight while [pane] is hidden
   /// (`paneHiddenProvider`) or folded in a narrow window
   /// ([PaneSpec.foldsBelow]), in logical pixels; null for a pane that can be
   /// neither.
-  final double? hiddenSize;
-
+  final double? hiddenSize,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final folds = hiddenSize != null && pane.foldsIn(context);

@@ -1,11 +1,9 @@
-enum SortDirection {
+enum SortDirection(
+  /// How ORDER BY writes it.
+  final String keyword,
+) {
   ascending('ASC'),
   descending('DESC');
-
-  const SortDirection(this.keyword);
-
-  /// How ORDER BY writes it.
-  final String keyword;
 
   /// The direction a click on a column's sort icon goes to from [current]:
   /// ascending, descending, then not sorted.

@@ -6,38 +6,27 @@ import 'package:sqlite3/sqlite3.dart';
 import '../drivers/connection_profile.dart';
 
 /// A query run from a console.
-class HistoryEntry {
-  const HistoryEntry({
-    required this.profileId,
-    required this.sql,
-    required this.executedAt,
-    this.tabId,
-    this.schema,
-    this.duration,
-    this.rows,
-    this.error,
-  });
-
-  final String profileId;
+class const HistoryEntry({
+  required final String profileId,
+  required final String sql,
+  required final DateTime executedAt,
 
   /// The console it ran in; it keeps its id between sessions, so a console
   /// opened again shows its own queries. Null for queries saved before
   /// entries knew their console.
-  final String? tabId;
+  final String? tabId,
 
   /// The schema it ran in; null for a database without schemas, and for
   /// queries saved before entries knew theirs.
-  final String? schema;
-  final String sql;
-  final DateTime executedAt;
-  final Duration? duration;
+  final String? schema,
+  final Duration? duration,
 
   /// Rows returned (or changed), when it succeeded.
-  final int? rows;
-  final String? error;
-}
+  final int? rows,
+  final String? error,
+}) {}
 
-enum SessionTabKind {
+enum SessionTabKind() {
   console,
   table,
   settings,
@@ -52,32 +41,21 @@ enum SessionTabKind {
 /// A tab left open, to open again in the next session. A console's text is
 /// saved apart from it ([AppDatabase.saveConsoleDraft]), as it changes on
 /// every key.
-class SessionTab {
-  const SessionTab({
-    required this.id,
-    required this.kind,
-    this.profileId,
-    this.number,
-    this.table,
-    this.schema,
-    this.target,
-    this.pinned = false,
-  });
-
-  final String id;
-  final SessionTabKind kind;
-  final String? profileId;
+class const SessionTab({
+  required final String id,
+  required final SessionTabKind kind,
+  final String? profileId,
 
   /// A console's number among those on its profile.
-  final int? number;
-  final String? table;
-  final String? schema;
+  final int? number,
+  final String? table,
+  final String? schema,
 
   /// What a structure tab was opened for in its table, as
   /// `kind:name`; null for the table.
-  final String? target;
-  final bool pinned;
-}
+  final String? target,
+  final bool pinned = false,
+}) {}
 
 /// A console's text and selection, as character offsets in `sql`.
 typedef ConsoleDraft = ({String sql, int selectionStart, int selectionEnd});
@@ -86,13 +64,12 @@ typedef ConsoleDraft = ({String sql, int selectionStart, int selectionEnd});
 /// profiles, query history and what was open when the app closed.
 ///
 /// Query results never go here, and neither do passwords.
-class AppDatabase extends ShellDatabase {
-  AppDatabase._(super.database) : super(appMigrations: _migrations);
+class AppDatabase._(super.database) extends ShellDatabase {
+  this : super(appMigrations: _migrations);
 
-  factory AppDatabase.open(String path) =>
-      AppDatabase._(ShellDatabase.openFile(path));
+  factory open(String path) => AppDatabase._(ShellDatabase.openFile(path));
 
-  factory AppDatabase.inMemory() => AppDatabase._(sqlite3.openInMemory());
+  factory inMemory() => AppDatabase._(sqlite3.openInMemory());
 
   Database get _db => database;
 

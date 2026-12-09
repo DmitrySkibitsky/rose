@@ -64,12 +64,7 @@ void sqliteWorkerMain((SendPort, (String, bool)) message) {
   });
 }
 
-class _Worker {
-  _Worker(this.db, this.replies);
-
-  final Database db;
-  final SendPort replies;
-
+class _Worker(final Database db, final SendPort replies) {
   int current = -1;
   bool _cancelled = false;
 

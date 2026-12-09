@@ -15,16 +15,12 @@ import 'font_choice.dart';
 import 'keymap_settings.dart';
 
 /// The groups the settings page lists on its left.
-enum SettingsCategory {
+enum SettingsCategory(final IconData icon) {
   appearance(Icons.palette_outlined),
   tabs(Icons.tab_outlined),
   dataViews(Icons.grid_on_outlined),
   editor(Icons.code),
   keymap(Icons.keyboard_outlined);
-
-  const SettingsCategory(this.icon);
-
-  final IconData icon;
 
   String label(AppLocalizations l) => switch (this) {
     appearance => l.settingsCategoryAppearance,
@@ -36,35 +32,25 @@ enum SettingsCategory {
 }
 
 /// One setting as the settings page shows and finds it, in one language.
-class SettingEntry {
-  const SettingEntry({
-    required this.category,
-    required this.title,
-    required this.description,
-    required this.options,
-    required this.keywords,
-    required this.control,
-    this.command,
-  });
-
-  final SettingsCategory category;
-  final String title;
-  final String description;
+class const SettingEntry({
+  required final SettingsCategory category,
+  required final String title,
+  required final String description,
 
   /// The values the control offers, as it shows them: a search for "dark"
   /// finds the theme.
-  final List<String> options;
+  required final List<String> options,
 
   /// Words that find the setting without being shown: "zoom" finds the
   /// interface scale.
-  final List<String> keywords;
+  required final List<String> keywords,
 
   /// Shows the setting's value and saves a changed one.
-  final Widget Function(WidgetRef ref) control;
+  required final Widget Function(WidgetRef ref) control,
 
   /// The command whose shortcuts the entry edits.
-  final CommandSpec? command;
-
+  final CommandSpec? command,
+}) {
   /// Whether every word of [query] occurs in the category, title,
   /// description, options or keywords of this entry or of [alsoIn] (the
   /// same setting in another language), ignoring case. An empty query
@@ -437,17 +423,11 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
 ];
 
 /// A [FontChoice] that names the family the system's stands for.
-class _FontSetting extends ConsumerWidget {
-  const _FontSetting({
-    required this.value,
-    required this.system,
-    required this.onChanged,
-  });
-
-  final String? value;
-  final String? Function(SystemFonts fonts) system;
-  final ValueChanged<String?> onChanged;
-
+class const _FontSetting({
+  required final String? value,
+  required final String? Function(SystemFonts fonts) system,
+  required final ValueChanged<String?> onChanged,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => FontChoice(
     value: value,
@@ -469,17 +449,11 @@ String _placementLabel(AppLocalizations l, TabPlacement placement) =>
     };
 
 /// The colour schemes for [brightness], each with a sample of its colours.
-class _ColorThemeChoice extends StatelessWidget {
-  const _ColorThemeChoice({
-    required this.brightness,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final Brightness brightness;
-  final ColorTheme value;
-  final ValueChanged<ColorTheme> onChanged;
-
+class const _ColorThemeChoice({
+  required final Brightness brightness,
+  required final ColorTheme value,
+  required final ValueChanged<ColorTheme> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SelectBox<ColorTheme>(
     value: value,
@@ -492,11 +466,7 @@ class _ColorThemeChoice extends StatelessWidget {
 }
 
 /// A scheme's background with dots of its accent and syntax colours.
-class _PaletteSample extends StatelessWidget {
-  const _PaletteSample(this.palette);
-
-  final Palette palette;
-
+class const _PaletteSample(final Palette palette) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
@@ -525,17 +495,11 @@ class _PaletteSample extends StatelessWidget {
   );
 }
 
-class _NumberChoice extends StatelessWidget {
-  const _NumberChoice({
-    required this.value,
-    required this.values,
-    required this.onChanged,
-  });
-
-  final double value;
-  final List<double> values;
-  final ValueChanged<double> onChanged;
-
+class const _NumberChoice({
+  required final double value,
+  required final List<double> values,
+  required final ValueChanged<double> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SelectBox<double>(
     value: values.contains(value) ? value : null,

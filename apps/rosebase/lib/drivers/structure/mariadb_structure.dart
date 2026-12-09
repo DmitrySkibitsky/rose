@@ -2,9 +2,7 @@ import '../sql_dialect.dart';
 import 'structure_dialect.dart';
 import 'table_structure.dart';
 
-class MariaDbStructure extends StructureDialect {
-  const MariaDbStructure();
-
+class const MariaDbStructure() extends StructureDialect {
   @override
   SqlDialect get sql => const MariaDbDialect();
 

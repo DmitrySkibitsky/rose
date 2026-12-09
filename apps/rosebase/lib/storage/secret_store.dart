@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:dbus/dbus.dart';
 
 /// Passwords and other secrets, kept outside the app database.
-abstract interface class SecretStore {
+abstract interface class SecretStore() {
   Future<String?> read(String key);
 
   /// Saves [value] under [key]; [label] is what keyring managers show.
@@ -14,12 +14,10 @@ abstract interface class SecretStore {
 }
 
 /// The user closed the keyring's unlock prompt without unlocking it.
-class KeyringDismissed implements Exception {
-  const KeyringDismissed();
-}
+class const KeyringDismissed() implements Exception;
 
 /// Secrets in memory, for tests and for systems without a keyring.
-class MemorySecretStore implements SecretStore {
+class MemorySecretStore() implements SecretStore {
   final Map<String, String> _values = {};
 
   @override
@@ -37,9 +35,8 @@ class MemorySecretStore implements SecretStore {
 /// (gnome-keyring, KWallet), spoken directly so no native library is
 /// needed. Items are found by the attributes `application=rosebase` and
 /// `key=<key>`; a locked keyring asks the user to unlock it.
-class SecretServiceStore implements SecretStore {
-  SecretServiceStore([DBusClient? client])
-    : _client = client ?? DBusClient.session();
+class SecretServiceStore([DBusClient? client]) implements SecretStore {
+  this : _client = client ?? DBusClient.session();
 
   static const _busName = 'org.freedesktop.secrets';
   static const _serviceInterface = 'org.freedesktop.Secret.Service';

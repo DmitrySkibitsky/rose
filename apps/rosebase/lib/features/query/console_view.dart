@@ -33,23 +33,23 @@ import 'schema_completion.dart';
 
 /// A query console: an SQL editor over the result, in a tab of its own or
 /// [embedded] in a panel of a table tab.
-class ConsoleView extends ConsumerStatefulWidget {
-  const ConsoleView({super.key, required this.tab, this.embedded = false});
+class const ConsoleView({
+  super.key,
 
   /// For an embedded console, a tab that is not in the workspace: its id
   /// is a panel's ([panelQueryTabId]).
-  final ConsoleTab tab;
+  required final ConsoleTab tab,
 
   /// In a panel of the tab that shows it: it connects and takes the
   /// keyboard when it is built, and its history is the tab's, shown by the
   /// tab.
-  final bool embedded;
-
+  final bool embedded = false,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ConsoleView> createState() => _ConsoleViewState();
 }
 
-class _ConsoleViewState extends ConsumerState<ConsoleView> {
+class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   final CodeLineEditingController _editor = CodeLineEditingController();
   final FocusNode _editorFocus = FocusNode(debugLabel: 'SQL editor');
   final _historySearch = FocusNode(debugLabel: 'history search');
@@ -623,17 +623,11 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
 
 /// Picks the schema a console's queries run in, from all of the profile's,
 /// not only those the tree shows.
-class _SchemaSelect extends ConsumerWidget {
-  const _SchemaSelect({
-    required this.profile,
-    required this.schema,
-    required this.onChanged,
-  });
-
-  final ConnectionProfile profile;
-  final String? schema;
-  final ValueChanged<String>? onChanged;
-
+class const _SchemaSelect({
+  required final ConnectionProfile profile,
+  required final String? schema,
+  required final ValueChanged<String>? onChanged,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -672,4 +666,7 @@ class _SchemaSelect extends ConsumerWidget {
 }
 
 /// The tabs under a console's editor.
-enum ConsoleBottom { output, history }
+enum ConsoleBottom() {
+  output,
+  history,
+}

@@ -13,7 +13,7 @@ import 'ui_strings.dart';
 
 /// An item of a [showChoiceMenu] list.
 class Choice<T> {
-  const Choice(
+  const new(
     T value,
     this.label, {
     this.leading,
@@ -27,7 +27,7 @@ class Choice<T> {
 
   /// An item that is not picked itself but opens [children] beside it. A
   /// submenu holds no submenus.
-  const Choice.submenu(
+  const new submenu(
     this.label, {
     required this.children,
     this.leading,
@@ -120,7 +120,7 @@ Future<Choice<T>?> showChoiceMenu<T>(
 /// Sizes of the choice lists and of the completion lists built from
 /// [ChoicePanel] and [ChoiceRow], in logical pixels before the interface
 /// font scale.
-abstract final class ChoiceMetrics {
+abstract final class ChoiceMetrics() {
   static const gap = 4.0;
   static const itemHeight = 28.0;
   static const maxHeight = 360.0;
@@ -135,11 +135,8 @@ abstract final class ChoiceMetrics {
 }
 
 /// The frame of a list of choices.
-class ChoicePanel extends StatelessWidget {
-  const ChoicePanel({super.key, required this.child});
-
-  final Widget child;
-
+class const ChoicePanel({super.key, required final Widget child})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -158,42 +155,29 @@ class ChoicePanel extends StatelessWidget {
 
 /// One item of a list of choices: an optional tick, [leading], the label
 /// with the searched characters marked, and muted [detail].
-class ChoiceRow extends StatelessWidget {
-  const ChoiceRow({
-    super.key,
-    required this.label,
-    required this.highlighted,
-    required this.onTap,
-    this.marks = const [],
-    this.chosen,
-    this.leading,
-    this.detail,
-    this.labelStyle,
-    this.enabled = true,
-    this.submenu = false,
-  });
-
-  final String label;
-
-  /// Positions in [label] that the search matched.
-  final List<int> marks;
+class const ChoiceRow({
+  super.key,
+  required final String label,
 
   /// The item Enter picks.
-  final bool highlighted;
-  final VoidCallback onTap;
+  required final bool highlighted,
+  required final VoidCallback onTap,
+
+  /// Positions in [label] that the search matched.
+  final List<int> marks = const [],
 
   /// Ticked when true; null leaves out the tick's column.
-  final bool? chosen;
-  final Widget? leading;
-  final String? detail;
+  final bool? chosen,
+  final Widget? leading,
+  final String? detail,
 
   /// Merged into the label's style.
-  final TextStyle? labelStyle;
-  final bool enabled;
+  final TextStyle? labelStyle,
+  final bool enabled = true,
 
   /// Ends with an arrow: the item opens a submenu.
-  final bool submenu;
-
+  final bool submenu = false,
+}) extends StatelessWidget {
   static const _arrowSize = 16.0;
 
   static TextStyle? _label(BuildContext context) =>
@@ -306,19 +290,11 @@ class ChoiceRow extends StatelessWidget {
   }
 }
 
-class _ChoiceRoute<T> extends PopupRoute<Choice<T>> {
-  _ChoiceRoute({
-    required this.anchor,
-    required this.barrierLabel,
-    required this.builder,
-  });
-
-  final Rect anchor;
-  final Widget Function(BuildContext context, double room) builder;
-
-  @override
-  final String barrierLabel;
-
+class _ChoiceRoute<T>({
+  required final Rect anchor,
+  @override required final String barrierLabel,
+  required final Widget Function(BuildContext context, double room) builder,
+}) extends PopupRoute<Choice<T>> {
   @override
   Color? get barrierColor => null;
 
@@ -350,13 +326,11 @@ class _ChoiceRoute<T> extends PopupRoute<Choice<T>> {
 
 /// Under [anchor] or over it, starting at its left edge, moved left as far
 /// as the list would leave the screen.
-class _Placement extends SingleChildLayoutDelegate {
-  _Placement(this.anchor, {required this.gap, required this.downwards});
-
-  final Rect anchor;
-  final double gap;
-  final bool downwards;
-
+class _Placement(
+  final Rect anchor, {
+  required final double gap,
+  required final bool downwards,
+}) extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
       constraints.loosen();
@@ -380,12 +354,8 @@ class _Placement extends SingleChildLayoutDelegate {
 
 /// Beside the [row] that opens it, its first item level with the row: on
 /// the right, or on the left where the right has no room.
-class _SubmenuPlacement extends SingleChildLayoutDelegate {
-  _SubmenuPlacement(this.row, {required this.gap});
-
-  final Rect row;
-  final double gap;
-
+class _SubmenuPlacement(final Rect row, {required final double gap})
+    extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
       constraints.loosen().deflate(EdgeInsets.all(gap));
@@ -412,36 +382,25 @@ class _SubmenuPlacement extends SingleChildLayoutDelegate {
 
 /// A choice the list shows: with the positions the query marks in its
 /// label and, when the search found it in a submenu, that submenu.
-class _Shown<T> {
-  const _Shown(this.choice, {this.marks = const [], this.parent});
+class const _Shown<T>(
+  final Choice<T> choice, {
+  final List<int> marks = const [],
+  final Choice<T>? parent,
+}) {}
 
-  final Choice<T> choice;
-  final List<int> marks;
-  final Choice<T>? parent;
-}
-
-class _ChoiceList<T> extends StatefulWidget {
-  const _ChoiceList({
-    required this.choices,
-    required this.selected,
-    required this.anchorWidth,
-    required this.maxHeight,
-    this.searchHint,
-    this.emptyMessage,
-  });
-
-  final List<Choice<T>> choices;
-  final T? selected;
-  final double anchorWidth;
-  final double maxHeight;
-  final String? searchHint;
-  final String? emptyMessage;
-
+class const _ChoiceList<T>({
+  required final List<Choice<T>> choices,
+  required final T? selected,
+  required final double anchorWidth,
+  required final double maxHeight,
+  final String? searchHint,
+  final String? emptyMessage,
+}) extends StatefulWidget {
   @override
   State<_ChoiceList<T>> createState() => _ChoiceListState<T>();
 }
 
-class _ChoiceListState<T> extends State<_ChoiceList<T>> {
+class _ChoiceListState<T>() extends State<_ChoiceList<T>> {
   final _query = TextEditingController();
   final _scroll = GlidingScrollController();
 
@@ -871,28 +830,20 @@ class _ChoiceListState<T> extends State<_ChoiceList<T>> {
 
 /// A button that opens a [showChoiceMenu] under itself: an icon button
 /// when [icon] is given, otherwise [child] made clickable.
-class MenuButton<T> extends StatelessWidget {
-  const MenuButton({
-    super.key,
-    required this.choices,
-    required this.onSelected,
-    this.selected,
-    this.icon,
-    this.child,
-    this.tooltip,
-    this.enabled = true,
-    this.visualDensity,
-  }) : assert((icon == null) != (child == null));
+class const MenuButton<T>({
+  super.key,
 
   /// Built when the list opens, so it shows the current state.
-  final List<Choice<T>> Function() choices;
-  final ValueChanged<T> onSelected;
-  final T? selected;
-  final Widget? icon;
-  final Widget? child;
-  final String? tooltip;
-  final bool enabled;
-  final VisualDensity? visualDensity;
+  required final List<Choice<T>> Function() choices,
+  required final ValueChanged<T> onSelected,
+  final T? selected,
+  final Widget? icon,
+  final Widget? child,
+  final String? tooltip,
+  final bool enabled = true,
+  final VisualDensity? visualDensity,
+}) extends StatelessWidget {
+  this : assert((icon == null) != (child == null));
 
   Future<void> _open(BuildContext context) async {
     final choice = await showChoiceMenu(
@@ -930,20 +881,13 @@ class MenuButton<T> extends StatelessWidget {
 
 /// A form field whose value is picked from a [showChoiceMenu], framed and
 /// labelled like the text fields beside it.
-class SelectField<T> extends StatelessWidget {
-  const SelectField({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.choices,
-    required this.onChanged,
-  });
-
-  final String label;
-  final T value;
-  final List<Choice<T>> choices;
-  final ValueChanged<T> onChanged;
-
+class const SelectField<T>({
+  super.key,
+  required final String label,
+  required final T value,
+  required final List<Choice<T>> choices,
+  required final ValueChanged<T> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chosen = choices.where((c) => c.value == value).firstOrNull;

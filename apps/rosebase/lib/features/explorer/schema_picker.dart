@@ -34,26 +34,20 @@ Future<void> showSchemaPicker(
   );
 }
 
-class SchemaPicker extends ConsumerStatefulWidget {
-  const SchemaPicker({
-    super.key,
-    required this.profileId,
-    required this.choices,
-    required this.noun,
-  });
-
-  final String profileId;
-  final List<String> choices;
+class const SchemaPicker({
+  super.key,
+  required final String profileId,
+  required final List<String> choices,
 
   /// What the choices are called, for the headings
   /// ([DriverKind.schemaNoun]).
-  final SchemaNoun noun;
-
+  required final SchemaNoun noun,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<SchemaPicker> createState() => _SchemaPickerState();
 }
 
-class _SchemaPickerState extends ConsumerState<SchemaPicker> {
+class _SchemaPickerState() extends ConsumerState<SchemaPicker> {
   final _search = TextEditingController();
 
   /// The schemas shown when the picker opened, listed first. A schema
@@ -185,21 +179,14 @@ class _SchemaPickerState extends ConsumerState<SchemaPicker> {
   }
 }
 
-class _SchemaRow extends StatelessWidget {
-  const _SchemaRow({
-    required this.name,
-    required this.checked,
-    required this.isDefault,
-    required this.onChanged,
-  });
-
-  final String name;
-  final bool checked;
+class const _SchemaRow({
+  required final String name,
+  required final bool checked,
 
   /// The profile's default database: always shown, so it cannot be unticked.
-  final bool isDefault;
-  final ValueChanged<bool> onChanged;
-
+  required final bool isDefault,
+  required final ValueChanged<bool> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -242,11 +229,7 @@ class _SchemaRow extends StatelessWidget {
 }
 
 /// Places the picker under its anchor, inside the window.
-class _BelowAnchor extends SingleChildLayoutDelegate {
-  const _BelowAnchor(this.anchor);
-
-  final Rect anchor;
-
+class const _BelowAnchor(final Rect anchor) extends SingleChildLayoutDelegate {
   static const _width = 280.0;
   static const _maxHeight = 420.0;
   static const _margin = 8.0;

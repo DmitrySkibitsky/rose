@@ -15,7 +15,7 @@ import 'package:rosebase/drivers/worker/worker_protocol.dart';
 const _end = 'end';
 
 /// Collects what arrives at a port until [_end].
-class _Inbox {
+class _Inbox() {
   final _port = ReceivePort();
 
   SendPort get sendPort => _port.sendPort;

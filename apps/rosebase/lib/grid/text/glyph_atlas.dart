@@ -6,55 +6,40 @@ import 'text_measurer.dart';
 /// Placement of one rasterized glyph inside the atlas texture.
 ///
 /// All values are in physical pixels.
-class AtlasGlyph {
-  const AtlasGlyph({
-    required this.left,
-    required this.top,
-    required this.right,
-    required this.bottom,
-    required this.marginX,
-    required this.baseline,
-  });
-
-  final double left;
-  final double top;
-  final double right;
-  final double bottom;
+class const AtlasGlyph({
+  required final double left,
+  required final double top,
+  required final double right,
+  required final double bottom,
 
   /// Empty space between the sprite's left edge and the pen position.
-  final int marginX;
+  required final int marginX,
 
   /// Distance from the sprite's top edge to the glyph baseline.
-  final int baseline;
-}
+  required final int baseline,
+}) {}
 
 /// Metrics of a registered text style, in logical pixels.
-class GlyphStyleMetrics {
-  const GlyphStyleMetrics({required this.lineHeight, required this.baseline});
+class const GlyphStyleMetrics({
+  required final double lineHeight,
+  required final double baseline,
+}) {}
 
-  final double lineHeight;
-  final double baseline;
-}
+class _Style(
+  final ui.ParagraphStyle paragraphStyle,
+  final ui.TextStyle textStyle,
+  final double fontSize,
+  final GlyphStyleMetrics metrics,
+) {}
 
-class _Style {
-  _Style(this.paragraphStyle, this.textStyle, this.fontSize, this.metrics);
-
-  final ui.ParagraphStyle paragraphStyle;
-  final ui.TextStyle textStyle;
-  final double fontSize;
-  final GlyphStyleMetrics metrics;
-}
-
-class _Pending {
-  _Pending(this.paragraph, this.x, this.y, this.subpixel);
-
-  final ui.Paragraph paragraph;
+class _Pending(
+  final ui.Paragraph paragraph,
 
   /// Logical position where the paragraph is drawn inside the atlas.
-  final double x;
-  final double y;
-  final double subpixel;
-}
+  final double x,
+  final double y,
+  final double subpixel,
+) {}
 
 /// A texture with pre-rendered glyphs, shared by all grid cells.
 ///
@@ -72,19 +57,12 @@ class _Pending {
 /// copying the previous one and adding new glyphs, so cached cell layouts
 /// stay valid. When the texture is full, [glyph] returns null and callers
 /// fall back to regular paragraphs.
-class GlyphAtlas {
-  GlyphAtlas({
-    required this.devicePixelRatio,
-    this.subpixelBins = 4,
-    this.width = 2048,
-    this.maxHeight = 4096,
-  });
-
-  final double devicePixelRatio;
-  final int subpixelBins;
-  final int width;
-  final int maxHeight;
-
+class GlyphAtlas({
+  required final double devicePixelRatio,
+  final int subpixelBins = 4,
+  final int width = 2048,
+  final int maxHeight = 4096,
+}) {
   final List<_Style> _styles = [];
   final Map<int, AtlasGlyph> _glyphs = {};
   final Map<int, double> _advances = {};

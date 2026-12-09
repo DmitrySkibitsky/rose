@@ -12,10 +12,9 @@ final sessionWriterProvider = Provider<SessionWriter>((ref) {
   return writer;
 });
 
-class SessionWriter {
-  SessionWriter({this.delay = const Duration(milliseconds: 500)});
-
-  final Duration delay;
+class SessionWriter({
+  final Duration delay = const Duration(milliseconds: 500),
+}) {
   final _pending = <Object, void Function()>{};
   Timer? _timer;
 

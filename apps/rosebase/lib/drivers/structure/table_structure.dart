@@ -8,11 +8,18 @@
 library;
 
 /// The kinds of items a table holds, in the order the editor lists them.
-enum StructureKind { column, key, foreignKey, tableIndex, check, trigger }
+enum StructureKind() {
+  column,
+  key,
+  foreignKey,
+  tableIndex,
+  check,
+  trigger,
+}
 
 /// What fills a column: what is written into it, or an expression of the
 /// row's other columns.
-enum ColumnGeneration {
+enum ColumnGeneration() {
   none,
 
   /// Computed when read.
@@ -24,16 +31,12 @@ enum ColumnGeneration {
 
 /// What a foreign key does to the referencing rows when the referenced
 /// row changes or goes.
-enum ReferenceAction {
+enum ReferenceAction(final String sql) {
   noAction('NO ACTION'),
   restrict('RESTRICT'),
   cascade('CASCADE'),
   setNull('SET NULL'),
   setDefault('SET DEFAULT');
-
-  const ReferenceAction(this.sql);
-
-  final String sql;
 
   /// The action [text] names, as catalogs report it; [noAction] for none.
   static ReferenceAction parse(String? text) {
@@ -42,36 +45,26 @@ enum ReferenceAction {
   }
 }
 
-enum TriggerTiming {
+enum TriggerTiming(final String sql) {
   before('BEFORE'),
-  after('AFTER');
-
-  const TriggerTiming(this.sql);
-
-  final String sql;
+  after('AFTER'),
 }
 
-enum TriggerEvent {
+enum TriggerEvent(final String sql) {
   insert('INSERT'),
   update('UPDATE'),
-  delete('DELETE');
-
-  const TriggerEvent(this.sql);
-
-  final String sql;
+  delete('DELETE'),
 }
 
 /// An item of a table: a column, a key, a foreign key, an index, a check or
 /// a trigger.
-sealed class StructureItem {
-  const StructureItem({required this.name, this.origin});
-
+sealed class const StructureItem({
   /// Empty for an unnamed constraint.
-  final String name;
+  required final String name,
 
   /// The item's number in the structure as read, null for one added since.
-  final int? origin;
-
+  final int? origin,
+}) {
   StructureKind get kind;
 
   StructureItem withOrigin(int? origin);
@@ -82,45 +75,34 @@ sealed class StructureItem {
   bool sameDefinition(StructureItem other);
 }
 
-final class ColumnDef extends StructureItem {
-  const ColumnDef({
-    required super.name,
-    super.origin,
-    this.type = '',
-    this.notNull = false,
-    this.expression,
-    this.generation = ColumnGeneration.none,
-    this.autoIncrement = false,
-    this.comment = '',
-    this.collation = '',
-    this.onUpdate = '',
-    this.hidden = false,
-  });
+final class const ColumnDef({
+  required super.name,
+  super.origin,
 
   /// The type as written in a definition, e.g. `varchar(255)`; empty for
   /// none (SQLite allows it).
-  final String type;
-  final bool notNull;
+  final String type = '',
+  final bool notNull = false,
 
   /// The default value as SQL, or the expression of a generated column;
   /// null for none.
-  final String? expression;
-  final ColumnGeneration generation;
+  final String? expression,
+  final ColumnGeneration generation = ColumnGeneration.none,
 
   /// AUTO_INCREMENT, an identity column, or SQLite's AUTOINCREMENT.
-  final bool autoIncrement;
-  final String comment;
+  final bool autoIncrement = false,
+  final String comment = '',
 
   /// Empty for the type's or the table's default.
-  final String collation;
+  final String collation = '',
 
   /// What the column is set to when its row is updated (MariaDB's
   /// `ON UPDATE`); empty for nothing.
-  final String onUpdate;
+  final String onUpdate = '',
 
   /// Left out of `SELECT *` (MariaDB's `INVISIBLE`).
-  final bool hidden;
-
+  final bool hidden = false,
+}) extends StructureItem {
   bool get isGenerated => generation != ColumnGeneration.none;
 
   @override
@@ -190,17 +172,12 @@ final class ColumnDef extends StructureItem {
 }
 
 /// A primary key or a unique constraint.
-final class KeyDef extends StructureItem {
-  const KeyDef({
-    required super.name,
-    super.origin,
-    this.columns = const [],
-    this.primary = false,
-  });
-
-  final List<String> columns;
-  final bool primary;
-
+final class const KeyDef({
+  required super.name,
+  super.origin,
+  final List<String> columns = const [],
+  final bool primary = false,
+}) extends StructureItem {
   @override
   StructureKind get kind => StructureKind.key;
 
@@ -230,27 +207,18 @@ final class KeyDef extends StructureItem {
   String toString() => '${primary ? 'primary' : 'unique'} key $name $columns';
 }
 
-final class ForeignKeyDef extends StructureItem {
-  const ForeignKeyDef({
-    required super.name,
-    super.origin,
-    this.columns = const [],
-    this.targetSchema,
-    this.targetTable = '',
-    this.targetColumns = const [],
-    this.onUpdate = ReferenceAction.noAction,
-    this.onDelete = ReferenceAction.noAction,
-  });
-
-  final List<String> columns;
+final class const ForeignKeyDef({
+  required super.name,
+  super.origin,
+  final List<String> columns = const [],
 
   /// Null for the table's own schema.
-  final String? targetSchema;
-  final String targetTable;
-  final List<String> targetColumns;
-  final ReferenceAction onUpdate;
-  final ReferenceAction onDelete;
-
+  final String? targetSchema,
+  final String targetTable = '',
+  final List<String> targetColumns = const [],
+  final ReferenceAction onUpdate = ReferenceAction.noAction,
+  final ReferenceAction onDelete = ReferenceAction.noAction,
+}) extends StructureItem {
   @override
   StructureKind get kind => StructureKind.foreignKey;
 
@@ -304,25 +272,20 @@ final class ForeignKeyDef extends StructureItem {
       'foreign key $name $columns -> $targetTable $targetColumns';
 }
 
-final class IndexDef extends StructureItem {
-  const IndexDef({
-    required super.name,
-    super.origin,
-    this.columns = const [],
-    this.unique = false,
-    this.definition,
-  });
+final class const IndexDef({
+  required super.name,
+  super.origin,
 
   /// Column names; an expression is kept in parentheses, as SQL.
-  final List<String> columns;
-  final bool unique;
+  final List<String> columns = const [],
+  final bool unique = false,
 
   /// The statement that created the index as read, for what [columns] and
   /// [unique] do not say (a partial index's WHERE, the method): it is
   /// written again as it is while the index is unchanged. Null for an
   /// index added or changed in the editor.
-  final String? definition;
-
+  final String? definition,
+}) extends StructureItem {
   @override
   StructureKind get kind => StructureKind.tableIndex;
 
@@ -373,11 +336,11 @@ final class IndexDef extends StructureItem {
   String toString() => '${unique ? 'unique ' : ''}index $name $columns';
 }
 
-final class CheckDef extends StructureItem {
-  const CheckDef({required super.name, super.origin, this.expression = ''});
-
-  final String expression;
-
+final class const CheckDef({
+  required super.name,
+  super.origin,
+  final String expression = '',
+}) extends StructureItem {
   @override
   StructureKind get kind => StructureKind.check;
 
@@ -402,38 +365,29 @@ final class CheckDef extends StructureItem {
   String toString() => 'check $name ($expression)';
 }
 
-final class TriggerDef extends StructureItem {
-  const TriggerDef({
-    required super.name,
-    super.origin,
-    this.timing = TriggerTiming.before,
-    this.events = const {TriggerEvent.insert},
-    this.forEachRow = true,
-    this.condition = '',
-    this.body = '',
-    this.definition,
-  });
-
-  final TriggerTiming timing;
-  final Set<TriggerEvent> events;
+final class const TriggerDef({
+  required super.name,
+  super.origin,
+  final TriggerTiming timing = TriggerTiming.before,
+  final Set<TriggerEvent> events = const {TriggerEvent.insert},
 
   /// Fires once per row rather than once per statement.
-  final bool forEachRow;
+  final bool forEachRow = true,
 
   /// The WHEN condition, empty for none.
-  final String condition;
+  final String condition = '',
 
   /// What the trigger does, in the database's own syntax: a SQLite
   /// `BEGIN … END` block, a MariaDB statement, a PostgreSQL
   /// `EXECUTE FUNCTION …`.
-  final String body;
+  final String body = '',
 
   /// The statement that created the trigger as read, for what the fields
   /// do not say (SQLite's `UPDATE OF` columns): it is written again as it
   /// is while the trigger is unchanged. Null for a trigger added or
   /// changed in the editor.
-  final String? definition;
-
+  final String? definition,
+}) extends StructureItem {
   @override
   StructureKind get kind => StructureKind.trigger;
 
@@ -494,47 +448,30 @@ final class TriggerDef extends StructureItem {
   String toString() => 'trigger $name';
 }
 
-class TableStructure {
-  const TableStructure({
-    required this.name,
-    this.schema,
-    this.comment = '',
-    this.engine = '',
-    this.collation = '',
-    this.autoIncrement,
-    this.options = '',
-    this.columns = const [],
-    this.keys = const [],
-    this.foreignKeys = const [],
-    this.indexes = const [],
-    this.checks = const [],
-    this.triggers = const [],
-  });
-
-  final String name;
-  final String? schema;
-  final String comment;
+class const TableStructure({
+  required final String name,
+  final String? schema,
+  final String comment = '',
 
   /// MariaDB's storage engine; empty elsewhere.
-  final String engine;
+  final String engine = '',
 
   /// The table's default collation (MariaDB); empty for the database's.
-  final String collation;
+  final String collation = '',
 
   /// The next AUTO_INCREMENT value (MariaDB); null when not known.
-  final int? autoIncrement;
+  final int? autoIncrement,
 
   /// What follows the column list in SQLite's CREATE TABLE, such as
   /// `WITHOUT ROWID` or `STRICT`; kept as it is when the table is rebuilt.
-  final String options;
-
-  final List<ColumnDef> columns;
-  final List<KeyDef> keys;
-  final List<ForeignKeyDef> foreignKeys;
-  final List<IndexDef> indexes;
-  final List<CheckDef> checks;
-  final List<TriggerDef> triggers;
-
+  final String options = '',
+  final List<ColumnDef> columns = const [],
+  final List<KeyDef> keys = const [],
+  final List<ForeignKeyDef> foreignKeys = const [],
+  final List<IndexDef> indexes = const [],
+  final List<CheckDef> checks = const [],
+  final List<TriggerDef> triggers = const [],
+}) {
   KeyDef? get primaryKey => keys.where((k) => k.primary).firstOrNull;
 
   /// The items of [kind], in order.

@@ -16,8 +16,9 @@ export 'mariadb_protocol.dart' show MariaDbTarget;
 /// The worker reads messages while a statement runs on the server, so
 /// cancelling needs nothing from this isolate: the worker asks the server
 /// to stop the statement.
-class MariaDbConnection extends WorkerConnection {
-  MariaDbConnection._(super.worker, this.name) {
+class MariaDbConnection._(super._worker, @override final String name)
+    extends WorkerConnection {
+  this {
     attach();
   }
 
@@ -32,9 +33,6 @@ class MariaDbConnection extends WorkerConnection {
       '${target.user}@${target.host}/${target.database ?? ''}',
     );
   }
-
-  @override
-  final String name;
 
   @override
   SqlDialect get dialect => const MariaDbDialect();

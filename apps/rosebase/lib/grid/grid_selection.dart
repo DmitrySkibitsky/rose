@@ -4,7 +4,7 @@ import 'dart:math' as math;
 typedef CellPosition = ({int row, int column});
 
 /// What a selection covers besides the rectangle between its corners.
-enum SelectionKind {
+enum SelectionKind() {
   /// The rectangle between [GridSelection.anchor] and [GridSelection.focus].
   cells,
 
@@ -22,13 +22,13 @@ enum SelectionKind {
 /// A rectangular selection: [anchor] stays where it started, [focus] is the
 /// current cell that moves with the keyboard or the mouse.
 class GridSelection {
-  const GridSelection({
+  const new({
     required this.anchor,
     required this.focus,
     this.kind = SelectionKind.cells,
   });
 
-  GridSelection.cell(CellPosition cell)
+  new cell(CellPosition cell)
     : anchor = cell,
       focus = cell,
       kind = SelectionKind.cells;
@@ -78,57 +78,31 @@ class GridSelection {
 }
 
 /// What is under a pointer in the grid.
-sealed class GridHit {
-  const GridHit();
-}
+sealed class const GridHit();
 
-class CellHit extends GridHit {
-  const CellHit(this.cell);
-  final CellPosition cell;
-}
+class const CellHit(final CellPosition cell) extends GridHit {}
 
 /// A row number in the gutter.
-class RowHeaderHit extends GridHit {
-  const RowHeaderHit(this.row);
-  final int row;
-}
+class const RowHeaderHit(final int row) extends GridHit {}
 
 /// A column header, away from its edges.
-class ColumnHeaderHit extends GridHit {
-  const ColumnHeaderHit(this.column);
-  final int column;
-}
+class const ColumnHeaderHit(final int column) extends GridHit {}
 
 /// A column's sort icon, at the right end of its header.
-class ColumnSortHit extends GridHit {
-  const ColumnSortHit(this.column);
-  final int column;
-}
+class const ColumnSortHit(final int column) extends GridHit {}
 
 /// A row's sort icon, at the right end of its header in the gutter.
-class RowSortHit extends GridHit {
-  const RowSortHit(this.row);
-  final int row;
-}
+class const RowSortHit(final int row) extends GridHit {}
 
 /// The right edge of a gutter of row headers: dragging it resizes the
 /// gutter.
-class GutterEdgeHit extends GridHit {
-  const GutterEdgeHit();
-}
+class const GutterEdgeHit() extends GridHit;
 
 /// The right edge of a column header: dragging it resizes the column.
-class ColumnEdgeHit extends GridHit {
-  const ColumnEdgeHit(this.column);
-  final int column;
-}
+class const ColumnEdgeHit(final int column) extends GridHit {}
 
 /// The top-left corner above the row numbers.
-class CornerHit extends GridHit {
-  const CornerHit();
-}
+class const CornerHit() extends GridHit;
 
 /// Empty space, e.g. below the last row.
-class NoHit extends GridHit {
-  const NoHit();
-}
+class const NoHit() extends GridHit;

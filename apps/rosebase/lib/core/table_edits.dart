@@ -2,7 +2,7 @@ import 'table_data.dart';
 
 /// Changes made to a table's rows in the grid, not yet written to the
 /// database. Values are text as the grid shows them; null means NULL.
-class TableEdits {
+class TableEdits() {
   /// New values of existing rows: row → column → value.
   final Map<int, Map<int, String?>> updated = {};
 
@@ -31,17 +31,18 @@ class TableEdits {
 }
 
 /// How a cell differs from the database.
-enum CellChange { none, modified, inserted, deleted }
+enum CellChange() {
+  none,
+  modified,
+  inserted,
+  deleted,
+}
 
 /// [base] with [edits] applied, as the grid shows it while editing: new
 /// values in place, new rows after the existing ones, deleted rows still
 /// there (so they can be shown tinted and restored).
-class EditedTable implements GrowingTableData {
-  EditedTable(this.base, this.edits);
-
-  final TableData base;
-  final TableEdits edits;
-
+class EditedTable(final TableData base, final TableEdits edits)
+    implements GrowingTableData {
   int get baseRows => base.rowCount;
 
   @override

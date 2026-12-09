@@ -5,12 +5,8 @@ import 'table_data.dart';
 
 /// A [GrowingTableData] made of [ColumnarTable] chunks appended as they
 /// arrive.
-class ChunkedTable implements GrowingTableData {
-  ChunkedTable(this.columns);
-
-  @override
-  final List<ColumnSpec> columns;
-
+class ChunkedTable(@override final List<ColumnSpec> columns)
+    implements GrowingTableData {
   final List<ColumnarTable> _chunks = [];
   final List<int> _starts = [];
   final StreamController<int> _changes = StreamController.broadcast();

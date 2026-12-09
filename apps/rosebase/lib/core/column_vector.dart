@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 /// Bit set marking null cells of a column (1 bit per row).
 class NullMask {
-  NullMask(int length) : _bits = Uint8List((length + 7) >> 3);
+  new(int length) : _bits = Uint8List((length + 7) >> 3);
 
   /// A mask over existing bits, e.g. received from another isolate.
-  NullMask.fromBytes(this._bits);
+  new fromBytes(this._bits);
 
   final Uint8List _bits;
 
@@ -24,11 +24,7 @@ class NullMask {
 /// Storing values per column in typed arrays (instead of a `List<Map>` of
 /// boxed objects per row) keeps memory compact and puts no pressure on the
 /// garbage collector, which matters for millions of cells.
-sealed class ColumnVector {
-  ColumnVector(this.nulls);
-
-  final NullMask? nulls;
-
+sealed class ColumnVector(final NullMask? nulls) {
   int get length;
 
   /// Approximate memory used by this column.
@@ -39,11 +35,8 @@ sealed class ColumnVector {
   String format(int row);
 }
 
-final class IntVector extends ColumnVector {
-  IntVector(this.values, [super.nulls]);
-
-  final Int64List values;
-
+final class IntVector(final Int64List values, [super.nulls])
+    extends ColumnVector {
   @override
   int get length => values.length;
 
@@ -54,13 +47,14 @@ final class IntVector extends ColumnVector {
   String format(int row) => values[row].toString();
 }
 
-final class DecimalVector extends ColumnVector {
-  DecimalVector(this.values, {this.scale = 2, NullMask? nulls}) : super(nulls);
-
-  final Float64List values;
+final class DecimalVector(
+  final Float64List values, {
 
   /// Number of digits after the decimal point.
-  final int scale;
+  final int scale = 2,
+  NullMask? nulls,
+}) extends ColumnVector {
+  this : super(nulls);
 
   @override
   int get length => values.length;
@@ -74,12 +68,11 @@ final class DecimalVector extends ColumnVector {
 
 /// Text column with dictionary encoding: each row stores an index into a
 /// shared list of distinct strings.
-final class DictionaryTextVector extends ColumnVector {
-  DictionaryTextVector(this.codes, this.dictionary, [super.nulls]);
-
-  final Uint16List codes;
-  final List<String> dictionary;
-
+final class DictionaryTextVector(
+  final Uint16List codes,
+  final List<String> dictionary, [
+  super.nulls,
+]) extends ColumnVector {
   @override
   int get length => codes.length;
 
@@ -91,11 +84,8 @@ final class DictionaryTextVector extends ColumnVector {
   String format(int row) => dictionary[codes[row]];
 }
 
-final class BoolVector extends ColumnVector {
-  BoolVector(this.values, [super.nulls]);
-
-  final Uint8List values;
-
+final class BoolVector(final Uint8List values, [super.nulls])
+    extends ColumnVector {
   @override
   int get length => values.length;
 
@@ -107,11 +97,8 @@ final class BoolVector extends ColumnVector {
 }
 
 /// UTC timestamps stored as microseconds since the Unix epoch.
-final class TimestampVector extends ColumnVector {
-  TimestampVector(this.micros, [super.nulls]);
-
-  final Int64List micros;
-
+final class TimestampVector(final Int64List micros, [super.nulls])
+    extends ColumnVector {
   @override
   int get length => micros.length;
 
@@ -133,11 +120,8 @@ String _pad(int value, int width) => value.toString().padLeft(width, '0');
 
 /// Floating point values printed in full (shortest round-trip form), like
 /// SQLite REAL.
-final class RealVector extends ColumnVector {
-  RealVector(this.values, [super.nulls]);
-
-  final Float64List values;
-
+final class RealVector(final Float64List values, [super.nulls])
+    extends ColumnVector {
   @override
   int get length => values.length;
 
@@ -151,12 +135,12 @@ final class RealVector extends ColumnVector {
 /// Variable-length values stored back to back in one byte buffer, Arrow
 /// style: value `i` is `bytes[offsets[i]..offsets[i + 1])`. No object per
 /// value, and the buffers move between isolates without copying.
-sealed class BytesVector extends ColumnVector {
-  BytesVector(this.bytes, this.offsets, [super.nulls])
-    : assert(offsets.isNotEmpty);
-
-  final Uint8List bytes;
-  final Int32List offsets;
+sealed class BytesVector(
+  final Uint8List bytes,
+  final Int32List offsets, [
+  super.nulls,
+]) extends ColumnVector {
+  this : assert(offsets.isNotEmpty);
 
   @override
   int get length => offsets.length - 1;
@@ -170,17 +154,15 @@ sealed class BytesVector extends ColumnVector {
 }
 
 /// UTF-8 text, decoded only when a cell is formatted (i.e. shown).
-final class Utf8TextVector extends BytesVector {
-  Utf8TextVector(super.bytes, super.offsets, [super.nulls]);
-
+final class Utf8TextVector(super.bytes, super.offsets, [super.nulls])
+    extends BytesVector {
   @override
   String format(int row) => utf8.decode(valueBytes(row), allowMalformed: true);
 }
 
 /// Binary values, shown as hex like `0A1B…` (the first [previewBytes]).
-final class BlobVector extends BytesVector {
-  BlobVector(super.bytes, super.offsets, [super.nulls]);
-
+final class BlobVector(super.bytes, super.offsets, [super.nulls])
+    extends BytesVector {
   static const previewBytes = 32;
 
   @override
@@ -202,7 +184,7 @@ String blobPreview(Uint8List value) {
 }
 
 /// Appends variable-length values into one growing buffer.
-class BytesVectorBuilder {
+class BytesVectorBuilder() {
   Uint8List _bytes = Uint8List(1024);
   Int32List _offsets = Int32List(257);
   int _count = 0;

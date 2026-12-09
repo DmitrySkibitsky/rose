@@ -10,12 +10,13 @@ import '../editor/sql_completion.dart';
 /// Completion data for a console: the tables of the schema its queries run
 /// in, the schemas the tree shows with their tables, and columns
 /// loaded as statements mention their tables.
-class SchemaCompletionSource implements CompletionSource {
-  SchemaCompletionSource(this._ref, this.profile, {this.defaultSchema});
+class SchemaCompletionSource(
+  final WidgetRef _ref,
+  final ConnectionProfile profile, {
 
-  final WidgetRef _ref;
-  final ConnectionProfile profile;
-
+  /// The schema unqualified names resolve in.
+  var String? defaultSchema,
+}) implements CompletionSource {
   final Map<String, List<({String name, String type})>> _columns = {};
   final Set<String> _loading = {};
 
@@ -66,9 +67,6 @@ class SchemaCompletionSource implements CompletionSource {
     }
     _schemaObjects.clear();
   }
-
-  /// The schema unqualified names resolve in.
-  String? defaultSchema;
 
   @override
   List<({String name, String type})>? columnsOf(String table) {
