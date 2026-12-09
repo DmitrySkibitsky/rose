@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/features/editor/sql_highlight.dart';
 
 void main() {
@@ -9,7 +8,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     const base = TextStyle(color: Color(0xFF000000), fontSize: 13);
-    final controller = SqlHighlightController(DriverKind.postgres)
+    final controller = SqlHighlightController(.postgres)
       ..text = "title = 'Ann' AND id > 1";
     final span = controller.buildTextSpan(
       context: tester.element(find.byType(SizedBox)),
@@ -33,7 +32,7 @@ void main() {
 
   testWidgets('text being composed is not highlighted', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
-    final controller = SqlHighlightController(DriverKind.sqlite)
+    final controller = SqlHighlightController(.sqlite)
       ..value = const TextEditingValue(
         text: 'id AND',
         composing: TextRange(start: 3, end: 6),

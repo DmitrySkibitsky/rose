@@ -311,41 +311,31 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     if (!saved.id.startsWith(_idPrefix)) return null;
     final profile = profiles[saved.profileId];
     return switch (saved.kind) {
-      SessionTabKind.console when profile != null => ConsoleTab(
+      .console when profile != null => ConsoleTab(
         id: saved.id,
         profile: profile,
         number: saved.number ?? 1,
       ),
-      SessionTabKind.queryConsole when profile != null && saved.table != null =>
-        ConsoleTab(
-          id: saved.id,
-          profile: profile,
-          target: (
-            kind: TableConsole.queries,
-            table: saved.table!,
-            schema: saved.schema,
-          ),
-        ),
-      SessionTabKind.table when profile != null && saved.table != null =>
-        TableTab(
-          id: saved.id,
-          profile: profile,
-          table: saved.table!,
-          schema: saved.schema,
-        ),
-      SessionTabKind.structure when profile != null && saved.table != null =>
-        StructureTab(
-          id: saved.id,
-          profile: profile,
-          table: saved.table!,
-          schema: saved.schema,
-          target: decodeStructureTarget(saved.target),
-        ),
-      SessionTabKind.settings => SettingsTab(id: saved.id),
-      SessionTabKind.console ||
-      SessionTabKind.table ||
-      SessionTabKind.queryConsole ||
-      SessionTabKind.structure => null,
+      .queryConsole when profile != null && saved.table != null => ConsoleTab(
+        id: saved.id,
+        profile: profile,
+        target: (kind: .queries, table: saved.table!, schema: saved.schema),
+      ),
+      .table when profile != null && saved.table != null => TableTab(
+        id: saved.id,
+        profile: profile,
+        table: saved.table!,
+        schema: saved.schema,
+      ),
+      .structure when profile != null && saved.table != null => StructureTab(
+        id: saved.id,
+        profile: profile,
+        table: saved.table!,
+        schema: saved.schema,
+        target: decodeStructureTarget(saved.target),
+      ),
+      .settings => SettingsTab(id: saved.id),
+      .console || .table || .queryConsole || .structure => null,
     };
   }
 
@@ -361,7 +351,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       switch (tab) {
         ConsoleTab(:final profile, :final number, target: null) => SessionTab(
           id: tab.id,
-          kind: SessionTabKind.console,
+          kind: .console,
           profileId: profile.id,
           number: number,
           pinned: pinned,
@@ -371,20 +361,20 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
           target: (:final kind, :final table, :final schema)?,
         ) =>
           switch (kind) {
-            TableConsole.queries => SessionTab(
+            .queries => SessionTab(
               id: tab.id,
-              kind: SessionTabKind.queryConsole,
+              kind: .queryConsole,
               profileId: profile.id,
               table: table,
               schema: schema,
               pinned: pinned,
             ),
             // Panels of a table tab, never tabs.
-            TableConsole.ddl || TableConsole.changes => null,
+            .ddl || .changes => null,
           },
         TableTab(:final profile, :final table, :final schema) => SessionTab(
           id: tab.id,
-          kind: SessionTabKind.table,
+          kind: .table,
           profileId: profile.id,
           table: table,
           schema: schema,
@@ -392,7 +382,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         ),
         StructureTab(:final profile, :final table, :final schema) => SessionTab(
           id: tab.id,
-          kind: SessionTabKind.structure,
+          kind: .structure,
           profileId: profile.id,
           table: table,
           schema: schema,
@@ -401,7 +391,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         ),
         SettingsTab() => SessionTab(
           id: tab.id,
-          kind: SessionTabKind.settings,
+          kind: .settings,
           pinned: pinned,
         ),
       };

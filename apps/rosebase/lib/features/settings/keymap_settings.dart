@@ -24,67 +24,67 @@ String commandDescription(AppLocalizations l, CommandSpec command) =>
 
 String _commonTitle(AppLocalizations l, CommonCommand command) =>
     switch (command) {
-      CommonCommand.closeTab => l.commandCloseTabTitle,
-      CommonCommand.reopenClosedTab => l.commandReopenClosedTabTitle,
-      CommonCommand.nextTab => l.commandNextTabTitle,
-      CommonCommand.previousTab => l.commandPreviousTabTitle,
-      CommonCommand.openSettings => l.commandOpenSettingsTitle,
-      CommonCommand.zoomIn => l.commandZoomInTitle,
-      CommonCommand.zoomOut => l.commandZoomOutTitle,
-      CommonCommand.zoomReset => l.commandZoomResetTitle,
-      CommonCommand.showContextMenu => l.commandShowContextMenuTitle,
+      .closeTab => l.commandCloseTabTitle,
+      .reopenClosedTab => l.commandReopenClosedTabTitle,
+      .nextTab => l.commandNextTabTitle,
+      .previousTab => l.commandPreviousTabTitle,
+      .openSettings => l.commandOpenSettingsTitle,
+      .zoomIn => l.commandZoomInTitle,
+      .zoomOut => l.commandZoomOutTitle,
+      .zoomReset => l.commandZoomResetTitle,
+      .showContextMenu => l.commandShowContextMenuTitle,
     };
 
 String _dbTitle(AppLocalizations l, DbCommand command) => switch (command) {
-  DbCommand.openFile => l.commandOpenFileTitle,
-  DbCommand.newConsole => l.commandNewConsoleTitle,
-  DbCommand.runQuery => l.commandRunQueryTitle,
-  DbCommand.runScript => l.commandRunScriptTitle,
-  DbCommand.stopQuery => l.commandStopQueryTitle,
-  DbCommand.openHistory => l.commandOpenHistoryTitle,
-  DbCommand.refreshSchema => l.commandRefreshSchemaTitle,
-  DbCommand.toggleExplorer => l.commandToggleExplorerTitle,
-  DbCommand.toggleTabColumn => l.commandToggleTabColumnTitle,
-  DbCommand.addRow => l.commandAddRowTitle,
-  DbCommand.deleteRows => l.commandDeleteRowsTitle,
-  DbCommand.setNull => l.commandSetNullTitle,
-  DbCommand.revertChanges => l.commandRevertChangesTitle,
-  DbCommand.selectAllCells => l.commandSelectAllCellsTitle,
-  DbCommand.copyCells => l.commandCopyCellsTitle,
-  DbCommand.editCell => l.commandEditCellTitle,
+  .openFile => l.commandOpenFileTitle,
+  .newConsole => l.commandNewConsoleTitle,
+  .runQuery => l.commandRunQueryTitle,
+  .runScript => l.commandRunScriptTitle,
+  .stopQuery => l.commandStopQueryTitle,
+  .openHistory => l.commandOpenHistoryTitle,
+  .refreshSchema => l.commandRefreshSchemaTitle,
+  .toggleExplorer => l.commandToggleExplorerTitle,
+  .toggleTabColumn => l.commandToggleTabColumnTitle,
+  .addRow => l.commandAddRowTitle,
+  .deleteRows => l.commandDeleteRowsTitle,
+  .setNull => l.commandSetNullTitle,
+  .revertChanges => l.commandRevertChangesTitle,
+  .selectAllCells => l.commandSelectAllCellsTitle,
+  .copyCells => l.commandCopyCellsTitle,
+  .editCell => l.commandEditCellTitle,
 };
 
 String _commonDescription(AppLocalizations l, CommonCommand command) =>
     switch (command) {
-      CommonCommand.closeTab => l.commandCloseTabDescription,
-      CommonCommand.reopenClosedTab => l.commandReopenClosedTabDescription,
-      CommonCommand.nextTab => l.commandNextTabDescription,
-      CommonCommand.previousTab => l.commandPreviousTabDescription,
-      CommonCommand.openSettings => l.commandOpenSettingsDescription,
-      CommonCommand.zoomIn => l.commandZoomInDescription,
-      CommonCommand.zoomOut => l.commandZoomOutDescription,
-      CommonCommand.zoomReset => l.commandZoomResetDescription,
-      CommonCommand.showContextMenu => l.commandShowContextMenuDescription,
+      .closeTab => l.commandCloseTabDescription,
+      .reopenClosedTab => l.commandReopenClosedTabDescription,
+      .nextTab => l.commandNextTabDescription,
+      .previousTab => l.commandPreviousTabDescription,
+      .openSettings => l.commandOpenSettingsDescription,
+      .zoomIn => l.commandZoomInDescription,
+      .zoomOut => l.commandZoomOutDescription,
+      .zoomReset => l.commandZoomResetDescription,
+      .showContextMenu => l.commandShowContextMenuDescription,
     };
 
 String _dbDescription(AppLocalizations l, DbCommand command) =>
     switch (command) {
-      DbCommand.openFile => l.commandOpenFileDescription,
-      DbCommand.newConsole => l.commandNewConsoleDescription,
-      DbCommand.runQuery => l.commandRunQueryDescription,
-      DbCommand.runScript => l.commandRunScriptDescription,
-      DbCommand.stopQuery => l.commandStopQueryDescription,
-      DbCommand.openHistory => l.commandOpenHistoryDescription,
-      DbCommand.refreshSchema => l.commandRefreshSchemaDescription,
-      DbCommand.toggleExplorer => l.commandToggleExplorerDescription,
-      DbCommand.toggleTabColumn => l.commandToggleTabColumnDescription,
-      DbCommand.addRow => l.commandAddRowDescription,
-      DbCommand.deleteRows => l.commandDeleteRowsDescription,
-      DbCommand.setNull => l.commandSetNullDescription,
-      DbCommand.revertChanges => l.commandRevertChangesDescription,
-      DbCommand.selectAllCells => l.commandSelectAllCellsDescription,
-      DbCommand.copyCells => l.commandCopyCellsDescription,
-      DbCommand.editCell => l.commandEditCellDescription,
+      .openFile => l.commandOpenFileDescription,
+      .newConsole => l.commandNewConsoleDescription,
+      .runQuery => l.commandRunQueryDescription,
+      .runScript => l.commandRunScriptDescription,
+      .stopQuery => l.commandStopQueryDescription,
+      .openHistory => l.commandOpenHistoryDescription,
+      .refreshSchema => l.commandRefreshSchemaDescription,
+      .toggleExplorer => l.commandToggleExplorerDescription,
+      .toggleTabColumn => l.commandToggleTabColumnDescription,
+      .addRow => l.commandAddRowDescription,
+      .deleteRows => l.commandDeleteRowsDescription,
+      .setNull => l.commandSetNullDescription,
+      .revertChanges => l.commandRevertChangesDescription,
+      .selectAllCells => l.commandSelectAllCellsDescription,
+      .copyCells => l.commandCopyCellsDescription,
+      .editCell => l.commandEditCellDescription,
     };
 
 /// Takes the keyboard and reports the first shortcut pressed. Its key
@@ -117,15 +117,15 @@ class _ShortcutCaptureState() extends State<ShortcutCapture> {
     ];
     final shown = held.isEmpty ? null : '${held.join('+')}+';
     if (shown != _held) setState(() => _held = shown);
-    if (event is! KeyDownEvent) return KeyEventResult.handled;
+    if (event is! KeyDownEvent) return .handled;
     final combo = KeyCombo.fromEvent(event, keyboard);
-    if (combo == null) return KeyEventResult.handled;
-    if (combo == const KeyCombo(ShortcutKey.escape)) {
+    if (combo == null) return .handled;
+    if (combo == const KeyCombo(.escape)) {
       widget.onCancel();
     } else {
       widget.onCombo(combo);
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   @override
@@ -216,8 +216,8 @@ class _CommandShortcutsState() extends State<CommandShortcuts> {
     final colors = theme.colorScheme;
     final combos = widget.keymap.of(widget.command);
     final chips = Wrap(
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: .end,
+      crossAxisAlignment: .center,
       spacing: 4,
       runSpacing: 4,
       children: [
@@ -264,14 +264,14 @@ class _CommandShortcutsState() extends State<CommandShortcuts> {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: UiFont.of(context).scale(340)),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: .min,
+        crossAxisAlignment: .end,
         children: [
           chips,
           if (refused != null) ...[
             const SizedBox(height: 6),
             Alert(
-              kind: AlertKind.warning,
+              kind: .warning,
               message: switch (refused) {
                 _NeedsModifier(:final combo) => l.shortcutNeedsModifier(
                   combo.label,
@@ -284,7 +284,7 @@ class _CommandShortcutsState() extends State<CommandShortcuts> {
             ),
             if (refused case final _Taken taken)
               Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   TextButton(onPressed: _stop, child: Text(l.cancel)),
                   const SizedBox(width: 4),
@@ -342,7 +342,7 @@ class const _ShortcutChip({
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           Text(label, style: theme.textTheme.bodySmall),
           _SmallButton(
@@ -412,7 +412,7 @@ class const ShortcutSearchBox({
             child: Text(
               held ?? combo?.label ?? context.l10n.pressShortcut,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              overflow: .ellipsis,
               style: held == null && combo == null
                   ? text?.copyWith(color: colors.onSurfaceVariant)
                   : text,

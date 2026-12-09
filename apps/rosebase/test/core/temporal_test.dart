@@ -40,37 +40,25 @@ void main() {
   group('TemporalValue', () {
     test('keeps fractional seconds, the zone and the separator', () {
       const text = '2024-02-29T23:59:58.123456+05:30';
-      final value = TemporalValue.parse(text, TemporalKind.dateTime)!;
+      final value = TemporalValue.parse(text, .dateTime)!;
       expect(value.date, DateTime(2024, 2, 29));
       expect((value.hour, value.minute, value.second), (23, 59, 58));
-      expect(value.format(TemporalKind.dateTime), text);
+      expect(value.format(.dateTime), text);
       expect(
-        value.copyWith(day: 1).format(TemporalKind.dateTime),
+        value.copyWith(day: 1).format(.dateTime),
         '2024-02-01T23:59:58.123456+05:30',
       );
     });
 
     test('reads a date, a time and a date without its time', () {
       expect(
-        TemporalValue.parse('2024-01-02', TemporalKind.date)?.date,
+        TemporalValue.parse('2024-01-02', .date)?.date,
         DateTime(2024, 1, 2),
       );
+      expect(TemporalValue.parse('07:05', .time)?.format(.time), '07:05:00');
+      expect(TemporalValue.parse('12:00:00+03', .time)?.zone, '+03');
       expect(
-        TemporalValue.parse(
-          '07:05',
-          TemporalKind.time,
-        )?.format(TemporalKind.time),
-        '07:05:00',
-      );
-      expect(
-        TemporalValue.parse('12:00:00+03', TemporalKind.time)?.zone,
-        '+03',
-      );
-      expect(
-        TemporalValue.parse(
-          '2024-01-02',
-          TemporalKind.dateTime,
-        )?.format(TemporalKind.dateTime),
+        TemporalValue.parse('2024-01-02', .dateTime)?.format(.dateTime),
         '2024-01-02 00:00:00',
       );
     });
@@ -95,7 +83,7 @@ void main() {
     test('now keeps a zone in the local offset, and the separator', () {
       final zoned = TemporalValue.parse(
         '2024-01-02T03:04:05.5+00',
-        TemporalKind.dateTime,
+        .dateTime,
       )!.now();
       expect(zoned.zone, formatOffset(DateTime.now().timeZoneOffset));
       expect(zoned.fraction, '');

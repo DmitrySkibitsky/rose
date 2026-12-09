@@ -88,7 +88,7 @@ class _ResultPanelState()
     implements ResultPanelControls {
   GridSelection? _selection;
   bool _showValue = false;
-  SidePanelTab _sideTab = SidePanelTab.record;
+  SidePanelTab _sideTab = .record;
   final _grid = DataGridController();
   final ScrollController _vertical = GlidingScrollController();
 
@@ -287,17 +287,9 @@ class _ResultPanelState()
       case _ColumnAction.resetWidths:
         _grid.resetWidths();
       case _ColumnAction.sortAscending:
-        widget.onSort?.call(
-          name,
-          add: false,
-          direction: SortDirection.ascending,
-        );
+        widget.onSort?.call(name, add: false, direction: .ascending);
       case _ColumnAction.sortDescending:
-        widget.onSort?.call(
-          name,
-          add: false,
-          direction: SortDirection.descending,
-        );
+        widget.onSort?.call(name, add: false, direction: .descending);
       case _ColumnAction.modifyColumn:
         widget.onModifyColumn?.call(name);
     }
@@ -334,9 +326,9 @@ class _ResultPanelState()
 
   /// Shows the current cell's value, or hides the panel showing it.
   void _openValue() => setState(() {
-    final shown = _showValue && _sideTab == SidePanelTab.value;
+    final shown = _showValue && _sideTab == .value;
     _showValue = !shown;
-    _sideTab = SidePanelTab.value;
+    _sideTab = .value;
   });
 
   /// Goes to [column] of the result in the focused row; the grid takes
@@ -369,7 +361,7 @@ class _ResultPanelState()
     final size = '${copy.rows} × ${copy.columns}';
     showAlert(
       ScaffoldMessenger.of(context),
-      copy.truncated ? AlertKind.warning : AlertKind.info,
+      copy.truncated ? .warning : .info,
       copy.truncated
           ? context.l10n.copiedTruncated(size, copy.requestedRows)
           : context.l10n.copiedCells(size),
@@ -432,7 +424,7 @@ class _ResultPanelState()
     final key = widget.editor;
     final editing = key == null ? null : ref.watch(tableEditorProvider(key));
     final panel = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: .stretch,
       children: [
         widget.toolbar(this),
         const Divider(height: 1),
@@ -489,7 +481,7 @@ class _ResultPanelState()
             controller: scroll,
             padding: const EdgeInsets.all(Panel.inset + 4),
             child: Alert(
-              kind: AlertKind.error,
+              kind: .error,
               message: l.cannotOpen(state.profile?.name ?? '', openError),
             ),
           ),
@@ -609,7 +601,7 @@ class _ResultPanelState()
     // The grid keeps its state across the split through its global key.
     return SplitView(
       pane: Pane.resultSidePanel,
-      axis: Axis.horizontal,
+      axis: .horizontal,
       fixedSecond: true,
       initialSize: 380,
       minSize: 220,
@@ -730,7 +722,7 @@ class const _ErrorPanel({
         controller: scroll,
         padding: const EdgeInsets.all(Panel.inset + 4),
         child: Alert(
-          kind: AlertKind.error,
+          kind: .error,
           title: position == null
               ? context.l10n.error
               : context.l10n.errorAt(position),

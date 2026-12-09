@@ -36,15 +36,15 @@ ThemeData _build(
   final brightness = colorTheme.brightness;
   // Dark surfaces need bigger steps to look apart.
   final step = switch (brightness) {
-    Brightness.light => 0.025,
-    Brightness.dark => 0.05,
+    .light => 0.025,
+    .dark => 0.05,
   };
   Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
   final colors =
       ColorScheme.fromSeed(
         seedColor: p.accent,
         brightness: brightness,
-        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+        dynamicSchemeVariant: .fidelity,
       ).copyWith(
         primary: p.accent,
         onPrimary: _onColor(p.accent),
@@ -262,8 +262,8 @@ abstract final class Corners() {
 
 Color _onColor(Color background) =>
     switch (ThemeData.estimateBrightnessForColor(background)) {
-      Brightness.light => Colors.black,
-      Brightness.dark => Colors.white,
+      .light => Colors.black,
+      .dark => Colors.white,
     };
 
 /// The colours of what the app tells the user, by how it went: an
@@ -330,7 +330,7 @@ class const CodeColors(final Map<String, TextStyle> styles)
       // JSON object keys.
       'attr': c(p.keyword),
       'number': c(p.number),
-      'comment': TextStyle(color: p.comment, fontStyle: FontStyle.italic),
+      'comment': TextStyle(color: p.comment, fontStyle: .italic),
       'built_in': c(p.function),
       'title': c(p.function),
       'type': c(p.type),

@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +27,7 @@ void main() {
   ) async {
     List<ColumnSpec> named(String last) => [
       for (final name in ['a', 'b', 'c', last])
-        ColumnSpec(name: name, kind: ColumnKind.text),
+        ColumnSpec(name: name, kind: .text),
     ];
     await pumpGrid(tester, named('d'));
     final short = renderOf(tester).gutterWidth;
@@ -109,7 +108,7 @@ void main() {
     testWidgets('make room in the gutter', (tester) async {
       List<ColumnSpec> short() => [
         for (final name in ['a', 'b', 'c', 'd'])
-          ColumnSpec(name: name, kind: ColumnKind.text),
+          ColumnSpec(name: name, kind: .text),
       ];
       await tester.pumpWidget(
         MaterialApp(
@@ -138,7 +137,7 @@ void main() {
     testWidgets('a click sorts on the row, with Shift as well', (tester) async {
       await pumpSorted(tester, [
         null,
-        (direction: SortDirection.ascending, order: null),
+        (direction: .ascending, order: null),
         null,
         null,
       ]);
@@ -173,18 +172,15 @@ void main() {
     Offset edge() => render.localToGlobal(
       Offset(render.gutterWidth - 1, render.style.headerHeight + 10),
     );
-    final gesture = await tester.startGesture(
-      edge(),
-      kind: PointerDeviceKind.mouse,
-    );
+    final gesture = await tester.startGesture(edge(), kind: .mouse);
     await gesture.moveBy(const Offset(80, 0));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(render.gutterWidth, fitted + 80);
 
-    await tester.tapAt(edge(), kind: PointerDeviceKind.mouse);
+    await tester.tapAt(edge(), kind: .mouse);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tapAt(edge(), kind: PointerDeviceKind.mouse);
+    await tester.tapAt(edge(), kind: .mouse);
     await tester.pumpAndSettle();
     expect(render.gutterWidth, fitted);
   });

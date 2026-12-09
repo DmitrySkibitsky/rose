@@ -49,17 +49,17 @@ class const ConfirmDialog({
             builder: (context, scroll) => SingleChildScrollView(
               controller: scroll,
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
                 children: [
-                  Alert(kind: AlertKind.warning, message: warning),
+                  Alert(kind: .warning, message: warning),
                   if (content case final content?) ...[
                     const SizedBox(height: 12),
                     content,
                   ],
                   if (error case final error?) ...[
                     const SizedBox(height: 12),
-                    Alert(kind: AlertKind.error, message: error, code: true),
+                    Alert(kind: .error, message: error, code: true),
                   ],
                 ],
               ),

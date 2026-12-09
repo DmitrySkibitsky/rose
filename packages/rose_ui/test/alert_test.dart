@@ -51,7 +51,7 @@ void main() {
     await pump(
       tester,
       const Alert(
-        kind: AlertKind.error,
+        kind: .error,
         title: 'Error at line 1',
         message: "Unknown column 'x'",
         code: true,
@@ -76,7 +76,7 @@ void main() {
       const SizedBox(
         width: 200,
         child: Alert(
-          kind: AlertKind.error,
+          kind: .error,
           message: 'a long message that does not fit the line at all',
           dense: true,
         ),
@@ -100,11 +100,8 @@ void main() {
       tester,
       Builder(
         builder: (context) => TextButton(
-          onPressed: () => showAlert(
-            ScaffoldMessenger.of(context),
-            AlertKind.success,
-            'Saved',
-          ),
+          onPressed: () =>
+              showAlert(ScaffoldMessenger.of(context), .success, 'Saved'),
           child: const Text('go'),
         ),
       ),

@@ -15,7 +15,7 @@ void main() {
   // The commands of the keymap share many words with the settings.
   List<String> foundSettings(String query, [AppLocalizations? l]) => [
     for (final e in findSettings(query, l ?? englishStrings))
-      if (e.category != SettingsCategory.keymap) e.title,
+      if (e.category != .keymap) e.title,
   ];
 
   test('a search finds a setting by its title, ignoring case', () {
@@ -58,7 +58,7 @@ void main() {
     final console = findSettings(
       'console',
       englishStrings,
-    ).where((e) => e.category != SettingsCategory.keymap);
+    ).where((e) => e.category != .keymap);
     expect(console.map((e) => (e.category, e.title)), [
       (SettingsCategory.editor, 'Font'),
     ]);
@@ -125,7 +125,7 @@ void main() {
     test('a command is found by the shortcut the user gave it', () {
       final keymap = defaultKeymap.add(
         DbCommand.openHistory,
-        const KeyCombo(ShortcutKey.k, control: true, shift: true),
+        const KeyCombo(.k, control: true, shift: true),
       );
       expect(
         findSettings(
@@ -139,7 +139,7 @@ void main() {
     });
 
     test('a shortcut finds the command bound to it', () {
-      const ctrlW = KeyCombo(ShortcutKey.w, control: true);
+      const ctrlW = KeyCombo(.w, control: true);
       expect(
         findShortcut(ctrlW, englishStrings, defaultKeymap).map((e) => e.title),
         ['Close tab'],
@@ -149,11 +149,7 @@ void main() {
         'New console',
       ]);
       expect(
-        findShortcut(
-          const KeyCombo(ShortcutKey.q, control: true),
-          englishStrings,
-          moved,
-        ),
+        findShortcut(const KeyCombo(.q, control: true), englishStrings, moved),
         isEmpty,
       );
     });
@@ -169,7 +165,7 @@ void main() {
       ).singleWhere((e) => e.title == 'Interface scale').description;
       expect(scale(defaultKeymap), contains('Ctrl+= and Ctrl+- zoom'));
       final zoomIn = defaultKeymap.bind(CommonCommand.zoomIn, const [
-        KeyCombo(ShortcutKey.arrowUp, control: true),
+        KeyCombo(.arrowUp, control: true),
       ]);
       expect(scale(zoomIn), contains('Ctrl+Up and Ctrl+- zoom'));
       expect(

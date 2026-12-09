@@ -4,8 +4,8 @@ import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/drivers/structure/structure_dialect.dart';
 
 void main() {
-  const table = SchemaObject('t', SchemaObjectKind.table, schema: 's');
-  const view = SchemaObject('v', SchemaObjectKind.view, schema: 's');
+  const table = SchemaObject('t', .table, schema: 's');
+  const view = SchemaObject('v', .view, schema: 's');
 
   test('each database drops and truncates in its own words', () {
     for (final (driver, dropTable, dropView, truncate) in [
@@ -36,16 +36,11 @@ void main() {
   });
 
   test('only PostgreSQL cascades', () {
+    expect(DriverKind.values.where((d) => d.structure.has(.cascade)), [
+      DriverKind.postgres,
+    ]);
     expect(
-      DriverKind.values.where((d) => d.structure.has(StructureFeature.cascade)),
-      [DriverKind.postgres],
-    );
-    expect(
-      DriverKind.postgres.structure.change(
-        table,
-        ObjectChange.drop,
-        cascade: true,
-      ),
+      DriverKind.postgres.structure.change(table, .drop, cascade: true),
       'DROP TABLE "s"."t" CASCADE',
     );
   });

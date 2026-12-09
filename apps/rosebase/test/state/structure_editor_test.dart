@@ -65,9 +65,7 @@ void main() {
       container.read(structureEditorProvider(id));
 
   test('selects the item the tab was opened for', () async {
-    final (id, _) = await open(
-      target: (kind: StructureKind.column, name: 'total'),
-    );
+    final (id, _) = await open(target: (kind: .column, name: 'total'));
     expect(stateOf(id).selected, (kind: StructureKind.column, index: 1));
     expect(stateOf(id).hasChanges, isFalse);
   });
@@ -75,7 +73,7 @@ void main() {
   test('a renamed column is renamed in its key and index', () async {
     final (id, editor) = await open();
     editor.updateItem((
-      kind: StructureKind.column,
+      kind: .column,
       index: 1,
     ), stateOf(id).edited!.columns[1].renamed('amount'));
     final edited = stateOf(id).edited!;
@@ -90,8 +88,8 @@ void main() {
   test('adds after the selected item, removes and moves', () async {
     final (id, editor) = await open();
     editor
-      ..select((kind: StructureKind.column, index: 0))
-      ..add(StructureKind.column);
+      ..select((kind: .column, index: 0))
+      ..add(.column);
     expect(stateOf(id).edited!.columns.map((c) => c.name), [
       'id',
       'column',
@@ -109,7 +107,7 @@ void main() {
       .requestStructure(shop, 'orders', AddStructureItem(kind, column: column));
 
   test('a requested item is added once the table is read, only once', () async {
-    final tab = request(StructureKind.tableIndex, column: 'total');
+    final tab = request(.tableIndex, column: 'total');
     final editor = container.listen(structureEditorProvider(tab.id), (_, _) {});
     await pumpEventQueue();
     expect(stateOf(tab.id).selectedItem?.origin, isNull);
@@ -125,15 +123,13 @@ void main() {
   });
 
   test('a requested item joins the changes of an open tab', () async {
-    final (id, editor) = await open(
-      target: (kind: StructureKind.column, name: 'total'),
-    );
+    final (id, editor) = await open(target: (kind: .column, name: 'total'));
     editor.updateItem((
-      kind: StructureKind.column,
+      kind: .column,
       index: 0,
     ), stateOf(id).edited!.columns[0].renamed('number'));
 
-    expect(request(StructureKind.column, column: 'id').id, id);
+    expect(request(.column, column: 'id').id, id);
     await pumpEventQueue();
     expect(stateOf(id).edited!.columns.map((c) => c.name), [
       'number',
@@ -142,7 +138,7 @@ void main() {
     ]);
 
     // For the table, not for the column chosen in the tab.
-    request(StructureKind.tableIndex);
+    request(.tableIndex);
     await pumpEventQueue();
     expect(stateOf(id).edited!.indexes.last.columns, isEmpty);
     expect(stateOf(id).selected, (kind: StructureKind.tableIndex, index: 1));
@@ -151,11 +147,11 @@ void main() {
   test('an item requested while the changes run is added after them', () async {
     final (id, editor) = await open();
     editor.updateItem((
-      kind: StructureKind.column,
+      kind: .column,
       index: 1,
     ), stateOf(id).edited!.columns[1].renamed('amount'));
     final applied = editor.apply();
-    request(StructureKind.column);
+    request(.column);
     expect(stateOf(id).edited!.columns, hasLength(2));
     await applied;
     await pumpEventQueue();
@@ -170,7 +166,7 @@ void main() {
   test('a requested drop removes the item, however it was renamed', () async {
     final (id, editor) = await open();
     editor.updateItem((
-      kind: StructureKind.tableIndex,
+      kind: .tableIndex,
       index: 0,
     ), stateOf(id).edited!.indexes.single.renamed('by_total'));
     const index = (kind: StructureKind.tableIndex, name: 'orders_total');
@@ -180,7 +176,7 @@ void main() {
     expect(stateOf(id).statements, ['DROP INDEX "orders_total"']);
 
     // Nothing is left to drop, and nothing else is.
-    editor.select((kind: StructureKind.column, index: 0));
+    editor.select((kind: .column, index: 0));
     ask(const DropStructureItem(index));
     await pumpEventQueue();
     expect(stateOf(id).statements, hasLength(1));
@@ -206,11 +202,9 @@ void main() {
   });
 
   test('runs the statements in a transaction and follows a rename', () async {
-    final (id, editor) = await open(
-      target: (kind: StructureKind.column, name: 'total'),
-    );
+    final (id, editor) = await open(target: (kind: .column, name: 'total'));
     editor.updateItem((
-      kind: StructureKind.column,
+      kind: .column,
       index: 1,
     ), stateOf(id).edited!.columns[1].renamed('amount'));
     connection.structures = {
@@ -233,7 +227,7 @@ void main() {
 
   test('a failed statement rolls back and is shown', () async {
     final (id, editor) = await open();
-    editor.add(StructureKind.check);
+    editor.add(.check);
     connection.changesOneRow = (sql) => !sql.contains('CREATE TABLE');
     final applying = editor.apply();
     await pumpEventQueue();

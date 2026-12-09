@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/core/chunked_table.dart';
@@ -24,10 +23,7 @@ void main() {
       List<GridSelection?> selections,
     })
   >
-  pumpGrid(
-    WidgetTester tester, {
-    GridTextMode textMode = GridTextMode.atlas,
-  }) async {
+  pumpGrid(WidgetTester tester, {GridTextMode textMode = .atlas}) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -101,7 +97,7 @@ void main() {
         ),
       ),
     );
-    const columns = [ColumnSpec(name: 'id', kind: ColumnKind.integer)];
+    const columns = [ColumnSpec(name: 'id', kind: .integer)];
 
     final loading = ChunkedTable(columns);
     await show(loading);
@@ -163,9 +159,8 @@ void main() {
     // range; the other thumb stays at its start, out of the way. Desktop:
     // elsewhere a scrollbar takes no pointer, so hit tests find nothing.
     final corner = Offset(size.width - 3, size.height - 3);
-    bool thumbAtCorner() => painters.any(
-      (p) => p.hitTestOnlyThumbInteractive(corner, PointerDeviceKind.mouse),
-    );
+    bool thumbAtCorner() =>
+        painters.any((p) => p.hitTestOnlyThumbInteractive(corner, .mouse));
 
     await tester.pumpAndSettle();
     expect(thumbAtCorner(), isFalse);
@@ -177,7 +172,7 @@ void main() {
     grid.horizontal.jumpTo(grid.horizontal.position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(thumbAtCorner(), isTrue, reason: 'the horizontal thumb');
-  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  }, variant: TargetPlatformVariant.only(.linux));
 
   testWidgets('scroll extents match the content size', (tester) async {
     final grid = await pumpGrid(tester);
@@ -288,7 +283,7 @@ void main() {
     tester,
   ) async {
     final table = ChunkedTable([
-      ColumnSpec(name: 'a_rather_long_column_name' * 20, kind: ColumnKind.text),
+      ColumnSpec(name: 'a_rather_long_column_name' * 20, kind: .text),
     ])..complete();
     await tester.pumpWidget(
       MaterialApp(
@@ -312,7 +307,7 @@ void main() {
     final before = renderOf(tester).columnLayout;
     final gesture = await tester.startGesture(
       headerEdge(tester, 1),
-      kind: PointerDeviceKind.mouse,
+      kind: .mouse,
     );
     await gesture.moveBy(const Offset(60, 0));
     await gesture.up();
@@ -345,10 +340,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final start = headerEdge(tester, 1);
-    final gesture = await tester.startGesture(
-      start,
-      kind: PointerDeviceKind.mouse,
-    );
+    final gesture = await tester.startGesture(start, kind: .mouse);
     for (final dx in [60.0, -90.0]) {
       await gesture.moveBy(Offset(dx, 0));
       await tester.pump();
@@ -375,7 +367,7 @@ void main() {
     final fitted = renderOf(tester).columnLayout.widthOf(1);
     final gesture = await tester.startGesture(
       headerEdge(tester, 1),
-      kind: PointerDeviceKind.mouse,
+      kind: .mouse,
     );
     await gesture.moveBy(const Offset(60, 0));
     await gesture.up();
@@ -435,7 +427,7 @@ void main() {
     await pumpGrid(tester);
     final gesture = await tester.startGesture(
       headerEdge(tester, 1),
-      kind: PointerDeviceKind.mouse,
+      kind: .mouse,
     );
     await gesture.moveBy(const Offset(-500, 0));
     await gesture.up();
@@ -450,7 +442,7 @@ void main() {
     final fitted = renderOf(tester).columnLayout.widthOf(1);
     final gesture = await tester.startGesture(
       headerEdge(tester, 1),
-      kind: PointerDeviceKind.mouse,
+      kind: .mouse,
     );
     await gesture.moveBy(const Offset(120, 0));
     await gesture.up();
@@ -458,9 +450,9 @@ void main() {
     expect(renderOf(tester).columnLayout.widthOf(1), fitted + 120);
 
     final edge = headerEdge(tester, 1);
-    await tester.tapAt(edge, kind: PointerDeviceKind.mouse);
+    await tester.tapAt(edge, kind: .mouse);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tapAt(edge, kind: PointerDeviceKind.mouse);
+    await tester.tapAt(edge, kind: .mouse);
     await tester.pumpAndSettle();
     expect(renderOf(tester).columnLayout.widthOf(1), fitted);
   });
@@ -533,7 +525,7 @@ void main() {
     final grid = await pumpGrid(tester);
     final gesture = await tester.startGesture(
       cellCenter(tester, 2, 1),
-      kind: PointerDeviceKind.mouse,
+      kind: .mouse,
     );
     await gesture.moveTo(cellCenter(tester, 5, 2));
     await gesture.up();

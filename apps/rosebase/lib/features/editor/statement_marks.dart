@@ -133,8 +133,8 @@ class OutcomePainter({
       final outcome = outcomes[p.index];
       if (outcome == null) continue;
       final (icon, color) = switch (outcome) {
-        StatementOutcome.succeeded => (Icons.check, succeeded),
-        StatementOutcome.failed => (Icons.close, failed),
+        .succeeded => (Icons.check, succeeded),
+        .failed => (Icons.close, failed),
       };
       final painter = TextPainter(
         text: TextSpan(
@@ -147,7 +147,7 @@ class OutcomePainter({
             color: color,
           ),
         ),
-        textDirection: TextDirection.ltr,
+        textDirection: .ltr,
       )..layout();
       painter.paint(
         canvas,
@@ -197,7 +197,7 @@ class StatementTimePainter({
           Offset.zero;
       final painter = TextPainter(
         text: TextSpan(text: label(elapsed), style: style),
-        textDirection: TextDirection.ltr,
+        textDirection: .ltr,
       )..layout();
       painter.paint(
         canvas,

@@ -48,7 +48,7 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
   late final _user = TextEditingController(text: widget.existing?.user);
   final _password = TextEditingController();
   late final _schema = TextEditingController(text: widget.existing?.searchPath);
-  late SslMode _sslMode = widget.existing?.sslMode ?? SslMode.disable;
+  late SslMode _sslMode = widget.existing?.sslMode ?? .disable;
 
   bool _busy = false;
 
@@ -181,8 +181,8 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
       content: SizedBox(
         width: 480,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
           children: [
             _field(_name, l.fieldName, hint: 'user@host/database'),
             Row(
@@ -252,10 +252,7 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
             Text(l.passwordInKeyring, style: theme.textTheme.bodySmall),
             if (status != null) ...[
               const SizedBox(height: 12),
-              Alert(
-                kind: status.$1 ? AlertKind.success : AlertKind.error,
-                message: status.$2,
-              ),
+              Alert(kind: status.$1 ? .success : .error, message: status.$2),
             ],
           ],
         ),

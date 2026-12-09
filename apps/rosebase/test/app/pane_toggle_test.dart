@@ -27,7 +27,7 @@ void main() {
         child: MaterialApp(
           home: SplitView(
             pane: Pane.explorer,
-            axis: Axis.horizontal,
+            axis: .horizontal,
             initialSize: 200,
             minSize: 100,
             minRestSize: 100,

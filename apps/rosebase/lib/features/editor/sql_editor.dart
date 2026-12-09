@@ -70,7 +70,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
   static double _widthOf(BuildContext context, String text, TextStyle style) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
     final width = painter.width;
@@ -117,7 +117,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
         _lines.source = notifier;
         return Row(
           key: _gutter,
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             DefaultCodeLineNumber(
               controller: editing,

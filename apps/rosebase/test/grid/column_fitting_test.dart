@@ -11,9 +11,7 @@ class _Values(final String name, final List<String?> values)
   int get rowCount => values.length;
 
   @override
-  List<ColumnSpec> get columns => [
-    ColumnSpec(name: name, kind: ColumnKind.text),
-  ];
+  List<ColumnSpec> get columns => [ColumnSpec(name: name, kind: .text)];
 
   @override
   bool isNull(int row, int column) => values[row] == null;

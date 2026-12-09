@@ -329,13 +329,13 @@ class TreeViewState() extends State<TreeView> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     // The search field edits the query itself, and its keys bubble up here.
     if (_searchFocus.hasPrimaryFocus || !isListKey(event)) {
-      return KeyEventResult.ignored;
+      return .ignored;
     }
     widget.onUserMove?.call();
     final query = editSpeedSearch(_query, event);
     if (query != null) {
       _search(query);
-      return KeyEventResult.handled;
+      return .handled;
     }
     return _move(event.logicalKey);
   }
@@ -344,12 +344,12 @@ class TreeViewState() extends State<TreeView> {
   /// tree and Escape clears the search; the other keys edit the text.
   /// Left and Right move the caret only while no row is selected.
   KeyEventResult _onSearchKey(FocusNode node, KeyEvent event) {
-    if (!isListKey(event)) return KeyEventResult.ignored;
+    if (!isListKey(event)) return .ignored;
     widget.onUserMove?.call();
     switch (event.logicalKey) {
       case LogicalKeyboardKey.escape when _query.isNotEmpty:
         _search('');
-        return KeyEventResult.handled;
+        return .handled;
       case LogicalKeyboardKey.arrowUp ||
           LogicalKeyboardKey.arrowDown ||
           LogicalKeyboardKey.arrowLeft ||
@@ -358,7 +358,7 @@ class TreeViewState() extends State<TreeView> {
           LogicalKeyboardKey.numpadEnter:
         return _move(event.logicalKey);
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
   }
 
@@ -399,9 +399,9 @@ class TreeViewState() extends State<TreeView> {
           when row != null:
         _open(row);
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   /// Selects the first child of [_descendInto] once it has one; gives up
@@ -452,7 +452,7 @@ class TreeViewState() extends State<TreeView> {
           if (!focused && _query.isNotEmpty) _search('');
         },
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             Padding(
               // The first row adds its own gap under it.
@@ -683,12 +683,12 @@ class const TreeMessage(
         child: isError
             ? Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Alert(kind: AlertKind.error, message: text, dense: true),
+                child: Alert(kind: .error, message: text, dense: true),
               )
             : Text(
                 text,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                overflow: .ellipsis,
                 style: theme.textTheme.bodySmall,
               ),
       ),
@@ -739,10 +739,10 @@ class const TreeNode({
       expanded: expanded,
       // Opaque: the whole line takes a click, not only its icon and text.
       child: Listener(
-        behavior: HitTestBehavior.opaque,
+        behavior: .opaque,
         onPointerDown: (e) => scope.onPress(this, e),
         child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+          behavior: .opaque,
           onSecondaryTapDown: onSecondaryTap == null
               ? null
               : (d) => onSecondaryTap!(d.globalPosition),
@@ -795,7 +795,7 @@ class const TreeNode({
                             colors,
                           ),
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: .ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: tint,
                             fontWeight: level == 0 ? FontWeight.w600 : null,
@@ -810,7 +810,7 @@ class const TreeNode({
                           child: Text(
                             detail,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            overflow: .ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.outline,
                             ),

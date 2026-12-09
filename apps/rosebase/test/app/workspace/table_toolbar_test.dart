@@ -90,7 +90,7 @@ void main() {
         find.widgetWithText(TextField, 'ORDER BY'),
         'name DESC',
       );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pump();
       expect(
         fake.lastSql,
@@ -287,7 +287,7 @@ void main() {
           .edit((row: 0, column: 1));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Anna');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pumpAndSettle();
       final before = fake.executed.length;
 
@@ -330,7 +330,7 @@ void main() {
       expect(find.byType(CompletionList), findsNothing);
       expect(fake.executed, isEmpty);
 
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pump();
       expect(
         fake.lastSql,
@@ -354,7 +354,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
       expect(find.byType(CompletionList), findsNothing);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pump();
       expect(
         fake.lastSql,
@@ -386,7 +386,7 @@ void main() {
           ),
         ),
         buttons: kSecondaryButton,
-        kind: PointerDeviceKind.mouse,
+        kind: .mouse,
       );
       await tester.pumpAndSettle();
       if (item == null) return;
@@ -414,7 +414,7 @@ void main() {
             ),
           ),
           buttons: kSecondaryButton,
-          kind: PointerDeviceKind.mouse,
+          kind: .mouse,
         );
         await tester.pumpAndSettle();
       }
@@ -604,7 +604,7 @@ void main() {
           .edit((row: 0, column: 0));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Anna');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pumpAndSettle();
       final tab = container.read(workspaceProvider).active!;
       final edited = container
@@ -760,12 +760,7 @@ void main() {
           .openTable(db.profiles().single, 'people');
       await tester.pumpAndSettle();
       fake
-        ..emit(
-          const QueryColumns(
-            ['id', 'name'],
-            kinds: [ColumnKind.integer, ColumnKind.text],
-          ),
-        )
+        ..emit(const QueryColumns(['id', 'name'], kinds: [.integer, .text]))
         ..finish();
       await tester.pumpAndSettle();
       final grid = find.descendant(
@@ -779,7 +774,7 @@ void main() {
       expect(find.text('No rows'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id < 0');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pump();
       fake
         ..emit(const QueryColumns(['id', 'name']))
@@ -860,7 +855,7 @@ void main() {
 
       // A new filter forgets the count; the last page needs one.
       await tester.enterText(whereField(), 'id > 0');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pumpAndSettle();
       await page(1, 101);
       expect(find.text('of 101+'), findsOneWidget);
@@ -1023,7 +1018,7 @@ void main() {
       await tester.tap(find.byTooltip('Query history (Ctrl+H)'));
       await tester.pumpAndSettle();
       const tooltip = "Adds the query at the end of the table's console";
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      final mouse = await tester.createGesture(kind: .mouse);
       addTearDown(mouse.removePointer);
       final button = find.text('To console');
       await mouse.addPointer(location: tester.getCenter(button));
@@ -1067,7 +1062,7 @@ void main() {
             .read(workspaceProvider)
             .tabs
             .whereType<ConsoleTab>()
-            .where((t) => t.target?.kind == TableConsole.queries),
+            .where((t) => t.target?.kind == .queries),
         hasLength(1),
       );
     });

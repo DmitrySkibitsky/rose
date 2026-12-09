@@ -51,7 +51,7 @@ class RenderDataGrid({
   required var ViewportOffset _horizontalOffset,
   required var ValueListenable<GridSelection?> _selection,
   required var double _devicePixelRatio,
-  var GridTextMode _textMode = GridTextMode.atlas,
+  var GridTextMode _textMode = .atlas,
 
   /// How each cell differs from the database, for tables being edited.
   var CellChange Function(int row, int column)? cellChange,
@@ -394,7 +394,7 @@ class RenderDataGrid({
   final Paint _fillPaint = Paint();
   final Paint _linePaint = Paint()..strokeWidth = 1;
   final Paint _pinnedEdgePaint = Paint()..strokeWidth = 2;
-  final Paint _spritePaint = Paint()..filterQuality = FilterQuality.none;
+  final Paint _spritePaint = Paint()..filterQuality = .none;
   final Paint _selectionBorderPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2;
@@ -402,7 +402,7 @@ class RenderDataGrid({
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.5
     ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round;
+    ..strokeJoin = .round;
 
   _TextStyles _text;
 
@@ -876,7 +876,7 @@ class RenderDataGrid({
     final rowHeight = _style.rowHeight;
     final padding = _style.cellPadding;
     final columns = _data.columns.length;
-    final useAtlas = _textMode == GridTextMode.atlas;
+    final useAtlas = _textMode == .atlas;
     final metrics = useAtlas ? _glyphs.atlas.metrics(_glyphs.cell) : null;
 
     for (var row = firstRow; row < lastRow; row++) {
@@ -996,7 +996,7 @@ class RenderDataGrid({
       }
       return;
     }
-    final useAtlas = _textMode == GridTextMode.atlas;
+    final useAtlas = _textMode == .atlas;
     final metrics = useAtlas ? _glyphs.atlas.metrics(_glyphs.rowNumber) : null;
 
     for (var row = firstRow; row < lastRow; row++) {
@@ -1252,7 +1252,7 @@ class RenderDataGrid({
         }
       case final direction:
         // The arrow points the way the values grow.
-        final sign = direction == SortDirection.ascending ? -1.0 : 1.0;
+        final sign = direction == .ascending ? -1.0 : 1.0;
         final tip = center.dy + sign * half;
         path
           ..moveTo(center.dx, center.dy - sign * half)
@@ -1521,7 +1521,7 @@ final class _TextStyles(GridStyle style) {
       ),
       right = ui.ParagraphStyle(
         textDirection: ui.TextDirection.ltr,
-        textAlign: TextAlign.right,
+        textAlign: .right,
         maxLines: 1,
         ellipsis: '…',
         fontFamily: style.fontFamily,

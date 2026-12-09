@@ -113,7 +113,7 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
         : shortcut == null
         ? [
             for (final e in settingEntries(l, keymap))
-              if (e.category == SettingsCategory.keymap) e,
+              if (e.category == .keymap) e,
           ]
         : findShortcut(shortcut, l, keymap);
     final categories = [
@@ -133,7 +133,7 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
       color: theme.colorScheme.surface,
       child: SplitView(
         pane: Pane.settingsCategories,
-        axis: Axis.horizontal,
+        axis: .horizontal,
         // On the right, by the tabs and their settings button.
         fixedSecond: true,
         initialSize: 240,
@@ -145,7 +145,7 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
           header: Text(
             shown?.label(l) ?? '',
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            overflow: .ellipsis,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -380,8 +380,8 @@ class const _CategoryView({
           child: _SettingLayout(
             minTextWidth: UiFont.of(context).scale(200),
             text: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: .min,
+              crossAxisAlignment: .start,
               children: [
                 Text.rich(
                   marked(entry.title),
@@ -429,7 +429,7 @@ class const _CategoryView({
         return GlidingScroll(
           builder: (context, scroll) => SingleChildScrollView(
             controller: scroll,
-            scrollDirection: Axis.horizontal,
+            scrollDirection: .horizontal,
             child: SizedBox(
               width: min,
               height: constraints.maxHeight,

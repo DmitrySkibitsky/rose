@@ -83,8 +83,7 @@ void main() {
     await settled(() {
       final s = container.read(tableEditorProvider(key));
       return s.table != null &&
-          container.read(queryTabProvider('t')).status ==
-              QueryStatus.finished &&
+          container.read(queryTabProvider('t')).status == .finished &&
           s.blocked is! DefinitionLoading;
     });
     return container.read(tableEditorProvider(key).notifier);
@@ -104,7 +103,7 @@ void main() {
 
   Future<void> reloaded(TableEditorNotifier n) => settled(
     () =>
-        container.read(queryTabProvider('t')).status == QueryStatus.finished &&
+        container.read(queryTabProvider('t')).status == .finished &&
         stateOf(n).table != null &&
         !stateOf(n).busy,
   );
@@ -172,7 +171,7 @@ void main() {
   test('manual mode keeps the transaction open until commit', () async {
     final editor = await openTable('people');
     editor
-      ..setMode(TransactionMode.manual)
+      ..setMode(.manual)
       ..setValue(0, 1, 'Anna');
     expect(await editor.submit(), isTrue);
     await reloaded(editor);
@@ -197,7 +196,7 @@ void main() {
   test('rollback drops everything written in the transaction', () async {
     final editor = await openTable('people');
     editor
-      ..setMode(TransactionMode.manual)
+      ..setMode(.manual)
       ..toggleDeleted([0]);
     expect(await editor.submit(), isTrue);
     await reloaded(editor);

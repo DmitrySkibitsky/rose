@@ -159,7 +159,7 @@ Widget Function(WidgetRef) _db(
 
 List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
   SettingEntry(
-    category: SettingsCategory.appearance,
+    category: .appearance,
     title: l.settingLanguageTitle,
     description: l.settingLanguageDescription,
     options: [
@@ -184,7 +184,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.appearance,
+    category: .appearance,
     title: l.settingThemeTitle,
     description: l.settingThemeDescription,
     options: [for (final mode in ThemeMode.values) _themeLabel(l, mode)],
@@ -204,7 +204,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
   ),
   for (final brightness in const [Brightness.light, Brightness.dark])
     SettingEntry(
-      category: SettingsCategory.appearance,
+      category: .appearance,
       title: switch (brightness) {
         Brightness.light => l.settingLightSchemeTitle,
         Brightness.dark => l.settingDarkSchemeTitle,
@@ -230,7 +230,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ),
     ),
   SettingEntry(
-    category: SettingsCategory.appearance,
+    category: .appearance,
     title: l.settingHighContrastTitle,
     description: l.settingHighContrastDescription,
     options: const [],
@@ -243,7 +243,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.appearance,
+    category: .appearance,
     title: l.settingInterfaceFontTitle,
     description: l.settingInterfaceFontDescription,
     options: [l.systemDefault],
@@ -257,7 +257,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.appearance,
+    category: .appearance,
     title: l.settingInterfaceFontSizeTitle,
     description: l.settingInterfaceFontSizeDescription(
       ShellSettings.minFontSize,
@@ -275,7 +275,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.appearance,
+    category: .appearance,
     title: l.settingInterfaceScaleTitle,
     description: switch ((
       keymap.primary(CommonCommand.zoomIn),
@@ -303,7 +303,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.tabs,
+    category: .tabs,
     title: l.settingTabPlacementTitle,
     description: l.settingTabPlacementDescription,
     options: [for (final p in TabPlacement.values) _placementLabel(l, p)],
@@ -322,7 +322,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.dataViews,
+    category: .dataViews,
     title: l.settingGridFontTitle,
     description: l.settingGridFontDescription,
     options: [l.systemDefault],
@@ -339,7 +339,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.dataViews,
+    category: .dataViews,
     title: l.settingGridFontSizeTitle,
     description: l.settingGridFontSizeDescription(
       ShellSettings.minFontSize,
@@ -357,7 +357,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.dataViews,
+    category: .dataViews,
     title: l.settingRowHeightTitle,
     description: l.settingRowHeightDescription,
     options: [for (final v in rowHeights) '${v.round()}'],
@@ -371,7 +371,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.dataViews,
+    category: .dataViews,
     title: l.settingPageSizeTitle,
     description: l.settingPageSizeDescription,
     options: [for (final rows in DbSettings.pageSizes) _pageSize(l, rows)],
@@ -388,7 +388,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
-    category: SettingsCategory.editor,
+    category: .editor,
     title: l.settingEditorFontTitle,
     description: l.settingEditorFontDescription,
     options: [l.systemDefault],
@@ -406,7 +406,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
   ),
   for (final command in keymap.commands)
     SettingEntry(
-      category: SettingsCategory.keymap,
+      category: .keymap,
       title: commandTitle(l, command),
       description: commandDescription(l, command),
       options: [for (final combo in keymap.of(command)) combo.label],
@@ -437,15 +437,15 @@ class const _FontSetting({
 }
 
 String _themeLabel(AppLocalizations l, ThemeMode mode) => switch (mode) {
-  ThemeMode.system => l.themeModeSystem,
-  ThemeMode.light => l.themeModeLight,
-  ThemeMode.dark => l.themeModeDark,
+  .system => l.themeModeSystem,
+  .light => l.themeModeLight,
+  .dark => l.themeModeDark,
 };
 
 String _placementLabel(AppLocalizations l, TabPlacement placement) =>
     switch (placement) {
-      TabPlacement.top => l.tabPlacementTop,
-      TabPlacement.right => l.tabPlacementRight,
+      .top => l.tabPlacementTop,
+      .right => l.tabPlacementRight,
     };
 
 /// The colour schemes for [brightness], each with a sample of its colours.
@@ -476,7 +476,7 @@ class const _PaletteSample(final Palette palette) extends StatelessWidget {
       borderRadius: BorderRadius.circular(4),
     ),
     child: Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       spacing: 3,
       children: [
         for (final color in [
@@ -488,7 +488,7 @@ class const _PaletteSample(final Palette palette) extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: color, shape: .circle),
           ),
       ],
     ),

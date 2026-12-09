@@ -75,7 +75,7 @@ void main() {
     final other = workspace().openStructure(
       shop,
       'orders',
-      target: (kind: StructureKind.column, name: 'total'),
+      target: (kind: .column, name: 'total'),
     );
     expect(other.id, table.id);
     expect(workspace().openStructure(shop, 'orders').target, (
@@ -131,7 +131,7 @@ void main() {
   });
 
   test('the consoles of a tab\'s panels record into its history', () {
-    final id = panelQueryTabId('tab-3', TableConsole.changes);
+    final id = panelQueryTabId('tab-3', .changes);
     expect(historyTabOf(id), 'tab-3');
     expect(historyTabOf('tab-3'), 'tab-3');
   });

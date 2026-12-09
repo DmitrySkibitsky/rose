@@ -13,14 +13,14 @@ import 'commands.dart';
 class PaneToggle extends ConsumerWidget {
   /// Hides the database tree on the window's left.
   const new explorer({super.key})
-    : pane = Pane.explorer,
+    : pane = .explorer,
       atEnd = false,
       command = DbCommand.toggleExplorer,
       _tooltips = _explorerTooltips;
 
   /// Hides the tab column on the window's right.
   const new tabColumn({super.key})
-    : pane = Pane.tabColumn,
+    : pane = .tabColumn,
       atEnd = true,
       command = DbCommand.toggleTabColumn,
       _tooltips = _tabColumnTooltips;
@@ -28,7 +28,7 @@ class PaneToggle extends ConsumerWidget {
   /// Shows the settings' categories where the window is too narrow for
   /// them; elsewhere they cannot be hidden.
   const new settingsCategories({super.key})
-    : pane = Pane.settingsCategories,
+    : pane = .settingsCategories,
       atEnd = true,
       command = null,
       _tooltips = _settingsCategoriesTooltips;
@@ -73,7 +73,7 @@ class PaneToggle extends ConsumerWidget {
       iconSize: 18,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: _size, height: _size),
-      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      style: const ButtonStyle(tapTargetSize: .shrinkWrap),
       onPressed: () => pane.toggle(context, ref),
       // The button sets the icon colour for its state below itself.
       icon: Builder(

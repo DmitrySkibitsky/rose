@@ -227,7 +227,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       final reader = await ref.read(schemaReaderProvider(profile.id).future);
       await _copy(await reader.tableDdl(object.name, schema: object.schema));
     } on Exception catch (e) {
-      if (messenger.mounted) showAlert(messenger, AlertKind.error, '$e');
+      if (messenger.mounted) showAlert(messenger, .error, '$e');
     }
   }
 
@@ -236,7 +236,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     ConnectionProfile profile,
     SchemaObject object,
   ) async {
-    final isTable = object.kind == SchemaObjectKind.table;
+    final isTable = object.kind == .table;
     final choice = await _showMenu<_ObjectMenuAction>(at, [
       if (isTable) _newSubmenu(),
       _choice(_ObjectAction.data),
@@ -281,9 +281,9 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       case _ObjectAction.refresh:
         _refresh.table(profile.id, object);
       case _ObjectAction.truncate:
-        await change(ObjectChange.truncate);
+        await change(.truncate);
       case _ObjectAction.drop:
-        await change(ObjectChange.drop);
+        await change(.drop);
       case _NewItemAction(:final kind):
         request(AddStructureItem(kind));
       case _CopyAction.name:
@@ -313,7 +313,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     at,
     profile,
     table,
-    (kind: StructureKind.column, name: column),
+    (kind: .column, name: column),
     [
       _newSubmenu(),
       _choice(_ItemAction.modifyColumn),
@@ -332,7 +332,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     at,
     profile,
     table,
-    (kind: StructureKind.tableIndex, name: index.name),
+    (kind: .tableIndex, name: index.name),
     [
       _choice(_ItemAction.modifyIndex),
       if (!index.automatic) _choice(_ItemAction.rename),
@@ -503,14 +503,14 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                 child: Tooltip(
                   message: '$appName ${version.version}',
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: .min,
                     children: [
                       Flexible(
                         child: Text(
                           appName,
                           style: theme.textTheme.titleSmall,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: .ellipsis,
                         ),
                       ),
                       if (version.channel.label case final stage?) ...[
@@ -522,7 +522,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                               color: theme.colorScheme.outline,
                             ),
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            overflow: .ellipsis,
                           ),
                         ),
                       ],
@@ -709,7 +709,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     );
     if (!expanded) return;
     for (final object in objects) {
-      if (object.kind == SchemaObjectKind.routine) {
+      if (object.kind == .routine) {
         _addRoutine(rows, key, object, level + 1);
       } else {
         _addObject(rows, key, profile, object, level + 1);
@@ -748,7 +748,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       TreeNode(
         level: level,
         expanded: expanded,
-        icon: object.kind == SchemaObjectKind.view
+        icon: object.kind == .view
             ? Icons.visibility_outlined
             : Icons.table_chart_outlined,
         label: object.name,
@@ -785,7 +785,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                 if (column.notNull) context.l10n.treeNotNull,
               ].join(' '),
               nodeKey: columnKey,
-              onSecondaryTap: object.kind == SchemaObjectKind.table
+              onSecondaryTap: object.kind == .table
                   ? (at) => _columnMenu(at, profile, object, column.name)
                   : null,
             ),
@@ -797,7 +797,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             key,
             value.indexes,
             level + 1,
-            onMenu: object.kind == SchemaObjectKind.table
+            onMenu: object.kind == .table
                 ? (at, index) => _indexMenu(at, profile, object, index)
                 : null,
           );
@@ -866,8 +866,8 @@ class const _SchemaCount({
     final l = context.l10n;
     return Tooltip(
       message: switch (profile.driver.schemaNoun) {
-        SchemaNoun.schemas => l.chooseSchemasTooltip,
-        SchemaNoun.databases => l.chooseDatabasesTooltip,
+        .schemas => l.chooseSchemasTooltip,
+        .databases => l.chooseDatabasesTooltip,
       },
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
@@ -882,7 +882,7 @@ class const _SchemaCount({
           child: Text(
             l.shownOfAll(shown, choices.length),
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            overflow: .ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.primary,
             ),

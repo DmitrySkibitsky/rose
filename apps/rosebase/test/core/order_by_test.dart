@@ -73,20 +73,16 @@ void main() {
     );
 
     test('adds a column not sorted yet, with its direction', () {
-      expect(sort('', SortDirection.ascending), '"name" ASC');
+      expect(sort('', .ascending), '"name" ASC');
       expect(
-        sort('id DESC', SortDirection.ascending, keepOthers: true),
+        sort('id DESC', .ascending, keepOthers: true),
         'id DESC, "name" ASC',
       );
     });
 
     test('changes the direction of a sorted column in its place', () {
       expect(
-        sort(
-          'id, name nulls  first, x',
-          SortDirection.descending,
-          keepOthers: true,
-        ),
+        sort('id, name nulls  first, x', .descending, keepOthers: true),
         'id, name DESC NULLS FIRST, x',
       );
     });
@@ -97,8 +93,8 @@ void main() {
     });
 
     test('drops the other terms unless kept', () {
-      expect(sort('id DESC, name', SortDirection.descending), 'name DESC');
-      expect(sort('id DESC', SortDirection.ascending), '"name" ASC');
+      expect(sort('id DESC, name', .descending), 'name DESC');
+      expect(sort('id DESC', .ascending), '"name" ASC');
     });
   });
 
@@ -115,10 +111,7 @@ void main() {
 
   test('a click goes from ascending to descending to not sorted', () {
     expect(SortDirection.after(null), SortDirection.ascending);
-    expect(
-      SortDirection.after(SortDirection.ascending),
-      SortDirection.descending,
-    );
-    expect(SortDirection.after(SortDirection.descending), isNull);
+    expect(SortDirection.after(.ascending), SortDirection.descending);
+    expect(SortDirection.after(.descending), isNull);
   });
 }

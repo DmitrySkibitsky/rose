@@ -69,7 +69,7 @@ void main() {
       Future<void> scrollIntoTables(WidgetTester tester) async {
         fake.objects = [
           for (var i = 0; i < 80; i++)
-            SchemaObject('t${'$i'.padLeft(2, '0')}', SchemaObjectKind.table),
+            SchemaObject('t${'$i'.padLeft(2, '0')}', .table),
         ];
         await pumpApp(tester);
         await tester.tap(treeExpanders().first);
@@ -498,12 +498,8 @@ void main() {
       fake
         ..schemas = const ['analytics', 'public']
         ..objects = const [
-          SchemaObject(
-            'daily_sales',
-            SchemaObjectKind.table,
-            schema: 'analytics',
-          ),
-          SchemaObject('orders', SchemaObjectKind.table, schema: 'public'),
+          SchemaObject('daily_sales', .table, schema: 'analytics'),
+          SchemaObject('orders', .table, schema: 'public'),
         ];
       final container = await pumpApp(tester);
       await tester.tap(treeExpanders().first);
@@ -527,9 +523,9 @@ void main() {
 
     testDesktop('routines are listed in a folder of their own', (tester) async {
       fake.objects = const [
-        SchemaObject('people', SchemaObjectKind.table),
-        SchemaObject('touch', SchemaObjectKind.routine, detail: 'procedure'),
-        SchemaObject('touch', SchemaObjectKind.routine, detail: 'function'),
+        SchemaObject('people', .table),
+        SchemaObject('touch', .routine, detail: 'procedure'),
+        SchemaObject('touch', .routine, detail: 'function'),
       ];
       await pumpApp(tester);
       await tester.tap(treeExpanders().first);
@@ -992,10 +988,7 @@ void main() {
           tester,
         ) async {
           await pumpTree(tester);
-          fake.objects = [
-            ...fake.objects,
-            const SchemaObject('pets', SchemaObjectKind.table),
-          ];
+          fake.objects = [...fake.objects, const SchemaObject('pets', .table)];
           await pick(tester, 'tables', 'refresh');
           expect(inTree('pets'), findsOneWidget);
           expect(inTree('name'), findsOneWidget, reason: 'nodes stay open');
@@ -1022,10 +1015,7 @@ void main() {
             await tester.pumpAndSettle();
           }
 
-          fake.objects = [
-            ...fake.objects,
-            const SchemaObject('pets', SchemaObjectKind.table),
-          ];
+          fake.objects = [...fake.objects, const SchemaObject('pets', .table)];
           final reads = fake.schemaReads;
           await run('UPDATE people SET id = 1');
           expect(fake.schemaReads, reads);
@@ -1033,10 +1023,7 @@ void main() {
           expect(inTree('pets'), findsOneWidget);
 
           // In a transaction the tree's connection sees it at the commit.
-          fake.objects = [
-            ...fake.objects,
-            const SchemaObject('toys', SchemaObjectKind.table),
-          ];
+          fake.objects = [...fake.objects, const SchemaObject('toys', .table)];
           await run('COMMIT');
           expect(inTree('toys'), findsOneWidget);
         });
@@ -1046,13 +1033,11 @@ void main() {
         ) async {
           fake
             ..schemas = const ['shop']
-            ..objects = const [
-              SchemaObject('orders', SchemaObjectKind.table, schema: 'shop'),
-            ];
+            ..objects = const [SchemaObject('orders', .table, schema: 'shop')];
           await pumpTree(tester);
           expect(inTree('orders'), findsOneWidget);
           fake.objects = const [
-            SchemaObject('invoices', SchemaObjectKind.table, schema: 'shop'),
+            SchemaObject('invoices', .table, schema: 'shop'),
           ];
           await pick(tester, 'shop', 'refresh');
           expect(inTree('invoices'), findsOneWidget);
@@ -1167,8 +1152,7 @@ void main() {
 
       testDesktop('the list scrolls to the selected row', (tester) async {
         fake.objects = [
-          for (var i = 0; i < 80; i++)
-            SchemaObject('table_$i', SchemaObjectKind.table),
+          for (var i = 0; i < 80; i++) SchemaObject('table_$i', .table),
         ];
         await pumpApp(tester);
         await tester.tap(inTree('shop.sqlite'));
@@ -1269,9 +1253,9 @@ void main() {
 
       testDesktop('typing searches the shown rows loosely', (tester) async {
         fake.objects = const [
-          SchemaObject('order_items', SchemaObjectKind.table),
-          SchemaObject('orders', SchemaObjectKind.table),
-          SchemaObject('people', SchemaObjectKind.table),
+          SchemaObject('order_items', .table),
+          SchemaObject('orders', .table),
+          SchemaObject('people', .table),
         ];
         await pumpApp(tester);
         await tester.tap(inTree('shop.sqlite'));
@@ -1308,9 +1292,9 @@ void main() {
       testDesktop('the search field over the tree searches it from the '
           'keyboard', (tester) async {
         fake.objects = const [
-          SchemaObject('order_items', SchemaObjectKind.table),
-          SchemaObject('orders', SchemaObjectKind.table),
-          SchemaObject('people', SchemaObjectKind.table),
+          SchemaObject('order_items', .table),
+          SchemaObject('orders', .table),
+          SchemaObject('people', .table),
         ];
         await pumpApp(tester);
         final field = find.widgetWithText(TextField, 'Search database');
@@ -1410,7 +1394,7 @@ void main() {
       const mariadb = ConnectionProfile(
         id: 'mariadb:1',
         name: 'shop server',
-        driver: DriverKind.mariadb,
+        driver: .mariadb,
         host: 'db.local',
         port: 3306,
         database: 'shop',
@@ -1420,9 +1404,7 @@ void main() {
       setUp(() {
         fake
           ..schemas = const ['analytics', 'shop', 'staging']
-          ..objects = const [
-            SchemaObject('orders', SchemaObjectKind.table, schema: 'shop'),
-          ];
+          ..objects = const [SchemaObject('orders', .table, schema: 'shop')];
       });
 
       Finder schemaRow(String name) => find.descendant(
@@ -1592,7 +1574,7 @@ void main() {
           const ConnectionProfile(
             id: 'mariadb:2',
             name: 'any',
-            driver: DriverKind.mariadb,
+            driver: .mariadb,
             host: 'db.local',
             port: 3306,
             user: 'reader',
@@ -1694,7 +1676,7 @@ void main() {
       final container = await pumpApp(tester);
       final gesture = await tester.startGesture(
         tester.getCenter(find.byIcon(Icons.terminal)),
-        kind: PointerDeviceKind.mouse,
+        kind: .mouse,
         buttons: kMiddleMouseButton,
       );
       await gesture.up();

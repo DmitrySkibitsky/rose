@@ -68,9 +68,7 @@ class SqliteConnection._(
       for (var r = 0; r < rows.rowCount; r++)
         SchemaObject(
           rows.format(r, 0),
-          rows.format(r, 1) == 'view'
-              ? SchemaObjectKind.view
-              : SchemaObjectKind.table,
+          rows.format(r, 1) == 'view' ? .view : .table,
         ),
     ];
   }

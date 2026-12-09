@@ -92,12 +92,12 @@ void main() {
       const pg = ConnectionProfile(
         id: 'pg:1',
         name: 'prod',
-        driver: DriverKind.postgres,
+        driver: .postgres,
         host: 'db.example.com',
         port: 5433,
         database: 'shop',
         user: 'reader',
-        sslMode: SslMode.verifyFull,
+        sslMode: .verifyFull,
         searchPath: 'sales',
         shownSchemas: ['sales', 'odd "name"'],
       );

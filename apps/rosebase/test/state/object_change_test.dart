@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/schema.dart';
-import 'package:rosebase/drivers/structure/structure_dialect.dart';
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/object_change.dart';
 import 'package:rosebase/state/profiles.dart';
@@ -17,7 +16,7 @@ void main() {
   late ProviderContainer container;
   late FakeConnection connection;
   final shop = ConnectionProfile.sqliteFile('/data/shop.sqlite');
-  const orders = SchemaObject('orders', SchemaObjectKind.table);
+  const orders = SchemaObject('orders', .table);
 
   setUp(() {
     db = AppDatabase.inMemory()..saveProfile(shop);
@@ -56,7 +55,7 @@ void main() {
 
   test('a dropped table\'s tabs close for good, its console stays', () async {
     connection.changesOneRow = (_) => true;
-    expect(await runner().run(shop, orders, ObjectChange.drop), isTrue);
+    expect(await runner().run(shop, orders, .drop), isTrue);
     expect(connection.executed, ['DROP TABLE "orders"']);
     expect(connection.closed, isTrue);
     expect(tabsOf('orders'), [ConsoleTab]);
@@ -67,14 +66,14 @@ void main() {
 
   test('a truncated table\'s tab stays and reads its rows again', () async {
     connection.changesOneRow = (_) => true;
-    expect(await runner().run(shop, orders, ObjectChange.truncate), isTrue);
+    expect(await runner().run(shop, orders, .truncate), isTrue);
     expect(connection.executed, ['DELETE FROM "orders"']);
     expect(tabsOf('orders'), contains(TableTab));
     expect(writes(), 1);
   });
 
   test('a failed or cancelled statement changes no tab', () async {
-    var done = runner().run(shop, orders, ObjectChange.drop);
+    var done = runner().run(shop, orders, .drop);
     await pumpEventQueue();
     connection.fail(const SqlError('locked'));
     expect(await done, isFalse);
@@ -83,7 +82,7 @@ void main() {
       error: 'locked',
     ));
 
-    done = runner().run(shop, orders, ObjectChange.drop);
+    done = runner().run(shop, orders, .drop);
     await pumpEventQueue();
     runner().cancel();
     expect(connection.cancels, 1);
@@ -94,7 +93,7 @@ void main() {
   });
 
   test('a statement cancelled while it connects never runs', () async {
-    final done = runner().run(shop, orders, ObjectChange.drop);
+    final done = runner().run(shop, orders, .drop);
     runner().cancel();
     expect(await done, isFalse);
     expect(connection.executed, isEmpty);

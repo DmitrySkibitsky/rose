@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
-import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/features/editor/sql_completion.dart';
 import 'package:rosebase/features/editor/sql_editor.dart';
 
@@ -46,7 +45,7 @@ void main() {
       ..selection = selection;
     final value = SqlPromptsBuilder(
       controller,
-      DriverKind.sqlite,
+      .sqlite,
       FakeSchema(),
     ).build(context, controller.codeLines[selection.extentIndex], selection);
     return value?.prompts.map((p) => p.word).toList();

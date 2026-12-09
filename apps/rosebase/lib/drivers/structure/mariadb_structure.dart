@@ -8,16 +8,16 @@ class const MariaDbStructure() extends StructureDialect {
 
   @override
   Set<StructureFeature> get features => const {
-    StructureFeature.tableComment,
-    StructureFeature.columnComment,
-    StructureFeature.engine,
-    StructureFeature.tableCollation,
-    StructureFeature.autoIncrementValue,
-    StructureFeature.columnCollation,
-    StructureFeature.onUpdate,
-    StructureFeature.hidden,
-    StructureFeature.virtualColumns,
-    StructureFeature.columnOrder,
+    .tableComment,
+    .columnComment,
+    .engine,
+    .tableCollation,
+    .autoIncrementValue,
+    .columnCollation,
+    .onUpdate,
+    .hidden,
+    .virtualColumns,
+    .columnOrder,
   };
 
   @override
@@ -99,7 +99,7 @@ class const MariaDbStructure() extends StructureDialect {
 
   String _trigger(String table, TriggerDef t) => [
     'CREATE TRIGGER ${quote(t.name)} ${t.timing.sql}',
-    (t.events.firstOrNull ?? TriggerEvent.insert).sql,
+    (t.events.firstOrNull ?? .insert).sql,
     'ON $table FOR EACH ROW',
     t.body.trim(),
   ].join(' ');

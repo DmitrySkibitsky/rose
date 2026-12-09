@@ -41,9 +41,7 @@ List<SortTerm> parseOrderBy(String orderBy) => [
     if (_term.firstMatch(term) case final match?)
       SortTerm._(
         match[1]!,
-        match[2]?.toUpperCase() == 'DESC'
-            ? SortDirection.descending
-            : SortDirection.ascending,
+        match[2]?.toUpperCase() == 'DESC' ? .descending : .ascending,
         match[3] == null
             ? ''
             : ' ${match[3]!.replaceAll(_space, ' ').toUpperCase()}',

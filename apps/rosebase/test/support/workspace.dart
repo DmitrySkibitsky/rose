@@ -21,11 +21,8 @@ import 'fake_connection.dart';
 
 /// The app runs on Linux, and the SQL editor takes another code path on
 /// mobile platforms (the test default), so these tests run as desktop.
-void testDesktop(String description, WidgetTesterCallback body) => testWidgets(
-  description,
-  body,
-  variant: TargetPlatformVariant.only(TargetPlatform.linux),
-);
+void testDesktop(String description, WidgetTesterCallback body) =>
+    testWidgets(description, body, variant: TargetPlatformVariant.only(.linux));
 
 /// A tab's title; the settings tab's is the interface language's.
 extension TabTitle on WorkspaceTab {
@@ -48,8 +45,8 @@ void setUpWorkspace() {
   setUp(() {
     fake = FakeConnection()
       ..objects = const [
-        SchemaObject('people', SchemaObjectKind.table),
-        SchemaObject('top_people', SchemaObjectKind.view),
+        SchemaObject('people', .table),
+        SchemaObject('top_people', .view),
       ]
       ..details = const {
         'people': TableDetails(

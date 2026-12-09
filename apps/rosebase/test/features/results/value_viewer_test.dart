@@ -10,7 +10,7 @@ class _Row(final List<String?> values) implements TableData {
   @override
   List<ColumnSpec> get columns => [
     for (var i = 0; i < values.length; i++)
-      ColumnSpec(name: 'col$i', kind: ColumnKind.text, nullable: true),
+      ColumnSpec(name: 'col$i', kind: .text, nullable: true),
   ];
 
   @override

@@ -50,7 +50,7 @@ class const QueryHistory({
 class _QueryHistoryState() extends ConsumerState<QueryHistory> {
   final _search = TextEditingController();
   final _scroll = GlidingScrollController();
-  HistoryScope _scope = HistoryScope.tab;
+  HistoryScope _scope = .tab;
   List<HistoryEntry> _entries = const [];
   int _selected = 0;
 
@@ -74,8 +74,8 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
         .history(
           widget.profile.id,
           tabId: switch (_scope) {
-            HistoryScope.tab => widget.tabId,
-            HistoryScope.dataSource => null,
+            .tab => widget.tabId,
+            .dataSource => null,
           },
           search: _search.text,
         );
@@ -99,8 +99,8 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
 
   static String _scopeLabel(AppLocalizations l, HistoryScope scope) =>
       switch (scope) {
-        HistoryScope.tab => l.historyScopeTab,
-        HistoryScope.dataSource => l.historyScopeDataSource,
+        .tab => l.historyScopeTab,
+        .dataSource => l.historyScopeDataSource,
       };
 
   @override
@@ -108,7 +108,7 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
     ref.listen(historyRevisionProvider, (_, _) => _load());
     return SplitView(
       pane: Pane.consoleHistory,
-      axis: Axis.horizontal,
+      axis: .horizontal,
       initialSize: 380,
       minSize: 180,
       minRestSize: 200,
@@ -179,8 +179,8 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
           _search.text.isNotEmpty
               ? l.nothingMatches
               : switch (_scope) {
-                  HistoryScope.tab => l.historyEmptyTab,
-                  HistoryScope.dataSource => l.historyEmpty,
+                  .tab => l.historyEmptyTab,
+                  .dataSource => l.historyEmpty,
                 },
           style: theme.textTheme.bodyMedium,
         ),
@@ -208,7 +208,7 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   // The whole query on one line, cut at the edge: the
                   // details show it as written.
@@ -220,7 +220,7 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
                       style: code,
                     ),
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    overflow: .ellipsis,
                   ),
                   _Place(profile: widget.profile, entry: entry),
                   _Summary(entry: entry),
@@ -320,7 +320,7 @@ class const _Place({
     return Text(
       [profile.name, ?entry.schema].join(' · '),
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      overflow: .ellipsis,
       style: theme.textTheme.bodySmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),
@@ -356,7 +356,7 @@ class const _Summary({required final HistoryEntry entry})
     return Text(
       _text(context.l10n, entry),
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      overflow: .ellipsis,
       style: theme.textTheme.bodySmall?.copyWith(
         color: entry.error != null ? colors.error : colors.outline,
       ),

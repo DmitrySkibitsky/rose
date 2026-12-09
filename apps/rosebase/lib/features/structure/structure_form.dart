@@ -85,8 +85,7 @@ class _Fields({
       onFocusTaken: onRenaming,
       hint: switch (item) {
         KeyDef() || ForeignKeyDef() || CheckDef() => l.hintNamedByDatabase,
-        IndexDef() when has(StructureFeature.unnamedIndexes) =>
-          l.hintNamedByDatabase,
+        IndexDef() when has(.unnamedIndexes) => l.hintNamedByDatabase,
         IndexDef() || ColumnDef() || TriggerDef() => l.hintRequired,
       },
       onChanged: (name) => update(item.renamed(name)),
@@ -107,7 +106,7 @@ class _Fields({
         onChanged: (name) => change((t) => t.copyWith(name: name)),
       ),
     ),
-    if (has(StructureFeature.tableComment))
+    if (has(.tableComment))
       _Row(
         label: l.structureComment,
         child: _TextBox(
@@ -118,7 +117,7 @@ class _Fields({
           onChanged: (text) => change((t) => t.copyWith(comment: text)),
         ),
       ),
-    if (has(StructureFeature.engine))
+    if (has(.engine))
       _Row(
         label: l.structureEngine,
         child: _TextBox(
@@ -129,7 +128,7 @@ class _Fields({
           onChanged: (text) => change((t) => t.copyWith(engine: text)),
         ),
       ),
-    if (has(StructureFeature.tableCollation))
+    if (has(.tableCollation))
       _Row(
         label: l.structureCollation,
         child: _TextBox(
@@ -140,7 +139,7 @@ class _Fields({
           onChanged: (text) => change((t) => t.copyWith(collation: text)),
         ),
       ),
-    if (has(StructureFeature.autoIncrementValue))
+    if (has(.autoIncrementValue))
       _Row(
         label: l.structureNextAutoIncrement,
         child: _TextBox(
@@ -153,7 +152,7 @@ class _Fields({
           ),
         ),
       ),
-    if (has(StructureFeature.tableOptions))
+    if (has(.tableOptions))
       _Row(
         label: l.structureOptions,
         child: _TextBox(
@@ -169,7 +168,7 @@ class _Fields({
 
   List<Widget> column(ColumnDef c) => [
     _name(c),
-    if (has(StructureFeature.columnComment))
+    if (has(.columnComment))
       _Row(
         label: l.structureComment,
         child: _TextBox(
@@ -207,7 +206,7 @@ class _Fields({
             enabled: enabled && !c.isGenerated,
             onChanged: (v) => update(c.copyWith(autoIncrement: v)),
           ),
-          if (has(StructureFeature.hidden))
+          if (has(.hidden))
             _Check(
               label: l.structureHidden,
               value: c.hidden,
@@ -223,21 +222,18 @@ class _Fields({
         value: c.generation,
         enabled: enabled,
         choices: [
-          Choice(ColumnGeneration.none, l.structureColumnKindNormal),
-          if (has(StructureFeature.virtualColumns) ||
-              c.generation == ColumnGeneration.virtual)
-            Choice(ColumnGeneration.virtual, l.structureColumnKindVirtual),
-          Choice(ColumnGeneration.stored, l.structureColumnKindStored),
+          Choice(.none, l.structureColumnKindNormal),
+          if (has(.virtualColumns) || c.generation == .virtual)
+            Choice(.virtual, l.structureColumnKindVirtual),
+          Choice(.stored, l.structureColumnKindStored),
         ],
         // A default is no generation expression, nor the other way round.
         onChanged: (g) => update(
           c.copyWith(
             generation: g,
-            expression: (g == ColumnGeneration.none) == c.isGenerated
-                ? () => null
-                : null,
-            autoIncrement: g == ColumnGeneration.none ? null : false,
-            onUpdate: g == ColumnGeneration.none ? null : '',
+            expression: (g == .none) == c.isGenerated ? () => null : null,
+            autoIncrement: g == .none ? null : false,
+            onUpdate: g == .none ? null : '',
           ),
         ),
       ),
@@ -254,7 +250,7 @@ class _Fields({
         ),
       ),
     ),
-    if (has(StructureFeature.onUpdate))
+    if (has(.onUpdate))
       _Row(
         label: l.structureOnUpdate,
         child: _TextBox(
@@ -266,7 +262,7 @@ class _Fields({
           onChanged: (text) => update(c.copyWith(onUpdate: text)),
         ),
       ),
-    if (has(StructureFeature.columnCollation))
+    if (has(.columnCollation))
       _Row(
         label: l.structureCollation,
         child: _TextBox(
@@ -348,7 +344,7 @@ class _Fields({
           hint: l.hintRequired,
           suggestions: [
             for (final o in tables.value ?? const <SchemaObject>[])
-              if (o.kind == SchemaObjectKind.table) o.name,
+              if (o.kind == .table) o.name,
           ],
           onChanged: (text) => update(k.copyWith(targetTable: text)),
         ),
@@ -434,7 +430,7 @@ class _Fields({
     ),
     _Row(
       label: l.structureEvents,
-      child: has(StructureFeature.triggerEvents)
+      child: has(.triggerEvents)
           ? Wrap(
               spacing: 24,
               children: [
@@ -457,7 +453,7 @@ class _Fields({
               ],
             )
           : _Select<TriggerEvent>(
-              value: t.events.firstOrNull ?? TriggerEvent.insert,
+              value: t.events.firstOrNull ?? .insert,
               enabled: enabled,
               choices: [
                 for (final event in TriggerEvent.values)
@@ -466,7 +462,7 @@ class _Fields({
               onChanged: (event) => update(t.copyWith(events: {event})),
             ),
     ),
-    if (has(StructureFeature.statementTriggers))
+    if (has(.statementTriggers))
       _Row(
         child: _Check(
           label: l.structureForEachRow,
@@ -475,7 +471,7 @@ class _Fields({
           onChanged: (v) => update(t.copyWith(forEachRow: v)),
         ),
       ),
-    if (has(StructureFeature.triggerCondition))
+    if (has(.triggerCondition))
       _Row(
         label: l.structureCondition,
         child: _TextBox(
@@ -520,11 +516,9 @@ class const _Row({final String? label, required final Widget child})
         // The same structure either way: the field keeps its state and the
         // keyboard as the form is resized.
         return Flex(
-          direction: above ? Axis.vertical : Axis.horizontal,
-          mainAxisSize: above ? MainAxisSize.min : MainAxisSize.max,
-          crossAxisAlignment: above
-              ? CrossAxisAlignment.stretch
-              : CrossAxisAlignment.start,
+          direction: above ? .vertical : .horizontal,
+          mainAxisSize: above ? .min : .max,
+          crossAxisAlignment: above ? .stretch : .start,
           children: [
             SizedBox(
               width: above ? null : labelWidth,
@@ -560,7 +554,7 @@ class const _Check({
     child: Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           Checkbox(
             value: value,
@@ -733,7 +727,7 @@ class const _ColumnsBox({
     return Wrap(
       spacing: 6,
       runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
+      crossAxisAlignment: .center,
       children: [
         for (final column in value)
           InputChip(

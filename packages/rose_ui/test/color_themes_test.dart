@@ -54,28 +54,16 @@ void main() {
       expect(ColorTheme.of(b).map((t) => t.brightness), everyElement(b));
       expect(ColorTheme.of(b), contains(ColorTheme.defaultFor(b)));
     }
-    expect(
-      ColorTheme.of(Brightness.light),
-      contains(ColorTheme.solarizedLight),
-    );
+    expect(ColorTheme.of(.light), contains(ColorTheme.solarizedLight));
     expect(ColorTheme.of(Brightness.dark), contains(ColorTheme.dracula));
   });
 
   test('a stored scheme for the other brightness or unknown is the '
       'default', () {
     expect(ColorTheme.parse('nord', Brightness.dark), ColorTheme.nord);
-    expect(
-      ColorTheme.parse('nord', Brightness.light),
-      ColorTheme.everforestLight,
-    );
-    expect(
-      ColorTheme.parse('gone', Brightness.dark),
-      ColorTheme.everforestDark,
-    );
-    expect(
-      ColorTheme.parse(null, Brightness.light),
-      ColorTheme.everforestLight,
-    );
+    expect(ColorTheme.parse('nord', .light), ColorTheme.everforestLight);
+    expect(ColorTheme.parse('gone', .dark), ColorTheme.everforestDark);
+    expect(ColorTheme.parse(null, .light), ColorTheme.everforestLight);
   });
 
   test('the high-contrast palette reaches the ratio of each role against '

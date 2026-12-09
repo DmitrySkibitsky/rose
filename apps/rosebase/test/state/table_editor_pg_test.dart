@@ -43,7 +43,7 @@ void main() {
     profile = ConnectionProfile(
       id: 'pg:edit-test',
       name: 'edit test',
-      driver: DriverKind.postgres,
+      driver: .postgres,
       host: uri.host,
       port: uri.port,
       database: uri.pathSegments.first,
@@ -110,7 +110,7 @@ void main() {
       container.read(tableEditorProvider(n.key));
 
   bool loaded(TableEditorNotifier n) =>
-      container.read(queryTabProvider(tabId)).status != QueryStatus.running &&
+      container.read(queryTabProvider(tabId)).status != .running &&
       stateOf(n).table != null &&
       !stateOf(n).busy;
 
@@ -187,7 +187,7 @@ void main() {
   test('in a manual transaction a failed submit undoes only itself', () async {
     final editor = await openTable('people');
     editor
-      ..setMode(TransactionMode.manual)
+      ..setMode(.manual)
       ..setValue(0, 1, 'Anna');
     expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
     await settled(() => loaded(editor));

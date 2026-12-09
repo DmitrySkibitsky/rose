@@ -117,9 +117,9 @@ class const TemporalValue({
     final time =
         '${_pad(hour, 2)}:${_pad(minute, 2)}:${_pad(second, 2)}$fraction$zone';
     return switch (kind) {
-      TemporalKind.date => date,
-      TemporalKind.time => time,
-      TemporalKind.dateTime => '$date$separator$time',
+      .date => date,
+      .time => time,
+      .dateTime => '$date$separator$time',
     };
   }
 
@@ -187,7 +187,7 @@ class const TemporalValue({
   );
 
   @override
-  String toString() => format(TemporalKind.dateTime);
+  String toString() => format(.dateTime);
 }
 
 /// `+03:00`, `-05:30`.

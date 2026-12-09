@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -214,7 +213,7 @@ void main() {
   testWidgets('hovering a picker button shows its tooltip', (tester) async {
     await pumpGrid(tester);
     await open(tester, 0, 1);
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    final mouse = await tester.createGesture(kind: .mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(
@@ -230,7 +229,7 @@ void main() {
   ) async {
     await pumpGrid(tester);
     await open(tester, 0, 1);
-    final pointer = TestPointer(1, PointerDeviceKind.mouse);
+    final pointer = TestPointer(1, .mouse);
     final at = tester.getCenter(inPicker(find.text('20')));
     await tester.sendEventToBinding(pointer.hover(at));
     await tester.sendEventToBinding(pointer.scroll(const Offset(0, 20)));
@@ -387,7 +386,7 @@ void main() {
       await pumpGrid(tester);
       final gesture = await tester.startGesture(
         headerEdge(tester, 2),
-        kind: PointerDeviceKind.mouse,
+        kind: .mouse,
       );
       await gesture.moveBy(const Offset(-80, 0));
       await gesture.up();

@@ -69,15 +69,13 @@ class MariaDbConnection._(super._worker, @override final String name)
       for (var r = 0; r < rows.rowCount; r++)
         SchemaObject(
           rows.format(r, 0),
-          rows.format(r, 1).endsWith('VIEW')
-              ? SchemaObjectKind.view
-              : SchemaObjectKind.table,
+          rows.format(r, 1).endsWith('VIEW') ? .view : .table,
           schema: schema,
         ),
       for (var r = 0; r < routines.rowCount; r++)
         SchemaObject(
           routines.format(r, 0),
-          SchemaObjectKind.routine,
+          .routine,
           schema: schema,
           detail: routines.format(r, 1).toLowerCase(),
         ),
@@ -235,8 +233,8 @@ class MariaDbConnection._(super._worker, @override final String name)
         name: conname,
         targetSchema: targetSchema == database ? null : targetSchema,
         targetTable: references.format(r, 3),
-        onUpdate: actions[conname]?.onUpdate ?? ReferenceAction.noAction,
-        onDelete: actions[conname]?.onDelete ?? ReferenceAction.noAction,
+        onUpdate: actions[conname]?.onUpdate ?? .noAction,
+        onDelete: actions[conname]?.onDelete ?? .noAction,
       );
       foreignKeys[conname] = key.copyWith(
         columns: [...key.columns, references.format(r, 1)],
@@ -281,14 +279,12 @@ class MariaDbConnection._(super._worker, @override final String name)
         for (var r = 0; r < triggers.rowCount; r++)
           TriggerDef(
             name: triggers.format(r, 0),
-            timing: triggers.format(r, 1) == 'AFTER'
-                ? TriggerTiming.after
-                : TriggerTiming.before,
+            timing: triggers.format(r, 1) == 'AFTER' ? .after : .before,
             events: {
               switch (triggers.format(r, 2)) {
-                'UPDATE' => TriggerEvent.update,
-                'DELETE' => TriggerEvent.delete,
-                _ => TriggerEvent.insert,
+                'UPDATE' => .update,
+                'DELETE' => .delete,
+                _ => .insert,
               },
             },
             body: triggers.format(r, 3),

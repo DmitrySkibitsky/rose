@@ -11,38 +11,38 @@ enum CommonCommand(
   @override final Intent intent,
 ) implements CommandSpec {
   closeTab(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.f4, control: true),
-    KeyCombo(ShortcutKey.w, control: true),
+    KeyCombo(.f4, control: true),
+    KeyCombo(.w, control: true),
   ], CloseTabIntent()),
   reopenClosedTab(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.t, control: true, shift: true),
+    KeyCombo(.t, control: true, shift: true),
   ], ReopenClosedTabIntent()),
   nextTab(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.arrowRight, alt: true),
-    KeyCombo(ShortcutKey.tab, control: true),
+    KeyCombo(.arrowRight, alt: true),
+    KeyCombo(.tab, control: true),
   ], NextTabIntent()),
   previousTab(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.arrowLeft, alt: true),
-    KeyCombo(ShortcutKey.tab, control: true, shift: true),
+    KeyCombo(.arrowLeft, alt: true),
+    KeyCombo(.tab, control: true, shift: true),
   ], PreviousTabIntent()),
   openSettings(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.s, control: true, alt: true),
+    KeyCombo(.s, control: true, alt: true),
   ], OpenSettingsIntent()),
   zoomIn(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.equal, control: true),
-    KeyCombo(ShortcutKey.equal, control: true, shift: true),
-    KeyCombo(ShortcutKey.numpadAdd, control: true),
+    KeyCombo(.equal, control: true),
+    KeyCombo(.equal, control: true, shift: true),
+    KeyCombo(.numpadAdd, control: true),
   ], ZoomIntent(1)),
   zoomOut(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.minus, control: true),
-    KeyCombo(ShortcutKey.numpadSubtract, control: true),
+    KeyCombo(.minus, control: true),
+    KeyCombo(.numpadSubtract, control: true),
   ], ZoomIntent(-1)),
   zoomReset(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.digit0, control: true),
+    KeyCombo(.digit0, control: true),
   ], ZoomIntent(0)),
   showContextMenu(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.f10, shift: true),
-    KeyCombo(ShortcutKey.contextMenu),
+    KeyCombo(.f10, shift: true),
+    KeyCombo(.contextMenu),
   ], ShowContextMenuIntent()),
 }
 

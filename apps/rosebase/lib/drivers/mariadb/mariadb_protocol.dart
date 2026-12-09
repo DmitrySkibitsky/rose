@@ -20,7 +20,7 @@ class const MariaDbTarget({
 
   /// The default database; none if null.
   final String? database,
-  final SslMode sslMode = SslMode.disable,
+  final SslMode sslMode = .disable,
 }) {}
 
 // Capability flags.
@@ -388,7 +388,7 @@ class MariaDbSession._(
       final database = target.database;
       var caps = _clientCapabilities & (greeting.capabilities | _foundRows);
       if (database != null && database.isNotEmpty) caps |= _connectWithDb;
-      final tls = target.sslMode != SslMode.disable;
+      final tls = target.sslMode != .disable;
       if (tls) {
         if (greeting.capabilities & _ssl == 0) {
           throw const SqlError('the server does not support TLS');
@@ -400,9 +400,7 @@ class MariaDbSession._(
         socket = await SecureSocket.secure(
           plain,
           host: target.host,
-          onBadCertificate: target.sslMode == SslMode.require
-              ? (_) => true
-              : null,
+          onBadCertificate: target.sslMode == .require ? (_) => true : null,
         );
         reader
           ..sequence += 1

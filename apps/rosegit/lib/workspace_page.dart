@@ -31,7 +31,7 @@ class const WorkspacePage({super.key}) extends ConsumerWidget {
             body: WindowFrame(
               child: SplitView(
                 pane: GitPane.sidebar,
-                axis: Axis.horizontal,
+                axis: .horizontal,
                 initialSize: 280,
                 first: Panel(
                   header: Text('$appName ${version.version}', style: title),

@@ -119,8 +119,8 @@ class const RowsToolbar({
   /// What the user should know about how rows are found, if anything.
   static String? _keyNotice(AppLocalizations l, RowKey? key) =>
       switch (key?.kind) {
-        null || RowKeyKind.primaryKey || RowKeyKind.uniqueIndex => null,
-        RowKeyKind.allValues => l.rowsFoundByValues,
+        null || .primaryKey || .uniqueIndex => null,
+        .allValues => l.rowsFoundByValues,
       };
 
   static String _failure(AppLocalizations l, EditFailure failure) =>
@@ -129,8 +129,8 @@ class const RowsToolbar({
         RowCountMismatch(:final statement, :final changed) =>
           l.rowCountMismatch(statement, changed),
         EditRefused(:final reason) => switch (reason) {
-          ExecuteRefusal.notConnected => l.refusedNotConnected,
-          ExecuteRefusal.queryRunning => l.refusedQueryRunning,
+          .notConnected => l.refusedNotConnected,
+          .queryRunning => l.refusedQueryRunning,
         },
       };
 
@@ -139,7 +139,7 @@ class const RowsToolbar({
         context: context,
         builder: (context) => AlertDialog(
           title: Text(context.l10n.changesNotWritten),
-          content: Alert(kind: AlertKind.error, message: error),
+          content: Alert(kind: .error, message: error),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -151,8 +151,8 @@ class const RowsToolbar({
 
   static String _modeLabel(AppLocalizations l, TransactionMode mode) =>
       switch (mode) {
-        TransactionMode.auto => l.transactionAuto,
-        TransactionMode.manual => l.transactionManual,
+        .auto => l.transactionAuto,
+        .manual => l.transactionManual,
       };
 
   static String _interval(AppLocalizations l, Duration d) => d.inMinutes > 0
@@ -187,7 +187,7 @@ class const RowsToolbar({
       child: GlidingScroll(
         builder: (context, scroll) => SingleChildScrollView(
           controller: scroll,
-          scrollDirection: Axis.horizontal,
+          scrollDirection: .horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
             children: [

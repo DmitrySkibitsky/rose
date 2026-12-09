@@ -38,13 +38,13 @@ _Conversion _conversionOf(MariaDbColumn c) => switch (c.type) {
 /// How a MariaDB type shows in the grid.
 ColumnKind kindOf(MariaDbColumn c) => switch (c.type) {
   // tiny, short, long, longlong, int24, year
-  1 || 2 || 3 || 8 || 9 || 13 || _bit => ColumnKind.integer,
-  0 || 246 => ColumnKind.decimal,
-  4 || 5 => ColumnKind.real,
+  1 || 2 || 3 || 8 || 9 || 13 || _bit => .integer,
+  0 || 246 => .decimal,
+  4 || 5 => .real,
   // timestamp, date, time, datetime, newdate and their fractional forms
-  7 || 10 || 11 || 12 || 14 || 17 || 18 || 19 => ColumnKind.timestamp,
-  _ when _conversionOf(c) == _Conversion.hex => ColumnKind.blob,
-  _ => ColumnKind.text,
+  7 || 10 || 11 || 12 || 14 || 17 || 18 || 19 => .timestamp,
+  _ when _conversionOf(c) == _Conversion.hex => .blob,
+  _ => .text,
 };
 
 const _hexDigits = '0123456789abcdef';

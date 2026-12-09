@@ -102,9 +102,7 @@ ColumnarTable buildSyntheticTable({
   final rnd = Random(seed);
   final dictionary = _buildDictionary(rnd, 4096);
 
-  final specs = <ColumnSpec>[
-    const ColumnSpec(name: 'id', kind: ColumnKind.integer),
-  ];
+  final specs = <ColumnSpec>[const ColumnSpec(name: 'id', kind: .integer)];
   final ids = Int64List(rows);
   for (var i = 0; i < rows; i++) {
     ids[i] = firstRowId + i;
@@ -148,13 +146,13 @@ const _kindCycle = [
 
 String _namePrefix(ColumnKind kind, int index) {
   final names = switch (kind) {
-    ColumnKind.integer => const ['quantity', 'user_id', 'version', 'rank'],
-    ColumnKind.decimal => const ['amount', 'price', 'balance', 'ratio'],
-    ColumnKind.real => const ['weight', 'latitude', 'temperature'],
-    ColumnKind.text => const ['title', 'email', 'comment', 'status', 'code'],
-    ColumnKind.boolean => const ['is_active', 'verified', 'archived'],
-    ColumnKind.timestamp => const ['created_at', 'updated_at', 'paid_at'],
-    ColumnKind.blob => const ['avatar', 'payload'],
+    .integer => const ['quantity', 'user_id', 'version', 'rank'],
+    .decimal => const ['amount', 'price', 'balance', 'ratio'],
+    .real => const ['weight', 'latitude', 'temperature'],
+    .text => const ['title', 'email', 'comment', 'status', 'code'],
+    .boolean => const ['is_active', 'verified', 'archived'],
+    .timestamp => const ['created_at', 'updated_at', 'paid_at'],
+    .blob => const ['avatar', 'payload'],
   };
   return names[index % names.length];
 }
@@ -175,26 +173,26 @@ ColumnVector _randomVector(
   NullMask? nulls,
 ) {
   switch (kind) {
-    case ColumnKind.integer:
+    case .integer:
       final values = Int64List(rows);
       final magnitude = 1 << (4 + rnd.nextInt(26));
       for (var i = 0; i < rows; i++) {
         values[i] = rnd.nextInt(magnitude);
       }
       return IntVector(values, nulls);
-    case ColumnKind.decimal:
+    case .decimal:
       final values = Float64List(rows);
       for (var i = 0; i < rows; i++) {
         values[i] = rnd.nextDouble() * 100000;
       }
       return DecimalVector(values, nulls: nulls);
-    case ColumnKind.real:
+    case .real:
       final values = Float64List(rows);
       for (var i = 0; i < rows; i++) {
         values[i] = rnd.nextDouble() * 1000 - 500;
       }
       return RealVector(values, nulls);
-    case ColumnKind.blob:
+    case .blob:
       final builder = BytesVectorBuilder();
       for (var i = 0; i < rows; i++) {
         builder.add(
@@ -202,19 +200,19 @@ ColumnVector _randomVector(
         );
       }
       return builder.buildBlob(nulls);
-    case ColumnKind.text:
+    case .text:
       final codes = Uint16List(rows);
       for (var i = 0; i < rows; i++) {
         codes[i] = rnd.nextInt(dictionary.length);
       }
       return DictionaryTextVector(codes, dictionary, nulls);
-    case ColumnKind.boolean:
+    case .boolean:
       final values = Uint8List(rows);
       for (var i = 0; i < rows; i++) {
         values[i] = rnd.nextBool() ? 1 : 0;
       }
       return BoolVector(values, nulls);
-    case ColumnKind.timestamp:
+    case .timestamp:
       // 2020-01-01 plus up to ~6 years.
       const base = 1577836800 * 1000000;
       const span = 6 * 365 * 86400;

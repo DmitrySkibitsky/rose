@@ -112,7 +112,7 @@ class DynamicColumnBuilder() {
 
     if (valueTypes == _Value.integer.bit) {
       return (
-        ColumnKind.integer,
+        .integer,
         IntVector(
           Int64List.fromList(Int64List.sublistView(_ints, 0, _count)),
           nulls,
@@ -126,13 +126,13 @@ class DynamicColumnBuilder() {
             ? _ints[i].toDouble()
             : _doubles[i];
       }
-      return (ColumnKind.real, RealVector(values, nulls));
+      return (.real, RealVector(values, nulls));
     }
     if (valueTypes == 0 || valueTypes == _Value.text.bit) {
-      return (ColumnKind.text, _bytes.buildText(nulls));
+      return (.text, _bytes.buildText(nulls));
     }
     if (valueTypes == _Value.blob.bit) {
-      return (ColumnKind.blob, _bytes.buildBlob(nulls));
+      return (.blob, _bytes.buildBlob(nulls));
     }
 
     // Mixed types: show every value as text.
@@ -152,7 +152,7 @@ class DynamicColumnBuilder() {
           text.add(utf8.encode(blobPreview(source.valueBytes(i))));
       }
     }
-    return (ColumnKind.text, text.buildText(nulls));
+    return (.text, text.buildText(nulls));
   }
 }
 

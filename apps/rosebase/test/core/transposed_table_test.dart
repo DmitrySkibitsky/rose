@@ -8,8 +8,8 @@ class _Table(final List<List<String?>> rows) implements TableData {
 
   @override
   List<ColumnSpec> get columns => const [
-    ColumnSpec(name: 'id', kind: ColumnKind.integer),
-    ColumnSpec(name: 'name', kind: ColumnKind.text, nullable: true),
+    ColumnSpec(name: 'id', kind: .integer),
+    ColumnSpec(name: 'name', kind: .text, nullable: true),
   ];
 
   @override

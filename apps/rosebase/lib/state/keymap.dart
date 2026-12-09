@@ -25,50 +25,48 @@ enum DbCommand(
   @override final Intent intent,
 ) implements CommandSpec {
   openFile(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.o, control: true),
+    KeyCombo(.o, control: true),
   ], OpenFileIntent()),
   newConsole(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.t, control: true),
+    KeyCombo(.t, control: true),
   ], NewConsoleIntent()),
   runQuery(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.enter, control: true),
+    KeyCombo(.enter, control: true),
   ], RunQueryIntent()),
   runScript(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.enter, control: true, shift: true),
+    KeyCombo(.enter, control: true, shift: true),
   ], RunScriptIntent()),
   stopQuery(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.f2, control: true),
+    KeyCombo(.f2, control: true),
   ], StopQueryIntent()),
   openHistory(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.h, control: true),
+    KeyCombo(.h, control: true),
   ], OpenHistoryIntent()),
   refreshSchema(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.f5, control: true),
+    KeyCombo(.f5, control: true),
   ], RefreshSchemaIntent()),
   toggleExplorer(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.digit1, alt: true),
-  ], TogglePaneIntent(Pane.explorer)),
+    KeyCombo(.digit1, alt: true),
+  ], TogglePaneIntent(.explorer)),
   toggleTabColumn(ShellScope.workspace, [
-    KeyCombo(ShortcutKey.digit2, alt: true),
-  ], TogglePaneIntent(Pane.tabColumn)),
-  addRow(DbScope.tableEditing, [
-    KeyCombo(ShortcutKey.insert, alt: true),
-  ], AddRowIntent()),
+    KeyCombo(.digit2, alt: true),
+  ], TogglePaneIntent(.tabColumn)),
+  addRow(DbScope.tableEditing, [KeyCombo(.insert, alt: true)], AddRowIntent()),
   deleteRows(DbScope.tableEditing, [
-    KeyCombo(ShortcutKey.y, control: true),
+    KeyCombo(.y, control: true),
   ], DeleteRowsIntent()),
   setNull(DbScope.tableEditing, [
-    KeyCombo(ShortcutKey.n, control: true, alt: true),
+    KeyCombo(.n, control: true, alt: true),
   ], SetNullIntent()),
   revertChanges(DbScope.tableEditing, [
-    KeyCombo(ShortcutKey.z, control: true, alt: true),
+    KeyCombo(.z, control: true, alt: true),
   ], RevertChangesIntent()),
   selectAllCells(DbScope.grid, [
-    KeyCombo(ShortcutKey.a, control: true),
-  ], SelectAllTextIntent(SelectionChangedCause.keyboard)),
+    KeyCombo(.a, control: true),
+  ], SelectAllTextIntent(.keyboard)),
   copyCells(DbScope.grid, [
-    KeyCombo(ShortcutKey.c, control: true),
-    KeyCombo(ShortcutKey.insert, control: true),
+    KeyCombo(.c, control: true),
+    KeyCombo(.insert, control: true),
   ], CopySelectionTextIntent.copy),
   editCell(DbScope.grid, [KeyCombo(ShortcutKey.f2)], EditCellIntent()),
 }

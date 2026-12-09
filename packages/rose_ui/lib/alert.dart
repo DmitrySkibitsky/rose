@@ -64,7 +64,7 @@ class const Alert({
           decoration: decoration,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               Icon(kind.icon, size: 14, color: color),
               const SizedBox(width: 4),
@@ -72,7 +72,7 @@ class const Alert({
                 child: Text(
                   message,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  overflow: .ellipsis,
                   style: messageStyle,
                 ),
               ),
@@ -85,13 +85,13 @@ class const Alert({
       decoration: decoration,
       padding: const EdgeInsets.all(12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Icon(kind.icon, size: 20, color: color),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 if (title case final title?) ...[
                   Text(
@@ -121,12 +121,12 @@ void showAlert(
 ) {
   messenger.showSnackBar(
     SnackBar(
-      behavior: SnackBarBehavior.floating,
+      behavior: .floating,
       backgroundColor: Colors.transparent,
       elevation: 0,
       padding: EdgeInsets.zero,
       content: Material(
-        type: MaterialType.transparency,
+        type: .transparency,
         child: Alert(kind: kind, message: message),
       ),
     ),

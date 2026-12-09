@@ -64,7 +64,7 @@ class const QueryTabState({
   final bool connected = false,
   final bool opening = false,
   final String? openError,
-  final QueryStatus status = QueryStatus.idle,
+  final QueryStatus status = .idle,
 
   /// Rows of the last statement that returns rows; null if there is none
   /// (yet). It grows while rows arrive.
@@ -119,8 +119,8 @@ class const QueryTabState({
     null => false,
   };
 
-  bool get isRunning => status == QueryStatus.running;
-  bool get isPaused => status == QueryStatus.paused;
+  bool get isRunning => status == .running;
+  bool get isPaused => status == .paused;
 
   QueryTabState copyWith({
     ConnectionProfile? profile,
@@ -329,10 +329,10 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
       _table = null;
       _columnNames = null;
       _columnKinds = null;
-      state = state.copyWith(status: QueryStatus.running);
+      state = state.copyWith(status: .running);
     } else {
       _resetResult();
-      state = state.copyWith(status: QueryStatus.running, page: () => page);
+      state = state.copyWith(status: .running, page: () => page);
     }
     _sqlOffset = offsetInEditor;
     _historySql = history ? sql.trim() : null;
@@ -477,10 +477,10 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   Future<List<int>> execute(List<String> statements) async {
     final connection = _connection;
     if (connection == null) {
-      throw const ExecuteRefused(ExecuteRefusal.notConnected);
+      throw const ExecuteRefused(.notConnected);
     }
     if (state.isRunning) {
-      throw const ExecuteRefused(ExecuteRefusal.queryRunning);
+      throw const ExecuteRefused(.queryRunning);
     }
     if (state.isPaused) {
       final done = _queryDone;
@@ -508,7 +508,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   /// Continues a paused query: [all] rows, or another page.
   void fetchMore({bool all = false}) {
     if (!state.isPaused) return;
-    state = state.copyWith(status: QueryStatus.running);
+    state = state.copyWith(status: .running);
     _connection?.fetchMore(limit: all ? null : state.pageSize);
   }
 
@@ -542,7 +542,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
           rowsFetched: table.rowCount,
         );
       case QueryStatementFinished(:final start, :final end, :final elapsed):
-        _addRun(start, end, StatementOutcome.succeeded, elapsed);
+        _addRun(start, end, .succeeded, elapsed);
         _noteStatement(start, end);
       case QueryPaused():
         _refreshSchema();
@@ -550,7 +550,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         // its rows, which may never be fetched.
         _record(rows: _table?.rowCount ?? 0, duration: _runWatch.elapsed);
         _release();
-        state = state.copyWith(status: QueryStatus.paused);
+        state = state.copyWith(status: .paused);
       case QueryFinished():
         _record(
           // Rows returned by a query, rows changed by anything else.
@@ -563,16 +563,14 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
           final kinds = _columnKinds;
           _table = ChunkedTable([
             for (final (i, name) in names.indexed)
-              ColumnSpec(name: name, kind: kinds?[i] ?? ColumnKind.text),
+              ColumnSpec(name: name, kind: kinds?[i] ?? .text),
           ])..complete();
         }
         _release();
         state = state.copyWith(
           finished: () => event,
           table: () => _shown(_table),
-          status: event.cancelled
-              ? QueryStatus.cancelled
-              : QueryStatus.finished,
+          status: event.cancelled ? .cancelled : .finished,
         );
     }
   }
@@ -629,7 +627,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   void _onError(Object error) {
     final e = error is SqlError ? error : SqlError('$error');
     if ((e.statementStart, e.statementEnd) case (final start?, final end?)) {
-      _addRun(start, end, StatementOutcome.failed);
+      _addRun(start, end, .failed);
     }
     // Only the user's own text has places in the editor.
     final placed = _runSql != null;
@@ -637,7 +635,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     _table?.complete(e);
     _release();
     state = state.copyWith(
-      status: QueryStatus.failed,
+      status: .failed,
       error: () => SqlError(
         e.message,
         offset: e.offset == null || !placed ? null : e.offset! + _sqlOffset,
@@ -695,7 +693,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     final table = _table;
     if (table != null && !table.isComplete) table.complete();
     _release();
-    if (state.isRunning) state = state.copyWith(status: QueryStatus.finished);
+    if (state.isRunning) state = state.copyWith(status: .finished);
   }
 
   /// Shows the running query's rows in place of the held result.
@@ -729,7 +727,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     _columnNames = null;
     _columnKinds = null;
     state = state.copyWith(
-      status: QueryStatus.idle,
+      status: .idle,
       table: () => null,
       rowsFetched: 0,
       finished: () => null,

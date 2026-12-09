@@ -99,7 +99,7 @@ void main() {
         home: Scaffold(
           body: Builder(
             builder: (context) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
+              behavior: .opaque,
               onSecondaryTapUp: (d) => showChoiceMenu(
                 context,
                 position: d.globalPosition,
@@ -238,18 +238,18 @@ void main() {
       expect(find.text('Column'), findsNothing);
       expect(search(), findsOneWidget);
 
-      await tester.tap(find.text('New'), kind: PointerDeviceKind.mouse);
+      await tester.tap(find.text('New'), kind: .mouse);
       await tester.pumpAndSettle();
       await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.arrowDown);
       await press(tester, LogicalKeyboardKey.enter);
       expect(picked, ['index']);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+    }, variant: TargetPlatformVariant.only(.linux));
 
     testWidgets('opens under the pointer, stays while it crosses to the '
         'submenu, closes on another item', (tester) async {
       await openMenu(tester);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      final mouse = await tester.createGesture(kind: .mouse);
       await mouse.addPointer(location: const Offset(900, 600));
       Future<void> rest(String label, int milliseconds) async {
         await mouse.moveTo(tester.getCenter(find.text(label)));

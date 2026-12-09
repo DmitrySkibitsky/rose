@@ -9,7 +9,7 @@ class _Grid(final List<List<String?>> cells) implements TableData {
   @override
   List<ColumnSpec> get columns => [
     for (var c = 0; c < cells.first.length; c++)
-      ColumnSpec(name: 'col$c', kind: ColumnKind.text),
+      ColumnSpec(name: 'col$c', kind: .text),
   ];
 
   @override

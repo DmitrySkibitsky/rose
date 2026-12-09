@@ -34,9 +34,9 @@ int offsetAt(String text, int line, int column) {
 
 List<StatementRange> splitStatements(DriverKind driver, String sql) =>
     switch (driver) {
-      DriverKind.sqlite => splitSqliteStatements(sql),
-      DriverKind.postgres => splitPostgresStatements(sql),
-      DriverKind.mariadb => splitMariaDbStatements(sql),
+      .sqlite => splitSqliteStatements(sql),
+      .postgres => splitPostgresStatements(sql),
+      .mariadb => splitMariaDbStatements(sql),
     };
 
 /// The statement the caret at [offset] belongs to: the one it is in or

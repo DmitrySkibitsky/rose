@@ -51,15 +51,15 @@ void main() {
     save(
       const ShellSettings(
         keymap: keymap,
-        language: AppLanguage.japanese,
-        themeMode: ThemeMode.dark,
-        lightColorTheme: ColorTheme.solarizedLight,
-        darkColorTheme: ColorTheme.dracula,
+        language: .japanese,
+        themeMode: .dark,
+        lightColorTheme: .solarizedLight,
+        darkColorTheme: .dracula,
         highContrast: false,
         interfaceFont: 'Inter',
         uiFontSize: 18,
         uiScale: 1.25,
-        tabPlacement: TabPlacement.top,
+        tabPlacement: .top,
       ),
     );
     final second = start();
@@ -95,7 +95,7 @@ void main() {
   });
 
   test("the app's commands make the keymap, saved with the settings", () {
-    const ctrlShiftK = KeyCombo(ShortcutKey.k, control: true, shift: true);
+    const ctrlShiftK = KeyCombo(.k, control: true, shift: true);
     final first = start();
     expect(first.keymap.commands, CommonCommand.values);
     save(

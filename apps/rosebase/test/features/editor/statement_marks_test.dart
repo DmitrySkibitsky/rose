@@ -5,7 +5,7 @@ import 'package:rosebase/state/query_tab.dart';
 StatementRun ok(int start, String sql, int ms) => StatementRun(
   start: start,
   sql: sql,
-  outcome: StatementOutcome.succeeded,
+  outcome: .succeeded,
   elapsed: Duration(milliseconds: ms),
 );
 
@@ -28,11 +28,7 @@ void main() {
 
   test('a failure has an outcome and no time', () {
     final marks = statementMarks('SELEC 1;', [
-      const StatementRun(
-        start: 0,
-        sql: 'SELEC 1;',
-        outcome: StatementOutcome.failed,
-      ),
+      const StatementRun(start: 0, sql: 'SELEC 1;', outcome: .failed),
     ]);
     expect(marks.outcomes, {0: StatementOutcome.failed});
     expect(marks.times, isEmpty);

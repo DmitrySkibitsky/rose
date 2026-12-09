@@ -82,7 +82,7 @@ void main() {
     await tester.enterText(search(), 'zed nerd');
     await tester.pumpAndSettle();
     expect(find.text('DejaVu Sans'), findsNothing);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(.done);
     await tester.pumpAndSettle();
     expect(picked, ['ZedMono Nerd Font']);
     expect(search(), findsNothing, reason: 'the list closed');
@@ -96,7 +96,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(.done);
     await tester.pumpAndSettle();
     expect(picked, ['Inter']);
   });

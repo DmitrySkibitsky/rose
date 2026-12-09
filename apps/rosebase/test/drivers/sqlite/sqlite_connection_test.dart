@@ -245,10 +245,10 @@ void main() {
 
   test('lists tables and views by name, without internal tables', () async {
     expect(await connection.listObjects(), const [
-      SchemaObject('numbers', SchemaObjectKind.table),
-      SchemaObject('odd "name"', SchemaObjectKind.table),
-      SchemaObject('people', SchemaObjectKind.table),
-      SchemaObject('top_people', SchemaObjectKind.view),
+      SchemaObject('numbers', .table),
+      SchemaObject('odd "name"', .table),
+      SchemaObject('people', .table),
+      SchemaObject('top_people', .view),
     ]);
   });
 

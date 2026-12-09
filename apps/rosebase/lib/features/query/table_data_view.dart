@@ -15,7 +15,6 @@ import '../../core/table_export.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
 import '../../drivers/schema.dart';
-import '../../drivers/structure/table_structure.dart';
 import '../../drivers/sql_dialect.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
@@ -152,13 +151,13 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
 
   /// Shows the queries this tab ran, the keyboard in their search.
   void _openHistory() {
-    _showPanel(TablePanel.history);
+    _showPanel(.history);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _historySearch.requestFocus();
     });
   }
 
-  void _previewChanges() => _showPanel(TablePanel.changes);
+  void _previewChanges() => _showPanel(.changes);
 
   /// The script the changes console last got.
   String? _changesScript;
@@ -177,9 +176,8 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     _changesScript = script;
     ref
         .read(
-          consoleAppendsProvider(
-            panelQueryTabId(widget.tab.id, TableConsole.changes),
-          ).notifier,
+          consoleAppendsProvider(panelQueryTabId(widget.tab.id, .changes))
+              .notifier,
         )
         .replace(script);
   }
@@ -258,7 +256,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     } on SqlError catch (e) {
       _query.recordHistory(sql, error: e.message);
       if (!mounted) return;
-      showAlert(messenger, AlertKind.error, context.l10n.cannotCount('$e'));
+      showAlert(messenger, .error, context.l10n.cannotCount('$e'));
     } finally {
       await connection?.close();
       if (mounted) setState(() => _counting = false);
@@ -272,7 +270,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
   /// the header; they are written on Submit like rows added by hand.
   Future<void> _import() async {
     final messenger = ScaffoldMessenger.of(context);
-    void fail(String message) => showAlert(messenger, AlertKind.error, message);
+    void fail(String message) => showAlert(messenger, .error, message);
     final l = context.l10n;
     final path = await ref.read(openFileChooserProvider)(
       label: l.fileTypeDelimited,
@@ -293,9 +291,9 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     } on DelimitedFormatException catch (e) {
       return fail(
         l.cannotRead(path, switch (e.problem) {
-          DelimitedProblem.unclosedQuote => l.csvUnclosedQuote,
-          DelimitedProblem.quoteInUnquotedField => l.csvQuoteInUnquotedField,
-          DelimitedProblem.textAfterQuote => l.csvTextAfterQuotedField,
+          .unclosedQuote => l.csvUnclosedQuote,
+          .quoteInUnquotedField => l.csvQuoteInUnquotedField,
+          .textAfterQuote => l.csvTextAfterQuotedField,
         }),
       );
     }
@@ -330,7 +328,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     }
     final added = _editor.importRows(rows);
     if (added != null) {
-      showAlert(messenger, AlertKind.success, l.importedRows(added));
+      showAlert(messenger, .success, l.importedRows(added));
     }
   }
 
@@ -344,7 +342,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
       )),
     );
     return objects.value?.any(
-          (o) => o.name == widget.tab.table && o.kind == SchemaObjectKind.table,
+          (o) => o.name == widget.tab.table && o.kind == .table,
         ) ??
         false;
   }
@@ -355,7 +353,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
         widget.tab.profile,
         widget.tab.table,
         schema: widget.tab.schema,
-        target: (kind: StructureKind.column, name: column),
+        target: (kind: .column, name: column),
       );
 
   /// A click on [column]'s sort icon: the column's next direction (or
@@ -374,7 +372,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     if (ref.read(tableEditorProvider(_editorKey)).hasChanges) {
       showAlert(
         ScaffoldMessenger.of(context),
-        AlertKind.warning,
+        .warning,
         context.l10n.submitBeforeSorting,
       );
       return;
@@ -448,7 +446,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
       final page = query.page;
       if (_total == null &&
           page != null &&
-          query.status == QueryStatus.finished &&
+          query.status == .finished &&
           !query.hasNextPage) {
         setState(() => _total = page.offset + (query.table?.rowCount ?? 0));
       }
@@ -509,7 +507,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
       _controls = controls;
       final query = ref.watch(queryTabProvider(widget.tab.id));
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           RowsToolbar(
             query: query,
@@ -541,7 +539,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
               onMode: _editor.setMode,
               onFinish: _editor.finishTransaction,
               onPreview: _previewChanges,
-              onDdl: () => _showPanel(TablePanel.ddl),
+              onDdl: () => _showPanel(.ddl),
               onImport: _import,
             ),
           ),

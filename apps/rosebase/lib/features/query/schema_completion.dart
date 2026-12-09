@@ -55,7 +55,7 @@ class SchemaCompletionSource(
       switch (_schemaObjects[schema]?.read()) {
         AsyncData(:final value) => [
           for (final o in value)
-            if (o.kind != SchemaObjectKind.routine) o.name,
+            if (o.kind != .routine) o.name,
         ],
         AsyncError() => const [],
         _ => null,

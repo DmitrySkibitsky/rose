@@ -19,7 +19,7 @@ class _Table(final int columnCount) implements TableData {
   @override
   List<ColumnSpec> get columns => [
     for (var i = 0; i < columnCount; i++)
-      ColumnSpec(name: 'c$i', kind: ColumnKind.text, nullable: true),
+      ColumnSpec(name: 'c$i', kind: .text, nullable: true),
   ];
 
   @override
@@ -39,7 +39,7 @@ class _Values() implements TableData {
   @override
   List<ColumnSpec> get columns => [
     for (var i = 0; i < values.length; i++)
-      ColumnSpec(name: 'v$i', kind: ColumnKind.text),
+      ColumnSpec(name: 'v$i', kind: .text),
   ];
 
   @override
@@ -53,7 +53,7 @@ void main() {
   Future<List<Object>> pumpPanel(
     WidgetTester tester, {
     required CellPosition? cell,
-    SidePanelTab tab = SidePanelTab.record,
+    SidePanelTab tab = .record,
     int columns = 4,
     double? headerHeight,
     CellEditing? editing,
@@ -129,7 +129,7 @@ void main() {
     final events = await pumpPanel(
       tester,
       cell: (row: 1, column: 1),
-      tab: SidePanelTab.value,
+      tab: .value,
     );
     expect(find.byType(ValueViewer), findsOneWidget);
     await tester.tap(find.text('Record'));
@@ -291,7 +291,7 @@ void main() {
       await pumpPanel(
         tester,
         cell: (row: 1, column: 0),
-        editing: editing(kind: TemporalKind.date),
+        editing: editing(kind: .date),
       );
       await tester.tap(find.text('1:0'));
       await tester.pumpAndSettle();

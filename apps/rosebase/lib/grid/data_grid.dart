@@ -60,7 +60,7 @@ class const DataGrid({
   /// Lets the grid's owner focus it, select and edit cells and lay out its
   /// columns.
   final DataGridController? controller,
-  final GridTextMode textMode = GridTextMode.atlas,
+  final GridTextMode textMode = .atlas,
 
   /// Cell text size and row height, in logical pixels.
   final double fontSize = 13,
@@ -641,7 +641,7 @@ class DataGridState()
         _selection.value = shift && current != null
             ? GridSelection(anchor: current.anchor, focus: cell)
             : GridSelection.cell(cell);
-        _drag = const _Selecting(SelectionKind.cells);
+        _drag = const _Selecting(.cells);
       case RowHeaderHit(:final row):
         final column = current?.focus.column ?? 0;
         _selection.value = GridSelection(
@@ -649,9 +649,9 @@ class DataGridState()
               ? current.anchor
               : (row: row, column: column),
           focus: (row: row, column: column),
-          kind: SelectionKind.rows,
+          kind: .rows,
         );
-        _drag = const _Selecting(SelectionKind.rows);
+        _drag = const _Selecting(.rows);
       case ColumnHeaderHit(:final column):
         final row = current?.focus.row ?? 0;
         _selection.value = GridSelection(
@@ -659,9 +659,9 @@ class DataGridState()
               ? current.anchor
               : (row: row, column: column),
           focus: (row: row, column: column),
-          kind: SelectionKind.columns,
+          kind: .columns,
         );
-        _drag = const _Selecting(SelectionKind.columns);
+        _drag = const _Selecting(.columns);
       case CornerHit():
         _selectAll();
       case NoHit():
@@ -692,7 +692,7 @@ class DataGridState()
     final current = _selection.value;
     final rows = current?.rowRange(_rowCount);
     if (current != null &&
-        current.kind == SelectionKind.rows &&
+        current.kind == .rows &&
         rows != null &&
         row >= rows.first &&
         row <= rows.last) {
@@ -702,7 +702,7 @@ class DataGridState()
     _selection.value = GridSelection(
       anchor: (row: row, column: column),
       focus: (row: row, column: column),
-      kind: SelectionKind.rows,
+      kind: .rows,
     );
   }
 
@@ -710,7 +710,7 @@ class DataGridState()
     final current = _selection.value;
     final columns = current?.columnRange(_columnCount);
     if (current == null ||
-        current.kind != SelectionKind.columns ||
+        current.kind != .columns ||
         columns == null ||
         column < columns.first ||
         column > columns.last) {
@@ -718,7 +718,7 @@ class DataGridState()
       _selection.value = GridSelection(
         anchor: (row: row, column: column),
         focus: (row: row, column: column),
-        kind: SelectionKind.columns,
+        kind: .columns,
       );
     }
   }
@@ -745,12 +745,9 @@ class DataGridState()
         if (current == null || cell == null) return;
         // Keep the dimension a row or column selection does not vary in.
         final focus = switch (kind) {
-          SelectionKind.rows => (row: cell.row, column: current.focus.column),
-          SelectionKind.columns => (
-            row: current.focus.row,
-            column: cell.column,
-          ),
-          SelectionKind.cells || SelectionKind.all => cell,
+          .rows => (row: cell.row, column: current.focus.column),
+          .columns => (row: current.focus.row, column: cell.column),
+          .cells || .all => cell,
         };
         if (focus == current.focus) return;
         _selection.value = current.extendTo(focus);
@@ -822,17 +819,17 @@ class DataGridState()
     _selection.value = GridSelection(
       anchor: (row: 0, column: 0),
       focus: focus,
-      kind: SelectionKind.all,
+      kind: .all,
     );
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
+      return .ignored;
     }
     final rows = _rowCount;
     final columns = _columnCount;
-    if (rows == 0 || columns == 0) return KeyEventResult.ignored;
+    if (rows == 0 || columns == 0) return .ignored;
 
     final keyboard = HardwareKeyboard.instance;
     final ctrl = keyboard.isControlPressed;
@@ -847,14 +844,14 @@ class DataGridState()
         key == LogicalKeyboardKey.enter &&
         widget.onOpenValue != null) {
       widget.onOpenValue!();
-      return KeyEventResult.handled;
+      return .handled;
     }
     if (widget.onEditCell != null && !ctrl && !keyboard.isAltPressed) {
       final cell = _selection.value?.focus;
       final character = event.character;
       if (cell != null && !shift && key == LogicalKeyboardKey.enter) {
         edit(cell);
-        return KeyEventResult.handled;
+        return .handled;
       }
       if (cell != null &&
           character != null &&
@@ -863,7 +860,7 @@ class DataGridState()
           character.codeUnitAt(0) != 0x7F &&
           !keyboard.isMetaPressed) {
         edit(cell, typed: character);
-        return KeyEventResult.handled;
+        return .handled;
       }
     }
 
@@ -890,7 +887,7 @@ class DataGridState()
         ctrl ? (rows - 1, focus.column) : (focus.row, columns - 1),
       _ => null,
     };
-    if (next == null) return KeyEventResult.ignored;
+    if (next == null) return .ignored;
 
     final cell = (
       row: next.$1.clamp(0, rows - 1),
@@ -900,7 +897,7 @@ class DataGridState()
         ? current.extendTo(cell)
         : GridSelection.cell(cell);
     _ensureVisible(cell);
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   void _copySelection() {
@@ -976,11 +973,11 @@ class DataGridState()
 
   void _editEnded(CellPosition cell, CellEditEnd end) {
     if (_editing != cell) return;
-    _finishEdit(commit: end.commits, refocus: end != CellEditEnd.left);
-    if (end case CellEditEnd.next || CellEditEnd.previous) {
+    _finishEdit(commit: end.commits, refocus: end != .left);
+    if (end case .next || .previous) {
       select((
         row: cell.row,
-        column: (cell.column + (end == CellEditEnd.previous ? -1 : 1)).clamp(
+        column: (cell.column + (end == .previous ? -1 : 1)).clamp(
           0,
           _columnCount - 1,
         ),
@@ -1036,11 +1033,11 @@ class DataGridState()
     }
     final painter = TextPainter(
       text: TextSpan(text: 'Hg', style: _editorTextStyle(style)),
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
     )..layout();
     final top = style.lineTop(
       painter.height,
-      painter.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+      painter.computeDistanceToActualBaseline(.alphabetic),
     );
     painter.dispose();
     _textTop = (style, top);
@@ -1059,7 +1056,7 @@ class DataGridState()
     fontSize: style.fontSize,
     fontFamily: style.fontFamily,
     fontFeatures: const [FontFeature.tabularFigures()],
-    textBaseline: TextBaseline.alphabetic,
+    textBaseline: .alphabetic,
   );
 
   void _ensureVisible(CellPosition cell) {
@@ -1136,7 +1133,7 @@ class DataGridState()
             child: IgnorePointer(
               child: Text(
                 widget.emptyMessage ?? context.l10n.noRows,
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: TextStyle(
                   fontFamily: style.fontFamily,
                   fontSize: style.fontSize - 2,
@@ -1202,12 +1199,11 @@ class DataGridState()
                 child: Scrollbar(
                   controller: _vertical,
                   thumbVisibility: true,
-                  notificationPredicate: (n) => n.metrics.axis == Axis.vertical,
+                  notificationPredicate: (n) => n.metrics.axis == .vertical,
                   child: Scrollbar(
                     controller: _horizontal,
                     thumbVisibility: true,
-                    notificationPredicate: (n) =>
-                        n.metrics.axis == Axis.horizontal,
+                    notificationPredicate: (n) => n.metrics.axis == .horizontal,
                     child: MediaQuery(
                       data: media,
                       child: TwoDimensionalScrollable(
@@ -1217,7 +1213,7 @@ class DataGridState()
                         horizontalDetails: ScrollableDetails.horizontal(
                           controller: _horizontal,
                         ),
-                        diagonalDragBehavior: DiagonalDragBehavior.free,
+                        diagonalDragBehavior: .free,
                         viewportBuilder:
                             (context, verticalOffset, horizontalOffset) {
                               return ValueListenableBuilder(

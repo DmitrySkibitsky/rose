@@ -102,7 +102,7 @@ class _SelectBoxState<T>() extends State<SelectBox<T>> {
             child: Padding(
               padding: EdgeInsets.fromLTRB(10, room, 6, room),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   if (chosen?.leading case final leading?) ...[
                     leading,
@@ -112,7 +112,7 @@ class _SelectBoxState<T>() extends State<SelectBox<T>> {
                     child: Text(
                       chosen?.label ?? '',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      overflow: .ellipsis,
                       style: theme.textTheme.bodyMedium
                           ?.merge(chosen?.labelStyle)
                           .copyWith(
@@ -199,16 +199,16 @@ class _NumberBoxState() extends State<NumberBox> {
   void _step(int by) => _set((int.tryParse(_text.text) ?? widget.value) + by);
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) return .ignored;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowUp:
         _step(1);
       case LogicalKeyboardKey.arrowDown:
         _step(-1);
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   @override
@@ -235,7 +235,7 @@ class _NumberBoxState() extends State<NumberBox> {
         ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           button(
             context.uiStrings.numberSmaller,
@@ -250,7 +250,7 @@ class _NumberBoxState() extends State<NumberBox> {
               child: TextField(
                 controller: _text,
                 focusNode: _focus,
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: theme.textTheme.bodyMedium,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
@@ -329,7 +329,7 @@ class const NavItem({
                 child: Text(
                   label,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  overflow: .ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: selected
                         ? colors.onSurface
@@ -387,7 +387,7 @@ class const SearchField({
       expands: true,
       maxLines: null,
       keyboardType: TextInputType.text,
-      textInputAction: TextInputAction.done,
+      textInputAction: .done,
       inputFormatters: [FilteringTextInputFormatter.deny('\n')],
       textAlignVertical: TextAlignVertical.center,
       style: text?.copyWith(color: noMatches ? colors.error : null),

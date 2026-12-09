@@ -27,8 +27,8 @@ void main() {
       fake
         ..schemas = const ['crm', 'shop']
         ..objects = const [
-          SchemaObject('leads', SchemaObjectKind.table, schema: 'crm'),
-          SchemaObject('orders', SchemaObjectKind.table, schema: 'shop'),
+          SchemaObject('leads', .table, schema: 'crm'),
+          SchemaObject('orders', .table, schema: 'shop'),
         ];
       await pumpApp(tester);
       code(tester).text = '';
@@ -90,7 +90,7 @@ void main() {
         const ConnectionProfile(
           id: 'pg:1',
           name: 'prod',
-          driver: DriverKind.postgres,
+          driver: .postgres,
           host: 'h',
           port: 5432,
           database: 'd',
@@ -323,7 +323,7 @@ void main() {
       expect(fake.executed, ['SELECT * FROM people;']);
 
       await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id > 1');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pump();
       // The paused result is closed first, as a driver does on cancel.
       expect(fake.cancels, 1);

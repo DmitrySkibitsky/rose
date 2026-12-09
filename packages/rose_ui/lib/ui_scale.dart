@@ -36,7 +36,7 @@ class const UiScale({
       ),
       child: LayoutBuilder(
         builder: (context, constraints) => FittedBox(
-          fit: BoxFit.fill,
+          fit: .fill,
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: constraints.maxWidth / scale,
