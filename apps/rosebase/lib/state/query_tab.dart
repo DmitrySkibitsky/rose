@@ -23,8 +23,8 @@ typedef TableFilter = ({String where, String orderBy});
 
 const noTableFilter = (where: '', orderBy: '');
 
-/// The rows of a table a tab shows: at most [size], after skipping
-/// [offset].
+/// The rows of a table a tab shows: at most `size`, after skipping
+/// `offset`.
 typedef TablePage = ({int offset, int size});
 
 /// How a statement a console ran ended.
@@ -73,6 +73,8 @@ class QueryTabState {
     this.resultQuery,
     this.resultRun = 0,
     this.schema,
+    this.dialect,
+    this.sessionSchema,
   });
 
   final ConnectionProfile? profile;
@@ -118,6 +120,17 @@ class QueryTabState {
   /// the tab is for; null when there is none, and until the tab connects.
   final String? schema;
 
+  /// The SQL dialect of the open connection; null until it is open.
+  final SqlDialect? dialect;
+
+  /// The schema the connection is in; null when there is none or it is not
+  /// known.
+  final String? sessionSchema;
+
+  /// The schema the shown result was read in, for a query about it on
+  /// another connection.
+  String? get resultSchema => sessionSchema ?? schema;
+
   /// Whether rows follow the shown [page]: it reads one row past its end.
   bool get hasNextPage => switch (page) {
     (:final size, offset: _) => rowsFetched > size,
@@ -144,6 +157,8 @@ class QueryTabState {
     String? Function()? resultQuery,
     int? resultRun,
     String? Function()? schema,
+    SqlDialect? dialect,
+    String? Function()? sessionSchema,
   }) => QueryTabState(
     profile: profile ?? this.profile,
     connected: connected ?? this.connected,
@@ -161,6 +176,8 @@ class QueryTabState {
     resultQuery: resultQuery == null ? this.resultQuery : resultQuery(),
     resultRun: resultRun ?? this.resultRun,
     schema: schema == null ? this.schema : schema(),
+    dialect: dialect ?? this.dialect,
+    sessionSchema: sessionSchema == null ? this.sessionSchema : sessionSchema(),
   );
 }
 
@@ -233,14 +250,6 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// null while it follows its default.
   late String? _ownSchema = ref.read(appDatabaseProvider).consoleSchema(tabId);
 
-  /// The schema the connection is in; null when there is none or it is not
-  /// known.
-  String? _sessionSchema;
-
-  /// The schema the shown result was read in, for a query about it on
-  /// another connection.
-  String? get resultSchema => _sessionSchema ?? state.schema;
-
   /// Has the next [run] start in [schema]. The connection changes to it only
   /// then: until then the shown result is paged and sorted where it was
   /// read.
@@ -270,9 +279,13 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         return;
       }
       _connection = next;
-      _sessionSchema = profile.sessionSchema;
       _resetResult();
-      state = state.copyWith(connected: true, opening: false);
+      state = state.copyWith(
+        connected: true,
+        opening: false,
+        dialect: next.dialect,
+        sessionSchema: () => profile.sessionSchema,
+      );
     } on SqlError catch (e) {
       if (ref.mounted) {
         state = state.copyWith(opening: false, openError: () => e.message);
@@ -374,7 +387,9 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   /// The schema the connection has to change to before it runs [sql].
   String? _schemaToEnter(SqlDialect dialect, String sql) {
     final schema = state.schema;
-    if (!dialect.hasSchemas || schema == null || schema == _sessionSchema) {
+    if (!dialect.hasSchemas ||
+        schema == null ||
+        schema == state.sessionSchema) {
       return null;
     }
     // SQL that names its schema needs no other, which may not even exist;
@@ -402,7 +417,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
         _onDone();
         return false;
       }
-      _sessionSchema = schema;
+      state = state.copyWith(sessionSchema: () => schema);
       return true;
     } on SqlError catch (e) {
       if (ref.mounted && connection == _connection) {
@@ -418,12 +433,12 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   void _followSession(String statement) {
     final schema = _connection?.dialect.usedSchema(statement);
     if (schema != null) {
-      _sessionSchema = schema;
+      state = state.copyWith(sessionSchema: () => schema);
       setSchema(schema);
     } else if (endsTransaction(statement)) {
       // PostgreSQL takes a change of schema back with its transaction: the
       // next run enters the chosen one again.
-      _sessionSchema = null;
+      state = state.copyWith(sessionSchema: () => null);
     }
   }
 
@@ -472,9 +487,6 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
     _ownPageSize = true;
     state = state.copyWith(pageSize: () => rows);
   }
-
-  /// The SQL dialect of the open connection.
-  SqlDialect? get dialect => _connection?.dialect;
 
   void cancel() {
     if (state.isRunning || state.isPaused) _connection?.cancel();

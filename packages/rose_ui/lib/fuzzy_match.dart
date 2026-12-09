@@ -15,7 +15,7 @@ List<int>? fuzzyMatch(String query, String text, {bool inOrder = true}) {
   return _byWordStarts(q, t, text) ?? (inOrder ? _inOrder(q, t) : null);
 }
 
-/// How many separate runs of [text] a match's [positions] cover: fewer
+/// How many separate runs of `text` a match's [positions] cover: fewer
 /// read closer to what was typed.
 int matchRuns(List<int> positions) {
   var runs = positions.isEmpty ? 0 : 1;

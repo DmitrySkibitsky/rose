@@ -494,9 +494,6 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
             Image.asset(
               appIconAsset,
               height: UiFont.of(context).scale(28),
-              // The asset is much larger than the band: mipmaps keep it
-              // smooth.
-              filterQuality: FilterQuality.medium,
               excludeFromSemantics: true,
             ),
             const SizedBox(width: 8),

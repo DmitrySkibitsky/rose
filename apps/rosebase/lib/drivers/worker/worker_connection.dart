@@ -15,7 +15,7 @@ const _closeTimeout = Duration(seconds: 2);
 /// replies to the running query's stream; drivers add the schema queries
 /// and, if they can, a way to interrupt a query from this isolate.
 abstract class WorkerConnection implements DatabaseConnection {
-  WorkerConnection(this._worker);
+  WorkerConnection(SpawnedWorker worker) : _worker = worker;
 
   final SpawnedWorker _worker;
 
@@ -191,7 +191,7 @@ abstract class WorkerConnection implements DatabaseConnection {
           ),
         );
         _active = null;
-        events.close();
+        unawaited(events.close());
       case FailedReply(:final error):
         _finish(error);
     }
@@ -209,9 +209,8 @@ abstract class WorkerConnection implements DatabaseConnection {
     final active = _active;
     if (active == null) return;
     _active = null;
-    active.events
-      ..addError(error)
-      ..close();
+    active.events.addError(error);
+    unawaited(active.events.close());
   }
 }
 

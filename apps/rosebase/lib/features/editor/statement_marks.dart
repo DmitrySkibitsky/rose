@@ -135,7 +135,8 @@ class OutcomePainter extends CustomPainter {
     final outcomes = marks.marks.outcomes;
     if (outcomes.isEmpty) return;
     canvas.clipRect(Offset.zero & size);
-    for (final p in lines.value?.paragraphs ?? const []) {
+    for (final p
+        in lines.value?.paragraphs ?? const <CodeLineRenderParagraph>[]) {
       final outcome = outcomes[p.index];
       if (outcome == null) continue;
       final (icon, color) = switch (outcome) {

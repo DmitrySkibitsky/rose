@@ -21,7 +21,7 @@ class CompletionField extends StatefulWidget {
 
   final TextEditingController controller;
 
-  /// Completions for the text up to [caret], and the offset where the text
+  /// Completions for the text up to `caret`, and the offset where the text
   /// they replace starts (it ends at the caret).
   final ({List<Suggestion> suggestions, int start}) Function(
     String text,

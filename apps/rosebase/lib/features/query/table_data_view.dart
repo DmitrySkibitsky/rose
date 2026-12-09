@@ -55,6 +55,8 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   int? _total;
   bool _counting = false;
 
+  QueryTabState get _queryState => ref.read(queryTabProvider(widget.tab.id));
+
   QueryTabNotifier get _query =>
       ref.read(queryTabProvider(widget.tab.id).notifier);
 
@@ -79,7 +81,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     // Providers cannot change while the tree builds: load after the frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && ref.read(workspaceProvider).activeId == widget.tab.id) {
-        _load();
+        unawaited(_load());
       }
     });
   }
@@ -205,9 +207,9 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   /// Ctrl+Enter writes pending changes; without any it reloads.
   void _submitOrReload() {
     if (ref.read(tableEditorProvider(_editorKey)).hasChanges) {
-      _editor.submit();
+      unawaited(_editor.submit());
     } else {
-      _reload();
+      unawaited(_reload());
     }
   }
 
@@ -215,7 +217,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   void _setPageSize(int? rows) {
     final offset = _offset;
     _query.setPageSize(rows);
-    _showPage(rows == null ? 0 : offset ~/ rows * rows);
+    unawaited(_showPage(rows == null ? 0 : offset ~/ rows * rows));
   }
 
   /// Reloads every [every] while the rows are idle and unchanged; null
@@ -231,7 +233,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
                 !state.isRunning &&
                 !editing.hasChanges &&
                 !editing.busy) {
-              _reload();
+              unawaited(_reload());
             }
           });
     setState(() => _refreshEvery = every);
@@ -240,7 +242,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   /// Counts the rows on a connection of its own: the tab's connection may
   /// hold a paused result, and a count of a large table takes a while.
   Future<void> _countRows() async {
-    final dialect = _query.dialect;
+    final dialect = _queryState.dialect;
     if (dialect == null || _counting) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _counting = true);
@@ -388,7 +390,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
     final orderBy = sortColumn(
       applied.orderBy,
       column,
-      written: switch (_query.dialect) {
+      written: switch (_queryState.dialect) {
         final dialect? => typedName(column, dialect),
         null => column,
       },
@@ -401,7 +403,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
   }
 
   /// A column name as the filter fields insert it.
-  String _typedColumn(Suggestion column) => switch (_query.dialect) {
+  String _typedColumn(Suggestion column) => switch (_queryState.dialect) {
     final dialect? => typedName(column.word, dialect),
     null => column.word,
   };
@@ -419,7 +421,7 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       (_, _) {
         if (!_loaded) return;
         setState(() => _total = null);
-        _showPage(_offset);
+        unawaited(_showPage(_offset));
       },
     );
     ref.listen(
@@ -434,13 +436,13 @@ class _TableDataViewState extends ConsumerState<TableDataView> {
       )),
     );
     final columns = <({String name, String type})>[
-      for (final c in details.value?.columns ?? const [])
+      for (final c in details.value?.columns ?? const <ColumnInfo>[])
         (name: c.name, type: c.declaredType),
     ];
     ref.listen(workspaceProvider.select((w) => w.activeId), (_, active) {
       if (active == widget.tab.id) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _load();
+          if (mounted) unawaited(_load());
         });
       }
     });

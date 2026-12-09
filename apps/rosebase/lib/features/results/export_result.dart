@@ -35,8 +35,7 @@ Future<void> exportResult(
   final query = ref.read(queryTabProvider(tabId).notifier);
   await query.fetchAll();
   if (!context.mounted) return;
-  final table = ref.read(queryTabProvider(tabId)).table;
-  final dialect = query.dialect;
+  final QueryTabState(:table, :dialect) = ref.read(queryTabProvider(tabId));
   if (table == null || dialect == null) return;
   final sink = File(path).openWrite();
   try {
@@ -68,7 +67,7 @@ Future<void> exportTabResult(
   ConnectionTab tab,
   ExportFormat format,
 ) {
-  final dialect = ref.read(queryTabProvider(tab.id).notifier).dialect;
+  final dialect = ref.read(queryTabProvider(tab.id)).dialect;
   final (name, insertTable) = switch (tab) {
     TableTab(:final table, :final schema) => (
       table,

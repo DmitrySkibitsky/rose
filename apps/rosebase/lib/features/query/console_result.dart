@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/alert.dart';
 
+import '../../core/table_data.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
 import '../../core/table_export.dart';
@@ -63,6 +64,8 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
 
   QueryTabNotifier get _query => ref.read(queryTabProvider(_tabId).notifier);
 
+  QueryTabState get _queryState => ref.read(queryTabProvider(_tabId));
+
   QueryTabState get _state => ref.read(queryTabProvider(_tabId));
 
   @override
@@ -120,7 +123,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
     _query.setPageSize(rows);
     if (rows == null) {
       setState(() => _offset = 0);
-      _query.fetchAll();
+      unawaited(_query.fetchAll());
     } else {
       _showPage(_offset ~/ rows * rows);
     }
@@ -130,7 +133,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
   /// derived table with the applied filter.
   String? _sql() {
     final source = _state.resultQuery;
-    final dialect = _query.dialect;
+    final dialect = _queryState.dialect;
     if (source == null || dialect == null) return null;
     if (_applied.where.trim().isEmpty && _applied.orderBy.trim().isEmpty) {
       return source;
@@ -152,7 +155,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
       _counted = null;
       if (first) _offset = 0;
     });
-    _query.requery(sql, rows: size == null ? null : _offset + size);
+    unawaited(_query.requery(sql, rows: size == null ? null : _offset + size));
   }
 
   /// Enter in the WHERE or ORDER BY field.
@@ -172,7 +175,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
     final orderBy = sortColumn(
       _applied.orderBy,
       column,
-      written: switch (_query.dialect) {
+      written: switch (_queryState.dialect) {
         final dialect? => typedName(column, dialect),
         null => column,
       },
@@ -203,7 +206,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
       return;
     }
     final source = _state.resultQuery;
-    final dialect = _query.dialect;
+    final dialect = _queryState.dialect;
     if (source == null || dialect == null || _counting) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _counting = true);
@@ -211,7 +214,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
     try {
       connection = await ref.read(connectionOpenerProvider)(widget.tab.profile);
       if (!mounted) return;
-      final schema = _query.resultSchema;
+      final schema = _queryState.resultSchema;
       if (schema != null &&
           dialect.hasSchemas &&
           schema != widget.tab.profile.sessionSchema) {
@@ -235,7 +238,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
       exportTabResult(context, ref, widget.tab, format);
 
   /// A column name as the filter fields insert it.
-  String _typedColumn(Suggestion column) => switch (_query.dialect) {
+  String _typedColumn(Suggestion column) => switch (_queryState.dialect) {
     final dialect? => typedName(column.word, dialect),
     null => column.word,
   };
@@ -296,7 +299,7 @@ class _ConsoleResultState extends ConsumerState<ConsoleResult> {
               where: _where,
               orderBy: _orderBy,
               columns: [
-                for (final c in state.table?.columns ?? const [])
+                for (final c in state.table?.columns ?? const <ColumnSpec>[])
                   (name: c.name, type: ''),
               ],
               insertText: _typedColumn,

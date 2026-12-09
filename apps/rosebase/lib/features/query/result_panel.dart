@@ -69,7 +69,7 @@ class ResultPanel extends ConsumerStatefulWidget {
 
   /// Sorts on a column from its header's sort icon: the icons show how the
   /// applied ORDER BY ([filter], or the tab's) sorts each column. A
-  /// [direction] comes from the header's menu; without one the icon's next
+  /// `direction` comes from the header's menu; without one the icon's next
   /// direction applies.
   final void Function(
     String column, {
@@ -86,7 +86,7 @@ class ResultPanel extends ConsumerStatefulWidget {
   /// it ([RowWindow]): a console's page.
   final ({int offset, int? size})? window;
 
-  /// Opens the structure of the table the rows come from at [column];
+  /// Opens the structure of the table the rows come from at `column`;
   /// null when they come from no table whose structure can change.
   final void Function(String column)? onModifyColumn;
 

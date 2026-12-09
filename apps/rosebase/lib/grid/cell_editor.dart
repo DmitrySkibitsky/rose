@@ -17,7 +17,7 @@ import 'temporal_picker.dart';
 class CellEditing {
   const CellEditing({required this.setValue, this.canEdit, this.temporalKind});
 
-  /// Takes [cell]'s new value: null for NULL.
+  /// Takes `cell`'s new value: null for NULL.
   final void Function(CellPosition cell, String? value) setValue;
 
   /// Cells that can be edited; all when null.

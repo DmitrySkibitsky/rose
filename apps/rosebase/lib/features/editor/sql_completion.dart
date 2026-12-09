@@ -176,7 +176,8 @@ List<Suggestion> _suggest(
 
   final refs = tableReferences(statement);
   List<Suggestion> columnsOf(String table) => [
-    for (final c in source.columnsOf(table) ?? const [])
+    for (final c
+        in source.columnsOf(table) ?? const <({String name, String type})>[])
       if (matches(c.name)) Suggestion(c.name, SuggestionKind.column, c.type),
   ];
 

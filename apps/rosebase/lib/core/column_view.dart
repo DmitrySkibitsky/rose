@@ -100,7 +100,8 @@ class ColumnView implements TableData {
 }
 
 class _GrowingColumnView extends ColumnView implements GrowingTableData {
-  _GrowingColumnView(GrowingTableData super.base, super.columns) : super._();
+  _GrowingColumnView(GrowingTableData super.base, super.columnsOfBase)
+    : super._();
 
   GrowingTableData get _growing => base as GrowingTableData;
 

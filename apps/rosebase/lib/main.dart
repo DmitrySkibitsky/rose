@@ -54,6 +54,7 @@ class RosebaseApp extends ConsumerWidget {
     );
     return ShellApp(
       // The grid lab benchmarks a fixed look: no settings apply to it.
+      // ignore: avoid_redundant_argument_values, false only without the define.
       fixedLook: gridLabRequested,
       supportedLocales: appLocales,
       localizationsDelegates: const [AppLocalizations.delegate],

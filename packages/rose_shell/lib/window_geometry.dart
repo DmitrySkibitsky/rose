@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -91,13 +93,15 @@ class _WindowMinimumSizeState extends State<WindowMinimumSize> {
   @override
   void initState() {
     super.initState();
-    WindowGeometry.setMinimumSize(widget.scale);
+    unawaited(WindowGeometry.setMinimumSize(widget.scale));
   }
 
   @override
   void didUpdateWidget(WindowMinimumSize old) {
     super.didUpdateWidget(old);
-    if (old.scale != widget.scale) WindowGeometry.setMinimumSize(widget.scale);
+    if (old.scale != widget.scale) {
+      unawaited(WindowGeometry.setMinimumSize(widget.scale));
+    }
   }
 
   @override

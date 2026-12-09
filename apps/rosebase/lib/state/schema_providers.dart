@@ -190,7 +190,7 @@ final tableDdlProvider = FutureProvider.autoDispose
       return reader.tableDdl(key.table, schema: key.schema);
     });
 
-/// The schemas the tree shows for [profileId], its default one first;
+/// The schemas the tree shows for `profileId`, its default one first;
 /// empty for databases without schemas, null until they are read.
 final visibleSchemasProvider = Provider.autoDispose
     .family<List<String>?, String>((ref, profileId) {
@@ -207,7 +207,7 @@ final visibleSchemasProvider = Provider.autoDispose
       };
     });
 
-/// Whether the tree shows more than one schema of [profileId]: only then
+/// Whether the tree shows more than one schema of `profileId`: only then
 /// does a table's name need its schema to be told apart. Until the schemas
 /// are read, the profile's choice decides.
 final showsSeveralSchemasProvider = Provider.autoDispose.family<bool, String>((

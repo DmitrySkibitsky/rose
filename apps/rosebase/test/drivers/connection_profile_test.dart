@@ -36,7 +36,10 @@ void main() {
 
     test('without a default every schema is shown until some are picked', () {
       expect(pg.visibleSchemas(listed), listed);
-      expect(pg.copyWith(shownSchemas: () => []).visibleSchemas(listed), []);
+      expect(
+        pg.copyWith(shownSchemas: () => <String>[]).visibleSchemas(listed),
+        isEmpty,
+      );
     });
 
     test('a default database the server does not list is still a choice', () {

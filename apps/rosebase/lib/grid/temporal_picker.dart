@@ -526,7 +526,7 @@ class _TimeUnit extends StatefulWidget {
   final FocusNode focusNode;
   final ValueChanged<int> onChanged;
 
-  /// Whether Tab (or Shift+Tab with [back]) moved to another field.
+  /// Whether Tab (or Shift+Tab with `back`) moved to another field.
   final bool Function({required bool back}) onTab;
 
   @override
