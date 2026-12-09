@@ -61,6 +61,19 @@ Also, depending on the change:
 - Grid behaviour (selection, keyboard, scrolling, what gets painted) needs a widget test
   (`test/grid`).
 - A test for a bug should fail without the fix; say in the pull request that you checked.
+- Helpers shared by tests live in `test/support/` (the workspace harness, the fake connection,
+  the grid's cell geometry, waiting for states); a test never imports another test file.
+- Collaborators with behaviour of their own are fakes (`FakeConnection`, `MemorySecretStore`,
+  `AppDatabase.inMemory()`). `mocktail` is for checking the calls a unit makes or making a
+  dependency fail (`test/state/profiles_keyring_test.dart`).
+- No test waits a fixed time for a state. It waits on the state itself: `until()` with the
+  providers to watch, `tester.pump`, a `Completer`, or a worker's `exited`. Only state outside
+  the process that nothing reports (a server's running queries) is polled, with
+  `untilChecked()`; a delay that cannot be avoided says why.
+- The layers' import rules are checked by `test/app/layer_rules_test.dart`, the scroll
+  controllers by `scrolling_rule_test.dart`: extend them rather than relying on review.
+- Every interface string has a key in every ARB file; `make l10n-check` fails when the
+  committed generated localizations differ from them.
 
 ## Pull requests
 
