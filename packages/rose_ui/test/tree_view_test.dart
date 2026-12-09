@@ -219,6 +219,17 @@ void main() {
       expect(opened, ['log']);
     });
 
+    testWidgets('two quick clicks on the arrow open and close the node', (
+      tester,
+    ) async {
+      await pump(tester);
+      final arrow = find.byIcon(Icons.chevron_right).first;
+      await clickAt(tester, arrow, 0);
+      expect(open, {'db'});
+      await clickAt(tester, find.byIcon(Icons.expand_more).first, 100);
+      expect(open, isEmpty);
+    });
+
     testWidgets('two clicks far apart only select', (tester) async {
       await pump(tester);
       await clickAt(tester, find.text('db'), 0);
