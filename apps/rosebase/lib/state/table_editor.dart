@@ -235,7 +235,7 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
     final table = state.table;
     if (table == null || state.blocked != null) return const [];
     return editStatements(
-      dialect: _query.dialect!,
+      dialect: ref.read(queryTabProvider(key.tabId)).dialect!,
       table: key.table,
       schema: key.schema,
       original: table.base,
@@ -318,7 +318,7 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
 }
 
 /// Why writing a table's changes, or ending its transaction, failed.
-sealed class EditFailure {
+sealed class EditFailure implements Exception {
   const EditFailure();
 
   /// [e] as a failure; null for an error that is not one.

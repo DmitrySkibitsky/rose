@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
@@ -223,7 +225,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
   void _start() {
     if (_started) return;
     _started = true;
-    _connect();
+    unawaited(_connect());
   }
 
   void _saveDraft() => _writer.schedule(
@@ -331,10 +333,12 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
         ? null
         : sql.substring(statements.last.start, statements.last.end).trim();
     setState(() => _bottom = ConsoleBottom.output);
-    _query.run(
-      sql,
-      offsetInEditor: offset,
-      readQuery: last != null && isReadQuery(last) ? last : null,
+    unawaited(
+      _query.run(
+        sql,
+        offsetInEditor: offset,
+        readQuery: last != null && isReadQuery(last) ? last : null,
+      ),
     );
   }
 

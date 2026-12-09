@@ -117,7 +117,7 @@ class DataGrid extends StatefulWidget {
   /// header shows a sort icon at its right end, which [onSort] answers.
   final List<ColumnSort?>? columnSorts;
 
-  /// A click on [column]'s sort icon; [add] when Shift was held, to sort on
+  /// A click on `column`'s sort icon; `add` when Shift was held, to sort on
   /// the column as well as on the others instead of on it alone.
   final void Function(int column, {required bool add})? onSort;
 
@@ -125,10 +125,10 @@ class DataGrid extends StatefulWidget {
   /// sideways; none when they would leave no room for the others.
   final int pinnedColumns;
 
-  /// A secondary click on [column]'s header, at [position] on the screen.
+  /// A secondary click on `column`'s header, at `position` on the screen.
   final void Function(int column, Offset position)? onColumnMenu;
 
-  /// A secondary click on [row]'s header in the gutter, at [position] on
+  /// A secondary click on `row`'s header in the gutter, at `position` on
   /// the screen: with [rowHeaders], the menu of the result's column the
   /// row shows.
   final void Function(int row, Offset position)? onRowHeaderMenu;
@@ -257,7 +257,7 @@ class DataGridState extends State<DataGrid>
 
   @override
   void dispose() {
-    _growth?.cancel();
+    unawaited(_growth?.cancel());
     _selection.dispose();
     _flashing.dispose();
     _columnFlash.dispose();
@@ -270,7 +270,7 @@ class DataGridState extends State<DataGrid>
 
   /// Rebuilds when a growing table gains rows, so the scroll range follows.
   void _watchGrowth() {
-    _growth?.cancel();
+    unawaited(_growth?.cancel());
     final data = widget.data;
     _growth = data is GrowingTableData
         ? data.rowCountChanges.listen((_) => setState(() {}))
@@ -824,7 +824,7 @@ class DataGridState extends State<DataGrid>
       firstColumn: columns.first,
       lastColumn: columns.last,
     );
-    Clipboard.setData(ClipboardData(text: copy.text));
+    unawaited(Clipboard.setData(ClipboardData(text: copy.text)));
     widget.onCopy?.call(copy);
   }
 
@@ -1009,9 +1009,11 @@ class DataGridState extends State<DataGrid>
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final capHeight = CapHeights.of(family, fontSize, dpr);
     if (capHeight == null) {
-      CapHeights.measure(family, fontSize, dpr).then((height) {
-        if (height != null && mounted) setState(() {});
-      });
+      unawaited(
+        CapHeights.measure(family, fontSize, dpr).then((height) {
+          if (height != null && mounted) setState(() {});
+        }),
+      );
     }
     final style = GridStyle.fromTheme(
       Theme.of(context),

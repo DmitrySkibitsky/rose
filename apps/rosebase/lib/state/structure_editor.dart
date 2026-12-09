@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/database_connection.dart';
@@ -75,7 +77,7 @@ class StructureEditorState {
     _ => null,
   };
 
-  /// The item of [kind] at [index] as read, null for an added one.
+  /// The item of `kind` at `index` as read, null for an added one.
   StructureItem? originalOf(StructureItem item) =>
       switch ((item.origin, original)) {
         (final origin?, final table?) => table.byOrigin(item.kind, origin),
@@ -140,7 +142,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
       },
     );
     ref.listen(structureRequestsProvider(tabId), (_, _) => _takeRequests());
-    Future.microtask(() => _load(initial: true));
+    unawaited(Future.microtask(() => _load(initial: true)));
     return StructureEditorState(dialect: tab.profile.driver.structure);
   }
 

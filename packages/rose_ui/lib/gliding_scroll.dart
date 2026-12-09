@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 /// A [ScrollController] whose wheel ticks glide: each tick scrolls with a
@@ -54,13 +56,15 @@ class GlidingScrollPosition extends ScrollPositionWithSingleContext {
     _target = target;
     // Completes when the glide ends or another scroll takes over, such as
     // a drag of the thumb.
-    animateTo(
-      target,
-      duration: GlidingScrollController.duration,
-      curve: Curves.easeOutCubic,
-    ).whenComplete(() {
-      if (_target == target) _target = null;
-    });
+    unawaited(
+      animateTo(
+        target,
+        duration: GlidingScrollController.duration,
+        curve: Curves.easeOutCubic,
+      ).whenComplete(() {
+        if (_target == target) _target = null;
+      }),
+    );
   }
 }
 

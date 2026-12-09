@@ -29,7 +29,8 @@ abstract final class CapHeights {
     if (_heights.containsKey(key)) return Future.value(_heights[key]);
     return _measuring[key] ??= _measure(key).then((height) {
       _heights[key] = height;
-      _measuring.remove(key);
+      // The value removed is this future, which is completing.
+      unawaited(_measuring.remove(key));
       return height;
     });
   }

@@ -48,7 +48,7 @@ Stream<ColumnarTable> streamSyntheticTable({
           controller.add(decodeChunk(message));
         } else {
           receive.close();
-          controller.close();
+          unawaited(controller.close());
         }
       });
       final spawned = await Isolate.spawn(_streamChunks, (

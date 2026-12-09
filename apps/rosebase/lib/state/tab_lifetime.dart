@@ -15,7 +15,7 @@ String ownerTabOf(String id) => id.split(panelSeparator).first;
 /// connections when the tab closes. A provider without auto-dispose
 /// cannot do the second: invalidating one that nobody listens to keeps its
 /// subscriptions until it is read again. So these providers auto-dispose
-/// and keep themselves alive here until [release].
+/// and keep themselves alive here until [TabLifetimes.release].
 final tabLifetimesProvider = Provider<TabLifetimes>((_) => TabLifetimes());
 
 class TabLifetimes {

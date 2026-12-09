@@ -16,7 +16,7 @@ enum SortDirection {
   };
 }
 
-/// How a column is sorted: its [direction], and its [order] among the
+/// How a column is sorted: its `direction`, and its `order` among the
 /// sorted columns (from 1) when there are several, null when it is the
 /// only one.
 typedef ColumnSort = ({SortDirection direction, int? order});

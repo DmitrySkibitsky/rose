@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Writes what changes often (an editor's text, a tree's scroll) to the
-/// app's database once it has rested for [delay], and everything still
-/// pending on [flush]: when the app exits and when the provider is
+/// app's database once it has rested for [SessionWriter.delay], and everything still
+/// pending on [SessionWriter.flush]: when the app exits and when the provider is
 /// disposed (`docs/architecture/003-state.md#session`).
 final sessionWriterProvider = Provider<SessionWriter>((ref) {
   final writer = SessionWriter();

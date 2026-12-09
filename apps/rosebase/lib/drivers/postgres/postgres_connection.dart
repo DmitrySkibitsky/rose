@@ -296,7 +296,6 @@ class PostgresConnection extends WorkerConnection {
           final key = keys[conname] ??= KeyDef(
             name: conname,
             primary: constraints.format(r, 1) == 'p',
-            columns: const [],
           );
           keys[conname] = key.copyWith(columns: [...key.columns, ?column]);
         case 'f':

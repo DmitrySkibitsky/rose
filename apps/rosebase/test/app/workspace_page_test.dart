@@ -183,9 +183,12 @@ void main() {
   /// text input knows only what the editor last sent it.
   Future<void> typeIntoEditor(WidgetTester tester, String text) async {
     final input = tester.testTextInput;
-    final client = input.log
-        .lastWhere((call) => call.method == 'TextInput.setClient')
-        .arguments[0];
+    final client =
+        (input.log
+                    .lastWhere((call) => call.method == 'TextInput.setClient')
+                    .arguments
+                as List<Object?>)
+            .first;
     final state = Map<String, dynamic>.from(
       input.log
               .lastWhere((call) => call.method == 'TextInput.setEditingState')
@@ -3136,7 +3139,7 @@ void main() {
       fake.executed.clear();
       await tester.pump(const Duration(seconds: 5));
       expect(fake.executed, ['SELECT * FROM "people"\nLIMIT 1001']);
-      fake.finish(rows: 0);
+      fake.finish();
       await tester.pumpAndSettle();
 
       await chooseFromMenu(

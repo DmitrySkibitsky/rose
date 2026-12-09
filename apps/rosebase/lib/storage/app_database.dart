@@ -79,7 +79,7 @@ class SessionTab {
   final bool pinned;
 }
 
-/// A console's text and selection, as character offsets in [sql].
+/// A console's text and selection, as character offsets in `sql`.
 typedef ConsoleDraft = ({String sql, int selectionStart, int selectionEnd});
 
 /// Rosebase's tables beside the shell's settings: saved connection
@@ -231,7 +231,7 @@ class AppDatabase extends ShellDatabase {
   void deleteProfile(String id) =>
       _db.execute('DELETE FROM profiles WHERE id = ?', [id]);
 
-  /// Records a query run on [profileId]. Running the same SQL again in the
+  /// Records a query run on `profileId`. Running the same SQL again in the
   /// same schema moves its entry to the top instead of adding another one.
   void addHistory(HistoryEntry entry) {
     final last = _db.select(
@@ -261,8 +261,8 @@ class AppDatabase extends ShellDatabase {
       [entry.profileId, entry.tabId, entry.schema, entry.sql, ...values],
     );
     _db.execute(
-      'DELETE FROM history WHERE profile_id = ? AND id NOT IN ('
-      'SELECT id FROM history WHERE profile_id = ? '
+      'DELETE FROM history WHERE profile_id = ? AND id NOT IN '
+      '(SELECT id FROM history WHERE profile_id = ? '
       'ORDER BY executed_at DESC, id DESC LIMIT $historyLimit)',
       [entry.profileId, entry.profileId],
     );

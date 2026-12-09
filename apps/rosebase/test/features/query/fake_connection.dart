@@ -69,18 +69,17 @@ class FakeConnection implements DatabaseConnection {
     executed.add(sql);
     final controller = StreamController<QueryEvent>();
     if (changesOneRow?.call(sql) ?? false) {
-      scheduleMicrotask(
-        () => controller
-          ..add(
-            const QueryFinished(
-              rows: 0,
-              affectedRows: 1,
-              statements: 1,
-              elapsed: Duration.zero,
-            ),
-          )
-          ..close(),
-      );
+      scheduleMicrotask(() {
+        controller.add(
+          const QueryFinished(
+            rows: 0,
+            affectedRows: 1,
+            statements: 1,
+            elapsed: Duration.zero,
+          ),
+        );
+        unawaited(controller.close());
+      });
     } else {
       query = controller;
     }
@@ -98,22 +97,23 @@ class FakeConnection implements DatabaseConnection {
 
   void emit(QueryEvent event) => query!.add(event);
 
-  void fail(SqlError error) => query!
-    ..addError(error)
-    ..close();
+  void fail(SqlError error) {
+    query!.addError(error);
+    unawaited(query!.close());
+  }
 
-  void finish({int rows = 0, int affected = 0, bool cancelled = false}) =>
-      query!
-        ..add(
-          QueryFinished(
-            rows: rows,
-            affectedRows: affected,
-            statements: 1,
-            elapsed: const Duration(milliseconds: 5),
-            cancelled: cancelled,
-          ),
-        )
-        ..close();
+  void finish({int rows = 0, int affected = 0, bool cancelled = false}) {
+    query!.add(
+      QueryFinished(
+        rows: rows,
+        affectedRows: affected,
+        statements: 1,
+        elapsed: const Duration(milliseconds: 5),
+        cancelled: cancelled,
+      ),
+    );
+    unawaited(query!.close());
+  }
 }
 
 /// A chunk with an integer `id` and a text `name` column.

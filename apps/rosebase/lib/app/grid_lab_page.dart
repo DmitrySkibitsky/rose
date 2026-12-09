@@ -103,14 +103,18 @@ class _GridLabPageState extends State<GridLabPage> {
   @override
   void initState() {
     super.initState();
-    _load(_preset).then((_) {
-      if (_autoBench || _screenshotPath.isNotEmpty) _runStartupTasks();
-    });
+    unawaited(
+      _load(_preset).then((_) {
+        if (_autoBench || _screenshotPath.isNotEmpty) {
+          unawaited(_runStartupTasks());
+        }
+      }),
+    );
   }
 
   @override
   void dispose() {
-    _stream?.cancel();
+    unawaited(_stream?.cancel());
     _frameStats.dispose();
     _vertical.dispose();
     _horizontal.dispose();

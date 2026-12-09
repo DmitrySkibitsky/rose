@@ -36,7 +36,7 @@ final _raw = _RawCodec();
 
 /// Every built-in type (OIDs below 16384) decodes to [RawValue]; other
 /// types (enums, domains, extensions) arrive as the package's fallback and
-/// are converted in [addValue].
+/// are converted in [PgChunkBuilder.addValue].
 final rawTypeRegistry = TypeRegistry(
   codecs: {for (var oid = 1; oid < 16384; oid++) oid: _raw},
 );

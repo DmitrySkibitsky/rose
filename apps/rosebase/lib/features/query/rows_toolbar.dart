@@ -19,9 +19,9 @@ import '../editor/sql_completion.dart';
 import '../results/export_result.dart';
 import 'result_panel.dart';
 
-/// The page of rows a [RowsToolbar] shows: from row [offset], at most
-/// [size] (null: every row), [shown] of them so far. [hasNext] tells that
-/// rows follow; [atLeast] how many there are at least while they do.
+/// The page of rows a [RowsToolbar] shows: from row `offset`, at most
+/// `size` (null: every row), `shown` of them so far. `hasNext` tells that
+/// rows follow; `atLeast` how many there are at least while they do.
 typedef RowsPage = ({
   int offset,
   int? size,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rose_shell/shell_database.dart';
@@ -92,10 +94,12 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
     state = _db.profiles();
     if (profile != null && profile.driver.isServer) {
       // Best effort: a keyring that cannot be reached keeps the entry.
-      ref
-          .read(secretStoreProvider)
-          .delete(profile.passwordKey)
-          .catchError((Object _) {});
+      unawaited(
+        ref
+            .read(secretStoreProvider)
+            .delete(profile.passwordKey)
+            .catchError((Object _) {}),
+      );
     }
   }
 }

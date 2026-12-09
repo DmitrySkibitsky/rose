@@ -228,7 +228,7 @@ const _columnConstraintWords = {
 SqliteTable parseCreateTable(String sql) {
   final r = _Reader(sql);
   final table = SqliteTable();
-  while (!r.done && !(r.peek!.isSymbol('('))) {
+  while (!r.done && !r.peek!.isSymbol('(')) {
     r.next();
   }
   if (r.done) return table;

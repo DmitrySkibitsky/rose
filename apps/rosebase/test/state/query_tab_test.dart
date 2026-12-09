@@ -93,7 +93,7 @@ void main() {
   });
 
   test('rows of a query fill a growing table', () async {
-    notifier().run('SELECT * FROM people');
+    unawaited(notifier().run('SELECT * FROM people'));
     expect(read().status, QueryStatus.running);
     expect(fake.lastSql, 'SELECT * FROM people');
 
@@ -113,7 +113,7 @@ void main() {
   });
 
   test('an empty result keeps its columns', () async {
-    notifier().run('SELECT id, name FROM people WHERE 0');
+    unawaited(notifier().run('SELECT id, name FROM people WHERE 0'));
     fake.emit(const QueryColumns(['id', 'name']));
     fake.finish();
     await settle();
@@ -122,7 +122,7 @@ void main() {
   });
 
   test('a statement without rows reports affected rows only', () async {
-    notifier().run('DELETE FROM people');
+    unawaited(notifier().run('DELETE FROM people'));
     fake.finish(affected: 7);
     await settle();
     expect(read().table, isNull);
@@ -130,7 +130,7 @@ void main() {
   });
 
   test('a later result set replaces an earlier one', () async {
-    notifier().run('SELECT 1; SELECT 2');
+    unawaited(notifier().run('SELECT 1; SELECT 2'));
     fake
       ..emit(const QueryColumns(['id', 'name']))
       ..emit(QueryRows(people([(1, 'Ann')])));
@@ -145,7 +145,7 @@ void main() {
   });
 
   test('errors are placed in the editor text', () async {
-    notifier().run('SELEC 1', offsetInEditor: 20);
+    unawaited(notifier().run('SELEC 1', offsetInEditor: 20));
     fake.fail(
       const SqlError(
         'syntax error',
@@ -254,7 +254,7 @@ void main() {
   });
 
   test('a paused query fetches another page or everything', () async {
-    notifier().run('SELECT * FROM big');
+    unawaited(notifier().run('SELECT * FROM big'));
     fake.emit(const QueryPaused(100000));
     await settle();
     expect(read().status, QueryStatus.paused);
@@ -343,7 +343,7 @@ void main() {
       container.read(dbSettingsProvider).copyWith(pageSize: () => rows),
     );
 
-    notifier().run('SELECT 1');
+    unawaited(notifier().run('SELECT 1'));
     expect(fake.lastFetchLimit, 1000);
     fake.finish();
     await settle();
@@ -363,7 +363,7 @@ void main() {
   test('cancel reaches the connection only while a query runs', () async {
     notifier().cancel();
     expect(fake.cancels, 0);
-    notifier().run('SELECT 1');
+    unawaited(notifier().run('SELECT 1'));
     notifier().cancel();
     expect(fake.cancels, 1);
     fake.finish(cancelled: true);
@@ -386,8 +386,8 @@ void main() {
   });
 
   test('a second run waits for the first to end', () async {
-    notifier().run('SELECT 1');
-    notifier().run('SELECT 2');
+    unawaited(notifier().run('SELECT 1'));
+    unawaited(notifier().run('SELECT 2'));
     expect(fake.lastSql, 'SELECT 1');
   });
 
@@ -464,11 +464,11 @@ void main() {
       fake.finish();
       await settle();
       expect(ran(), ['SELECT 1']);
-      expect(notifier().resultSchema, 'shop');
+      expect(read().resultSchema, 'shop');
       await run('SELECT 2');
       await run('SELECT 3');
       expect(ran(), ['USE `crm`', 'SELECT 2', 'SELECT 3']);
-      expect(notifier().resultSchema, 'crm');
+      expect(read().resultSchema, 'crm');
     });
 
     test('follows USE, which wins over the chosen one', () async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../drivers/connection_profile.dart';
@@ -76,18 +78,20 @@ class SchemaCompletionSource implements CompletionSource {
     final key = '$schema.$name'.toLowerCase();
     final cached = _columns[key];
     if (cached != null || !_loading.add(key)) return cached;
-    _ref
-        .read(schemaReaderProvider(profile.id).future)
-        .then((reader) => reader.describeTable(name, schema: schema))
-        .then(
-          (details) => _columns[key] = [
-            for (final c in details.columns)
-              (name: c.name, type: c.declaredType),
-          ],
-          // An unknown table simply has no columns to offer.
-          onError: (Object _) => _columns[key] = const [],
-        )
-        .whenComplete(() => _loading.remove(key));
+    unawaited(
+      _ref
+          .read(schemaReaderProvider(profile.id).future)
+          .then((reader) => reader.describeTable(name, schema: schema))
+          .then(
+            (details) => _columns[key] = [
+              for (final c in details.columns)
+                (name: c.name, type: c.declaredType),
+            ],
+            // An unknown table simply has no columns to offer.
+            onError: (Object _) => _columns[key] = const [],
+          )
+          .whenComplete(() => _loading.remove(key)),
+    );
     return null;
   }
 }

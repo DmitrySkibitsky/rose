@@ -52,7 +52,7 @@ class ResultSidePanel extends StatelessWidget {
   final ValueChanged<SidePanelTab> onTab;
 
   /// A field of the Record tab was clicked or left: the grid goes to that
-  /// column of the current row, taking the keyboard when [keyboard].
+  /// column of the current row, taking the keyboard when `keyboard`.
   final void Function(int column, {required bool keyboard}) onSelectColumn;
 
   /// Makes the record's fields editable, by the grid's rules.

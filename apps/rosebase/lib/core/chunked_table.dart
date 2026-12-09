@@ -59,9 +59,8 @@ class ChunkedTable implements GrowingTableData {
     if (_complete) return;
     _complete = true;
     _error = error;
-    _changes
-      ..add(_rowCount)
-      ..close();
+    _changes.add(_rowCount);
+    unawaited(_changes.close());
   }
 
   @override
