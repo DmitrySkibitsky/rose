@@ -99,7 +99,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   GridSelection? _selection;
   bool _showValue = false;
   SidePanelTab _sideTab = SidePanelTab.record;
-  final GlobalKey<DataGridState> _grid = GlobalKey();
+  final _grid = DataGridController();
   final ScrollController _vertical = GlidingScrollController();
 
   @override
@@ -267,7 +267,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       final order = next.order(resultCount);
       final shownAt = {for (final c in moved) order.indexOf(c)}..remove(-1);
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _grid.currentState?.flashColumns(shownAt),
+        (_) => _grid.flashColumns(shownAt),
       );
     }
 
@@ -293,9 +293,9 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       case _ColumnAction.showAll:
         arrange(arrangement.showAll());
       case _ColumnAction.fitToWindow:
-        _grid.currentState?.fitToWidth();
+        _grid.fitToWidth();
       case _ColumnAction.resetWidths:
-        _grid.currentState?.resetWidths();
+        _grid.resetWidths();
       case _ColumnAction.sortAscending:
         widget.onSort?.call(
           name,
@@ -334,7 +334,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
   }
 
   @override
-  void focusGrid() => _grid.currentState?.focus();
+  void focusGrid() => _grid.focus();
 
   @override
   bool get showValue => _showValue;
@@ -355,10 +355,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final row = _selection?.focus;
     if (row == null) return;
     final at = _unturned(row);
-    _grid.currentState?.select(
-      _unturned((row: at.row, column: column)),
-      keyboard: keyboard,
-    );
+    _grid.select(_unturned((row: at.row, column: column)), keyboard: keyboard);
   }
 
   /// How the result's cells are edited, in its coordinates (the arranged
@@ -405,9 +402,8 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     final row = _editor?.addRow();
     if (row == null) return;
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _grid.currentState?.edit(
-        _turned ? (row: 0, column: row) : (row: row, column: 0),
-      ),
+      (_) =>
+          _grid.edit(_turned ? (row: 0, column: row) : (row: row, column: 0)),
     );
   }
 
@@ -543,7 +539,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
     };
     final grid = DataGrid(
       shortcuts: ref.watch(keymapProvider).shortcutsOf(DbScope.grid),
-      key: _grid,
+      controller: _grid,
       data: shown,
       verticalController: _vertical,
       cellChange: switch (change) {

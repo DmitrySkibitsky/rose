@@ -48,6 +48,7 @@ class DataGrid extends StatefulWidget {
     this.onCopy,
     this.onOpenValue,
     this.shortcuts = const {},
+    this.controller,
     this.textMode = GridTextMode.atlas,
     this.fontSize = 13,
     this.fontFamily,
@@ -87,6 +88,10 @@ class DataGrid extends StatefulWidget {
   /// copy), from the app's keymap. Select all and copy also
   /// take the platform's text editing keys.
   final Map<ShortcutActivator, Intent> shortcuts;
+
+  /// Lets the grid's owner focus it, select and edit cells and lay out its
+  /// columns.
+  final DataGridController? controller;
   final GridTextMode textMode;
 
   /// Cell text size and row height, in logical pixels.
@@ -161,6 +166,32 @@ class DataGrid extends StatefulWidget {
 
   @override
   State<DataGrid> createState() => DataGridState();
+}
+
+/// Acts on the [DataGrid] it is given to, once that is built; does nothing
+/// before. Its owner keeps it for the grid's whole life.
+final class DataGridController {
+  DataGridState? _state;
+
+  /// See [DataGridState.focus].
+  void focus() => _state?.focus();
+
+  /// See [DataGridState.select].
+  void select(CellPosition cell, {bool keyboard = true}) =>
+      _state?.select(cell, keyboard: keyboard);
+
+  /// See [DataGridState.edit].
+  void edit(CellPosition cell, {String? typed}) =>
+      _state?.edit(cell, typed: typed);
+
+  /// See [DataGridState.flashColumns].
+  void flashColumns(Set<int> columns) => _state?.flashColumns(columns);
+
+  /// See [DataGridState.fitToWidth].
+  void fitToWidth() => _state?.fitToWidth();
+
+  /// See [DataGridState.resetWidths].
+  void resetWidths() => _state?.resetWidths();
 }
 
 enum _Hover { none, edge, sort }
@@ -265,6 +296,7 @@ class DataGridState extends State<DataGrid>
   @override
   void initState() {
     super.initState();
+    widget.controller?._state = this;
     _selection.addListener(_notifySelection);
     _watchGrowth();
   }
@@ -296,6 +328,12 @@ class DataGridState extends State<DataGrid>
   @override
   void didUpdateWidget(DataGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller case final old? when old._state == this) {
+        old._state = null;
+      }
+      widget.controller?._state = this;
+    }
     if (oldWidget.fontFamily != widget.fontFamily ||
         oldWidget.fontSize != widget.fontSize) {
       _measureCapHeight();
@@ -328,6 +366,7 @@ class DataGridState extends State<DataGrid>
 
   @override
   void dispose() {
+    if (widget.controller?._state == this) widget.controller!._state = null;
     unawaited(_growth?.cancel());
     _selection.dispose();
     _hover.dispose();

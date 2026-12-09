@@ -651,6 +651,29 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a controller selects a cell and gives the grid the keyboard', (
+    tester,
+  ) async {
+    final controller = DataGridController();
+    GridSelection? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DataGrid(
+            data: table,
+            controller: controller,
+            onSelectionChanged: (s) => selected = s,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    controller.select((row: 3, column: 4));
+    await tester.pumpAndSettle();
+    expect(selected?.focus, (row: 3, column: 4));
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'DataGrid');
+  });
+
   testWidgets('Ctrl+A and the corner select everything', (tester) async {
     final grid = await pumpGrid(tester);
     await tester.tapAt(cellCenter(tester, 2, 2));
