@@ -1239,79 +1239,90 @@ class _TabTile extends ConsumerWidget {
             ),
           )
         : text;
-    return Listener(
-      // Middle click closes a tab, as its close button would: a pinned tab
-      // has none.
-      onPointerDown: (e) {
-        if (e.buttons == kMiddleMouseButton && !pinned) workspace.close(tab.id);
-      },
-      child: Padding(
-        padding: const EdgeInsets.all(_gap),
-        child: _TabFlash(
-          tabId: tab.id,
-          color: active ? colors.chosenItem : Colors.transparent,
-          shape: shape,
-          child: InkWell(
-            customBorder: shape,
-            onTap: () {
-              ref.read(floatingPaneProvider.notifier).close();
-              workspace.activate(tab.id);
-            },
-            onSecondaryTapUp: (d) => showTabMenu(
-              context,
-              ref,
-              tab,
-              d.globalPosition,
-              vertical: vertical,
-            ),
-            child: Container(
-              height: vertical ? UiFont.of(context).scale(30) - 2 * _gap : null,
-              padding: const EdgeInsets.only(left: _leftPadding, right: 4),
-              child: Row(
-                children: [
-                  Icon(
-                    switch (tab) {
-                      ConsoleTab() => Icons.terminal,
-                      TableTab() => Icons.table_chart_outlined,
-                      StructureTab() => Icons.edit_note,
-                      SettingsTab() => Icons.settings_outlined,
-                    },
-                    size: 15,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  label,
-                  const SizedBox(width: 4),
-                  if (pinned)
-                    IconButton(
-                      tooltip: context.l10n.unpinTabTooltip,
-                      iconSize: 14,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 24,
-                        height: 24,
-                      ),
-                      onPressed: () => setPinned(ref, tab.id, pinned: false),
-                      icon: const Icon(Icons.push_pin),
-                    )
-                  else
-                    IconButton(
-                      tooltip: context.l10n.withShortcut(
-                        context.l10n.closeTabTooltip,
-                        ref
-                            .watch(keymapProvider)
-                            .primary(CommonCommand.closeTab),
-                      ),
-                      iconSize: 14,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 24,
-                        height: 24,
-                      ),
-                      onPressed: () => workspace.close(tab.id),
-                      icon: const Icon(Icons.close),
+    // One node for a screen reader: the title and whether it is the tab
+    // shown.
+    return Semantics(
+      container: true,
+      button: true,
+      selected: active,
+      child: Listener(
+        // Middle click closes a tab, as its close button would: a pinned tab
+        // has none.
+        onPointerDown: (e) {
+          if (e.buttons == kMiddleMouseButton && !pinned) {
+            workspace.close(tab.id);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(_gap),
+          child: _TabFlash(
+            tabId: tab.id,
+            color: active ? colors.chosenItem : Colors.transparent,
+            shape: shape,
+            child: InkWell(
+              customBorder: shape,
+              onTap: () {
+                ref.read(floatingPaneProvider.notifier).close();
+                workspace.activate(tab.id);
+              },
+              onSecondaryTapUp: (d) => showTabMenu(
+                context,
+                ref,
+                tab,
+                d.globalPosition,
+                vertical: vertical,
+              ),
+              child: Container(
+                height: vertical
+                    ? UiFont.of(context).scale(30) - 2 * _gap
+                    : null,
+                padding: const EdgeInsets.only(left: _leftPadding, right: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      switch (tab) {
+                        ConsoleTab() => Icons.terminal,
+                        TableTab() => Icons.table_chart_outlined,
+                        StructureTab() => Icons.edit_note,
+                        SettingsTab() => Icons.settings_outlined,
+                      },
+                      size: 15,
+                      color: colors.onSurfaceVariant,
                     ),
-                ],
+                    const SizedBox(width: 6),
+                    label,
+                    const SizedBox(width: 4),
+                    if (pinned)
+                      IconButton(
+                        tooltip: context.l10n.unpinTabTooltip,
+                        iconSize: 14,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 24,
+                          height: 24,
+                        ),
+                        onPressed: () => setPinned(ref, tab.id, pinned: false),
+                        icon: const Icon(Icons.push_pin),
+                      )
+                    else
+                      IconButton(
+                        tooltip: context.l10n.withShortcut(
+                          context.l10n.closeTabTooltip,
+                          ref
+                              .watch(keymapProvider)
+                              .primary(CommonCommand.closeTab),
+                        ),
+                        iconSize: 14,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 24,
+                          height: 24,
+                        ),
+                        onPressed: () => workspace.close(tab.id),
+                        icon: const Icon(Icons.close),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

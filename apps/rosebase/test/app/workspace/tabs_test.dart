@@ -653,5 +653,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(saved(), 170);
     });
+
+    testDesktop('a screen reader hears which tab is shown', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final container = await pumpApp(tester);
+      container
+          .read(workspaceProvider.notifier)
+          .openConsole(db.profiles().single);
+      await tester.pumpAndSettle();
+      final tabs = container.read(workspaceProvider).tabs;
+      Finder tile(WorkspaceTab tab) => find
+          .descendant(
+            of: find.byType(WorkspaceTabs),
+            matching: find.text(tab.title),
+          )
+          .first;
+      expect(
+        tester.getSemantics(tile(tabs.first)),
+        isSemantics(label: tabs.first.title, isButton: true, isSelected: false),
+      );
+      expect(
+        tester.getSemantics(tile(tabs.last)),
+        isSemantics(label: tabs.last.title, isSelected: true),
+      );
+      semantics.dispose();
+    });
   });
 }
