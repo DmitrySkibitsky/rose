@@ -158,7 +158,7 @@ class MariaDbConnection._(super._worker, @override final String name)
       'SELECT TABLE_SCHEMA, ENGINE, TABLE_COLLATION, TABLE_COMMENT, '
       'AUTO_INCREMENT FROM information_schema.TABLES WHERE $where',
     );
-    if (table.rowCount == 0) throw SqlError('No table named $name');
+    if (table.rowCount == 0) throw SqlException('No table named $name');
     final database = table.format(0, 0);
     final owner =
         'CONSTRAINT_SCHEMA = ${dialect.quoteLiteral(database)} '

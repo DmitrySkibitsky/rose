@@ -231,7 +231,7 @@ void main() {
     connection.changesOneRow = (sql) => !sql.contains('CREATE TABLE');
     final applying = editor.apply();
     await pumpEventQueue();
-    connection.query!.addError(const SqlError('syntax error'));
+    connection.query!.addError(const SqlException('syntax error'));
     await connection.query!.close();
     await applying;
     expect(connection.executed.last, 'ROLLBACK');

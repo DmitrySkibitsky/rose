@@ -1,7 +1,7 @@
 import 'dart:ffi';
 
 import 'package:path/path.dart' as p;
-import 'package:sqlite3/sqlite3.dart' hide SqlError;
+import 'package:sqlite3/sqlite3.dart';
 
 import '../database_connection.dart';
 import '../query_all.dart';
@@ -135,7 +135,7 @@ class SqliteConnection._(
       'WHERE tbl_name = ${dialect.quoteLiteral(name)} AND sql IS NOT NULL '
       "ORDER BY type NOT IN ('table', 'view'), type, name",
     );
-    if (rows.rowCount == 0) throw SqlError('No table named $name');
+    if (rows.rowCount == 0) throw SqlException('No table named $name');
     return [for (var r = 0; r < rows.rowCount; r++) '${rows.format(r, 0)};']
         .join('\n\n');
   }
@@ -149,7 +149,7 @@ class SqliteConnection._(
       "ORDER BY type <> 'table', type, name",
     );
     if (rows.rowCount == 0 || rows.format(0, 0) != 'table') {
-      throw SqlError('No table named $name');
+      throw SqlException('No table named $name');
     }
     final table = parseCreateTable(rows.format(0, 1));
     return TableStructure(

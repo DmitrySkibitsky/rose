@@ -64,7 +64,7 @@ void _echoWorker(SendPort replies) {
       ..send(
         const FailedReply(
           7,
-          SqlError(
+          SqlException(
             'no such table',
             offset: 14,
             statementStart: 9,
@@ -83,7 +83,7 @@ void _echoWorker(SendPort replies) {
           cancelled: true,
         ),
       )
-      ..send(const OpenFailedReply(SqlError('cannot open')));
+      ..send(const OpenFailedReply(SqlException('cannot open')));
     commands.close();
   });
 }
@@ -186,8 +186,8 @@ void main() {
   });
 
   group('FailedReply.unexpected', () {
-    test('passes an SqlError through unchanged', () {
-      const error = SqlError(
+    test('passes an SqlException through unchanged', () {
+      const error = SqlException(
         'syntax error',
         offset: 3,
         statementStart: 0,
@@ -199,7 +199,7 @@ void main() {
       expect(reply.error, same(error));
     });
 
-    test('turns any other error into an SqlError with its text', () {
+    test('turns any other error into an SqlException with its text', () {
       final reply = FailedReply.unexpected(
         6,
         StateError('connection lost'),

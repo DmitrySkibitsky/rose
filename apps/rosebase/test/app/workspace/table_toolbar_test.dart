@@ -1134,7 +1134,7 @@ void main() {
         for (var i = 0; i < 20; i++) 'detail $i',
       ].join('\n');
       fake.fail(
-        SqlError(message, statementStart: 0, statementEnd: delete.length),
+        SqlException(message, statementStart: 0, statementEnd: delete.length),
       );
       await tester.pumpAndSettle();
       expect(fake.executed, [delete], reason: 'the rows are not read again');

@@ -64,12 +64,12 @@ const _comQuit = 0x01;
 const _comQuery = 0x03;
 
 /// An ERR packet (first byte 0xFF) as an error.
-SqlError serverError(Uint8List packet) {
+SqlException serverError(Uint8List packet) {
   final p = Payload(packet)..skip(1);
   final code = p.u16();
   // `#` and a five-letter SQLSTATE come before the message.
   if (!p.atEnd && packet[p.position] == 0x23) p.skip(6);
-  return SqlError(utf8.decode(p.rest(), allowMalformed: true), code: code);
+  return SqlException(utf8.decode(p.rest(), allowMalformed: true), code: code);
 }
 
 /// Reads a packet's fields from [packet], in order.
@@ -272,7 +272,7 @@ class PacketReader() {
   }
 }
 
-SqlError _connectionLost(Object cause) => SqlError(
+SqlException _connectionLost(Object cause) => SqlException(
   'connection lost: ${cause is SocketException ? cause.message : cause}',
 );
 
@@ -305,7 +305,7 @@ final class const _Greeting({
     final p = Payload(packet);
     final protocol = p.u8();
     if (protocol != 10) {
-      throw SqlError('unsupported protocol version $protocol');
+      throw SqlException('unsupported protocol version $protocol');
     }
     final serverVersion = p.nulString();
     final connectionId = p.u32();
@@ -375,7 +375,7 @@ class MariaDbSession._(
         timeout: const Duration(seconds: 15),
       );
     } on SocketException catch (e) {
-      throw SqlError('cannot reach the server: ${e.message}');
+      throw SqlException('cannot reach the server: ${e.message}');
     }
     plain.setOption(SocketOption.tcpNoDelay, true);
     Socket socket = plain;
@@ -391,7 +391,7 @@ class MariaDbSession._(
       final tls = target.sslMode != .disable;
       if (tls) {
         if (greeting.capabilities & _ssl == 0) {
-          throw const SqlError('the server does not support TLS');
+          throw const SqlException('the server does not support TLS');
         }
         caps |= _ssl;
         _writePacket(plain, _sslRequest(caps), reader.sequence + 1);
@@ -461,7 +461,7 @@ class MariaDbSession._(
             // 4: it wants the password itself.
             if (packet.length > 1 && packet[1] == 4) {
               if (!tls) {
-                throw const SqlError(
+                throw const SqlException(
                   'caching_sha2_password needs the password sent in full: '
                   'turn on TLS for this source',
                 );
@@ -472,20 +472,20 @@ class MariaDbSession._(
               ], reader.sequence + 1);
             }
           default:
-            throw SqlError('unexpected packet during login: ${packet[0]}');
+            throw SqlException('unexpected packet during login: ${packet[0]}');
         }
       }
     } on Object catch (e, stack) {
       socket.destroy();
       final error = switch (e) {
-        SqlError() => e,
-        TimeoutException() => const SqlError(
+        SqlException() => e,
+        TimeoutException() => const SqlException(
           'the server did not answer in time',
         ),
-        HandshakeException() => SqlError('TLS failed: ${e.message}'),
-        SocketException() => SqlError('connection lost: ${e.message}'),
+        HandshakeException() => SqlException('TLS failed: ${e.message}'),
+        SocketException() => SqlException('connection lost: ${e.message}'),
         // A server that answers what it should not.
-        FormatException() || RangeError() => SqlError('$e'),
+        FormatException() || RangeError() => SqlException('$e'),
         _ => null,
       };
       if (error == null) rethrow;
@@ -510,11 +510,11 @@ class MariaDbSession._(
     'mysql_native_password' => nativePasswordToken(password, scramble),
     'caching_sha2_password' => cachingSha2Token(password, scramble),
     'mysql_clear_password' when tls => [...utf8.encode(password), 0],
-    'mysql_clear_password' => throw const SqlError(
+    'mysql_clear_password' => throw const SqlException(
       'the server asks for the password in clear text: turn on TLS for '
       'this source',
     ),
-    _ => throw SqlError('unsupported authentication method $plugin'),
+    _ => throw SqlException('unsupported authentication method $plugin'),
   };
 
   /// Sends a text query; read its results from [reader].

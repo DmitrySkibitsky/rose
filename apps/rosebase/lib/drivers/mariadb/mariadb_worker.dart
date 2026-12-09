@@ -30,7 +30,7 @@ Future<void> mariaDbWorkerMain((SendPort, MariaDbTarget) message) async {
   try {
     session = await MariaDbSession.connect(target);
     await session.run('SET SESSION net_write_timeout = $_writeTimeout');
-  } on SqlError catch (e) {
+  } on SqlException catch (e) {
     replies.send(OpenFailedReply(e));
     return;
   }
@@ -173,7 +173,7 @@ class _MariaDbWorker(
   ///
   /// Returns the affected rows, the rows shown (null if no result set was
   /// shown) and the server's error, if any.
-  Future<(int, int?, SqlError?)> _readResults(
+  Future<(int, int?, SqlException?)> _readResults(
     int id, {
     required bool show,
     required int limit,
@@ -192,7 +192,7 @@ class _MariaDbWorker(
       } else if (packet[0] == 0xFB) {
         // A LOAD DATA LOCAL request, though the capability was not offered:
         // an empty packet says there is no file.
-        throw const SqlError('the server asked for a local file');
+        throw const SqlException('the server asked for a local file');
       } else {
         final count = Payload(packet).lenenc();
         final columns = [
@@ -284,14 +284,14 @@ class _MariaDbWorker(
 
 /// Places a server error in the whole script. MariaDB names the line and
 /// quotes the text from the error on: "… near 'FROMM t' at line 2".
-SqlError _positioned(
-  SqlError e,
+SqlException _positioned(
+  SqlException e,
   String sql,
   MariaDbStatement statement,
   String text,
 ) {
   final at = errorOffset(text, e.message);
-  return SqlError(
+  return SqlException(
     e.message,
     code: e.code,
     offset: at == null ? null : statement.start + at,

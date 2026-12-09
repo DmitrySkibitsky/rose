@@ -135,7 +135,7 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
         true,
         context.l10n.connectedTo(_driver.label, version.format(0, 0)),
       );
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       _status = (false, e.message);
     } finally {
       await connection?.close();

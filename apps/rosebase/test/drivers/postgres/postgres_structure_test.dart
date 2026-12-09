@@ -105,7 +105,7 @@ void main() {
     await change('remote', .drop);
     await expectLater(
       change('customers', .truncate),
-      throwsA(isA<SqlError>()),
+      throwsA(isA<SqlException>()),
       reason: 'orders refers to it',
     );
     await change('customers', .truncate, all: true);
@@ -113,7 +113,7 @@ void main() {
     expect(left.format(0, 0), '0');
     await expectLater(
       change('orders', .drop),
-      throwsA(isA<SqlError>()),
+      throwsA(isA<SqlException>()),
       reason: 'a view reads it',
     );
     await change('orders', .drop, all: true);
@@ -204,6 +204,6 @@ void main() {
     final to = from.copyWith(
       checks: [const CheckDef(name: 'bad', expression: 'nope > 0')],
     );
-    expect(() => apply(from, to), throwsA(isA<SqlError>()));
+    expect(() => apply(from, to), throwsA(isA<SqlException>()));
   }, skip: _url == null);
 }

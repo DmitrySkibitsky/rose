@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart' hide SqlError;
+import 'package:sqlite3/sqlite3.dart';
 import 'package:rosebase/core/chunked_table.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/drivers/database_connection.dart';
@@ -39,7 +39,7 @@ Future<Result> run(
       : connection.execute(sql, fetchLimit: limit);
   try {
     await stream.forEach(result.events.add);
-  } on SqlError catch (e) {
+  } on SqlException catch (e) {
     result.error = e;
   }
   return result;
@@ -132,7 +132,7 @@ void main() {
   test('each statement that succeeds reports its range', () async {
     const sql = 'SELECT 1;\nSELECT 2;\nSELEC 3;';
     final result = await run(connection, sql);
-    expect(result.error, isA<SqlError>());
+    expect(result.error, isA<SqlException>());
     final done = result.events.whereType<QueryStatementFinished>();
     expect(
       [for (final s in done) sql.substring(s.start, s.end).trim()],
@@ -144,7 +144,7 @@ void main() {
   test('a syntax error points at its token in the script', () async {
     const sql = 'SELECT 1;\n-- comment\nSELEC 2;';
     final result = await run(connection, sql);
-    final error = result.error! as SqlError;
+    final error = result.error! as SqlException;
     expect(error.message, contains('syntax error'));
     expect(error.offset, sql.indexOf('SELEC 2'));
     expect(error.statementStart, sql.indexOf('SELEC 2'));
@@ -154,7 +154,7 @@ void main() {
   test('error offsets count characters, not UTF-8 bytes', () async {
     const sql = "SELECT 'привет' FRM people";
     final result = await run(connection, sql);
-    expect((result.error! as SqlError).offset, sql.indexOf('people'));
+    expect((result.error! as SqlException).offset, sql.indexOf('people'));
   });
 
   test('statements before a failing one have run', () async {
@@ -162,7 +162,7 @@ void main() {
       connection,
       'INSERT INTO numbers VALUES (-1); SELECT * FROM missing;',
     );
-    expect((result.error! as SqlError).message, contains('no such table'));
+    expect((result.error! as SqlException).message, contains('no such table'));
     final count = await run(connection, 'SELECT count(*) FROM numbers');
     expect(count.table.format(0, 0), '5001');
   });
@@ -231,7 +231,7 @@ void main() {
   test('opening a missing file fails instead of creating it', () async {
     await expectLater(
       SqliteConnection.open('${dir.path}/missing.sqlite'),
-      throwsA(isA<SqlError>()),
+      throwsA(isA<SqlException>()),
     );
     expect(File('${dir.path}/missing.sqlite').existsSync(), isFalse);
   });
@@ -240,7 +240,7 @@ void main() {
     final readOnly = await SqliteConnection.open(path, readOnly: true);
     addTearDown(readOnly.close);
     final result = await run(readOnly, 'DELETE FROM numbers');
-    expect((result.error! as SqlError).message, contains('readonly'));
+    expect((result.error! as SqlException).message, contains('readonly'));
   });
 
   test('lists tables and views by name, without internal tables', () async {

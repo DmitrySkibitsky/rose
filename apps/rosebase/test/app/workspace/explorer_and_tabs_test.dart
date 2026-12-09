@@ -437,7 +437,7 @@ void main() {
       await tester.enterText(find.byType(TextField).last, 'Anna');
       await pressCtrl(tester, LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      fake.fail(const SqlError('CHECK constraint failed: name'));
+      fake.fail(const SqlException('CHECK constraint failed: name'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('CHECK constraint'), findsNothing);

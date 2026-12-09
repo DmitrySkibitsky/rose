@@ -75,7 +75,7 @@ void main() {
   test('a failed or cancelled statement changes no tab', () async {
     var done = runner().run(shop, orders, .drop);
     await pumpEventQueue();
-    connection.fail(const SqlError('locked'));
+    connection.fail(const SqlException('locked'));
     expect(await done, isFalse);
     expect(container.read(objectChangeProvider), (
       running: false,

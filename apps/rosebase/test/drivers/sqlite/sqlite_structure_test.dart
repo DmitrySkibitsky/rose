@@ -7,7 +7,7 @@ import 'package:rosebase/drivers/sqlite/sqlite_connection.dart';
 import 'package:rosebase/drivers/sqlite/sqlite_ddl_parser.dart';
 import 'package:rosebase/drivers/structure/sqlite_structure.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
-import 'package:sqlite3/sqlite3.dart' hide SqlError;
+import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   const dialect = SqliteStructure();
@@ -200,7 +200,7 @@ void main() {
       expect(after.columns[1].notNull, isFalse);
       expect(
         () => connection.tableStructure('people'),
-        throwsA(isA<SqlError>()),
+        throwsA(isA<SqlException>()),
       );
     });
 

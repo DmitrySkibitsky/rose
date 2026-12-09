@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:math' as math;
 
-import 'package:sqlite3/sqlite3.dart' hide SqlError;
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../core/chunk_builder.dart';
 import '../../core/chunk_codec.dart';
@@ -38,7 +38,7 @@ void sqliteWorkerMain((SendPort, (String, bool)) message) {
     );
   } on SqliteException catch (e) {
     replies.send(
-      OpenFailedReply(SqlError(e.message, code: e.extendedResultCode)),
+      OpenFailedReply(SqlException(e.message, code: e.extendedResultCode)),
     );
     return;
   }
@@ -237,9 +237,9 @@ bool _changesRows(PreparedStatement statement, String text) {
   }.contains(first);
 }
 
-/// Converts [e] into a [SqlError] positioned in the whole script. SQLite
+/// Converts [e] into a [SqlException] positioned in the whole script. SQLite
 /// reports the offset in UTF-8 bytes from the start of the statement.
-SqlError _error(SqliteException e, String sql, StatementRange range) {
+SqlException _error(SqliteException e, String sql, StatementRange range) {
   int? offset;
   final byteOffset = e.offset;
   if (byteOffset != null && byteOffset >= 0) {
@@ -247,7 +247,7 @@ SqlError _error(SqliteException e, String sql, StatementRange range) {
     final prefix = bytes.sublist(0, math.min(byteOffset, bytes.length));
     offset = range.start + utf8.decode(prefix, allowMalformed: true).length;
   }
-  return SqlError(
+  return SqlException(
     e.message,
     offset: offset,
     statementStart: range.start,
