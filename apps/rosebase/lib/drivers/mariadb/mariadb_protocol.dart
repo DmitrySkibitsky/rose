@@ -306,15 +306,23 @@ void _writePacket(IOSink sink, List<int> payload, int sequence) {
 }
 
 /// The server's first packet.
-class _Greeting {
-  _Greeting(Uint8List packet) {
+final class _Greeting {
+  const _Greeting({
+    required this.serverVersion,
+    required this.connectionId,
+    required this.capabilities,
+    required this.scramble,
+    required this.authPlugin,
+  });
+
+  factory _Greeting.parse(Uint8List packet) {
     final p = Payload(packet);
     final protocol = p.u8();
     if (protocol != 10) {
       throw SqlError('unsupported protocol version $protocol');
     }
-    serverVersion = p.nulString();
-    connectionId = p.u32();
+    final serverVersion = p.nulString();
+    final connectionId = p.u32();
     final scramble = BytesBuilder()..add(p.bytes(8));
     p.skip(1);
     var caps = p.u16();
@@ -329,18 +337,22 @@ class _Greeting {
       // The second part ends with a zero byte.
       scramble.add(part.last == 0 ? part.sublist(0, part.length - 1) : part);
     }
-    capabilities = caps;
-    this.scramble = scramble.takeBytes();
-    authPlugin = caps & _pluginAuth != 0 && !p.atEnd
-        ? p.nulString()
-        : 'mysql_native_password';
+    return _Greeting(
+      serverVersion: serverVersion,
+      connectionId: connectionId,
+      capabilities: caps,
+      scramble: scramble.takeBytes(),
+      authPlugin: caps & _pluginAuth != 0 && !p.atEnd
+          ? p.nulString()
+          : 'mysql_native_password',
+    );
   }
 
-  late final String serverVersion;
-  late final int connectionId;
-  late final int capabilities;
-  late final Uint8List scramble;
-  late final String authPlugin;
+  final String serverVersion;
+  final int connectionId;
+  final int capabilities;
+  final Uint8List scramble;
+  final String authPlugin;
 }
 
 List<int> _xor(List<int> a, List<int> b) => [
@@ -393,7 +405,7 @@ class MariaDbSession {
       final reader = PacketReader()..listen(plain);
       final first = await reader.read().timeout(const Duration(seconds: 15));
       if (first.isNotEmpty && first[0] == 0xFF) throw serverError(first);
-      final greeting = _Greeting(first);
+      final greeting = _Greeting.parse(first);
 
       final database = target.database;
       var caps = _clientCapabilities & (greeting.capabilities | _foundRows);
@@ -560,26 +572,39 @@ List<int> _lenenc(int v) => v < 0xFB
     : [0xFD, v & 0xFF, v >> 8 & 0xFF, v >> 16];
 
 /// A column of a result, from its definition packet.
-class MariaDbColumn {
-  MariaDbColumn.parse(Uint8List packet) {
+final class MariaDbColumn {
+  const MariaDbColumn({
+    required this.name,
+    required this.charset,
+    required this.type,
+    required this.flags,
+  });
+
+  factory MariaDbColumn.parse(Uint8List packet) {
     final p = Payload(packet);
     p.lenencString(); // catalog
     p.lenencString(); // schema
     p.lenencString(); // table alias
     p.lenencString(); // table
-    name = p.lenencString();
+    final name = p.lenencString();
     p.lenencString(); // original name
     p.lenenc(); // length of the fixed fields
-    charset = p.u16();
+    final charset = p.u16();
     p.u32(); // display length
-    type = p.u8();
-    flags = p.u16();
+    final type = p.u8();
+    final flags = p.u16();
+    return MariaDbColumn(
+      name: name,
+      charset: charset,
+      type: type,
+      flags: flags,
+    );
   }
 
-  late final String name;
-  late final int charset;
-  late final int type;
-  late final int flags;
+  final String name;
+  final int charset;
+  final int type;
+  final int flags;
 }
 
 /// OK packets start with 0; so does an EOF (0xFE) shorter than 9 bytes.
