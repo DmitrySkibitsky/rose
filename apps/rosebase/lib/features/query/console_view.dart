@@ -379,7 +379,19 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(queryTabProvider(widget.tab.id));
+    // Not the whole state: it changes with every chunk of rows. The schema
+    // is read through _schema.
+    final state = ref.watch(
+      queryTabProvider(widget.tab.id).select(
+        (s) => (
+          schema: s.schema,
+          connected: s.connected,
+          isRunning: s.isRunning,
+          isPaused: s.isPaused,
+          statementRuns: s.statementRuns,
+        ),
+      ),
+    );
     final keymap = ref.watch(keymapProvider);
     final l = context.l10n;
     ref.listen(queryTabProvider(widget.tab.id).select((s) => s.error), (
