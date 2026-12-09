@@ -58,7 +58,7 @@ and titles longer than that are cut and show in full in a tooltip.
 A table tab names its schema only when its data source shows more than one
 (`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
 The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches
-the titles (`packages/rose_ui/lib/speed_search.dart`, shared with the tree), Enter hands the
+the titles (`packages/rose_ui/lib/src/speed_search.dart`, shared with the tree), Enter hands the
 keyboard to the content. The column's tabs, like the tree, have a search field over them,
 always shown; it shows the same search, and Up, Down, Enter and Escape work in it as in the
 list, which a press on does not end the search. While they search, the column shows only the matching tabs and the tree only the matching
@@ -102,7 +102,7 @@ database tree with the same nodes open, the same one selected and scrolled to th
   A table's query console keeps its table (`queryConsole`). A table tab's panel and what it
   showed are not kept.
 - A console's text and selection, and the tree's state (`session.tree`, JSON) change on every
-  key or scroll step, so they go through `SessionWriter` (`packages/rose_shell/lib/session.dart`):
+  key or scroll step, so they go through `SessionWriter` (`packages/rose_shell/lib/src/session.dart`):
   written once they rest for 500 ms, and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
   Linux embedder calls on the window's `delete-event`) and when a console's tab closes.
 - A saved console never starts with the example query, even when its saved text is empty.
@@ -124,7 +124,7 @@ database tree with the same nodes open, the same one selected and scrolled to th
 
 Every block the user can resize keeps its size between sessions, the main window included.
 Inside the window these are the panes split by a draggable divider (`SplitView`,
-`packages/rose_shell/lib/split_view.dart`): the explorer's width, the console editor's height, the settings'
+`packages/rose_shell/lib/src/split_view.dart`): the explorer's width, the console editor's height, the settings'
 category list and the tab column on the right.
 
 - Each such pane is a value of `Pane` (`lib/state/pane_sizes.dart`, an enum implementing the
@@ -155,7 +155,7 @@ category list and the tab column on the right.
   to them.
 
 The main window keeps its size, position and maximized state the same way
-(`packages/rose_shell/lib/window_geometry.dart`, and `window_geometry.cc` in the shell's Linux
+(`packages/rose_shell/lib/src/window_geometry.dart`, and `window_geometry.cc` in the shell's Linux
 plugin, `packages/rose_shell/linux/`):
 
 - Before `runApp`, the app hands the saved geometry to the plugin over `rose/window`. The
@@ -187,10 +187,10 @@ interface language or in English, hides the categories left without one and mark
 in titles and descriptions; a new setting is an entry there.
 
 The light and the dark theme each have a colour scheme of their own; each picker offers only
-the schemes of its brightness. A scheme (`ColorTheme`, `packages/rose_ui/lib/color_themes.dart`) is a
+the schemes of its brightness. A scheme (`ColorTheme`, `packages/rose_ui/lib/src/color_themes.dart`) is a
 `Palette` of a few colours from the scheme's published palette: background, panels, text,
 muted text, borders, accent, selection, error and eight syntax colours. `appTheme`
-(`packages/rose_ui/lib/app_theme.dart`) derives the Material `ColorScheme` from it (the surface ladder is
+(`packages/rose_ui/lib/src/app_theme.dart`) derives the Material `ColorScheme` from it (the surface ladder is
 mixed from the background, the panel and the text; roles a palette does not name come from a
 scheme seeded with the accent) and hands the syntax colours to the SQL editor as the
 `CodeColors` theme extension. The grid takes its colours from the `ColorScheme`, so it needs

@@ -1,9 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/controls.dart';
-import 'package:rose_ui/choice_menu.dart';
-import 'package:rose_ui/panel.dart';
-import 'package:rose_ui/split_layout.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 void main() {
   Widget pane(String name) => Panel(

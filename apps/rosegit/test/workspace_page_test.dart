@@ -1,10 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rose_shell/app_spec.dart';
-import 'package:rose_shell/settings.dart';
-import 'package:rose_shell/shell_database.dart';
-import 'package:rose_ui/panel.dart';
+import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 import 'package:rosegit/app_spec.dart';
 import 'package:rosegit/main.dart';
 import 'package:sqlite3/sqlite3.dart';

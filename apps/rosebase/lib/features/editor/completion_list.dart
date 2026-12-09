@@ -1,10 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/app_theme.dart';
-import 'package:rose_ui/choice_menu.dart';
-import 'package:rose_ui/fuzzy_match.dart';
-import 'package:rose_ui/gliding_scroll.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import 'sql_completion.dart';
 

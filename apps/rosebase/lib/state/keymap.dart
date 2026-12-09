@@ -1,12 +1,25 @@
 import 'package:flutter/widgets.dart';
-import 'package:rose_shell/commands.dart';
-import 'package:rose_shell/keymap.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 import '../grid/grid_intents.dart';
 import 'pane_sizes.dart';
 
-export 'package:rose_shell/commands.dart';
-export 'package:rose_shell/keymap.dart';
+export 'package:rose_shell/rose_shell.dart'
+    show
+        CloseTabIntent,
+        CommandScope,
+        CommandSpec,
+        CommonCommand,
+        KeyCombo,
+        KeyModifier,
+        Keymap,
+        NextTabIntent,
+        OpenSettingsIntent,
+        PreviousTabIntent,
+        ReopenClosedTabIntent,
+        ShellScope,
+        ShortcutKey,
+        ZoomIntent;
 
 /// Rosebase's scopes besides [ShellScope.workspace].
 enum DbScope() implements CommandScope {

@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
-import 'package:rose_ui/gliding_scroll.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../features/editor/sql_highlight.dart';
 import '../perf/frame_stats.dart';

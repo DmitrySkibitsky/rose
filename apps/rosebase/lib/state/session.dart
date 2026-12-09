@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rose_shell/session.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 import '../storage/app_database.dart';
 import 'profiles.dart';
 
-export 'package:rose_shell/session.dart';
+export 'package:rose_shell/rose_shell.dart'
+    show SessionWriter, sessionWriterProvider;
 
 /// Where the database tree was: its open nodes, the selected one, and the
 /// row at the top of the list with how far the list was scrolled past its

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rose_shell/system_fonts.dart';
-import 'package:rose_ui/app_theme.dart';
+import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

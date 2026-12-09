@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import 'l10n/ui_localizations.dart';
+import '../l10n/ui_localizations.dart';
 
-export 'l10n/ui_localizations.dart';
+export '../l10n/ui_localizations.dart';
 
 final _englishStrings = lookupUiLocalizations(const Locale('en'));
 

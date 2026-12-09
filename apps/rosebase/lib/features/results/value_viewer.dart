@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/re_highlight.dart';
-import 'package:rose_ui/app_theme.dart';
-import 'package:rose_ui/gliding_scroll.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../core/table_data.dart';
 import '../../grid/column_fitting.dart';

@@ -1,8 +1,8 @@
-import 'package:rose_shell/app_spec.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 import 'keymap.dart';
 
-export 'package:rose_shell/app_spec.dart';
+export 'package:rose_shell/rose_shell.dart' show AppSpec, appSpecProvider;
 
 /// The product name: not translated.
 const appName = 'Rosebase';

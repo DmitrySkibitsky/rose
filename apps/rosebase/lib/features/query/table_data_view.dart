@@ -4,9 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/alert.dart';
-import 'package:rose_ui/panel.dart';
-import 'package:rose_ui/tab_focus.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../app/file_dialogs.dart';
 import '../../core/order_by.dart';

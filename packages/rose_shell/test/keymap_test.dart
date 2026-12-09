@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rose_shell/keymap.dart';
+import 'package:rose_shell/rose_shell.dart';
 
 enum _Scope() implements CommandScope {
   panel,

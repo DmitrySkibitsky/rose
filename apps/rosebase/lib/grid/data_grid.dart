@@ -5,8 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_ui/context_menu.dart';
-import 'package:rose_ui/gliding_scroll.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../core/sorting.dart';
 import '../core/table_data.dart';

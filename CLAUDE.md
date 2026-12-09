@@ -115,26 +115,26 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - `UiScale` must keep the same widget structure at every scale, 1 included: a structural change
   moves the whole app in the tree and, under GTK, loses the keyboard focus.
 - Every drop-down, popup or context menu is a `showChoiceMenu` (`MenuButton`, `SelectBox`,
-  `SelectField` in `packages/rose_ui/lib/choice_menu.dart`), never `PopupMenuButton`,
+  `SelectField` in `packages/rose_ui/lib/src/choice_menu.dart`), never `PopupMenuButton`,
   `DropdownButton` or `showMenu`: it opens under its widget and searches as the user types.
   Every item of a context menu, or of any menu of actions, has an icon (`Choice.leading`); lists
   of values do not (`docs/architecture/004-interface.md#visual-style`).
 - Every error, warning or notice the user is shown is an `Alert`
-  (`packages/rose_ui/lib/alert.dart`): in place, `dense` in a list row, or `showAlert` instead of
+  (`packages/rose_ui/lib/src/alert.dart`): in place, `dense` in a list row, or `showAlert` instead of
   a plain `SnackBar`; never text in the error colour
   (`docs/architecture/004-interface.md#visual-style`).
 - Everything that cannot be undone is confirmed in a `ConfirmDialog`
-  (`packages/rose_ui/lib/confirm_dialog.dart`), never in an `AlertDialog` of its own: Cancel has
+  (`packages/rose_ui/lib/src/confirm_dialog.dart`), never in an `AlertDialog` of its own: Cancel has
   the keyboard, and the dialog stays while the work runs
   (`docs/architecture/004-interface.md#visual-style`).
-- Every pane is a `Panel` (`packages/rose_ui/lib/panel.dart`): header band, line, body with
+- Every pane is a `Panel` (`packages/rose_ui/lib/src/panel.dart`): header band, line, body with
   `Panel.inset`. Build new panes and toolbars from it instead of setting heights and paddings
   by hand, so that lines and first items of neighbouring panes stay level
   (`docs/architecture/004-interface.md#visual-style`).
-- Every tree is a `TreeView` (`packages/rose_ui/lib/tree_view.dart`): rows built flat with their
+- Every tree is a `TreeView` (`packages/rose_ui/lib/src/tree_view.dart`): rows built flat with their
   level; the view gives sticky open nodes, the search field and the keyboard
   (`docs/architecture/004-interface.md#visual-style`).
-- Every scroll view takes a `GlidingScrollController` (`packages/rose_ui/lib/gliding_scroll.dart`),
+- Every scroll view takes a `GlidingScrollController` (`packages/rose_ui/lib/src/gliding_scroll.dart`),
   never a plain `ScrollController` or none: the wheel glides only through its scroll position. A
   stateless widget builds its view in a `GlidingScroll`; code that handles the wheel itself calls
   `ScrollPosition.pointerScroll` (`docs/architecture/004-interface.md#scrolling`).
@@ -147,13 +147,13 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   lists `UiLocalizations.delegate`) and a Linux plugin for the window's geometry and the
   desktop's fonts (`docs/architecture/006-app-family.md`).
 - Every resizable block keeps its size between sessions: a `SplitView`
-  (`packages/rose_shell/lib/split_view.dart`) requires a `Pane`, whose size `paneSizeProvider`
+  (`packages/rose_shell/lib/src/split_view.dart`) requires a `Pane`, whose size `paneSizeProvider`
   saves; the main window's geometry goes through `WindowGeometry`
   (`docs/architecture/003-state.md#pane-sizes`).
 - The tabs, each console's text and the tree's open nodes and scroll are restored on start
   (`docs/architecture/003-state.md#session`). What changes on every key or scroll step is written through
   `SessionWriter`, which also writes on exit; a restored tab connects when it is first shown.
-- Shortcuts come from the keymap (`packages/rose_shell/lib/keymap.dart`,
+- Shortcuts come from the keymap (`packages/rose_shell/lib/src/keymap.dart`,
   `docs/architecture/004-interface.md#commands-and-shortcuts`): a command is a value of an
   enum implementing `CommandSpec` (`CommonCommand`, rosebase's `DbCommand`) with its scope,
   defaults and intent, matched by physical key and named by its US-layout keys. Never write a command's keys into an interface string or a

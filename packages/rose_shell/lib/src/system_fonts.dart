@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rose_ui/app_theme.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 /// The desktop's font families, from the shell's Linux plugin
 /// (`packages/rose_shell/linux/system_fonts.cc`). A family is null where the desktop
