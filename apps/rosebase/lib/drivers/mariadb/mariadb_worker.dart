@@ -116,7 +116,7 @@ class _MariaDbWorker {
     } on Object catch (e) {
       // The connection broke or sent what it should not: the query cannot
       // go on.
-      replies.send(FailedReply(id, e is SqlError ? e : SqlError('$e')));
+      replies.send(FailedReply.unexpected(id, e));
     } finally {
       current = -1;
       _serverBusy = false;
