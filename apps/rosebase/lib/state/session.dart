@@ -43,13 +43,30 @@ class TreeSession {
     } on FormatException {
       return const TreeSession();
     }
-    if (json is! Map) return const TreeSession();
+    // Whatever does not have the expected type is left out: a damaged
+    // setting must not keep the app from starting.
+    if (json is! Map<String, Object?>) return const TreeSession();
     return TreeSession(
-      expanded: {...?(json['expanded'] as List?)?.whereType<String>()},
-      selected: json['selected'] as String?,
-      topKey: json['topKey'] as String?,
-      topOffset: (json['topOffset'] as num?)?.toDouble() ?? 0,
-      pixels: (json['pixels'] as num?)?.toDouble() ?? 0,
+      expanded: {
+        if (json['expanded'] case final List<Object?> keys)
+          ...keys.whereType<String>(),
+      },
+      selected: switch (json['selected']) {
+        final String key => key,
+        _ => null,
+      },
+      topKey: switch (json['topKey']) {
+        final String key => key,
+        _ => null,
+      },
+      topOffset: switch (json['topOffset']) {
+        final num offset => offset.toDouble(),
+        _ => 0,
+      },
+      pixels: switch (json['pixels']) {
+        final num pixels => pixels.toDouble(),
+        _ => 0,
+      },
     );
   }
 
