@@ -115,11 +115,11 @@ class _SchemaPickerState() extends ConsumerState<SchemaPicker> {
         borderRadius: BorderRadius.circular(Corners.control),
         side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: .antiAlias,
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
           Padding(
             padding: const EdgeInsets.all(6),
@@ -158,14 +158,14 @@ class _SchemaPickerState() extends ConsumerState<SchemaPicker> {
                       children: [
                         if (shown.isNotEmpty) ...[
                           heading(switch (widget.noun) {
-                            SchemaNoun.schemas => l.shownSchemas,
-                            SchemaNoun.databases => l.shownDatabases,
+                            .schemas => l.shownSchemas,
+                            .databases => l.shownDatabases,
                           }),
                           ...shown.map(row),
                           const Divider(height: 9),
                           heading(switch (widget.noun) {
-                            SchemaNoun.schemas => l.allSchemas,
-                            SchemaNoun.databases => l.allDatabases,
+                            .schemas => l.allSchemas,
+                            .databases => l.allDatabases,
                           }),
                         ],
                         ...all.map(row),
@@ -200,14 +200,14 @@ class const _SchemaRow({
             Checkbox(
               value: checked,
               visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              materialTapTargetSize: .shrinkWrap,
               onChanged: isDefault ? null : (v) => onChanged(v ?? false),
             ),
             Flexible(
               child: Text(
                 name,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                overflow: .ellipsis,
                 style: theme.textTheme.bodyMedium,
               ),
             ),

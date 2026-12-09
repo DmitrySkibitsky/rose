@@ -16,7 +16,7 @@ void main() {
     const rows = GridSelection(
       anchor: (row: 3, column: 1),
       focus: (row: 4, column: 1),
-      kind: SelectionKind.rows,
+      kind: .rows,
     );
     expect(rows.columnRange(10), (first: 0, last: 9));
     expect(rows.rowRange(100), (first: 3, last: 4));
@@ -24,7 +24,7 @@ void main() {
     const columns = GridSelection(
       anchor: (row: 0, column: 2),
       focus: (row: 0, column: 2),
-      kind: SelectionKind.columns,
+      kind: .columns,
     );
     expect(columns.rowRange(100), (first: 0, last: 99));
   });
@@ -33,7 +33,7 @@ void main() {
     const all = GridSelection(
       anchor: (row: 0, column: 0),
       focus: (row: 0, column: 0),
-      kind: SelectionKind.all,
+      kind: .all,
     );
     expect(all.rowRange(100).last, 99);
     expect(all.rowRange(5000).last, 4999);
@@ -43,7 +43,7 @@ void main() {
     const s = GridSelection(
       anchor: (row: 1, column: 1),
       focus: (row: 1, column: 1),
-      kind: SelectionKind.rows,
+      kind: .rows,
     );
     final extended = s.extendTo((row: 9, column: 1));
     expect(extended.anchor, (row: 1, column: 1));

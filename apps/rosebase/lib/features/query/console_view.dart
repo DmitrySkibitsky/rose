@@ -55,7 +55,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   final _historySearch = FocusNode(debugLabel: 'history search');
 
   /// What shows under the editor.
-  ConsoleBottom _bottom = ConsoleBottom.output;
+  ConsoleBottom _bottom = .output;
   late final SchemaCompletionSource _completion = SchemaCompletionSource(
     ref,
     widget.tab.profile,
@@ -124,14 +124,9 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     );
     if (draft == null) {
       switch (widget.tab.target) {
-        case (kind: TableConsole.ddl, :final table, :final schema):
+        case (kind: .ddl, :final table, :final schema):
           _readDdl(table, schema);
-        case (
-              kind: TableConsole.changes || TableConsole.queries,
-              table: _,
-              schema: _,
-            ) ||
-            null:
+        case (kind: .changes || .queries, table: _, schema: _) || null:
       }
     }
     // Providers cannot change while the tree builds: connect after the frame.
@@ -157,7 +152,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
       )),
       (_, objects) => _completion.tables = [
         for (final o in objects.value ?? const <SchemaObject>[])
-          if (o.kind != SchemaObjectKind.routine) o.name,
+          if (o.kind != .routine) o.name,
       ],
       fireImmediately: true,
     );
@@ -285,14 +280,13 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         widget.tab.target == null &&
         _editor.text.isEmpty) {
       _editor.text = switch (widget.tab.profile.driver) {
-        DriverKind.sqlite =>
-          'SELECT name, type FROM sqlite_master ORDER BY type, name;',
-        DriverKind.postgres =>
+        .sqlite => 'SELECT name, type FROM sqlite_master ORDER BY type, name;',
+        .postgres =>
           'SELECT table_schema, table_name, table_type\n'
               'FROM information_schema.tables\n'
               "WHERE table_schema NOT IN ('pg_catalog', 'information_schema')\n"
               'ORDER BY 1, 2;',
-        DriverKind.mariadb =>
+        .mariadb =>
           'SELECT table_schema, table_name, table_type\n'
               'FROM information_schema.tables\n'
               "WHERE table_schema NOT IN ('information_schema', 'mysql',\n"
@@ -333,7 +327,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     final last = statements.isEmpty
         ? null
         : sql.substring(statements.last.start, statements.last.end).trim();
-    setState(() => _bottom = ConsoleBottom.output);
+    setState(() => _bottom = .output);
     unawaited(
       _query.run(
         sql,
@@ -345,7 +339,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
 
   /// Shows the history, its search field taking the keyboard.
   void _openHistory() {
-    setState(() => _bottom = ConsoleBottom.history);
+    setState(() => _bottom = .history);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _historySearch.requestFocus();
     });
@@ -413,13 +407,10 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         // too. They stay to be fixed and run again; the editor marks the
         // statements that did run.
         final ended = switch (status) {
-          QueryStatus.finished || QueryStatus.cancelled => true,
-          QueryStatus.failed ||
-          QueryStatus.idle ||
-          QueryStatus.running ||
-          QueryStatus.paused => false,
+          .finished || .cancelled => true,
+          .failed || .idle || .running || .paused => false,
         };
-        if (ended && before == QueryStatus.running) {
+        if (ended && before == .running) {
           ref
               .read(
                 tableWritesProvider((
@@ -457,7 +448,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         ),
       },
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           // A band like every pane's, its buttons as compact as a table
           // tab's toolbar.
@@ -517,7 +508,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                   child: Text(
                     widget.tab.profile.name,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    overflow: .ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -548,7 +539,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                 // In a panel the result keeps its height and the editor gives
                 // way when the panel is lowered: an error stays in view.
                 pane: widget.embedded ? Pane.panelResult : Pane.consoleEditor,
-                axis: Axis.vertical,
+                axis: .vertical,
                 fixedSecond: widget.embedded,
                 initialSize: widget.embedded ? 140 : 220,
                 minSize: widget.embedded ? 100 : 60,
@@ -566,7 +557,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                 second: widget.embedded
                     ? ConsoleResult(tab: widget.tab, sql: () => _editor.text)
                     : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        crossAxisAlignment: .stretch,
                         children: [
                           PanelHeader(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -576,10 +567,8 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                                   Flexible(
                                     child: PanelTab(
                                       label: switch (tab) {
-                                        ConsoleBottom.output =>
-                                          l.consoleOutputTab,
-                                        ConsoleBottom.history =>
-                                          l.consoleHistoryTab,
+                                        .output => l.consoleOutputTab,
+                                        .history => l.consoleHistoryTab,
                                       },
                                       selected: tab == _bottom,
                                       onTap: () =>
@@ -596,11 +585,11 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                               children: [
                                 for (final tab in ConsoleBottom.values)
                                   switch (tab) {
-                                    ConsoleBottom.output => ConsoleResult(
+                                    .output => ConsoleResult(
                                       tab: widget.tab,
                                       sql: () => _editor.text,
                                     ),
-                                    ConsoleBottom.history => QueryHistory(
+                                    .history => QueryHistory(
                                       profile: widget.tab.profile,
                                       tabId: widget.tab.id,
                                       searchFocus: _historySearch,
@@ -637,8 +626,8 @@ class const _SchemaSelect({
     final onChanged = this.onChanged;
     return Tooltip(
       message: switch (profile.driver.schemaNoun) {
-        SchemaNoun.schemas => l.consoleSchemaTooltip,
-        SchemaNoun.databases => l.consoleDatabaseTooltip,
+        .schemas => l.consoleSchemaTooltip,
+        .databases => l.consoleDatabaseTooltip,
       },
       child: SelectBox<String?>(
         height: Panel.fieldHeight(context),

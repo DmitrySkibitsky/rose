@@ -393,7 +393,7 @@ void main() {
 
   test('an applied filter is kept for the next session', () {
     db.saveSessionTabs(const [
-      SessionTab(id: 't', kind: SessionTabKind.table, table: 'people'),
+      SessionTab(id: 't', kind: .table, table: 'people'),
     ]);
     notifier().setFilter((where: 'id > 1', orderBy: 'name'));
     final next = ProviderContainer(overrides: [...appOverrides(db)]);
@@ -408,7 +408,7 @@ void main() {
     const server = ConnectionProfile(
       id: 'mariadb:1',
       name: 'server',
-      driver: DriverKind.mariadb,
+      driver: .mariadb,
       host: 'localhost',
       user: 'me',
       database: 'shop',

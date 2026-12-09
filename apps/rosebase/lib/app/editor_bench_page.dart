@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rose_ui/gliding_scroll.dart';
 
-import '../drivers/connection_profile.dart';
 import '../features/editor/sql_highlight.dart';
 import '../perf/frame_stats.dart';
 import '../perf/scroll_benchmark.dart'
@@ -110,7 +109,7 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
         style: CodeEditorStyle(
           fontSize: 14,
           fontFamily: 'monospace',
-          codeTheme: sqlHighlightTheme(DriverKind.postgres, context),
+          codeTheme: sqlHighlightTheme(.postgres, context),
         ),
         indicatorBuilder: (context, editing, chunk, notifier) =>
             DefaultCodeLineNumber(controller: editing, notifier: notifier),

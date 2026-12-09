@@ -160,8 +160,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
         database: row['database_name'] as String?,
         user: row['username'] as String?,
         sslMode:
-            SslMode.values.asNameMap()[row['ssl_mode'] as String?] ??
-            SslMode.disable,
+            SslMode.values.asNameMap()[row['ssl_mode'] as String?] ?? .disable,
         searchPath: row['search_path'] as String?,
         shownSchemas: switch (row['shown_schemas']) {
           final String json => (jsonDecode(json) as List).cast<String>(),

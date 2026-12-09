@@ -104,21 +104,21 @@ void main() {
     final t = people();
     expect(
       editingBlockedReason(
-        key: const RowKey(RowKeyKind.allValues, []),
+        key: const RowKey(.allValues, []),
         columns: t.columns,
       ),
       isA<NoPrimaryKey>(),
     );
     expect(
       editingBlockedReason(
-        key: const RowKey(RowKeyKind.primaryKey, ['uid']),
+        key: const RowKey(.primaryKey, ['uid']),
         columns: t.columns,
       ),
       isA<KeyColumnsMissing>().having((b) => b.columns, 'columns', ['uid']),
     );
     expect(
       editingBlockedReason(
-        key: const RowKey(RowKeyKind.primaryKey, ['id']),
+        key: const RowKey(.primaryKey, ['id']),
         columns: t.columns,
       ),
       isNull,

@@ -89,7 +89,7 @@ void main() {
         find.widgetWithText(TextField, 'ORDER BY'),
         'name DESC',
       );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pumpAndSettle();
       // Typed and never applied: not kept.
       await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id >');
@@ -116,7 +116,7 @@ void main() {
       setUp(() {
         fake.objects = [
           for (var i = 0; i < 80; i++)
-            SchemaObject('t${'$i'.padLeft(2, '0')}', SchemaObjectKind.table),
+            SchemaObject('t${'$i'.padLeft(2, '0')}', .table),
         ];
       });
 
@@ -141,10 +141,7 @@ void main() {
         await tester.pumpAndSettle();
         final top = tester.getTopLeft(find.text('t30')).dy;
 
-        fake.objects = [
-          const SchemaObject('a_new', SchemaObjectKind.table),
-          ...fake.objects,
-        ];
+        fake.objects = [const SchemaObject('a_new', .table), ...fake.objects];
         await restart(tester);
         expect(tester.getTopLeft(find.text('t30')).dy, top);
       });

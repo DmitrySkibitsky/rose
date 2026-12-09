@@ -46,13 +46,13 @@ enum AppLanguage(
 /// (`docs/architecture/006-app-family.md#commands-settings-and-storage-across-packages`).
 class const ShellSettings({
   required final Keymap keymap,
-  final AppLanguage language = AppLanguage.system,
-  final ThemeMode themeMode = ThemeMode.system,
+  final AppLanguage language = .system,
+  final ThemeMode themeMode = .system,
 
   /// The colour schemes of the light and the dark theme; each is one for
   /// its theme's brightness.
-  final ColorTheme lightColorTheme = ColorTheme.everforestLight,
-  final ColorTheme darkColorTheme = ColorTheme.everforestDark,
+  final ColorTheme lightColorTheme = .everforestLight,
+  final ColorTheme darkColorTheme = .everforestDark,
 
   /// Whether both schemes are shown with [Palette.contrasted].
   final bool highContrast = true,
@@ -65,7 +65,7 @@ class const ShellSettings({
 
   /// Zoom of the whole interface, 1 = 100%.
   final double uiScale = 1,
-  final TabPlacement tabPlacement = TabPlacement.right,
+  final TabPlacement tabPlacement = .right,
 }) {
   /// The size of the interface's body text; other text keeps its
   /// proportion to it.
@@ -129,18 +129,13 @@ class ShellSettingsNotifier() extends Notifier<ShellSettings> {
     final commands = ref.watch(appSpecProvider).commands;
     return ShellSettings(
       language:
-          AppLanguage.values.asNameMap()[db.setting('language')] ??
-          AppLanguage.system,
-      themeMode:
-          ThemeMode.values.asNameMap()[db.setting('theme')] ?? ThemeMode.system,
+          AppLanguage.values.asNameMap()[db.setting('language')] ?? .system,
+      themeMode: ThemeMode.values.asNameMap()[db.setting('theme')] ?? .system,
       lightColorTheme: ColorTheme.parse(
         db.setting('light_color_theme'),
-        Brightness.light,
+        .light,
       ),
-      darkColorTheme: ColorTheme.parse(
-        db.setting('dark_color_theme'),
-        Brightness.dark,
-      ),
+      darkColorTheme: ColorTheme.parse(db.setting('dark_color_theme'), .dark),
       highContrast: db.setting('high_contrast') != 'false',
       interfaceFont: ShellSettings.parseFamily(db.setting('interface_font')),
       uiFontSize: ShellSettings.parseFontSize(
@@ -150,7 +145,7 @@ class ShellSettingsNotifier() extends Notifier<ShellSettings> {
       uiScale: double.tryParse(db.setting('ui_scale') ?? '') ?? 1,
       tabPlacement:
           TabPlacement.values.asNameMap()[db.setting('tab_placement')] ??
-          TabPlacement.right,
+          .right,
       keymap: Keymap.parse(commands, db.setting('keymap')),
     );
   }

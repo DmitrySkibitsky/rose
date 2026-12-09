@@ -41,8 +41,8 @@ class const Palette({
   Color get warning =>
       _warning ??
       switch (ThemeData.estimateBrightnessForColor(background)) {
-        Brightness.light => const Color(0xFF9A6700),
-        Brightness.dark => const Color(0xFFD29922),
+        .light => const Color(0xFF9A6700),
+        .dark => const Color(0xFFD29922),
       };
 
   /// What went well, such as a connection test; the theme's own or a green
@@ -50,8 +50,8 @@ class const Palette({
   Color get success =>
       _success ??
       switch (ThemeData.estimateBrightnessForColor(background)) {
-        Brightness.light => const Color(0xFF1A7F37),
-        Brightness.dark => const Color(0xFF3FB950),
+        .light => const Color(0xFF1A7F37),
+        .dark => const Color(0xFF3FB950),
       };
   // Syntax highlighting.
   /// This palette for the high-contrast mode: the backgrounds stay, every
@@ -102,8 +102,8 @@ class const Palette({
     final target = switch (ThemeData.estimateBrightnessForColor(
       backgrounds.first,
     )) {
-      Brightness.light => 0.0,
-      Brightness.dark => 1.0,
+      .light => 0.0,
+      .dark => 1.0,
     };
     final extreme = hsl.withLightness(target).toColor();
     if (worst(extreme) < ratio) return extreme;
@@ -138,7 +138,7 @@ enum ColorTheme(
 ) {
   classicLight(
     'Classic Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFFFFFF),
       panel: Color(0xFFF7F8FA),
@@ -160,7 +160,7 @@ enum ColorTheme(
   ),
   oneLight(
     'One Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFAFAFA),
       panel: Color(0xFFEAEAEB),
@@ -182,7 +182,7 @@ enum ColorTheme(
   ),
   githubLight(
     'GitHub Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFFFFFF),
       panel: Color(0xFFF6F8FA),
@@ -204,7 +204,7 @@ enum ColorTheme(
   ),
   solarizedLight(
     'Solarized Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFDF6E3),
       panel: Color(0xFFEEE8D5),
@@ -226,7 +226,7 @@ enum ColorTheme(
   ),
   gruvboxLight(
     'Gruvbox Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFBF1C7),
       panel: Color(0xFFEBDBB2),
@@ -248,7 +248,7 @@ enum ColorTheme(
   ),
   catppuccinLatte(
     'Catppuccin Latte',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFEFF1F5),
       panel: Color(0xFFE6E9EF),
@@ -270,7 +270,7 @@ enum ColorTheme(
   ),
   rosePineDawn(
     'Rosé Pine Dawn',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFAF4ED),
       panel: Color(0xFFF2E9E1),
@@ -292,7 +292,7 @@ enum ColorTheme(
   ),
   tokyoNightDay(
     'Tokyo Night Day',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFE1E2E7),
       panel: Color(0xFFD0D5E3),
@@ -314,7 +314,7 @@ enum ColorTheme(
   ),
   ayuLight(
     'Ayu Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFAFAFA),
       panel: Color(0xFFF3F4F5),
@@ -336,7 +336,7 @@ enum ColorTheme(
   ),
   everforestLight(
     'Everforest Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFDF6E3),
       panel: Color(0xFFF4F0D9),
@@ -358,7 +358,7 @@ enum ColorTheme(
   ),
   quietLight(
     'Quiet Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFF5F5F5),
       panel: Color(0xFFEBEBEB),
@@ -380,7 +380,7 @@ enum ColorTheme(
   ),
   highContrastLight(
     'High Contrast Light',
-    Brightness.light,
+    .light,
     Palette(
       background: Color(0xFFFFFFFF),
       panel: Color(0xFFF2F2F2),
@@ -402,7 +402,7 @@ enum ColorTheme(
   ),
   classicDark(
     'Classic Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF2B2B2B),
       panel: Color(0xFF3C3F41),
@@ -424,7 +424,7 @@ enum ColorTheme(
   ),
   oneDark(
     'One Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF282C34),
       panel: Color(0xFF21252B),
@@ -446,7 +446,7 @@ enum ColorTheme(
   ),
   githubDark(
     'GitHub Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF0D1117),
       panel: Color(0xFF161B22),
@@ -468,7 +468,7 @@ enum ColorTheme(
   ),
   solarizedDark(
     'Solarized Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF002B36),
       panel: Color(0xFF073642),
@@ -490,7 +490,7 @@ enum ColorTheme(
   ),
   gruvboxDark(
     'Gruvbox Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF282828),
       panel: Color(0xFF3C3836),
@@ -512,7 +512,7 @@ enum ColorTheme(
   ),
   catppuccinFrappe(
     'Catppuccin Frappé',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF303446),
       panel: Color(0xFF292C3C),
@@ -534,7 +534,7 @@ enum ColorTheme(
   ),
   catppuccinMacchiato(
     'Catppuccin Macchiato',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF24273A),
       panel: Color(0xFF1E2030),
@@ -556,7 +556,7 @@ enum ColorTheme(
   ),
   catppuccinMocha(
     'Catppuccin Mocha',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF1E1E2E),
       panel: Color(0xFF181825),
@@ -578,7 +578,7 @@ enum ColorTheme(
   ),
   rosePine(
     'Rosé Pine',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF191724),
       panel: Color(0xFF1F1D2E),
@@ -600,7 +600,7 @@ enum ColorTheme(
   ),
   tokyoNight(
     'Tokyo Night',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF1A1B26),
       panel: Color(0xFF16161E),
@@ -622,7 +622,7 @@ enum ColorTheme(
   ),
   ayuMirage(
     'Ayu Mirage',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF1F2430),
       panel: Color(0xFF1C212B),
@@ -644,7 +644,7 @@ enum ColorTheme(
   ),
   ayuDark(
     'Ayu Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF0D1017),
       panel: Color(0xFF0B0E14),
@@ -666,7 +666,7 @@ enum ColorTheme(
   ),
   dracula(
     'Dracula',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF282A36),
       panel: Color(0xFF21222C),
@@ -688,7 +688,7 @@ enum ColorTheme(
   ),
   monokai(
     'Monokai',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF272822),
       panel: Color(0xFF1E1F1C),
@@ -710,7 +710,7 @@ enum ColorTheme(
   ),
   nord(
     'Nord',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF2E3440),
       panel: Color(0xFF3B4252),
@@ -732,7 +732,7 @@ enum ColorTheme(
   ),
   nightOwl(
     'Night Owl',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF011627),
       panel: Color(0xFF01111D),
@@ -754,7 +754,7 @@ enum ColorTheme(
   ),
   kanagawa(
     'Kanagawa',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF1F1F28),
       panel: Color(0xFF16161D),
@@ -776,7 +776,7 @@ enum ColorTheme(
   ),
   everforestDark(
     'Everforest Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF2D353B),
       panel: Color(0xFF232A2E),
@@ -798,7 +798,7 @@ enum ColorTheme(
   ),
   highContrastDark(
     'High Contrast Dark',
-    Brightness.dark,
+    .dark,
     Palette(
       background: Color(0xFF000000),
       panel: Color(0xFF0C0C0C),
@@ -820,8 +820,8 @@ enum ColorTheme(
   );
 
   static ColorTheme defaultFor(Brightness brightness) => switch (brightness) {
-    Brightness.light => everforestLight,
-    Brightness.dark => everforestDark,
+    .light => everforestLight,
+    .dark => everforestDark,
   };
 
   /// The schemes for [brightness], in the order the settings list them.

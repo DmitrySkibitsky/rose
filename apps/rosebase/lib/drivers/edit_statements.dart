@@ -49,7 +49,7 @@ RowKey rowKey({
   final primary = details.columns.where((c) => c.isPrimaryKey).toList()
     ..sort((a, b) => a.primaryKeyPosition.compareTo(b.primaryKeyPosition));
   if (primary.isNotEmpty) {
-    return RowKey(RowKeyKind.primaryKey, [for (final c in primary) c.name]);
+    return RowKey(.primaryKey, [for (final c in primary) c.name]);
   }
   final notNull = {
     for (final c in details.columns)
@@ -60,11 +60,11 @@ RowKey rowKey({
     if (index.unique &&
         index.columns.isNotEmpty &&
         index.columns.every((c) => notNull.contains(c) && names.contains(c))) {
-      return RowKey(RowKeyKind.uniqueIndex, index.columns);
+      return RowKey(.uniqueIndex, index.columns);
     }
   }
   final declared = {for (final c in details.columns) c.name: c.declaredType};
-  return RowKey(RowKeyKind.allValues, [
+  return RowKey(.allValues, [
     for (final c in columns)
       if (_comparesByText(c.kind, declared[c.name] ?? '')) c.name,
   ]);
@@ -74,7 +74,7 @@ RowKey rowKey({
 /// shows a preview, a float may not read back to the same bits, and
 /// PostgreSQL has no `=` for json, xml and geometric types.
 bool _comparesByText(ColumnKind kind, String declaredType) => switch (kind) {
-  ColumnKind.blob || ColumnKind.real => false,
+  .blob || .real => false,
   _ => !_noEquality.hasMatch(declaredType),
 };
 

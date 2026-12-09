@@ -8,7 +8,6 @@ import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/panel.dart';
 import 'package:rose_ui/tree_view.dart';
 
-import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/pane_sizes.dart';
@@ -32,7 +31,7 @@ class const StructureView({super.key, required final StructureTab tab})
         child: switch (state.loadError) {
           final error? => Padding(
             padding: const EdgeInsets.all(16),
-            child: Alert(kind: AlertKind.error, message: '$error', code: true),
+            child: Alert(kind: .error, message: '$error', code: true),
           ),
           null => Text(context.l10n.loading),
         },
@@ -40,7 +39,7 @@ class const StructureView({super.key, required final StructureTab tab})
     }
     return SplitView(
       pane: Pane.structurePreview,
-      axis: Axis.vertical,
+      axis: .vertical,
       fixedSecond: true,
       initialSize: 200,
       minSize: 80,
@@ -48,7 +47,7 @@ class const StructureView({super.key, required final StructureTab tab})
       first: _JoinedBodies(
         child: SplitView(
           pane: Pane.structureTree,
-          axis: Axis.horizontal,
+          axis: .horizontal,
           initialSize: 340,
           minSize: 200,
           minRestSize: 300,
@@ -71,7 +70,7 @@ class const _JoinedBodies({required final Widget child})
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Stack(
-      fit: StackFit.expand,
+      fit: .expand,
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
@@ -124,31 +123,31 @@ class const _InCard({required final bool start, required final Widget child})
 /// The folder each kind of item is listed in, in the interface language.
 String structureFolder(AppLocalizations l, StructureKind kind) =>
     switch (kind) {
-      StructureKind.column => l.structureFolderColumns,
-      StructureKind.key => l.structureFolderKeys,
-      StructureKind.foreignKey => l.structureFolderForeignKeys,
-      StructureKind.tableIndex => l.structureFolderIndexes,
-      StructureKind.check => l.structureFolderChecks,
-      StructureKind.trigger => l.structureFolderTriggers,
+      .column => l.structureFolderColumns,
+      .key => l.structureFolderKeys,
+      .foreignKey => l.structureFolderForeignKeys,
+      .tableIndex => l.structureFolderIndexes,
+      .check => l.structureFolderChecks,
+      .trigger => l.structureFolderTriggers,
     };
 
 String structureKindLabel(AppLocalizations l, StructureKind kind) =>
     switch (kind) {
-      StructureKind.column => l.structureKindColumn,
-      StructureKind.key => l.structureKindKey,
-      StructureKind.foreignKey => l.structureKindForeignKey,
-      StructureKind.tableIndex => l.structureKindIndex,
-      StructureKind.check => l.structureKindCheck,
-      StructureKind.trigger => l.structureKindTrigger,
+      .column => l.structureKindColumn,
+      .key => l.structureKindKey,
+      .foreignKey => l.structureKindForeignKey,
+      .tableIndex => l.structureKindIndex,
+      .check => l.structureKindCheck,
+      .trigger => l.structureKindTrigger,
     };
 
 IconData structureKindIcon(StructureKind kind) => switch (kind) {
-  StructureKind.column => Icons.view_column_outlined,
-  StructureKind.key => Icons.vpn_key_outlined,
-  StructureKind.foreignKey => Icons.link,
-  StructureKind.tableIndex => Icons.bolt_outlined,
-  StructureKind.check => Icons.rule,
-  StructureKind.trigger => Icons.play_circle_outline,
+  .column => Icons.view_column_outlined,
+  .key => Icons.vpn_key_outlined,
+  .foreignKey => Icons.link,
+  .tableIndex => Icons.bolt_outlined,
+  .check => Icons.rule,
+  .trigger => Icons.play_circle_outline,
 };
 
 IconData structureIcon(StructureItem? item, TableStructure table) =>
@@ -180,8 +179,7 @@ bool _canMove(StructureEditorState state, int offset) {
   final node = state.selected;
   final table = state.edited;
   if (node == null || table == null) return false;
-  if (node.kind == StructureKind.column &&
-      !state.dialect.has(StructureFeature.columnOrder)) {
+  if (node.kind == .column && !state.dialect.has(.columnOrder)) {
     return false;
   }
   final to = node.index + offset;
@@ -212,7 +210,7 @@ class const _TreePane({
       header: GlidingScroll(
         builder: (context, scroll) => SingleChildScrollView(
           controller: scroll,
-          scrollDirection: Axis.horizontal,
+          scrollDirection: .horizontal,
           child: Row(
             children: [
               MenuButton<StructureKind>(
@@ -413,7 +411,7 @@ class const _PropertiesPane({
                 StructureItem(:final name) => name,
               },
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              overflow: .ellipsis,
               style: theme.textTheme.titleSmall,
             ),
           ),
@@ -471,7 +469,7 @@ class const _PreviewPane({
               child: GlidingScroll(
                 builder: (context, scroll) => SingleChildScrollView(
                   controller: scroll,
-                  scrollDirection: Axis.horizontal,
+                  scrollDirection: .horizontal,
                   // Without room for every button, the one that executes is in sight.
                   reverse: true,
                   child: Row(
@@ -521,7 +519,7 @@ class const _PreviewPane({
           padding: const EdgeInsets.all(Panel.inset + 4),
           children: [
             if (error != null) ...[
-              Alert(kind: AlertKind.error, message: error, code: true),
+              Alert(kind: .error, message: error, code: true),
               const SizedBox(height: Panel.inset),
             ],
             if (state.hasChanges)

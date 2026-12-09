@@ -41,13 +41,13 @@ void main() {
   ) async {
     await pumpBox(tester);
     await tester.enterText(find.byType(TextField).first, '40');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(.done);
     await tester.pump();
     expect(changes, [32]);
     expect(shown(tester), '32');
 
     await tester.enterText(find.byType(TextField).first, '5');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(.done);
     await tester.pump();
     expect(changes, [32, 8]);
   });
@@ -68,7 +68,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pump();
     expect(find.text('13'), findsOneWidget, reason: 'the placeholder');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(.done);
     await tester.pump();
     expect(changes, isEmpty);
     expect(shown(tester), '13');

@@ -87,7 +87,7 @@ final class const ColumnDef({
   /// The default value as SQL, or the expression of a generated column;
   /// null for none.
   final String? expression,
-  final ColumnGeneration generation = ColumnGeneration.none,
+  final ColumnGeneration generation = .none,
 
   /// AUTO_INCREMENT, an identity column, or SQLite's AUTOINCREMENT.
   final bool autoIncrement = false,
@@ -103,10 +103,10 @@ final class const ColumnDef({
   /// Left out of `SELECT *` (MariaDB's `INVISIBLE`).
   final bool hidden = false,
 }) extends StructureItem {
-  bool get isGenerated => generation != ColumnGeneration.none;
+  bool get isGenerated => generation != .none;
 
   @override
-  StructureKind get kind => StructureKind.column;
+  StructureKind get kind => .column;
 
   ColumnDef copyWith({
     String? name,
@@ -179,7 +179,7 @@ final class const KeyDef({
   final bool primary = false,
 }) extends StructureItem {
   @override
-  StructureKind get kind => StructureKind.key;
+  StructureKind get kind => .key;
 
   KeyDef copyWith({String? name, List<String>? columns, bool? primary}) =>
       KeyDef(
@@ -216,11 +216,11 @@ final class const ForeignKeyDef({
   final String? targetSchema,
   final String targetTable = '',
   final List<String> targetColumns = const [],
-  final ReferenceAction onUpdate = ReferenceAction.noAction,
-  final ReferenceAction onDelete = ReferenceAction.noAction,
+  final ReferenceAction onUpdate = .noAction,
+  final ReferenceAction onDelete = .noAction,
 }) extends StructureItem {
   @override
-  StructureKind get kind => StructureKind.foreignKey;
+  StructureKind get kind => .foreignKey;
 
   ForeignKeyDef copyWith({
     String? name,
@@ -287,7 +287,7 @@ final class const IndexDef({
   final String? definition,
 }) extends StructureItem {
   @override
-  StructureKind get kind => StructureKind.tableIndex;
+  StructureKind get kind => .tableIndex;
 
   IndexDef copyWith({String? name, List<String>? columns, bool? unique}) =>
       IndexDef(
@@ -342,7 +342,7 @@ final class const CheckDef({
   final String expression = '',
 }) extends StructureItem {
   @override
-  StructureKind get kind => StructureKind.check;
+  StructureKind get kind => .check;
 
   CheckDef copyWith({String? name, String? expression}) => CheckDef(
     name: name ?? this.name,
@@ -368,8 +368,8 @@ final class const CheckDef({
 final class const TriggerDef({
   required super.name,
   super.origin,
-  final TriggerTiming timing = TriggerTiming.before,
-  final Set<TriggerEvent> events = const {TriggerEvent.insert},
+  final TriggerTiming timing = .before,
+  final Set<TriggerEvent> events = const {.insert},
 
   /// Fires once per row rather than once per statement.
   final bool forEachRow = true,
@@ -389,7 +389,7 @@ final class const TriggerDef({
   final String? definition,
 }) extends StructureItem {
   @override
-  StructureKind get kind => StructureKind.trigger;
+  StructureKind get kind => .trigger;
 
   TriggerDef copyWith({
     String? name,
@@ -476,26 +476,24 @@ class const TableStructure({
 
   /// The items of [kind], in order.
   List<StructureItem> itemsOf(StructureKind kind) => switch (kind) {
-    StructureKind.column => columns,
-    StructureKind.key => keys,
-    StructureKind.foreignKey => foreignKeys,
-    StructureKind.tableIndex => indexes,
-    StructureKind.check => checks,
-    StructureKind.trigger => triggers,
+    .column => columns,
+    .key => keys,
+    .foreignKey => foreignKeys,
+    .tableIndex => indexes,
+    .check => checks,
+    .trigger => triggers,
   };
 
   /// This structure with the items of [kind] replaced by [items], which
   /// must all be of that kind.
   TableStructure withItems(StructureKind kind, List<StructureItem> items) =>
       switch (kind) {
-        StructureKind.column => copyWith(columns: items.cast<ColumnDef>()),
-        StructureKind.key => copyWith(keys: items.cast<KeyDef>()),
-        StructureKind.foreignKey => copyWith(
-          foreignKeys: items.cast<ForeignKeyDef>(),
-        ),
-        StructureKind.tableIndex => copyWith(indexes: items.cast<IndexDef>()),
-        StructureKind.check => copyWith(checks: items.cast<CheckDef>()),
-        StructureKind.trigger => copyWith(triggers: items.cast<TriggerDef>()),
+        .column => copyWith(columns: items.cast<ColumnDef>()),
+        .key => copyWith(keys: items.cast<KeyDef>()),
+        .foreignKey => copyWith(foreignKeys: items.cast<ForeignKeyDef>()),
+        .tableIndex => copyWith(indexes: items.cast<IndexDef>()),
+        .check => copyWith(checks: items.cast<CheckDef>()),
+        .trigger => copyWith(triggers: items.cast<TriggerDef>()),
       };
 
   /// This structure as read, every item numbered in order: what the

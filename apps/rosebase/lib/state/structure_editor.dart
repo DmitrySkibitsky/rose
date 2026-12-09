@@ -143,7 +143,7 @@ class StructureEditorNotifier(final String tabId)
         case AddStructureItem(:final kind, :final column):
           select(null);
           if (column != null) {
-            _choose((kind: StructureKind.column, name: column));
+            _choose((kind: .column, name: column));
           }
           add(kind);
         case RenameStructureItem(:final target):
@@ -168,9 +168,7 @@ class StructureEditorNotifier(final String tabId)
     StructureItem? find(StructureKind kind) =>
         table.itemsOf(kind).where((i) => i.name == target.name).firstOrNull;
     return find(target.kind) ??
-        (target.kind == StructureKind.tableIndex
-            ? find(StructureKind.key)
-            : null);
+        (target.kind == .tableIndex ? find(.key) : null);
   }
 
   /// Chooses the item [target] names in the table as read, wherever the
@@ -283,24 +281,24 @@ class StructureEditorNotifier(final String tabId)
       _ => null,
     };
     final item = switch (kind) {
-      StructureKind.column => ColumnDef(
+      .column => ColumnDef(
         name: dialect.defaultName(table, kind),
         type: dialect.dataTypes.first,
       ),
-      StructureKind.key when table.primaryKey == null => KeyDef(
+      .key when table.primaryKey == null => KeyDef(
         name: dialect.defaultName(table, kind, base: 'pk'),
         primary: true,
         columns: [?column],
       ),
-      StructureKind.key => KeyDef(
+      .key => KeyDef(
         name: dialect.defaultName(table, kind, base: '${column ?? 'key'}_key'),
         columns: [?column],
       ),
-      StructureKind.foreignKey => ForeignKeyDef(
+      .foreignKey => ForeignKeyDef(
         name: dialect.defaultName(table, kind, base: '${column ?? 'fk'}_fk'),
         columns: [?column],
       ),
-      StructureKind.tableIndex => IndexDef(
+      .tableIndex => IndexDef(
         name: dialect.defaultName(
           table,
           kind,
@@ -308,10 +306,8 @@ class StructureEditorNotifier(final String tabId)
         ),
         columns: [?column],
       ),
-      StructureKind.check => CheckDef(name: dialect.defaultName(table, kind)),
-      StructureKind.trigger => TriggerDef(
-        name: dialect.defaultName(table, kind),
-      ),
+      .check => CheckDef(name: dialect.defaultName(table, kind)),
+      .trigger => TriggerDef(name: dialect.defaultName(table, kind)),
     };
     final items = [...table.itemsOf(kind)];
     final index = switch (state.selected) {

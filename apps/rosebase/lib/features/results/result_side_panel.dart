@@ -90,15 +90,15 @@ class const ResultSidePanel({
           ],
         ),
         body: switch (tab) {
-          SidePanelTab.record => RecordView(
+          .record => RecordView(
             data: data,
             cell: cell,
             onSelectColumn: onSelectColumn,
             editing: editing,
             change: change,
-            onOpenValue: () => onTab(SidePanelTab.value),
+            onOpenValue: () => onTab(.value),
           ),
-          SidePanelTab.value => ValueViewer(data: data, cell: cell),
+          .value => ValueViewer(data: data, cell: cell),
         },
       ),
     );
@@ -226,16 +226,13 @@ class _RecordViewState() extends State<RecordView> {
     _finish(commit: end.commits);
     final columns = widget.data.columns.length;
     switch (end) {
-      case CellEditEnd.commit || CellEditEnd.cancel:
+      case .commit || .cancel:
         widget.onSelectColumn(cell.column, keyboard: true);
-      case CellEditEnd.next || CellEditEnd.previous:
+      case .next || .previous:
         _open(
-          (cell.column + (end == CellEditEnd.previous ? -1 : 1)).clamp(
-            0,
-            columns - 1,
-          ),
+          (cell.column + (end == .previous ? -1 : 1)).clamp(0, columns - 1),
         );
-      case CellEditEnd.left:
+      case .left:
         break;
     }
   }
@@ -321,7 +318,7 @@ class _RecordViewState() extends State<RecordView> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           SizedBox(
             height: 22,
@@ -332,7 +329,7 @@ class _RecordViewState() extends State<RecordView> {
                     spec.name,
                     style: theme.textTheme.bodyMedium,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    overflow: .ellipsis,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -392,7 +389,7 @@ class _RecordViewState() extends State<RecordView> {
                               : mono,
                           maxLines: 1,
                           softWrap: false,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: .ellipsis,
                         ),
                       ),
                       if (current && widget.onOpenValue != null)

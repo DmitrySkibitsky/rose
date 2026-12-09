@@ -449,7 +449,7 @@ void main() {
       // Dropped on orders: before it in the workspace too, not first.
       final drag = await tester.startGesture(
         tester.getCenter(tabText('order_items')),
-        kind: PointerDeviceKind.mouse,
+        kind: .mouse,
       );
       for (var step = 1; step <= 10; step++) {
         await drag.moveBy(const Offset(0, -6));
@@ -517,7 +517,7 @@ void main() {
         console.text = 'SELECT 42';
         await tester.pump();
         expect(console.text, 'SELECT 42');
-        final horizontal = placement == TabPlacement.top;
+        final horizontal = placement == .top;
         Offset along(double distance) =>
             horizontal ? Offset(distance, 0) : Offset(0, distance);
         List<String> order() => [
@@ -527,7 +527,7 @@ void main() {
         // A click that shakes a little is still a click.
         final click = await tester.startGesture(
           tester.getCenter(tabText('orders')),
-          kind: PointerDeviceKind.mouse,
+          kind: .mouse,
         );
         await click.moveBy(along(3));
         await click.up();
@@ -537,7 +537,7 @@ void main() {
 
         final drag = await tester.startGesture(
           tester.getCenter(tabText('people')),
-          kind: PointerDeviceKind.mouse,
+          kind: .mouse,
         );
         await drag.moveBy(along(-10));
         await tester.pump();
@@ -571,7 +571,7 @@ void main() {
         Future<void> dragBy(String title, Offset offset) async {
           final gesture = await tester.startGesture(
             tester.getCenter(tabText(title)),
-            kind: PointerDeviceKind.mouse,
+            kind: .mouse,
           );
           for (var step = 1; step <= 10; step++) {
             await gesture.moveBy(offset / 10);
@@ -613,9 +613,7 @@ void main() {
       await typeSql(tester, 'SELECT 42');
       final settings = container.read(shellSettingsProvider.notifier);
       settings.update(
-        container
-            .read(shellSettingsProvider)
-            .copyWith(tabPlacement: TabPlacement.right),
+        container.read(shellSettingsProvider).copyWith(tabPlacement: .right),
       );
       await tester.pumpAndSettle();
       expect(code(tester).text, 'SELECT 42');

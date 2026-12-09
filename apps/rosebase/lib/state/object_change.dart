@@ -82,7 +82,7 @@ class ObjectChangeNotifier() extends Notifier<ObjectChangeState> {
     );
     final workspace = ref.read(workspaceProvider.notifier);
     switch (change) {
-      case ObjectChange.drop:
+      case .drop:
         workspace.closeTable(table);
         if (cascade) {
           // What depended on it may be in any schema.
@@ -95,7 +95,7 @@ class ObjectChangeNotifier() extends Notifier<ObjectChangeState> {
             )),
           );
         }
-      case ObjectChange.truncate:
+      case .truncate:
         final emptied = {
           table,
           if (cascade)

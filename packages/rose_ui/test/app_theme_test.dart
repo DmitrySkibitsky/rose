@@ -41,8 +41,8 @@ void main() {
   });
 
   test('the interface font size scales text and fixed heights', () {
-    final usual = appTheme(ColorTheme.nord);
-    final large = appTheme(ColorTheme.nord, fontSize: 21);
+    final usual = appTheme(.nord);
+    final large = appTheme(.nord, fontSize: 21);
     expect(usual.textTheme.bodyMedium!.fontSize, 14);
     expect(large.textTheme.bodyMedium!.fontSize, 21);
     expect(
@@ -61,7 +61,7 @@ void main() {
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
         child: Theme(
-          data: appTheme(ColorTheme.nord),
+          data: appTheme(.nord),
           child: Builder(
             builder: (context) {
               row = UiFont.of(context).scale(24);
@@ -76,7 +76,7 @@ void main() {
 
   test('the interface text takes the interface family', () {
     const fonts = AppFonts(interface: 'Inter', grid: 'Iosevka');
-    final theme = appTheme(ColorTheme.nord, fonts: fonts);
+    final theme = appTheme(.nord, fonts: fonts);
     expect(theme.textTheme.bodyMedium!.fontFamily, 'Inter');
     expect(theme.textTheme.titleSmall!.fontFamily, 'Inter');
     expect(theme.extension<AppFonts>(), fonts);
@@ -84,7 +84,7 @@ void main() {
       identical(
         theme,
         appTheme(
-          ColorTheme.nord,
+          .nord,
           fonts: const AppFonts(interface: 'Inter', grid: 'Iosevka'),
         ),
       ),
@@ -94,10 +94,7 @@ void main() {
   });
 
   test('a scheme builds its theme once', () {
-    expect(
-      identical(appTheme(ColorTheme.nord), appTheme(ColorTheme.nord)),
-      isTrue,
-    );
+    expect(identical(appTheme(.nord), appTheme(.nord)), isTrue);
   });
 
   testWidgets('a theme without code colours highlights in the default '
@@ -105,7 +102,7 @@ void main() {
     late Map<String, TextStyle> styles;
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(brightness: Brightness.dark),
+        theme: ThemeData(brightness: .dark),
         home: Builder(
           builder: (context) {
             styles = CodeColors.stylesOf(context);

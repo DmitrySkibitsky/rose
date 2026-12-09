@@ -98,18 +98,18 @@ class _SplitLayoutState() extends State<SplitLayout> {
     final local = (context.findRenderObject()! as RenderBox).globalToLocal(
       global,
     );
-    return widget.axis == Axis.horizontal ? local.dx : local.dy;
+    return widget.axis == .horizontal ? local.dx : local.dy;
   }
 
   /// Under the first pane, the second is not at the window's top edge.
   Widget get _second => switch (widget.axis) {
-    Axis.horizontal => widget.second,
-    Axis.vertical => WindowEdge(atTop: false, child: widget.second),
+    .horizontal => widget.second,
+    .vertical => WindowEdge(atTop: false, child: widget.second),
   };
 
   @override
   Widget build(BuildContext context) {
-    final horizontal = widget.axis == Axis.horizontal;
+    final horizontal = widget.axis == .horizontal;
     final colors = Theme.of(context).colorScheme;
     final strip = widget.collapsedSize;
     final floating = strip != null && widget.floating;
@@ -134,7 +134,7 @@ class _SplitLayoutState() extends State<SplitLayout> {
           // add to a stale size, and a clamped size would leave the
           // pointer ahead of the handle.
           child: Listener(
-            behavior: HitTestBehavior.opaque,
+            behavior: .opaque,
             onPointerDown: (e) =>
                 setState(() => _grab = _local(e.position) - handleStart),
             onPointerMove: (e) {
@@ -264,10 +264,10 @@ class const _FoldedPaneShadow({
   Widget build(BuildContext context) {
     final shadow = Theme.of(context).colorScheme.shadow;
     final edge = switch ((axis, fromEnd)) {
-      (Axis.horizontal, false) => Alignment.centerLeft,
-      (Axis.horizontal, true) => Alignment.centerRight,
-      (Axis.vertical, false) => Alignment.topCenter,
-      (Axis.vertical, true) => Alignment.bottomCenter,
+      (.horizontal, false) => Alignment.centerLeft,
+      (.horizontal, true) => Alignment.centerRight,
+      (.vertical, false) => Alignment.topCenter,
+      (.vertical, true) => Alignment.bottomCenter,
     };
     return IgnorePointer(
       child: DecoratedBox(

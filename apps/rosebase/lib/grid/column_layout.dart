@@ -54,12 +54,12 @@ class ColumnLayout(List<double> widths) {
   static double defaultWidthFor(ColumnSpec column) {
     if (column.name == 'id') return 80;
     return switch (column.kind) {
-      ColumnKind.integer => 110,
-      ColumnKind.decimal || ColumnKind.real => 120,
-      ColumnKind.text => 200,
-      ColumnKind.boolean => 90,
-      ColumnKind.timestamp => 170,
-      ColumnKind.blob => 160,
+      .integer => 110,
+      .decimal || .real => 120,
+      .text => 200,
+      .boolean => 90,
+      .timestamp => 170,
+      .blob => 160,
     };
   }
 }

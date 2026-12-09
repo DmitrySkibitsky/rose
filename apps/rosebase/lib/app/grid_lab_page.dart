@@ -81,7 +81,7 @@ class _GridLabPageState() extends State<GridLabPage> {
 
   GridTextMode _textMode = GridTextMode.values.firstWhere(
     (m) => m.name == _textModeName,
-    orElse: () => GridTextMode.atlas,
+    orElse: () => .atlas,
   );
   DatasetPreset _preset = presets[_presetIndex.clamp(0, presets.length - 1)];
   TableData? _table;
@@ -91,7 +91,7 @@ class _GridLabPageState() extends State<GridLabPage> {
   bool _benchmarkRunning = false;
   bool _showOverlay = true;
   bool _showValue = false;
-  SidePanelTab _sideTab = SidePanelTab.record;
+  SidePanelTab _sideTab = .record;
   final _dataGrid = DataGridController();
 
   void _toggleValue() => setState(() => _showValue = !_showValue);
@@ -257,7 +257,7 @@ class _GridLabPageState() extends State<GridLabPage> {
     final table = _table;
     return Scaffold(
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           _Toolbar(
             preset: _preset,
@@ -278,7 +278,7 @@ class _GridLabPageState() extends State<GridLabPage> {
             child: table == null
                 ? const Center(child: CircularProgressIndicator())
                 : Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: .stretch,
                     children: [
                       Expanded(
                         child: Stack(
@@ -473,7 +473,7 @@ class const _StatusBar({
       child: Text(
         parts.join('   ·   '),
         maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        overflow: .ellipsis,
         style: Theme.of(context).textTheme.bodySmall,
       ),
     );

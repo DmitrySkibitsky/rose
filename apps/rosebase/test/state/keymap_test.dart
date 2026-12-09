@@ -7,9 +7,9 @@ import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/storage/app_database.dart';
 
 void main() {
-  const ctrlW = KeyCombo(ShortcutKey.w, control: true);
-  const ctrlF4 = KeyCombo(ShortcutKey.f4, control: true);
-  const ctrlShiftK = KeyCombo(ShortcutKey.k, control: true, shift: true);
+  const ctrlW = KeyCombo(.w, control: true);
+  const ctrlF4 = KeyCombo(.f4, control: true);
+  const ctrlShiftK = KeyCombo(.k, control: true, shift: true);
 
   test('rosebase lists each of its commands once', () {
     expect(rosebaseCommands.toSet(), {
@@ -36,7 +36,7 @@ void main() {
   test('adding a shortcut takes it from the command that had it', () {
     final keymap = defaultKeymap.add(DbCommand.newConsole, ctrlW);
     expect(keymap.of(DbCommand.newConsole), [
-      const KeyCombo(ShortcutKey.t, control: true),
+      const KeyCombo(.t, control: true),
       ctrlW,
     ]);
     expect(keymap.of(CommonCommand.closeTab), [ctrlF4]);
@@ -75,7 +75,7 @@ void main() {
         rosebaseCommands,
         '{"gone":["control+k"],"openHistory":["nokey","alt+h"]}',
       ).of(DbCommand.openHistory),
-      [const KeyCombo(ShortcutKey.h, alt: true)],
+      [const KeyCombo(.h, alt: true)],
     );
     expect(Keymap.parse(rosebaseCommands, 'not json'), defaultKeymap);
     expect(Keymap.parse(rosebaseCommands, null), defaultKeymap);
@@ -106,7 +106,7 @@ void main() {
   });
 
   group('matching', () {
-    const ctrlS = KeyCombo(ShortcutKey.s, control: true, alt: true);
+    const ctrlS = KeyCombo(.s, control: true, alt: true);
 
     testWidgets('a shortcut matches its key under any layout', (tester) async {
       final keyboard = HardwareKeyboard.instance;

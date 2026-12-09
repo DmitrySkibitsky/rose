@@ -27,7 +27,7 @@ class const SchemaObject(
   /// What tells same-named routines apart in the tree: their arguments, or
   /// whether it is a procedure or a function.
   final String? detail,
-  final SchemaObjectVariant variant = SchemaObjectVariant.plain,
+  final SchemaObjectVariant variant = .plain,
 }) {
   @override
   bool operator ==(Object other) =>

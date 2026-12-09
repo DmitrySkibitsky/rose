@@ -44,9 +44,9 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
     TableTab(table: final name, :final schema) => table(tab, name, schema),
     ConsoleTab(target: (:final kind, table: final name, :final schema)?) =>
       switch (kind) {
-        TableConsole.queries => l.queryConsoleTitle(table(tab, name, schema)),
+        .queries => l.queryConsoleTitle(table(tab, name, schema)),
         // Panels of a table tab, never tabs.
-        TableConsole.ddl || TableConsole.changes => tab.title,
+        .ddl || .changes => tab.title,
       },
     ConsoleTab(:final title) => title,
     StructureTab(table: final name, :final schema) => l.structureTabTitle(
@@ -166,12 +166,12 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     // The search field edits the query itself, and its keys bubble up here.
     if (_searchFocus.hasPrimaryFocus || !isListKey(event)) {
-      return KeyEventResult.ignored;
+      return .ignored;
     }
     final query = editSpeedSearch(_query, event);
     if (query != null) {
       _setQuery(query);
-      return KeyEventResult.handled;
+      return .handled;
     }
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowRight:
@@ -181,16 +181,16 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
         _enterContent();
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   /// In the search field, Up and Down go from match to match, Enter gives
   /// the keyboard to the tab's content and Escape clears the search; the
   /// other keys edit the text.
   KeyEventResult _onSearchKey(FocusNode node, KeyEvent event) {
-    if (!isListKey(event)) return KeyEventResult.ignored;
+    if (!isListKey(event)) return .ignored;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowDown:
         _next();
@@ -201,9 +201,9 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
       case LogicalKeyboardKey.escape when _query.isNotEmpty:
         _setQuery('');
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   int get _matchCount => [
@@ -225,8 +225,8 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
     },
     child: Column(
       // A row of tabs is as high as it is; a column takes its pane.
-      mainAxisSize: column ? MainAxisSize.max : MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: column ? .max : .min,
+      crossAxisAlignment: .stretch,
       children: [
         if (column)
           Padding(
@@ -251,7 +251,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
         else if (_query.isNotEmpty)
           SpeedSearchBar(query: _query, matches: _matchCount),
         Flexible(
-          fit: column ? FlexFit.tight : FlexFit.loose,
+          fit: column ? .tight : .loose,
           // A press on the tabs does not take the keyboard from the search
           // field, which would end the search and show every tab under the
           // pointer; the list takes it on release.
@@ -311,7 +311,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
               padding: const EdgeInsets.all(16),
               child: Text(
                 context.l10n.noTabsHint,
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             )
@@ -343,9 +343,9 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
     final firstOpened = _hadTabs == false && tabs.isNotEmpty;
     _hadTabs = tabs.isNotEmpty;
     switch (placement) {
-      case TabPlacement.top:
+      case .top:
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             _focusable(
               _TabRow(
@@ -361,7 +361,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
             Expanded(child: WindowEdge(atTop: false, child: content)),
           ],
         );
-      case TabPlacement.right:
+      case .right:
         // The tab that opens into an empty column sets its width, as wide as
         // its title needs; from then on only the user resizes the column, and
         // longer titles are cut to it.
@@ -378,7 +378,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
         }
         return SplitView(
           pane: Pane.tabColumn,
-          axis: Axis.horizontal,
+          axis: .horizontal,
           fixedSecond: true,
           initialSize: width,
           minSize: _TabTile.minWidth + 2 * _TabColumn.padding,
@@ -507,9 +507,9 @@ class _TabRowState() extends ConsumerState<_TabRow> {
       required ScrollController controller,
     }) => SingleChildScrollView(
       controller: controller,
-      scrollDirection: Axis.horizontal,
+      scrollDirection: .horizontal,
       child: _TabLine(
-        axis: Axis.horizontal,
+        axis: .horizontal,
         tabs: tabs,
         keys: {
           for (final tab in tabs)
@@ -546,7 +546,7 @@ class _TabRowState() extends ConsumerState<_TabRow> {
                       Expanded(
                         child: _StuckLine(
                           scroll: _scroll,
-                          axis: Axis.horizontal,
+                          axis: .horizontal,
                           shown: pinned.isNotEmpty,
                           child: Scrollbar(
                             controller: _scroll,
@@ -634,7 +634,7 @@ class _TabColumnState() extends State<_TabColumn> {
         padding: const EdgeInsets.all(12),
         child: Text(
           context.l10n.noMatchingTabs,
-          textAlign: TextAlign.center,
+          textAlign: .center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -650,7 +650,7 @@ class _TabColumnState() extends State<_TabColumn> {
       controller: controller,
       padding: const EdgeInsets.symmetric(horizontal: _TabColumn.padding),
       child: _TabLine(
-        axis: Axis.vertical,
+        axis: .vertical,
         tabs: tabs,
         keys: {
           for (final tab in tabs)
@@ -663,7 +663,7 @@ class _TabColumnState() extends State<_TabColumn> {
     );
     return LayoutBuilder(
       builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           if (pinned.isNotEmpty)
             ConstrainedBox(
@@ -675,7 +675,7 @@ class _TabColumnState() extends State<_TabColumn> {
           Expanded(
             child: _StuckLine(
               scroll: _scroll,
-              axis: Axis.vertical,
+              axis: .vertical,
               shown: pinned.isNotEmpty,
               child: line(rest, controller: _scroll),
             ),
@@ -702,9 +702,9 @@ class const _StuckLine({
   Widget build(BuildContext context) {
     // The same structure without pinned tabs: pinning the first one must
     // not build the scrolling tabs again, which would lose their offset.
-    final vertical = axis == Axis.vertical;
+    final vertical = axis == .vertical;
     return Stack(
-      fit: StackFit.passthrough,
+      fit: .passthrough,
       children: [
         child,
         Positioned(
@@ -861,7 +861,7 @@ class _TabLineState() extends ConsumerState<_TabLine> {
     ];
   }
 
-  bool get _horizontal => widget.axis == Axis.horizontal;
+  bool get _horizontal => widget.axis == .horizontal;
 
   double _start(Rect rect) => _horizontal ? rect.left : rect.top;
 
@@ -979,11 +979,11 @@ class _TabLineState() extends ConsumerState<_TabLine> {
         ),
     ];
     return Stack(
-      fit: StackFit.passthrough,
+      fit: .passthrough,
       children: [
         Flex(
           direction: widget.axis,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: tiles,
         ),
         if (drag != null)
@@ -1137,7 +1137,7 @@ class const _TabTile({
         text: title,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
@@ -1169,7 +1169,7 @@ class const _TabTile({
       ),
       maxLines: 1,
       softWrap: false,
-      overflow: vertical ? TextOverflow.ellipsis : TextOverflow.clip,
+      overflow: vertical ? .ellipsis : .clip,
       style: theme.textTheme.bodyMedium?.copyWith(
         color: active ? colors.onSurface : colors.onSurfaceVariant,
         fontWeight: active ? FontWeight.w600 : null,

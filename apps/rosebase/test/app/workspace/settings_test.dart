@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,7 +90,7 @@ void main() {
         final before = categories();
         final drag = await tester.startGesture(
           tester.getCenter(handle),
-          kind: PointerDeviceKind.mouse,
+          kind: .mouse,
         );
         await drag.moveBy(const Offset(-80, 0));
         await drag.up();
@@ -243,7 +242,7 @@ void main() {
             ),
           ),
         ),
-        kind: PointerDeviceKind.mouse,
+        kind: .mouse,
       );
       await drag.moveBy(const Offset(-2000, 0));
       await drag.up();
@@ -441,13 +440,13 @@ void main() {
         matching: find.byType(TextField),
       );
       await tester.enterText(field, '24');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pumpAndSettle();
       expect(container.read(dbSettingsProvider).fontSize, 24);
       expect(db.setting('font_size'), '24.0');
 
       await tester.enterText(field, '99');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
       await tester.pumpAndSettle();
       expect(
         container.read(dbSettingsProvider).fontSize,
@@ -559,9 +558,7 @@ void main() {
       container
           .read(shellSettingsProvider.notifier)
           .update(
-            container
-                .read(shellSettingsProvider)
-                .copyWith(language: AppLanguage.russian),
+            container.read(shellSettingsProvider).copyWith(language: .russian),
           );
       await tester.pumpAndSettle();
       expect(find.byTooltip(russian.addDataSourceTooltip), findsOneWidget);
@@ -652,7 +649,7 @@ void main() {
           .read(shellSettingsProvider);
       ProviderScope.containerOf(page())
           .read(shellSettingsProvider.notifier)
-          .update(settings.copyWith(themeMode: ThemeMode.light));
+          .update(settings.copyWith(themeMode: .light));
       await tester.pumpAndSettle();
       expect(surface(), ColorTheme.solarizedLight.palette.background);
     });
@@ -711,9 +708,7 @@ void main() {
         expect(
           container
               .read(keymapProvider)
-              .commandOf(
-                const KeyCombo(ShortcutKey.k, control: true, shift: true),
-              ),
+              .commandOf(const KeyCombo(.k, control: true, shift: true)),
           DbCommand.openHistory,
         );
 
@@ -725,7 +720,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(container.read(keymapProvider).of(DbCommand.openHistory), [
-          const KeyCombo(ShortcutKey.k, control: true, shift: true),
+          const KeyCombo(.k, control: true, shift: true),
         ]);
         await tester.tap(
           find.descendant(
@@ -765,10 +760,10 @@ void main() {
         await tester.pumpAndSettle();
         final keymap = container.read(keymapProvider);
         expect(keymap.of(CommonCommand.closeTab), [
-          const KeyCombo(ShortcutKey.f4, control: true),
+          const KeyCombo(.f4, control: true),
         ]);
         expect(
-          keymap.commandOf(const KeyCombo(ShortcutKey.w, control: true)),
+          keymap.commandOf(const KeyCombo(.w, control: true)),
           DbCommand.newConsole,
         );
 

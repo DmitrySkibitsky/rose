@@ -41,7 +41,7 @@ class const TableEditorState({
 
   /// Grows with every change to [table]'s values.
   final int revision = 0,
-  final TransactionMode mode = TransactionMode.auto,
+  final TransactionMode mode = .auto,
 
   /// A manual transaction is open with changes written but not committed.
   final bool inTransaction = false,
@@ -149,8 +149,7 @@ class TableEditorNotifier(final TableEditorKey key)
   void _changed() =>
       state = state.copyWith(revision: state.revision + 1, error: () => null);
 
-  bool canEditColumn(int column) =>
-      state.table?.columns[column].kind != ColumnKind.blob;
+  bool canEditColumn(int column) => state.table?.columns[column].kind != .blob;
 
   /// Whether [column] holds dates or times, from its declared type: SQLite
   /// results carry no types, and other drivers' match the declaration.
@@ -236,7 +235,7 @@ class TableEditorNotifier(final TableEditorKey key)
   Future<bool> submit() async {
     final statements = this.statements();
     if (statements.isEmpty || state.busy) return statements.isEmpty;
-    final manual = state.mode == TransactionMode.manual;
+    final manual = state.mode == .manual;
     state = state.copyWith(busy: true, error: () => null);
     var opened = false;
     try {

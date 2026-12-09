@@ -77,9 +77,7 @@ class _ConsoleResultState() extends ConsumerState<ConsoleResult> {
 
   /// Every row of the result, when they have all been read.
   static int? _complete(QueryTabState s) =>
-      s.status == QueryStatus.finished && s.table != null
-      ? s.rowsFetched
-      : null;
+      s.status == .finished && s.table != null ? s.rowsFetched : null;
 
   /// A new query of the user's starts on its first page, unfiltered.
   void _newResult() {
@@ -226,7 +224,7 @@ class _ConsoleResultState() extends ConsumerState<ConsoleResult> {
       if (mounted) setState(() => _counted = int.tryParse(count.format(0, 0)));
     } on SqlError catch (e) {
       if (!mounted) return;
-      showAlert(messenger, AlertKind.error, context.l10n.cannotCount('$e'));
+      showAlert(messenger, .error, context.l10n.cannotCount('$e'));
     } finally {
       await connection?.close();
       if (mounted) setState(() => _counting = false);
@@ -274,7 +272,7 @@ class _ConsoleResultState() extends ConsumerState<ConsoleResult> {
       onSort: rereads ? _sort : null,
       filter: _applied,
       toolbar: (controls) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           RowsToolbar(
             query: state,

@@ -22,16 +22,9 @@ enum SelectionKind() {
 /// A rectangular selection: [anchor] stays where it started, [focus] is the
 /// current cell that moves with the keyboard or the mouse.
 class GridSelection {
-  const new({
-    required this.anchor,
-    required this.focus,
-    this.kind = SelectionKind.cells,
-  });
+  const new({required this.anchor, required this.focus, this.kind = .cells});
 
-  new cell(CellPosition cell)
-    : anchor = cell,
-      focus = cell,
-      kind = SelectionKind.cells;
+  new cell(CellPosition cell) : anchor = cell, focus = cell, kind = .cells;
 
   final CellPosition anchor;
   final CellPosition focus;
@@ -43,8 +36,7 @@ class GridSelection {
 
   /// Selected rows, inclusive, in a table of [rowCount] rows.
   ({int first, int last}) rowRange(int rowCount) => switch (kind) {
-    SelectionKind.columns ||
-    SelectionKind.all => (first: 0, last: rowCount - 1),
+    .columns || .all => (first: 0, last: rowCount - 1),
     _ => (
       first: math.min(anchor.row, focus.row),
       last: math.max(anchor.row, focus.row),
@@ -53,15 +45,14 @@ class GridSelection {
 
   /// Selected columns, inclusive, in a table of [columnCount] columns.
   ({int first, int last}) columnRange(int columnCount) => switch (kind) {
-    SelectionKind.rows ||
-    SelectionKind.all => (first: 0, last: columnCount - 1),
+    .rows || .all => (first: 0, last: columnCount - 1),
     _ => (
       first: math.min(anchor.column, focus.column),
       last: math.max(anchor.column, focus.column),
     ),
   };
 
-  bool get isSingleCell => kind == SelectionKind.cells && anchor == focus;
+  bool get isSingleCell => kind == .cells && anchor == focus;
 
   @override
   bool operator ==(Object other) =>

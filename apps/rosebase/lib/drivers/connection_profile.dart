@@ -48,13 +48,13 @@ enum DriverKind({
   sqlite(
     label: 'SQLite',
     idPrefix: 'sqlite',
-    schemaNoun: SchemaNoun.schemas,
+    schemaNoun: .schemas,
     structure: SqliteStructure(),
   ),
   postgres(
     label: 'PostgreSQL',
     idPrefix: 'pg',
-    schemaNoun: SchemaNoun.schemas,
+    schemaNoun: .schemas,
     defaultPort: 5432,
     defaultDatabase: 'postgres',
     requiresDatabase: true,
@@ -65,7 +65,7 @@ enum DriverKind({
   mariadb(
     label: 'MariaDB',
     idPrefix: 'mariadb',
-    schemaNoun: SchemaNoun.databases,
+    schemaNoun: .databases,
     defaultPort: 3306,
     databaseIsSchema: true,
     versionQuery: 'SELECT VERSION()',
@@ -104,7 +104,7 @@ class const ConnectionProfile({
   final int? port,
   final String? database,
   final String? user,
-  final SslMode sslMode = SslMode.disable,
+  final SslMode sslMode = .disable,
 
   /// Schema to put first on the search path of new sessions (PostgreSQL).
   final String? searchPath,
@@ -121,7 +121,7 @@ class const ConnectionProfile({
   factory sqliteFile(String path, {String? id}) => ConnectionProfile(
     id: id ?? '${DriverKind.sqlite.idPrefix}:$path',
     name: p.basename(path),
-    driver: DriverKind.sqlite,
+    driver: .sqlite,
     path: path,
   );
 
@@ -135,9 +135,9 @@ class const ConnectionProfile({
   /// The schema a new session looks unqualified names up in; null when there
   /// is none.
   String? get sessionSchema => switch (driver) {
-    DriverKind.sqlite => null,
-    DriverKind.postgres => searchPath ?? 'public',
-    DriverKind.mariadb => database,
+    .sqlite => null,
+    .postgres => searchPath ?? 'public',
+    .mariadb => database,
   };
 
   /// The schemas to choose from: [listed] plus [defaultSchema], which a
@@ -163,9 +163,9 @@ class const ConnectionProfile({
 
   /// A second line for the tree: where the data source is.
   String? get description => switch (driver) {
-    DriverKind.sqlite => path,
-    DriverKind.postgres || DriverKind.mariadb =>
-      '$user@$host:$port${database == null ? '' : '/$database'}',
+    .sqlite => path,
+    .postgres ||
+    .mariadb => '$user@$host:$port${database == null ? '' : '/$database'}',
   };
 
   ConnectionProfile copyWith({

@@ -16,7 +16,7 @@ void main() {
 
   Widget split({bool fixedSecond = false}) => SplitView(
     pane: Pane.explorer,
-    axis: Axis.horizontal,
+    axis: .horizontal,
     fixedSecond: fixedSecond,
     initialSize: 200,
     minSize: 100,
@@ -155,7 +155,7 @@ void main() {
                 height: 200,
                 child: SplitView(
                   pane: Pane.explorer,
-                  axis: Axis.horizontal,
+                  axis: .horizontal,
                   initialSize: 200,
                   first: const SizedBox.expand(key: Key('other')),
                   second: const SizedBox.expand(),

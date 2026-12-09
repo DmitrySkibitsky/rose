@@ -81,10 +81,10 @@ class const GridStyle({
   /// The background of a cell with [change], wherever the cell is shown;
   /// null without one.
   Color? changeFill(CellChange change) => switch (change) {
-    CellChange.none => null,
-    CellChange.modified => modifiedFill,
-    CellChange.inserted => insertedFill,
-    CellChange.deleted => deletedFill,
+    .none => null,
+    .modified => modifiedFill,
+    .inserted => insertedFill,
+    .deleted => deletedFill,
   };
 
   /// From a row's top to the top of a line of its text, [lineHeight] high

@@ -1,5 +1,3 @@
-import 'dart:ui' show AppExitResponse;
-
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +38,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
     _lifecycle = AppLifecycleListener(
       onExitRequested: () async {
         ref.read(sessionWriterProvider).flush();
-        return AppExitResponse.exit;
+        return .exit;
       },
     );
     final path = widget.initialDatabase;
@@ -169,7 +167,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
             body: WindowFrame(
               child: SplitView(
                 pane: Pane.explorer,
-                axis: Axis.horizontal,
+                axis: .horizontal,
                 initialSize: 280,
                 minSize: 160,
                 minRestSize: 400,

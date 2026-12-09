@@ -80,11 +80,9 @@ class EditedTable(final TableData base, final TableEdits edits)
   }
 
   CellChange changeAt(int row, int column) {
-    if (isInserted(row)) return CellChange.inserted;
-    if (edits.deleted.contains(row)) return CellChange.deleted;
-    return edits.updated[row]?.containsKey(column) ?? false
-        ? CellChange.modified
-        : CellChange.none;
+    if (isInserted(row)) return .inserted;
+    if (edits.deleted.contains(row)) return .deleted;
+    return edits.updated[row]?.containsKey(column) ?? false ? .modified : .none;
   }
 
   @override

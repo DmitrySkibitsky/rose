@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:postgres/postgres.dart' show SslMode;
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/postgres/postgres_connection.dart';
 import 'package:rosebase/drivers/query_all.dart';
@@ -24,7 +23,7 @@ PgTarget _target() {
     database: uri.pathSegments.first,
     user: user.first,
     password: user.length > 1 ? user[1] : null,
-    sslMode: SslMode.disable,
+    sslMode: .disable,
   );
 }
 
@@ -96,28 +95,28 @@ void main() {
     });
     Future<Map<String, SchemaObject>> objects() async => {
       for (final o in await c.listObjects(schema: schema))
-        if (o.kind != SchemaObjectKind.routine) o.name: o,
+        if (o.kind != .routine) o.name: o,
     };
     final before = await objects();
     Future<void> change(String name, ObjectChange change, {bool all = false}) =>
         run(dialect.change(before[name]!, change, cascade: all));
 
-    await change('stored', ObjectChange.drop);
-    await change('remote', ObjectChange.drop);
+    await change('stored', .drop);
+    await change('remote', .drop);
     await expectLater(
-      change('customers', ObjectChange.truncate),
+      change('customers', .truncate),
       throwsA(isA<SqlError>()),
       reason: 'orders refers to it',
     );
-    await change('customers', ObjectChange.truncate, all: true);
+    await change('customers', .truncate, all: true);
     final left = await queryAll(c, 'SELECT count(*) FROM orders');
     expect(left.format(0, 0), '0');
     await expectLater(
-      change('orders', ObjectChange.drop),
+      change('orders', .drop),
       throwsA(isA<SqlError>()),
       reason: 'a view reads it',
     );
-    await change('orders', ObjectChange.drop, all: true);
+    await change('orders', .drop, all: true);
     expect((await objects()).keys, ['customers']);
   }, skip: _url == null);
 
@@ -161,10 +160,7 @@ void main() {
         customer,
         code.renamed('ref').copyWith(type: 'text', collation: ''),
         total.copyWith(notNull: true, expression: () => '1', comment: 'Amount'),
-        doubled.copyWith(
-          generation: ColumnGeneration.none,
-          expression: () => null,
-        ),
+        doubled.copyWith(generation: .none, expression: () => null),
         const ColumnDef(name: 'note', type: 'text', comment: 'Free text'),
       ],
       keys: [from.keys.first],
@@ -174,7 +170,7 @@ void main() {
         const IndexDef(name: 'purchases_note', columns: ['note']),
       ],
       triggers: [
-        from.triggers.single.copyWith(events: {TriggerEvent.insert}),
+        from.triggers.single.copyWith(events: {.insert}),
       ],
     );
     await apply(from, to);

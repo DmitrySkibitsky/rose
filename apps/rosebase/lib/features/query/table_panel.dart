@@ -66,8 +66,8 @@ class _TableToolPanelState() extends ConsumerState<TableToolPanel> {
 
   bool _hovered = false;
 
-  late final ConsoleTab _changes = _console(TableConsole.changes);
-  late final ConsoleTab _ddl = _console(TableConsole.ddl);
+  late final ConsoleTab _changes = _console(.changes);
+  late final ConsoleTab _ddl = _console(.ddl);
 
   ConsoleTab _console(TableConsole kind) => ConsoleTab(
     id: panelQueryTabId(widget.tab.id, kind),
@@ -79,9 +79,9 @@ class _TableToolPanelState() extends ConsumerState<TableToolPanel> {
       (_dragged ?? saved).clamp(_minHeight, widget.maxHeight).toDouble();
 
   Widget _content(TablePanel panel) => switch (panel) {
-    TablePanel.changes => ConsoleView(tab: _changes, embedded: true),
-    TablePanel.ddl => ConsoleView(tab: _ddl, embedded: true),
-    TablePanel.history => QueryHistory(
+    .changes => ConsoleView(tab: _changes, embedded: true),
+    .ddl => ConsoleView(tab: _ddl, embedded: true),
+    .history => QueryHistory(
       profile: widget.tab.profile,
       tabId: widget.tab.id,
       searchFocus: widget.historySearch,
@@ -97,9 +97,9 @@ class _TableToolPanelState() extends ConsumerState<TableToolPanel> {
   };
 
   static String _label(AppLocalizations l, TablePanel panel) => switch (panel) {
-    TablePanel.changes => l.tablePanelChanges,
-    TablePanel.ddl => 'DDL',
-    TablePanel.history => l.consoleHistoryTab,
+    .changes => l.tablePanelChanges,
+    .ddl => 'DDL',
+    .history => l.consoleHistoryTab,
   };
 
   @override
@@ -116,7 +116,7 @@ class _TableToolPanelState() extends ConsumerState<TableToolPanel> {
         elevation: 8,
         color: colors.surface,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             MouseRegion(
               cursor: SystemMouseCursors.resizeUpDown,
@@ -127,7 +127,7 @@ class _TableToolPanelState() extends ConsumerState<TableToolPanel> {
               // smallest or the largest height would be lost, and the edge
               // would leave the pointer behind.
               child: Listener(
-                behavior: HitTestBehavior.opaque,
+                behavior: .opaque,
                 onPointerDown: (e) =>
                     setState(() => _grab = e.localPosition.dy),
                 onPointerMove: (e) {

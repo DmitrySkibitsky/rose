@@ -53,10 +53,10 @@ class const CompletionList({
     onTap: onTap ?? () {},
     leading: Icon(
       switch (s.kind) {
-        SuggestionKind.keyword => Icons.code,
-        SuggestionKind.schema => Icons.account_tree_outlined,
-        SuggestionKind.table => Icons.table_chart_outlined,
-        SuggestionKind.column => Icons.view_column_outlined,
+        .keyword => Icons.code,
+        .schema => Icons.account_tree_outlined,
+        .table => Icons.table_chart_outlined,
+        .column => Icons.view_column_outlined,
       },
       size: 14,
       color: Theme.of(context).colorScheme.onSurfaceVariant,

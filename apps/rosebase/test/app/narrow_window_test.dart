@@ -24,11 +24,8 @@ import 'package:rosebase/storage/secret_store.dart';
 import '../support/fake_connection.dart';
 
 /// Desktop, as the SQL editor needs.
-void testDesktop(String description, WidgetTesterCallback body) => testWidgets(
-  description,
-  body,
-  variant: TargetPlatformVariant.only(TargetPlatform.linux),
-);
+void testDesktop(String description, WidgetTesterCallback body) =>
+    testWidgets(description, body, variant: TargetPlatformVariant.only(.linux));
 
 void main() {
   late AppDatabase db;
@@ -38,7 +35,7 @@ void main() {
     db = AppDatabase.inMemory();
     db.setSetting('tab_placement', TabPlacement.right.name);
     fake = FakeConnection()
-      ..objects = const [SchemaObject('people', SchemaObjectKind.table)]
+      ..objects = const [SchemaObject('people', .table)]
       ..details = const {
         'people': TableDetails(
           name: 'people',

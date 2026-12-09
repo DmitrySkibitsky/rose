@@ -13,9 +13,9 @@ RenderDataGrid renderOf(WidgetTester tester) =>
 void main() {
   final long = 'a_column_with_a_rather_long_name' * 2;
   final table = ChunkedTable([
-    const ColumnSpec(name: 'id', kind: ColumnKind.integer),
-    ColumnSpec(name: long, kind: ColumnKind.text),
-    const ColumnSpec(name: 'name', kind: ColumnKind.text, nullable: true),
+    const ColumnSpec(name: 'id', kind: .integer),
+    ColumnSpec(name: long, kind: .text),
+    const ColumnSpec(name: 'name', kind: .text, nullable: true),
   ])..complete();
 
   late List<({int column, bool add})> sorted;
@@ -93,8 +93,8 @@ void main() {
     final render = await pumpGrid(
       tester,
       sorts: const [
-        (direction: SortDirection.ascending, order: 1),
-        (direction: SortDirection.descending, order: 2),
+        (direction: .ascending, order: 1),
+        (direction: .descending, order: 2),
         null,
       ],
     );
@@ -150,19 +150,15 @@ void main() {
   ) async {
     await pumpGrid(
       tester,
-      sorts: const [
-        (direction: SortDirection.ascending, order: null),
-        null,
-        null,
-      ],
+      sorts: const [(direction: .ascending, order: null), null, null],
     );
     final single = renderOf(tester).sortIconLeft(0);
     await pumpGrid(
       tester,
       sorts: const [
-        (direction: SortDirection.ascending, order: 1),
+        (direction: .ascending, order: 1),
         null,
-        (direction: SortDirection.descending, order: 2),
+        (direction: .descending, order: 2),
       ],
     );
     expect(

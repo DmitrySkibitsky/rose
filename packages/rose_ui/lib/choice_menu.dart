@@ -147,7 +147,7 @@ class const ChoicePanel({super.key, required final Widget child})
         borderRadius: BorderRadius.circular(Corners.control),
         side: BorderSide(color: colors.outlineVariant),
       ),
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: .antiAlias,
       child: child,
     );
   }
@@ -266,7 +266,7 @@ class const ChoiceRow({
                 child: Text.rich(
                   highlightMatches(label, marks, colors),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  overflow: .ellipsis,
                   style: style,
                 ),
               ),
@@ -632,7 +632,7 @@ class _ChoiceListState<T>() extends State<_ChoiceList<T>> {
   }
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) return .ignored;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowDown:
         _move(1);
@@ -652,9 +652,9 @@ class _ChoiceListState<T>() extends State<_ChoiceList<T>> {
         // A held Enter that opened a submenu must not pick in it.
         if (event is KeyDownEvent) _enter();
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   ChoiceRow _row(_Shown<T> item, {bool highlighted = false, int? index}) {
@@ -676,7 +676,7 @@ class _ChoiceListState<T>() extends State<_ChoiceList<T>> {
 
   /// [row] of [items] at its height, under the line that starts its group.
   Widget _spaced(List<_Shown<T>> items, int index, Widget row) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: .stretch,
     children: [
       if (_separated(items, index))
         Divider(
@@ -761,8 +761,8 @@ class _ChoiceListState<T>() extends State<_ChoiceList<T>> {
         width: width,
         child: ChoicePanel(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
             children: [
               Padding(
                 padding: const EdgeInsets.all(padding),
@@ -799,7 +799,7 @@ class _ChoiceListState<T>() extends State<_ChoiceList<T>> {
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                   child: Text(
                     widget.emptyMessage ?? context.uiStrings.nothingFound,
-                    textAlign: TextAlign.center,
+                    textAlign: .center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -907,11 +907,7 @@ class const SelectField<T>({
             labelText: label,
             suffixIcon: const Icon(Icons.expand_more, size: 18),
           ),
-          child: Text(
-            chosen?.label ?? '',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(chosen?.label ?? '', maxLines: 1, overflow: .ellipsis),
         ),
       ),
     );

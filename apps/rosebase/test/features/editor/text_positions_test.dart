@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/features/editor/text_positions.dart';
 
 void main() {
@@ -21,7 +20,7 @@ void main() {
 
   test('the statement at the caret', () {
     const sql = 'SELECT 1;\nSELECT 2;\n\n  SELECT 3';
-    final statements = splitStatements(DriverKind.sqlite, sql);
+    final statements = splitStatements(.sqlite, sql);
     String at(int offset) {
       final r = statementAt(statements, offset)!;
       return sql.substring(r.start, r.end);

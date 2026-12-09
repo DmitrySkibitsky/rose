@@ -131,7 +131,7 @@ class const CellEditor({
     if (kind == null) return 0;
     final painter = TextPainter(
       text: TextSpan(text: text, style: textStyle),
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
       maxLines: 1,
     )..layout();
     final width = painter.width;
@@ -195,7 +195,7 @@ class _CellEditorState() extends State<CellEditor> {
   /// The edit ends when the keyboard leaves both the editor and the picker.
   void _focusChanged() {
     if (!_editFocus.hasFocus && !_pickerFocus.hasFocus) {
-      _end(CellEditEnd.left);
+      _end(.left);
     }
   }
 
@@ -207,30 +207,28 @@ class _CellEditorState() extends State<CellEditor> {
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent) return .ignored;
     final keyboard = HardwareKeyboard.instance;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.escape when _picker.isShowing:
         _hidePicker();
-        return KeyEventResult.handled;
+        return .handled;
       case LogicalKeyboardKey.escape:
-        _end(CellEditEnd.cancel);
-        return KeyEventResult.handled;
+        _end(.cancel);
+        return .handled;
       case LogicalKeyboardKey.arrowDown
           when keyboard.isAltPressed && widget.edit.kind != null:
         _picker.show();
-        return KeyEventResult.handled;
+        return .handled;
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
-        _end(CellEditEnd.commit);
+        _end(.commit);
         // Ctrl+Enter also goes on to the app's commands (submit).
-        return keyboard.isControlPressed
-            ? KeyEventResult.ignored
-            : KeyEventResult.handled;
+        return keyboard.isControlPressed ? .ignored : .handled;
       case LogicalKeyboardKey.tab:
-        _end(keyboard.isShiftPressed ? CellEditEnd.previous : CellEditEnd.next);
-        return KeyEventResult.handled;
+        _end(keyboard.isShiftPressed ? .previous : .next);
+        return .handled;
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
   }
 
@@ -263,9 +261,7 @@ class _CellEditorState() extends State<CellEditor> {
       child: Padding(
         padding: const EdgeInsets.all(CellEditor.frame),
         child: Row(
-          crossAxisAlignment: widget.textTop == null
-              ? CrossAxisAlignment.center
-              : CrossAxisAlignment.start,
+          crossAxisAlignment: widget.textTop == null ? .center : .start,
           children: [
             Expanded(
               // Not the decoration's padding: the decorator takes the
@@ -311,9 +307,8 @@ class _CellEditorState() extends State<CellEditor> {
                     height: double.infinity,
                     child: Icon(
                       switch (kind) {
-                        TemporalKind.date ||
-                        TemporalKind.dateTime => Icons.calendar_today_outlined,
-                        TemporalKind.time => Icons.schedule,
+                        .date || .dateTime => Icons.calendar_today_outlined,
+                        .time => Icons.schedule,
                       },
                       size: fontSize + 2,
                       color: colors.onSurfaceVariant,

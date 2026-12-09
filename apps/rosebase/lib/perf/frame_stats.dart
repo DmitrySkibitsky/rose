@@ -1,6 +1,5 @@
 import 'dart:collection';
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/scheduler.dart';
 
@@ -16,7 +15,7 @@ class const FrameSample({
   factory fromTiming(FrameTiming t) => FrameSample(
     uiMicros: t.buildDuration.inMicroseconds,
     rasterMicros: t.rasterDuration.inMicroseconds,
-    endMicros: t.timestampInMicroseconds(FramePhase.rasterFinish),
+    endMicros: t.timestampInMicroseconds(.rasterFinish),
   );
 }
 

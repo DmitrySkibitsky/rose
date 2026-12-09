@@ -68,7 +68,7 @@ class const Panel({
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: .stretch,
     children: [
       PanelHeader(
         padding: headerPadding,
@@ -156,7 +156,7 @@ class const PanelTab({
               child: Text(
                 label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                overflow: .ellipsis,
                 style: theme.textTheme.bodySmall,
               ),
             ),

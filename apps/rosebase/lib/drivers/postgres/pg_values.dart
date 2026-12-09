@@ -37,13 +37,13 @@ final rawTypeRegistry = TypeRegistry(
 
 /// How a PostgreSQL type shows in the grid.
 ColumnKind kindOf(int typeOid) => switch (typeOid) {
-  20 || 21 || 23 || 26 => ColumnKind.integer, // int8, int2, int4, oid
-  1700 => ColumnKind.decimal, // numeric
-  700 || 701 => ColumnKind.real, // float4, float8
-  16 => ColumnKind.boolean,
-  1082 || 1083 || 1114 || 1184 || 1266 => ColumnKind.timestamp,
-  17 => ColumnKind.blob, // bytea, shown as \x hex
-  _ => ColumnKind.text,
+  20 || 21 || 23 || 26 => .integer, // int8, int2, int4, oid
+  1700 => .decimal, // numeric
+  700 || 701 => .real, // float4, float8
+  16 => .boolean,
+  1082 || 1083 || 1114 || 1184 || 1266 => .timestamp,
+  17 => .blob, // bytea, shown as \x hex
+  _ => .text,
 };
 
 /// Builds a chunk column by column from rows of server values.

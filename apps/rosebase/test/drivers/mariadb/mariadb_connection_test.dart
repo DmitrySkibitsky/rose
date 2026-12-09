@@ -19,7 +19,7 @@ final _url = Platform.environment['ROSEBASE_MARIADB'];
 MariaDbTarget target({
   String? password,
   String? database,
-  SslMode sslMode = SslMode.disable,
+  SslMode sslMode = .disable,
 }) {
   final uri = Uri.parse(_url!);
   final user = uri.userInfo.split(':');
@@ -285,7 +285,7 @@ void main() {
 
   // MariaDB 11.4 makes itself a certificate when none is configured.
   test('TLS without checking the certificate', () async {
-    final tls = await MariaDbConnection.open(target(sslMode: SslMode.require));
+    final tls = await MariaDbConnection.open(target(sslMode: .require));
     addTearDown(tls.close);
     final cipher = await run(tls, "SHOW SESSION STATUS LIKE 'Ssl_cipher'");
     expect(cipher.table.format(0, 1), isNotEmpty);
@@ -293,7 +293,7 @@ void main() {
 
   test('TLS with a certificate that does not verify fails', () async {
     await expectLater(
-      MariaDbConnection.open(target(sslMode: SslMode.verifyFull)),
+      MariaDbConnection.open(target(sslMode: .verifyFull)),
       throwsA(
         isA<SqlError>().having((e) => e.message, 'message', contains('TLS')),
       ),
@@ -311,20 +311,10 @@ void main() {
     expect(schemas, contains(db));
     expect(schemas, isNot(contains('mysql')));
     expect(await c.listObjects(schema: db), [
-      SchemaObject('active_items', SchemaObjectKind.view, schema: db),
-      SchemaObject('items', SchemaObjectKind.table, schema: db),
-      SchemaObject(
-        'touch',
-        SchemaObjectKind.routine,
-        schema: db,
-        detail: 'function',
-      ),
-      SchemaObject(
-        'touch',
-        SchemaObjectKind.routine,
-        schema: db,
-        detail: 'procedure',
-      ),
+      SchemaObject('active_items', .view, schema: db),
+      SchemaObject('items', .table, schema: db),
+      SchemaObject('touch', .routine, schema: db, detail: 'function'),
+      SchemaObject('touch', .routine, schema: db, detail: 'procedure'),
     ]);
     expect((await c.listObjects()).map((o) => o.name), [
       'active_items',

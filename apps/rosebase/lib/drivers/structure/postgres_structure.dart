@@ -8,14 +8,14 @@ class const PostgresStructure() extends StructureDialect {
 
   @override
   Set<StructureFeature> get features => const {
-    StructureFeature.tableComment,
-    StructureFeature.columnComment,
-    StructureFeature.columnCollation,
-    StructureFeature.triggerCondition,
-    StructureFeature.statementTriggers,
-    StructureFeature.triggerEvents,
-    StructureFeature.unnamedIndexes,
-    StructureFeature.cascade,
+    .tableComment,
+    .columnComment,
+    .columnCollation,
+    .triggerCondition,
+    .statementTriggers,
+    .triggerEvents,
+    .unnamedIndexes,
+    .cascade,
   };
 
   @override

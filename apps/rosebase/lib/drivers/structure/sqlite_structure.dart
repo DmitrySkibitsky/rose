@@ -12,11 +12,11 @@ class const SqliteStructure() extends StructureDialect {
 
   @override
   Set<StructureFeature> get features => const {
-    StructureFeature.columnCollation,
-    StructureFeature.virtualColumns,
-    StructureFeature.columnOrder,
-    StructureFeature.tableOptions,
-    StructureFeature.triggerCondition,
+    .columnCollation,
+    .virtualColumns,
+    .columnOrder,
+    .tableOptions,
+    .triggerCondition,
   };
 
   /// SQLite has no TRUNCATE; a DELETE without WHERE is its fast form.
@@ -96,7 +96,7 @@ class const SqliteStructure() extends StructureDialect {
       ? t.definition!
       : [
           'CREATE TRIGGER ${quote(t.name)} ${t.timing.sql}',
-          (t.events.firstOrNull ?? TriggerEvent.insert).sql,
+          (t.events.firstOrNull ?? .insert).sql,
           'ON ${quote(table.name)} FOR EACH ROW',
           if (t.condition.trim().isNotEmpty) 'WHEN ${t.condition.trim()}',
           t.body.trim(),
@@ -105,7 +105,7 @@ class const SqliteStructure() extends StructureDialect {
   /// Whether [c] can be added with ALTER TABLE: SQLite refuses a key, a
   /// stored generated column and NOT NULL without a default.
   bool _addable(TableStructure to, ColumnDef c) =>
-      c.generation != ColumnGeneration.stored &&
+      c.generation != .stored &&
       !c.autoIncrement &&
       !(c.notNull && c.expression == null) &&
       !(c.expression?.startsWith('(') ?? false) &&

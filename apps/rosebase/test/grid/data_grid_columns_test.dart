@@ -105,7 +105,7 @@ void main() {
       bool isFrame(Symbol method, List<dynamic> arguments) =>
           method == #drawRect &&
           arguments[0] == frame &&
-          (arguments[1] as Paint).style == PaintingStyle.stroke &&
+          (arguments[1] as Paint).style == .stroke &&
           (arguments[1] as Paint).color.toARGB32() == accent;
 
       tester.state<DataGridState>(find.byType(DataGrid)).flashColumns({0});
@@ -145,11 +145,7 @@ void main() {
     final at = render.localToGlobal(
       Offset(render.gutterWidth + render.columnLayout.startOf(3) + 6, 10),
     );
-    await tester.tapAt(
-      at,
-      buttons: kSecondaryButton,
-      kind: PointerDeviceKind.mouse,
-    );
+    await tester.tapAt(at, buttons: kSecondaryButton, kind: .mouse);
     await tester.pump();
     expect(menus, [(3, at)]);
     final selection = render.selection.value!;
@@ -159,11 +155,7 @@ void main() {
     final cell = render.localToGlobal(
       Offset(render.gutterWidth + 5, render.style.headerHeight + 5),
     );
-    await tester.tapAt(
-      cell,
-      buttons: kSecondaryButton,
-      kind: PointerDeviceKind.mouse,
-    );
+    await tester.tapAt(cell, buttons: kSecondaryButton, kind: .mouse);
     await tester.pump();
     expect(menus, hasLength(1), reason: 'a cell has no column menu');
   });
@@ -177,7 +169,7 @@ void main() {
     final fitted = renderOf(tester).columnLayout.widthOf(1);
     final gesture = await tester.startGesture(
       headerEdge(tester, 1),
-      kind: PointerDeviceKind.mouse,
+      kind: .mouse,
     );
     await gesture.moveBy(const Offset(60, 0));
     await gesture.up();

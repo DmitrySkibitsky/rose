@@ -20,6 +20,6 @@ Future<TableData> queryAll(DatabaseConnection connection, String sql) async {
   return table ??
       ChunkedTable([
         for (final name in names ?? const <String>[])
-          ColumnSpec(name: name, kind: ColumnKind.text),
+          ColumnSpec(name: name, kind: .text),
       ]);
 }

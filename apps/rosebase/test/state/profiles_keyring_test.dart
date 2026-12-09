@@ -18,7 +18,7 @@ void main() {
   const server = ConnectionProfile(
     id: 'pg:shop',
     name: 'shop',
-    driver: DriverKind.postgres,
+    driver: .postgres,
     host: 'localhost',
     port: 5432,
     database: 'shop',

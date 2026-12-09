@@ -79,7 +79,7 @@ class _TemporalPickerState() extends State<TemporalPicker> {
       shape:
           menu.shape ??
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: .antiAlias,
       child: DefaultTextStyle(
         style: _textStyle(style),
         child: IconTheme(
@@ -90,8 +90,8 @@ class _TemporalPickerState() extends State<TemporalPicker> {
             // the row of buttons and time in a wide font.
             child: IntrinsicWidth(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
                 children: [
                   if (kind.hasDate) ...[
                     _Calendar(
@@ -306,7 +306,7 @@ class _CalendarState() extends State<_Calendar> {
       child: SizedBox(
         width: metrics.page.width,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             // One layout in every view, so the title keeps its width: the
             // year arrows only show with the days.
@@ -328,7 +328,7 @@ class _CalendarState() extends State<_Calendar> {
                       _ => null,
                     },
                     onTap: up == null ? null : () => setState(() => _view = up),
-                    child: Text(title, overflow: TextOverflow.ellipsis),
+                    child: Text(title, overflow: .ellipsis),
                   ),
                 ),
                 arrow(next, Icons.chevron_right, _pageMonths),
@@ -565,7 +565,7 @@ class _TimeUnitState() extends State<_TimeUnit> {
   }
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) return .ignored;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowUp:
         _step(1);
@@ -573,13 +573,11 @@ class _TimeUnitState() extends State<_TimeUnit> {
         _step(-1);
       case LogicalKeyboardKey.tab when event is KeyDownEvent:
         final back = HardwareKeyboard.instance.isShiftPressed;
-        return widget.onTab(back: back)
-            ? KeyEventResult.handled
-            : KeyEventResult.ignored;
+        return widget.onTab(back: back) ? .handled : .ignored;
       default:
-        return KeyEventResult.ignored;
+        return .ignored;
     }
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   @override
@@ -621,7 +619,7 @@ class _TimeUnitState() extends State<_TimeUnit> {
           ),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             SizedBox(
               width: metrics.digits,
@@ -632,7 +630,7 @@ class _TimeUnitState() extends State<_TimeUnit> {
                 child: TextField(
                   controller: _text,
                   focusNode: widget.focusNode,
-                  textAlign: TextAlign.center,
+                  textAlign: .center,
                   style: _textStyle(widget.style)
                       .copyWith(color: invalid ? colors.error : null),
                   cursorHeight: widget.style.fontSize + 2,
@@ -661,7 +659,7 @@ class _TimeUnitState() extends State<_TimeUnit> {
               ),
             ),
             Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               children: [arrow(up: true), arrow(up: false)],
             ),
           ],

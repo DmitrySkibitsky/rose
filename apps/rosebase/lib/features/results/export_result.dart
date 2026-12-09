@@ -51,12 +51,12 @@ Future<void> exportResult(
     );
     await sink.flush();
   } on FileSystemException catch (e) {
-    showAlert(messenger, AlertKind.error, l.cannotSave(e.message));
+    showAlert(messenger, .error, l.cannotSave(e.message));
     return;
   } finally {
     await sink.close();
   }
-  showAlert(messenger, AlertKind.success, l.savedRows(table.rowCount, path));
+  showAlert(messenger, .success, l.savedRows(table.rowCount, path));
 }
 
 /// Saves the rows of [tab]: a table's under its name, a console's result
@@ -91,10 +91,10 @@ Future<void> exportTabResult(
 
 String exportFormatLabel(AppLocalizations l, ExportFormat format) =>
     switch (format) {
-      ExportFormat.csv => 'CSV',
-      ExportFormat.tsv => 'TSV',
-      ExportFormat.json => 'JSON',
-      ExportFormat.sqlInserts => l.exportSqlInserts,
+      .csv => 'CSV',
+      .tsv => 'TSV',
+      .json => 'JSON',
+      .sqlInserts => l.exportSqlInserts,
     };
 
 /// A download button that offers the [ExportFormat]s.

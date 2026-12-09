@@ -84,7 +84,7 @@ class const SpeedSearchBar({
             child: Text(
               query,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              overflow: .ellipsis,
               style: theme.textTheme.bodyMedium,
             ),
           ),

@@ -74,20 +74,18 @@ class PostgresConnection._(super._worker, @override final String name)
       for (var r = 0; r < rows.rowCount; r++)
         SchemaObject(
           rows.format(r, 0),
-          const {'v', 'm'}.contains(rows.format(r, 1))
-              ? SchemaObjectKind.view
-              : SchemaObjectKind.table,
+          const {'v', 'm'}.contains(rows.format(r, 1)) ? .view : .table,
           schema: schema,
           variant: switch (rows.format(r, 1)) {
-            'm' => SchemaObjectVariant.materialized,
-            'f' => SchemaObjectVariant.foreign,
-            _ => SchemaObjectVariant.plain,
+            'm' => .materialized,
+            'f' => .foreign,
+            _ => .plain,
           },
         ),
       for (var r = 0; r < routines.rowCount; r++)
         SchemaObject(
           routines.format(r, 0),
-          SchemaObjectKind.routine,
+          .routine,
           schema: schema,
           detail: '(${routines.format(r, 1)})',
         ),
@@ -280,11 +278,11 @@ class PostgresConnection._(super._worker, @override final String name)
     final foreignKeys = <String, ForeignKeyDef>{};
     final checks = <CheckDef>[];
     ReferenceAction action(String code) => switch (code) {
-      'r' => ReferenceAction.restrict,
-      'c' => ReferenceAction.cascade,
-      'n' => ReferenceAction.setNull,
-      'd' => ReferenceAction.setDefault,
-      _ => ReferenceAction.noAction,
+      'r' => .restrict,
+      'c' => .cascade,
+      'n' => .setNull,
+      'd' => .setDefault,
+      _ => .noAction,
     };
     for (var r = 0; r < constraints.rowCount; r++) {
       final conname = constraints.format(r, 0);
@@ -365,10 +363,10 @@ class PostgresConnection._(super._worker, @override final String name)
             expression: text(columns, r, 3),
             autoIncrement: text(columns, r, 4) != null,
             generation: text(columns, r, 5) == null
-                ? ColumnGeneration.none
+                ? .none
                 : text(columns, r, 5) == 'v'
-                ? ColumnGeneration.virtual
-                : ColumnGeneration.stored,
+                ? .virtual
+                : .stored,
             comment: text(columns, r, 6) ?? '',
             collation: text(columns, r, 7) ?? '',
           ),
@@ -397,11 +395,11 @@ class PostgresConnection._(super._worker, @override final String name)
     final when = definition.indexOf(' WHEN (');
     return TriggerDef(
       name: name,
-      timing: type & 2 != 0 ? TriggerTiming.before : TriggerTiming.after,
+      timing: type & 2 != 0 ? .before : .after,
       events: {
-        if (type & 4 != 0) TriggerEvent.insert,
-        if (type & 16 != 0) TriggerEvent.update,
-        if (type & 8 != 0) TriggerEvent.delete,
+        if (type & 4 != 0) .insert,
+        if (type & 16 != 0) .update,
+        if (type & 8 != 0) .delete,
       },
       forEachRow: type & 1 != 0,
       condition: when < 0 || execute < when

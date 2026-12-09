@@ -34,11 +34,11 @@ void main() {
         home: Scaffold(
           body: WindowFrame(
             child: SplitLayout(
-              axis: Axis.horizontal,
+              axis: .horizontal,
               initialSize: 200,
               first: pane('left'),
               second: SplitLayout(
-                axis: Axis.vertical,
+                axis: .vertical,
                 initialSize: 200,
                 first: pane('upper'),
                 second: pane('lower'),

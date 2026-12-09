@@ -19,9 +19,9 @@ class _Table(
 void main() {
   final data = _Table(
     const [
-      ColumnSpec(name: 'id', kind: ColumnKind.integer),
-      ColumnSpec(name: 'name', kind: ColumnKind.text),
-      ColumnSpec(name: 'vip', kind: ColumnKind.boolean),
+      ColumnSpec(name: 'id', kind: .integer),
+      ColumnSpec(name: 'name', kind: .text),
+      ColumnSpec(name: 'vip', kind: .boolean),
     ],
     [
       ['1', 'Ann, "the first"', 'true'],
@@ -47,7 +47,7 @@ void main() {
 
   test('CSV quotes what needs it and tells NULL from empty', () async {
     expect(
-      await export(ExportFormat.csv),
+      await export(.csv),
       'id,name,vip\n'
       '1,"Ann, ""the first""",true\n'
       '2,"",\n'
@@ -56,12 +56,12 @@ void main() {
   });
 
   test('TSV separates with tabs', () async {
-    expect((await export(ExportFormat.tsv)).split('\n').first, 'id\tname\tvip');
+    expect((await export(.tsv)).split('\n').first, 'id\tname\tvip');
   });
 
   test('JSON keeps numbers, booleans and NULL typed', () async {
     expect(
-      await export(ExportFormat.json),
+      await export(.json),
       '[\n'
       '  {"id": 1, "name": "Ann, \\"the first\\"", "vip": true},\n'
       '  {"id": 2, "name": "", "vip": null},\n'
@@ -71,7 +71,7 @@ void main() {
   });
 
   test('SQL INSERT statements quote text and leave numbers', () async {
-    expect((await export(ExportFormat.sqlInserts)).split('\n').take(2), [
+    expect((await export(.sqlInserts)).split('\n').take(2), [
       'INSERT INTO "people" ("id", "name", "vip") '
           'VALUES (1, \'Ann, "the first"\', \'true\');',
       'INSERT INTO "people" ("id", "name", "vip") VALUES (2, \'\', NULL);',
@@ -80,7 +80,7 @@ void main() {
 
   group('reading CSV', () {
     test('reads back what export writes', () async {
-      final parsed = parseDelimited(await export(ExportFormat.csv));
+      final parsed = parseDelimited(await export(.csv));
       expect(parsed.header, ['id', 'name', 'vip']);
       expect(parsed.rows, data.cells);
     });

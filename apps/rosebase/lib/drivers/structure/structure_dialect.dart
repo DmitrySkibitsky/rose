@@ -90,26 +90,23 @@ abstract class const StructureDialect() {
     ObjectChange change, {
     bool cascade = false,
   }) {
-    assert(!cascade || has(StructureFeature.cascade));
+    assert(!cascade || has(.cascade));
     final name = sql.qualifiedName(object.name, schema: object.schema);
     final statement = switch (change) {
-      ObjectChange.drop => 'DROP ${_keyword(object)} $name',
-      ObjectChange.truncate => truncate(name),
+      .drop => 'DROP ${_keyword(object)} $name',
+      .truncate => truncate(name),
     };
     return cascade ? '$statement CASCADE' : statement;
   }
 
-  static String _keyword(SchemaObject object) => switch ((
-    object.kind,
-    object.variant,
-  )) {
-    (SchemaObjectKind.view, SchemaObjectVariant.materialized) =>
-      'MATERIALIZED VIEW',
-    (SchemaObjectKind.view, _) => 'VIEW',
-    (SchemaObjectKind.table, SchemaObjectVariant.foreign) => 'FOREIGN TABLE',
-    (SchemaObjectKind.table, _) => 'TABLE',
-    (SchemaObjectKind.routine, _) => throw ArgumentError.value(object),
-  };
+  static String _keyword(SchemaObject object) =>
+      switch ((object.kind, object.variant)) {
+        (.view, .materialized) => 'MATERIALIZED VIEW',
+        (.view, _) => 'VIEW',
+        (.table, .foreign) => 'FOREIGN TABLE',
+        (.table, _) => 'TABLE',
+        (.routine, _) => throw ArgumentError.value(object),
+      };
 
   /// Deletes every row of [target], already quoted.
   String truncate(String target) => 'TRUNCATE TABLE $target';
@@ -122,12 +119,12 @@ abstract class const StructureDialect() {
   /// database's own naming, made unique among the names in use.
   String defaultName(TableStructure table, StructureKind kind, {String? base}) {
     final stem = switch (kind) {
-      StructureKind.column => 'column',
-      StructureKind.key => '${table.name}_${base ?? 'key'}',
-      StructureKind.foreignKey => '${table.name}_${base ?? 'fk'}',
-      StructureKind.tableIndex => '${table.name}_${base ?? 'index'}',
-      StructureKind.check => '${table.name}_check',
-      StructureKind.trigger => '${table.name}_trigger',
+      .column => 'column',
+      .key => '${table.name}_${base ?? 'key'}',
+      .foreignKey => '${table.name}_${base ?? 'fk'}',
+      .tableIndex => '${table.name}_${base ?? 'index'}',
+      .check => '${table.name}_check',
+      .trigger => '${table.name}_trigger',
     };
     final taken = {
       for (final item in table.itemsOf(kind)) item.name.toLowerCase(),
@@ -169,10 +166,8 @@ abstract class const StructureDialect() {
   /// `REFERENCES …` with the actions that are not the default.
   String references(TableStructure table, ForeignKeyDef key) => [
     'REFERENCES ${referenced(table, key)} (${columnList(key.targetColumns)})',
-    if (key.onDelete != ReferenceAction.noAction)
-      'ON DELETE ${key.onDelete.sql}',
-    if (key.onUpdate != ReferenceAction.noAction)
-      'ON UPDATE ${key.onUpdate.sql}',
+    if (key.onDelete != .noAction) 'ON DELETE ${key.onDelete.sql}',
+    if (key.onUpdate != .noAction) 'ON UPDATE ${key.onUpdate.sql}',
   ].join(' ');
 
   /// `CONSTRAINT name ` for a named constraint, nothing for an unnamed one.

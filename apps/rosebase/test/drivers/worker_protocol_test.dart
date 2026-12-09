@@ -43,8 +43,8 @@ void _echoWorker(SendPort replies) {
     final table = ColumnarTable(
       rowCount: 2,
       columns: const [
-        ColumnSpec(name: 'id', kind: ColumnKind.integer),
-        ColumnSpec(name: 'name', kind: ColumnKind.text, nullable: true),
+        ColumnSpec(name: 'id', kind: .integer),
+        ColumnSpec(name: 'name', kind: .text, nullable: true),
       ],
       vectors: [
         IntVector(Int64List.fromList([1, 2])),
@@ -55,13 +55,7 @@ void _echoWorker(SendPort replies) {
       ],
     );
     replies
-      ..send(
-        const ColumnsReply(
-          7,
-          ['id', 'name'],
-          [ColumnKind.integer, ColumnKind.text],
-        ),
-      )
+      ..send(const ColumnsReply(7, ['id', 'name'], [.integer, .text]))
       ..send(RowsReply(7, encodeChunk(table)))
       ..send(const PausedReply(7, 2))
       ..send(

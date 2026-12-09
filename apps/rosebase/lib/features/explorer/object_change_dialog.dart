@@ -55,15 +55,15 @@ class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
     final (:running, :error) = ref.watch(objectChangeProvider);
     final dialect = widget.profile.driver.structure;
     final name = widget.object.name;
-    final isView = widget.object.kind == SchemaObjectKind.view;
+    final isView = widget.object.kind == .view;
     final (title, warning, cascadeLabel, confirm) = switch (widget.change) {
-      ObjectChange.drop => (
+      .drop => (
         isView ? l.dropViewTitle(name) : l.dropTableTitle(name),
         isView ? l.dropViewWarning : l.dropTableWarning,
         l.dropCascade,
         l.dropConfirm,
       ),
-      ObjectChange.truncate => (
+      .truncate => (
         l.truncateTitle(name),
         l.truncateWarning,
         l.truncateCascade,
@@ -82,7 +82,7 @@ class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
       onStop: _runner.cancel,
       error: error,
       content: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           SelectableText.rich(
             highlightSql(
@@ -97,14 +97,14 @@ class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
               ),
             ),
           ),
-          if (dialect.has(StructureFeature.cascade)) ...[
+          if (dialect.has(.cascade)) ...[
             const SizedBox(height: 8),
             CheckboxListTile(
               value: _cascade,
               onChanged: running
                   ? null
                   : (v) => setState(() => _cascade = v ?? false),
-              controlAffinity: ListTileControlAffinity.leading,
+              controlAffinity: .leading,
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: Text(cascadeLabel, style: theme.textTheme.bodyMedium),

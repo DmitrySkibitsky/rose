@@ -265,7 +265,7 @@ void expectEditorLineOnCell(WidgetTester tester, int row, int column) {
       text: 'Hg',
       style: TextStyle(fontSize: style.fontSize, fontFamily: style.fontFamily),
     ),
-    textDirection: TextDirection.ltr,
+    textDirection: .ltr,
   )..layout();
   final cell = cellRect(tester, row, column);
   final left = cell.left + style.cellPadding;
@@ -273,7 +273,7 @@ void expectEditorLineOnCell(WidgetTester tester, int row, int column) {
       cell.top +
       style.lineTop(
         probe.height,
-        probe.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+        probe.computeDistanceToActualBaseline(.alphabetic),
       );
   final height = probe.height;
   probe.dispose();

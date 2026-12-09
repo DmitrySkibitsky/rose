@@ -5,13 +5,13 @@ void main() {
   const mariadb = ConnectionProfile(
     id: 'm',
     name: 'm',
-    driver: DriverKind.mariadb,
+    driver: .mariadb,
     database: 'shop',
   );
   const pg = ConnectionProfile(
     id: 'p',
     name: 'p',
-    driver: DriverKind.postgres,
+    driver: .postgres,
     database: 'shop',
   );
   const listed = ['analytics', 'shop', 'staging'];

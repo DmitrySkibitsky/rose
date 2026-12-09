@@ -138,7 +138,7 @@ class _ValueViewerState() extends State<ValueViewer> {
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           Container(
             constraints: const BoxConstraints(minHeight: 32),
@@ -153,7 +153,7 @@ class _ValueViewerState() extends State<ValueViewer> {
                           title,
                           style: theme.textTheme.titleSmall,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: .ellipsis,
                         ),
                       ),
                       if (subtitle.isNotEmpty) ...[

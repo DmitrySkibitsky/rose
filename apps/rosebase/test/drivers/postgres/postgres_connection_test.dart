@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:postgres/postgres.dart' show SslMode;
 import 'package:rosebase/core/chunked_table.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/drivers/database_connection.dart';
@@ -25,7 +24,7 @@ PgTarget target({String? password, String? searchPath}) {
     database: uri.pathSegments.first,
     user: user.first,
     password: password ?? (user.length > 1 ? user[1] : null),
-    sslMode: SslMode.disable,
+    sslMode: .disable,
     searchPath: searchPath,
   );
 }
@@ -255,26 +254,11 @@ void main() {
     );
     expect(await c.listSchemas(), contains(schema));
     expect(await c.listObjects(schema: schema), [
-      SchemaObject('active_items', SchemaObjectKind.view, schema: schema),
-      SchemaObject('items', SchemaObjectKind.table, schema: schema),
-      SchemaObject(
-        'touch',
-        SchemaObjectKind.routine,
-        schema: schema,
-        detail: '()',
-      ),
-      SchemaObject(
-        'twice',
-        SchemaObjectKind.routine,
-        schema: schema,
-        detail: '(n integer)',
-      ),
-      SchemaObject(
-        'twice',
-        SchemaObjectKind.routine,
-        schema: schema,
-        detail: '(s text)',
-      ),
+      SchemaObject('active_items', .view, schema: schema),
+      SchemaObject('items', .table, schema: schema),
+      SchemaObject('touch', .routine, schema: schema, detail: '()'),
+      SchemaObject('twice', .routine, schema: schema, detail: '(n integer)'),
+      SchemaObject('twice', .routine, schema: schema, detail: '(s text)'),
     ]);
   }, skip: skip);
 

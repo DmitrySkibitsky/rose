@@ -181,7 +181,7 @@ List<Suggestion> _suggest(
   List<Suggestion> columnsOf(String table) => [
     for (final c
         in source.columnsOf(table) ?? const <({String name, String type})>[])
-      if (matches(c.name)) Suggestion(c.name, SuggestionKind.column, c.type),
+      if (matches(c.name)) Suggestion(c.name, .column, c.type),
   ];
 
   // alias.  or table.  or schema.table.  → that table's columns, schema.  →
@@ -206,16 +206,16 @@ List<Suggestion> _suggest(
         ...columnsOf(table),
       if (schema != null)
         for (final t in source.tablesIn(schema) ?? const <String>[])
-          if (matches(t)) Suggestion(t, SuggestionKind.table, schema),
+          if (matches(t)) Suggestion(t, .table, schema),
     ];
   }
   if (input.isEmpty) return const [];
 
   final tables = [
     for (final t in source.tables)
-      if (matches(t)) Suggestion(t, SuggestionKind.table),
+      if (matches(t)) Suggestion(t, .table),
     for (final s in source.schemas)
-      if (matches(s)) Suggestion(s, SuggestionKind.schema),
+      if (matches(s)) Suggestion(s, .schema),
   ];
   if (_expectsTable(statement.substring(0, word.start))) return tables;
 
@@ -225,7 +225,7 @@ List<Suggestion> _suggest(
   return [
     ...columns,
     for (final k in keywords)
-      if (matches(k)) Suggestion(k, SuggestionKind.keyword),
+      if (matches(k)) Suggestion(k, .keyword),
     ...tables,
   ];
 }
@@ -256,8 +256,7 @@ List<Suggestion> _suggest(
   return (
     suggestions: _ranked([
       for (final c in columns)
-        if (_completes(input, c.name))
-          Suggestion(c.name, SuggestionKind.column, c.type),
+        if (_completes(input, c.name)) Suggestion(c.name, .column, c.type),
     ], input),
     start: start,
   );

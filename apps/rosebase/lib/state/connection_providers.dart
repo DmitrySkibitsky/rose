@@ -33,9 +33,9 @@ Future<DatabaseConnection> openConnection(
   String? password,
 }) async {
   switch (profile.driver) {
-    case DriverKind.sqlite:
+    case .sqlite:
       return SqliteConnection.open(profile.path!);
-    case DriverKind.postgres:
+    case .postgres:
       return PostgresConnection.open(
         PgTarget(
           host: profile.host!,
@@ -44,14 +44,14 @@ Future<DatabaseConnection> openConnection(
           user: profile.user!,
           password: password ?? await _savedPassword(secrets, profile),
           sslMode: switch (profile.sslMode) {
-            SslMode.disable => pg.SslMode.disable,
-            SslMode.require => pg.SslMode.require,
-            SslMode.verifyFull => pg.SslMode.verifyFull,
+            .disable => pg.SslMode.disable,
+            .require => pg.SslMode.require,
+            .verifyFull => pg.SslMode.verifyFull,
           },
           searchPath: profile.searchPath,
         ),
       );
-    case DriverKind.mariadb:
+    case .mariadb:
       return MariaDbConnection.open(
         MariaDbTarget(
           host: profile.host!,

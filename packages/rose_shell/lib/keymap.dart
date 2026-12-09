@@ -209,10 +209,10 @@ class const KeyCombo(
   }
 
   bool has(KeyModifier modifier) => switch (modifier) {
-    KeyModifier.control => control,
-    KeyModifier.alt => alt,
-    KeyModifier.shift => shift,
-    KeyModifier.meta => meta,
+    .control => control,
+    .alt => alt,
+    .shift => shift,
+    .meta => meta,
   };
 
   /// Whether the shortcut leaves typing alone: it holds Ctrl, Alt or Super,

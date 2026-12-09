@@ -40,8 +40,8 @@ Future<void> exportTable(
       data.isNull(row, column) ? null : data.format(row, column);
 
   switch (format) {
-    case ExportFormat.csv || ExportFormat.tsv:
-      final separator = format == ExportFormat.csv ? ',' : '\t';
+    case .csv || .tsv:
+      final separator = format == .csv ? ',' : '\t';
       void line(Iterable<String?> fields) {
         out.writeln(
           fields
@@ -54,7 +54,7 @@ Future<void> exportTable(
       await _rows(data, (r) {
         line([for (var c = 0; c < columns.length; c++) value(r, c)]);
       });
-    case ExportFormat.json:
+    case .json:
       final names = [for (final c in columns) jsonEncode(c.name)];
       out.write('[');
       await _rows(data, (r) {
@@ -69,7 +69,7 @@ Future<void> exportTable(
           ..write('}');
       });
       out.writeln(data.rowCount == 0 ? ']' : '\n]');
-    case ExportFormat.sqlInserts:
+    case .sqlInserts:
       final target = insert!;
       final prefix =
           'INSERT INTO ${target.table} '
@@ -120,7 +120,7 @@ String _field(String value, String separator) {
 String _jsonValue(String? value, ColumnKind kind) => switch (value) {
   null => 'null',
   final v when kind.isNumeric && _number.hasMatch(v) => v,
-  'true' || 'false' when kind == ColumnKind.boolean => value,
+  'true' || 'false' when kind == .boolean => value,
   final v => jsonEncode(v),
 };
 
@@ -169,7 +169,7 @@ DelimitedRows parseDelimited(String text, {String separator = ','}) {
       i++;
       while (true) {
         if (i >= text.length) {
-          throw DelimitedFormatException(DelimitedProblem.unclosedQuote);
+          throw DelimitedFormatException(.unclosedQuote);
         }
         final c = text.codeUnitAt(i);
         if (c == quote) {
@@ -191,11 +191,7 @@ DelimitedRows parseDelimited(String text, {String separator = ','}) {
         final c = text.codeUnitAt(i);
         if (c == sep || c == cr || c == lf) break;
         if (c == quote) {
-          throw DelimitedFormatException(
-            DelimitedProblem.quoteInUnquotedField,
-            text,
-            i,
-          );
+          throw DelimitedFormatException(.quoteInUnquotedField, text, i);
         }
         i++;
       }
@@ -214,7 +210,7 @@ DelimitedRows parseDelimited(String text, {String separator = ','}) {
           : 1;
       endLine();
     } else {
-      throw DelimitedFormatException(DelimitedProblem.textAfterQuote, text, i);
+      throw DelimitedFormatException(.textAfterQuote, text, i);
     }
   }
   if (!lineStart) endLine();
