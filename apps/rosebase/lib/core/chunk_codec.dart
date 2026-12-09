@@ -24,25 +24,29 @@ final class EncodedChunk {
   final int rowCount;
   final List<ColumnSpec> columns;
 
-  /// Per column: vector type, whether a null mask follows, decimal scale.
-  final Int32List _layout;
+  final List<_ColumnLayout> _layout;
   final List<TransferableTypedData> _buffers;
 
   /// Shared dictionaries of dictionary-encoded text columns, by column.
   final List<List<String>?> _dictionaries;
 }
 
-const _intV = 0;
-const _decimalV = 1;
-const _realV = 2;
-const _dictionaryV = 3;
-const _boolV = 4;
-const _timestampV = 5;
-const _textV = 6;
-const _blobV = 7;
+enum _Vector {
+  integer,
+  decimal,
+  real,
+  dictionary,
+  boolean,
+  timestamp,
+  text,
+  blob,
+}
+
+/// How a column's buffers are to be read back; `scale` is a decimal's.
+typedef _ColumnLayout = ({_Vector vector, bool hasNulls, int scale});
 
 EncodedChunk encodeChunk(ColumnarTable table) {
-  final layout = Int32List(table.vectors.length * 3);
+  final layout = <_ColumnLayout>[];
   final buffers = <TransferableTypedData>[];
   final dictionaries = <List<String>?>[];
 
@@ -55,40 +59,38 @@ EncodedChunk encodeChunk(ColumnarTable table) {
     if (nulls != null) add(nulls.bytes);
     List<String>? dictionary;
     var scale = 0;
-    final int type;
+    final _Vector type;
     switch (vector) {
       case IntVector(:final values):
         add(values);
-        type = _intV;
+        type = _Vector.integer;
       case DecimalVector(:final values):
         add(values);
         scale = vector.scale;
-        type = _decimalV;
+        type = _Vector.decimal;
       case RealVector(:final values):
         add(values);
-        type = _realV;
+        type = _Vector.real;
       case DictionaryTextVector(:final codes):
         add(codes);
         dictionary = vector.dictionary;
-        type = _dictionaryV;
+        type = _Vector.dictionary;
       case BoolVector(:final values):
         add(values);
-        type = _boolV;
+        type = _Vector.boolean;
       case TimestampVector(:final micros):
         add(micros);
-        type = _timestampV;
+        type = _Vector.timestamp;
       case Utf8TextVector(:final bytes, :final offsets):
         add(bytes);
         add(offsets);
-        type = _textV;
+        type = _Vector.text;
       case BlobVector(:final bytes, :final offsets):
         add(bytes);
         add(offsets);
-        type = _blobV;
+        type = _Vector.blob;
     }
-    layout[c * 3] = type;
-    layout[c * 3 + 1] = nulls == null ? 0 : 1;
-    layout[c * 3 + 2] = scale;
+    layout.add((vector: type, hasNulls: nulls != null, scale: scale));
     dictionaries.add(dictionary);
   }
   return EncodedChunk._(
@@ -107,32 +109,33 @@ ColumnarTable decodeChunk(EncodedChunk chunk) {
 
   final vectors = <ColumnVector>[];
   for (var c = 0; c < chunk.columns.length; c++) {
-    final type = chunk._layout[c * 3];
-    final nulls = chunk._layout[c * 3 + 1] == 1
-        ? NullMask.fromBytes(take().asUint8List())
-        : null;
-    vectors.add(switch (type) {
-      _intV => IntVector(take().asInt64List(), nulls),
-      _decimalV => DecimalVector(
+    final (:vector, :hasNulls, :scale) = chunk._layout[c];
+    final nulls = hasNulls ? NullMask.fromBytes(take().asUint8List()) : null;
+    vectors.add(switch (vector) {
+      _Vector.integer => IntVector(take().asInt64List(), nulls),
+      _Vector.decimal => DecimalVector(
         take().asFloat64List(),
-        scale: chunk._layout[c * 3 + 2],
+        scale: scale,
         nulls: nulls,
       ),
-      _realV => RealVector(take().asFloat64List(), nulls),
-      _dictionaryV => DictionaryTextVector(
+      _Vector.real => RealVector(take().asFloat64List(), nulls),
+      _Vector.dictionary => DictionaryTextVector(
         take().asUint16List(),
         chunk._dictionaries[c]!,
         nulls,
       ),
-      _boolV => BoolVector(take().asUint8List(), nulls),
-      _timestampV => TimestampVector(take().asInt64List(), nulls),
-      _textV => Utf8TextVector(
+      _Vector.boolean => BoolVector(take().asUint8List(), nulls),
+      _Vector.timestamp => TimestampVector(take().asInt64List(), nulls),
+      _Vector.text => Utf8TextVector(
         take().asUint8List(),
         take().asInt32List(),
         nulls,
       ),
-      _blobV => BlobVector(take().asUint8List(), take().asInt32List(), nulls),
-      _ => throw StateError('unknown vector type $type'),
+      _Vector.blob => BlobVector(
+        take().asUint8List(),
+        take().asInt32List(),
+        nulls,
+      ),
     });
   }
   return ColumnarTable(
