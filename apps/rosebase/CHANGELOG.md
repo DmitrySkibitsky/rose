@@ -11,6 +11,33 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.2.0-alpha.2] - 2026-12-09
+
+### Added
+
+- Context menus open from the keyboard with Shift+F10 or the Menu key: a database tree row's
+  menu, and in the grid the menu of the focused cell's column.
+- Selecting all cells, copying them and editing a cell are commands of the keymap and can be
+  rebound in the settings.
+- Screen readers hear the tree's rows (open or closed, selected), which tab is shown, the grid's
+  size and the focused cell.
+
+### Changed
+
+- Rows arriving in a console no longer slow down its editor and toolbar, and moving the mouse
+  over the grid costs less.
+
+### Fixed
+
+- Rows and fields grow with the desktop's text scaling instead of cutting the text.
+- A double click on a tree node's arrow opened and closed it again.
+- Closing a tab frees its editor and closes its connections.
+- A connection whose driver fails while connecting shows the error instead of waiting forever;
+  an unexpected error in a query ends that query, not the connection.
+- The app starts when the saved state of the database tree is damaged.
+- The run icons and edited cells take their colours from the colour scheme.
+- "Not connected" in the structure tab is in the interface language.
+
 ## [0.2.0-alpha.1] - 2026-12-07
 
 ### Added
