@@ -71,29 +71,29 @@ class GridSelection {
 /// What is under a pointer in the grid.
 sealed class const GridHit();
 
-class const CellHit(final CellPosition cell) extends GridHit {}
+final class const CellHit(final CellPosition cell) extends GridHit;
 
 /// A row number in the gutter.
-class const RowHeaderHit(final int row) extends GridHit {}
+final class const RowHeaderHit(final int row) extends GridHit;
 
 /// A column header, away from its edges.
-class const ColumnHeaderHit(final int column) extends GridHit {}
+final class const ColumnHeaderHit(final int column) extends GridHit;
 
 /// A column's sort icon, at the right end of its header.
-class const ColumnSortHit(final int column) extends GridHit {}
+final class const ColumnSortHit(final int column) extends GridHit;
 
 /// A row's sort icon, at the right end of its header in the gutter.
-class const RowSortHit(final int row) extends GridHit {}
+final class const RowSortHit(final int row) extends GridHit;
 
 /// The right edge of a gutter of row headers: dragging it resizes the
 /// gutter.
-class const GutterEdgeHit() extends GridHit;
+final class const GutterEdgeHit() extends GridHit;
 
 /// The right edge of a column header: dragging it resizes the column.
-class const ColumnEdgeHit(final int column) extends GridHit {}
+final class const ColumnEdgeHit(final int column) extends GridHit;
 
 /// The top-left corner above the row numbers.
-class const CornerHit() extends GridHit;
+final class const CornerHit() extends GridHit;
 
 /// Empty space, e.g. below the last row.
-class const NoHit() extends GridHit;
+final class const NoHit() extends GridHit;

@@ -10,7 +10,7 @@ sealed class const EditingBlocked();
 final class const DefinitionLoading() extends EditingBlocked;
 
 final class const DefinitionUnreadable(final Object error)
-    extends EditingBlocked {}
+    extends EditingBlocked;
 
 /// Rows cannot be told apart: no primary key, no unique index over NOT
 /// NULL columns, and no column whose value can be compared.
@@ -18,7 +18,7 @@ final class const NoPrimaryKey() extends EditingBlocked;
 
 /// The result leaves out key [columns], so its rows cannot be found.
 final class const KeyColumnsMissing(final List<String> columns)
-    extends EditingBlocked {}
+    extends EditingBlocked;
 
 /// What finds a row again when its changes are written.
 enum RowKeyKind() {

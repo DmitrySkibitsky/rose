@@ -5,11 +5,11 @@ sealed class const RowSource();
 
 /// A table or view, qualified with [schema] if there is one.
 final class const TableSource(final String table, {final String? schema})
-    extends RowSource {}
+    extends RowSource;
 
 /// The rows of a query the user wrote, read as a derived table; see
 /// [isReadQuery] for which queries can be.
-final class const QuerySource(final String sql) extends RowSource {}
+final class const QuerySource(final String sql) extends RowSource;
 
 /// Whether [sql], one statement, only reads rows, so that it may run again
 /// and be read as a derived table: SELECT, VALUES and TABLE, and WITH

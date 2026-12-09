@@ -4,7 +4,7 @@ import 'keymap.dart';
 
 /// What an app gives the shell; the shell never asks which app it is in
 /// (`docs/architecture/006-app-family.md#what-an-app-adds-appspec`).
-class const AppSpec({
+final class const AppSpec({
   /// The product name, the same in every language.
   required final String name,
 

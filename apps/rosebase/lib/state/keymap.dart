@@ -136,4 +136,4 @@ class const StopQueryIntent() extends Intent;
 class const RefreshSchemaIntent() extends Intent;
 
 /// Hides [pane], or shows it again.
-class const TogglePaneIntent(final Pane pane) extends Intent {}
+class const TogglePaneIntent(final Pane pane) extends Intent;

@@ -171,7 +171,7 @@ enum _Hover() {
 sealed class const _Drag();
 
 /// Extends the selection, keeping a row or column selection whole.
-final class const _Selecting(final SelectionKind kind) extends _Drag {}
+final class const _Selecting(final SelectionKind kind) extends _Drag;
 
 /// Sizes [column]; positions and widths in logical pixels.
 final class const _ResizingColumn(

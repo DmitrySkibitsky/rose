@@ -46,11 +46,11 @@ final class const QueryColumns(
   final List<ColumnKind>? kinds,
 }) extends QueryEvent {}
 
-final class const QueryRows(final ColumnarTable chunk) extends QueryEvent {}
+final class const QueryRows(final ColumnarTable chunk) extends QueryEvent;
 
 /// The fetch limit was reached after [rows] rows and more may follow:
 /// call [DatabaseConnection.fetchMore] to continue.
-final class const QueryPaused(final int rows) extends QueryEvent {}
+final class const QueryPaused(final int rows) extends QueryEvent;
 
 /// A statement of the executed text ran to its end, or to its result's first
 /// pause: the rest of its rows wait for [DatabaseConnection.fetchMore].

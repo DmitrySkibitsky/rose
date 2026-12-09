@@ -12,7 +12,7 @@ import 'speed_search.dart';
 import 'ui_strings.dart';
 
 /// An item of a [showChoiceMenu] list.
-class Choice<T> {
+final class Choice<T> {
   const new(
     T value,
     this.label, {

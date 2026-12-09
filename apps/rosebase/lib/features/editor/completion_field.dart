@@ -188,7 +188,7 @@ class _CompletionFieldState() extends State<CompletionField> {
   );
 }
 
-class const _MoveIntent(final int by) extends Intent {}
+class const _MoveIntent(final int by) extends Intent;
 
 class const _AcceptIntent() extends Intent;
 
