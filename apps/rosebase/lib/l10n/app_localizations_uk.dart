@@ -1044,6 +1044,27 @@ class AppLocalizationsUk extends AppLocalizations {
       'Відкидає незбережені зміни таблиці.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Виділити всі клітинки';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Виділяє всі рядки й стовпці таблиці.';
+
+  @override
+  String get commandCopyCellsTitle => 'Копіювати клітинки';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Копіює виділені клітинки, розділяючи їх табуляцією.';
+
+  @override
+  String get commandEditCellTitle => 'Редагувати клітинку';
+
+  @override
+  String get commandEditCellDescription =>
+      'Відкриває редактор у поточній клітинці.';
+
+  @override
   String get consoleOutputTab => 'Вивід бази даних';
 
   @override
@@ -1419,4 +1440,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Пошук у структурі';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Рядків: $rows, стовпців: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Рядок $row, $column: $value';
+  }
 }

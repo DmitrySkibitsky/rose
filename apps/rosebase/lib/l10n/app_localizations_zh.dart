@@ -988,6 +988,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commandRevertChangesDescription => '丢弃表的待处理更改。';
 
   @override
+  String get commandSelectAllCellsTitle => '全选单元格';
+
+  @override
+  String get commandSelectAllCellsDescription => '选择表格的所有行和列。';
+
+  @override
+  String get commandCopyCellsTitle => '复制单元格';
+
+  @override
+  String get commandCopyCellsDescription => '以制表符分隔复制所选单元格。';
+
+  @override
+  String get commandEditCellTitle => '编辑单元格';
+
+  @override
+  String get commandEditCellDescription => '在当前单元格中打开编辑器。';
+
+  @override
   String get consoleOutputTab => '数据库输出';
 
   @override
@@ -1354,4 +1372,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get structureSearchHint => '搜索结构';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return '行数：$rows，列数：$columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return '第 $row 行，$column：$value';
+  }
 }

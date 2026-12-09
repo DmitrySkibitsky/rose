@@ -1044,6 +1044,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'Descarta los cambios pendientes de la tabla.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Seleccionar todas las celdas';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Selecciona todas las filas y columnas de la cuadrícula.';
+
+  @override
+  String get commandCopyCellsTitle => 'Copiar celdas';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Copia las celdas seleccionadas, separadas por tabulaciones.';
+
+  @override
+  String get commandEditCellTitle => 'Editar celda';
+
+  @override
+  String get commandEditCellDescription =>
+      'Abre el editor en la celda enfocada.';
+
+  @override
   String get consoleOutputTab => 'Salida de la base de datos';
 
   @override
@@ -1419,4 +1440,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Buscar en la estructura';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Filas: $rows, columnas: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Fila $row, $column: $value';
+  }
 }

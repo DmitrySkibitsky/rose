@@ -1028,6 +1028,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drops the pending changes of the table.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Select all cells';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Selects every row and column of the grid.';
+
+  @override
+  String get commandCopyCellsTitle => 'Copy cells';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Copies the selected cells, tab-separated.';
+
+  @override
+  String get commandEditCellTitle => 'Edit cell';
+
+  @override
+  String get commandEditCellDescription =>
+      'Opens the editor on the focused cell.';
+
+  @override
   String get consoleOutputTab => 'Database Output';
 
   @override
@@ -1403,4 +1424,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Search structure';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Rows: $rows, columns: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Row $row, $column: $value';
+  }
 }

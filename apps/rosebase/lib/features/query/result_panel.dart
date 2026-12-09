@@ -542,6 +542,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
       null => null,
     };
     final grid = DataGrid(
+      shortcuts: ref.watch(keymapProvider).shortcutsOf(DbScope.grid),
       key: _grid,
       data: shown,
       verticalController: _vertical,

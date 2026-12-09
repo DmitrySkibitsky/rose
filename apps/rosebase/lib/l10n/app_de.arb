@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Setzt die ausgewählten Zellen auf NULL.",
   "commandRevertChangesTitle": "Änderungen verwerfen",
   "commandRevertChangesDescription": "Verwirft die ausstehenden Änderungen der Tabelle.",
+  "commandSelectAllCellsTitle": "Alle Zellen auswählen",
+  "commandSelectAllCellsDescription": "Wählt alle Zeilen und Spalten des Rasters aus.",
+  "commandCopyCellsTitle": "Zellen kopieren",
+  "commandCopyCellsDescription": "Kopiert die ausgewählten Zellen, durch Tabulatoren getrennt.",
+  "commandEditCellTitle": "Zelle bearbeiten",
+  "commandEditCellDescription": "Öffnet den Editor für die fokussierte Zelle.",
   "consoleOutputTab": "Datenbankausgabe",
   "consoleHistoryTab": "Verlauf",
   "historyScopeTab": "Dieser Tab",
@@ -401,5 +407,7 @@
   "hintNoDefault": "kein Standardwert",
   "hintNoPassword": "kein Passwort",
   "hintEmptyString": "leere Zeichenkette",
-  "structureSearchHint": "Struktur durchsuchen"
+  "structureSearchHint": "Struktur durchsuchen",
+  "gridSemanticsLabel": "Zeilen: {rows}, Spalten: {columns}",
+  "gridCellSemantics": "Zeile {row}, {column}: {value}"
 }

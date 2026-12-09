@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Imposta a NULL le celle selezionate.",
   "commandRevertChangesTitle": "Annulla le modifiche",
   "commandRevertChangesDescription": "Scarta le modifiche in sospeso della tabella.",
+  "commandSelectAllCellsTitle": "Seleziona tutte le celle",
+  "commandSelectAllCellsDescription": "Seleziona tutte le righe e colonne della griglia.",
+  "commandCopyCellsTitle": "Copia celle",
+  "commandCopyCellsDescription": "Copia le celle selezionate, separate da tabulazioni.",
+  "commandEditCellTitle": "Modifica cella",
+  "commandEditCellDescription": "Apre l’editor sulla cella attiva.",
   "consoleOutputTab": "Output del database",
   "consoleHistoryTab": "Cronologia",
   "historyScopeTab": "Questa scheda",
@@ -401,5 +407,7 @@
   "hintNoDefault": "nessun valore predefinito",
   "hintNoPassword": "nessuna password",
   "hintEmptyString": "stringa vuota",
-  "structureSearchHint": "Cerca nella struttura"
+  "structureSearchHint": "Cerca nella struttura",
+  "gridSemanticsLabel": "Righe: {rows}, colonne: {columns}",
+  "gridCellSemantics": "Riga {row}, {column}: {value}"
 }

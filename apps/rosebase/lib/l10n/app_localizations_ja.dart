@@ -998,6 +998,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commandRevertChangesDescription => 'テーブルの保留中の変更を破棄します。';
 
   @override
+  String get commandSelectAllCellsTitle => 'すべてのセルを選択';
+
+  @override
+  String get commandSelectAllCellsDescription => 'グリッドのすべての行と列を選択します。';
+
+  @override
+  String get commandCopyCellsTitle => 'セルをコピー';
+
+  @override
+  String get commandCopyCellsDescription => '選択したセルをタブ区切りでコピーします。';
+
+  @override
+  String get commandEditCellTitle => 'セルを編集';
+
+  @override
+  String get commandEditCellDescription => 'フォーカスのあるセルでエディターを開きます。';
+
+  @override
   String get consoleOutputTab => 'データベース出力';
 
   @override
@@ -1366,4 +1384,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get structureSearchHint => '構造を検索';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return '行: $rows、列: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return '$row 行目、$column: $value';
+  }
 }

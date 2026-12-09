@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Записує NULL у вибрані клітинки.",
   "commandRevertChangesTitle": "Скасувати зміни",
   "commandRevertChangesDescription": "Відкидає незбережені зміни таблиці.",
+  "commandSelectAllCellsTitle": "Виділити всі клітинки",
+  "commandSelectAllCellsDescription": "Виділяє всі рядки й стовпці таблиці.",
+  "commandCopyCellsTitle": "Копіювати клітинки",
+  "commandCopyCellsDescription": "Копіює виділені клітинки, розділяючи їх табуляцією.",
+  "commandEditCellTitle": "Редагувати клітинку",
+  "commandEditCellDescription": "Відкриває редактор у поточній клітинці.",
   "consoleOutputTab": "Вивід бази даних",
   "consoleHistoryTab": "Історія",
   "historyScopeTab": "Ця вкладка",
@@ -401,5 +407,7 @@
   "hintNoDefault": "немає типового значення",
   "hintNoPassword": "без пароля",
   "hintEmptyString": "порожній рядок",
-  "structureSearchHint": "Пошук у структурі"
+  "structureSearchHint": "Пошук у структурі",
+  "gridSemanticsLabel": "Рядків: {rows}, стовпців: {columns}",
+  "gridCellSemantics": "Рядок {row}, {column}: {value}"
 }

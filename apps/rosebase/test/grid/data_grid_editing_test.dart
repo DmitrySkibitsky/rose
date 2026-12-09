@@ -6,6 +6,7 @@ import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_edits.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/grid_style.dart';
+import 'package:rosebase/state/keymap.dart';
 
 import '../support/grid.dart';
 
@@ -23,6 +24,8 @@ EditedTable people() {
     ..addText('x');
   return EditedTable(b.build(), TableEdits());
 }
+
+final gridShortcuts = defaultKeymap.shortcutsOf(DbScope.grid);
 
 void main() {
   late EditedTable table;
@@ -42,6 +45,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => DataGrid(
               data: table,
+              shortcuts: gridShortcuts,
               cellChange: table.changeAt,
               dataRevision: revision,
               canEditCell: canEditCell,

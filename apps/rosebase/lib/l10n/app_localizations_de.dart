@@ -1044,6 +1044,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verwirft die ausstehenden Änderungen der Tabelle.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Alle Zellen auswählen';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Wählt alle Zeilen und Spalten des Rasters aus.';
+
+  @override
+  String get commandCopyCellsTitle => 'Zellen kopieren';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Kopiert die ausgewählten Zellen, durch Tabulatoren getrennt.';
+
+  @override
+  String get commandEditCellTitle => 'Zelle bearbeiten';
+
+  @override
+  String get commandEditCellDescription =>
+      'Öffnet den Editor für die fokussierte Zelle.';
+
+  @override
   String get consoleOutputTab => 'Datenbankausgabe';
 
   @override
@@ -1419,4 +1440,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Struktur durchsuchen';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Zeilen: $rows, Spalten: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Zeile $row, $column: $value';
+  }
 }

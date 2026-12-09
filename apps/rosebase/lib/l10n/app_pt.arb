@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Define as células selecionadas como NULL.",
   "commandRevertChangesTitle": "Reverter alterações",
   "commandRevertChangesDescription": "Descarta as alterações pendentes da tabela.",
+  "commandSelectAllCellsTitle": "Selecionar todas as células",
+  "commandSelectAllCellsDescription": "Seleciona todas as linhas e colunas da grade.",
+  "commandCopyCellsTitle": "Copiar células",
+  "commandCopyCellsDescription": "Copia as células selecionadas, separadas por tabulações.",
+  "commandEditCellTitle": "Editar célula",
+  "commandEditCellDescription": "Abre o editor na célula em foco.",
   "consoleOutputTab": "Saída do banco de dados",
   "consoleHistoryTab": "Histórico",
   "historyScopeTab": "Esta aba",
@@ -401,5 +407,7 @@
   "hintNoDefault": "sem valor padrão",
   "hintNoPassword": "sem senha",
   "hintEmptyString": "string vazia",
-  "structureSearchHint": "Pesquisar na estrutura"
+  "structureSearchHint": "Pesquisar na estrutura",
+  "gridSemanticsLabel": "Linhas: {rows}, colunas: {columns}",
+  "gridCellSemantics": "Linha {row}, {column}: {value}"
 }

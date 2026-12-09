@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/context_menu.dart';
 import 'package:rose_ui/gliding_scroll.dart';
 
 import '../core/sorting.dart';
@@ -16,6 +17,7 @@ import '../l10n/l10n.dart';
 import 'column_fitting.dart';
 import 'column_layout.dart';
 import 'grid_paint_stats.dart';
+import 'grid_intents.dart';
 import 'grid_selection.dart';
 import 'grid_style.dart';
 import 'move_flash.dart';
@@ -45,6 +47,7 @@ class DataGrid extends StatefulWidget {
     this.onSelectionChanged,
     this.onCopy,
     this.onOpenValue,
+    this.shortcuts = const {},
     this.textMode = GridTextMode.atlas,
     this.fontSize = 13,
     this.fontFamily,
@@ -79,6 +82,11 @@ class DataGrid extends StatefulWidget {
 
   /// Shift+Enter: show the current cell's value in full.
   final VoidCallback? onOpenValue;
+
+  /// The keys of the grid's commands ([EditCellIntent], select all and
+  /// copy), from the app's keymap. Select all and copy also
+  /// take the platform's text editing keys.
+  final Map<ShortcutActivator, Intent> shortcuts;
   final GridTextMode textMode;
 
   /// Cell text size and row height, in logical pixels.
@@ -776,6 +784,41 @@ class DataGridState extends State<DataGrid>
   // ---------------------------------------------------------------------------
   // Keyboard
 
+  String? _describe(BuildContext context, CellPosition? cell) {
+    if (cell == null || cell.row >= _rowCount || cell.column >= _columnCount) {
+      return null;
+    }
+    final data = widget.data;
+    return context.l10n.gridCellSemantics(
+      widget.firstRowNumber + cell.row,
+      data.columns[cell.column].name,
+      data.isNull(cell.row, cell.column)
+          ? 'NULL'
+          : data.format(cell.row, cell.column),
+    );
+  }
+
+  void _whenRows(VoidCallback action) {
+    if (_rowCount > 0 && _columnCount > 0) action();
+  }
+
+  /// Opens the focused column's menu under its header, where a secondary
+  /// click on the header would.
+  void _showColumnMenu() {
+    final menu = widget.onColumnMenu;
+    final render = _renderGrid;
+    final column = _selection.value?.focus.column;
+    if (menu == null || render == null || column == null) return;
+    _selectColumnFor(column);
+    _ensureVisible((row: _selection.value!.focus.row, column: column));
+    final layout = render.columnLayout;
+    final left =
+        render.gutterWidth +
+        layout.startOf(column) -
+        (column < render.pinnedColumns ? 0 : render.horizontalOffset.pixels);
+    menu(column, render.localToGlobal(Offset(left, render.style.headerHeight)));
+  }
+
   void _selectAll() {
     if (_rowCount == 0 || _columnCount == 0) return;
     final focus = _selection.value?.focus ?? (row: 0, column: 0);
@@ -799,27 +842,20 @@ class DataGridState extends State<DataGrid>
     final shift = keyboard.isShiftPressed;
     final key = event.logicalKey;
 
-    if (ctrl && key == LogicalKeyboardKey.keyA) {
-      _selectAll();
-      return KeyEventResult.handled;
-    }
+    // Commands (select all, copy, editing with F2) come as intents from the
+    // shortcuts above. Enter and typing edit like a spreadsheet's, and
+    // Shift+Enter shows the value: Shift with a key that types is no
+    // shortcut the keymap takes.
     if (shift &&
         key == LogicalKeyboardKey.enter &&
         widget.onOpenValue != null) {
       widget.onOpenValue!();
       return KeyEventResult.handled;
     }
-    if (ctrl &&
-        (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.insert)) {
-      _copySelection();
-      return KeyEventResult.handled;
-    }
     if (widget.onEditCell != null && !ctrl && !keyboard.isAltPressed) {
       final cell = _selection.value?.focus;
       final character = event.character;
-      if (cell != null &&
-          !shift &&
-          (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.f2)) {
+      if (cell != null && !shift && key == LogicalKeyboardKey.enter) {
         edit(cell);
         return KeyEventResult.handled;
       }
@@ -1119,85 +1155,120 @@ class DataGridState extends State<DataGrid>
 
   Widget _grid(BuildContext context, GridStyle style) {
     final media = MediaQuery.of(context);
-    return Focus(
-      focusNode: _focusNode,
-      onKeyEvent: _handleKey,
-      child: ScrollConfiguration(
-        // Scrollbars are added explicitly below, one per axis.
-        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-        // A scrollbar's track starts after the media padding: here past the
-        // header and the gutter, so it spans the body
-        // (`RenderDataGrid.performLayout`).
-        child: MediaQuery(
-          data: media.copyWith(
-            padding: EdgeInsets.only(
-              top: style.headerHeight,
-              left: _gutterWidth(style),
-            ),
+    return Shortcuts(
+      shortcuts: widget.shortcuts,
+      child: Actions(
+        actions: {
+          SelectAllTextIntent: CallbackAction<SelectAllTextIntent>(
+            onInvoke: (_) => _whenRows(_selectAll),
           ),
-          child: Scrollbar(
-            controller: _vertical,
-            thumbVisibility: true,
-            notificationPredicate: (n) => n.metrics.axis == Axis.vertical,
-            child: Scrollbar(
-              controller: _horizontal,
-              thumbVisibility: true,
-              notificationPredicate: (n) => n.metrics.axis == Axis.horizontal,
+          CopySelectionTextIntent: CallbackAction<CopySelectionTextIntent>(
+            onInvoke: (_) => _whenRows(_copySelection),
+          ),
+          EditCellIntent: CallbackAction<EditCellIntent>(
+            onInvoke: (_) {
+              final cell = _selection.value?.focus;
+              if (cell != null && widget.onEditCell != null) edit(cell);
+              return null;
+            },
+          ),
+          ShowContextMenuIntent: CallbackAction<ShowContextMenuIntent>(
+            onInvoke: (_) => _showColumnMenu(),
+          ),
+        },
+        child: ValueListenableBuilder(
+          valueListenable: _selection,
+          // The grid paints its text: a screen reader learns of it here.
+          builder: (context, selection, child) => Semantics(
+            container: true,
+            label: context.l10n.gridSemanticsLabel(_rowCount, _columnCount),
+            value: _describe(context, selection?.focus),
+            child: child,
+          ),
+          child: Focus(
+            focusNode: _focusNode,
+            onKeyEvent: _handleKey,
+            child: ScrollConfiguration(
+              // Scrollbars are added explicitly below, one per axis.
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              // A scrollbar's track starts after the media padding: here past the
+              // header and the gutter, so it spans the body
+              // (`RenderDataGrid.performLayout`).
               child: MediaQuery(
-                data: media,
-                child: TwoDimensionalScrollable(
-                  verticalDetails: ScrollableDetails.vertical(
-                    controller: _vertical,
+                data: media.copyWith(
+                  padding: EdgeInsets.only(
+                    top: style.headerHeight,
+                    left: _gutterWidth(style),
                   ),
-                  horizontalDetails: ScrollableDetails.horizontal(
+                ),
+                child: Scrollbar(
+                  controller: _vertical,
+                  thumbVisibility: true,
+                  notificationPredicate: (n) => n.metrics.axis == Axis.vertical,
+                  child: Scrollbar(
                     controller: _horizontal,
-                  ),
-                  diagonalDragBehavior: DiagonalDragBehavior.free,
-                  viewportBuilder: (context, verticalOffset, horizontalOffset) {
-                    return ValueListenableBuilder(
-                      valueListenable: _hover,
-                      builder: (context, hover, child) => MouseRegion(
-                        cursor: hover == _Hover.edge || _isResizing
-                            ? SystemMouseCursors.resizeColumn
-                            : hover == _Hover.sort
-                            ? SystemMouseCursors.click
-                            : MouseCursor.defer,
-                        onHover: _handleHover,
-                        onExit: (_) => _hover.value = _Hover.none,
-                        child: child,
-                      ),
-                      child: Listener(
-                        onPointerDown: _handlePointerDown,
-                        onPointerMove: _handlePointerMove,
-                        onPointerUp: _endDrag,
-                        onPointerCancel: _endDrag,
-                        child: _DataGridViewport(
-                          key: _viewportKey,
-                          data: widget.data,
-                          rowCount: widget.data.rowCount,
-                          firstRowNumber: widget.firstRowNumber,
-                          layout: _layout,
-                          style: style,
-                          verticalOffset: verticalOffset,
-                          horizontalOffset: horizontalOffset,
-                          selection: _selection,
-                          columnFlash: _columnFlash,
-                          devicePixelRatio: MediaQuery.devicePixelRatioOf(
-                            context,
-                          ),
-                          textMode: widget.textMode,
-                          stats: widget.stats,
-                          cellChange: widget.cellChange,
-                          dataRevision: widget.dataRevision,
-                          columnSorts: widget.columnSorts,
-                          pinnedColumns: widget.pinnedColumns,
-                          rowHeaders: widget.rowHeaders,
-                          rowHeaderWidth: _gutterWidth(style),
-                          rowSorts: widget.rowSorts,
+                    thumbVisibility: true,
+                    notificationPredicate: (n) =>
+                        n.metrics.axis == Axis.horizontal,
+                    child: MediaQuery(
+                      data: media,
+                      child: TwoDimensionalScrollable(
+                        verticalDetails: ScrollableDetails.vertical(
+                          controller: _vertical,
                         ),
+                        horizontalDetails: ScrollableDetails.horizontal(
+                          controller: _horizontal,
+                        ),
+                        diagonalDragBehavior: DiagonalDragBehavior.free,
+                        viewportBuilder:
+                            (context, verticalOffset, horizontalOffset) {
+                              return ValueListenableBuilder(
+                                valueListenable: _hover,
+                                builder: (context, hover, child) => MouseRegion(
+                                  cursor: hover == _Hover.edge || _isResizing
+                                      ? SystemMouseCursors.resizeColumn
+                                      : hover == _Hover.sort
+                                      ? SystemMouseCursors.click
+                                      : MouseCursor.defer,
+                                  onHover: _handleHover,
+                                  onExit: (_) => _hover.value = _Hover.none,
+                                  child: child,
+                                ),
+                                child: Listener(
+                                  onPointerDown: _handlePointerDown,
+                                  onPointerMove: _handlePointerMove,
+                                  onPointerUp: _endDrag,
+                                  onPointerCancel: _endDrag,
+                                  child: _DataGridViewport(
+                                    key: _viewportKey,
+                                    data: widget.data,
+                                    rowCount: widget.data.rowCount,
+                                    firstRowNumber: widget.firstRowNumber,
+                                    layout: _layout,
+                                    style: style,
+                                    verticalOffset: verticalOffset,
+                                    horizontalOffset: horizontalOffset,
+                                    selection: _selection,
+                                    columnFlash: _columnFlash,
+                                    devicePixelRatio:
+                                        MediaQuery.devicePixelRatioOf(context),
+                                    textMode: widget.textMode,
+                                    stats: widget.stats,
+                                    cellChange: widget.cellChange,
+                                    dataRevision: widget.dataRevision,
+                                    columnSorts: widget.columnSorts,
+                                    pinnedColumns: widget.pinnedColumns,
+                                    rowHeaders: widget.rowHeaders,
+                                    rowHeaderWidth: _gutterWidth(style),
+                                    rowSorts: widget.rowSorts,
+                                  ),
+                                ),
+                              );
+                            },
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ),

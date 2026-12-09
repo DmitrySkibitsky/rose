@@ -1828,6 +1828,42 @@ abstract class AppLocalizations {
   /// **'Drops the pending changes of the table.'**
   String get commandRevertChangesDescription;
 
+  /// No description provided for @commandSelectAllCellsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all cells'**
+  String get commandSelectAllCellsTitle;
+
+  /// No description provided for @commandSelectAllCellsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Selects every row and column of the grid.'**
+  String get commandSelectAllCellsDescription;
+
+  /// No description provided for @commandCopyCellsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy cells'**
+  String get commandCopyCellsTitle;
+
+  /// No description provided for @commandCopyCellsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the selected cells, tab-separated.'**
+  String get commandCopyCellsDescription;
+
+  /// No description provided for @commandEditCellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit cell'**
+  String get commandEditCellTitle;
+
+  /// No description provided for @commandEditCellDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the editor on the focused cell.'**
+  String get commandEditCellDescription;
+
   /// The tab under a console's editor that shows the result of its query.
   ///
   /// In en, this message translates to:
@@ -2535,6 +2571,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search structure'**
   String get structureSearchHint;
+
+  /// What a screen reader says of a grid of rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows: {rows}, columns: {columns}'**
+  String gridSemanticsLabel(int rows, int columns);
+
+  /// What a screen reader says of the focused cell of a grid: its row number, its column's name and its value.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, {column}: {value}'**
+  String gridCellSemantics(int row, String column, String value);
 }
 
 class _AppLocalizationsDelegate

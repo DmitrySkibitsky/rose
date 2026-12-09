@@ -1030,6 +1030,27 @@ class AppLocalizationsTr extends AppLocalizations {
       'Tablonun bekleyen değişikliklerini atar.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Tüm hücreleri seç';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Tablonun tüm satır ve sütunlarını seçer.';
+
+  @override
+  String get commandCopyCellsTitle => 'Hücreleri kopyala';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Seçili hücreleri sekmeyle ayırarak kopyalar.';
+
+  @override
+  String get commandEditCellTitle => 'Hücreyi düzenle';
+
+  @override
+  String get commandEditCellDescription =>
+      'Odaktaki hücrede düzenleyiciyi açar.';
+
+  @override
   String get consoleOutputTab => 'Veritabanı çıktısı';
 
   @override
@@ -1405,4 +1426,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Yapıda ara';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Satır: $rows, sütun: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Satır $row, $column: $value';
+  }
 }
