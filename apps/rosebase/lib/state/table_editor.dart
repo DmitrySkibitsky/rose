@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/table_data.dart';
 import '../core/table_edits.dart';
 import '../core/temporal.dart';
+import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/edit_statements.dart';
 import '../drivers/schema.dart';
@@ -13,7 +14,7 @@ import 'tab_lifetime.dart';
 /// A table tab whose rows can be edited.
 typedef TableEditorKey = ({
   String tabId,
-  String profileId,
+  ProfileId profileId,
   String? schema,
   String table,
 });

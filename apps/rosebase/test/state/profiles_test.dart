@@ -62,7 +62,7 @@ void main() {
 
   test('a server profile keeps its password in the keyring only', () async {
     const pg = ConnectionProfile(
-      id: 'pg:1',
+      id: ProfileId('pg:1'),
       name: 'prod',
       driver: .postgres,
       host: 'localhost',

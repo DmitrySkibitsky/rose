@@ -88,7 +88,7 @@ void main() {
     testDesktop('a saved data source can be named on start', (tester) async {
       db.saveProfile(
         const ConnectionProfile(
-          id: 'pg:1',
+          id: ProfileId('pg:1'),
           name: 'prod',
           driver: .postgres,
           host: 'h',

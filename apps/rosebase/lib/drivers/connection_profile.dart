@@ -88,10 +88,15 @@ enum SslMode(final String label) {
   verifyFull('verify-full'),
 }
 
+/// A data source's id, `<driver's prefix>:<rest>` (`DriverKind.idPrefix`):
+/// a type of its own, so that a tab's id cannot pass for one. It reads as
+/// the text it is stored as.
+extension type const ProfileId(String value) implements String {}
+
 /// What to connect to and how: a saved data source. The password is not
 /// part of it; it lives in the keyring under [passwordKey].
 class const ConnectionProfile({
-  required final String id,
+  required final ProfileId id,
   required final String name,
   required final DriverKind driver,
 
@@ -118,8 +123,8 @@ class const ConnectionProfile({
   final DateTime? lastUsed,
 }) {
   /// A profile for a SQLite file, named after it.
-  factory sqliteFile(String path, {String? id}) => ConnectionProfile(
-    id: id ?? '${DriverKind.sqlite.idPrefix}:$path',
+  factory sqliteFile(String path, {ProfileId? id}) => ConnectionProfile(
+    id: id ?? ProfileId('${DriverKind.sqlite.idPrefix}:$path'),
     name: p.basename(path),
     driver: .sqlite,
     path: path,

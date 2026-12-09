@@ -1389,7 +1389,7 @@ void main() {
 
     group('shown schemas', () {
       const mariadb = ConnectionProfile(
-        id: 'mariadb:1',
+        id: ProfileId('mariadb:1'),
         name: 'shop server',
         driver: .mariadb,
         host: 'db.local',
@@ -1569,7 +1569,7 @@ void main() {
       ) async {
         db.saveProfile(
           const ConnectionProfile(
-            id: 'mariadb:2',
+            id: ProfileId('mariadb:2'),
             name: 'any',
             driver: .mariadb,
             host: 'db.local',

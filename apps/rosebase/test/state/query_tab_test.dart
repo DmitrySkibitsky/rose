@@ -406,7 +406,7 @@ void main() {
 
   group('the schema of a console', () {
     const server = ConnectionProfile(
-      id: 'mariadb:1',
+      id: ProfileId('mariadb:1'),
       name: 'server',
       driver: .mariadb,
       host: 'localhost',

@@ -3,13 +3,13 @@ import 'package:rosebase/drivers/connection_profile.dart';
 
 void main() {
   const mariadb = ConnectionProfile(
-    id: 'm',
+    id: ProfileId('m'),
     name: 'm',
     driver: .mariadb,
     database: 'shop',
   );
   const pg = ConnectionProfile(
-    id: 'p',
+    id: ProfileId('p'),
     name: 'p',
     driver: .postgres,
     database: 'shop',

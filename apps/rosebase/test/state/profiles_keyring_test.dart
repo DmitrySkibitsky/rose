@@ -16,7 +16,7 @@ void main() {
   late _MockSecretStore secrets;
   late ProviderContainer container;
   const server = ConnectionProfile(
-    id: 'pg:shop',
+    id: ProfileId('pg:shop'),
     name: 'shop',
     driver: .postgres,
     host: 'localhost',

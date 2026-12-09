@@ -41,7 +41,7 @@ void main() {
     final user = uri.userInfo.split(':');
     password = user.length > 1 ? user[1] : '';
     profile = ConnectionProfile(
-      id: 'pg:edit-test',
+      id: ProfileId('pg:edit-test'),
       name: 'edit test',
       driver: .postgres,
       host: uri.host,
