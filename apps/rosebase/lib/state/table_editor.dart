@@ -8,6 +8,7 @@ import '../drivers/edit_statements.dart';
 import '../drivers/schema.dart';
 import 'query_tab.dart';
 import 'schema_providers.dart';
+import 'tab_lifetime.dart';
 
 /// A table tab whose rows can be edited.
 typedef TableEditorKey = ({
@@ -89,12 +90,10 @@ class TableEditorState {
 
 /// Pending changes of a table tab and writing them to the database
 /// through the tab's connection.
-final tableEditorProvider =
-    NotifierProvider.family<
-      TableEditorNotifier,
-      TableEditorState,
-      TableEditorKey
-    >(TableEditorNotifier.new);
+final tableEditorProvider = NotifierProvider.autoDispose
+    .family<TableEditorNotifier, TableEditorState, TableEditorKey>(
+      TableEditorNotifier.new,
+    );
 
 class TableEditorNotifier extends Notifier<TableEditorState> {
   TableEditorNotifier(this.key);
@@ -110,6 +109,7 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
 
   @override
   TableEditorState build() {
+    ref.keepWhileTabOpen(key.tabId);
     final tableProvider = queryTabProvider(key.tabId).select((s) => s.table);
     final detailsProvider = tableDetailsProvider((
       profileId: key.profileId,

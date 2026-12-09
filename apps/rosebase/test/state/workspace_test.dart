@@ -4,6 +4,8 @@ import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/query_tab.dart';
+import 'package:rosebase/state/schema_providers.dart';
+import 'package:rosebase/state/table_editor.dart';
 import 'package:rosebase/state/workspace.dart';
 import 'package:rosebase/storage/app_database.dart';
 
@@ -132,6 +134,48 @@ void main() {
     final id = panelQueryTabId('tab-3', TableConsole.changes);
     expect(historyTabOf(id), 'tab-3');
     expect(historyTabOf('tab-3'), 'tab-3');
+  });
+
+  test('closing a table tab lets go of its editor and connection', () async {
+    final tab = workspace().openTable(shop, 'orders');
+    final key = (
+      tabId: tab.id,
+      profileId: shop.id,
+      schema: null,
+      table: 'orders',
+    );
+    final details = tableDetailsProvider((
+      profileId: shop.id,
+      schema: null,
+      table: 'orders',
+    ));
+    // A hidden tab's view watches nothing: what it holds must stay.
+    container.listen(tableEditorProvider(key), (_, _) {}).close();
+    await container.pump();
+    expect(container.read(tableEditorProvider(key).exists), isTrue);
+    expect(container.read(details.exists), isTrue);
+
+    workspace().close(tab.id);
+    await container.pump();
+    expect(container.read(tableEditorProvider(key).exists), isFalse);
+    expect(container.read(queryTabProvider(tab.id).exists), isFalse);
+    expect(container.read(details.exists), isFalse);
+    expect(container.read(schemaConnectionProvider(shop.id).exists), isFalse);
+  });
+
+  test('closing a tab drops the requests and edits waiting for it', () async {
+    final console = workspace().openConsole(shop);
+    container.read(consoleAppendsProvider(console.id).notifier).append('x');
+    container
+        .read(structureRequestsProvider(console.id).notifier)
+        .add(const RenameStructureItem(null));
+    workspace().close(console.id);
+    await container.pump();
+    expect(container.read(consoleAppendsProvider(console.id).exists), isFalse);
+    expect(
+      container.read(structureRequestsProvider(console.id).exists),
+      isFalse,
+    );
   });
 
   test('closing the active tab activates its left neighbour', () {
