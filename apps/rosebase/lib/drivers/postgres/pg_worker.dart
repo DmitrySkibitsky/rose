@@ -182,6 +182,8 @@ class _PgWorker {
     _cancelled = false;
     try {
       await _execute(id, sql, fetchLimit);
+    } on Object catch (e) {
+      replies.send(FailedReply.unexpected(id, e));
     } finally {
       current = -1;
       _running = false;

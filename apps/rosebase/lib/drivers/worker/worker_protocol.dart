@@ -120,6 +120,11 @@ final class FinishedReply extends QueryReply {
 final class FailedReply extends QueryReply {
   const FailedReply(super.id, this.error);
 
+  /// [error] got past the driver's own handling: it ends the query, but
+  /// the worker and its connection stay.
+  FailedReply.unexpected(int id, Object error)
+    : this(id, error is SqlError ? error : SqlError('$error'));
+
   final SqlError error;
 }
 
