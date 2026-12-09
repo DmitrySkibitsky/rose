@@ -61,6 +61,7 @@ class TreeView extends StatefulWidget {
 
 class TreeViewState extends State<TreeView> {
   ({String key, Duration time})? _lastDown;
+  bool _arrowDown = false;
 
   /// [TreeView.selected], ahead of it between a selection and the build
   /// that passes it back: keys pressed in a row each move from the last.
@@ -153,7 +154,12 @@ class TreeViewState extends State<TreeView> {
     switch (event.buttons) {
       case kPrimaryButton:
         final last = _lastDown;
-        if (last != null &&
+        if (_arrowDown) {
+          // The arrow toggles the node itself: a second click on it is not
+          // a double click on the row.
+          _arrowDown = false;
+          _lastDown = null;
+        } else if (last != null &&
             last.key == row.nodeKey &&
             event.timeStamp - last.time < kDoubleTapTimeout) {
           _lastDown = null;
@@ -471,6 +477,7 @@ class TreeViewState extends State<TreeView> {
                   focused: _focus.hasFocus,
                   query: _query,
                   onPress: _press,
+                  onArrowPress: () => _arrowDown = true,
                   onToggle: _toggle,
                   child: LayoutBuilder(
                     // The scrollbar over the stuck rows, not under them
@@ -619,6 +626,7 @@ class _TreeScope extends InheritedWidget {
     required this.focused,
     required this.query,
     required this.onPress,
+    required this.onArrowPress,
     required this.onToggle,
     required super.child,
   });
@@ -629,6 +637,9 @@ class _TreeScope extends InheritedWidget {
   /// The search typed into the tree; matching letters are highlighted.
   final String query;
   final void Function(TreeNode row, PointerDownEvent event) onPress;
+
+  /// A press on a node's arrow, which reaches [onPress] next.
+  final VoidCallback onArrowPress;
   final void Function(TreeNode row) onToggle;
 
   static _TreeScope of(BuildContext context) =>
@@ -760,11 +771,16 @@ class TreeNode extends TreeLine {
                   width: 20,
                   child: expanded == null
                       ? null
-                      : GestureDetector(
-                          onTap: () => scope.onToggle(this),
-                          child: Icon(
-                            expanded ? Icons.expand_more : Icons.chevron_right,
-                            size: 16,
+                      : Listener(
+                          onPointerDown: (_) => scope.onArrowPress(),
+                          child: GestureDetector(
+                            onTap: () => scope.onToggle(this),
+                            child: Icon(
+                              expanded
+                                  ? Icons.expand_more
+                                  : Icons.chevron_right,
+                              size: 16,
+                            ),
                           ),
                         ),
                 ),
