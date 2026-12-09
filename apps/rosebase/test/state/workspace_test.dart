@@ -113,7 +113,7 @@ void main() {
       ));
       expect(again.title, 'people');
       expect(state().activeId, first.id);
-      expect(container.read(consoleAppendsProvider(first.id)), [
+      expect(container.read(consoleInboxProvider(first.id)).waiting, [
         (sql: 'SELECT 1', replace: false),
         (sql: 'SELECT 2', replace: false),
       ]);
@@ -165,13 +165,13 @@ void main() {
 
   test('closing a tab drops the requests and edits waiting for it', () async {
     final console = workspace().openConsole(shop);
-    container.read(consoleAppendsProvider(console.id).notifier).append('x');
+    container.read(consoleInboxProvider(console.id)).append('x');
     container
         .read(structureRequestsProvider(console.id).notifier)
         .add(const RenameStructureItem(null));
     workspace().close(console.id);
     await container.pump();
-    expect(container.read(consoleAppendsProvider(console.id).exists), isFalse);
+    expect(container.read(consoleInboxProvider(console.id).exists), isFalse);
     expect(
       container.read(structureRequestsProvider(console.id).exists),
       isFalse,

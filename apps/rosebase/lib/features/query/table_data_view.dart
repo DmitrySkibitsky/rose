@@ -173,10 +173,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     if (script == _changesScript) return;
     _changesScript = script;
     ref
-        .read(
-          consoleAppendsProvider(panelQueryTabId(widget.tab.id, .changes))
-              .notifier,
-        )
+        .read(consoleInboxProvider(panelQueryTabId(widget.tab.id, .changes)))
         .replace(script);
   }
 
@@ -503,53 +500,60 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     onModifyColumn: _isTable() ? _modifyColumn : null,
     toolbar: (controls) {
       _controls = controls;
-      final query = ref.watch(queryTabProvider(widget.tab.id));
-      return Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          RowsToolbar(
-            query: query,
-            page: (
-              offset: query.page?.offset ?? 0,
-              size: query.page?.size,
-              shown: query.table?.rowCount ?? 0,
-              hasNext: query.hasNextPage,
-              atLeast: (query.page?.offset ?? 0) + query.rowsFetched,
-            ),
-            controls: controls,
-            total: _total,
-            counting: _counting,
-            refreshEvery: _refreshEvery,
-            onPageSize: _setPageSize,
-            onPage: _showPage,
-            onLastPage: _lastPage,
-            onCount: _countRows,
-            onReload: _reload,
-            reloadCommand: DbCommand.runQuery,
-            onAutoRefresh: _autoRefresh,
-            onStop: _query.cancel,
-            onExport: _export,
-            onHistory: _openHistory,
-            editing: RowsEditing(
-              state: ref.watch(tableEditorProvider(_editorKey)),
-              onRevert: _editor.revert,
-              onSubmit: _editor.submit,
-              onMode: _editor.setMode,
-              onFinish: _editor.finishTransaction,
-              onPreview: _previewChanges,
-              onDdl: () => _showPanel(.ddl),
-              onImport: _import,
-            ),
-          ),
-          const Divider(height: 1),
-          FilterBar(
-            where: _where,
-            orderBy: _orderBy,
-            columns: columns,
-            insertText: _typedColumn,
-            onApply: () => _reload(offset: 0),
-          ),
-        ],
+      // Its own consumer: the toolbar is built inside the result panel's
+      // build, and a watch through this state's ref there would rebuild
+      // the whole tab.
+      return Consumer(
+        builder: (context, ref, _) {
+          final query = ref.watch(queryTabProvider(widget.tab.id));
+          return Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              RowsToolbar(
+                query: query,
+                page: (
+                  offset: query.page?.offset ?? 0,
+                  size: query.page?.size,
+                  shown: query.table?.rowCount ?? 0,
+                  hasNext: query.hasNextPage,
+                  atLeast: (query.page?.offset ?? 0) + query.rowsFetched,
+                ),
+                controls: controls,
+                total: _total,
+                counting: _counting,
+                refreshEvery: _refreshEvery,
+                onPageSize: _setPageSize,
+                onPage: _showPage,
+                onLastPage: _lastPage,
+                onCount: _countRows,
+                onReload: _reload,
+                reloadCommand: DbCommand.runQuery,
+                onAutoRefresh: _autoRefresh,
+                onStop: _query.cancel,
+                onExport: _export,
+                onHistory: _openHistory,
+                editing: RowsEditing(
+                  state: ref.watch(tableEditorProvider(_editorKey)),
+                  onRevert: _editor.revert,
+                  onSubmit: _editor.submit,
+                  onMode: _editor.setMode,
+                  onFinish: _editor.finishTransaction,
+                  onPreview: _previewChanges,
+                  onDdl: () => _showPanel(.ddl),
+                  onImport: _import,
+                ),
+              ),
+              const Divider(height: 1),
+              FilterBar(
+                where: _where,
+                orderBy: _orderBy,
+                columns: columns,
+                insertText: _typedColumn,
+                onApply: () => _reload(offset: 0),
+              ),
+            ],
+          );
+        },
       );
     },
   );

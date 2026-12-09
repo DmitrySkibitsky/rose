@@ -169,27 +169,47 @@ final class const SettingsTab({required super.id}) extends WorkspaceTab;
 /// text.
 typedef ConsoleEdit = ({String sql, bool replace});
 
-/// Edits waiting for a console's editor, by console id; the console takes
-/// them as soon as it is built.
-final consoleAppendsProvider = NotifierProvider.autoDispose
-    .family<ConsoleAppends, List<ConsoleEdit>, String>(ConsoleAppends.new);
+/// Edits for a console's editor, by console id: they reach the console
+/// that reads them at once, and wait for one while none does (a tab not
+/// shown yet has no editor).
+final consoleInboxProvider = Provider.autoDispose.family<ConsoleInbox, String>((
+  ref,
+  tabId,
+) {
+  ref.keepWhileTabOpen(tabId);
+  return ConsoleInbox();
+});
 
-class ConsoleAppends(final String tabId) extends Notifier<List<ConsoleEdit>> {
-  @override
-  List<ConsoleEdit> build() {
-    ref.keepWhileTabOpen(tabId);
-    return const [];
+final class ConsoleInbox() {
+  final _waiting = <ConsoleEdit>[];
+  void Function(ConsoleEdit edit)? _reader;
+
+  /// The edits no console has read yet.
+  List<ConsoleEdit> get waiting => List.unmodifiable(_waiting);
+
+  void append(String sql) => _send((sql: sql, replace: false));
+
+  void replace(String sql) => _send((sql: sql, replace: true));
+
+  void _send(ConsoleEdit edit) {
+    if (_reader case final reader?) {
+      reader(edit);
+    } else {
+      _waiting.add(edit);
+    }
   }
 
-  void append(String sql) => state = [...state, (sql: sql, replace: false)];
+  /// Hands [reader] the waiting edits, then every later one until
+  /// [detach].
+  void attach(void Function(ConsoleEdit edit) reader) {
+    _reader = reader;
+    final waiting = [..._waiting];
+    _waiting.clear();
+    waiting.forEach(reader);
+  }
 
-  void replace(String sql) => state = [...state, (sql: sql, replace: true)];
-
-  /// The waiting edits, which are no longer waiting.
-  List<ConsoleEdit> take() {
-    final taken = state;
-    state = const [];
-    return taken;
+  void detach(void Function(ConsoleEdit edit) reader) {
+    if (_reader == reader) _reader = null;
   }
 }
 
@@ -546,7 +566,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     String? schema,
   }) {
     final tab = openTableConsole(profile, table, schema: schema);
-    ref.read(consoleAppendsProvider(tab.id).notifier).append(sql);
+    ref.read(consoleInboxProvider(tab.id)).append(sql);
     return tab;
   }
 

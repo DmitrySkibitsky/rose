@@ -59,7 +59,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   ProviderSubscription<AsyncValue<List<SchemaObject>>>? _tables;
   late final ProviderSubscription<String?> _schemaChoice;
   late final ProviderSubscription<List<String>?> _schemas;
-  late final ProviderSubscription<List<ConsoleEdit>> _appends;
+  late final ConsoleInbox _inbox;
   ProviderSubscription<AsyncValue<String>>? _ddl;
 
   /// The schema the queries run in: a table's console starts in the table's.
@@ -103,15 +103,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         if (_schema != _completion.defaultSchema) _readTables();
       },
     );
-    _appends = ref.listenManual(consoleAppendsProvider(widget.tab.id), (
-      _,
-      waiting,
-    ) {
-      // Taking the text changes the provider: not while the tree builds.
-      if (waiting.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _takeAppends());
-      }
-    }, fireImmediately: true);
+    _inbox = ref.read(consoleInboxProvider(widget.tab.id))..attach(_take);
     _schemas = ref.listenManual(
       visibleSchemasProvider(widget.tab.profile.id),
       (_, schemas) => _completion.schemas = schemas ?? const [],
@@ -178,18 +170,14 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     );
   }
 
-  void _takeAppends() {
-    if (!mounted) return;
-    final notifier = ref.read(consoleAppendsProvider(widget.tab.id).notifier);
-    for (final edit in notifier.take()) {
-      if (edit.replace) {
-        _editor
-          ..selectRange(0, _editor.text.length)
-          ..replaceSelection(edit.sql);
-        _editor.selectRange(0, 0);
-      } else {
-        _append(edit.sql);
-      }
+  void _take(ConsoleEdit edit) {
+    if (edit.replace) {
+      _editor
+        ..selectRange(0, _editor.text.length)
+        ..replaceSelection(edit.sql);
+      _editor.selectRange(0, 0);
+    } else {
+      _append(edit.sql);
     }
   }
 
@@ -256,7 +244,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     _tables?.close();
     _schemaChoice.close();
     _schemas.close();
-    _appends.close();
+    _inbox.detach(_take);
     _completion.dispose();
     _ddl?.close();
     // The write reads the editor, which goes now.
