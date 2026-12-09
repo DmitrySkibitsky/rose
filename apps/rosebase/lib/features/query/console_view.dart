@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rose_shell/split_view.dart';
+import 'package:rose_ui/app_theme.dart';
 import 'package:rose_ui/choice_menu.dart';
 import 'package:rose_ui/controls.dart';
 import 'package:rose_ui/panel.dart';
@@ -394,6 +395,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
     );
     final keymap = ref.watch(keymapProvider);
     final l = context.l10n;
+    final run = StatusColors.from(context).success;
     ref.listen(queryTabProvider(widget.tab.id).select((s) => s.error), (
       _,
       error,
@@ -471,7 +473,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                     keymap.primary(DbCommand.runQuery),
                   ),
                   onPressed: !state.connected || state.isRunning ? null : _run,
-                  icon: Icon(Icons.play_arrow, color: Colors.green.shade600),
+                  color: run,
+                  icon: const Icon(Icons.play_arrow),
                 ),
                 IconButton(
                   iconSize: 18,
@@ -483,7 +486,8 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                   onPressed: !state.connected || state.isRunning
                       ? null
                       : _runAll,
-                  icon: Icon(Icons.fast_forward, color: Colors.green.shade600),
+                  color: run,
+                  icon: const Icon(Icons.fast_forward),
                 ),
                 IconButton(
                   iconSize: 18,

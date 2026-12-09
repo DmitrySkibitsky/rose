@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/app_theme.dart';
 
 import '../core/table_edits.dart';
 
@@ -41,6 +42,7 @@ class GridStyle {
     double? capHeight,
   }) {
     final s = theme.colorScheme;
+    final status = StatusColors.ofTheme(theme);
     return GridStyle(
       fontSize: fontSize,
       fontFamily: fontFamily,
@@ -57,9 +59,9 @@ class GridStyle {
       nullText: s.outline,
       selectionFill: s.primary.withValues(alpha: 0.16),
       selectionBorder: s.primary,
-      modifiedFill: const Color(0x4D3D7DFF),
-      insertedFill: const Color(0x4D2EAA4F),
-      deletedFill: const Color(0x40E5484D),
+      modifiedFill: status.info.withValues(alpha: 0.3),
+      insertedFill: status.success.withValues(alpha: 0.3),
+      deletedFill: status.error.withValues(alpha: 0.25),
     );
   }
 
