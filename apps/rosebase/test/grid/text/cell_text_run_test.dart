@@ -6,7 +6,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late GlyphAtlas atlas;
-  late int style;
+  late GlyphStyle style;
 
   setUp(() {
     atlas = GlyphAtlas(devicePixelRatio: 1);

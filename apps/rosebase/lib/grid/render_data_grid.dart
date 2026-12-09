@@ -1581,9 +1581,9 @@ final class _TextStyles(GridStyle style) {
 /// The glyph atlas and the ids of the grid's text styles in it.
 final class _AtlasText._(
   final GlyphAtlas atlas, {
-  required final int cell,
-  required final int nullText,
-  required final int rowNumber,
+  required final GlyphStyle cell,
+  required final GlyphStyle nullText,
+  required final GlyphStyle rowNumber,
 }) {
   factory(GridStyle style, {required double devicePixelRatio}) {
     final atlas = GlyphAtlas(devicePixelRatio: devicePixelRatio);
