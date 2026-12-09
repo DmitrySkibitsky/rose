@@ -8,123 +8,74 @@ import 'worker_connection.dart';
 
 /// Messages between a [WorkerConnection] (UI isolate) and the worker
 /// isolate that owns the database connection.
-sealed class WorkerCommand {
-  const WorkerCommand();
-}
+sealed class const WorkerCommand();
 
-final class ExecuteCommand extends WorkerCommand {
-  const ExecuteCommand(this.id, this.sql, this.fetchLimit);
+final class const ExecuteCommand(
+  final int id,
+  final String sql,
+  final int fetchLimit,
+) extends WorkerCommand {}
 
-  final int id;
-  final String sql;
-  final int fetchLimit;
-}
-
-final class FetchMoreCommand extends WorkerCommand {
-  const FetchMoreCommand(this.id, this.limit);
-
-  final int id;
-  final int? limit;
-}
+final class const FetchMoreCommand(final int id, final int? limit)
+    extends WorkerCommand {}
 
 /// Stops the running query; the worker also stops a query paused between
 /// chunks. Drivers that can interrupt from the UI isolate do so before
 /// sending this.
-final class CancelCommand extends WorkerCommand {
-  const CancelCommand(this.id);
+final class const CancelCommand(final int id) extends WorkerCommand {}
 
-  final int id;
-}
+final class const CloseCommand() extends WorkerCommand;
 
-final class CloseCommand extends WorkerCommand {
-  const CloseCommand();
-}
+sealed class const WorkerReply();
 
-sealed class WorkerReply {
-  const WorkerReply();
-}
-
-final class OpenedReply extends WorkerReply {
-  const OpenedReply(this.commands, {this.handleAddress = 0});
-
-  final SendPort commands;
+final class const OpenedReply(
+  final SendPort commands, {
 
   /// Address of a native connection handle the UI isolate may use to
   /// interrupt a query (SQLite); 0 if there is none.
-  final int handleAddress;
-}
+  final int handleAddress = 0,
+}) extends WorkerReply {}
 
-final class OpenFailedReply extends WorkerReply {
-  const OpenFailedReply(this.error);
-
-  final SqlError error;
-}
+final class const OpenFailedReply(final SqlError error) extends WorkerReply {}
 
 /// Replies about query [id].
-sealed class QueryReply extends WorkerReply {
-  const QueryReply(this.id);
+sealed class const QueryReply(final int id) extends WorkerReply {}
 
-  final int id;
-}
-
-final class ColumnsReply extends QueryReply {
-  const ColumnsReply(super.id, this.names, [this.kinds]);
-
-  final List<String> names;
+final class const ColumnsReply(
+  super.id,
+  final List<String> names, [
 
   /// See [QueryColumns.kinds].
-  final List<ColumnKind>? kinds;
-}
+  final List<ColumnKind>? kinds,
+]) extends QueryReply {}
 
-final class RowsReply extends QueryReply {
-  const RowsReply(super.id, this.chunk);
+final class const RowsReply(super.id, final EncodedChunk chunk)
+    extends QueryReply {}
 
-  final EncodedChunk chunk;
-}
+final class const PausedReply(super.id, final int rows) extends QueryReply {}
 
-final class PausedReply extends QueryReply {
-  const PausedReply(super.id, this.rows);
+final class const StatementFinishedReply(
+  super.id, {
+  required final int start,
+  required final int end,
+  required final int elapsedMicros,
+}) extends QueryReply {}
 
-  final int rows;
-}
+final class const FinishedReply(
+  super.id, {
+  required final int rows,
+  required final int affectedRows,
+  required final int statements,
+  required final int elapsedMicros,
+  required final bool cancelled,
+}) extends QueryReply {}
 
-final class StatementFinishedReply extends QueryReply {
-  const StatementFinishedReply(
-    super.id, {
-    required this.start,
-    required this.end,
-    required this.elapsedMicros,
-  });
-
-  final int start;
-  final int end;
-  final int elapsedMicros;
-}
-
-final class FinishedReply extends QueryReply {
-  const FinishedReply(
-    super.id, {
-    required this.rows,
-    required this.affectedRows,
-    required this.statements,
-    required this.elapsedMicros,
-    required this.cancelled,
-  });
-
-  final int rows;
-  final int affectedRows;
-  final int statements;
-  final int elapsedMicros;
-  final bool cancelled;
-}
-
-final class FailedReply extends QueryReply {
-  const FailedReply(super.id, this.error);
-
+final class const FailedReply(super.id, final SqlError error)
+    extends QueryReply {
   /// [error] got past the driver's own handling: it ends the query, but
   /// the worker and its connection stay. Logged with [stack], which the
   /// reply cannot carry.
-  factory FailedReply.unexpected(int id, Object error, StackTrace stack) {
+  factory unexpected(int id, Object error, StackTrace stack) {
     if (error is SqlError) return FailedReply(id, error);
     developer.log(
       'query $id failed unexpectedly',
@@ -134,17 +85,12 @@ final class FailedReply extends QueryReply {
     );
     return FailedReply(id, SqlError('$error'));
   }
-
-  final SqlError error;
 }
 
 /// Reports each statement of a script once, as a [StatementFinishedReply]:
 /// when it ends, or at its result's first pause, timed to its first page,
 /// so that a result waiting for more rows already shows how long it took.
-class StatementReporter {
-  StatementReporter(this._replies);
-
-  final SendPort _replies;
+class StatementReporter(final SendPort _replies) {
   final _watch = Stopwatch();
   var _id = 0;
   var _start = 0;

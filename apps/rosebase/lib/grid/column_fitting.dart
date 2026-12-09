@@ -28,8 +28,12 @@ const sortIconGap = 4.0;
 /// order shown beside the icon of one of several sorted columns is not
 /// counted, as columns are not refitted when the sorting changes. Without
 /// [types], headers show their names alone.
-class ColumnFitter {
-  ColumnFitter(GridStyle style, {this.sortIcons = false, this.types = true})
+class ColumnFitter(
+  GridStyle style, {
+  final bool sortIcons = false,
+  final bool types = true,
+}) {
+  this
     : _padding = style.cellPadding,
       _sortIconSpace = sortIconGap + sortIconWidth(style),
       _sortIcon = sortIcons ? sortIconGap + sortIconWidth(style) : 0,
@@ -61,9 +65,6 @@ class ColumnFitter {
 
   /// Rows sampled per column when sizing a whole table.
   static const sampleRows = 200;
-
-  final bool sortIcons;
-  final bool types;
 
   final double _padding;
   final double _sortIconSpace;

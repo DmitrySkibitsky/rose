@@ -8,39 +8,29 @@ import 'sql_completion.dart';
 /// typed: Up and Down choose one, Enter or Tab inserts it, Escape closes
 /// the list. With the list closed, these keys do what they do in a text
 /// field.
-class CompletionField extends StatefulWidget {
-  const CompletionField({
-    super.key,
-    required this.controller,
-    required this.suggest,
-    required this.insertText,
-    this.onSubmitted,
-    this.style,
-    this.decoration,
-  });
-
-  final TextEditingController controller;
+class const CompletionField({
+  super.key,
+  required final TextEditingController controller,
 
   /// Completions for the text up to `caret`, and the offset where the text
   /// they replace starts (it ends at the caret).
-  final ({List<Suggestion> suggestions, int start}) Function(
+  required final ({List<Suggestion> suggestions, int start}) Function(
     String text,
     int caret,
   )
-  suggest;
+  suggest,
 
   /// What a chosen suggestion puts into the text.
-  final String Function(Suggestion suggestion) insertText;
-
-  final ValueChanged<String>? onSubmitted;
-  final TextStyle? style;
-  final InputDecoration? decoration;
-
+  required final String Function(Suggestion suggestion) insertText,
+  final ValueChanged<String>? onSubmitted,
+  final TextStyle? style,
+  final InputDecoration? decoration,
+}) extends StatefulWidget {
   @override
   State<CompletionField> createState() => _CompletionFieldState();
 }
 
-class _CompletionFieldState extends State<CompletionField> {
+class _CompletionFieldState() extends State<CompletionField> {
   final _focus = FocusNode();
   final _link = LayerLink();
   final _popup = OverlayPortalController();
@@ -198,28 +188,18 @@ class _CompletionFieldState extends State<CompletionField> {
   );
 }
 
-class _MoveIntent extends Intent {
-  const _MoveIntent(this.by);
+class const _MoveIntent(final int by) extends Intent {}
 
-  final int by;
-}
+class const _AcceptIntent() extends Intent;
 
-class _AcceptIntent extends Intent {
-  const _AcceptIntent();
-}
-
-class _CloseIntent extends Intent {
-  const _CloseIntent();
-}
+class const _CloseIntent() extends Intent;
 
 /// Handles its key only while the list is open, so that otherwise the key
 /// goes on to the text field and the shortcuts above it.
-class _WhileOpen<T extends Intent> extends Action<T> {
-  _WhileOpen(this._field, this._onInvoke);
-
-  final _CompletionFieldState _field;
-  final void Function(T intent) _onInvoke;
-
+class _WhileOpen<T extends Intent>(
+  final _CompletionFieldState _field,
+  final void Function(T intent) _onInvoke,
+) extends Action<T> {
   @override
   bool isEnabled(T intent) => _field._open;
 

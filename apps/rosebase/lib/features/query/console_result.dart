@@ -31,19 +31,18 @@ import 'rows_toolbar.dart';
 /// `SELECT *` over a join). Filtering, sorting, reloading and counting run
 /// the query again as a derived table, so only a query that reads rows
 /// ([QueryTabState.resultQuery]) has them.
-class ConsoleResult extends ConsumerStatefulWidget {
-  const ConsoleResult({super.key, required this.tab, required this.sql});
-
-  final ConsoleTab tab;
+class const ConsoleResult({
+  super.key,
+  required final ConsoleTab tab,
 
   /// The editor text, to show an error's line and column.
-  final String Function() sql;
-
+  required final String Function() sql,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ConsoleResult> createState() => _ConsoleResultState();
 }
 
-class _ConsoleResultState extends ConsumerState<ConsoleResult> {
+class _ConsoleResultState() extends ConsumerState<ConsoleResult> {
   late final _where = SqlHighlightController(widget.tab.profile.driver);
   late final _orderBy = SqlHighlightController(widget.tab.profile.driver);
 

@@ -14,11 +14,8 @@ const _closeTimeout = Duration(seconds: 2);
 /// slow query or a large result never blocks the UI. This class routes
 /// replies to the running query's stream; drivers add the schema queries
 /// and, if they can, a way to interrupt a query from this isolate.
-abstract class WorkerConnection implements DatabaseConnection {
-  WorkerConnection(SpawnedWorker worker) : _worker = worker;
-
-  final SpawnedWorker _worker;
-
+abstract class WorkerConnection(final SpawnedWorker _worker)
+    implements DatabaseConnection {
   int _lastId = 0;
   ({int id, StreamController<QueryEvent> events})? _active;
   bool _closed = false;
@@ -215,12 +212,11 @@ abstract class WorkerConnection implements DatabaseConnection {
 }
 
 /// A started worker isolate that opened its database.
-final class SpawnedWorker {
-  SpawnedWorker._(this._isolate, this._replies, this.opened);
-
-  final Isolate _isolate;
-  final ReceivePort _replies;
-  final OpenedReply opened;
+final class SpawnedWorker._(
+  final Isolate _isolate,
+  final ReceivePort _replies,
+  final OpenedReply opened,
+) {
   final _exited = Completer<void>();
   void Function(WorkerReply reply)? _handler;
   void Function(SqlError error)? _onStopped;

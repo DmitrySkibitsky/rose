@@ -2,9 +2,7 @@ import '../sql_dialect.dart';
 import 'structure_dialect.dart';
 import 'table_structure.dart';
 
-class PostgresStructure extends StructureDialect {
-  const PostgresStructure();
-
+class const PostgresStructure() extends StructureDialect {
   @override
   SqlDialect get sql => const PostgresDialect();
 

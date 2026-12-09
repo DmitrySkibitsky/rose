@@ -19,7 +19,7 @@ typedef TableEditorKey = ({
 });
 
 /// How submitted changes reach the database.
-enum TransactionMode {
+enum TransactionMode() {
   /// Every submit is its own transaction, committed at once.
   auto,
 
@@ -27,42 +27,31 @@ enum TransactionMode {
   manual,
 }
 
-class TableEditorState {
-  const TableEditorState({
-    this.table,
-    this.key,
-    this.blocked,
-    this.revision = 0,
-    this.mode = TransactionMode.auto,
-    this.inTransaction = false,
-    this.busy = false,
-    this.error,
-  });
-
+class const TableEditorState({
   /// The tab's rows with the pending changes applied; null before rows
   /// arrive.
-  final EditedTable? table;
+  final EditedTable? table,
 
   /// What finds a row again when it is written; null before the table's
   /// definition and rows arrive.
-  final RowKey? key;
+  final RowKey? key,
 
   /// Why the rows cannot be edited; null if they can.
-  final EditingBlocked? blocked;
+  final EditingBlocked? blocked,
 
   /// Grows with every change to [table]'s values.
-  final int revision;
-  final TransactionMode mode;
+  final int revision = 0,
+  final TransactionMode mode = TransactionMode.auto,
 
   /// A manual transaction is open with changes written but not committed.
-  final bool inTransaction;
+  final bool inTransaction = false,
 
   /// Statements are being written.
-  final bool busy;
+  final bool busy = false,
 
   /// Why the last submit, commit or rollback failed.
-  final EditFailure? error;
-
+  final EditFailure? error,
+}) {
   bool get canEdit => table != null && blocked == null && !busy;
 
   bool get hasChanges => !(table?.edits.isEmpty ?? true);
@@ -95,11 +84,8 @@ final tableEditorProvider = NotifierProvider.autoDispose
       TableEditorNotifier.new,
     );
 
-class TableEditorNotifier extends Notifier<TableEditorState> {
-  TableEditorNotifier(this.key);
-
-  final TableEditorKey key;
-
+class TableEditorNotifier(final TableEditorKey key)
+    extends Notifier<TableEditorState> {
   static const _savepoint = 'rosebase_edits';
 
   TableData? _base;
@@ -318,9 +304,7 @@ class TableEditorNotifier extends Notifier<TableEditorState> {
 }
 
 /// Why writing a table's changes, or ending its transaction, failed.
-sealed class EditFailure implements Exception {
-  const EditFailure();
-
+sealed class const EditFailure() implements Exception {
   /// [e] as a failure; null for an error that is not one.
   static EditFailure? _of(Object e) => switch (e) {
     final EditFailure f => f,
@@ -331,33 +315,21 @@ sealed class EditFailure implements Exception {
 }
 
 /// The database refused a statement with [message].
-final class EditRejected extends EditFailure {
-  const EditRejected(this.message);
-
-  final String message;
-
+final class const EditRejected(final String message) extends EditFailure {
   @override
   String toString() => message;
 }
 
 /// A statement meant for one row changed [changed] rows, so nothing was
 /// written: the row may have changed since it was read.
-final class RowCountMismatch extends EditFailure {
-  const RowCountMismatch(this.statement, this.changed);
-
-  final String statement;
-  final int changed;
-
+final class const RowCountMismatch(final String statement, final int changed)
+    extends EditFailure {
   @override
   String toString() => '$statement\nchanged $changed rows';
 }
 
 /// The tab ran nothing: it is not connected, or runs a query.
-final class EditRefused extends EditFailure {
-  const EditRefused(this.reason);
-
-  final ExecuteRefusal reason;
-
+final class const EditRefused(final ExecuteRefusal reason) extends EditFailure {
   @override
   String toString() => reason.name;
 }

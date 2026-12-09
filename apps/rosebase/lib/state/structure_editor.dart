@@ -14,59 +14,40 @@ import 'workspace.dart';
 typedef StructureNode = ({StructureKind kind, int index});
 
 /// Why the changes did not run.
-sealed class StructureApplyError {
-  const StructureApplyError();
-}
+sealed class const StructureApplyError();
 
-final class StructureConnectFailed extends StructureApplyError {
-  const StructureConnectFailed(this.error);
-
+final class const StructureConnectFailed(
   /// Null when the connection gave no reason.
-  final Object? error;
-}
+  final Object? error,
+) extends StructureApplyError {}
 
-final class StructureStatementFailed extends StructureApplyError {
-  const StructureStatementFailed(this.error);
+final class const StructureStatementFailed(final SqlError error)
+    extends StructureApplyError {}
 
-  final SqlError error;
-}
-
-class StructureEditorState {
-  const StructureEditorState({
-    required this.dialect,
-    this.original,
-    this.edited,
-    this.loadError,
-    this.selected,
-    this.statements = const [],
-    this.applying = false,
-    this.applyError,
-    this.renaming = false,
-  });
-
-  final StructureDialect dialect;
+class const StructureEditorState({
+  required final StructureDialect dialect,
 
   /// The table as read, numbered ([TableStructure.numbered]); null while
   /// it is read.
-  final TableStructure? original;
+  final TableStructure? original,
 
   /// The table with the editor's changes.
-  final TableStructure? edited;
-  final Object? loadError;
+  final TableStructure? edited,
+  final Object? loadError,
 
   /// Null for the table.
-  final StructureNode? selected;
+  final StructureNode? selected,
 
   /// What turns [original] into [edited].
-  final List<String> statements;
+  final List<String> statements = const [],
 
   /// The statements are running.
-  final bool applying;
-  final StructureApplyError? applyError;
+  final bool applying = false,
+  final StructureApplyError? applyError,
 
   /// The name of what is selected is to get the keyboard.
-  final bool renaming;
-
+  final bool renaming = false,
+}) {
   bool get hasChanges => statements.isNotEmpty;
 
   String get script => dialect.script(statements);
@@ -114,11 +95,8 @@ final structureEditorProvider = NotifierProvider.autoDispose
       StructureEditorNotifier.new,
     );
 
-class StructureEditorNotifier extends Notifier<StructureEditorState> {
-  StructureEditorNotifier(this.tabId);
-
-  final String tabId;
-
+class StructureEditorNotifier(final String tabId)
+    extends Notifier<StructureEditorState> {
   StructureTab get _tab => ref
       .read(workspaceProvider)
       .tabs

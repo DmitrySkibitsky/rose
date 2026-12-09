@@ -7,16 +7,20 @@ import '../structure/table_structure.dart';
 /// Expressions and types are kept as the user wrote them, sliced from the
 /// text.
 
-enum _TokenKind { word, quoted, string, number, symbol }
+enum _TokenKind() {
+  word,
+  quoted,
+  string,
+  number,
+  symbol,
+}
 
-class _Token {
-  const _Token(this.kind, this.start, this.end, this.text);
-
-  final _TokenKind kind;
-  final int start;
-  final int end;
-  final String text;
-
+class const _Token(
+  final _TokenKind kind,
+  final int start,
+  final int end,
+  final String text,
+) {
   String get upper => kind == _TokenKind.word ? text.toUpperCase() : '';
 
   bool get isName => kind == _TokenKind.word || kind == _TokenKind.quoted;
@@ -108,10 +112,9 @@ List<_Token> _tokenize(String sql) {
 }
 
 /// A cursor over the tokens of one statement.
-class _Reader {
-  _Reader(this.sql) : tokens = _tokenize(sql);
+class _Reader(final String sql) {
+  this : tokens = _tokenize(sql);
 
-  final String sql;
   final List<_Token> tokens;
   int at = 0;
 
@@ -203,7 +206,7 @@ class _Reader {
 }
 
 /// What a CREATE TABLE statement defines.
-class SqliteTable {
+class SqliteTable() {
   final columns = <ColumnDef>[];
   final keys = <KeyDef>[];
   final foreignKeys = <ForeignKeyDef>[];

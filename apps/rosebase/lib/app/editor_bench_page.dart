@@ -16,14 +16,12 @@ import '../perf/scroll_benchmark.dart'
 /// report and exits.
 const editorBenchRequested = bool.fromEnvironment('ROSEBASE_EDITOR_BENCH');
 
-class EditorBenchPage extends StatefulWidget {
-  const EditorBenchPage({super.key});
-
+class const EditorBenchPage({super.key}) extends StatefulWidget {
   @override
   State<EditorBenchPage> createState() => _EditorBenchPageState();
 }
 
-class _EditorBenchPageState extends State<EditorBenchPage> {
+class _EditorBenchPageState() extends State<EditorBenchPage> {
   static const lines = int.fromEnvironment(
     'ROSEBASE_EDITOR_LINES',
     defaultValue: 10000,

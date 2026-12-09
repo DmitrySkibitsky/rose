@@ -2,7 +2,7 @@ import 'package:flutter/animation.dart';
 
 /// How something that changed place shows where it went: the grid's
 /// columns and the workspace's tabs flash the same way, in the accent.
-abstract final class MoveFlash {
+abstract final class MoveFlash() {
   static const duration = Duration(seconds: 2);
 
   /// The accent's opacity over the background at full strength.

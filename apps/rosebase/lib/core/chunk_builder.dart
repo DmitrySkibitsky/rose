@@ -7,7 +7,7 @@ import 'table_data.dart';
 
 /// The type of one collected value; a column keeps its values' indexes in
 /// a byte list and the set of types seen as bits.
-enum _Value {
+enum _Value() {
   none,
   integer,
   real,
@@ -21,7 +21,7 @@ enum _Value {
 /// turns them into the most specific [ColumnVector]: integers stay
 /// integers, integers mixed with floats become reals, anything else mixed
 /// becomes text. This is how SQLite's per-value typing reaches the grid.
-class DynamicColumnBuilder {
+class DynamicColumnBuilder() {
   Uint8List _types = Uint8List(256);
   Int64List _ints = Int64List(256);
   Float64List _doubles = Float64List(256);
@@ -157,11 +157,9 @@ class DynamicColumnBuilder {
 }
 
 /// Builds a [ColumnarTable] chunk row by row.
-class ResultChunkBuilder {
-  ResultChunkBuilder(this.columnNames)
-    : columns = [for (final _ in columnNames) DynamicColumnBuilder()];
+class ResultChunkBuilder(final List<String> columnNames) {
+  this : columns = [for (final _ in columnNames) DynamicColumnBuilder()];
 
-  final List<String> columnNames;
   final List<DynamicColumnBuilder> columns;
 
   int get rowCount => columns.isEmpty ? 0 : columns.first.length;

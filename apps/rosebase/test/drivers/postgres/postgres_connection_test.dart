@@ -30,7 +30,7 @@ PgTarget target({String? password, String? searchPath}) {
   );
 }
 
-class Result {
+class Result() {
   final events = <QueryEvent>[];
   Object? error;
 

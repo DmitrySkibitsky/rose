@@ -4,36 +4,24 @@ import 'schema.dart';
 import 'sql_dialect.dart';
 
 /// Why a table's rows cannot be edited.
-sealed class EditingBlocked {
-  const EditingBlocked();
-}
+sealed class const EditingBlocked();
 
 /// The table's definition, with its primary key, is still being read.
-final class DefinitionLoading extends EditingBlocked {
-  const DefinitionLoading();
-}
+final class const DefinitionLoading() extends EditingBlocked;
 
-final class DefinitionUnreadable extends EditingBlocked {
-  const DefinitionUnreadable(this.error);
-
-  final Object error;
-}
+final class const DefinitionUnreadable(final Object error)
+    extends EditingBlocked {}
 
 /// Rows cannot be told apart: no primary key, no unique index over NOT
 /// NULL columns, and no column whose value can be compared.
-final class NoPrimaryKey extends EditingBlocked {
-  const NoPrimaryKey();
-}
+final class const NoPrimaryKey() extends EditingBlocked;
 
 /// The result leaves out key [columns], so its rows cannot be found.
-final class KeyColumnsMissing extends EditingBlocked {
-  const KeyColumnsMissing(this.columns);
-
-  final List<String> columns;
-}
+final class const KeyColumnsMissing(final List<String> columns)
+    extends EditingBlocked {}
 
 /// What finds a row again when its changes are written.
-enum RowKeyKind {
+enum RowKeyKind() {
   primaryKey,
 
   /// A unique index over NOT NULL columns.
@@ -44,14 +32,12 @@ enum RowKeyKind {
   allValues,
 }
 
-class RowKey {
-  const RowKey(this.kind, this.columns);
-
-  final RowKeyKind kind;
+class const RowKey(
+  final RowKeyKind kind,
 
   /// In key order.
-  final List<String> columns;
-}
+  final List<String> columns,
+) {}
 
 /// The key that finds rows with [columns] of the table [details] describes:
 /// its primary key, else its first unique index over NOT NULL columns,

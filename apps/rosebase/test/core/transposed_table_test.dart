@@ -2,11 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/core/transposed_table.dart';
 
-class _Table implements TableData {
-  _Table(this.rows);
-
-  final List<List<String?>> rows;
-
+class _Table(final List<List<String?>> rows) implements TableData {
   @override
   int get rowCount => rows.length;
 

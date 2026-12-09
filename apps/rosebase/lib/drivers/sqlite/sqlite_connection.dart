@@ -17,8 +17,12 @@ import 'sqlite_worker.dart';
 /// Cancelling calls `sqlite3_interrupt`, which is thread-safe, on the
 /// connection from this isolate: the worker may be stuck in a single long
 /// step and unable to read messages.
-class SqliteConnection extends WorkerConnection {
-  SqliteConnection._(super.worker, this.name, this._interruptible) {
+class SqliteConnection._(
+  super._worker,
+  @override final String name,
+  final Database _interruptible,
+) extends WorkerConnection {
+  this {
     attach();
   }
 
@@ -42,15 +46,10 @@ class SqliteConnection extends WorkerConnection {
     );
   }
 
-  final Database _interruptible;
-
   @override
   void interruptRunning() {
     if (!isClosed) _interruptible.interrupt();
   }
-
-  @override
-  final String name;
 
   @override
   SqlDialect get dialect => const SqliteDialect();

@@ -48,12 +48,11 @@ StatementMarks statementMarks(String text, List<StatementRun> runs) {
 
 /// [statementMarks] of an editor's text, computed again only when the text
 /// or the runs change.
-class StatementMarksNotifier extends ChangeNotifier {
-  StatementMarksNotifier(this.controller) {
+class StatementMarksNotifier(final CodeLineEditingController controller)
+    extends ChangeNotifier {
+  this {
     controller.addListener(_textChanged);
   }
-
-  final CodeLineEditingController controller;
 
   List<StatementRun> _runs = const [];
   Object? _codeLines;
@@ -89,7 +88,7 @@ class StatementMarksNotifier extends ChangeNotifier {
 
 /// The editor's visible lines, as its line-number column gets them, for
 /// painters outside that column.
-class EditorLines extends ChangeNotifier {
+class EditorLines() extends ChangeNotifier {
   CodeIndicatorValueNotifier? _source;
 
   /// Taken from the editor's indicator builder on every build.
@@ -113,22 +112,16 @@ class EditorLines extends ChangeNotifier {
 
 /// A statement's outcome, centred in its column beside the line numbers,
 /// on the statement's first line.
-class OutcomePainter extends CustomPainter {
-  OutcomePainter({
-    required this.lines,
-    required this.marks,
-    required this.succeeded,
-    required this.failed,
-    required this.iconSize,
-  }) : super(repaint: Listenable.merge([lines, marks]));
-
-  final CodeIndicatorValueNotifier lines;
-  final StatementMarksNotifier marks;
-  final Color succeeded;
-  final Color failed;
+class OutcomePainter({
+  required final CodeIndicatorValueNotifier lines,
+  required final StatementMarksNotifier marks,
+  required final Color succeeded,
+  required final Color failed,
 
   /// In logical pixels.
-  final double iconSize;
+  required final double iconSize,
+}) extends CustomPainter {
+  this : super(repaint: Listenable.merge([lines, marks]));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -178,20 +171,14 @@ class OutcomePainter extends CustomPainter {
 
 /// A statement's time after the text of its last line, over the editor.
 /// The text field starts where [gutter] ends.
-class StatementTimePainter extends CustomPainter {
-  StatementTimePainter({
-    required this.lines,
-    required this.marks,
-    required this.gutter,
-    required this.style,
-    required this.label,
-  }) : super(repaint: Listenable.merge([lines, marks]));
-
-  final EditorLines lines;
-  final StatementMarksNotifier marks;
-  final GlobalKey gutter;
-  final TextStyle style;
-  final String Function(Duration elapsed) label;
+class StatementTimePainter({
+  required final EditorLines lines,
+  required final StatementMarksNotifier marks,
+  required final GlobalKey gutter,
+  required final TextStyle style,
+  required final String Function(Duration elapsed) label,
+}) extends CustomPainter {
+  this : super(repaint: Listenable.merge([lines, marks]));
 
   /// Between the end of the text and the time, in logical pixels.
   static const gap = 12.0;

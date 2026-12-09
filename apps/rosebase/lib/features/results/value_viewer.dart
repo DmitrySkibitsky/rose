@@ -12,17 +12,16 @@ import 'value_presentation.dart';
 
 /// The Value tab of the result's side panel: the full value of the
 /// current cell. Long text wraps, JSON is pretty-printed and highlighted.
-class ValueViewer extends StatefulWidget {
-  const ValueViewer({super.key, required this.data, required this.cell});
-
-  final TableData data;
-  final CellPosition? cell;
-
+class const ValueViewer({
+  super.key,
+  required final TableData data,
+  required final CellPosition? cell,
+}) extends StatefulWidget {
   @override
   State<ValueViewer> createState() => _ValueViewerState();
 }
 
-class _ValueViewerState extends State<ValueViewer> {
+class _ValueViewerState() extends State<ValueViewer> {
   bool _raw = false;
 
   /// The last highlighted text: the panel rebuilds on every selection

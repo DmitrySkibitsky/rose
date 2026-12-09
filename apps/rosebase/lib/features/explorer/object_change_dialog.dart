@@ -23,23 +23,17 @@ Future<void> showObjectChangeDialog(
       _ObjectChangeDialog(profile: profile, object: object, change: change),
 );
 
-class _ObjectChangeDialog extends ConsumerStatefulWidget {
-  const _ObjectChangeDialog({
-    required this.profile,
-    required this.object,
-    required this.change,
-  });
-
-  final ConnectionProfile profile;
-  final SchemaObject object;
-  final ObjectChange change;
-
+class const _ObjectChangeDialog({
+  required final ConnectionProfile profile,
+  required final SchemaObject object,
+  required final ObjectChange change,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<_ObjectChangeDialog> createState() =>
       _ObjectChangeDialogState();
 }
 
-class _ObjectChangeDialogState extends ConsumerState<_ObjectChangeDialog> {
+class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
   bool _cascade = false;
 
   ObjectChangeNotifier get _runner => ref.read(objectChangeProvider.notifier);

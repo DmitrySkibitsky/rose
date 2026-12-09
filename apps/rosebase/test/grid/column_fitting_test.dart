@@ -5,12 +5,8 @@ import 'package:rosebase/grid/column_fitting.dart';
 import 'package:rosebase/grid/grid_style.dart';
 
 /// A one-column table with the given values (null = NULL).
-class _Values implements TableData {
-  _Values(this.name, this.values);
-
-  final String name;
-  final List<String?> values;
-
+class _Values(final String name, final List<String?> values)
+    implements TableData {
   @override
   int get rowCount => values.length;
 

@@ -7,17 +7,16 @@ import '../grid/grid_paint_stats.dart';
 import 'frame_stats.dart';
 
 /// Small live panel with frame and grid paint statistics.
-class PerfOverlay extends StatefulWidget {
-  const PerfOverlay({super.key, required this.frames, required this.paint});
-
-  final FrameStats frames;
-  final GridPaintStats paint;
-
+class const PerfOverlay({
+  super.key,
+  required final FrameStats frames,
+  required final GridPaintStats paint,
+}) extends StatefulWidget {
   @override
   State<PerfOverlay> createState() => _PerfOverlayState();
 }
 
-class _PerfOverlayState extends State<PerfOverlay> {
+class _PerfOverlayState() extends State<PerfOverlay> {
   late final Timer _timer;
   FrameSummary _summary = FrameSummary([]);
   ({int paintMicros, int textBuilt, int deferredCells}) _paintMax = (

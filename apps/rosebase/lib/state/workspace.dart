@@ -10,26 +10,25 @@ import 'tab_lifetime.dart';
 
 /// An open tab: a query console, a table's data, a table's structure or
 /// the settings.
-sealed class WorkspaceTab {
-  const WorkspaceTab({required this.id});
-
-  final String id;
-}
+sealed class const WorkspaceTab({required final String id}) {}
 
 /// A tab that works on one data source.
-sealed class ConnectionTab extends WorkspaceTab {
-  const ConnectionTab({required super.id, required this.profile});
-
+sealed class const ConnectionTab({
+  required super.id,
+  required final ConnectionProfile profile,
+}) extends WorkspaceTab {
   /// What the tab is called, in any interface language.
   String get title;
-
-  final ConnectionProfile profile;
 }
 
 /// What a console opened for a table holds. The DDL and the changes are
 /// panels of the table tab ([panelQueryTabId]); the queries a tab of their
 /// own.
-enum TableConsole {
+enum TableConsole({
+  /// A query the console runs is taken to change the table's rows, so its
+  /// table tab reads them again ([tableWritesProvider]).
+  required final bool writesTable,
+}) {
   /// The statements that create the table.
   ddl(writesTable: false),
 
@@ -37,32 +36,22 @@ enum TableConsole {
   changes(writesTable: true),
 
   /// Queries on the table, taken from its history.
-  queries(writesTable: false);
-
-  const TableConsole({required this.writesTable});
-
-  /// A query the console runs is taken to change the table's rows, so its
-  /// table tab reads them again ([tableWritesProvider]).
-  final bool writesTable;
+  queries(writesTable: false),
 }
 
 /// The table a console was opened for, and what it holds.
 typedef ConsoleTarget = ({TableConsole kind, String table, String? schema});
 
-final class ConsoleTab extends ConnectionTab {
-  const ConsoleTab({
-    required super.id,
-    required super.profile,
-    this.number = 1,
-    this.target,
-  });
+final class const ConsoleTab({
+  required super.id,
+  required super.profile,
 
   /// Consoles of their own on the same profile are numbered from 1.
-  final int number;
+  final int number = 1,
 
   /// Null for a console of its own.
-  final ConsoleTarget? target;
-
+  final ConsoleTarget? target,
+}) extends ConnectionTab {
   /// A console opened for a table is named after the table here; the tabs
   /// add what it holds, in the interface language.
   @override
@@ -73,17 +62,12 @@ final class ConsoleTab extends ConnectionTab {
   };
 }
 
-final class TableTab extends ConnectionTab {
-  const TableTab({
-    required super.id,
-    required super.profile,
-    required this.table,
-    this.schema,
-  });
-
-  final String table;
-  final String? schema;
-
+final class const TableTab({
+  required super.id,
+  required super.profile,
+  required final String table,
+  final String? schema,
+}) extends ConnectionTab {
   @override
   String get title => schema == null ? table : '$schema.$table';
 }
@@ -94,21 +78,15 @@ typedef StructureTarget = ({StructureKind kind, String name});
 /// A table's structure editor, opened for the table or for one of its
 /// items, which it shows first. The tab's query tab ([queryTabProvider])
 /// runs its changes.
-final class StructureTab extends ConnectionTab {
-  const StructureTab({
-    required super.id,
-    required super.profile,
-    required this.table,
-    this.schema,
-    this.target,
-  });
-
-  final String table;
-  final String? schema;
+final class const StructureTab({
+  required super.id,
+  required super.profile,
+  required final String table,
+  final String? schema,
 
   /// The item shown first; null for the table itself.
-  final StructureTarget? target;
-
+  final StructureTarget? target,
+}) extends ConnectionTab {
   @override
   String get title => schema == null ? table : '$schema.$table';
 
@@ -124,31 +102,21 @@ final class StructureTab extends ConnectionTab {
 
 /// What a structure tab is asked to do with its table once it is read. Only
 /// the tab's pending changes are affected, never the database.
-sealed class StructureRequest {
-  const StructureRequest();
-}
+sealed class const StructureRequest();
 
 /// Adds an item of [kind], for [column] when given.
-final class AddStructureItem extends StructureRequest {
-  const AddStructureItem(this.kind, {this.column});
-
-  final StructureKind kind;
-  final String? column;
-}
+final class const AddStructureItem(
+  final StructureKind kind, {
+  final String? column,
+}) extends StructureRequest {}
 
 /// Puts the keyboard into the name of [target], or of the table when null.
-final class RenameStructureItem extends StructureRequest {
-  const RenameStructureItem(this.target);
-
-  final StructureTarget? target;
-}
+final class const RenameStructureItem(final StructureTarget? target)
+    extends StructureRequest {}
 
 /// Removes [target].
-final class DropStructureItem extends StructureRequest {
-  const DropStructureItem(this.target);
-
-  final StructureTarget target;
-}
+final class const DropStructureItem(final StructureTarget target)
+    extends StructureRequest {}
 
 /// The requests to the structure tab of an id, until its editor has read
 /// the table and takes them. Apart from the tab, which the session saves:
@@ -158,11 +126,8 @@ final structureRequestsProvider = NotifierProvider.autoDispose
       StructureRequestsNotifier.new,
     );
 
-class StructureRequestsNotifier extends Notifier<List<StructureRequest>> {
-  StructureRequestsNotifier(this.tabId);
-
-  final String tabId;
-
+class StructureRequestsNotifier(final String tabId)
+    extends Notifier<List<StructureRequest>> {
   @override
   List<StructureRequest> build() {
     ref.keepWhileTabOpen(tabId);
@@ -198,9 +163,7 @@ String panelQueryTabId(String tabId, TableConsole kind) =>
     '$tabId$panelSeparator${kind.name}';
 
 /// The app's settings; at most one is open.
-final class SettingsTab extends WorkspaceTab {
-  const SettingsTab({required super.id});
-}
+final class const SettingsTab({required super.id}) extends WorkspaceTab;
 
 /// Text for a console's editor: added at its end, or put in place of its
 /// text.
@@ -211,11 +174,7 @@ typedef ConsoleEdit = ({String sql, bool replace});
 final consoleAppendsProvider = NotifierProvider.autoDispose
     .family<ConsoleAppends, List<ConsoleEdit>, String>(ConsoleAppends.new);
 
-class ConsoleAppends extends Notifier<List<ConsoleEdit>> {
-  ConsoleAppends(this.tabId);
-
-  final String tabId;
-
+class ConsoleAppends(final String tabId) extends Notifier<List<ConsoleEdit>> {
   @override
   List<ConsoleEdit> build() {
     ref.keepWhileTabOpen(tabId);
@@ -242,36 +201,25 @@ typedef TableRef = ({String profileId, String? schema, String table});
 final tableWritesProvider = NotifierProvider.autoDispose
     .family<TableWrites, int, TableRef>(TableWrites.new);
 
-class TableWrites extends Notifier<int> {
-  TableWrites(this.table);
-
-  final TableRef table;
-
+class TableWrites(final TableRef table) extends Notifier<int> {
   @override
   int build() => 0;
 
   void wrote() => state++;
 }
 
-class Workspace {
-  const Workspace({
-    this.tabs = const [],
-    this.activeId,
-    this.pinned = const {},
-    this.canReopen = false,
-  });
-
+class const Workspace({
   /// The pinned tabs come first.
-  final List<WorkspaceTab> tabs;
-  final String? activeId;
+  final List<WorkspaceTab> tabs = const [],
+  final String? activeId,
 
   /// The ids of the pinned tabs: a pinned tab has no close button, and
   /// closing several tabs at once leaves it open.
-  final Set<String> pinned;
+  final Set<String> pinned = const {},
 
   /// A closed tab can be opened again.
-  final bool canReopen;
-
+  final bool canReopen = false,
+}) {
   WorkspaceTab? get active => tabs.where((t) => t.id == activeId).firstOrNull;
 
   bool isPinned(String id) => pinned.contains(id);
@@ -312,7 +260,7 @@ typedef _ClosedTab = ({
 
 /// The open tabs are saved on every change and opened again in the next
 /// session (`docs/architecture/003-state.md#session`).
-class WorkspaceNotifier extends Notifier<Workspace> {
+class WorkspaceNotifier() extends Notifier<Workspace> {
   int _lastId = 0;
 
   /// The closed tabs of this session, the last closed at the end.

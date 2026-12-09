@@ -14,23 +14,21 @@ import 'temporal_picker.dart';
 /// How a table's cells are edited, in the coordinates of the table a view
 /// shows: one set of rules for every view that edits them, such as the
 /// grid and the record's fields.
-class CellEditing {
-  const CellEditing({required this.setValue, this.canEdit, this.temporalKind});
-
+class const CellEditing({
   /// Takes `cell`'s new value: null for NULL.
-  final void Function(CellPosition cell, String? value) setValue;
+  required final void Function(CellPosition cell, String? value) setValue,
 
   /// Cells that can be edited; all when null.
-  final bool Function(CellPosition cell)? canEdit;
+  final bool Function(CellPosition cell)? canEdit,
 
   /// Date and time cells, whose editor has a picker.
-  final TemporalKind? Function(CellPosition cell)? temporalKind;
-
+  final TemporalKind? Function(CellPosition cell)? temporalKind,
+}) {
   bool canEditCell(CellPosition cell) => canEdit?.call(cell) ?? true;
 }
 
 /// How an edit of a cell ends.
-enum CellEditEnd {
+enum CellEditEnd() {
   /// Enter.
   commit,
 
@@ -52,11 +50,19 @@ enum CellEditEnd {
 /// One edit of a cell, wherever its editor is shown (over the grid's
 /// cell, in a field of the record): the text it starts with and the value
 /// it ends with.
-class CellEdit {
+class CellEdit._(
+  final TextEditingController text, {
+  required final bool wasNull,
+  required final TemporalKind? kind,
+
+  /// The picker shows when the editor opens: typing into the cell is
+  /// entering the value by hand.
+  required final bool opensPicker,
+}) {
   /// An edit of [data]'s [cell] with its value, or with [typed] (the
   /// first character typed into a cell replaces its value). [kind] gives
   /// a date or time cell a picker, open unless the value is typed.
-  factory CellEdit.of(
+  factory of(
     TableData data,
     CellPosition cell, {
     String? typed,
@@ -75,21 +81,6 @@ class CellEdit {
     );
   }
 
-  CellEdit._(
-    this.text, {
-    required this.wasNull,
-    required this.kind,
-    required this.opensPicker,
-  });
-
-  final TextEditingController text;
-  final bool wasNull;
-  final TemporalKind? kind;
-
-  /// The picker shows when the editor opens: typing into the cell is
-  /// entering the value by hand.
-  final bool opensPicker;
-
   /// The value the edit ends with: a NULL cell left empty stays NULL, an
   /// empty value of another is ''.
   String? get value => text.text.isEmpty && wasNull ? null : text.text;
@@ -104,33 +95,24 @@ class CellEdit {
 ///
 /// Give each edit its own editor (a key per edit): the picker's state is
 /// the edit's.
-class CellEditor extends StatefulWidget {
-  const CellEditor({
-    super.key,
-    required this.edit,
-    required this.style,
-    required this.textStyle,
-    required this.onEnd,
-    this.textInset = 0,
-    this.textTop,
-  });
-
-  final CellEdit edit;
+class const CellEditor({
+  super.key,
+  required final CellEdit edit,
 
   /// The picker's look.
-  final GridStyle style;
+  required final GridStyle style,
 
   /// The value's text: as the cell shows it, for the value not to move.
-  final TextStyle textStyle;
-  final ValueChanged<CellEditEnd> onEnd;
+  required final TextStyle textStyle,
+  required final ValueChanged<CellEditEnd> onEnd,
 
   /// Space before the value inside the frame, in logical pixels.
-  final double textInset;
+  final double textInset = 0,
 
   /// From the editor's top, its frame included, to the top of the line of
   /// text, in logical pixels; null to centre the line.
-  final double? textTop;
-
+  final double? textTop,
+}) extends StatefulWidget {
   /// Width of the frame, in logical pixels.
   static const frame = 2.0;
 
@@ -169,7 +151,7 @@ class CellEditor extends StatefulWidget {
   State<CellEditor> createState() => _CellEditorState();
 }
 
-class _CellEditorState extends State<CellEditor> {
+class _CellEditorState() extends State<CellEditor> {
   final FocusNode _editFocus = FocusNode(debugLabel: 'Cell editor');
 
   /// Around the picker, whose time fields take the keyboard from the editor
@@ -382,12 +364,10 @@ class _CellEditorState extends State<CellEditor> {
 
 /// Puts the picker 2 pixels under the editor, or over it when there is
 /// more room there, and moves it left to stay inside the overlay.
-class _PickerLayout extends SingleChildLayoutDelegate {
-  _PickerLayout(this.editor);
-
+class _PickerLayout(
   /// The editor in the overlay's coordinates.
-  final Rect editor;
-
+  final Rect editor,
+) extends SingleChildLayoutDelegate {
   static const _gap = 2.0;
 
   @override

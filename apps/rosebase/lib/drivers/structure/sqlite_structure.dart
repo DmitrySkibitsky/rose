@@ -6,9 +6,7 @@ import 'table_structure.dart';
 /// rebuilds the table, as SQLite's documentation describes — a new table
 /// with the new definition, the rows copied over, the old table dropped
 /// and the new one renamed.
-class SqliteStructure extends StructureDialect {
-  const SqliteStructure();
-
+class const SqliteStructure() extends StructureDialect {
   @override
   SqlDialect get sql => const SqliteDialect();
 

@@ -5,31 +5,24 @@ import 'dart:ui';
 import 'package:flutter/scheduler.dart';
 
 /// Timing of one rendered frame, as reported by the engine.
-class FrameSample {
-  const FrameSample({
-    required this.uiMicros,
-    required this.rasterMicros,
-    required this.endMicros,
-  });
+class const FrameSample({
+  /// UI thread time: build + layout + paint (Dart code).
+  required final int uiMicros,
 
-  factory FrameSample.fromTiming(FrameTiming t) => FrameSample(
+  /// Raster thread time: turning the layer tree into GPU commands.
+  required final int rasterMicros,
+  required final int endMicros,
+}) {
+  factory fromTiming(FrameTiming t) => FrameSample(
     uiMicros: t.buildDuration.inMicroseconds,
     rasterMicros: t.rasterDuration.inMicroseconds,
     endMicros: t.timestampInMicroseconds(FramePhase.rasterFinish),
   );
-
-  /// UI thread time: build + layout + paint (Dart code).
-  final int uiMicros;
-
-  /// Raster thread time: turning the layer tree into GPU commands.
-  final int rasterMicros;
-
-  final int endMicros;
 }
 
 /// Aggregate of a set of [FrameSample]s.
-class FrameSummary {
-  FrameSummary(List<FrameSample> samples)
+class FrameSummary(List<FrameSample> samples) {
+  this
     : frames = samples.length,
       ui = Distribution([for (final s in samples) s.uiMicros]),
       raster = Distribution([for (final s in samples) s.rasterMicros]),
@@ -52,8 +45,8 @@ class FrameSummary {
 }
 
 /// Sorted frame durations with summary helpers.
-class Distribution {
-  Distribution(List<int> values) : _sorted = values..sort();
+class Distribution(List<int> values) {
+  this : _sorted = values..sort();
 
   final List<int> _sorted;
 
@@ -71,8 +64,8 @@ class Distribution {
 }
 
 /// Collects engine frame timings for the live overlay and benchmarks.
-class FrameStats {
-  FrameStats() {
+class FrameStats() {
+  this {
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
   }
 

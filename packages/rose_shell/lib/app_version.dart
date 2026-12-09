@@ -3,15 +3,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 /// How far a release is from stable, read from its version's pre-release
 /// suffix (docs/development.md#releases).
-enum ReleaseChannel {
+enum ReleaseChannel({
+  /// The stage shown beside the product name; null for a stable release.
+  required final String? label,
+}) {
   alpha(label: 'Alpha'),
   beta(label: 'Beta'),
   stable(label: null);
-
-  const ReleaseChannel({required this.label});
-
-  /// The stage shown beside the product name; null for a stable release.
-  final String? label;
 
   /// `0.3.0-beta.2` is [beta], `1.0.0` is [stable]; an unknown suffix
   /// counts as [alpha], the least stable.
@@ -24,16 +22,13 @@ enum ReleaseChannel {
 }
 
 /// The app's version from `pubspec.yaml`, as the build recorded it.
-class AppVersion {
-  const AppVersion(this.version, {this.buildNumber = ''});
-
+class const AppVersion(
+  /// `1.2.0` or `1.2.0-beta.1`, without the build number.
+  final String version, {
+  final String buildNumber = '',
+}) {
   /// What a test or an unreadable bundle gets.
   static const unknown = AppVersion('0.0.0-alpha');
-
-  /// `1.2.0` or `1.2.0-beta.1`, without the build number.
-  final String version;
-
-  final String buildNumber;
 
   ReleaseChannel get channel => ReleaseChannel.of(version);
 

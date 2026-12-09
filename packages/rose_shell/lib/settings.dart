@@ -8,7 +8,7 @@ import 'keymap.dart';
 import 'shell_database.dart';
 
 /// Where the workspace's tabs are.
-enum TabPlacement {
+enum TabPlacement() {
   /// A row of tabs over the open tab.
   top,
 
@@ -18,7 +18,14 @@ enum TabPlacement {
 
 /// The language of the interface: the system's, or one the app is
 /// translated into.
-enum AppLanguage {
+enum AppLanguage(
+  /// Null follows the system's locale.
+  final Locale? locale,
+
+  /// The language's name in itself, the same in every interface language;
+  /// null for [system].
+  final String? nativeName,
+) {
   system(null, null),
   english(Locale('en'), 'English'),
   german(Locale('de'), 'Deutsch'),
@@ -32,34 +39,34 @@ enum AppLanguage {
   ukrainian(Locale('uk'), 'Українська'),
   chinese(Locale('zh'), '简体中文'),
   japanese(Locale('ja'), '日本語'),
-  korean(Locale('ko'), '한국어');
-
-  const AppLanguage(this.locale, this.nativeName);
-
-  /// Null follows the system's locale.
-  final Locale? locale;
-
-  /// The language's name in itself, the same in every interface language;
-  /// null for [system].
-  final String? nativeName;
+  korean(Locale('ko'), '한국어'),
 }
 
 /// The settings every app of the family has
 /// (`docs/architecture/006-app-family.md#commands-settings-and-storage-across-packages`).
-class ShellSettings {
-  const ShellSettings({
-    required this.keymap,
-    this.language = AppLanguage.system,
-    this.themeMode = ThemeMode.system,
-    this.lightColorTheme = ColorTheme.everforestLight,
-    this.darkColorTheme = ColorTheme.everforestDark,
-    this.highContrast = true,
-    this.interfaceFont,
-    this.uiFontSize = defaultUiFontSize,
-    this.uiScale = 1,
-    this.tabPlacement = TabPlacement.right,
-  });
+class const ShellSettings({
+  required final Keymap keymap,
+  final AppLanguage language = AppLanguage.system,
+  final ThemeMode themeMode = ThemeMode.system,
 
+  /// The colour schemes of the light and the dark theme; each is one for
+  /// its theme's brightness.
+  final ColorTheme lightColorTheme = ColorTheme.everforestLight,
+  final ColorTheme darkColorTheme = ColorTheme.everforestDark,
+
+  /// Whether both schemes are shown with [Palette.contrasted].
+  final bool highContrast = true,
+
+  /// The interface's font family; null is the desktop's.
+  final String? interfaceFont,
+
+  /// Body text size of the interface.
+  final double uiFontSize = defaultUiFontSize,
+
+  /// Zoom of the whole interface, 1 = 100%.
+  final double uiScale = 1,
+  final TabPlacement tabPlacement = TabPlacement.right,
+}) {
   /// The size of the interface's body text; other text keeps its
   /// proportion to it.
   static const defaultUiFontSize = 14.0;
@@ -67,30 +74,6 @@ class ShellSettings {
   /// The font sizes the settings accept, in logical pixels.
   static const minFontSize = 8;
   static const maxFontSize = 32;
-
-  final AppLanguage language;
-  final ThemeMode themeMode;
-
-  /// The colour schemes of the light and the dark theme; each is one for
-  /// its theme's brightness.
-  final ColorTheme lightColorTheme;
-  final ColorTheme darkColorTheme;
-
-  /// Whether both schemes are shown with [Palette.contrasted].
-  final bool highContrast;
-
-  /// The interface's font family; null is the desktop's.
-  final String? interfaceFont;
-
-  /// Body text size of the interface.
-  final double uiFontSize;
-
-  /// Zoom of the whole interface, 1 = 100%.
-  final double uiScale;
-
-  final TabPlacement tabPlacement;
-
-  final Keymap keymap;
 
   ShellSettings copyWith({
     AppLanguage? language,
@@ -139,7 +122,7 @@ final keymapProvider = Provider<Keymap>(
   (ref) => ref.watch(shellSettingsProvider.select((s) => s.keymap)),
 );
 
-class ShellSettingsNotifier extends Notifier<ShellSettings> {
+class ShellSettingsNotifier() extends Notifier<ShellSettings> {
   @override
   ShellSettings build() {
     final db = ref.watch(shellDatabaseProvider);

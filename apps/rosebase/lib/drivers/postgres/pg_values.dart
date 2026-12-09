@@ -10,17 +10,11 @@ import '../../core/table_data.dart';
 
 /// A value exactly as the server sent it: with the simple query protocol,
 /// the text psql shows (exact numerics, time zones, JSON as written).
-class RawValue {
-  const RawValue(this.bytes);
-
-  final Uint8List bytes;
-}
+class const RawValue(final Uint8List bytes) {}
 
 /// Leaves values undecoded, so the grid shows the server's own text and no
 /// Dart object is built per value.
-class _RawCodec extends Codec {
-  _RawCodec();
-
+class _RawCodec() extends Codec {
   @override
   FutureOr<EncodedValue?> encode(TypedValue input, CodecContext context) =>
       null;
@@ -53,13 +47,11 @@ ColumnKind kindOf(int typeOid) => switch (typeOid) {
 };
 
 /// Builds a chunk column by column from rows of server values.
-class PgChunkBuilder {
-  PgChunkBuilder(this.names, this.typeOids)
+class PgChunkBuilder(final List<String> names, final List<int> typeOids) {
+  this
     : _columns = [for (final _ in names) BytesVectorBuilder()],
       _nulls = [for (final _ in names) <int>[]];
 
-  final List<String> names;
-  final List<int> typeOids;
   final List<BytesVectorBuilder> _columns;
   final List<List<int>> _nulls;
   int _rows = 0;

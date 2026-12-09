@@ -5,44 +5,37 @@ import 'package:material_ui/material_ui.dart';
 /// The colours a [ColorTheme] is built from; `app/app_theme.dart` derives
 /// the rest of the interface's colours from them.
 @immutable
-class Palette {
-  const Palette({
-    required this.background,
-    required this.panel,
-    required this.foreground,
-    required this.muted,
-    required this.border,
-    required this.accent,
-    required this.selection,
-    required this.error,
-    this._warning,
-    this._success,
-    required this.keyword,
-    required this.string,
-    required this.number,
-    required this.comment,
-    required this.function,
-    required this.type,
-    required this.constant,
-    required this.operator,
-  });
-
+class const Palette({
   /// The editor's and the grid's background.
-  final Color background;
+  required final Color background,
 
   /// Side panels, tab bars, the grid's row numbers.
-  final Color panel;
-  final Color foreground;
+  required final Color panel,
+  required final Color foreground,
 
   /// Secondary text: descriptions, column types.
-  final Color muted;
-  final Color border;
-  final Color accent;
+  required final Color muted,
+  required final Color border,
+  required final Color accent,
 
   /// Behind selected text.
-  final Color selection;
-  final Color error;
+  required final Color selection,
+  required final Color error,
+  final Color? _warning,
+  final Color? _success,
+  required final Color keyword,
+  required final Color string,
+  required final Color number,
+  required final Color comment,
 
+  /// Built-in functions.
+  required final Color function,
+  required final Color type,
+
+  /// NULL, TRUE, FALSE.
+  required final Color constant,
+  required final Color operator,
+}) {
   /// What needs attention without having failed; the theme's own or an
   /// amber that reads on its background.
   Color get warning =>
@@ -51,7 +44,6 @@ class Palette {
         Brightness.light => const Color(0xFF9A6700),
         Brightness.dark => const Color(0xFFD29922),
       };
-  final Color? _warning;
 
   /// What went well, such as a connection test; the theme's own or a green
   /// that reads on its background.
@@ -61,22 +53,7 @@ class Palette {
         Brightness.light => const Color(0xFF1A7F37),
         Brightness.dark => const Color(0xFF3FB950),
       };
-  final Color? _success;
-
   // Syntax highlighting.
-  final Color keyword;
-  final Color string;
-  final Color number;
-  final Color comment;
-
-  /// Built-in functions.
-  final Color function;
-  final Color type;
-
-  /// NULL, TRUE, FALSE.
-  final Color constant;
-  final Color operator;
-
   /// This palette for the high-contrast mode: the backgrounds stay, every
   /// colour drawn on them moves away from them in lightness, keeping its
   /// hue, until it has at least the WCAG contrast ratio its role needs
@@ -152,7 +129,13 @@ double contrastRatio(Color a, Color b) {
 
 /// The colour schemes the settings offer, each for the light or the dark
 /// theme. The palettes follow the schemes' published colours.
-enum ColorTheme {
+enum ColorTheme(
+  final String label,
+
+  /// The theme (light or dark) the scheme is for.
+  final Brightness brightness,
+  final Palette palette,
+) {
   classicLight(
     'Classic Light',
     Brightness.light,
@@ -835,14 +818,6 @@ enum ColorTheme {
       operator: Color(0xFFFFFFFF),
     ),
   );
-
-  const ColorTheme(this.label, this.brightness, this.palette);
-
-  final String label;
-
-  /// The theme (light or dark) the scheme is for.
-  final Brightness brightness;
-  final Palette palette;
 
   static ColorTheme defaultFor(Brightness brightness) => switch (brightness) {
     Brightness.light => everforestLight,

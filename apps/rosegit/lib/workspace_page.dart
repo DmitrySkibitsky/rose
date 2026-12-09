@@ -11,9 +11,7 @@ import 'app_spec.dart';
 
 /// The main window: a sidebar beside the main view, both empty until the
 /// app has repositories to show.
-class WorkspacePage extends ConsumerWidget {
-  const WorkspacePage({super.key});
-
+class const WorkspacePage({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final version = ref.watch(appVersionProvider);

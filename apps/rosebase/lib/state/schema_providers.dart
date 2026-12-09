@@ -26,10 +26,7 @@ final schemaConnectionProvider = FutureProvider.autoDispose
 /// Reads the schema over one connection, one request at a time: the tree
 /// and completion ask concurrently, and a connection runs one query at a
 /// time.
-class SchemaReader {
-  SchemaReader(this._connection);
-
-  final DatabaseConnection _connection;
+class SchemaReader(final DatabaseConnection _connection) {
   Future<void> _last = Future.value();
 
   Future<T> _serial<T>(String what, Future<T> Function() task) {
@@ -93,7 +90,7 @@ final schemaRefreshProvider = NotifierProvider<SchemaRefresh, SchemaScope?>(
   SchemaRefresh.new,
 );
 
-class SchemaRefresh extends Notifier<SchemaScope?> {
+class SchemaRefresh() extends Notifier<SchemaScope?> {
   @override
   SchemaScope? build() => null;
 

@@ -5,7 +5,7 @@ import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/features/editor/sql_completion.dart';
 import 'package:rosebase/features/editor/sql_editor.dart';
 
-class FakeSchema implements CompletionSource {
+class FakeSchema() implements CompletionSource {
   @override
   List<String> get tables => const ['orders', 'customers'];
 

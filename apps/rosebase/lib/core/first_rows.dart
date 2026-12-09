@@ -6,12 +6,8 @@ import 'table_data.dart';
 ///
 /// A table page reads one row more than it shows, to know whether another
 /// page follows; this hides that row.
-class FirstRows implements GrowingTableData {
-  FirstRows(this.base, this.limit);
-
-  final GrowingTableData base;
-  final int limit;
-
+class FirstRows(final GrowingTableData base, final int limit)
+    implements GrowingTableData {
   /// Whether [base] has rows past the first [limit].
   bool get hasMore => base.rowCount > limit;
 
@@ -41,13 +37,8 @@ class FirstRows implements GrowingTableData {
 /// Rows `[offset, offset + size)` of [base], as many of them as it has
 /// yet; every row from [offset] when [size] is null. A console pages
 /// through the rows it has read this way, without running its query again.
-class RowWindow implements GrowingTableData {
-  RowWindow(this.base, this.offset, this.size);
-
-  final GrowingTableData base;
-  final int offset;
-  final int? size;
-
+class RowWindow(final GrowingTableData base, final int offset, final int? size)
+    implements GrowingTableData {
   int _rows(int baseRows) {
     final rows = math.max(0, baseRows - offset);
     return size == null ? rows : math.min(rows, size!);

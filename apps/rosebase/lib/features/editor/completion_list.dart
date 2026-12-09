@@ -13,22 +13,15 @@ import 'sql_completion.dart';
 /// [ChoiceRow]) but takes no focus: typing goes on in the text.
 ///
 /// It fills the space it is given: place it in a box of [sizeFor].
-class CompletionList extends StatefulWidget {
-  const CompletionList({
-    super.key,
-    required this.suggestions,
-    required this.selected,
-    required this.onTap,
-    this.input = '',
-  });
-
-  final List<Suggestion> suggestions;
-  final int selected;
-  final ValueChanged<int> onTap;
+class const CompletionList({
+  super.key,
+  required final List<Suggestion> suggestions,
+  required final int selected,
+  required final ValueChanged<int> onTap,
 
   /// The typed part of the word, marked in the suggestions.
-  final String input;
-
+  final String input = '',
+}) extends StatefulWidget {
   /// Rows shown at most; more scroll.
   static const visibleRows = 8;
 
@@ -76,7 +69,7 @@ class CompletionList extends StatefulWidget {
   State<CompletionList> createState() => _CompletionListState();
 }
 
-class _CompletionListState extends State<CompletionList> {
+class _CompletionListState() extends State<CompletionList> {
   final ScrollController _scroll = GlidingScrollController();
 
   @override

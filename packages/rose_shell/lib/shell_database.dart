@@ -8,10 +8,14 @@ import 'package:sqlite3/sqlite3.dart';
 ///
 /// Used synchronously from the UI isolate: every call reads or writes a
 /// handful of rows.
-class ShellDatabase {
+class ShellDatabase(
+  /// For the app's own tables.
+  @protected final Database database, {
+  List<String> appMigrations = const [],
+}) {
   /// Applies the shell's migrations, then [appMigrations]: the app's
   /// schema changes in order, each SQL run in one transaction.
-  ShellDatabase(this.database, {List<String> appMigrations = const []}) {
+  this {
     _countParts();
     _migrate(_shellPart, _shellMigrations);
     _migrate(_appPart, appMigrations);
@@ -24,10 +28,6 @@ class ShellDatabase {
   static Database openFile(String path) => sqlite3.open(path)
     ..execute('PRAGMA journal_mode = WAL')
     ..execute('PRAGMA synchronous = NORMAL');
-
-  /// For the app's own tables.
-  @protected
-  final Database database;
 
   static const _shellPart = 'shell';
   static const _appPart = 'app';

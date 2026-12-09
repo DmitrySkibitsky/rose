@@ -37,140 +37,107 @@ export 'render_data_grid.dart' show GridTextMode;
 /// Scrolling in both axes is handled by [TwoDimensionalScrollable] (mouse
 /// wheel, Shift+wheel, trackpad, scrollbars); painting is done by
 /// [RenderDataGrid], which draws only the visible cells.
-class DataGrid extends StatefulWidget {
-  const DataGrid({
-    super.key,
-    required this.data,
-    this.verticalController,
-    this.horizontalController,
-    this.stats,
-    this.onSelectionChanged,
-    this.onCopy,
-    this.onOpenValue,
-    this.shortcuts = const {},
-    this.controller,
-    this.textMode = GridTextMode.atlas,
-    this.fontSize = 13,
-    this.fontFamily,
-    this.rowHeight = 28,
-    this.cellChange,
-    this.dataRevision = 0,
-    this.onEditCell,
-    this.canEditCell,
-    this.temporalKind,
-    this.emptyMessage,
-    this.firstRowNumber = 1,
-    this.columnSorts,
-    this.onSort,
-    this.pinnedColumns = 0,
-    this.onColumnMenu,
-    this.onRowHeaderMenu,
-    this.columnKeys,
-    this.rowHeaders,
-    this.rowSorts,
-    this.onRowSort,
-  });
-
-  final TableData data;
-  final ScrollController? verticalController;
-  final ScrollController? horizontalController;
-  final GridPaintStats? stats;
-  final ValueChanged<GridSelection?>? onSelectionChanged;
+class const DataGrid({
+  super.key,
+  required final TableData data,
+  final ScrollController? verticalController,
+  final ScrollController? horizontalController,
+  final GridPaintStats? stats,
+  final ValueChanged<GridSelection?>? onSelectionChanged,
 
   /// Called after Ctrl+C put the selection on the clipboard; tells whether
   /// a large selection was cut.
-  final ValueChanged<TsvCopy>? onCopy;
+  final ValueChanged<TsvCopy>? onCopy,
 
   /// Shift+Enter: show the current cell's value in full.
-  final VoidCallback? onOpenValue;
+  final VoidCallback? onOpenValue,
 
   /// The keys of the grid's commands ([EditCellIntent], select all and
   /// copy), from the app's keymap. Select all and copy also
   /// take the platform's text editing keys.
-  final Map<ShortcutActivator, Intent> shortcuts;
+  final Map<ShortcutActivator, Intent> shortcuts = const {},
 
   /// Lets the grid's owner focus it, select and edit cells and lay out its
   /// columns.
-  final DataGridController? controller;
-  final GridTextMode textMode;
+  final DataGridController? controller,
+  final GridTextMode textMode = GridTextMode.atlas,
 
   /// Cell text size and row height, in logical pixels.
-  final double fontSize;
+  final double fontSize = 13,
 
   /// Null is Flutter's default family.
-  final String? fontFamily;
-  final double rowHeight;
+  final String? fontFamily,
+  final double rowHeight = 28,
 
   /// How each cell differs from the database; changed cells are tinted.
-  final CellChange Function(int row, int column)? cellChange;
+  final CellChange Function(int row, int column)? cellChange,
 
   /// Bumped when [data]'s values change in place, to repaint them.
-  final int dataRevision;
+  final int dataRevision = 0,
 
   /// Makes cells editable: Enter, F2, a double click or typing opens an
   /// editor over the cell, and Enter or Tab ends it with the new value
   /// (null for a NULL cell left empty).
-  final void Function(CellPosition cell, String? value)? onEditCell;
+  final void Function(CellPosition cell, String? value)? onEditCell,
 
   /// Cells that can be edited; all when null.
-  final bool Function(CellPosition cell)? canEditCell;
+  final bool Function(CellPosition cell)? canEditCell,
 
   /// Date and time cells: their editor opens with a picker under it,
   /// which Escape closes to type the value, and Alt+Down opens again.
-  final TemporalKind? Function(CellPosition cell)? temporalKind;
+  final TemporalKind? Function(CellPosition cell)? temporalKind,
 
   /// Shown under the header when the data ended without a row; null shows
   /// that there are no rows.
-  final String? emptyMessage;
+  final String? emptyMessage,
 
   /// The number shown beside the first row.
-  final int firstRowNumber;
+  final int firstRowNumber = 1,
 
   /// How each column is sorted, null for an unsorted one. When set, every
   /// header shows a sort icon at its right end, which [onSort] answers.
-  final List<ColumnSort?>? columnSorts;
+  final List<ColumnSort?>? columnSorts,
 
   /// A click on `column`'s sort icon; `add` when Shift was held, to sort on
   /// the column as well as on the others instead of on it alone.
-  final void Function(int column, {required bool add})? onSort;
+  final void Function(int column, {required bool add})? onSort,
 
   /// How many of the first columns stay in place when the grid scrolls
   /// sideways; none when they would leave no room for the others.
-  final int pinnedColumns;
+  final int pinnedColumns = 0,
 
   /// A secondary click on `column`'s header, at `position` on the screen.
-  final void Function(int column, Offset position)? onColumnMenu;
+  final void Function(int column, Offset position)? onColumnMenu,
 
   /// A secondary click on `row`'s header in the gutter, at `position` on
   /// the screen: with [rowHeaders], the menu of the result's column the
   /// row shows.
-  final void Function(int row, Offset position)? onRowHeaderMenu;
+  final void Function(int row, Offset position)? onRowHeaderMenu,
 
   /// What each column of [data] is across changes of the data: a column
   /// with a key the grid has seen keeps its width, as when it is hidden and
   /// shown again or moved. Without keys, widths stay only while the data
   /// has the same columns.
-  final List<Object>? columnKeys;
+  final List<Object>? columnKeys,
 
   /// One per row: the gutter shows each row's name and type instead of its
   /// number, and the columns' headers show their names alone. For [data]
   /// turned on its side, whose rows are the columns of a result.
-  final List<ColumnSpec>? rowHeaders;
+  final List<ColumnSpec>? rowHeaders,
 
   /// How each row of [rowHeaders] is sorted, null for an unsorted one. When
   /// set, every row header shows a sort icon at its right end, which
   /// [onRowSort] answers as [onSort] does for a column.
-  final List<ColumnSort?>? rowSorts;
-
-  final void Function(int row, {required bool add})? onRowSort;
-
+  final List<ColumnSort?>? rowSorts,
+  final void Function(int row, {required bool add})? onRowSort,
+}) extends StatefulWidget {
   @override
   State<DataGrid> createState() => DataGridState();
 }
 
 /// Acts on the [DataGrid] it is given to, once that is built; does nothing
 /// before. Its owner keeps it for the grid's whole life.
-final class DataGridController {
+final class DataGridController() {
   DataGridState? _state;
 
   /// See [DataGridState.focus].
@@ -194,42 +161,33 @@ final class DataGridController {
   void resetWidths() => _state?.resetWidths();
 }
 
-enum _Hover { none, edge, sort }
+enum _Hover() {
+  none,
+  edge,
+  sort,
+}
 
 /// What a pressed mouse button is doing while it moves.
-sealed class _Drag {
-  const _Drag();
-}
+sealed class const _Drag();
 
 /// Extends the selection, keeping a row or column selection whole.
-final class _Selecting extends _Drag {
-  const _Selecting(this.kind);
-
-  final SelectionKind kind;
-}
+final class const _Selecting(final SelectionKind kind) extends _Drag {}
 
 /// Sizes [column]; positions and widths in logical pixels.
-final class _ResizingColumn extends _Drag {
-  const _ResizingColumn(
-    this.column, {
-    required this.startX,
-    required this.startWidth,
-  });
-
-  final int column;
-  final double startX;
-  final double startWidth;
-}
+final class const _ResizingColumn(
+  final int column, {
+  required final double startX,
+  required final double startWidth,
+}) extends _Drag {}
 
 /// Sizes the gutter of row headers; in logical pixels.
-final class _ResizingGutter extends _Drag {
-  const _ResizingGutter({required this.startX, required this.startWidth});
+final class const _ResizingGutter({
+  required final double startX,
+  required final double startWidth,
+}) extends _Drag {}
 
-  final double startX;
-  final double startWidth;
-}
-
-class DataGridState extends State<DataGrid>
+class DataGridState()
+    extends State<DataGrid>
     with SingleTickerProviderStateMixin {
   final FocusNode _focusNode = FocusNode(debugLabel: 'DataGrid');
   final ValueNotifier<GridSelection?> _selection = ValueNotifier(null);
@@ -1318,50 +1276,28 @@ class DataGridState extends State<DataGrid>
   }
 }
 
-class _DataGridViewport extends LeafRenderObjectWidget {
-  const _DataGridViewport({
-    super.key,
-    required this.data,
-    required this.rowCount,
-    required this.firstRowNumber,
-    required this.layout,
-    required this.style,
-    required this.verticalOffset,
-    required this.horizontalOffset,
-    required this.selection,
-    required this.columnFlash,
-    required this.devicePixelRatio,
-    required this.textMode,
-    this.stats,
-    this.cellChange,
-    this.dataRevision = 0,
-    this.columnSorts,
-    this.pinnedColumns = 0,
-    this.rowHeaders,
-    this.rowHeaderWidth = 0,
-    this.rowSorts,
-  });
-
-  final TableData data;
-  final int rowCount;
-  final int firstRowNumber;
-  final ColumnLayout layout;
-  final GridStyle style;
-  final ViewportOffset verticalOffset;
-  final ViewportOffset horizontalOffset;
-  final ValueNotifier<GridSelection?> selection;
-  final ValueNotifier<ColumnFlash?> columnFlash;
-  final double devicePixelRatio;
-  final GridTextMode textMode;
-  final GridPaintStats? stats;
-  final CellChange Function(int row, int column)? cellChange;
-  final int dataRevision;
-  final List<ColumnSort?>? columnSorts;
-  final int pinnedColumns;
-  final List<ColumnSpec>? rowHeaders;
-  final double rowHeaderWidth;
-  final List<ColumnSort?>? rowSorts;
-
+class const _DataGridViewport({
+  super.key,
+  required final TableData data,
+  required final int rowCount,
+  required final int firstRowNumber,
+  required final ColumnLayout layout,
+  required final GridStyle style,
+  required final ViewportOffset verticalOffset,
+  required final ViewportOffset horizontalOffset,
+  required final ValueNotifier<GridSelection?> selection,
+  required final ValueNotifier<ColumnFlash?> columnFlash,
+  required final double devicePixelRatio,
+  required final GridTextMode textMode,
+  final GridPaintStats? stats,
+  final CellChange Function(int row, int column)? cellChange,
+  final int dataRevision = 0,
+  final List<ColumnSort?>? columnSorts,
+  final int pinnedColumns = 0,
+  final List<ColumnSpec>? rowHeaders,
+  final double rowHeaderWidth = 0,
+  final List<ColumnSort?>? rowSorts,
+}) extends LeafRenderObjectWidget {
   @override
   RenderDataGrid createRenderObject(BuildContext context) {
     return RenderDataGrid(

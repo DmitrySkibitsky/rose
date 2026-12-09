@@ -17,18 +17,12 @@ import '../../state/workspace.dart';
 
 /// The properties of the table or of the item chosen in a structure tab's
 /// tree, as fields that change it at once.
-class StructureForm extends ConsumerWidget {
-  const StructureForm({
-    super.key,
-    required this.tab,
-    required this.state,
-    required this.table,
-  });
-
-  final StructureTab tab;
-  final StructureEditorState state;
-  final TableStructure table;
-
+class const StructureForm({
+  super.key,
+  required final StructureTab tab,
+  required final StructureEditorState state,
+  required final TableStructure table,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final editor = ref.read(structureEditorProvider(tab.id).notifier);
@@ -67,29 +61,17 @@ class StructureForm extends ConsumerWidget {
 }
 
 /// Builds the rows of each kind's form.
-class _Fields {
-  _Fields({
-    required this.context,
-    required this.ref,
-    required this.tab,
-    required this.dialect,
-    required this.table,
-    required this.enabled,
-    required this.renaming,
-    required this.onRenaming,
-    required this.update,
-  });
-
-  final BuildContext context;
-  final WidgetRef ref;
-  final StructureTab tab;
-  final StructureDialect dialect;
-  final TableStructure table;
-  final bool enabled;
-  final bool renaming;
-  final VoidCallback onRenaming;
-  final void Function(StructureItem item) update;
-
+class _Fields({
+  required final BuildContext context,
+  required final WidgetRef ref,
+  required final StructureTab tab,
+  required final StructureDialect dialect,
+  required final TableStructure table,
+  required final bool enabled,
+  required final bool renaming,
+  required final VoidCallback onRenaming,
+  required final void Function(StructureItem item) update,
+}) {
   AppLocalizations get l => context.l10n;
 
   bool has(StructureFeature feature) => dialect.has(feature);
@@ -521,17 +503,13 @@ class _Fields {
 
 /// A field with its label on the left, or above it where the form is too
 /// narrow for both; a checkbox row has none.
-class _Row extends StatelessWidget {
-  const _Row({this.label, required this.child});
-
+class const _Row({final String? label, required final Widget child})
+    extends StatelessWidget {
   /// Logical pixels.
   static const labelWidth = 170.0;
 
   /// The narrowest field beside its label, in logical pixels.
   static const _minFieldWidth = 160.0;
-
-  final String? label;
-  final Widget child;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -569,19 +547,12 @@ class _Row extends StatelessWidget {
   );
 }
 
-class _Check extends StatelessWidget {
-  const _Check({
-    required this.label,
-    required this.value,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final bool enabled;
-  final ValueChanged<bool> onChanged;
-
+class const _Check({
+  required final String label,
+  required final bool value,
+  required final bool enabled,
+  required final ValueChanged<bool> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     borderRadius: BorderRadius.circular(Corners.item),
@@ -609,19 +580,12 @@ class _Check extends StatelessWidget {
   );
 }
 
-class _Select<T> extends StatelessWidget {
-  const _Select({
-    required this.value,
-    required this.enabled,
-    required this.choices,
-    required this.onChanged,
-  });
-
-  final T value;
-  final bool enabled;
-  final List<Choice<T>> choices;
-  final ValueChanged<T> onChanged;
-
+class const _Select<T>({
+  required final T value,
+  required final bool enabled,
+  required final List<Choice<T>> choices,
+  required final ValueChanged<T> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
@@ -636,46 +600,32 @@ class _Select<T> extends StatelessWidget {
 
 /// A text field that reports every change. The text it shows follows
 /// [value] when that changes from outside (a reset), not while typing.
-class _TextBox extends StatefulWidget {
-  const _TextBox({
-    required this.value,
-    required this.enabled,
-    required this.hint,
-    required this.onChanged,
-    this.code = false,
-    this.multiline = false,
-    this.minLines = 2,
-    this.digits = false,
-    this.suggestions = const [],
-    this.takesFocus = false,
-    this.onFocusTaken,
-  });
-
-  final String value;
-  final bool enabled;
+class const _TextBox({
+  required final String value,
+  required final bool enabled,
 
   /// What an empty field means, or an example of its value.
-  final String hint;
-  final ValueChanged<String> onChanged;
+  required final String hint,
+  required final ValueChanged<String> onChanged,
 
   /// SQL: in the code font.
-  final bool code;
-  final bool multiline;
-  final int minLines;
-  final bool digits;
+  final bool code = false,
+  final bool multiline = false,
+  final int minLines = 2,
+  final bool digits = false,
 
   /// Offered in a list from a button at the field's end.
-  final List<String> suggestions;
+  final List<String> suggestions = const [],
 
   /// Takes the keyboard, its text selected, then calls [onFocusTaken].
-  final bool takesFocus;
-  final VoidCallback? onFocusTaken;
-
+  final bool takesFocus = false,
+  final VoidCallback? onFocusTaken,
+}) extends StatefulWidget {
   @override
   State<_TextBox> createState() => _TextBoxState();
 }
 
-class _TextBoxState extends State<_TextBox> {
+class _TextBoxState() extends State<_TextBox> {
   late final _controller = TextEditingController(text: widget.value);
   final _focus = FocusNode();
 
@@ -767,19 +717,12 @@ class _TextBoxState extends State<_TextBox> {
 
 /// The columns of a key, an index or a foreign key, in order: each can be
 /// removed, and others added from [choices].
-class _ColumnsBox extends StatelessWidget {
-  const _ColumnsBox({
-    required this.value,
-    required this.choices,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  final List<String> value;
-  final List<String> choices;
-  final bool enabled;
-  final ValueChanged<List<String>> onChanged;
-
+class const _ColumnsBox({
+  required final List<String> value,
+  required final List<String> choices,
+  required final bool enabled,
+  required final ValueChanged<List<String>> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;

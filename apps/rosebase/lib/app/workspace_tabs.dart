@@ -58,14 +58,12 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
 
 /// The open tabs and the active one's content, with the tabs in a row on
 /// top or in a resizable column on the right ([TabPlacement]).
-class WorkspaceTabs extends ConsumerStatefulWidget {
-  const WorkspaceTabs({super.key});
-
+class const WorkspaceTabs({super.key}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<WorkspaceTabs> createState() => _WorkspaceTabsState();
 }
 
-class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
+class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   /// Moves the tabs' content, with its state, when the placement changes.
   final _content = GlobalKey();
 
@@ -416,9 +414,7 @@ class _WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   }
 }
 
-class _SettingsButton extends ConsumerWidget {
-  const _SettingsButton();
-
+class const _SettingsButton() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
     tooltip: context.l10n.withShortcut(
@@ -436,28 +432,20 @@ class _SettingsButton extends ConsumerWidget {
 
 /// Tabs side by side; the mouse wheel scrolls them, and the active tab is
 /// scrolled into view. The pinned tabs ([_PinnedSplit]) stay at the start.
-class _TabRow extends ConsumerStatefulWidget {
-  const _TabRow({
-    required this.tabs,
-    required this.pinned,
-    required this.activeId,
-    required this.query,
-    required this.focused,
-  });
-
-  final List<WorkspaceTab> tabs;
-  final Set<String> pinned;
-  final String? activeId;
-  final String query;
+class const _TabRow({
+  required final List<WorkspaceTab> tabs,
+  required final Set<String> pinned,
+  required final String? activeId,
+  required final String query,
 
   /// The tab list has the keyboard.
-  final bool focused;
-
+  required final bool focused,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<_TabRow> createState() => _TabRowState();
 }
 
-class _TabRowState extends ConsumerState<_TabRow> {
+class _TabRowState() extends ConsumerState<_TabRow> {
   final _scroll = GlidingScrollController();
   final _pinnedScroll = GlidingScrollController();
   final _keys = <String, GlobalKey>{};
@@ -592,21 +580,13 @@ class _TabRowState extends ConsumerState<_TabRow> {
 
 /// Tabs one under another, as wide as their column; the active tab is
 /// scrolled into view.
-class _TabColumn extends StatefulWidget {
-  const _TabColumn({
-    required this.tabs,
-    required this.pinned,
-    required this.activeId,
-    required this.query,
-    required this.focused,
-  });
-
-  final List<WorkspaceTab> tabs;
-  final Set<String> pinned;
-  final String? activeId;
-  final String query;
-  final bool focused;
-
+class const _TabColumn({
+  required final List<WorkspaceTab> tabs,
+  required final Set<String> pinned,
+  required final String? activeId,
+  required final String query,
+  required final bool focused,
+}) extends StatefulWidget {
   /// From the column's sides to the tiles' own gap, so that the tiles keep
   /// [Panel.inset] from them.
   static const padding = Panel.inset - _TabTile._gap;
@@ -615,7 +595,7 @@ class _TabColumn extends StatefulWidget {
   State<_TabColumn> createState() => _TabColumnState();
 }
 
-class _TabColumnState extends State<_TabColumn> {
+class _TabColumnState() extends State<_TabColumn> {
   final _keys = <String, GlobalKey>{};
   final _scroll = GlidingScrollController();
   final _pinnedScroll = GlidingScrollController();
@@ -710,21 +690,14 @@ class _TabColumnState extends State<_TabColumn> {
 /// scrolled, as under a tree's stuck rows: the pinned tabs before it stay
 /// while the others pass under it. It lies over the tabs, so they do not
 /// move when it shows.
-class _StuckLine extends StatelessWidget {
-  const _StuckLine({
-    required this.scroll,
-    required this.axis,
-    required this.shown,
-    required this.child,
-  });
-
-  final ScrollController scroll;
-  final Axis axis;
+class const _StuckLine({
+  required final ScrollController scroll,
+  required final Axis axis,
 
   /// There are pinned tabs to stick.
-  final bool shown;
-  final Widget child;
-
+  required final bool shown,
+  required final Widget child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The same structure without pinned tabs: pinning the first one must
@@ -768,7 +741,7 @@ class _StuckLine extends StatelessWidget {
 /// others scroll: they are a line of their own before the scrolling one.
 /// The workspace keeps them first and moves a tab only within its group
 /// ([WorkspaceNotifier.move]), so dragging stays within each line.
-abstract final class _PinnedSplit {
+abstract final class _PinnedSplit() {
   /// The most of the row's width (or the column's height) the pinned tabs
   /// take; beyond it they scroll on their own, and the others stay in view.
   static const maxShare = 0.6;
@@ -793,48 +766,38 @@ abstract final class _PinnedSplit {
 /// The dragged tab becomes active, a copy of its tile follows the pointer
 /// above the others, and the tiles between its old and new place step
 /// aside. The tab moves on release.
-class _TabLine extends ConsumerStatefulWidget {
-  const _TabLine({
-    required this.axis,
-    required this.tabs,
-    required this.keys,
-    required this.activeId,
-    required this.query,
-    required this.focused,
-  });
-
-  final Axis axis;
-  final List<WorkspaceTab> tabs;
+class const _TabLine({
+  required final Axis axis,
+  required final List<WorkspaceTab> tabs,
 
   /// The key of each tab's tile, by tab id: the owner scrolls tiles into
   /// view with them.
-  final Map<String, GlobalKey> keys;
-
-  final String? activeId;
+  required final Map<String, GlobalKey> keys,
+  required final String? activeId,
 
   /// See [_TabTile.query] and [_TabTile.focused].
-  final String query;
-  final bool focused;
-
+  required final String query,
+  required final bool focused,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<_TabLine> createState() => _TabLineState();
 }
 
 /// A tile being dragged, in the line's coordinates (logical pixels).
-class _TabDrag {
-  _TabDrag(this.from, this.slots, this.grab) : target = from;
+class _TabDrag(
+  final int from,
 
-  final int from;
+  /// Every tile's place when the drag started.
+  final List<Rect> slots,
+
+  /// Where the pointer went down, along the line.
+  final double grab,
+) {
+  this : target = from;
 
   /// The copy of the dragged tile that follows the pointer, kept until the
   /// line changes.
   Widget? copy;
-
-  /// Every tile's place when the drag started.
-  final List<Rect> slots;
-
-  /// Where the pointer went down, along the line.
-  final double grab;
 
   /// How far the dragged tile is from its place, along the line.
   double delta = 0;
@@ -843,7 +806,7 @@ class _TabDrag {
   int target;
 }
 
-class _TabLineState extends ConsumerState<_TabLine> {
+class _TabLineState() extends ConsumerState<_TabLine> {
   _TabDrag? _drag;
 
   /// The tiles with their drag handlers, built when the line changes: a
@@ -1042,9 +1005,7 @@ class _TabLineState extends ConsumerState<_TabLine> {
 
 /// A drag that starts only after the pointer has moved a few pixels, so a
 /// click that shakes a little still activates or closes the tab.
-class _TabDragRecognizer extends PanGestureRecognizer {
-  _TabDragRecognizer();
-
+class _TabDragRecognizer() extends PanGestureRecognizer {
   static const _slop = 6.0;
 
   @override
@@ -1059,7 +1020,7 @@ final _tabFlashProvider = NotifierProvider<_TabFlashes, (Set<String>, int)?>(
   _TabFlashes.new,
 );
 
-class _TabFlashes extends Notifier<(Set<String>, int)?> {
+class _TabFlashes() extends Notifier<(Set<String>, int)?> {
   var _count = 0;
 
   @override
@@ -1085,24 +1046,18 @@ void unpinAllTabs(WidgetRef ref) {
 
 /// A tab tile's background, flashing ([MoveFlash]) when the tile is asked
 /// to.
-class _TabFlash extends ConsumerStatefulWidget {
-  const _TabFlash({
-    required this.tabId,
-    required this.color,
-    required this.shape,
-    required this.child,
-  });
-
-  final String tabId;
-  final Color color;
-  final RoundedRectangleBorder shape;
-  final Widget child;
-
+class const _TabFlash({
+  required final String tabId,
+  required final Color color,
+  required final RoundedRectangleBorder shape,
+  required final Widget child,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<_TabFlash> createState() => _TabFlashState();
 }
 
-class _TabFlashState extends ConsumerState<_TabFlash>
+class _TabFlashState()
+    extends ConsumerState<_TabFlash>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
@@ -1149,27 +1104,19 @@ class _TabFlashState extends ConsumerState<_TabFlash>
   }
 }
 
-class _TabTile extends ConsumerWidget {
-  const _TabTile({
-    required this.tab,
-    required this.active,
-    required this.vertical,
-    required this.query,
-    required this.focused,
-  });
-
-  final WorkspaceTab tab;
-  final bool active;
-
-  /// The search typed into the tab list: matching letters are marked.
-  final String query;
-
-  /// The tab list has the keyboard: the active tab shows it.
-  final bool focused;
+class const _TabTile({
+  required final WorkspaceTab tab,
+  required final bool active,
 
   /// In the column on the right: the title is cut to the column's width.
-  final bool vertical;
+  required final bool vertical,
 
+  /// The search typed into the tab list: matching letters are marked.
+  required final String query,
+
+  /// The tab list has the keyboard: the active tab shows it.
+  required final bool focused,
+}) extends ConsumerWidget {
   /// Space around a tile, along the line and across it.
   static const _gap = 3.0;
   static const _leftPadding = 10.0;
@@ -1333,7 +1280,7 @@ class _TabTile extends ConsumerWidget {
 }
 
 /// What a tab's context menu does.
-enum _TabAction {
+enum _TabAction() {
   close,
   closeOthers,
   closeAll,

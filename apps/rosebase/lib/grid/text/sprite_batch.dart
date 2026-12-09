@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'cell_text_run.dart';
 
 /// Accumulates glyph sprites of a frame and draws them in one call.
-class SpriteBatch {
+class SpriteBatch() {
   Float32List _transforms = Float32List(4 * 4096);
   Float32List _rects = Float32List(4 * 4096);
   Int32List _colors = Int32List(4096);

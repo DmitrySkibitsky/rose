@@ -98,12 +98,11 @@ String exportFormatLabel(AppLocalizations l, ExportFormat format) =>
     };
 
 /// A download button that offers the [ExportFormat]s.
-class ExportButton extends StatelessWidget {
-  const ExportButton({super.key, required this.onExport, this.enabled = true});
-
-  final ValueChanged<ExportFormat> onExport;
-  final bool enabled;
-
+class const ExportButton({
+  super.key,
+  required final ValueChanged<ExportFormat> onExport,
+  final bool enabled = true,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MenuButton<ExportFormat>(
     tooltip: context.l10n.export,

@@ -7,7 +7,7 @@ import 'shell_database.dart';
 /// sessions (`docs/architecture/003-state.md#pane-sizes`). Each app lists
 /// its panes as an enum that implements this; the name keys the saved
 /// size, so names are unique within an app.
-abstract interface class PaneSpec implements Enum {
+abstract interface class PaneSpec() implements Enum {
   /// The window's width, in logical pixels, below which the pane folds away
   /// and is shown over its neighbour; null for a pane that never does.
   double? get foldsBelow;
@@ -20,11 +20,7 @@ final paneSizeProvider =
       PaneSizeNotifier.new,
     );
 
-class PaneSizeNotifier extends Notifier<double?> {
-  PaneSizeNotifier(this.pane);
-
-  final PaneSpec pane;
-
+class PaneSizeNotifier(final PaneSpec pane) extends Notifier<double?> {
   String get _key => 'pane_size.${pane.name}';
 
   @override
@@ -45,11 +41,7 @@ final paneHiddenProvider =
       PaneHiddenNotifier.new,
     );
 
-class PaneHiddenNotifier extends Notifier<bool> {
-  PaneHiddenNotifier(this.pane);
-
-  final PaneSpec pane;
-
+class PaneHiddenNotifier(final PaneSpec pane) extends Notifier<bool> {
   String get _key => 'pane_hidden.${pane.name}';
 
   @override
@@ -67,7 +59,7 @@ final floatingPaneProvider = NotifierProvider<FloatingPaneNotifier, PaneSpec?>(
   FloatingPaneNotifier.new,
 );
 
-class FloatingPaneNotifier extends Notifier<PaneSpec?> {
+class FloatingPaneNotifier() extends Notifier<PaneSpec?> {
   @override
   PaneSpec? build() => null;
 

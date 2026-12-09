@@ -2,7 +2,7 @@
 ///
 /// This is a plain mutable object, not a ChangeNotifier: notifying
 /// listeners during the paint phase is not allowed, so readers poll it.
-class GridPaintStats {
+class GridPaintStats() {
   int lastPaintMicros = 0;
 
   /// Cells whose text was laid out in the last frame (cache misses).

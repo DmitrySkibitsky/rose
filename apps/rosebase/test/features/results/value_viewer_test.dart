@@ -3,11 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/features/results/value_viewer.dart';
 
-class _Row implements TableData {
-  _Row(this.values);
-
-  final List<String?> values;
-
+class _Row(final List<String?> values) implements TableData {
   @override
   int get rowCount => 1;
 

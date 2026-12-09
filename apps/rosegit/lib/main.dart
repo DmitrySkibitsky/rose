@@ -36,9 +36,7 @@ Future<void> main() async {
   );
 }
 
-class RosegitApp extends StatelessWidget {
-  const RosegitApp({super.key});
-
+class const RosegitApp({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const ShellApp(supportedLocales: [Locale('en')], home: WorkspacePage());

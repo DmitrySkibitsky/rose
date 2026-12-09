@@ -21,16 +21,14 @@ import '../perf/scroll_benchmark.dart';
 import 'branding.dart';
 
 /// Size of a synthetic data set.
-class DatasetPreset {
-  const DatasetPreset(this.rows, this.columns, {this.streamed = false});
-
-  final int rows;
-  final int columns;
+class const DatasetPreset(
+  final int rows,
+  final int columns, {
 
   /// Rows arrive in chunks while the grid is already shown, like a query
   /// result being fetched.
-  final bool streamed;
-
+  final bool streamed = false,
+}) {
   String get label =>
       '${_compact(rows)} × ${_compact(columns)}${streamed ? ', streamed' : ''}';
 
@@ -69,14 +67,12 @@ const gridLabRequested =
     bool.fromEnvironment('ROSEBASE_LAB') || _autoBench || _screenshotPath != '';
 
 /// Playground for the data grid: synthetic data, live stats, benchmark.
-class GridLabPage extends StatefulWidget {
-  const GridLabPage({super.key});
-
+class const GridLabPage({super.key}) extends StatefulWidget {
   @override
   State<GridLabPage> createState() => _GridLabPageState();
 }
 
-class _GridLabPageState extends State<GridLabPage> {
+class _GridLabPageState() extends State<GridLabPage> {
   final FrameStats _frameStats = FrameStats();
   final GridPaintStats _paintStats = GridPaintStats();
   final ScrollController _vertical = GlidingScrollController();
@@ -378,31 +374,18 @@ String _focusValue(TableData table, CellPosition cell) {
 
 String _mb(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(0)} MB';
 
-class _Toolbar extends StatelessWidget {
-  const _Toolbar({
-    required this.preset,
-    required this.onPresetChanged,
-    required this.onBenchmark,
-    required this.benchmarkRunning,
-    required this.textMode,
-    required this.onTextModeChanged,
-    required this.showOverlay,
-    required this.onOverlayChanged,
-    required this.showValue,
-    required this.onToggleValue,
-  });
-
-  final DatasetPreset preset;
-  final ValueChanged<DatasetPreset>? onPresetChanged;
-  final VoidCallback? onBenchmark;
-  final bool benchmarkRunning;
-  final GridTextMode textMode;
-  final ValueChanged<GridTextMode> onTextModeChanged;
-  final bool showOverlay;
-  final ValueChanged<bool> onOverlayChanged;
-  final bool showValue;
-  final VoidCallback onToggleValue;
-
+class const _Toolbar({
+  required final DatasetPreset preset,
+  required final ValueChanged<DatasetPreset>? onPresetChanged,
+  required final VoidCallback? onBenchmark,
+  required final bool benchmarkRunning,
+  required final GridTextMode textMode,
+  required final ValueChanged<GridTextMode> onTextModeChanged,
+  required final bool showOverlay,
+  required final ValueChanged<bool> onOverlayChanged,
+  required final bool showValue,
+  required final VoidCallback onToggleValue,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -461,17 +444,11 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
-class _StatusBar extends StatelessWidget {
-  const _StatusBar({
-    required this.table,
-    required this.generationTime,
-    required this.selected,
-  });
-
-  final TableData? table;
-  final Duration? generationTime;
-  final GridSelection? selected;
-
+class const _StatusBar({
+  required final TableData? table,
+  required final Duration? generationTime,
+  required final GridSelection? selected,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final table = this.table;

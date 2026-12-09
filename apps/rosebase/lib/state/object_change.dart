@@ -16,7 +16,7 @@ final objectChangeProvider =
       ObjectChangeNotifier.new,
     );
 
-class ObjectChangeNotifier extends Notifier<ObjectChangeState> {
+class ObjectChangeNotifier() extends Notifier<ObjectChangeState> {
   DatabaseConnection? _connection;
   bool _cancelled = false;
 

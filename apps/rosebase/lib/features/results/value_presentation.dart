@@ -1,25 +1,17 @@
 import 'dart:convert';
 
 /// A cell value prepared for the value viewer.
-class PresentedValue {
-  const PresentedValue({
-    required this.text,
-    required this.isJson,
-    required this.length,
-    required this.truncated,
-  });
-
+class const PresentedValue({
   /// What to show: the value, pretty-printed if it is JSON.
-  final String text;
-
-  final bool isJson;
+  required final String text,
+  required final bool isJson,
 
   /// Characters in the original value.
-  final int length;
+  required final int length,
 
   /// Whether [text] stops at the display limit.
-  final bool truncated;
-}
+  required final bool truncated,
+}) {}
 
 /// Pretty-prints JSON objects and arrays (unless [raw]) and cuts the text
 /// at [maxChars]: a single text widget with megabytes of text is slow to

@@ -15,27 +15,17 @@ import 'pg_splitter.dart';
 import 'pg_values.dart';
 
 /// Where to connect; sent to the worker isolate.
-class PgTarget {
-  const PgTarget({
-    required this.host,
-    required this.port,
-    required this.database,
-    required this.user,
-    required this.password,
-    required this.sslMode,
-    this.searchPath,
-  });
-
-  final String host;
-  final int port;
-  final String database;
-  final String user;
-  final String? password;
-  final SslMode sslMode;
+class const PgTarget({
+  required final String host,
+  required final int port,
+  required final String database,
+  required final String user,
+  required final String? password,
+  required final SslMode sslMode,
 
   /// Schema to put first on the session's search path.
-  final String? searchPath;
-
+  final String? searchPath,
+}) {
   Endpoint get endpoint => Endpoint(
     host: host,
     port: port,
@@ -128,14 +118,12 @@ SqlError _openError(Object e) => switch (e) {
   _ => SqlError('$e'),
 };
 
-class _PgWorker {
-  _PgWorker(this.connection, this.target, this.pid, this.replies);
-
-  final Connection connection;
-  final PgTarget target;
-  final String pid;
-  final SendPort replies;
-
+class _PgWorker(
+  final Connection connection,
+  final PgTarget target,
+  final String pid,
+  final SendPort replies,
+) {
   int current = -1;
   bool _cancelled = false;
   bool _running = false;

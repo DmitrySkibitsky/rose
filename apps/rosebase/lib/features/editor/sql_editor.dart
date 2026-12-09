@@ -17,33 +17,24 @@ import 'text_positions.dart';
 
 /// The SQL editor: line numbers, highlighting for the dialect, colors from
 /// the app theme, and the outcomes of the statements a console ran.
-class SqlEditor extends ConsumerStatefulWidget {
-  const SqlEditor({
-    super.key,
-    required this.controller,
-    required this.focusNode,
-    required this.driver,
-    required this.fontSize,
-    this.completion,
-    this.statementRuns = const [],
-  });
-
-  final CodeLineEditingController controller;
-  final FocusNode focusNode;
-  final DriverKind driver;
-  final double fontSize;
+class const SqlEditor({
+  super.key,
+  required final CodeLineEditingController controller,
+  required final FocusNode focusNode,
+  required final DriverKind driver,
+  required final double fontSize,
 
   /// Where completion finds tables and columns; none disables it.
-  final CompletionSource? completion;
+  final CompletionSource? completion,
 
   /// Shown beside and after the statements whose text is unchanged.
-  final List<StatementRun> statementRuns;
-
+  final List<StatementRun> statementRuns = const [],
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<SqlEditor> createState() => _SqlEditorState();
 }
 
-class _SqlEditorState extends ConsumerState<SqlEditor> {
+class _SqlEditorState() extends ConsumerState<SqlEditor> {
   late StatementMarksNotifier _marks = StatementMarksNotifier(widget.controller)
     ..runs = widget.statementRuns;
   final _lines = EditorLines();
@@ -193,14 +184,14 @@ class _SqlEditorState extends ConsumerState<SqlEditor> {
 
 /// The editor's key bindings without the ones the workspace's commands use
 /// (e.g. Ctrl+Enter runs a query instead of inserting a line break).
-class _AppFirstShortcuts extends CodeShortcutsActivatorsBuilder {
-  _AppFirstShortcuts(this.keymap)
+class _AppFirstShortcuts(final Keymap keymap)
+    extends CodeShortcutsActivatorsBuilder {
+  this
     : _taken = [
         for (final command in keymap.commands)
           if (command.scope == ShellScope.workspace) ...keymap.of(command),
       ];
 
-  final Keymap keymap;
   final List<KeyCombo> _taken;
 
   bool _isTaken(ShortcutActivator a) =>
@@ -267,13 +258,11 @@ extension SqlEditing on CodeLineEditingController {
 
 /// Offers completions from [source] for the statement around the caret,
 /// read from the whole editor text (aliases may come after the caret).
-class SqlPromptsBuilder implements CodeAutocompletePromptsBuilder {
-  SqlPromptsBuilder(this.controller, this.driver, this.source);
-
-  final CodeLineEditingController controller;
-  final DriverKind driver;
-  final CompletionSource source;
-
+class SqlPromptsBuilder(
+  final CodeLineEditingController controller,
+  final DriverKind driver,
+  final CompletionSource source,
+) implements CodeAutocompletePromptsBuilder {
   @override
   CodeAutocompleteEditingValue? build(
     BuildContext context,
@@ -307,10 +296,8 @@ class SqlPromptsBuilder implements CodeAutocompletePromptsBuilder {
   }
 }
 
-class _SuggestionPrompt extends CodePrompt {
-  _SuggestionPrompt(this.suggestion) : super(word: suggestion.word);
-
-  final Suggestion suggestion;
+class _SuggestionPrompt(final Suggestion suggestion) extends CodePrompt {
+  this : super(word: suggestion.word);
 
   @override
   CodeAutocompleteResult get autocomplete =>

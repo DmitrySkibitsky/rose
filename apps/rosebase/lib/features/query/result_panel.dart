@@ -27,7 +27,7 @@ import '../../state/table_editor.dart';
 import '../results/result_side_panel.dart';
 
 /// What a table tab's toolbar asks of the result panel under it.
-abstract interface class ResultPanelControls {
+abstract interface class ResultPanelControls() {
   void addRow();
   void deleteSelectedRows();
   bool get showValue;
@@ -43,29 +43,18 @@ abstract interface class ResultPanelControls {
 
 /// The result of a tab's last query: a status line, then the grid (with
 /// the value panel) or the error.
-class ResultPanel extends ConsumerStatefulWidget {
-  const ResultPanel({
-    super.key,
-    required this.tabId,
-    required this.toolbar,
-    this.sql,
-    this.editor,
-    this.onSort,
-    this.filter,
-    this.window,
-    this.onModifyColumn,
-  });
-
-  final String tabId;
+class const ResultPanel({
+  super.key,
+  required final String tabId,
 
   /// The controls over the grid.
-  final Widget Function(ResultPanelControls controls) toolbar;
-
-  /// Makes the rows editable: a table tab's pending changes.
-  final TableEditorKey? editor;
+  required final Widget Function(ResultPanelControls controls) toolbar,
 
   /// The executed text, to show an error's line and column.
-  final String Function()? sql;
+  final String Function()? sql,
+
+  /// Makes the rows editable: a table tab's pending changes.
+  final TableEditorKey? editor,
 
   /// Sorts on a column from its header's sort icon: the icons show how the
   /// applied ORDER BY ([filter], or the tab's) sorts each column. A
@@ -76,25 +65,26 @@ class ResultPanel extends ConsumerStatefulWidget {
     required bool add,
     SortDirection? direction,
   })?
-  onSort;
+  onSort,
 
   /// The applied WHERE and ORDER BY when they are not the tab's
   /// [QueryTabState.filter]: a console keeps its own.
-  final TableFilter? filter;
+  final TableFilter? filter,
 
   /// Shows only these rows of the result, numbered from their place in
   /// it ([RowWindow]): a console's page.
-  final ({int offset, int? size})? window;
+  final ({int offset, int? size})? window,
 
   /// Opens the structure of the table the rows come from at `column`;
   /// null when they come from no table whose structure can change.
-  final void Function(String column)? onModifyColumn;
-
+  final void Function(String column)? onModifyColumn,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ResultPanel> createState() => _ResultPanelState();
 }
 
-class _ResultPanelState extends ConsumerState<ResultPanel>
+class _ResultPanelState()
+    extends ConsumerState<ResultPanel>
     implements ResultPanelControls {
   GridSelection? _selection;
   bool _showValue = false;
@@ -641,7 +631,7 @@ class _ResultPanelState extends ConsumerState<ResultPanel>
 }
 
 /// An item of a column header's menu.
-enum _ColumnAction {
+enum _ColumnAction() {
   copyName,
   pin,
   unpin,
@@ -719,12 +709,10 @@ String groupDigits(int n) {
   return out.toString();
 }
 
-class _ErrorPanel extends StatelessWidget {
-  const _ErrorPanel({required this.error, required this.sql});
-
-  final SqlError error;
-  final String sql;
-
+class const _ErrorPanel({
+  required final SqlError error,
+  required final String sql,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final offset = error.offset ?? error.statementStart;

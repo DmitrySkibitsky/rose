@@ -19,18 +19,18 @@ import 'pane_toggle.dart';
 import 'workspace_tabs.dart';
 
 /// The main window: the database tree on the left, tabs on the right.
-class WorkspacePage extends ConsumerStatefulWidget {
-  const WorkspacePage({super.key, this.initialDatabase});
+class const WorkspacePage({
+  super.key,
 
   /// A saved data source (name or id) or a SQLite file to open in a
   /// console on start.
-  final String? initialDatabase;
-
+  final String? initialDatabase,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<WorkspacePage> createState() => _WorkspacePageState();
 }
 
-class _WorkspacePageState extends ConsumerState<WorkspacePage> {
+class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
   late final AppLifecycleListener _lifecycle;
 
   @override

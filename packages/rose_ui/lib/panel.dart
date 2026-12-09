@@ -8,13 +8,10 @@ import 'controls.dart';
 /// The bands along the window's top edge have it above them, so they add it
 /// below their content too ([WindowEdge]): what is in them stands midway
 /// between the edge and their line.
-class WindowFrame extends StatelessWidget {
-  const WindowFrame({super.key, required this.child});
-
+class const WindowFrame({super.key, required final Widget child})
+    extends StatelessWidget {
   /// Logical pixels, on every side.
   static const inset = 5.0;
-
-  final Widget child;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -26,11 +23,11 @@ class WindowFrame extends StatelessWidget {
 /// Says whether the content under it starts at the window's top edge.
 /// [WindowFrame] says so; what puts a band or a pane over other content
 /// takes it back for that content.
-class WindowEdge extends InheritedWidget {
-  const WindowEdge({super.key, required this.atTop, required super.child});
-
-  final bool atTop;
-
+class const WindowEdge({
+  super.key,
+  required final bool atTop,
+  required super.child,
+}) extends InheritedWidget {
   /// What a band here adds below its content, in logical pixels.
   static double insetBelow(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<WindowEdge>()?.atTop ?? false
@@ -47,15 +44,17 @@ class WindowEdge extends InheritedWidget {
 /// Bands of panes side by side are equally high, so their lines meet; the
 /// body keeps its content [inset] from the pane's edges and from the line,
 /// so the first items of neighbouring panes are level too.
-class Panel extends StatelessWidget {
-  const Panel({
-    super.key,
-    required this.header,
-    required this.body,
-    this.headerPadding = PanelHeader.titlePadding,
-    this.headerHeight,
-  });
+class const Panel({
+  super.key,
+  required final Widget header,
+  required final Widget body,
+  final EdgeInsets headerPadding = PanelHeader.titlePadding,
 
+  /// The band's height with its line, in logical pixels, for a pane that
+  /// stands beside something else, such as the grid's header; null for
+  /// the height every pane shares.
+  final double? headerHeight,
+}) extends StatelessWidget {
   /// Space between a pane's edges (or its line) and the content of its
   /// body, and between cards in it, in logical pixels. Content that scrolls
   /// takes it as the scroll view's padding.
@@ -66,15 +65,6 @@ class Panel extends StatelessWidget {
   /// kind in a body are as high.
   static double fieldHeight(BuildContext context) =>
       PanelHeader._contentHeight(context) - 2 * PanelHeader.fieldMargin;
-
-  final Widget header;
-  final Widget body;
-  final EdgeInsets headerPadding;
-
-  /// The band's height with its line, in logical pixels, for a pane that
-  /// stands beside something else, such as the grid's header; null for
-  /// the height every pane shares.
-  final double? headerHeight;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -96,14 +86,14 @@ class Panel extends StatelessWidget {
 
 /// A pane's header band: its title and buttons, a table's toolbar or a
 /// search field. Draws no line; [Panel] adds it.
-class PanelHeader extends StatelessWidget {
-  const PanelHeader({
-    super.key,
-    required this.child,
-    this.padding = titlePadding,
-    this.bandHeight,
-  });
+class const PanelHeader({
+  super.key,
+  required final Widget child,
+  final EdgeInsets padding = titlePadding,
 
+  /// Logical pixels, the line not included; null for [height]'s.
+  final double? bandHeight,
+}) extends StatelessWidget {
   /// Text from the left edge, buttons from the right one.
   static const titlePadding = EdgeInsets.only(left: 12, right: 4);
 
@@ -125,12 +115,6 @@ class PanelHeader extends StatelessWidget {
   static double height(BuildContext context) =>
       _contentHeight(context) + WindowEdge.insetBelow(context);
 
-  final Widget child;
-  final EdgeInsets padding;
-
-  /// Logical pixels, the line not included; null for [height]'s.
-  final double? bandHeight;
-
   @override
   Widget build(BuildContext context) => Container(
     height: bandHeight ?? height(context),
@@ -147,18 +131,12 @@ class PanelHeader extends StatelessWidget {
 
 /// A tab of a strip in a panel's band, such as the one under a console's
 /// editor: its title, highlighted when shown.
-class PanelTab extends StatelessWidget {
-  const PanelTab({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
+class const PanelTab({
+  super.key,
+  required final String label,
+  required final bool selected,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

@@ -2,28 +2,21 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rose_shell/keymap.dart';
 
-enum _Scope implements CommandScope { panel }
-
-class _Run extends Intent {
-  const _Run();
+enum _Scope() implements CommandScope {
+  panel,
 }
 
-class _Stop extends Intent {
-  const _Stop();
-}
+class const _Run() extends Intent;
 
-enum _Command implements CommandSpec {
+class const _Stop() extends Intent;
+
+enum _Command(
+  @override final CommandScope scope,
+  @override final List<KeyCombo> defaults,
+  @override final Intent intent,
+) implements CommandSpec {
   run(ShellScope.workspace, [KeyCombo(ShortcutKey.r, control: true)], _Run()),
-  stop(_Scope.panel, [KeyCombo(ShortcutKey.s, control: true)], _Stop());
-
-  const _Command(this.scope, this.defaults, this.intent);
-
-  @override
-  final CommandScope scope;
-  @override
-  final List<KeyCombo> defaults;
-  @override
-  final Intent intent;
+  stop(_Scope.panel, [KeyCombo(ShortcutKey.s, control: true)], _Stop()),
 }
 
 void main() {

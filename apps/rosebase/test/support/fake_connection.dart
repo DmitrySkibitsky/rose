@@ -8,7 +8,7 @@ import 'package:rosebase/drivers/sql_dialect.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
 
 /// A connection whose query events the test pushes by hand.
-class FakeConnection implements DatabaseConnection {
+class FakeConnection() implements DatabaseConnection {
   @override
   String get name => 'fake.sqlite';
 

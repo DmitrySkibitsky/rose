@@ -29,8 +29,8 @@ void _closesOnRequest((SendPort, String) message) {
   });
 }
 
-class _TestConnection extends WorkerConnection {
-  _TestConnection(super.worker) {
+class _TestConnection(super._worker) extends WorkerConnection {
+  this {
     attach();
   }
 

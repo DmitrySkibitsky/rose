@@ -30,7 +30,7 @@ final profilesProvider =
       ProfilesNotifier.new,
     );
 
-class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
+class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
   AppDatabase get _db => ref.read(appDatabaseProvider);
 
   @override

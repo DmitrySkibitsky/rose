@@ -6,13 +6,11 @@ import 'package:flutter/widgets.dart';
 /// short animation instead of a jump, so the content and the scrollbar's
 /// thumb move smoothly. Every scroll view of the app family takes one
 /// (`docs/architecture/004-interface.md#scrolling`).
-class GlidingScrollController extends ScrollController {
-  GlidingScrollController({
-    super.initialScrollOffset,
-    super.keepScrollOffset,
-    super.debugLabel,
-  });
-
+class GlidingScrollController({
+  super.initialScrollOffset,
+  super.keepScrollOffset,
+  super.debugLabel,
+}) extends ScrollController {
   /// How long a wheel tick scrolls.
   static const duration = Duration(milliseconds: 100);
 
@@ -34,16 +32,14 @@ class GlidingScrollController extends ScrollController {
 /// The position of a [GlidingScrollController]. A scrollable calls
 /// [pointerScroll] for a wheel tick; a widget that handles the wheel
 /// itself calls it too, so that its ticks glide the same way.
-class GlidingScrollPosition extends ScrollPositionWithSingleContext {
-  GlidingScrollPosition({
-    required super.physics,
-    required super.context,
-    super.oldPosition,
-    super.initialPixels,
-    super.keepScrollOffset,
-    super.debugLabel,
-  });
-
+class GlidingScrollPosition({
+  required super.physics,
+  required super.context,
+  super.oldPosition,
+  super.initialPixels,
+  super.keepScrollOffset,
+  super.debugLabel,
+}) extends ScrollPositionWithSingleContext {
   /// Where the running glide goes; null when none runs. Ticks that come
   /// during a glide add to it.
   double? _target;
@@ -70,17 +66,19 @@ class GlidingScrollPosition extends ScrollPositionWithSingleContext {
 
 /// Owns a [GlidingScrollController] for a scroll view whose widget keeps
 /// no state of its own.
-class GlidingScroll extends StatefulWidget {
-  const GlidingScroll({super.key, required this.builder});
-
-  final Widget Function(BuildContext context, ScrollController controller)
-  builder;
-
+class const GlidingScroll({
+  super.key,
+  required final Widget Function(
+    BuildContext context,
+    ScrollController controller,
+  )
+  builder,
+}) extends StatefulWidget {
   @override
   State<GlidingScroll> createState() => _GlidingScrollState();
 }
 
-class _GlidingScrollState extends State<GlidingScroll> {
+class _GlidingScrollState() extends State<GlidingScroll> {
   final _controller = GlidingScrollController();
 
   @override

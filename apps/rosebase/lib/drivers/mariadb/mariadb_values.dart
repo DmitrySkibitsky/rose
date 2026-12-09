@@ -16,7 +16,7 @@ const _geometry = 255;
 const _stringTypes = {15, 249, 250, 251, 252, 253, 254};
 
 /// How a value is turned into grid text.
-enum _Conversion {
+enum _Conversion() {
   /// The server's text as it is.
   text,
 
@@ -50,13 +50,12 @@ ColumnKind kindOf(MariaDbColumn c) => switch (c.type) {
 const _hexDigits = '0123456789abcdef';
 
 /// Builds a chunk column by column from text-protocol row packets.
-class MariaDbChunkBuilder {
-  MariaDbChunkBuilder(this.columns)
+class MariaDbChunkBuilder(final List<MariaDbColumn> columns) {
+  this
     : _conversions = [for (final c in columns) _conversionOf(c)],
       _vectors = [for (final _ in columns) BytesVectorBuilder()],
       _nulls = [for (final _ in columns) <int>[]];
 
-  final List<MariaDbColumn> columns;
   final List<_Conversion> _conversions;
   final List<BytesVectorBuilder> _vectors;
   final List<List<int>> _nulls;

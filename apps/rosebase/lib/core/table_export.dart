@@ -3,15 +3,11 @@ import 'dart:convert';
 import 'table_data.dart';
 
 /// File formats a result can be saved in.
-enum ExportFormat {
+enum ExportFormat(final String extension) {
   csv('csv'),
   tsv('tsv'),
   json('json'),
-  sqlInserts('sql');
-
-  const ExportFormat(this.extension);
-
-  final String extension;
+  sqlInserts('sql'),
 }
 
 /// How SQL INSERT statements name their table and write values; the
@@ -129,13 +125,18 @@ String _jsonValue(String? value, ColumnKind kind) => switch (value) {
 };
 
 /// What is wrong with CSV or TSV text [parseDelimited] cannot read.
-enum DelimitedProblem { unclosedQuote, quoteInUnquotedField, textAfterQuote }
+enum DelimitedProblem() {
+  unclosedQuote,
+  quoteInUnquotedField,
+  textAfterQuote,
+}
 
-class DelimitedFormatException extends FormatException {
-  DelimitedFormatException(this.problem, [String? source, int? offset])
-    : super(problem.name, source, offset);
-
-  final DelimitedProblem problem;
+class DelimitedFormatException(
+  final DelimitedProblem problem, [
+  String? source,
+  int? offset,
+]) extends FormatException {
+  this : super(problem.name, source, offset);
 }
 
 /// Rows read from CSV or TSV text: the header, then values with null for

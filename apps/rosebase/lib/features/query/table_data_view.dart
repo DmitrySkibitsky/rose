@@ -33,16 +33,13 @@ import 'table_panel.dart';
 
 /// A table's rows in their own tab, fetched page by page, with a toolbar
 /// to page, filter, sort, edit, export and import them.
-class TableDataView extends ConsumerStatefulWidget {
-  const TableDataView({super.key, required this.tab});
-
-  final TableTab tab;
-
+class const TableDataView({super.key, required final TableTab tab})
+    extends ConsumerStatefulWidget {
   @override
   ConsumerState<TableDataView> createState() => _TableDataViewState();
 }
 
-class _TableDataViewState extends ConsumerState<TableDataView> {
+class _TableDataViewState() extends ConsumerState<TableDataView> {
   late final _where = SqlHighlightController(widget.tab.profile.driver);
   late final _orderBy = SqlHighlightController(widget.tab.profile.driver);
 

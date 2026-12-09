@@ -21,11 +21,8 @@ import 'structure_form.dart';
 /// A structure tab: the table's items in a tree, the chosen one's
 /// properties beside it, and the statements that make the changes under
 /// both (`docs/architecture/005-editing.md#editing-structure`).
-class StructureView extends ConsumerWidget {
-  const StructureView({super.key, required this.tab});
-
-  final StructureTab tab;
-
+class const StructureView({super.key, required final StructureTab tab})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(structureEditorProvider(tab.id));
@@ -68,11 +65,8 @@ class StructureView extends ConsumerWidget {
 /// two read as one block: drawn behind both panes, the split handle's line
 /// crosses it between them. A card in each pane would leave the handle's
 /// width open in its frame.
-class _JoinedBodies extends StatelessWidget {
-  const _JoinedBodies({required this.child});
-
-  final Widget child;
-
+class const _JoinedBodies({required final Widget child})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -104,15 +98,11 @@ class _JoinedBodies extends StatelessWidget {
 /// within the frame and is cut to its corners, so rows scrolled away do
 /// not show over the frame or the gap around it. [start] for the pane on
 /// the left.
-class _InCard extends StatelessWidget {
-  const _InCard({required this.start, required this.child});
-
+class const _InCard({required final bool start, required final Widget child})
+    extends StatelessWidget {
   /// From the pane's outer sides to the inside of the card's frame, in
   /// logical pixels.
   static const frame = Panel.inset + 1;
-
-  final bool start;
-  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -198,17 +188,11 @@ bool _canMove(StructureEditorState state, int offset) {
   return to >= 0 && to < table.itemsOf(node.kind).length;
 }
 
-class _TreePane extends ConsumerWidget {
-  const _TreePane({
-    required this.tab,
-    required this.state,
-    required this.table,
-  });
-
-  final StructureTab tab;
-  final StructureEditorState state;
-  final TableStructure table;
-
+class const _TreePane({
+  required final StructureTab tab,
+  required final StructureEditorState state,
+  required final TableStructure table,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -278,22 +262,16 @@ class _TreePane extends ConsumerWidget {
   }
 }
 
-class _StructureTree extends ConsumerStatefulWidget {
-  const _StructureTree({
-    required this.tab,
-    required this.state,
-    required this.table,
-  });
-
-  final StructureTab tab;
-  final StructureEditorState state;
-  final TableStructure table;
-
+class const _StructureTree({
+  required final StructureTab tab,
+  required final StructureEditorState state,
+  required final TableStructure table,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<_StructureTree> createState() => _StructureTreeState();
 }
 
-class _StructureTreeState extends ConsumerState<_StructureTree> {
+class _StructureTreeState() extends ConsumerState<_StructureTree> {
   final _collapsed = <StructureKind>{};
 
   /// A folder chosen in the tree; it has no properties, so the editor keeps
@@ -408,17 +386,11 @@ class _StructureTreeState extends ConsumerState<_StructureTree> {
   }
 }
 
-class _PropertiesPane extends StatelessWidget {
-  const _PropertiesPane({
-    required this.tab,
-    required this.state,
-    required this.table,
-  });
-
-  final StructureTab tab;
-  final StructureEditorState state;
-  final TableStructure table;
-
+class const _PropertiesPane({
+  required final StructureTab tab,
+  required final StructureEditorState state,
+  required final TableStructure table,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -461,12 +433,10 @@ class _PropertiesPane extends StatelessWidget {
   }
 }
 
-class _PreviewPane extends ConsumerWidget {
-  const _PreviewPane({required this.tab, required this.state});
-
-  final StructureTab tab;
-  final StructureEditorState state;
-
+class const _PreviewPane({
+  required final StructureTab tab,
+  required final StructureEditorState state,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);

@@ -12,7 +12,7 @@ const rosegitCommands = <CommandSpec>[...CommonCommand.values];
 const rosegitSpec = AppSpec(name: appName, commands: rosegitCommands);
 
 /// Rosegit's panes ([PaneSpec]).
-enum GitPane implements PaneSpec {
+enum GitPane() implements PaneSpec {
   /// The width of the repository list left of the main view.
   sidebar;
 

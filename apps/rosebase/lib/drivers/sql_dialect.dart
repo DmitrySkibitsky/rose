@@ -1,25 +1,15 @@
 import 'dart:convert';
 
 /// Where [SqlDialect.selectAll] reads rows from.
-sealed class RowSource {
-  const RowSource();
-}
+sealed class const RowSource();
 
 /// A table or view, qualified with [schema] if there is one.
-final class TableSource extends RowSource {
-  const TableSource(this.table, {this.schema});
-
-  final String table;
-  final String? schema;
-}
+final class const TableSource(final String table, {final String? schema})
+    extends RowSource {}
 
 /// The rows of a query the user wrote, read as a derived table; see
 /// [isReadQuery] for which queries can be.
-final class QuerySource extends RowSource {
-  const QuerySource(this.sql);
-
-  final String sql;
-}
+final class const QuerySource(final String sql) extends RowSource {}
 
 /// Whether [sql], one statement, only reads rows, so that it may run again
 /// and be read as a derived table: SELECT, VALUES and TABLE, and WITH
@@ -60,9 +50,7 @@ String _withoutComments(String sql) =>
     sql.replaceAll(RegExp(r'--[^\n]*|/\*[\s\S]*?\*/'), ' ');
 
 /// What differs between databases when the app writes SQL itself.
-abstract class SqlDialect {
-  const SqlDialect();
-
+abstract class const SqlDialect() {
   /// [name] as an identifier, quoted so any name works.
   String quoteIdentifier(String name) => '"${name.replaceAll('"', '""')}"';
 
@@ -135,13 +123,9 @@ abstract class SqlDialect {
   String insertDefaults(String target) => 'INSERT INTO $target DEFAULT VALUES';
 }
 
-class SqliteDialect extends SqlDialect {
-  const SqliteDialect();
-}
+class const SqliteDialect() extends SqlDialect;
 
-class PostgresDialect extends SqlDialect {
-  const PostgresDialect();
-
+class const PostgresDialect() extends SqlDialect {
   /// PostgreSQL folds a bare name to lower case.
   @override
   bool readsBare(String name) => _bareLowerCase.hasMatch(name);
@@ -178,9 +162,7 @@ class PostgresDialect extends SqlDialect {
   }
 }
 
-class MariaDbDialect extends SqlDialect {
-  const MariaDbDialect();
-
+class const MariaDbDialect() extends SqlDialect {
   @override
   String quoteIdentifier(String name) => '`${name.replaceAll('`', '``')}`';
 

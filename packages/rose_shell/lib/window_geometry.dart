@@ -9,7 +9,7 @@ import 'shell_database.dart';
 /// sessions in the app's database; the shell's Linux plugin applies and
 /// reports them (`packages/rose_shell/linux/window_geometry.cc`). Sizes and positions are in the
 /// desktop's window coordinates, not Flutter's logical pixels.
-abstract final class WindowGeometry {
+abstract final class WindowGeometry() {
   static const _channel = MethodChannel('rose/window');
 
   /// The settings keys of the runner's fields, which the runner names the
@@ -75,21 +75,16 @@ abstract final class WindowGeometry {
 }
 
 /// Keeps the window's minimum size in step with the interface [scale].
-class WindowMinimumSize extends StatefulWidget {
-  const WindowMinimumSize({
-    super.key,
-    required this.scale,
-    required this.child,
-  });
-
-  final double scale;
-  final Widget child;
-
+class const WindowMinimumSize({
+  super.key,
+  required final double scale,
+  required final Widget child,
+}) extends StatefulWidget {
   @override
   State<WindowMinimumSize> createState() => _WindowMinimumSizeState();
 }
 
-class _WindowMinimumSizeState extends State<WindowMinimumSize> {
+class _WindowMinimumSizeState() extends State<WindowMinimumSize> {
   @override
   void initState() {
     super.initState();

@@ -3,7 +3,7 @@ import 'package:rose_shell/pane_sizes.dart';
 export 'package:rose_shell/pane_sizes.dart';
 
 /// Rosebase's panes ([PaneSpec]).
-enum Pane implements PaneSpec {
+enum Pane({@override final double? foldsBelow}) implements PaneSpec {
   /// The width of the database explorer left of the tabs.
   explorer(foldsBelow: 900),
 
@@ -37,10 +37,5 @@ enum Pane implements PaneSpec {
 
   /// The height of the statements' preview in a structure tab; every one
   /// shares it.
-  structurePreview;
-
-  const Pane({this.foldsBelow});
-
-  @override
-  final double? foldsBelow;
+  structurePreview,
 }

@@ -42,11 +42,8 @@ Future<void> main(List<String> args) async {
   );
 }
 
-class RosebaseApp extends ConsumerWidget {
-  const RosebaseApp({super.key, this.initialDatabase});
-
-  final String? initialDatabase;
-
+class const RosebaseApp({super.key, final String? initialDatabase})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final (gridFont, editorFont) = ref.watch(

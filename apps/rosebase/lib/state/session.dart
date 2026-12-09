@@ -11,29 +11,21 @@ export 'package:rose_shell/session.dart';
 /// Where the database tree was: its open nodes, the selected one, and the
 /// row at the top of the list with how far the list was scrolled past its
 /// top. Node keys are the tree's own.
-class TreeSession {
-  const TreeSession({
-    this.expanded = const {},
-    this.selected,
-    this.topKey,
-    this.topOffset = 0,
-    this.pixels = 0,
-  });
-
-  final Set<String> expanded;
-  final String? selected;
+class const TreeSession({
+  final Set<String> expanded = const {},
+  final String? selected,
 
   /// The node shown at the top of the list, or above the first row shown
   /// when that is a message; null when scrolled to the top.
-  final String? topKey;
+  final String? topKey,
 
   /// How far the list was scrolled past [topKey]'s top, in logical pixels.
-  final double topOffset;
+  final double topOffset = 0,
 
   /// The scroll offset, in logical pixels: where to go when [topKey] is
   /// gone.
-  final double pixels;
-
+  final double pixels = 0,
+}) {
   static const _storageKey = 'session.tree';
 
   static TreeSession load(AppDatabase db) {
@@ -91,12 +83,7 @@ final treeSessionProvider = Provider<TreeSessionStore>(
   ),
 );
 
-class TreeSessionStore {
-  TreeSessionStore(this._db, this._writer);
-
-  final AppDatabase _db;
-  final SessionWriter _writer;
-
+class TreeSessionStore(final AppDatabase _db, final SessionWriter _writer) {
   TreeSession load() => TreeSession.load(_db);
 
   /// Saves what [read] returns once the tree has rested.

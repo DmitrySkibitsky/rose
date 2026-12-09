@@ -90,29 +90,21 @@ String _dbDescription(AppLocalizations l, DbCommand command) =>
 /// Takes the keyboard and reports the first shortcut pressed. Its key
 /// events go nowhere else: Ctrl+W closes no tab while it listens. Escape
 /// on its own cancels.
-class ShortcutCapture extends StatefulWidget {
-  const ShortcutCapture({
-    super.key,
-    this.focusNode,
-    this.autofocus = true,
-    required this.onCombo,
-    required this.onCancel,
-    required this.builder,
-  });
-
-  final FocusNode? focusNode;
-  final bool autofocus;
-  final ValueChanged<KeyCombo> onCombo;
-  final VoidCallback onCancel;
+class const ShortcutCapture({
+  super.key,
+  final FocusNode? focusNode,
+  final bool autofocus = true,
+  required final ValueChanged<KeyCombo> onCombo,
+  required final VoidCallback onCancel,
 
   /// Shows the modifiers held so far, such as `Ctrl+Alt+`, or null.
-  final Widget Function(BuildContext context, String? held) builder;
-
+  required final Widget Function(BuildContext context, String? held) builder,
+}) extends StatefulWidget {
   @override
   State<ShortcutCapture> createState() => _ShortcutCaptureState();
 }
 
-class _ShortcutCaptureState extends State<ShortcutCapture> {
+class _ShortcutCaptureState() extends State<ShortcutCapture> {
   String? _held;
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
@@ -146,44 +138,28 @@ class _ShortcutCaptureState extends State<ShortcutCapture> {
 }
 
 /// What went wrong with the shortcut last pressed for a command.
-sealed class _Refused {
-  const _Refused(this.combo);
-
-  final KeyCombo combo;
-}
+sealed class const _Refused(final KeyCombo combo) {}
 
 /// A key that types on its own.
-class _NeedsModifier extends _Refused {
-  const _NeedsModifier(super.combo);
-}
+class const _NeedsModifier(super.combo) extends _Refused;
 
 /// A shortcut another command has.
-class _Taken extends _Refused {
-  const _Taken(super.combo, this.owner);
-
-  final CommandSpec owner;
-}
+class const _Taken(super.combo, final CommandSpec owner) extends _Refused {}
 
 /// A command's shortcuts: each can be removed, one more recorded, and the
 /// defaults restored. A shortcut another command has is refused, with a
 /// button that moves it here.
-class CommandShortcuts extends StatefulWidget {
-  const CommandShortcuts({
-    super.key,
-    required this.command,
-    required this.keymap,
-    required this.onChanged,
-  });
-
-  final CommandSpec command;
-  final Keymap keymap;
-  final ValueChanged<Keymap> onChanged;
-
+class const CommandShortcuts({
+  super.key,
+  required final CommandSpec command,
+  required final Keymap keymap,
+  required final ValueChanged<Keymap> onChanged,
+}) extends StatefulWidget {
   @override
   State<CommandShortcuts> createState() => _CommandShortcutsState();
 }
 
-class _CommandShortcutsState extends State<CommandShortcuts> {
+class _CommandShortcutsState() extends State<CommandShortcuts> {
   final _captureFocus = FocusNode(debugLabel: 'Shortcut capture');
   bool _recording = false;
   _Refused? _refused;
@@ -326,12 +302,10 @@ class _CommandShortcutsState extends State<CommandShortcuts> {
 }
 
 /// A shortcut's keys in a rounded box, as the keymap shows them.
-class _CaptureBox extends StatelessWidget {
-  const _CaptureBox({required this.text, this.focused = false});
-
-  final String text;
-  final bool focused;
-
+class const _CaptureBox({
+  required final String text,
+  final bool focused = false,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -351,17 +325,11 @@ class _CaptureBox extends StatelessWidget {
   }
 }
 
-class _ShortcutChip extends StatelessWidget {
-  const _ShortcutChip({
-    required this.label,
-    required this.removeTooltip,
-    required this.onRemove,
-  });
-
-  final String label;
-  final String removeTooltip;
-  final VoidCallback onRemove;
-
+class const _ShortcutChip({
+  required final String label,
+  required final String removeTooltip,
+  required final VoidCallback onRemove,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -389,19 +357,12 @@ class _ShortcutChip extends StatelessWidget {
   }
 }
 
-class _SmallButton extends StatelessWidget {
-  const _SmallButton({
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-    this.size = 16,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback onPressed;
-  final double size;
-
+class const _SmallButton({
+  required final String tooltip,
+  required final IconData icon,
+  required final VoidCallback onPressed,
+  final double size = 16,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
@@ -415,20 +376,13 @@ class _SmallButton extends StatelessWidget {
 
 /// The settings search while it looks for a shortcut: shows the shortcut
 /// pressed last, or what to do.
-class ShortcutSearchBox extends StatelessWidget {
-  const ShortcutSearchBox({
-    super.key,
-    required this.focusNode,
-    required this.combo,
-    required this.onCombo,
-    required this.onCancel,
-  });
-
-  final FocusNode focusNode;
-  final KeyCombo? combo;
-  final ValueChanged<KeyCombo> onCombo;
-  final VoidCallback onCancel;
-
+class const ShortcutSearchBox({
+  super.key,
+  required final FocusNode focusNode,
+  required final KeyCombo? combo,
+  required final ValueChanged<KeyCombo> onCombo,
+  required final VoidCallback onCancel,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

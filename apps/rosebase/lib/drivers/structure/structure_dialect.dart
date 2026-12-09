@@ -4,7 +4,7 @@ import 'table_structure.dart';
 
 /// What a database lets the structure editor show and change beyond what
 /// every database has.
-enum StructureFeature {
+enum StructureFeature() {
   tableComment,
   columnComment,
 
@@ -48,7 +48,7 @@ enum StructureFeature {
 }
 
 /// What is done to a whole table or view, at once and for good.
-enum ObjectChange {
+enum ObjectChange() {
   drop,
 
   /// Deletes every row of a table.
@@ -57,9 +57,7 @@ enum ObjectChange {
 
 /// How one database's tables are changed: the statements that turn one
 /// [TableStructure] into another.
-abstract class StructureDialect {
-  const StructureDialect();
-
+abstract class const StructureDialect() {
   SqlDialect get sql;
 
   Set<StructureFeature> get features;
@@ -183,8 +181,8 @@ abstract class StructureDialect {
 }
 
 /// How the items of one kind changed between two structures.
-class ItemChanges<T extends StructureItem> {
-  ItemChanges(List<T> from, List<T> to) {
+class ItemChanges<T extends StructureItem>(List<T> from, List<T> to) {
+  this {
     final kept = {for (final item in to) ?item.origin: item};
     for (final old in from) {
       final now = kept[old.origin];

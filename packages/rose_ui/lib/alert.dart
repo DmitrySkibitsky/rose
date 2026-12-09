@@ -3,15 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 
 /// How what an [Alert] says went: its colour and icon.
-enum AlertKind {
+enum AlertKind(final IconData icon) {
   info(Icons.info_outline),
   success(Icons.check_circle_outline),
   warning(Icons.warning_amber_rounded),
   error(Icons.error_outline);
-
-  const AlertKind(this.icon);
-
-  final IconData icon;
 
   Color colorIn(StatusColors colors) => switch (this) {
     info => colors.info,
@@ -27,26 +23,18 @@ enum AlertKind {
 ///
 /// [dense] fits a line of a list, such as a row of the database tree: one
 /// line, cut with an ellipsis, the whole message in a tooltip.
-class Alert extends StatelessWidget {
-  const Alert({
-    super.key,
-    required this.kind,
-    required this.message,
-    this.title,
-    this.code = false,
-    this.dense = false,
-  });
-
-  final AlertKind kind;
-  final String message;
+class const Alert({
+  super.key,
+  required final AlertKind kind,
+  required final String message,
 
   /// A line over the message, such as where an error happened.
-  final String? title;
+  final String? title,
 
   /// The message is code or a server's text: in the code font.
-  final bool code;
-  final bool dense;
-
+  final bool code = false,
+  final bool dense = false,
+}) extends StatelessWidget {
   /// The frame's fill: the kind's colour over the surface, opaque so the
   /// alert reads the same over anything, a snack bar's shadow included.
   static Color fill(BuildContext context, AlertKind kind) => Color.alphaBlend(

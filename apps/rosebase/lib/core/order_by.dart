@@ -1,22 +1,20 @@
 import 'sorting.dart';
 
 /// One term of an ORDER BY clause written by the user.
-class SortTerm {
-  const SortTerm._(this.expression, this.direction, this.nulls, this.text);
-
-  /// A term that sorts on a column, [written] as ORDER BY should name it.
-  SortTerm.column(String written, SortDirection direction)
-    : this._(written, direction, '', '$written ${direction.keyword}');
-
+class const SortTerm._(
   /// What is sorted on, as written: a column, or any expression.
-  final String expression;
-  final SortDirection direction;
+  final String expression,
+  final SortDirection direction,
 
   /// ` NULLS FIRST`, ` NULLS LAST` or empty.
-  final String nulls;
+  final String nulls,
 
   /// The whole term as written, comments left out.
-  final String text;
+  final String text,
+) {
+  /// A term that sorts on a column, [written] as ORDER BY should name it.
+  new column(String written, SortDirection direction)
+    : this._(written, direction, '', '$written ${direction.keyword}');
 
   /// Whether the term sorts on [column] alone: its name, maybe qualified,
   /// bare in any case or quoted exactly.

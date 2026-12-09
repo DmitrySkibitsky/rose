@@ -9,39 +9,34 @@ import 'console_view.dart';
 import 'query_history.dart';
 
 /// What a table tab's panel shows.
-enum TablePanel { changes, ddl, history }
+enum TablePanel() {
+  changes,
+  ddl,
+  history,
+}
 
 /// A table tab's tools over the lower part of its grid: the pending
 /// changes and the DDL in consoles of their own, and the queries the tab
 /// ran. Its top edge sets its height, which every table tab shares; the
 /// grid keeps its own.
-class TableToolPanel extends ConsumerStatefulWidget {
-  const TableToolPanel({
-    super.key,
-    required this.tab,
-    required this.shown,
-    required this.maxHeight,
-    required this.historySearch,
-    required this.onShow,
-    required this.onClose,
-  });
-
-  final TableTab tab;
-  final TablePanel shown;
+class const TableToolPanel({
+  super.key,
+  required final TableTab tab,
+  required final TablePanel shown,
 
   /// The most the panel may cover, in logical pixels.
-  final double maxHeight;
+  required final double maxHeight,
 
   /// The history's search field, which the history command focuses.
-  final FocusNode historySearch;
-  final ValueChanged<TablePanel> onShow;
-  final VoidCallback onClose;
-
+  required final FocusNode historySearch,
+  required final ValueChanged<TablePanel> onShow,
+  required final VoidCallback onClose,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<TableToolPanel> createState() => _TableToolPanelState();
 }
 
-class _TableToolPanelState extends ConsumerState<TableToolPanel> {
+class _TableToolPanelState() extends ConsumerState<TableToolPanel> {
   static const _defaultHeight = 300.0;
 
   /// Room for the band, a console's toolbar, and its editor and result at

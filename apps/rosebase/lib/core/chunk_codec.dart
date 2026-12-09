@@ -12,26 +12,17 @@ import 'table_data.dart';
 /// the receiving isolate, on the UI thread. Here the typed arrays travel as
 /// [TransferableTypedData]: one copy into transferable memory on the
 /// sending side, none on the receiving side.
-final class EncodedChunk {
-  EncodedChunk._(
-    this.rowCount,
-    this.columns,
-    this._layout,
-    this._buffers,
-    this._dictionaries,
-  );
-
-  final int rowCount;
-  final List<ColumnSpec> columns;
-
-  final List<_ColumnLayout> _layout;
-  final List<TransferableTypedData> _buffers;
+final class EncodedChunk._(
+  final int rowCount,
+  final List<ColumnSpec> columns,
+  final List<_ColumnLayout> _layout,
+  final List<TransferableTypedData> _buffers,
 
   /// Shared dictionaries of dictionary-encoded text columns, by column.
-  final List<List<String>?> _dictionaries;
-}
+  final List<List<String>?> _dictionaries,
+) {}
 
-enum _Vector {
+enum _Vector() {
   integer,
   decimal,
   real,
