@@ -86,6 +86,7 @@ const rosebaseCommands = <CommandSpec>[
   CommonCommand.zoomIn,
   CommonCommand.zoomOut,
   CommonCommand.zoomReset,
+  CommonCommand.showContextMenu,
   DbCommand.addRow,
   DbCommand.deleteRows,
   DbCommand.setNull,

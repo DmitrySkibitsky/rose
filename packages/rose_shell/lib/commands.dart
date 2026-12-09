@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:rose_ui/context_menu.dart';
 
 import 'keymap.dart';
 
@@ -34,7 +35,11 @@ enum CommonCommand implements CommandSpec {
   ], ZoomIntent(-1)),
   zoomReset(ShellScope.workspace, [
     KeyCombo(ShortcutKey.digit0, control: true),
-  ], ZoomIntent(0));
+  ], ZoomIntent(0)),
+  showContextMenu(ShellScope.workspace, [
+    KeyCombo(ShortcutKey.f10, shift: true),
+    KeyCombo(ShortcutKey.contextMenu),
+  ], ShowContextMenuIntent());
 
   const CommonCommand(this.scope, this.defaults, this.intent);
 

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'alert.dart';
 import 'app_theme.dart';
+import 'context_menu.dart';
 import 'controls.dart';
 import 'fuzzy_match.dart';
 import 'gliding_scroll.dart';
@@ -62,6 +63,7 @@ class TreeView extends StatefulWidget {
 class TreeViewState extends State<TreeView> {
   ({String key, Duration time})? _lastDown;
   bool _arrowDown = false;
+  final _listKey = GlobalKey();
 
   /// [TreeView.selected], ahead of it between a selection and the build
   /// that passes it back: keys pressed in a row each move from the last.
@@ -309,6 +311,22 @@ class TreeViewState extends State<TreeView> {
     }
   }
 
+  /// Opens the selected row's context menu, under the row's label where a
+  /// secondary click on it would.
+  void _showSelectedMenu() {
+    final index = _indexOf(_selected);
+    if (index < 0) return;
+    final row = _rows[index] as TreeNode;
+    final menu = row.onSecondaryTap;
+    if (menu == null) return;
+    _reveal(index);
+    final list = _listKey.currentContext?.findRenderObject();
+    if (list is! RenderBox || !_scroll.hasClients) return;
+    final bottom =
+        _layout.tops[index] + _layout.extents[index] - _scroll.offset;
+    menu(list.localToGlobal(Offset(widget.inset + row.level * 16.0, bottom)));
+  }
+
   void _scrollTo(double offset) {
     final position = _scroll.position;
     _scroll.jumpTo(
@@ -429,93 +447,103 @@ class TreeViewState extends State<TreeView> {
     final layout = _layout = _TreeLayout(rows, _rowHeight, cards: widget.cards);
     _descendWhenLoaded();
     final inset = widget.inset;
-    return Focus(
-      focusNode: _focus,
-      onKeyEvent: _onKey,
-      // A search lasts while the tree (or its field) has the keyboard.
-      onFocusChange: (focused) {
-        // The selection shows whether the tree has the keyboard.
-        setState(() {});
-        if (!focused && _query.isNotEmpty) _search('');
+    return Actions(
+      actions: {
+        ShowContextMenuIntent: CallbackAction<ShowContextMenuIntent>(
+          onInvoke: (_) => _showSelectedMenu(),
+        ),
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            // The first row adds its own gap under it.
-            padding: EdgeInsets.fromLTRB(inset, Panel.inset, inset, 0),
-            child: SizedBox(
-              height: Panel.fieldHeight(context),
-              // Rows stuck under the field join their card to it, with no
-              // corners between.
-              child: ListenableBuilder(
-                listenable: _scroll,
-                builder: (context, _) => SearchField(
-                  squareBottom: widget.cards && _hasStuckRows,
-                  controller: _searchText,
-                  focusNode: _searchFocus,
-                  hint: widget.searchHint,
-                  noMatches: _query.isNotEmpty && !rows.any(_isMatch),
-                  onChanged: _search,
+      child: Focus(
+        focusNode: _focus,
+        onKeyEvent: _onKey,
+        // A search lasts while the tree (or its field) has the keyboard.
+        onFocusChange: (focused) {
+          // The selection shows whether the tree has the keyboard.
+          setState(() {});
+          if (!focused && _query.isNotEmpty) _search('');
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              // The first row adds its own gap under it.
+              padding: EdgeInsets.fromLTRB(inset, Panel.inset, inset, 0),
+              child: SizedBox(
+                height: Panel.fieldHeight(context),
+                // Rows stuck under the field join their card to it, with no
+                // corners between.
+                child: ListenableBuilder(
+                  listenable: _scroll,
+                  builder: (context, _) => SearchField(
+                    squareBottom: widget.cards && _hasStuckRows,
+                    controller: _searchText,
+                    focusNode: _searchFocus,
+                    hint: widget.searchHint,
+                    noMatches: _query.isNotEmpty && !rows.any(_isMatch),
+                    onChanged: _search,
+                  ),
                 ),
               ),
             ),
-          ),
-          // A press on the tree does not take the keyboard from the search
-          // field, which would end the search; the tree takes it on release.
-          Expanded(
-            child: TextFieldTapRegion(
-              child: Listener(
-                // A click anywhere in the tree takes the keyboard. On
-                // release: on press the editor still drops its focus, which
-                // would undo the request.
-                onPointerUp: (_) => _focus.requestFocus(),
-                onPointerDown: (_) => widget.onUserMove?.call(),
-                onPointerSignal: (_) => widget.onUserMove?.call(),
-                child: _TreeScope(
-                  selected: _selected,
-                  focused: _focus.hasFocus,
-                  query: _query,
-                  onPress: _press,
-                  onArrowPress: () => _arrowDown = true,
-                  onToggle: _toggle,
-                  child: LayoutBuilder(
-                    // The scrollbar over the stuck rows, not under them
-                    // with the list.
-                    builder: (context, constraints) => Scrollbar(
-                      controller: _scroll,
-                      child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context)
-                            .copyWith(scrollbars: false),
-                        child: Stack(
-                          children: [
-                            ListView(
-                              controller: _scroll,
-                              itemExtentBuilder: (i, _) =>
-                                  i < layout.extents.length
-                                  ? layout.extents[i]
-                                  : null,
-                              padding: const EdgeInsets.only(bottom: _cardGap),
-                              children: [
-                                for (var i = 0; i < rows.length; i++)
-                                  _slice(
-                                    gap: layout.gapAbove(i),
-                                    first: rows[i].level == 0,
-                                    last: layout.isCardLast(i),
-                                    child: rows[i],
+            // A press on the tree does not take the keyboard from the search
+            // field, which would end the search; the tree takes it on release.
+            Expanded(
+              child: TextFieldTapRegion(
+                child: Listener(
+                  // A click anywhere in the tree takes the keyboard. On
+                  // release: on press the editor still drops its focus, which
+                  // would undo the request.
+                  onPointerUp: (_) => _focus.requestFocus(),
+                  onPointerDown: (_) => widget.onUserMove?.call(),
+                  onPointerSignal: (_) => widget.onUserMove?.call(),
+                  child: _TreeScope(
+                    selected: _selected,
+                    focused: _focus.hasFocus,
+                    query: _query,
+                    onPress: _press,
+                    onArrowPress: () => _arrowDown = true,
+                    onToggle: _toggle,
+                    child: LayoutBuilder(
+                      // The scrollbar over the stuck rows, not under them
+                      // with the list.
+                      builder: (context, constraints) => Scrollbar(
+                        controller: _scroll,
+                        child: ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context)
+                              .copyWith(scrollbars: false),
+                          child: Stack(
+                            key: _listKey,
+                            children: [
+                              ListView(
+                                controller: _scroll,
+                                itemExtentBuilder: (i, _) =>
+                                    i < layout.extents.length
+                                    ? layout.extents[i]
+                                    : null,
+                                padding: const EdgeInsets.only(
+                                  bottom: _cardGap,
+                                ),
+                                children: [
+                                  for (var i = 0; i < rows.length; i++)
+                                    _slice(
+                                      gap: layout.gapAbove(i),
+                                      first: rows[i].level == 0,
+                                      last: layout.isCardLast(i),
+                                      child: rows[i],
+                                    ),
+                                ],
+                              ),
+                              Positioned.fill(
+                                child: ListenableBuilder(
+                                  listenable: _scroll,
+                                  builder: (context, _) => _stickyRows(
+                                    layout,
+                                    _stickyLimit(constraints.maxHeight),
                                   ),
-                              ],
-                            ),
-                            Positioned.fill(
-                              child: ListenableBuilder(
-                                listenable: _scroll,
-                                builder: (context, _) => _stickyRows(
-                                  layout,
-                                  _stickyLimit(constraints.maxHeight),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -523,8 +551,8 @@ class TreeViewState extends State<TreeView> {
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -743,89 +771,97 @@ class TreeNode extends TreeLine {
     final expanded = this.expanded;
     final scope = _TreeScope.of(context);
     final selected = scope.selected == nodeKey;
-    // Opaque: the whole line takes a click, not only its icon and text.
-    return Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: (e) => scope.onPress(this, e),
-      child: GestureDetector(
+    // One node for a screen reader: the label, whether it is open, and
+    // whether it is the selected row.
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      expanded: expanded,
+      // Opaque: the whole line takes a click, not only its icon and text.
+      child: Listener(
         behavior: HitTestBehavior.opaque,
-        onSecondaryTapDown: onSecondaryTap == null
-            ? null
-            : (d) => onSecondaryTap!(d.globalPosition),
-        child: Container(
-          height: UiFont.of(context).scale(24),
-          // Dimmer while another part of the window has the keyboard.
-          decoration: !selected
+        onPointerDown: (e) => scope.onPress(this, e),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onSecondaryTapDown: onSecondaryTap == null
               ? null
-              : BoxDecoration(
-                  borderRadius: BorderRadius.circular(Corners.item),
-                  color: scope.focused
-                      ? colors.chosenItem
-                      : colors.onSurface.withValues(alpha: 0.08),
-                ),
-          padding: EdgeInsets.only(left: level * 16.0),
-          child: Row(
-            children: [
-              if (expanded != null || level > 0)
-                SizedBox(
-                  width: 20,
-                  child: expanded == null
-                      ? null
-                      : Listener(
-                          onPointerDown: (_) => scope.onArrowPress(),
-                          child: GestureDetector(
-                            onTap: () => scope.onToggle(this),
-                            child: Icon(
-                              expanded
-                                  ? Icons.expand_more
-                                  : Icons.chevron_right,
-                              size: 16,
+              : (d) => onSecondaryTap!(d.globalPosition),
+          child: Container(
+            height: UiFont.of(context).scale(24),
+            // Dimmer while another part of the window has the keyboard.
+            decoration: !selected
+                ? null
+                : BoxDecoration(
+                    borderRadius: BorderRadius.circular(Corners.item),
+                    color: scope.focused
+                        ? colors.chosenItem
+                        : colors.onSurface.withValues(alpha: 0.08),
+                  ),
+            padding: EdgeInsets.only(left: level * 16.0),
+            child: Row(
+              children: [
+                if (expanded != null || level > 0)
+                  SizedBox(
+                    width: 20,
+                    child: expanded == null
+                        ? null
+                        : Listener(
+                            onPointerDown: (_) => scope.onArrowPress(),
+                            child: GestureDetector(
+                              onTap: () => scope.onToggle(this),
+                              child: Icon(
+                                expanded
+                                    ? Icons.expand_more
+                                    : Icons.chevron_right,
+                                size: 16,
+                              ),
+                            ),
+                          ),
+                  ),
+                Icon(icon, size: 15, color: tint ?? colors.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: CustomMultiChildLayout(
+                    delegate: _RowTextLayout(),
+                    children: [
+                      LayoutId(
+                        id: _RowText.label,
+                        child: Text.rich(
+                          highlightMatches(
+                            label,
+                            scope.query.isEmpty
+                                ? null
+                                : fuzzyMatch(scope.query, label),
+                            colors,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: tint,
+                            fontWeight: level == 0 ? FontWeight.w600 : null,
+                          ),
+                        ),
+                      ),
+                      if (trailing case final trailing?)
+                        LayoutId(id: _RowText.trailing, child: trailing),
+                      if (detail case final detail? when detail.isNotEmpty)
+                        LayoutId(
+                          id: _RowText.detail,
+                          child: Text(
+                            detail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.outline,
                             ),
                           ),
                         ),
+                    ],
+                  ),
                 ),
-              Icon(icon, size: 15, color: tint ?? colors.onSurfaceVariant),
-              const SizedBox(width: 6),
-              Expanded(
-                child: CustomMultiChildLayout(
-                  delegate: _RowTextLayout(),
-                  children: [
-                    LayoutId(
-                      id: _RowText.label,
-                      child: Text.rich(
-                        highlightMatches(
-                          label,
-                          scope.query.isEmpty
-                              ? null
-                              : fuzzyMatch(scope.query, label),
-                          colors,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: tint,
-                          fontWeight: level == 0 ? FontWeight.w600 : null,
-                        ),
-                      ),
-                    ),
-                    if (trailing case final trailing?)
-                      LayoutId(id: _RowText.trailing, child: trailing),
-                    if (detail case final detail? when detail.isNotEmpty)
-                      LayoutId(
-                        id: _RowText.detail,
-                        child: Text(
-                          detail,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.outline,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

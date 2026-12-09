@@ -806,6 +806,8 @@
   "commandZoomOutDescription": "Makes the whole interface smaller.",
   "commandZoomResetTitle": "Reset zoom",
   "commandZoomResetDescription": "Shows the interface at 100%.",
+  "commandShowContextMenuTitle": "Show context menu",
+  "commandShowContextMenuDescription": "Opens the menu of the selected item, as a right click on it does.",
   "commandAddRowTitle": "Add row",
   "commandAddRowDescription": "Adds a row to the table being edited.",
   "commandDeleteRowsTitle": "Delete rows",

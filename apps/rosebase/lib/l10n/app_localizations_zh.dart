@@ -958,6 +958,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commandZoomResetDescription => '以 100% 显示界面。';
 
   @override
+  String get commandShowContextMenuTitle => '打开上下文菜单';
+
+  @override
+  String get commandShowContextMenuDescription => '打开所选项的菜单，与右键单击它相同。';
+
+  @override
   String get commandAddRowTitle => '添加行';
 
   @override

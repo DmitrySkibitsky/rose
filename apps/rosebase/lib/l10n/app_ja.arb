@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "インターフェース全体を小さくします。",
   "commandZoomResetTitle": "ズームをリセット",
   "commandZoomResetDescription": "インターフェースを 100% で表示します。",
+  "commandShowContextMenuTitle": "コンテキストメニューを開く",
+  "commandShowContextMenuDescription": "選択中の項目のメニューを、右クリックと同じように開きます。",
   "commandAddRowTitle": "行を追加",
   "commandAddRowDescription": "編集中のテーブルに行を追加します。",
   "commandDeleteRowsTitle": "行を削除",

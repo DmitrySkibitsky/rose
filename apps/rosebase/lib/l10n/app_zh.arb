@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "缩小整个界面。",
   "commandZoomResetTitle": "重置缩放",
   "commandZoomResetDescription": "以 100% 显示界面。",
+  "commandShowContextMenuTitle": "打开上下文菜单",
+  "commandShowContextMenuDescription": "打开所选项的菜单，与右键单击它相同。",
   "commandAddRowTitle": "添加行",
   "commandAddRowDescription": "向正在编辑的表添加一行。",
   "commandDeleteRowsTitle": "删除行",

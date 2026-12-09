@@ -997,6 +997,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get commandZoomResetDescription => 'Arayüzü %100 ölçekte gösterir.';
 
   @override
+  String get commandShowContextMenuTitle => 'Bağlam menüsünü aç';
+
+  @override
+  String get commandShowContextMenuDescription =>
+      'Seçili öğenin menüsünü, üzerine sağ tıklamış gibi açar.';
+
+  @override
   String get commandAddRowTitle => 'Satır ekle';
 
   @override

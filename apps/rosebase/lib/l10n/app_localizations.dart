@@ -1768,6 +1768,18 @@ abstract class AppLocalizations {
   /// **'Shows the interface at 100%.'**
   String get commandZoomResetDescription;
 
+  /// No description provided for @commandShowContextMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show context menu'**
+  String get commandShowContextMenuTitle;
+
+  /// No description provided for @commandShowContextMenuDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the menu of the selected item, as a right click on it does.'**
+  String get commandShowContextMenuDescription;
+
   /// No description provided for @commandAddRowTitle.
   ///
   /// In en, this message translates to:

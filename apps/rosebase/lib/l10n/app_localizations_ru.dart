@@ -1012,6 +1012,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывает интерфейс в масштабе 100%.';
 
   @override
+  String get commandShowContextMenuTitle => 'Открыть контекстное меню';
+
+  @override
+  String get commandShowContextMenuDescription =>
+      'Открывает меню выбранного элемента, как щелчок по нему правой кнопкой.';
+
+  @override
   String get commandAddRowTitle => 'Добавить строку';
 
   @override

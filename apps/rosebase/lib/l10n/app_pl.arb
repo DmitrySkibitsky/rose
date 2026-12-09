@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "Pomniejsza cały interfejs.",
   "commandZoomResetTitle": "Przywróć powiększenie",
   "commandZoomResetDescription": "Pokazuje interfejs w skali 100%.",
+  "commandShowContextMenuTitle": "Otwórz menu kontekstowe",
+  "commandShowContextMenuDescription": "Otwiera menu zaznaczonego elementu, tak jak kliknięcie go prawym przyciskiem.",
   "commandAddRowTitle": "Dodaj wiersz",
   "commandAddRowDescription": "Dodaje wiersz do edytowanej tabeli.",
   "commandDeleteRowsTitle": "Usuń wiersze",

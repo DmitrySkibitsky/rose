@@ -994,6 +994,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commandZoomResetDescription => 'Shows the interface at 100%.';
 
   @override
+  String get commandShowContextMenuTitle => 'Show context menu';
+
+  @override
+  String get commandShowContextMenuDescription =>
+      'Opens the menu of the selected item, as a right click on it does.';
+
+  @override
   String get commandAddRowTitle => 'Add row';
 
   @override

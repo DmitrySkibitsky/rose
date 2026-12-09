@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "전체 인터페이스를 작게 합니다.",
   "commandZoomResetTitle": "확대/축소 초기화",
   "commandZoomResetDescription": "인터페이스를 100%로 표시합니다.",
+  "commandShowContextMenuTitle": "컨텍스트 메뉴 열기",
+  "commandShowContextMenuDescription": "선택한 항목의 메뉴를 오른쪽 클릭과 같이 엽니다.",
   "commandAddRowTitle": "행 추가",
   "commandAddRowDescription": "편집 중인 테이블에 행을 추가합니다.",
   "commandDeleteRowsTitle": "행 삭제",

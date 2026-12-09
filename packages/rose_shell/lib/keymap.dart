@@ -56,6 +56,12 @@ enum ShortcutKey {
   f10(PhysicalKeyboardKey.f10, LogicalKeyboardKey.f10, 'F10', standalone: true),
   f11(PhysicalKeyboardKey.f11, LogicalKeyboardKey.f11, 'F11', standalone: true),
   f12(PhysicalKeyboardKey.f12, LogicalKeyboardKey.f12, 'F12', standalone: true),
+  contextMenu(
+    PhysicalKeyboardKey.contextMenu,
+    LogicalKeyboardKey.contextMenu,
+    'Menu',
+    standalone: true,
+  ),
   enter(PhysicalKeyboardKey.enter, LogicalKeyboardKey.enter, 'Enter'),
   tab(PhysicalKeyboardKey.tab, LogicalKeyboardKey.tab, 'Tab'),
   space(PhysicalKeyboardKey.space, LogicalKeyboardKey.space, 'Space'),

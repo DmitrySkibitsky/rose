@@ -32,6 +32,7 @@ String _commonTitle(AppLocalizations l, CommonCommand command) =>
       CommonCommand.zoomIn => l.commandZoomInTitle,
       CommonCommand.zoomOut => l.commandZoomOutTitle,
       CommonCommand.zoomReset => l.commandZoomResetTitle,
+      CommonCommand.showContextMenu => l.commandShowContextMenuTitle,
     };
 
 String _dbTitle(AppLocalizations l, DbCommand command) => switch (command) {
@@ -60,6 +61,7 @@ String _commonDescription(AppLocalizations l, CommonCommand command) =>
       CommonCommand.zoomIn => l.commandZoomInDescription,
       CommonCommand.zoomOut => l.commandZoomOutDescription,
       CommonCommand.zoomReset => l.commandZoomResetDescription,
+      CommonCommand.showContextMenu => l.commandShowContextMenuDescription,
     };
 
 String _dbDescription(AppLocalizations l, DbCommand command) =>

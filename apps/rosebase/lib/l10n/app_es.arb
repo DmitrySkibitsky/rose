@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "Reduce toda la interfaz.",
   "commandZoomResetTitle": "Restablecer zoom",
   "commandZoomResetDescription": "Muestra la interfaz al 100 %.",
+  "commandShowContextMenuTitle": "Abrir menú contextual",
+  "commandShowContextMenuDescription": "Abre el menú del elemento seleccionado, como un clic derecho sobre él.",
   "commandAddRowTitle": "Añadir fila",
   "commandAddRowDescription": "Añade una fila a la tabla que se edita.",
   "commandDeleteRowsTitle": "Eliminar filas",

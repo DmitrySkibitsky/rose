@@ -967,6 +967,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commandZoomResetDescription => 'インターフェースを 100% で表示します。';
 
   @override
+  String get commandShowContextMenuTitle => 'コンテキストメニューを開く';
+
+  @override
+  String get commandShowContextMenuDescription =>
+      '選択中の項目のメニューを、右クリックと同じように開きます。';
+
+  @override
   String get commandAddRowTitle => '行を追加';
 
   @override
