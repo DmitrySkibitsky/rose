@@ -155,6 +155,8 @@ class DataGrid extends StatefulWidget {
   State<DataGrid> createState() => DataGridState();
 }
 
+enum _Hover { none, edge, sort }
+
 /// What a pressed mouse button is doing while it moves.
 sealed class _Drag {
   const _Drag();
@@ -218,9 +220,14 @@ class DataGridState extends State<DataGrid>
   List<TemporalKind?> _editorKinds = const [];
 
   _Drag? _drag;
-  int? _hoverEdge;
-  bool _hoverGutterEdge = false;
-  bool _hoverSort = false;
+
+  /// What the pointer is over, for the cursor: a notifier, so that moving
+  /// over the grid rebuilds the mouse region only.
+  final ValueNotifier<_Hover> _hover = ValueNotifier(_Hover.none);
+
+  /// The cap height of the grid's font, in logical pixels; null until it is
+  /// measured.
+  double? _capHeight;
 
   /// The width the user dragged a gutter of row headers to, in logical
   /// pixels; null while it fits the headers.
@@ -255,8 +262,36 @@ class DataGridState extends State<DataGrid>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _measureCapHeight();
+  }
+
+  void _measureCapHeight() {
+    final family = widget.fontFamily;
+    final fontSize = widget.fontSize;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    _capHeight = CapHeights.of(family, fontSize, dpr);
+    if (_capHeight != null) return;
+    unawaited(
+      CapHeights.measure(family, fontSize, dpr).then((height) {
+        if (height != null &&
+            mounted &&
+            widget.fontFamily == family &&
+            widget.fontSize == fontSize) {
+          setState(() => _capHeight = height);
+        }
+      }),
+    );
+  }
+
+  @override
   void didUpdateWidget(DataGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.fontFamily != widget.fontFamily ||
+        oldWidget.fontSize != widget.fontSize) {
+      _measureCapHeight();
+    }
     if (!identical(oldWidget.data, widget.data)) {
       _editing = null;
       // Rows of the same columns (another page of a table) keep the widths,
@@ -287,6 +322,7 @@ class DataGridState extends State<DataGrid>
   void dispose() {
     unawaited(_growth?.cancel());
     _selection.dispose();
+    _hover.dispose();
     _flashing.dispose();
     _columnFlash.dispose();
     _focusNode.dispose();
@@ -730,18 +766,11 @@ class DataGridState extends State<DataGrid>
 
   void _handleHover(PointerHoverEvent event) {
     final hit = _renderGrid?.hitAt(event.localPosition);
-    final edge = hit is ColumnEdgeHit ? hit.column : null;
-    final gutterEdge = hit is GutterEdgeHit;
-    final sort = hit is ColumnSortHit || hit is RowSortHit;
-    if (edge != _hoverEdge ||
-        gutterEdge != _hoverGutterEdge ||
-        sort != _hoverSort) {
-      setState(() {
-        _hoverEdge = edge;
-        _hoverGutterEdge = gutterEdge;
-        _hoverSort = sort;
-      });
-    }
+    _hover.value = switch (hit) {
+      ColumnEdgeHit() || GutterEdgeHit() => _Hover.edge,
+      ColumnSortHit() || RowSortHit() => _Hover.sort,
+      _ => _Hover.none,
+    };
   }
 
   // ---------------------------------------------------------------------------
@@ -1033,23 +1062,12 @@ class DataGridState extends State<DataGrid>
 
   @override
   Widget build(BuildContext context) {
-    final family = widget.fontFamily;
-    final fontSize = widget.fontSize;
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final capHeight = CapHeights.of(family, fontSize, dpr);
-    if (capHeight == null) {
-      unawaited(
-        CapHeights.measure(family, fontSize, dpr).then((height) {
-          if (height != null && mounted) setState(() {});
-        }),
-      );
-    }
     final style = GridStyle.fromTheme(
       Theme.of(context),
       fontSize: widget.fontSize,
       fontFamily: widget.fontFamily,
       rowHeight: widget.rowHeight,
-      capHeight: capHeight,
+      capHeight: _capHeight,
     );
     // Widths fitted for another font, with or without sort icons or types,
     // no longer fit.
@@ -1136,25 +1154,18 @@ class DataGridState extends State<DataGrid>
                   ),
                   diagonalDragBehavior: DiagonalDragBehavior.free,
                   viewportBuilder: (context, verticalOffset, horizontalOffset) {
-                    return MouseRegion(
-                      cursor:
-                          _hoverEdge != null || _hoverGutterEdge || _isResizing
-                          ? SystemMouseCursors.resizeColumn
-                          : _hoverSort
-                          ? SystemMouseCursors.click
-                          : MouseCursor.defer,
-                      onHover: _handleHover,
-                      onExit: (_) {
-                        if (_hoverEdge != null ||
-                            _hoverGutterEdge ||
-                            _hoverSort) {
-                          setState(() {
-                            _hoverEdge = null;
-                            _hoverGutterEdge = false;
-                            _hoverSort = false;
-                          });
-                        }
-                      },
+                    return ValueListenableBuilder(
+                      valueListenable: _hover,
+                      builder: (context, hover, child) => MouseRegion(
+                        cursor: hover == _Hover.edge || _isResizing
+                            ? SystemMouseCursors.resizeColumn
+                            : hover == _Hover.sort
+                            ? SystemMouseCursors.click
+                            : MouseCursor.defer,
+                        onHover: _handleHover,
+                        onExit: (_) => _hover.value = _Hover.none,
+                        child: child,
+                      ),
                       child: Listener(
                         onPointerDown: _handlePointerDown,
                         onPointerMove: _handlePointerMove,
