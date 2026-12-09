@@ -14,6 +14,8 @@ import 'package:rosebase/state/table_editor.dart';
 import 'package:rosebase/storage/app_database.dart';
 import 'package:rosebase/storage/secret_store.dart';
 
+import '../support/providers.dart';
+
 /// Server for these tests, e.g. from `make pg-start`; they are skipped
 /// without it.
 final _url = Platform.environment['ROSEBASE_PG'];
@@ -26,6 +28,11 @@ void main() {
   late DatabaseConnection check;
   late AppDatabase appDb;
   late ProviderContainer container;
+  late OpenedConnections connections;
+
+  /// The table editors opened in the test, whose changes [settled] checks
+  /// its condition on.
+  final editors = <TableEditorKey>[];
   var tabId = '';
 
   setUpAll(() async {
@@ -71,10 +78,14 @@ void main() {
         (1, 'Ann', true, '1990-01-02'), (2, 'Bo', false, NULL);
     ''');
     appDb = AppDatabase.inMemory();
+    final secrets = MemorySecretStore();
+    connections = OpenedConnections(secrets);
+    editors.clear();
     container = ProviderContainer(
       overrides: [
         ...appOverrides(appDb),
-        secretStoreProvider.overrideWithValue(MemorySecretStore()),
+        secretStoreProvider.overrideWithValue(secrets),
+        connections.override,
       ],
     );
     await container
@@ -85,17 +96,15 @@ void main() {
 
   tearDown(() async {
     if (_url == null) return;
+    await connections.closeAll();
     container.dispose();
     appDb.close();
   });
 
-  Future<void> until(bool Function() done) async {
-    final watch = Stopwatch()..start();
-    while (!done()) {
-      if (watch.elapsed > const Duration(seconds: 20)) fail('timed out');
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-  }
+  Future<void> settled(bool Function() done) => until(container, [
+    queryTabProvider(tabId),
+    for (final key in editors) tableEditorProvider(key),
+  ], done);
 
   TableEditorState stateOf(TableEditorNotifier n) =>
       container.read(tableEditorProvider(n.key));
@@ -114,11 +123,12 @@ void main() {
     );
     container.listen(queryTabProvider(tabId), (_, _) {});
     container.listen(tableEditorProvider(key), (_, _) {});
+    editors.add(key);
     final query = container.read(queryTabProvider(tabId).notifier);
     await query.open(profile);
     await query.showTable(table, schema: schema);
     final editor = container.read(tableEditorProvider(key).notifier);
-    await until(
+    await settled(
       () => loaded(editor) && stateOf(editor).blocked is! DefinitionLoading,
     );
     return editor;
@@ -153,7 +163,7 @@ void main() {
       ..setValue(row, 1, 'Cy')
       ..setValue(row, 3, '2001-02-03');
     expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
-    await until(() => loaded(editor));
+    await settled(() => loaded(editor));
     expect(await names(), ['Anna', 'Cy']);
     final t = await queryAll(
       check,
@@ -180,7 +190,7 @@ void main() {
       ..setMode(TransactionMode.manual)
       ..setValue(0, 1, 'Anna');
     expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
-    await until(() => loaded(editor));
+    await settled(() => loaded(editor));
     expect(await names(), ['Ann', 'Bo'], reason: 'not committed yet');
 
     editor.setValue(rowOf(editor, 2), 3, 'not a date');
@@ -190,7 +200,7 @@ void main() {
       ..revert()
       ..setValue(rowOf(editor, 2), 1, 'Bob');
     expect(await editor.submit(), isTrue, reason: '${stateOf(editor).error}');
-    await until(() => loaded(editor));
+    await settled(() => loaded(editor));
     await editor.finishTransaction(commit: true);
     expect(stateOf(editor).error, isNull);
     expect(await names(), ['Anna', 'Bob']);
@@ -208,7 +218,7 @@ void main() {
     final query = container.read(queryTabProvider(tabId).notifier);
     await query.open(profile);
     await query.run('SELECT * FROM $schema.big');
-    await until(() => container.read(queryTabProvider(tabId)).isPaused);
+    await settled(() => container.read(queryTabProvider(tabId)).isPaused);
     expect(
       await query.execute([
         "UPDATE $schema.big SET name = 'first' WHERE id = 1",

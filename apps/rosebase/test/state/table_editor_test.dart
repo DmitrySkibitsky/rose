@@ -12,11 +12,18 @@ import 'package:rosebase/state/table_editor.dart';
 import 'package:rosebase/storage/app_database.dart';
 import 'package:rosebase/storage/secret_store.dart';
 
+import '../support/providers.dart';
+
 void main() {
   late Directory dir;
   late String path;
   late AppDatabase appDb;
   late ProviderContainer container;
+  late OpenedConnections connections;
+
+  /// The table editors opened in the test, whose changes [settled] checks
+  /// its condition on.
+  final editors = <TableEditorKey>[];
   late ConnectionProfile profile;
 
   setUp(() {
@@ -38,32 +45,30 @@ void main() {
       ''')
       ..close();
     appDb = AppDatabase.inMemory();
+    final secrets = MemorySecretStore();
+    connections = OpenedConnections(secrets);
+    editors.clear();
     container = ProviderContainer(
       overrides: [
         ...appOverrides(appDb),
-        secretStoreProvider.overrideWithValue(MemorySecretStore()),
+        secretStoreProvider.overrideWithValue(secrets),
+        connections.override,
       ],
     );
     profile = container.read(profilesProvider.notifier).addSqliteFile(path);
   });
 
   tearDown(() async {
+    await connections.closeAll();
     container.dispose();
     appDb.close();
-    // Workers close their files asynchronously.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
     dir.deleteSync(recursive: true);
   });
 
-  Future<void> until(bool Function() done) async {
-    final watch = Stopwatch()..start();
-    while (!done()) {
-      if (watch.elapsed > const Duration(seconds: 10)) {
-        fail('timed out');
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-  }
+  Future<void> settled(bool Function() done) => until(container, [
+    queryTabProvider('t'),
+    for (final key in editors) tableEditorProvider(key),
+  ], done);
 
   /// Opens [table] like a table tab and waits until it can be edited (or
   /// is refused).
@@ -71,10 +76,11 @@ void main() {
     final key = (tabId: 't', profileId: profile.id, schema: null, table: table);
     container.listen(queryTabProvider('t'), (_, _) {});
     container.listen(tableEditorProvider(key), (_, _) {});
+    editors.add(key);
     final query = container.read(queryTabProvider('t').notifier);
     await query.open(profile);
     await query.showTable(table);
-    await until(() {
+    await settled(() {
       final s = container.read(tableEditorProvider(key));
       return s.table != null &&
           container.read(queryTabProvider('t')).status ==
@@ -96,7 +102,7 @@ void main() {
     }
   }
 
-  Future<void> reloaded(TableEditorNotifier n) => until(
+  Future<void> reloaded(TableEditorNotifier n) => settled(
     () =>
         container.read(queryTabProvider('t')).status == QueryStatus.finished &&
         stateOf(n).table != null &&

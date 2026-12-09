@@ -10,6 +10,8 @@ import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/postgres/postgres_connection.dart';
 import 'package:rosebase/drivers/schema.dart';
 
+import '../../support/providers.dart';
+
 /// Server for these tests, e.g. from `make pg-start`; they are skipped
 /// without it.
 final _url = Platform.environment['ROSEBASE_PG'];
@@ -189,9 +191,18 @@ void main() {
   }, skip: skip);
 
   test('cancel stops a statement running on the server', () async {
+    final pid = (await run(c, 'SELECT pg_backend_pid()')).table.format(0, 0);
     final result = Completer<Result>();
     unawaited(run(c, 'SELECT pg_sleep(30)').then(result.complete));
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final watcher = await PostgresConnection.open(target());
+    await untilChecked(() async {
+      final state = await run(
+        watcher,
+        'SELECT state FROM pg_stat_activity WHERE pid = $pid',
+      );
+      return state.table.format(0, 0) == 'active';
+    });
+    await watcher.close();
     final watch = Stopwatch()..start();
     c.cancel();
     expect((await result.future).finished.cancelled, isTrue);

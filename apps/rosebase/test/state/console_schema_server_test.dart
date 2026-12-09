@@ -10,6 +10,8 @@ import 'package:rosebase/state/query_tab.dart';
 import 'package:rosebase/storage/app_database.dart';
 import 'package:rosebase/storage/secret_store.dart';
 
+import '../support/providers.dart';
+
 /// Where a console's queries really run, on the servers of `make pg-start`
 /// and `make mariadb-start`; skipped without them.
 void main() {
@@ -30,9 +32,9 @@ void main() {
 
       Future<void> run(String sql) async {
         await tab().run(sql);
-        while (read().isRunning) {
-          await Future<void>.delayed(const Duration(milliseconds: 5));
-        }
+        await until(container, [
+          queryTabProvider('t'),
+        ], () => !read().isRunning);
       }
 
       Future<String> where() async {

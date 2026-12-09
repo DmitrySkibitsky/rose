@@ -201,6 +201,8 @@ void main() {
         WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c)
         SELECT count(*) FROM c''').then(result.complete),
     );
+    // SQLite tells no one that a statement is running, and an interrupt
+    // before its first step would be lost: give it time to get there.
     await Future<void>.delayed(const Duration(milliseconds: 300));
     final watch = Stopwatch()..start();
     connection.cancel();
