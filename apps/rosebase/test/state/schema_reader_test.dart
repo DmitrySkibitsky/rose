@@ -12,7 +12,8 @@ class _OneAtATime extends FakeConnection {
   Future<TableDetails> describeTable(String name, {String? schema}) async {
     if (busy) throw StateError('a query is already running');
     busy = true;
-    await Future<void>.delayed(const Duration(milliseconds: 5));
+    // Lets a second request start meanwhile, if the reader allowed one.
+    await Future<void>.delayed(Duration.zero);
     busy = false;
     return TableDetails(name: name, columns: const [], indexes: const []);
   }

@@ -10,6 +10,8 @@ import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/mariadb/mariadb_connection.dart';
 import 'package:rosebase/drivers/schema.dart';
 
+import '../../support/providers.dart';
+
 /// Server for these tests, e.g. from `make mariadb-start`; they are
 /// skipped without it. The user must be allowed to create databases.
 final _url = Platform.environment['ROSEBASE_MARIADB'];
@@ -238,7 +240,16 @@ void main() {
         'SELECT * FROM seq_1_to_10 WHERE SLEEP(3) = 0',
       ).then(result.complete),
     );
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final watcher = await MariaDbConnection.open(target());
+    await untilChecked(() async {
+      final running = await run(
+        watcher,
+        'SELECT count(*) FROM information_schema.processlist '
+        "WHERE info = 'SELECT * FROM seq_1_to_10 WHERE SLEEP(3) = 0'",
+      );
+      return running.table.format(0, 0) != '0';
+    });
+    await watcher.close();
     final watch = Stopwatch()..start();
     c.cancel();
     final done = await result.future;
