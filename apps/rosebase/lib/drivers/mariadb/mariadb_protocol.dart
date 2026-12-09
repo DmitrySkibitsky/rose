@@ -487,17 +487,21 @@ class MariaDbSession {
             throw SqlError('unexpected packet during login: ${packet[0]}');
         }
       }
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       socket.destroy();
-      throw switch (e) {
+      final error = switch (e) {
         SqlError() => e,
         TimeoutException() => const SqlError(
           'the server did not answer in time',
         ),
         HandshakeException() => SqlError('TLS failed: ${e.message}'),
         SocketException() => SqlError('connection lost: ${e.message}'),
-        _ => SqlError('$e'),
+        // A server that answers what it should not.
+        FormatException() || RangeError() => SqlError('$e'),
+        _ => null,
       };
+      if (error == null) rethrow;
+      Error.throwWithStackTrace(error, stack);
     }
   }
 

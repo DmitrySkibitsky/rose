@@ -70,7 +70,7 @@ Future<DatabaseConnection> openConnection(
 Future<String?> _savedPassword(SecretStore secrets, ConnectionProfile p) async {
   try {
     return await secrets.read(p.passwordKey);
-  } on Object {
+  } on Exception {
     return null;
   }
 }

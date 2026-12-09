@@ -113,10 +113,10 @@ class _MariaDbWorker {
     _cancelled = false;
     try {
       await _execute(id, sql, fetchLimit);
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       // The connection broke or sent what it should not: the query cannot
       // go on.
-      replies.send(FailedReply.unexpected(id, e));
+      replies.send(FailedReply.unexpected(id, e, stack));
     } finally {
       current = -1;
       _serverBusy = false;

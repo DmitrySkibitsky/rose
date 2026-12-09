@@ -98,7 +98,7 @@ class ProfilesNotifier extends Notifier<List<ConnectionProfile>> {
         ref
             .read(secretStoreProvider)
             .delete(profile.passwordKey)
-            .catchError((Object _) {}),
+            .catchError((Object _) {}, test: (e) => e is Exception),
       );
     }
   }

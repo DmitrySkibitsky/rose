@@ -248,7 +248,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
           _ => null,
         },
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (ref.mounted) state = state.copyWith(loadError: () => e);
     } finally {
       _loading = false;

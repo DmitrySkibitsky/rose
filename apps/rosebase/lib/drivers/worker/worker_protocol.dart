@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:isolate';
 
 import '../../core/chunk_codec.dart';
@@ -121,9 +122,18 @@ final class FailedReply extends QueryReply {
   const FailedReply(super.id, this.error);
 
   /// [error] got past the driver's own handling: it ends the query, but
-  /// the worker and its connection stay.
-  FailedReply.unexpected(int id, Object error)
-    : this(id, error is SqlError ? error : SqlError('$error'));
+  /// the worker and its connection stay. Logged with [stack], which the
+  /// reply cannot carry.
+  factory FailedReply.unexpected(int id, Object error, StackTrace stack) {
+    if (error is SqlError) return FailedReply(id, error);
+    developer.log(
+      'query $id failed unexpectedly',
+      name: 'rosebase.worker',
+      error: error,
+      stackTrace: stack,
+    );
+    return FailedReply(id, SqlError('$error'));
+  }
 
   final SqlError error;
 }
