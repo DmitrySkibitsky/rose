@@ -97,8 +97,8 @@ class _Worker {
     _cancelled = false;
     try {
       await _execute(id, sql, fetchLimit);
-    } on Object catch (e) {
-      replies.send(FailedReply.unexpected(id, e));
+    } on Object catch (e, stack) {
+      replies.send(FailedReply.unexpected(id, e, stack));
     } finally {
       current = -1;
     }

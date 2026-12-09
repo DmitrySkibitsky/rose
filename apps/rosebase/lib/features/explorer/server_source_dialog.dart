@@ -156,7 +156,7 @@ class _ServerSourceDialogState extends ConsumerState<ServerSourceDialog> {
       // A new host or user needs a new schema connection.
       ref.invalidate(schemaConnectionProvider(profile.id));
       if (mounted) Navigator.of(context).pop();
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;

@@ -226,7 +226,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     try {
       final reader = await ref.read(schemaReaderProvider(profile.id).future);
       await _copy(await reader.tableDdl(object.name, schema: object.schema));
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (messenger.mounted) showAlert(messenger, AlertKind.error, '$e');
     }
   }
