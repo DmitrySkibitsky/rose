@@ -63,8 +63,9 @@ class RenderDataGrid extends RenderBox {
     this._rowSorts,
     this._columnFlash,
   }) : _layout = columnLayout,
-       _rowCount = _data.rowCount {
-    _updateStyleObjects();
+       _rowCount = _data.rowCount,
+       _text = _TextStyles(_style) {
+    _updatePaints();
   }
 
   /// Time per frame for laying out text that is not cached yet.
@@ -158,8 +159,8 @@ class RenderDataGrid extends RenderBox {
 
   ui.Paragraph? _rowOrder(int row) => switch (_rowSortOf(row)?.order) {
     final order? => _rowOrders[row] ??= _buildParagraph(
-      _leftStyle,
-      _sortOrderText,
+      _text.left,
+      _text.sortOrder,
       '$order',
       40,
     ),
@@ -271,7 +272,8 @@ class RenderDataGrid extends RenderBox {
   set style(GridStyle value) {
     if (value == _style) return;
     _style = value;
-    _updateStyleObjects();
+    _text = _TextStyles(value);
+    _updatePaints();
     _clearTextCaches();
     markNeedsLayout();
   }
@@ -390,10 +392,7 @@ class RenderDataGrid extends RenderBox {
   );
   final Map<int, _HeaderText> _headerCache = {};
 
-  GlyphAtlas? _atlas;
-  late int _cellGlyphStyle;
-  late int _nullGlyphStyle;
-  late int _rowNumberGlyphStyle;
+  _AtlasText? _atlas;
 
   final SpriteBatch _bodySprites = SpriteBatch();
   final SpriteBatch _pinnedSprites = SpriteBatch();
@@ -420,100 +419,18 @@ class RenderDataGrid extends RenderBox {
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
 
-  late ui.ParagraphStyle _leftStyle;
-  late ui.ParagraphStyle _rightStyle;
-  late ui.TextStyle _cellText;
-  late ui.TextStyle _nullText;
-  late ui.TextStyle _headerNameText;
-  late ui.TextStyle _headerTypeText;
-  late ui.TextStyle _sortOrderText;
-  late ui.TextStyle _rowNumberText;
-  late int _textColor;
-  late int _nullColor;
-  late int _mutedColor;
+  _TextStyles _text;
 
   static void _disposeParagraph(ui.Paragraph p) => p.dispose();
 
-  static const _tabular = [ui.FontFeature.tabularFigures()];
-
-  void _updateStyleObjects() {
-    _leftStyle = ui.ParagraphStyle(
-      textDirection: ui.TextDirection.ltr,
-      maxLines: 1,
-      ellipsis: '…',
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize,
-    );
-    _rightStyle = ui.ParagraphStyle(
-      textDirection: ui.TextDirection.ltr,
-      textAlign: TextAlign.right,
-      maxLines: 1,
-      ellipsis: '…',
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize,
-    );
-    _cellText = ui.TextStyle(
-      color: _style.text,
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize,
-      fontFeatures: _tabular,
-    );
-    _nullText = ui.TextStyle(
-      color: _style.nullText,
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize,
-    );
-    _headerNameText = ui.TextStyle(
-      color: _style.text,
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize,
-      fontWeight: FontWeight.w600,
-    );
-    _headerTypeText = ui.TextStyle(
-      color: _style.mutedText,
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize - 2,
-    );
-    _sortOrderText = ui.TextStyle(
-      color: _style.selectionBorder,
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize - 3,
-      fontFeatures: _tabular,
-    );
-    _rowNumberText = ui.TextStyle(
-      color: _style.mutedText,
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize - 1,
-      fontFeatures: _tabular,
-    );
-    _textColor = _style.text.toARGB32();
-    _nullColor = _style.nullText.toARGB32();
-    _mutedColor = _style.mutedText.toARGB32();
+  void _updatePaints() {
     _selectionBorderPaint.color = _style.selectionBorder;
     _linePaint.color = _style.gridLine;
     _pinnedEdgePaint.color = _style.mutedText.withValues(alpha: 0.5);
   }
 
-  GlyphAtlas get _glyphs => _atlas ??= _createAtlas();
-
-  GlyphAtlas _createAtlas() {
-    final atlas = GlyphAtlas(devicePixelRatio: _devicePixelRatio);
-    _cellGlyphStyle = atlas.addStyle(
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize,
-      fontFeatures: _tabular,
-    );
-    _nullGlyphStyle = atlas.addStyle(
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize,
-    );
-    _rowNumberGlyphStyle = atlas.addStyle(
-      fontFamily: _style.fontFamily,
-      fontSize: _style.fontSize - 1,
-      fontFeatures: _tabular,
-    );
-    return atlas;
-  }
+  _AtlasText get _glyphs =>
+      _atlas ??= _AtlasText(_style, devicePixelRatio: _devicePixelRatio);
 
   void _clearTextCaches() {
     _clearRowOrders();
@@ -525,7 +442,7 @@ class RenderDataGrid extends RenderBox {
       p.dispose();
     }
     _headerCache.clear();
-    _atlas?.dispose();
+    _atlas?.atlas.dispose();
     _atlas = null;
   }
 
@@ -552,7 +469,12 @@ class RenderDataGrid extends RenderBox {
   _HeaderText _buildHeader(int column, double width) {
     final spec = _data.columns[column];
     final order = switch (_sortOf(column)?.order) {
-      final order? => _buildParagraph(_leftStyle, _sortOrderText, '$order', 40),
+      final order? => _buildParagraph(
+        _text.left,
+        _text.sortOrder,
+        '$order',
+        40,
+      ),
       null => null,
     };
     final icon = _columnSorts == null
@@ -561,22 +483,22 @@ class RenderDataGrid extends RenderBox {
               sortIconWidth(_style) +
               (order?.maxIntrinsicWidth.ceilToDouble() ?? 0);
     final name = _buildParagraph(
-      _leftStyle,
-      _headerNameText,
+      _text.left,
+      _text.headerName,
       spec.name,
       width - icon,
     );
     final room = width - icon - name.longestLine;
     var type = _buildParagraph(
-      _leftStyle,
-      _headerTypeText,
+      _text.left,
+      _text.headerType,
       _rowHeaders == null ? '$headerTypeGap${headerTypeLabel(spec)}' : '',
       room,
     );
     // Where not even the ellipsis fits, it would be drawn past the room.
     if (type.longestLine > room) {
       type.dispose();
-      type = _buildParagraph(_leftStyle, _headerTypeText, '', 0);
+      type = _buildParagraph(_text.left, _text.headerType, '', 0);
     }
     return _HeaderText(name, type, order);
   }
@@ -584,11 +506,11 @@ class RenderDataGrid extends RenderBox {
   /// A row's header in the gutter: its name, then its type in smaller
   /// muted text, cut at [width] with an ellipsis.
   ui.Paragraph _buildRowHeader(ColumnSpec spec, double width) {
-    final builder = ui.ParagraphBuilder(_leftStyle)
-      ..pushStyle(_headerNameText)
+    final builder = ui.ParagraphBuilder(_text.left)
+      ..pushStyle(_text.headerName)
       ..addText(spec.name)
       ..pop()
-      ..pushStyle(_headerTypeText)
+      ..pushStyle(_text.headerType)
       ..addText('$headerTypeGap${headerTypeLabel(spec)}');
     return builder.build()
       ..layout(ui.ParagraphConstraints(width: math.max(0, width)));
@@ -834,7 +756,7 @@ class RenderDataGrid extends RenderBox {
       }
       _collectGutterText(origin, gutter, header, firstRow, lastRow, scrollY);
     }
-    _atlas?.flush();
+    _atlas?.atlas.flush();
 
     // Pass 2: draw.
     final canvas = context.canvas;
@@ -938,7 +860,7 @@ class RenderDataGrid extends RenderBox {
           _pinnedParagraphs.length +
           _gutterParagraphs.length,
       cacheSize: _cellRuns.length + _cellParagraphs.length,
-      atlasGlyphs: _atlas?.glyphCount ?? 0,
+      atlasGlyphs: _atlas?.atlas.glyphCount ?? 0,
     );
   }
 
@@ -970,7 +892,7 @@ class RenderDataGrid extends RenderBox {
     final padding = _style.cellPadding;
     final columns = _data.columns.length;
     final useAtlas = _textMode == GridTextMode.atlas;
-    final metrics = useAtlas ? _glyphs.metrics(_cellGlyphStyle) : null;
+    final metrics = useAtlas ? _glyphs.atlas.metrics(_glyphs.cell) : null;
 
     for (var row = firstRow; row < lastRow; row++) {
       final y = header + row * rowHeight - scrollY;
@@ -1032,23 +954,28 @@ class RenderDataGrid extends RenderBox {
     final isNull = _data.isNull(row, column);
     return buildCellTextRun(
       text: isNull ? nullCellText : _data.format(row, column),
-      atlas: _glyphs,
-      style: isNull ? _nullGlyphStyle : _cellGlyphStyle,
+      atlas: _glyphs.atlas,
+      style: isNull ? _glyphs.nullText : _glyphs.cell,
       startX: padding,
       maxWidth: textWidth,
       alignRight: !isNull && _data.columns[column].kind.isNumeric,
-      color: isNull ? _nullColor : _textColor,
+      color: isNull ? _text.nullColor : _text.color,
     );
   }
 
   ui.Paragraph _buildCellParagraph(int row, int column, double textWidth) {
     if (_data.isNull(row, column)) {
-      return _buildParagraph(_leftStyle, _nullText, nullCellText, textWidth);
+      return _buildParagraph(
+        _text.left,
+        _text.nullText,
+        nullCellText,
+        textWidth,
+      );
     }
     final numeric = _data.columns[column].kind.isNumeric;
     return _buildParagraph(
-      numeric ? _rightStyle : _leftStyle,
-      _cellText,
+      numeric ? _text.right : _text.left,
+      _text.cell,
       _data.format(row, column),
       textWidth,
     );
@@ -1085,7 +1012,7 @@ class RenderDataGrid extends RenderBox {
       return;
     }
     final useAtlas = _textMode == GridTextMode.atlas;
-    final metrics = useAtlas ? _glyphs.metrics(_rowNumberGlyphStyle) : null;
+    final metrics = useAtlas ? _glyphs.atlas.metrics(_glyphs.rowNumber) : null;
 
     for (var row = firstRow; row < lastRow; row++) {
       final y = header + row * rowHeight - scrollY;
@@ -1093,12 +1020,12 @@ class RenderDataGrid extends RenderBox {
         var run = _rowNumberRuns.lookup(row);
         run ??= buildCellTextRun(
           text: '${_firstRowNumber + row}',
-          atlas: _glyphs,
-          style: _rowNumberGlyphStyle,
+          atlas: _glyphs.atlas,
+          style: _glyphs.rowNumber,
           startX: padding,
           maxWidth: textWidth,
           alignRight: true,
-          color: _mutedColor,
+          color: _text.mutedColor,
         );
         if (run != null) {
           _rowNumberRuns.store(row, run);
@@ -1114,8 +1041,8 @@ class RenderDataGrid extends RenderBox {
       var paragraph = _rowNumberParagraphs.lookup(row);
       if (paragraph == null) {
         paragraph = _buildParagraph(
-          _rightStyle,
-          _rowNumberText,
+          _text.right,
+          _text.rowNumber,
           '${_firstRowNumber + row}',
           textWidth,
         );
@@ -1227,7 +1154,7 @@ class RenderDataGrid extends RenderBox {
     }
 
     paragraphs.paint(canvas);
-    final atlasImage = _atlas?.image;
+    final atlasImage = _atlas?.atlas.image;
     if (atlasImage != null) {
       sprites.draw(canvas, atlasImage, _spritePaint);
     }
@@ -1502,7 +1429,7 @@ class RenderDataGrid extends RenderBox {
       }
     }
     _gutterParagraphs.paint(canvas);
-    final atlasImage = _atlas?.image;
+    final atlasImage = _atlas?.atlas.image;
     if (atlasImage != null) {
       _gutterSprites.draw(canvas, atlasImage, _spritePaint);
     }
@@ -1595,4 +1522,112 @@ class _HeaderText {
     type.dispose();
     order?.dispose();
   }
+}
+
+const _tabular = [ui.FontFeature.tabularFigures()];
+
+/// The text styles the grid builds paragraphs with, and its text colours
+/// as ARGB for the atlas.
+final class _TextStyles {
+  _TextStyles(GridStyle style)
+    : left = ui.ParagraphStyle(
+        textDirection: ui.TextDirection.ltr,
+        maxLines: 1,
+        ellipsis: '…',
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+      ),
+      right = ui.ParagraphStyle(
+        textDirection: ui.TextDirection.ltr,
+        textAlign: TextAlign.right,
+        maxLines: 1,
+        ellipsis: '…',
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+      ),
+      cell = ui.TextStyle(
+        color: style.text,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontFeatures: _tabular,
+      ),
+      nullText = ui.TextStyle(
+        color: style.nullText,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+      ),
+      headerName = ui.TextStyle(
+        color: style.text,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: FontWeight.w600,
+      ),
+      headerType = ui.TextStyle(
+        color: style.mutedText,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize - 2,
+      ),
+      sortOrder = ui.TextStyle(
+        color: style.selectionBorder,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize - 3,
+        fontFeatures: _tabular,
+      ),
+      rowNumber = ui.TextStyle(
+        color: style.mutedText,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize - 1,
+        fontFeatures: _tabular,
+      ),
+      color = style.text.toARGB32(),
+      nullColor = style.nullText.toARGB32(),
+      mutedColor = style.mutedText.toARGB32();
+
+  final ui.ParagraphStyle left;
+  final ui.ParagraphStyle right;
+  final ui.TextStyle cell;
+  final ui.TextStyle nullText;
+  final ui.TextStyle headerName;
+  final ui.TextStyle headerType;
+  final ui.TextStyle sortOrder;
+  final ui.TextStyle rowNumber;
+  final int color;
+  final int nullColor;
+  final int mutedColor;
+}
+
+/// The glyph atlas and the ids of the grid's text styles in it.
+final class _AtlasText {
+  factory _AtlasText(GridStyle style, {required double devicePixelRatio}) {
+    final atlas = GlyphAtlas(devicePixelRatio: devicePixelRatio);
+    return _AtlasText._(
+      atlas,
+      cell: atlas.addStyle(
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontFeatures: _tabular,
+      ),
+      nullText: atlas.addStyle(
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+      ),
+      rowNumber: atlas.addStyle(
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize - 1,
+        fontFeatures: _tabular,
+      ),
+    );
+  }
+
+  _AtlasText._(
+    this.atlas, {
+    required this.cell,
+    required this.nullText,
+    required this.rowNumber,
+  });
+
+  final GlyphAtlas atlas;
+  final int cell;
+  final int nullText;
+  final int rowNumber;
 }
