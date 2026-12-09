@@ -90,7 +90,7 @@ void main() {
       expect(db.profiles().single.path, '/a');
 
       const pg = ConnectionProfile(
-        id: 'pg:1',
+        id: ProfileId('pg:1'),
         name: 'prod',
         driver: .postgres,
         host: 'db.example.com',
@@ -114,7 +114,7 @@ void main() {
       String? schema,
       int minute = 0,
     }) => HistoryEntry(
-      profileId: profile,
+      profileId: ProfileId(profile),
       tabId: tab,
       schema: schema,
       sql: sql,
@@ -129,12 +129,12 @@ void main() {
         ..addHistory(entry('SELECT * FROM orders', minute: 1))
         ..addHistory(entry('DELETE FROM carts', minute: 2))
         ..addHistory(entry('SELECT 1', profile: 'other', minute: 3));
-      expect(db.history('p').map((e) => e.sql), [
+      expect(db.history(ProfileId('p')).map((e) => e.sql), [
         'DELETE FROM carts',
         'SELECT * FROM orders',
       ]);
       expect(
-        db.history('p', search: 'ORDERS').single.sql,
+        db.history(ProfileId('p'), search: 'ORDERS').single.sql,
         'SELECT * FROM orders',
       );
     });
@@ -145,7 +145,7 @@ void main() {
       db
         ..addHistory(entry('SELECT 1', minute: 1))
         ..addHistory(entry('SELECT 1', minute: 5));
-      final only = db.history('p').single;
+      final only = db.history(ProfileId('p')).single;
       expect(only.executedAt, DateTime(2026, 1, 1, 12, 5));
     });
 
@@ -156,7 +156,7 @@ void main() {
         ..addHistory(entry('SELECT 1', schema: 'shop', minute: 1))
         ..addHistory(entry('SELECT 1', schema: 'crm', minute: 2))
         ..addHistory(entry('SELECT 1', schema: 'crm', minute: 3));
-      expect(db.history('p').map((e) => e.schema), ['crm', 'shop']);
+      expect(db.history(ProfileId('p')).map((e) => e.schema), ['crm', 'shop']);
     });
 
     test('a console lists its own queries, kept for its next session', () {
@@ -171,13 +171,15 @@ void main() {
 
       final db = AppDatabase.open(path);
       addTearDown(db.close);
-      expect(db.history('p', tabId: 'tab-1').map((e) => e.sql), ['SELECT 1']);
-      expect(db.history('p', tabId: 'tab-2').map((e) => e.sql), [
+      expect(db.history(ProfileId('p'), tabId: 'tab-1').map((e) => e.sql), [
+        'SELECT 1',
+      ]);
+      expect(db.history(ProfileId('p'), tabId: 'tab-2').map((e) => e.sql), [
         'SELECT 1',
         'SELECT 2',
       ]);
-      expect(db.history('p'), hasLength(3));
-      expect(db.history('p').first.tabId, 'tab-2');
+      expect(db.history(ProfileId('p')), hasLength(3));
+      expect(db.history(ProfileId('p')).first.tabId, 'tab-2');
     });
 
     test('old entries beyond the limit are dropped', () {
@@ -186,13 +188,13 @@ void main() {
       for (var i = 0; i < AppDatabase.historyLimit + 5; i++) {
         db.addHistory(
           HistoryEntry(
-            profileId: 'p',
+            profileId: ProfileId('p'),
             sql: 'SELECT $i',
             executedAt: DateTime(2026).add(Duration(seconds: i)),
           ),
         );
       }
-      final all = db.history('p', limit: 5000);
+      final all = db.history(ProfileId('p'), limit: 5000);
       expect(all, hasLength(AppDatabase.historyLimit));
       expect(all.last.sql, 'SELECT 5');
     });

@@ -47,7 +47,7 @@ void main() {
         final uri = Uri.parse(url!);
         final [user, password] = uri.userInfo.split(':');
         profile = ConnectionProfile(
-          id: '${driver.idPrefix}:test',
+          id: ProfileId('${driver.idPrefix}:test'),
           name: 'test',
           driver: driver,
           host: uri.host,

@@ -43,7 +43,7 @@ void main() {
     final user = uri.userInfo.split(':');
     password = user.length > 1 ? user[1] : '';
     profile = ConnectionProfile(
-      id: 'mariadb:edit-test',
+      id: ProfileId('mariadb:edit-test'),
       name: 'edit test',
       driver: .mariadb,
       host: uri.host,

@@ -7,7 +7,7 @@ import '../drivers/connection_profile.dart';
 
 /// A query run from a console.
 class const HistoryEntry({
-  required final String profileId,
+  required final ProfileId profileId,
   required final String sql,
   required final DateTime executedAt,
 
@@ -44,7 +44,7 @@ enum SessionTabKind() {
 class const SessionTab({
   required final String id,
   required final SessionTabKind kind,
-  final String? profileId,
+  final ProfileId? profileId,
 
   /// A console's number among those on its profile.
   final int? number,
@@ -151,7 +151,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
       'ORDER BY last_used IS NULL, last_used DESC, name',
     ))
       ConnectionProfile(
-        id: row['id'] as String,
+        id: ProfileId(row['id'] as String),
         name: row['name'] as String,
         driver: DriverKind.values.byName(row['driver'] as String),
         path: row['path'] as String?,
@@ -247,7 +247,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
   /// Queries run on [profileId], newest first; [search] matches anywhere in
   /// the SQL, ignoring case.
   List<HistoryEntry> history(
-    String profileId, {
+    ProfileId profileId, {
     String? tabId,
     String search = '',
     int limit = 200,
@@ -261,7 +261,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
       [profileId, ?tabId, search, limit],
     ))
       HistoryEntry(
-        profileId: row['profile_id'] as String,
+        profileId: ProfileId(row['profile_id'] as String),
         tabId: row['tab_id'] as String?,
         schema: row['schema_name'] as String?,
         sql: row['sql'] as String,
@@ -287,7 +287,10 @@ class AppDatabase._(super.database) extends ShellDatabase {
         SessionTab(
           id: row['id'] as String,
           kind: kind,
-          profileId: row['profile_id'] as String?,
+          profileId: switch (row['profile_id']) {
+            final String id => ProfileId(id),
+            _ => null,
+          },
           number: row['number'] as int?,
           table: row['table_name'] as String?,
           schema: row['schema_name'] as String?,

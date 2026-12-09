@@ -214,7 +214,7 @@ final class ConsoleInbox() {
 }
 
 /// A table of a data source.
-typedef TableRef = ({String profileId, String? schema, String table});
+typedef TableRef = ({ProfileId profileId, String? schema, String table});
 
 /// Grows each time a console writes to a table: a tab showing the table
 /// reads its rows again. A table no tab shows needs no count.

@@ -95,8 +95,9 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
     return ConnectionProfile(
       id:
           widget.existing?.id ??
-          '${_driver.idPrefix}:'
-              '${DateTime.now().microsecondsSinceEpoch}',
+          ProfileId(
+            '${_driver.idPrefix}:${DateTime.now().microsecondsSinceEpoch}',
+          ),
       name: name.isEmpty
           ? '$user@$host${database.isEmpty ? '' : '/$database'}'
           : name,

@@ -11,7 +11,7 @@ import '../../state/profiles.dart';
 /// made.
 Future<void> showSchemaPicker(
   BuildContext context, {
-  required String profileId,
+  required ProfileId profileId,
   required List<String> choices,
   required SchemaNoun noun,
 }) {
@@ -34,7 +34,7 @@ Future<void> showSchemaPicker(
 
 class const SchemaPicker({
   super.key,
-  required final String profileId,
+  required final ProfileId profileId,
   required final List<String> choices,
 
   /// What the choices are called, for the headings

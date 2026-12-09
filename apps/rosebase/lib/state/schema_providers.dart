@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/schema.dart';
 import '../drivers/structure/table_structure.dart';
@@ -12,7 +13,7 @@ import 'profiles.dart';
 /// tree must not wait for a long query. Closed when no part of the tree
 /// needs it.
 final schemaConnectionProvider = FutureProvider.autoDispose
-    .family<DatabaseConnection, String>((ref, profileId) async {
+    .family<DatabaseConnection, ProfileId>((ref, profileId) async {
       final profile = ref
           .read(profilesProvider)
           .firstWhere((p) => p.id == profileId);
@@ -70,7 +71,7 @@ class SchemaReader(final DatabaseConnection _connection) {
 }
 
 final schemaReaderProvider = FutureProvider.autoDispose
-    .family<SchemaReader, String>(
+    .family<SchemaReader, ProfileId>(
       (ref, profileId) async => SchemaReader(
         await ref.watch(schemaConnectionProvider(profileId).future),
       ),
@@ -79,7 +80,7 @@ final schemaReaderProvider = FutureProvider.autoDispose
 /// What is to be read again: everything of a profile, of one of its schemas
 /// (null for a database without schemas), or of one table.
 typedef SchemaScope = ({
-  String profileId,
+  ProfileId profileId,
   ({String? name})? schema,
   String? table,
 });
@@ -98,13 +99,13 @@ class SchemaRefresh() extends Notifier<SchemaScope?> {
   @override
   bool updateShouldNotify(SchemaScope? previous, SchemaScope? next) => true;
 
-  void profile(String profileId) =>
+  void profile(ProfileId profileId) =>
       state = (profileId: profileId, schema: null, table: null);
 
-  void schema(String profileId, String? schema) =>
+  void schema(ProfileId profileId, String? schema) =>
       state = (profileId: profileId, schema: (name: schema), table: null);
 
-  void table(String profileId, SchemaObject object) => state = (
+  void table(ProfileId profileId, SchemaObject object) => state = (
     profileId: profileId,
     schema: (name: object.schema),
     table: object.name,
@@ -121,7 +122,7 @@ void _followRefresh(Ref ref, bool Function(SchemaScope scope) covers) =>
 
 void _followTableRefresh(
   Ref ref,
-  ({String profileId, String? schema, String table}) key,
+  ({ProfileId profileId, String? schema, String table}) key,
 ) => _followRefresh(
   ref,
   (scope) =>
@@ -131,20 +132,19 @@ void _followTableRefresh(
 );
 
 /// Schemas of a profile; empty for databases without schemas.
-final schemasProvider = FutureProvider.autoDispose.family<List<String>, String>(
-  (ref, profileId) async {
-    _followRefresh(
-      ref,
-      (scope) => scope.profileId == profileId && scope.schema == null,
-    );
-    final reader = await ref.watch(schemaReaderProvider(profileId).future);
-    return reader.listSchemas();
-  },
-);
+final schemasProvider = FutureProvider.autoDispose
+    .family<List<String>, ProfileId>((ref, profileId) async {
+      _followRefresh(
+        ref,
+        (scope) => scope.profileId == profileId && scope.schema == null,
+      );
+      final reader = await ref.watch(schemaReaderProvider(profileId).future);
+      return reader.listSchemas();
+    });
 
 /// Tables and views of a profile's schema (or of the whole database).
 final schemaObjectsProvider = FutureProvider.autoDispose
-    .family<List<SchemaObject>, ({String profileId, String? schema})>((
+    .family<List<SchemaObject>, ({ProfileId profileId, String? schema})>((
       ref,
       key,
     ) async {
@@ -163,10 +163,10 @@ final schemaObjectsProvider = FutureProvider.autoDispose
 
 /// Columns and indexes of a table or view.
 final tableDetailsProvider = FutureProvider.autoDispose
-    .family<TableDetails, ({String profileId, String? schema, String table})>((
-      ref,
-      key,
-    ) async {
+    .family<
+      TableDetails,
+      ({ProfileId profileId, String? schema, String table})
+    >((ref, key) async {
       _followTableRefresh(ref, key);
       final reader = await ref.watch(
         schemaReaderProvider(key.profileId).future,
@@ -176,7 +176,7 @@ final tableDetailsProvider = FutureProvider.autoDispose
 
 /// The statements that create a table or view.
 final tableDdlProvider = FutureProvider.autoDispose
-    .family<String, ({String profileId, String? schema, String table})>((
+    .family<String, ({ProfileId profileId, String? schema, String table})>((
       ref,
       key,
     ) async {
@@ -190,7 +190,7 @@ final tableDdlProvider = FutureProvider.autoDispose
 /// The schemas the tree shows for `profileId`, its default one first;
 /// empty for databases without schemas, null until they are read.
 final visibleSchemasProvider = Provider.autoDispose
-    .family<List<String>?, String>((ref, profileId) {
+    .family<List<String>?, ProfileId>((ref, profileId) {
       final profile = ref.watch(
         profilesProvider.select(
           (profiles) => profiles.where((p) => p.id == profileId).firstOrNull,
@@ -207,24 +207,22 @@ final visibleSchemasProvider = Provider.autoDispose
 /// Whether the tree shows more than one schema of `profileId`: only then
 /// does a table's name need its schema to be told apart. Until the schemas
 /// are read, the profile's choice decides.
-final showsSeveralSchemasProvider = Provider.autoDispose.family<bool, String>((
-  ref,
-  profileId,
-) {
-  final profile = ref.watch(
-    profilesProvider.select(
-      (profiles) => profiles.where((p) => p.id == profileId).firstOrNull,
-    ),
-  );
-  if (profile == null) return false;
-  return switch (ref.watch(visibleSchemasProvider(profileId))) {
-    final visible? => visible.length > 1,
-    null => switch (profile.shownSchemas) {
-      null => profile.defaultSchema == null,
-      final shown => {...shown, ?profile.defaultSchema}.length > 1,
-    },
-  };
-});
+final showsSeveralSchemasProvider = Provider.autoDispose
+    .family<bool, ProfileId>((ref, profileId) {
+      final profile = ref.watch(
+        profilesProvider.select(
+          (profiles) => profiles.where((p) => p.id == profileId).firstOrNull,
+        ),
+      );
+      if (profile == null) return false;
+      return switch (ref.watch(visibleSchemasProvider(profileId))) {
+        final visible? => visible.length > 1,
+        null => switch (profile.shownSchemas) {
+          null => profile.defaultSchema == null,
+          final shown => {...shown, ?profile.defaultSchema}.length > 1,
+        },
+      };
+    });
 
 /// In debug builds, names a schema request that took long enough to notice:
 /// the tree and completion wait for these.
