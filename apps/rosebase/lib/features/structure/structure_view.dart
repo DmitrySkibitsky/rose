@@ -482,9 +482,10 @@ class _PreviewPane extends ConsumerWidget {
       color: theme.colorScheme.onSurface,
     );
     final error = switch (state.applyError) {
-      StructureConnectFailed(:final error) => l.structureConnectFailed(
+      StructureConnectFailed(:final error?) => l.structureConnectFailed(
         '$error',
       ),
+      StructureConnectFailed() => l.refusedNotConnected,
       StructureStatementFailed(:final error) => error.message,
       null => null,
     };

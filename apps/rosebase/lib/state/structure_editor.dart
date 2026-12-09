@@ -21,7 +21,8 @@ sealed class StructureApplyError {
 final class StructureConnectFailed extends StructureApplyError {
   const StructureConnectFailed(this.error);
 
-  final Object error;
+  /// Null when the connection gave no reason.
+  final Object? error;
 }
 
 final class StructureStatementFailed extends StructureApplyError {
@@ -430,9 +431,7 @@ class StructureEditorNotifier extends Notifier<StructureEditorState> {
       if (!ref.mounted) return;
       final opened = ref.read(queryTabProvider(tabId));
       if (!opened.connected) {
-        _applyFailed(
-          StructureConnectFailed(opened.openError ?? 'not connected'),
-        );
+        _applyFailed(StructureConnectFailed(opened.openError));
         return;
       }
     }
