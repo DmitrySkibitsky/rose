@@ -19,10 +19,10 @@ sealed class const StructureApplyError();
 final class const StructureConnectFailed(
   /// Null when the connection gave no reason.
   final Object? error,
-) extends StructureApplyError {}
+) extends StructureApplyError;
 
 final class const StructureStatementFailed(final SqlError error)
-    extends StructureApplyError {}
+    extends StructureApplyError;
 
 class const StructureEditorState({
   required final StructureDialect dialect,

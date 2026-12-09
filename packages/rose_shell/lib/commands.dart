@@ -58,4 +58,4 @@ class const OpenSettingsIntent() extends Intent;
 
 /// Makes the whole interface larger (`+1`), smaller (`-1`) or resets it
 /// (`0`).
-class const ZoomIntent(final int direction) extends Intent {}
+class const ZoomIntent(final int direction) extends Intent;

@@ -179,7 +179,7 @@ ThemeData _build(
 /// given for the base size and grow and shrink with the text through
 /// [scale]; the data grid and the SQL editor have a font size of their own.
 @immutable
-class const UiFont(
+final class const UiFont(
   /// In logical pixels.
   final double size,
 ) extends ThemeExtension<UiFont> {
@@ -211,7 +211,7 @@ class const UiFont(
 /// Font families of the interface, the data grid and SQL text (the editor,
 /// DDL, values), as the settings and the desktop pick them.
 @immutable
-class const AppFonts({
+final class const AppFonts({
   /// Null is Flutter's default family.
   final String? interface,
   final String? grid,
@@ -269,7 +269,7 @@ Color _onColor(Color background) =>
 /// The colours of what the app tells the user, by how it went: an
 /// `Alert`'s icon, frame and tint (`alert.dart`), a statement's outcome.
 @immutable
-class const StatusColors({
+final class const StatusColors({
   required final Color info,
   required final Color success,
   required final Color warning,
@@ -317,7 +317,7 @@ class const StatusColors({
 /// Syntax highlighting styles of the SQL editor and of JSON values, keyed
 /// by the highlighter's scope names.
 @immutable
-class const CodeColors(final Map<String, TextStyle> styles)
+final class const CodeColors(final Map<String, TextStyle> styles)
     extends ThemeExtension<CodeColors> {
   factory of(Palette p) {
     TextStyle c(Color color) => TextStyle(color: color);

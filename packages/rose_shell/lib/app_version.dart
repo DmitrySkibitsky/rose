@@ -22,7 +22,7 @@ enum ReleaseChannel({
 }
 
 /// The app's version from `pubspec.yaml`, as the build recorded it.
-class const AppVersion(
+final class const AppVersion(
   /// `1.2.0` or `1.2.0-beta.1`, without the build number.
   final String version, {
   final String buildNumber = '',

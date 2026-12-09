@@ -14,15 +14,15 @@ final class const ExecuteCommand(
   final int id,
   final String sql,
   final int fetchLimit,
-) extends WorkerCommand {}
+) extends WorkerCommand;
 
 final class const FetchMoreCommand(final int id, final int? limit)
-    extends WorkerCommand {}
+    extends WorkerCommand;
 
 /// Stops the running query; the worker also stops a query paused between
 /// chunks. Drivers that can interrupt from the UI isolate do so before
 /// sending this.
-final class const CancelCommand(final int id) extends WorkerCommand {}
+final class const CancelCommand(final int id) extends WorkerCommand;
 
 final class const CloseCommand() extends WorkerCommand;
 
@@ -36,10 +36,10 @@ final class const OpenedReply(
   final int handleAddress = 0,
 }) extends WorkerReply {}
 
-final class const OpenFailedReply(final SqlError error) extends WorkerReply {}
+final class const OpenFailedReply(final SqlError error) extends WorkerReply;
 
 /// Replies about query [id].
-sealed class const QueryReply(final int id) extends WorkerReply {}
+sealed class const QueryReply(final int id) extends WorkerReply;
 
 final class const ColumnsReply(
   super.id,
@@ -50,9 +50,9 @@ final class const ColumnsReply(
 ]) extends QueryReply {}
 
 final class const RowsReply(super.id, final EncodedChunk chunk)
-    extends QueryReply {}
+    extends QueryReply;
 
-final class const PausedReply(super.id, final int rows) extends QueryReply {}
+final class const PausedReply(super.id, final int rows) extends QueryReply;
 
 final class const StatementFinishedReply(
   super.id, {

@@ -44,7 +44,7 @@ enum AppLanguage(
 
 /// The settings every app of the family has
 /// (`docs/architecture/006-app-family.md#commands-settings-and-storage-across-packages`).
-class const ShellSettings({
+final class const ShellSettings({
   required final Keymap keymap,
   final AppLanguage language = .system,
   final ThemeMode themeMode = .system,

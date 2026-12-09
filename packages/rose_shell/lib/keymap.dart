@@ -187,7 +187,7 @@ enum KeyModifier(final String label) {
 /// A key with the modifiers held with it. It matches an event by the key's
 /// position, so Ctrl+S is the same key under any keyboard layout.
 @immutable
-class const KeyCombo(
+final class const KeyCombo(
   final ShortcutKey key, {
   final bool control = false,
   final bool alt = false,
@@ -311,7 +311,7 @@ abstract interface class CommandSpec() implements Enum {
 /// changed them. A shortcut belongs to one command at most, whatever the
 /// scopes: a narrower scope's shortcuts would hide the wider one's.
 @immutable
-class const Keymap(
+final class const Keymap(
   /// Every command of the app, in the order the keymap settings list them.
   final List<CommandSpec> commands, [
 

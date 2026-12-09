@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// The colours a [ColorTheme] is built from; `app/app_theme.dart` derives
 /// the rest of the interface's colours from them.
 @immutable
-class const Palette({
+final class const Palette({
   /// The editor's and the grid's background.
   required final Color background,
 

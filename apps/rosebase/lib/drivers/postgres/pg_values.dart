@@ -10,7 +10,7 @@ import '../../core/table_data.dart';
 
 /// A value exactly as the server sent it: with the simple query protocol,
 /// the text psql shows (exact numerics, time zones, JSON as written).
-class const RawValue(final Uint8List bytes) {}
+class const RawValue(final Uint8List bytes);
 
 /// Leaves values undecoded, so the grid shows the server's own text and no
 /// Dart object is built per value.

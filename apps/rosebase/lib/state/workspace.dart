@@ -112,11 +112,11 @@ final class const AddStructureItem(
 
 /// Puts the keyboard into the name of [target], or of the table when null.
 final class const RenameStructureItem(final StructureTarget? target)
-    extends StructureRequest {}
+    extends StructureRequest;
 
 /// Removes [target].
 final class const DropStructureItem(final StructureTarget target)
-    extends StructureRequest {}
+    extends StructureRequest;
 
 /// The requests to the structure tab of an id, until its editor has read
 /// the table and takes them. Apart from the tab, which the session saves:

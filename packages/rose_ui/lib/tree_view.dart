@@ -659,8 +659,8 @@ class const _TreeScope({
 }
 
 /// A line of a [TreeView], [level] steps deep: a node or a message.
-abstract class const TreeLine({super.key, required final int level})
-    extends StatelessWidget {}
+sealed class const TreeLine({super.key, required final int level})
+    extends StatelessWidget;
 
 /// A line that is not a node: loading, empty or an error. One row high,
 /// like the nodes; an error is a dense [Alert].

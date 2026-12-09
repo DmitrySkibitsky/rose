@@ -138,13 +138,13 @@ class _ShortcutCaptureState() extends State<ShortcutCapture> {
 }
 
 /// What went wrong with the shortcut last pressed for a command.
-sealed class const _Refused(final KeyCombo combo) {}
+sealed class const _Refused(final KeyCombo combo);
 
 /// A key that types on its own.
 class const _NeedsModifier(super.combo) extends _Refused;
 
 /// A shortcut another command has.
-class const _Taken(super.combo, final CommandSpec owner) extends _Refused {}
+class const _Taken(super.combo, final CommandSpec owner) extends _Refused;
 
 /// A command's shortcuts: each can be removed, one more recorded, and the
 /// defaults restored. A shortcut another command has is refused, with a
