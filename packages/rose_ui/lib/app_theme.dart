@@ -266,7 +266,7 @@ Color _onColor(Color background) =>
     };
 
 /// The colours of what the app tells the user, by how it went: an
-/// `Alert`'s icon, frame and tint (`lib/app/alert.dart`).
+/// `Alert`'s icon, frame and tint (`alert.dart`), a statement's outcome.
 @immutable
 class StatusColors extends ThemeExtension<StatusColors> {
   const StatusColors({
@@ -285,11 +285,11 @@ class StatusColors extends ThemeExtension<StatusColors> {
 
   /// The colours in [context]'s theme; a theme without them (a test's)
   /// gets the default scheme's of its brightness.
-  static StatusColors from(BuildContext context) {
-    final theme = Theme.of(context);
-    return theme.extension<StatusColors>() ??
-        StatusColors.of(ColorTheme.defaultFor(theme.brightness).palette);
-  }
+  static StatusColors from(BuildContext context) => ofTheme(Theme.of(context));
+
+  static StatusColors ofTheme(ThemeData theme) =>
+      theme.extension<StatusColors>() ??
+      StatusColors.of(ColorTheme.defaultFor(theme.brightness).palette);
 
   final Color info;
   final Color success;
@@ -310,8 +310,14 @@ class StatusColors extends ThemeExtension<StatusColors> {
   );
 
   @override
-  StatusColors lerp(StatusColors? other, double t) =>
-      other == null || t < 0.5 ? this : other;
+  StatusColors lerp(StatusColors? other, double t) => other == null
+      ? this
+      : StatusColors(
+          info: Color.lerp(info, other.info, t)!,
+          success: Color.lerp(success, other.success, t)!,
+          warning: Color.lerp(warning, other.warning, t)!,
+          error: Color.lerp(error, other.error, t)!,
+        );
 }
 
 /// Syntax highlighting styles of the SQL editor and of JSON values, keyed

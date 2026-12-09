@@ -144,7 +144,7 @@ class _SqlEditorState extends ConsumerState<SqlEditor> {
                 painter: OutcomePainter(
                   lines: notifier,
                   marks: _marks,
-                  succeeded: Colors.green.shade600,
+                  succeeded: StatusColors.from(context).success,
                   failed: colors.error,
                   iconSize: fontSize,
                 ),
