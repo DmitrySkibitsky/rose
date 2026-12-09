@@ -165,9 +165,9 @@ Under a console's editor are two tabs: **Database Output** and **History**.
   console, a tab (`TableConsole.queries`, "people console", one per table), opening it if
   needed:
   on a line of its own, the text before it and the query each closed with a semicolon so they
-  stay apart as statements, as one edit that undo takes back. The text waits in
-  `consoleAppendsProvider` until the console's view takes it, so a console just opened gets it
-  too.
+  stay apart as statements, as one edit that undo takes back. The text goes through the
+  console's inbox (`consoleInboxProvider`), which keeps it until a console reads it, so a
+  console just opened gets it too.
 - WHERE and ORDER BY are SQL pasted into the table's SELECT (`QueryTabState.filter`), so a
   reload after a submit keeps them. Both fields highlight SQL with the editor's grammar and
   complete the table's column names (`CompletionField`, the editor's popup list); a name goes
