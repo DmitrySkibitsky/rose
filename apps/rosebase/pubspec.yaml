@@ -5,7 +5,7 @@ description: "Fast desktop database client."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 # Set by `make release` (docs/development.md#releases).
-version: 0.2.0-alpha.1+2
+version: 0.2.0-alpha.2+3
 
 environment:
   sdk: ^3.14.0
