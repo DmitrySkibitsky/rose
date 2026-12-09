@@ -156,7 +156,37 @@ class DataGrid extends StatefulWidget {
 }
 
 /// What a pressed mouse button is doing while it moves.
-enum _Drag { none, cells, rows, columns, resize, gutter }
+sealed class _Drag {
+  const _Drag();
+}
+
+/// Extends the selection, keeping a row or column selection whole.
+final class _Selecting extends _Drag {
+  const _Selecting(this.kind);
+
+  final SelectionKind kind;
+}
+
+/// Sizes [column]; positions and widths in logical pixels.
+final class _ResizingColumn extends _Drag {
+  const _ResizingColumn(
+    this.column, {
+    required this.startX,
+    required this.startWidth,
+  });
+
+  final int column;
+  final double startX;
+  final double startWidth;
+}
+
+/// Sizes the gutter of row headers; in logical pixels.
+final class _ResizingGutter extends _Drag {
+  const _ResizingGutter({required this.startX, required this.startWidth});
+
+  final double startX;
+  final double startWidth;
+}
 
 class DataGridState extends State<DataGrid>
     with SingleTickerProviderStateMixin {
@@ -187,7 +217,7 @@ class DataGridState extends State<DataGrid>
   /// The kinds of the date and time editors the widths were fitted for.
   List<TemporalKind?> _editorKinds = const [];
 
-  _Drag _drag = _Drag.none;
+  _Drag? _drag;
   int? _hoverEdge;
   bool _hoverGutterEdge = false;
   bool _hoverSort = false;
@@ -195,9 +225,7 @@ class DataGridState extends State<DataGrid>
   /// The width the user dragged a gutter of row headers to, in logical
   /// pixels; null while it fits the headers.
   double? _gutterSet;
-  ({double startX, double startWidth})? _gutterDrag;
   Duration? _lastGutterEdgeDown;
-  ({int column, double startX, double startWidth})? _resize;
   ({int column, Duration time})? _lastEdgeDown;
   ({CellPosition cell, Duration time})? _lastCellDown;
 
@@ -377,14 +405,14 @@ class DataGridState extends State<DataGrid>
   ColumnFitter _fitterFor(GridStyle style) {
     final sortIcons = widget.columnSorts != null;
     final types = widget.rowHeaders == null;
-    if (_fitter == null ||
-        _fitterStyle != style ||
-        _fitter!.sortIcons != sortIcons ||
-        _fitter!.types != types) {
-      _fitter = ColumnFitter(style, sortIcons: sortIcons, types: types);
-      _fitterStyle = style;
+    if (_fitter case final fitter?
+        when _fitterStyle == style &&
+            fitter.sortIcons == sortIcons &&
+            fitter.types == types) {
+      return fitter;
     }
-    return _fitter!;
+    _fitterStyle = style;
+    return _fitter = ColumnFitter(style, sortIcons: sortIcons, types: types);
   }
 
   List<double> _fitAll(GridStyle style) => [
@@ -535,11 +563,10 @@ class DataGridState extends State<DataGrid>
           return;
         }
         _lastGutterEdgeDown = event.timeStamp;
-        _gutterDrag = (
+        _drag = _ResizingGutter(
           startX: event.localPosition.dx,
           startWidth: render.gutterWidth,
         );
-        _drag = _Drag.gutter;
       case RowSortHit(:final row):
         widget.onRowSort?.call(row, add: shift);
       case ColumnEdgeHit(:final column):
@@ -552,12 +579,11 @@ class DataGridState extends State<DataGrid>
           return;
         }
         _lastEdgeDown = (column: column, time: event.timeStamp);
-        _resize = (
-          column: column,
+        _drag = _ResizingColumn(
+          column,
           startX: event.localPosition.dx,
           startWidth: _layout.widthOf(column),
         );
-        _drag = _Drag.resize;
       case ColumnSortHit(:final column):
         widget.onSort?.call(column, add: shift);
       case CellHit(:final cell):
@@ -574,7 +600,7 @@ class DataGridState extends State<DataGrid>
         _selection.value = shift && current != null
             ? GridSelection(anchor: current.anchor, focus: cell)
             : GridSelection.cell(cell);
-        _drag = _Drag.cells;
+        _drag = const _Selecting(SelectionKind.cells);
       case RowHeaderHit(:final row):
         final column = current?.focus.column ?? 0;
         _selection.value = GridSelection(
@@ -584,7 +610,7 @@ class DataGridState extends State<DataGrid>
           focus: (row: row, column: column),
           kind: SelectionKind.rows,
         );
-        _drag = _Drag.rows;
+        _drag = const _Selecting(SelectionKind.rows);
       case ColumnHeaderHit(:final column):
         final row = current?.focus.row ?? 0;
         _selection.value = GridSelection(
@@ -594,7 +620,7 @@ class DataGridState extends State<DataGrid>
           focus: (row: row, column: column),
           kind: SelectionKind.columns,
         );
-        _drag = _Drag.columns;
+        _drag = const _Selecting(SelectionKind.columns);
       case CornerHit():
         _selectAll();
       case NoHit():
@@ -658,32 +684,32 @@ class DataGridState extends State<DataGrid>
 
   void _handlePointerMove(PointerMoveEvent event) {
     switch (_drag) {
-      case _Drag.none:
+      case null:
         return;
-      case _Drag.gutter:
-        final drag = _gutterDrag!;
+      case _ResizingGutter(:final startX, :final startWidth):
         final room = (_renderGrid?.size.width ?? 0) - ColumnFitter.minWidth;
-        final width = (drag.startWidth + event.localPosition.dx - drag.startX)
+        final width = (startWidth + event.localPosition.dx - startX)
             .roundToDouble()
             .clamp(ColumnFitter.minWidth, math.max(ColumnFitter.minWidth, room))
             .toDouble();
         if (width != _gutterSet) setState(() => _gutterSet = width);
-      case _Drag.resize:
-        final resize = _resize!;
-        final width =
-            (resize.startWidth + event.localPosition.dx - resize.startX)
-                .roundToDouble()
-                .clamp(ColumnFitter.minWidth, double.infinity);
-        _setWidth(resize.column, width);
-      case _Drag.cells || _Drag.rows || _Drag.columns:
+      case _ResizingColumn(:final column, :final startX, :final startWidth):
+        final width = (startWidth + event.localPosition.dx - startX)
+            .roundToDouble()
+            .clamp(ColumnFitter.minWidth, double.infinity);
+        _setWidth(column, width);
+      case _Selecting(:final kind):
         final current = _selection.value;
         final cell = _renderGrid?.cellNear(event.localPosition);
         if (current == null || cell == null) return;
         // Keep the dimension a row or column selection does not vary in.
-        final focus = switch (_drag) {
-          _Drag.rows => (row: cell.row, column: current.focus.column),
-          _Drag.columns => (row: current.focus.row, column: cell.column),
-          _ => cell,
+        final focus = switch (kind) {
+          SelectionKind.rows => (row: cell.row, column: current.focus.column),
+          SelectionKind.columns => (
+            row: current.focus.row,
+            column: cell.column,
+          ),
+          SelectionKind.cells || SelectionKind.all => cell,
         };
         if (focus == current.focus) return;
         _selection.value = current.extendTo(focus);
@@ -692,12 +718,15 @@ class DataGridState extends State<DataGrid>
   }
 
   void _endDrag(PointerEvent event) {
-    final wasResizing = _drag == _Drag.resize || _drag == _Drag.gutter;
-    _drag = _Drag.none;
-    _resize = null;
-    _gutterDrag = null;
+    final wasResizing = _isResizing;
+    _drag = null;
     if (wasResizing) setState(() {});
   }
+
+  bool get _isResizing => switch (_drag) {
+    _ResizingColumn() || _ResizingGutter() => true,
+    _Selecting() || null => false,
+  };
 
   void _handleHover(PointerHoverEvent event) {
     final hit = _renderGrid?.hitAt(event.localPosition);
@@ -1109,10 +1138,7 @@ class DataGridState extends State<DataGrid>
                   viewportBuilder: (context, verticalOffset, horizontalOffset) {
                     return MouseRegion(
                       cursor:
-                          _hoverEdge != null ||
-                              _hoverGutterEdge ||
-                              _drag == _Drag.resize ||
-                              _drag == _Drag.gutter
+                          _hoverEdge != null || _hoverGutterEdge || _isResizing
                           ? SystemMouseCursors.resizeColumn
                           : _hoverSort
                           ? SystemMouseCursors.click
