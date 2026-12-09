@@ -26,10 +26,15 @@ format-check: ## Fail if Dart code is not formatted
 analyze: ## Static analysis, infos included
 	dart analyze --fatal-infos
 
-test: ## Unit and widget tests of every package; server tests run when ROSEBASE_PG / ROSEBASE_MARIADB are set
+test: ## Unit and widget tests of every package; server tests run when ROSEBASE_PG / ROSEBASE_MARIADB are set; COVERAGE=1 writes <package>/coverage/lcov.info
 	@set -e; for package in $(PACKAGES); do \
-	  if [ -d $$package/test ]; then echo "== $$package"; (cd $$package && flutter test); fi; \
+	  if [ -d $$package/test ]; then echo "== $$package"; (cd $$package && flutter test $(if $(COVERAGE),--coverage)); fi; \
 	done
+
+l10n-check: ## Fail if the generated localizations differ from the ARB files
+	cd apps/rosebase && flutter gen-l10n
+	cd packages/rose_ui && flutter gen-l10n
+	git diff --exit-code -- apps/rosebase/lib/l10n packages/rose_ui/lib/l10n
 
 check: format-check analyze test ## Everything CI checks, except the Linux build
 

@@ -339,13 +339,16 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 
 | Job       | Steps |
 |-----------|-------|
-| `changes` | decides whether the change is documentation only |
-| `check`   | `make format-check`, `make analyze`, `make test` |
+| `changes` | decides whether the change is documentation only, and whether it touches what the Nix package is built from |
+| `check`   | `make format-check`, `make analyze`, `make l10n-check`, `make test COVERAGE=1`; uploads each package's `coverage/lcov.info` |
 | `linux`   | `make dist` of every app under `apps/`: their release builds |
+| `nix`     | only when the flake, `nix/`, a pubspec or a `linux/` directory changes: checks that the flake's Flutter is `FLUTTER_VERSION`, then `nix build` |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 
 - Jobs get a read-only token, and checkouts do not keep it.
-- Actions are pinned to commit SHAs; Dependabot (`.github/dependabot.yml`) proposes updates weekly.
+- Actions are pinned to commit SHAs; Dependabot (`.github/dependabot.yml`) proposes updates of them
+  and of the Dart packages weekly. Lower bounds in the pubspecs are the versions the lock file
+  tests: raise them with the lock, not past it.
 - A newer push to a pull request cancels its older run.
 - A pull request runs its **own** `ci.yml`, so a change to the workflow can make **CI result** pass
   on anything. Read workflow changes before merging.

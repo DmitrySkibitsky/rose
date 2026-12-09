@@ -1,4 +1,5 @@
-# Workflow actions are pinned to commit SHAs (ci.yml); this keeps the pins current.
+# Workflow actions are pinned to commit SHAs (ci.yml); this keeps the pins current, and
+# proposes newer Dart packages for the workspace (one lock file at the root).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,3 +11,14 @@ updates:
     groups:
       actions:
         patterns: ['*']
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      packages:
+        patterns: ['*']
+        update-types: [minor, patch]
