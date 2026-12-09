@@ -134,31 +134,14 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
         minRestSize: _pageMinWidth(context),
         // The strip has the categories' icons, which work.
         hiddenSize: PaneToggle.hiddenWidth,
-        first: Panel(
-          header: Text(
-            shown?.label(l) ?? '',
-            maxLines: 1,
-            overflow: .ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          body: shown == null
-              ? Center(
-                  child: Text(
-                    shortcut != null
-                        ? l.shortcutNotBound(shortcut.label)
-                        : l.settingsNoMatch(query.trim()),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                )
-              : _CategoryView(
-                  entries: [
-                    for (final e in found)
-                      if (e.category == shown) e,
-                  ],
-                  query: query,
-                ),
+        first: _CategoryPage(
+          shown: shown,
+          entries: [
+            for (final e in found)
+              if (e.category == shown) e,
+          ],
+          query: query,
+          shortcut: shortcut,
         ),
         second: Panel(
           headerPadding: folds
@@ -196,34 +179,10 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
               ),
             ],
           ),
-          body: GlidingScroll(
-            builder: (context, scroll) => ListView(
-              controller: scroll,
-              padding: const EdgeInsets.all(Panel.inset),
-              children: [
-                if (categories.isNotEmpty)
-                  _Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Column(
-                        spacing: 2,
-                        children: [
-                          for (final c in categories)
-                            NavItem(
-                              icon: c.icon,
-                              label: c.label(l),
-                              selected: c == shown,
-                              onTap: () {
-                                ref.read(floatingPaneProvider.notifier).close();
-                                setState(() => _category = c);
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          body: _CategoryNav(
+            categories: categories,
+            shown: shown,
+            onChosen: (c) => setState(() => _category = c),
           ),
         ),
       ),
@@ -466,6 +425,82 @@ class const _Card({required final Widget child}) extends StatelessWidget {
         border: Border.all(color: colors.outlineVariant),
       ),
       child: child,
+    );
+  }
+}
+
+/// The page of the category shown, or why none is.
+class const _CategoryPage({
+  required final SettingsCategory? shown,
+  required final List<SettingEntry> entries,
+  required final String query,
+  required final KeyCombo? shortcut,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final shortcut = this.shortcut;
+    return Panel(
+      header: Text(
+        shown?.label(l) ?? '',
+        maxLines: 1,
+        overflow: .ellipsis,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      body: shown == null
+          ? Center(
+              child: Text(
+                shortcut != null
+                    ? l.shortcutNotBound(shortcut.label)
+                    : l.settingsNoMatch(query.trim()),
+                style: theme.textTheme.bodyMedium,
+              ),
+            )
+          : _CategoryView(entries: entries, query: query),
+    );
+  }
+}
+
+/// The categories with a match, the one shown selected.
+class const _CategoryNav({
+  required final List<SettingsCategory> categories,
+  required final SettingsCategory? shown,
+  required final ValueChanged<SettingsCategory> onChosen,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return GlidingScroll(
+      builder: (context, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.all(Panel.inset),
+        children: [
+          if (categories.isNotEmpty)
+            _Card(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Column(
+                  spacing: 2,
+                  children: [
+                    for (final c in categories)
+                      NavItem(
+                        icon: c.icon,
+                        label: c.label(l),
+                        selected: c == shown,
+                        onTap: () {
+                          ref.read(floatingPaneProvider.notifier).close();
+                          onChosen(c);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
