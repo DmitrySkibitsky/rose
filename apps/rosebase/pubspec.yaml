@@ -48,6 +48,7 @@ dev_dependencies:
   # Activated by the repository root's `analysis_options.yaml`, which every
   # package of the workspace shares.
   flutter_lints: ^6.0.0
+  mocktail: ^1.0.5
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
