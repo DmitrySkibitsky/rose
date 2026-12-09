@@ -12,7 +12,7 @@ import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/storage/app_database.dart';
 
-import '../features/query/fake_connection.dart';
+import '../support/fake_connection.dart';
 
 void main() {
   late FakeConnection fake;

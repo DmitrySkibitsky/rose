@@ -21,7 +21,7 @@ import 'package:rosebase/state/workspace.dart';
 import 'package:rosebase/storage/app_database.dart';
 import 'package:rosebase/storage/secret_store.dart';
 
-import '../features/query/fake_connection.dart';
+import '../support/fake_connection.dart';
 
 /// Desktop, as the SQL editor needs.
 void testDesktop(String description, WidgetTesterCallback body) => testWidgets(

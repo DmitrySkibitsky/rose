@@ -8,7 +8,7 @@ import 'package:rosebase/grid/grid_style.dart';
 import 'package:rosebase/grid/text/cap_height.dart';
 
 import '../data_grid_editing_test.dart' show expectEditorLineOnCell;
-import '../data_grid_test.dart' show cellCenter, renderOf;
+import '../../support/grid.dart';
 
 void main() {
   test('the capitals are centred in the row above its grid line', () {

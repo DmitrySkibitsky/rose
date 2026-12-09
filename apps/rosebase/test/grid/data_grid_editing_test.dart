@@ -7,7 +7,7 @@ import 'package:rosebase/core/table_edits.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/grid_style.dart';
 
-import 'data_grid_test.dart' show cellCenter, cellRect, renderOf;
+import '../support/grid.dart';
 
 /// id, name, note: (1, Ann, NULL), (2, Bo, x)
 EditedTable people() {

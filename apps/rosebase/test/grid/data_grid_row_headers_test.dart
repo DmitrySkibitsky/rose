@@ -7,7 +7,7 @@ import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/core/transposed_table.dart';
 import 'package:rosebase/grid/data_grid.dart';
 
-import 'data_grid_test.dart' show renderOf;
+import '../support/grid.dart';
 
 void main() {
   final base = buildSyntheticTable(rows: 5, columns: 4);

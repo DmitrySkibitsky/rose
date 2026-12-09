@@ -9,7 +9,7 @@ import 'package:rosebase/grid/cell_editor.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/temporal_picker.dart';
 
-import 'data_grid_test.dart' show cellCenter, cellRect, headerEdge;
+import '../support/grid.dart';
 
 /// name, day (date), at (timestamp), clock (time).
 EditedTable events() {

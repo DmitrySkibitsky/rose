@@ -1,0 +1,821 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:re_editor/re_editor.dart';
+import 'package:rose_shell/app_version.dart';
+import 'package:rose_shell/system_fonts.dart';
+import 'package:rose_ui/color_themes.dart';
+import 'package:rose_ui/controls.dart';
+import 'package:rose_ui/panel.dart';
+import 'package:rose_ui/ui_scale.dart';
+import 'package:rosebase/app/branding.dart';
+import 'package:rosebase/app/workspace_page.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/features/explorer/explorer_panel.dart';
+import 'package:rosebase/features/query/console_view.dart';
+import 'package:rosebase/features/settings/font_choice.dart';
+import 'package:rosebase/features/settings/settings_catalog.dart';
+import 'package:rosebase/features/settings/settings_page.dart';
+import 'package:rosebase/grid/data_grid.dart';
+import 'package:rosebase/l10n/l10n.dart';
+import 'package:rosebase/main.dart' show RosebaseApp;
+import 'package:rosebase/state/connection_providers.dart';
+import 'package:rosebase/state/keymap.dart';
+import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/settings.dart';
+import 'package:rosebase/state/workspace.dart';
+
+import '../../support/fake_connection.dart';
+
+import '../../support/workspace.dart';
+
+void main() {
+  setUpWorkspace();
+
+  group('settings', () {
+    // The hint stays in the tree under typed text.
+    Finder settingsSearch() => find.ancestor(
+      of: find.text('Search settings'),
+      matching: find.byType(TextField),
+    );
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+    }
+
+    testDesktop('Ctrl+Alt+S opens the settings in a tab of their own', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      container
+          .read(workspaceProvider.notifier)
+          .openConsole(db.profiles().single);
+      await tester.pumpAndSettle();
+      await openSettings(tester);
+      expect(container.read(workspaceProvider).active, isA<SettingsTab>());
+      expect(find.text('Settings'), findsOneWidget, reason: 'the tab');
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+      expect(db.setting('theme'), 'dark');
+
+      container.read(workspaceProvider.notifier).cycle(1);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Settings (Ctrl+Alt+S)'));
+      await tester.pumpAndSettle();
+      final tabs = container.read(workspaceProvider).tabs;
+      expect(tabs.whereType<SettingsTab>(), hasLength(1));
+      expect(container.read(workspaceProvider).active, isA<SettingsTab>());
+    });
+
+    testDesktop(
+      'the categories are on the right, and the divider resizes them',
+      (tester) async {
+        await pumpApp(tester);
+        await openSettings(tester);
+        final handle = find.descendant(
+          of: find.byType(SettingsPage),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn,
+          ),
+        );
+        double categories() =>
+            tester.getSize(find.widgetWithText(NavItem, 'Appearance')).width;
+        final before = categories();
+        final drag = await tester.startGesture(
+          tester.getCenter(handle),
+          kind: PointerDeviceKind.mouse,
+        );
+        await drag.moveBy(const Offset(-80, 0));
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(categories(), before + 80);
+        expect(
+          tester.getRect(find.widgetWithText(NavItem, 'Appearance')).left,
+          greaterThan(tester.getRect(find.text('Theme')).right),
+          reason: 'the categories are right of their settings',
+        );
+      },
+    );
+
+    testDesktop('the header names the release stage beside the app name', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        overrides: [
+          appVersionProvider.overrideWithValue(
+            const AppVersion('0.4.0-beta.2', buildNumber: '7'),
+          ),
+        ],
+      );
+      expect(find.text('Beta'), findsOneWidget);
+      expect(
+        tester.getRect(find.text('Beta')).left,
+        greaterThan(tester.getRect(find.text(appName)).right),
+      );
+      expect(find.byTooltip('$appName 0.4.0-beta.2'), findsOneWidget);
+    });
+
+    testDesktop('a stable release shows no stage', (tester) async {
+      await pumpApp(
+        tester,
+        overrides: [
+          appVersionProvider.overrideWithValue(const AppVersion('1.0.0')),
+        ],
+      );
+      expect(find.text(appName), findsOneWidget);
+      for (final channel in ReleaseChannel.values) {
+        if (channel.label case final label?) {
+          expect(find.text(label), findsNothing);
+        }
+      }
+    });
+
+    testDesktop('the panes share their header height and inset', (
+      tester,
+    ) async {
+      db.setSetting('tab_placement', 'right');
+      await pumpApp(tester);
+      await openSettings(tester);
+      final headers = [
+        for (final element in find.byType(PanelHeader).evaluate())
+          tester.getRect(find.byElementPredicate((e) => e == element)),
+      ];
+      // The tree, the settings' title and search, the tab column.
+      expect(headers, hasLength(4));
+      for (final header in headers) {
+        expect(
+          (header.top, header.bottom),
+          (headers[0].top, headers[0].bottom),
+        );
+      }
+      final body = headers[0].bottom + 1 + Panel.inset;
+      Rect card(Finder content) => tester.getRect(
+        find.ancestor(
+          of: content,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                (w.decoration as BoxDecoration?)?.border != null,
+          ),
+        ),
+      );
+      expect(card(find.widgetWithText(NavItem, 'Appearance')).top, body);
+      expect(
+        tester.getRect(find.widgetWithText(TextField, 'Search tabs')).top,
+        body,
+      );
+      final settings = card(find.text('Theme'));
+      expect(settings.top, body);
+      final title = tester.getRect(
+        find.ancestor(
+          of: find
+              .descendant(
+                of: find.byType(SettingsPage),
+                matching: find.text('Appearance'),
+              )
+              .first,
+          matching: find.byType(PanelHeader),
+        ),
+      );
+      expect(settings.left, title.left + Panel.inset);
+      expect(
+        settings.right,
+        title.right - Panel.inset,
+        reason: 'the full width',
+      );
+    });
+
+    testDesktop('the row of tabs ends level with the tree\'s band', (
+      tester,
+    ) async {
+      db.setSetting('tab_placement', 'top');
+      await pumpApp(tester);
+      final tree = tester.getRect(
+        find.descendant(
+          of: find.byType(ExplorerPanel),
+          matching: find.byType(PanelHeader),
+        ),
+      );
+      final console = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(ConsoleView),
+              matching: find.byType(PanelHeader),
+            )
+            .first,
+      );
+      expect(console.top, tree.bottom + 1);
+      expect(console.height, tree.height - WindowFrame.inset);
+    });
+
+    testDesktop('a narrow page puts the controls under their text', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      Rect rect(String text) => tester.getRect(find.text(text));
+      final description =
+          'Light or dark colours, or whichever the system '
+          'uses.';
+      expect(
+        rect('System').center.dy,
+        lessThan(rect(description).bottom),
+        reason: 'beside the text',
+      );
+
+      final drag = await tester.startGesture(
+        tester.getCenter(
+          find.descendant(
+            of: find.byType(SettingsPage),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is MouseRegion &&
+                  w.cursor == SystemMouseCursors.resizeColumn,
+            ),
+          ),
+        ),
+        kind: PointerDeviceKind.mouse,
+      );
+      await drag.moveBy(const Offset(-2000, 0));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(rect('System').top, greaterThan(rect(description).bottom));
+      final card = find.ancestor(
+        of: find.text('Theme'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              (w.decoration as BoxDecoration?)?.border != null,
+        ),
+      );
+      expect(
+        tester.getSize(card).width,
+        greaterThanOrEqualTo(420),
+        reason: 'the card keeps its smallest width',
+      );
+    });
+
+    testDesktop('the settings show one category at a time', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      expect(find.text('Theme'), findsOneWidget);
+      expect(find.text('Page size'), findsNothing);
+      await tester.tap(find.text('Data views'));
+      await tester.pumpAndSettle();
+      expect(find.text('Theme'), findsNothing);
+      expect(find.text('Page size'), findsOneWidget);
+    });
+
+    testDesktop('a search keeps the categories and settings that match', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      // A hidden keyword: nothing shown says "zoom".
+      await tester.enterText(settingsSearch(), 'zoom');
+      await tester.pumpAndSettle();
+      expect(find.text('Tabs'), findsNothing);
+      expect(
+        find.textContaining('Interface scale', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Theme', findRichText: true), findsNothing);
+
+      // An option of a setting in another category than the chosen one.
+      await tester.enterText(settingsSearch(), 'Right');
+      await tester.pumpAndSettle();
+      expect(find.text('Appearance'), findsNothing);
+      expect(
+        find.textContaining('Tab placement', findRichText: true),
+        findsOneWidget,
+      );
+
+      await tester.enterText(settingsSearch(), 'nothing like it');
+      await tester.pumpAndSettle();
+      expect(find.text('No settings match "nothing like it"'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Theme', findRichText: true), findsOneWidget);
+    });
+
+    testDesktop('a table tab starts at the page size from the settings and '
+        'can pick its own', (tester) async {
+      final container = await pumpApp(tester);
+      await openSettings(tester);
+      await tester.tap(find.text('Data views'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1,000'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('500').last);
+      await tester.pumpAndSettle();
+      expect(db.setting('page_size'), '500');
+
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'people');
+      await tester.pumpAndSettle();
+      expect(fake.lastSql, endsWith('\nLIMIT 501'));
+
+      Finder item(String size) =>
+          find.ancestor(of: find.text(size), matching: find.byType(InkWell));
+      bool checked(String size) => find
+          .descendant(of: item(size).first, matching: find.byIcon(Icons.check))
+          .evaluate()
+          .isNotEmpty;
+      await tester.tap(find.byTooltip('Page size'));
+      await tester.pumpAndSettle();
+      expect(checked('500'), isTrue);
+      expect(checked('100'), isFalse);
+      await tester.tap(find.text('10,000'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Page size'));
+      await tester.pumpAndSettle();
+      expect(checked('10,000'), isTrue);
+      expect(db.setting('page_size'), '500');
+    });
+
+    testDesktop('Ctrl+= and Ctrl+- zoom the interface, Ctrl+0 resets', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      double scale() => container.read(shellSettingsProvider).uiScale;
+      Future<void> ctrl(LogicalKeyboardKey key) async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(key);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+      }
+
+      await ctrl(LogicalKeyboardKey.equal);
+      await ctrl(LogicalKeyboardKey.equal);
+      expect(scale(), 1.25);
+      expect(db.setting('ui_scale'), '1.25');
+      await ctrl(LogicalKeyboardKey.minus);
+      expect(scale(), 1.1);
+      await ctrl(LogicalKeyboardKey.digit0);
+      expect(scale(), 1);
+    });
+
+    testDesktop('zooming keeps the console and its keyboard focus', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...appOverrides(db),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) => MaterialApp(
+              builder: (context, child) => UiScale(
+                scale: ref.watch(
+                  shellSettingsProvider.select((s) => s.uiScale),
+                ),
+                child: child!,
+              ),
+              home: const WorkspacePage(initialDatabase: '/data/shop.sqlite'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await typeSql(tester, 'SELECT 42');
+      tester.widget<CodeEditor>(editor()).focusNode!.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.equal);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<CodeEditor>(editor());
+      expect(field.controller!.text, 'SELECT 42');
+      expect(field.focusNode!.hasFocus, isTrue);
+    });
+
+    testDesktop('font size and row height reach the grid', (tester) async {
+      final container = await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])));
+      fake.finish(rows: 1);
+      await tester.pumpAndSettle();
+
+      container
+          .read(dbSettingsProvider.notifier)
+          .update(const DbSettings(fontSize: 16, rowHeight: 36));
+      await tester.pumpAndSettle();
+      final grid = tester.widget<DataGrid>(find.byType(DataGrid));
+      expect((grid.fontSize, grid.rowHeight), (16.0, 36.0));
+      final editorStyle = tester.widget<CodeEditor>(editor()).style!;
+      expect(editorStyle.fontSize, 17);
+    });
+
+    testDesktop('a typed font size is saved, at most the largest one', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      await openSettings(tester);
+      await tester.tap(find.text('Data views'));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(NumberBox),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, '24');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(container.read(dbSettingsProvider).fontSize, 24);
+      expect(db.setting('font_size'), '24.0');
+
+      await tester.enterText(field, '99');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(dbSettingsProvider).fontSize,
+        ShellSettings.maxFontSize,
+      );
+    });
+
+    testDesktop('the interface font size leaves the data views alone', (
+      tester,
+    ) async {
+      db.setSetting('ui_font_size', '21');
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...appOverrides(db),
+            secretStoreProvider.overrideWithValue(secrets),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+          ],
+          child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final page = tester.element(find.byType(WorkspacePage));
+      expect(Theme.of(page).textTheme.bodyMedium!.fontSize, 21);
+      expect(
+        tester.widget<CodeEditor>(editor()).style!.fontSize,
+        DbSettings.defaultFontSize + 1,
+      );
+    });
+
+    testDesktop('the desktop\'s fonts and the chosen ones reach the '
+        'interface, the grid and the editor', (tester) async {
+      db.setSetting('grid_font', 'Iosevka');
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...appOverrides(db),
+            secretStoreProvider.overrideWithValue(secrets),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+            systemFontsProvider.overrideWithValue(
+              const SystemFonts(interface: 'Inter', monospace: 'Fira Code'),
+            ),
+          ],
+          child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await typeSql(tester, 'SELECT * FROM people');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])));
+      fake.finish(rows: 1);
+      await tester.pumpAndSettle();
+
+      final page = tester.element(find.byType(WorkspacePage));
+      expect(Theme.of(page).textTheme.bodyMedium!.fontFamily, 'Inter');
+      expect(
+        tester.widget<DataGrid>(find.byType(DataGrid)).fontFamily,
+        'Iosevka',
+      );
+      expect(
+        tester.widget<CodeEditor>(editor()).style!.fontFamily,
+        'Fira Code',
+      );
+    });
+
+    testDesktop('the interface follows the system language until the '
+        'settings pick one', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('uk', 'UA')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...appOverrides(db),
+            secretStoreProvider.overrideWithValue(secrets),
+            connectionOpenerProvider.overrideWithValue(
+              (_, {password}) async => fake,
+            ),
+          ],
+          child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(WorkspacePage)),
+      );
+      final ukrainian = lookupAppLocalizations(const Locale('uk'));
+      final russian = lookupAppLocalizations(const Locale('ru'));
+      expect(
+        container.read(shellSettingsProvider).language,
+        AppLanguage.system,
+      );
+      expect(find.byTooltip(ukrainian.addDataSourceTooltip), findsOneWidget);
+
+      container
+          .read(shellSettingsProvider.notifier)
+          .update(
+            container
+                .read(shellSettingsProvider)
+                .copyWith(language: AppLanguage.russian),
+          );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(russian.addDataSourceTooltip), findsOneWidget);
+      expect(
+        Localizations.localeOf(tester.element(find.byType(WorkspacePage))),
+        const Locale('ru'),
+      );
+      expect(db.setting('language'), 'russian');
+    });
+
+    testDesktop('a font picked in the settings is saved', (tester) async {
+      final container = await pumpApp(
+        tester,
+        overrides: [
+          fontFamiliesProvider.overrideWith(
+            (ref) async => const [
+              FontFamily('DejaVu Sans Mono', monospace: true),
+              FontFamily('Fira Code', monospace: true),
+            ],
+          ),
+        ],
+      );
+      await openSettings(tester);
+      await tester.tap(find.text('SQL editor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FontChoice));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fira Code'));
+      await tester.pumpAndSettle();
+      expect(container.read(dbSettingsProvider).editorFont, 'Fira Code');
+      expect(db.setting('editor_font'), 'Fira Code');
+      expect(
+        container.read(dbSettingsProvider).gridFont,
+        isNull,
+        reason: 'the other fonts stay the system\'s',
+      );
+    });
+
+    testDesktop('a colour scheme picker offers the schemes of its theme '
+        'only and saves the choice', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      final latte = find.text('Catppuccin Latte').evaluate().length;
+      final dracula = find.text('Dracula').evaluate().length;
+      await tester.tap(find.text('Everforest Light'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Catppuccin Latte').evaluate().length,
+        greaterThan(latte),
+      );
+      expect(
+        find.text('Dracula').evaluate().length,
+        dracula,
+        reason: 'the open menu adds no dark scheme',
+      );
+
+      await tester.tap(find.text('Catppuccin Latte').last);
+      await tester.pumpAndSettle();
+      expect(db.setting('light_color_theme'), 'catppuccinLatte');
+      expect(db.setting('dark_color_theme'), 'everforestDark');
+    });
+
+    testDesktop('the app takes the colour scheme of the theme in use', (
+      tester,
+    ) async {
+      db
+        ..setSetting('theme', 'dark')
+        ..setSetting('dark_color_theme', 'dracula')
+        ..setSetting('light_color_theme', 'solarizedLight');
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...appOverrides(db),
+            secretStoreProvider.overrideWithValue(secrets),
+          ],
+          child: const RosebaseApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      BuildContext page() => tester.element(find.byType(WorkspacePage));
+      Color surface() => Theme.of(page()).colorScheme.surface;
+      expect(surface(), ColorTheme.dracula.palette.background);
+
+      final settings = ProviderScope.containerOf(page())
+          .read(shellSettingsProvider);
+      ProviderScope.containerOf(page())
+          .read(shellSettingsProvider.notifier)
+          .update(settings.copyWith(themeMode: ThemeMode.light));
+      await tester.pumpAndSettle();
+      expect(surface(), ColorTheme.solarizedLight.palette.background);
+    });
+
+    group('keymap', () {
+      Future<void> openKeymap(WidgetTester tester) async {
+        await openSettings(tester);
+        await tester.tap(find.widgetWithText(NavItem, 'Keymap'));
+        await tester.pumpAndSettle();
+      }
+
+      Finder row(String command) =>
+          find.byKey(ValueKey((SettingsCategory.keymap, command)));
+
+      Future<void> press(
+        WidgetTester tester,
+        LogicalKeyboardKey key, {
+        bool shift = false,
+        PhysicalKeyboardKey? physicalKey,
+      }) async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyDownEvent(key, physicalKey: physicalKey);
+        await tester.sendKeyUpEvent(key, physicalKey: physicalKey);
+        if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> record(WidgetTester tester, String command) async {
+        await tester.tap(
+          find.descendant(
+            of: row(command),
+            matching: find.byTooltip('Add a shortcut'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testDesktop('a recorded shortcut runs its command and is saved', (
+        tester,
+      ) async {
+        final container = await pumpApp(tester);
+        await openKeymap(tester);
+        await record(tester, 'Query history');
+        expect(find.text('Press a shortcut…'), findsOneWidget);
+        await press(tester, LogicalKeyboardKey.keyK, shift: true);
+        expect(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.text('Ctrl+Shift+K'),
+          ),
+          findsOneWidget,
+        );
+        expect(db.setting('keymap'), contains('control+shift+k'));
+        expect(
+          container
+              .read(keymapProvider)
+              .commandOf(
+                const KeyCombo(ShortcutKey.k, control: true, shift: true),
+              ),
+          DbCommand.openHistory,
+        );
+
+        await tester.tap(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.byTooltip('Remove Ctrl+H'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(container.read(keymapProvider).of(DbCommand.openHistory), [
+          const KeyCombo(ShortcutKey.k, control: true, shift: true),
+        ]);
+        await tester.tap(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.byTooltip('Restore the default shortcuts'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(container.read(keymapProvider), defaultKeymap);
+        expect(db.setting('keymap'), '{}');
+      });
+
+      testDesktop('a shortcut of another command is refused until it is '
+          'reassigned, under any keyboard layout', (tester) async {
+        final container = await pumpApp(tester);
+        await openKeymap(tester);
+        final tabs = container.read(workspaceProvider).tabs.length;
+        await record(tester, 'New console');
+        // Ctrl with the key at W, which types a comma on a Dvorak layout.
+        await press(
+          tester,
+          LogicalKeyboardKey.comma,
+          physicalKey: PhysicalKeyboardKey.keyW,
+        );
+        expect(
+          container.read(workspaceProvider).active,
+          isA<SettingsTab>(),
+          reason: 'recording keeps Ctrl+W from closing the tab',
+        );
+        expect(
+          find.text('Ctrl+W is already bound to “Close tab”.'),
+          findsOneWidget,
+        );
+        expect(container.read(keymapProvider), defaultKeymap);
+
+        await tester.tap(find.text('Reassign'));
+        await tester.pumpAndSettle();
+        final keymap = container.read(keymapProvider);
+        expect(keymap.of(CommonCommand.closeTab), [
+          const KeyCombo(ShortcutKey.f4, control: true),
+        ]);
+        expect(
+          keymap.commandOf(const KeyCombo(ShortcutKey.w, control: true)),
+          DbCommand.newConsole,
+        );
+
+        await press(tester, LogicalKeyboardKey.keyW);
+        expect(container.read(workspaceProvider).tabs, hasLength(tabs + 1));
+        expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
+      });
+
+      testDesktop('a key that would type is refused', (tester) async {
+        final container = await pumpApp(tester);
+        await openKeymap(tester);
+        await record(tester, 'Run');
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyQ);
+        await tester.pumpAndSettle();
+        expect(find.text('Q needs Ctrl, Alt or Super'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('Press a shortcut…'), findsNothing);
+        expect(container.read(keymapProvider), defaultKeymap);
+      });
+
+      testDesktop('a pressed shortcut finds the command bound to it', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openSettings(tester);
+        await tester.tap(find.byTooltip('Find an action by its shortcut'));
+        await tester.pumpAndSettle();
+        expect(find.text('Press a shortcut…'), findsOneWidget);
+        await press(tester, LogicalKeyboardKey.keyW);
+        expect(find.text('Ctrl+W'), findsWidgets);
+        final shown = [
+          for (final title in ['Close tab', 'New console', 'Theme'])
+            if (row(title).evaluate().isNotEmpty ||
+                find.text(title).evaluate().isNotEmpty)
+              title,
+        ];
+        expect(shown, ['Close tab']);
+
+        await press(tester, LogicalKeyboardKey.keyQ);
+        expect(find.text('No action is bound to Ctrl+Q'), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(settingsSearch(), findsOneWidget);
+        expect(find.text('Theme'), findsOneWidget);
+      });
+    });
+  });
+}
