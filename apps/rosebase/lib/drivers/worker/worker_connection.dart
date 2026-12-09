@@ -5,6 +5,9 @@ import '../../core/chunk_codec.dart';
 import '../database_connection.dart';
 import 'worker_protocol.dart';
 
+/// How long [WorkerConnection.close] waits for the worker to exit.
+const _closeTimeout = Duration(seconds: 2);
+
 /// The UI side of a connection that lives in a worker isolate.
 ///
 /// The worker owns the database connection and does all the work, so a
@@ -21,7 +24,8 @@ abstract class WorkerConnection implements DatabaseConnection {
   bool _closed = false;
 
   /// Starts [entryPoint] in a new isolate with [args] and waits until it
-  /// opened the database. Throws the worker's [SqlError] if it could not.
+  /// opened the database. Throws the worker's [SqlError] if it could not,
+  /// or an [SqlError] with the worker's uncaught error if it died first.
   static Future<SpawnedWorker> spawn<A>(
     void Function((SendPort, A)) entryPoint,
     A args, {
@@ -30,33 +34,67 @@ abstract class WorkerConnection implements DatabaseConnection {
     final replies = ReceivePort();
     final exits = ReceivePort();
     final first = Completer<WorkerReply>();
-    late final SpawnedWorker worker;
+    SpawnedWorker? worker;
+    Object? crash;
     replies.listen((message) {
       final reply = message as WorkerReply;
       if (!first.isCompleted) {
         first.complete(reply);
       } else {
-        worker._handler?.call(reply);
+        worker?._handler?.call(reply);
       }
     });
-    final isolate = await Isolate.spawn(
-      entryPoint,
-      (replies.sendPort, args),
-      debugName: debugName,
-      onExit: exits.sendPort,
-      onError: exits.sendPort,
-    );
-    final reply = await first.future;
+    // An uncaught error arrives as [error, stack trace] before the exit
+    // notice, which is null.
+    exits.listen((message) {
+      if (message case [final error, _]) {
+        crash = error;
+        return;
+      }
+      exits.close();
+      final stopped = SqlError(
+        crash == null
+            ? 'the database worker stopped'
+            : 'the database worker stopped: $crash',
+      );
+      if (!first.isCompleted) {
+        first.completeError(stopped);
+      } else {
+        worker?._stop(stopped);
+      }
+    });
+    final Isolate isolate;
+    try {
+      isolate = await Isolate.spawn(
+        entryPoint,
+        (replies.sendPort, args),
+        debugName: debugName,
+        onExit: exits.sendPort,
+        onError: exits.sendPort,
+      );
+    } on Object {
+      replies.close();
+      exits.close();
+      rethrow;
+    }
+    final WorkerReply reply;
+    try {
+      reply = await first.future;
+    } on Object {
+      replies.close();
+      isolate.kill();
+      rethrow;
+    }
     switch (reply) {
       case OpenedReply():
-        worker = SpawnedWorker._(isolate, replies, exits, reply);
-        return worker;
+        return worker = SpawnedWorker._(isolate, replies, reply);
       case OpenFailedReply(:final error):
         replies.close();
-        exits.close();
         isolate.kill();
         throw error;
-      default:
+      case QueryReply():
+        replies.close();
+        isolate.kill();
         throw StateError('unexpected reply $reply');
     }
   }
@@ -65,7 +103,8 @@ abstract class WorkerConnection implements DatabaseConnection {
   /// worker's exit reach this connection.
   void attach() {
     _worker._handler = _handle;
-    _worker._exits.listen((_) => _workerStopped());
+    _worker._onStopped = _workerStopped;
+    if (_worker._stopped case final error?) _workerStopped(error);
   }
 
   /// Stops a running step from this isolate, before [CancelCommand] is
@@ -113,8 +152,9 @@ abstract class WorkerConnection implements DatabaseConnection {
     // From here on native handles may be freed: never interrupt again.
     _closed = true;
     _worker.commands.send(const CloseCommand());
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    _worker._isolate.kill();
+    // The worker exits once it closed its database; one stuck in a native
+    // call is killed.
+    await _worker.exited.timeout(_closeTimeout, onTimeout: _worker._kill);
     _worker._replies.close();
     _finish(const SqlError('connection closed'));
   }
@@ -157,9 +197,11 @@ abstract class WorkerConnection implements DatabaseConnection {
     }
   }
 
-  void _workerStopped() {
+  void _workerStopped(SqlError error) {
+    // After close() the exit is expected, and close() ends the query.
+    if (_closed) return;
     _closed = true;
-    _finish(const SqlError('the database worker stopped'));
+    _finish(error);
   }
 
   /// Ends the running query, if any, with [error].
@@ -174,14 +216,32 @@ abstract class WorkerConnection implements DatabaseConnection {
 }
 
 /// A started worker isolate that opened its database.
-class SpawnedWorker {
-  SpawnedWorker._(this._isolate, this._replies, this._exits, this.opened);
+final class SpawnedWorker {
+  SpawnedWorker._(this._isolate, this._replies, this.opened);
 
   final Isolate _isolate;
   final ReceivePort _replies;
-  final ReceivePort _exits;
   final OpenedReply opened;
+  final _exited = Completer<void>();
   void Function(WorkerReply reply)? _handler;
+  void Function(SqlError error)? _onStopped;
+  SqlError? _stopped;
 
   SendPort get commands => opened.commands;
+
+  /// Completes when the isolate has exited.
+  Future<void> get exited => _exited.future;
+
+  bool get hasExited => _exited.isCompleted;
+
+  void _stop(SqlError error) {
+    _stopped = error;
+    if (!hasExited) _exited.complete();
+    _onStopped?.call(error);
+  }
+
+  void _kill() {
+    _isolate.kill(priority: Isolate.immediate);
+    if (!hasExited) _exited.complete();
+  }
 }
