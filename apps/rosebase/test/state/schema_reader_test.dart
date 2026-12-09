@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/state/schema_providers.dart';
 
-import '../features/query/fake_connection.dart';
+import '../support/fake_connection.dart';
 
 /// Fails like a real connection when asked twice at once.
 class _OneAtATime extends FakeConnection {

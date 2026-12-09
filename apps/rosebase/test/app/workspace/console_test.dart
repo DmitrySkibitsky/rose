@@ -1,0 +1,416 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:re_editor/re_editor.dart';
+import 'package:rose_ui/alert.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
+import 'package:rosebase/features/editor/completion_list.dart';
+import 'package:rosebase/features/editor/sql_editor.dart';
+import 'package:rosebase/features/editor/statement_marks.dart';
+import 'package:rosebase/grid/data_grid.dart';
+import 'package:rosebase/grid/render_data_grid.dart';
+import 'package:rosebase/state/workspace.dart';
+
+import '../../support/fake_connection.dart';
+
+import '../../support/workspace.dart';
+
+void main() {
+  setUpWorkspace();
+
+  group('console', () {
+    testDesktop('a database name completes to the tables in it', (
+      tester,
+    ) async {
+      fake
+        ..schemas = const ['crm', 'shop']
+        ..objects = const [
+          SchemaObject('leads', SchemaObjectKind.table, schema: 'crm'),
+          SchemaObject('orders', SchemaObjectKind.table, schema: 'shop'),
+        ];
+      await pumpApp(tester);
+      code(tester).text = '';
+      await tester.pump();
+      await typeIntoEditor(tester, 'SELECT * FROM cr');
+      await tester.pumpAndSettle();
+      final list = find.byType(CompletionList);
+      expect(find.descendant(of: list, matching: find.text('crm')), findsOne);
+
+      code(tester).text = '';
+      await tester.pump();
+      await typeIntoEditor(tester, 'SELECT * FROM crm.');
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: list, matching: find.text('leads')), findsOne);
+      expect(
+        find.descendant(of: list, matching: find.text('orders')),
+        findsNothing,
+      );
+    });
+
+    testDesktop('completions show in a list as large as they need', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      code(tester).text = '';
+      await tester.pump();
+      await typeIntoEditor(tester, 'SEL');
+      await tester.pumpAndSettle();
+      final list = find.byType(CompletionList);
+      expect(list, findsOneWidget);
+      expect(
+        find.descendant(of: list, matching: find.text('SELECT')),
+        findsOneWidget,
+      );
+      final size = tester.getSize(list);
+      expect(size.width, lessThan(450));
+      expect(size.height, lessThan(100));
+    });
+
+    testDesktop('a file given on start is saved and opened in a console', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      expect(db.profiles().single.path, '/data/shop.sqlite');
+      expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
+      expect(code(tester).text, contains('sqlite_master'));
+      expect(find.text('Run a query with Ctrl+Enter'), findsOneWidget);
+    });
+
+    testDesktop('the first console takes the keyboard on start', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
+    });
+
+    testDesktop('a saved data source can be named on start', (tester) async {
+      db.saveProfile(
+        const ConnectionProfile(
+          id: 'pg:1',
+          name: 'prod',
+          driver: DriverKind.postgres,
+          host: 'h',
+          port: 5432,
+          database: 'd',
+          user: 'u',
+        ),
+      );
+      final container = await pumpApp(tester, database: 'prod');
+      expect(container.read(workspaceProvider).activeProfile!.id, 'pg:1');
+      expect(db.profiles(), hasLength(1));
+    });
+
+    testDesktop('Ctrl+Enter runs the editor text and shows the rows', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      expect(fake.lastSql, 'SELECT * FROM people');
+
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])));
+      fake.finish(rows: 2);
+      await tester.pumpAndSettle();
+      expect(find.byType(DataGrid), findsOneWidget);
+      expect(find.text('1-2'), findsOneWidget);
+      expect(find.text('of 2'), findsOneWidget);
+    });
+
+    testDesktop('each statement run shows its outcome and time', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'DELETE FROM a;\nDELETE FROM b;');
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pump();
+      fake
+        ..emit(
+          const QueryStatementFinished(
+            start: 0,
+            end: 14,
+            elapsed: Duration(milliseconds: 37),
+          ),
+        )
+        ..emit(
+          const QueryStatementFinished(
+            start: 15,
+            end: 29,
+            elapsed: Duration(milliseconds: 8),
+          ),
+        )
+        ..finish(affected: 2);
+      await tester.pumpAndSettle();
+
+      Finder painted<T>() =>
+          find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
+      // One check per statement, in the gutter; a time after each.
+      expect(
+        painted<OutcomePainter>(),
+        paints
+          ..paragraph()
+          ..paragraph(),
+      );
+      expect(
+        painted<StatementTimePainter>(),
+        paints
+          ..paragraph()
+          ..paragraph(),
+      );
+
+      // An edited statement loses its marks.
+      code(tester).text = 'DELETE FROM a;\nDELETE FROM c;';
+      await tester.pump();
+      expect(painted<StatementTimePainter>(), paints..paragraph());
+      expect(
+        painted<StatementTimePainter>(),
+        isNot(
+          paints
+            ..paragraph()
+            ..paragraph(),
+        ),
+      );
+    });
+
+    testDesktop('only the selection runs when there is one', (tester) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT 1; SELECT 2; SELECT 3;');
+      code(tester).selectRange(10, 19);
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      expect(fake.lastSql, 'SELECT 2;');
+    });
+
+    testDesktop('without a selection the statement at the caret runs', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT 1;\nSELECT 2;\nSELECT 3;');
+      code(tester).selection = const CodeLineSelection.collapsed(
+        index: 1,
+        offset: 3,
+      );
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      expect(fake.lastSql, 'SELECT 2;');
+    });
+
+    testDesktop('Ctrl+Shift+Enter runs the whole script', (tester) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT 1;\nSELECT 2;');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(fake.lastSql, 'SELECT 1;\nSELECT 2;');
+    });
+
+    testDesktop('an error shows its position and selects the token', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT 1;\nSELEC 2;');
+      code(tester).selection = const CodeLineSelection.collapsed(
+        index: 1,
+        offset: 0,
+      );
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      expect(fake.lastSql, 'SELEC 2;');
+      // Offsets are in the executed statement, which starts at 10.
+      fake.fail(
+        const SqlError(
+          'near "SELEC": syntax error',
+          offset: 0,
+          statementStart: 0,
+          statementEnd: 8,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Error at line 2, column 1'), findsOneWidget);
+      final alert = tester.widget<Alert>(find.byType(Alert));
+      expect(alert.kind, AlertKind.error);
+      expect(alert.message, 'near "SELEC": syntax error');
+      expect(
+        code(tester).selection,
+        const CodeLineSelection(
+          baseIndex: 1,
+          baseOffset: 0,
+          extentIndex: 1,
+          extentOffset: 5,
+        ),
+      );
+    });
+
+    testDesktop('Ctrl+H finds a past query and inserts it', (tester) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people WHERE id = 7');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake.finish();
+      await tester.pumpAndSettle();
+      await typeSql(tester, '');
+
+      await pressCtrl(tester, LogicalKeyboardKey.keyH);
+      await tester.pumpAndSettle();
+      final search = find.byWidgetPredicate(
+        (w) => w is TextField && w.focusNode?.debugLabel == 'history search',
+      );
+      expect(tester.widget<TextField>(search).focusNode!.hasFocus, isTrue);
+      await tester.enterText(search, 'id = 7');
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
+    });
+
+    testDesktop('the history shows a chosen query whole, highlighted', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      const long =
+          'SELECT id, name FROM people\nWHERE name LIKE \'A%\'\nORDER BY id';
+      await typeSql(tester, long);
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pump();
+      fake.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+
+      final whole = find.byWidgetPredicate(
+        (w) => w is SelectableText && w.textSpan?.toPlainText() == long,
+      );
+      expect(whole, findsOneWidget);
+      // Keywords are coloured: the text is more than one span.
+      expect(
+        tester.widget<SelectableText>(whole).textSpan!.children,
+        isNotEmpty,
+      );
+      expect(
+        find.text(
+          "SELECT id, name FROM people WHERE name LIKE 'A%' ORDER BY id",
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testDesktop('a console pages through the rows it read, and filters', (
+      tester,
+    ) async {
+      db.setSetting('page_size', '2');
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people;');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+        ..emit(const QueryPaused(2));
+      await tester.pumpAndSettle();
+      expect(find.text('1-2'), findsOneWidget);
+      expect(find.text('of 2+'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Next page'));
+      await tester.pump();
+      expect(fake.fetches, [2]);
+      fake
+        ..emit(QueryRows(people([(3, 'Cy'), (4, 'Di')])))
+        ..emit(const QueryPaused(4));
+      await tester.pumpAndSettle();
+      expect(find.text('3-4'), findsOneWidget);
+      final shown = tester.widget<DataGrid>(find.byType(DataGrid)).data;
+      expect((shown.rowCount, shown.format(0, 1)), (2, 'Cy'));
+      expect(fake.executed, ['SELECT * FROM people;']);
+
+      await tester.enterText(find.widgetWithText(TextField, 'WHERE'), 'id > 1');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      // The paused result is closed first, as a driver does on cancel.
+      expect(fake.cancels, 1);
+      fake.finish(cancelled: true);
+      await tester.pumpAndSettle();
+      expect(
+        fake.lastSql,
+        'SELECT * FROM (\nSELECT * FROM people\n) q WHERE id > 1',
+      );
+    });
+
+    testDesktop('a console\'s sort icons show the ORDER BY it applied', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      Future<void> answer() async {
+        fake
+          ..emit(const QueryColumns(['id', 'name']))
+          ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+          ..finish(rows: 2);
+        await tester.pumpAndSettle();
+      }
+
+      await answer();
+      List<ColumnSort?>? sorts() =>
+          tester.widget<DataGrid>(find.byType(DataGrid)).columnSorts;
+      expect(sorts(), [null, null]);
+
+      Future<void> clickSort(int column) async {
+        final render = tester.allRenderObjects
+            .whereType<RenderDataGrid>()
+            .single;
+        await tester.tapAt(
+          render.localToGlobal(
+            Offset(
+              render.gutterWidth + render.sortIconLeft(column) + 2,
+              render.style.headerHeight / 2,
+            ),
+          ),
+        );
+        await tester.pump();
+        await answer();
+      }
+
+      await clickSort(1);
+      expect(sorts(), [
+        null,
+        (direction: SortDirection.ascending, order: null),
+      ]);
+      await clickSort(1);
+      expect(sorts(), [
+        null,
+        (direction: SortDirection.descending, order: null),
+      ]);
+    });
+
+    testDesktop('a result that cannot be read again has no filter', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'INSERT INTO t VALUES (1) RETURNING *');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake
+        ..emit(const QueryColumns(['a']))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'WHERE'), findsNothing);
+      expect(
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byTooltip('Reload'),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testDesktop('Ctrl+F2 stops a running query', (tester) async {
+      await pumpApp(tester);
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      await pressCtrl(tester, LogicalKeyboardKey.f2);
+      expect(fake.cancels, 1);
+    });
+  });
+}

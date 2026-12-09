@@ -98,7 +98,7 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   the keyboard (`TabFocusScope`): Enter there hands it to the content.
 - Widget tests that build the SQL editor run with
   `variant: TargetPlatformVariant.only(TargetPlatform.linux)` (`testDesktop` in
-  `test/app/workspace_page_test.dart`): `re_editor` picks a mobile code path on the test default
+  `test/support/workspace.dart`): `re_editor` picks a mobile code path on the test default
   platform (Android), where Enter handling swallows Ctrl+Enter. Its platform flags are computed
   once per test isolate, so every editor test in a file must use the variant. `re_editor` draws
   text itself: assert on `controller.text`, not with `find.text`.
