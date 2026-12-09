@@ -51,7 +51,7 @@ class ObjectChangeNotifier() extends Notifier<ObjectChangeState> {
           if (event is QueryFinished) made = !event.cancelled;
         }
       }
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       error = e.message;
     } finally {
       _connection = null;

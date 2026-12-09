@@ -73,7 +73,7 @@ class const QueryTabState({
   final QueryFinished? finished,
 
   /// The failure of the last query, with offsets in the editor text.
-  final SqlError? error,
+  final SqlException? error,
 
   /// Rows fetched before a query pauses, and per [QueryTabNotifier.fetchMore];
   /// null fetches every row.
@@ -131,7 +131,7 @@ class const QueryTabState({
     TableData? Function()? table,
     int? rowsFetched,
     QueryFinished? Function()? finished,
-    SqlError? Function()? error,
+    SqlException? Function()? error,
     int? Function()? pageSize,
     TableFilter? filter,
     TablePage? Function()? page,
@@ -264,7 +264,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         dialect: next.dialect,
         sessionSchema: () => profile.sessionSchema,
       );
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       if (ref.mounted) {
         state = state.copyWith(opening: false, openError: () => e.message);
       }
@@ -397,10 +397,10 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
       }
       state = state.copyWith(sessionSchema: () => schema);
       return true;
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       if (ref.mounted && connection == _connection) {
         // Its places are in a statement the user did not write.
-        _onError(SqlError(e.message, code: e.code));
+        _onError(SqlException(e.message, code: e.code));
         _onDone();
       }
       return false;
@@ -472,7 +472,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
 
   /// Runs [statements] one at a time, leaving the shown result as it is,
   /// and returns the rows each one changed. The first failure throws its
-  /// [SqlError]; later statements are not run. A result paused at the
+  /// [SqlException]; later statements are not run. A result paused at the
   /// fetch limit is closed first.
   Future<List<int>> execute(List<String> statements) async {
     final connection = _connection;
@@ -495,7 +495,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         await for (final event in connection.execute(sql)) {
           if (event is QueryFinished) rows = event.affectedRows;
         }
-      } on SqlError catch (e) {
+      } on SqlException catch (e) {
         recordHistory(sql, error: e.message);
         rethrow;
       }
@@ -625,7 +625,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   }
 
   void _onError(Object error) {
-    final e = error is SqlError ? error : SqlError('$error');
+    final e = error is SqlException ? error : SqlException('$error');
     if ((e.statementStart, e.statementEnd) case (final start?, final end?)) {
       _addRun(start, end, .failed);
     }
@@ -636,7 +636,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     _release();
     state = state.copyWith(
       status: .failed,
-      error: () => SqlError(
+      error: () => SqlException(
         e.message,
         offset: e.offset == null || !placed ? null : e.offset! + _sqlOffset,
         statementStart: e.statementStart == null || !placed
@@ -759,7 +759,7 @@ enum ExecuteRefusal() {
   queryRunning,
 }
 
-class const ExecuteRefused(final ExecuteRefusal reason) extends SqlError {
+class const ExecuteRefused(final ExecuteRefusal reason) extends SqlException {
   this : super('execute refused');
 
   @override

@@ -10,7 +10,7 @@ import 'structure/table_structure.dart';
 const defaultFetchLimit = 100000;
 
 /// An error reported by the database, with where it happened in the SQL.
-class const SqlError(
+class const SqlException(
   final String message, {
 
   /// Character index in the executed text where the error was found.
@@ -32,7 +32,7 @@ class const SqlError(
 /// [QueryRows] and [QueryPaused], then [QueryFinished]. A
 /// [QueryStatementFinished] follows each statement that succeeds, or comes
 /// before its result's first [QueryPaused]. A failure
-/// arrives as a [SqlError] on the stream instead of [QueryFinished].
+/// arrives as a [SqlException] on the stream instead of [QueryFinished].
 sealed class const QueryEvent();
 
 /// The result's columns, sent before its rows, also when there are none.

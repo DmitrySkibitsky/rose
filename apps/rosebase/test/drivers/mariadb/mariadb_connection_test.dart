@@ -52,7 +52,7 @@ Future<Result> run(DatabaseConnection c, String sql, {int? limit}) async {
   try {
     await (limit == null ? c.execute(sql) : c.execute(sql, fetchLimit: limit))
         .forEach(result.events.add);
-  } on SqlError catch (e) {
+  } on SqlException catch (e) {
     result.error = e;
   }
   return result;
@@ -165,7 +165,7 @@ void main() {
   test('each statement that succeeds reports its range', () async {
     const sql = 'SELECT 1;\nSELECT 2;\nSELEC 3;';
     final result = await run(c, sql);
-    expect(result.error, isA<SqlError>());
+    expect(result.error, isA<SqlException>());
     final done = result.events.whereType<QueryStatementFinished>();
     expect(
       [for (final s in done) sql.substring(s.start, s.end).trim()],
@@ -217,16 +217,16 @@ void main() {
 
   test('errors point into the script', () async {
     const syntax = 'SELECT 1;\nSELECT 2\nFROM items WHERE;';
-    final e1 = (await run(c, syntax)).error! as SqlError;
+    final e1 = (await run(c, syntax)).error! as SqlException;
     expect(e1.offset, syntax.length - 1, reason: 'near the final ;');
     expect(e1.statementStart, syntax.indexOf('SELECT 2'));
 
     const middle = 'SELECT 1;\nSELECT 2 FROM items items items';
-    final e3 = (await run(c, middle)).error! as SqlError;
+    final e3 = (await run(c, middle)).error! as SqlException;
     expect(e3.offset, middle.lastIndexOf('items'));
 
     const column = 'SELECT 1;\nSELECT nope FROM items';
-    final e2 = (await run(c, column)).error! as SqlError;
+    final e2 = (await run(c, column)).error! as SqlException;
     expect(e2.message, contains('nope'));
     expect(e2.code, 1054);
     expect(e2.statementStart, column.indexOf('SELECT nope'));
@@ -276,7 +276,7 @@ void main() {
     await expectLater(
       MariaDbConnection.open(target(password: 'not-it')),
       throwsA(
-        isA<SqlError>()
+        isA<SqlException>()
             .having((e) => e.message, 'message', contains('Access denied'))
             .having((e) => e.code, 'code', 1045),
       ),
@@ -295,7 +295,11 @@ void main() {
     await expectLater(
       MariaDbConnection.open(target(sslMode: .verifyFull)),
       throwsA(
-        isA<SqlError>().having((e) => e.message, 'message', contains('TLS')),
+        isA<SqlException>().having(
+          (e) => e.message,
+          'message',
+          contains('TLS'),
+        ),
       ),
     );
   }, skip: skip);

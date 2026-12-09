@@ -44,7 +44,7 @@ class FakeConnection() implements DatabaseConnection {
   @override
   Future<TableStructure> tableStructure(String name, {String? schema}) async =>
       structures[schema == null ? name : '$schema.$name'] ??
-      (throw SqlError('No table named $name'));
+      (throw SqlException('No table named $name'));
 
   @override
   Future<String> tableDdl(String name, {String? schema}) async => ddl;
@@ -97,7 +97,7 @@ class FakeConnection() implements DatabaseConnection {
 
   void emit(QueryEvent event) => query!.add(event);
 
-  void fail(SqlError error) {
+  void fail(SqlException error) {
     query!.addError(error);
     unawaited(query!.close());
   }

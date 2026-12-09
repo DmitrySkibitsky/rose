@@ -280,7 +280,7 @@ class TableEditorNotifier(final TableEditorKey key)
           ];
     try {
       await _query.execute(undo);
-    } on SqlError {
+    } on SqlException {
       // The statement that failed already ended the transaction.
     }
   }
@@ -292,7 +292,7 @@ class TableEditorNotifier(final TableEditorKey key)
     try {
       await _query.execute([commit ? 'COMMIT' : 'ROLLBACK']);
       state = state.copyWith(busy: false, inTransaction: false);
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       state = state.copyWith(busy: false, error: () => EditFailure._of(e));
       return;
     }
@@ -308,7 +308,7 @@ sealed class const EditFailure() implements Exception {
   static EditFailure? _of(Object e) => switch (e) {
     final EditFailure f => f,
     ExecuteRefused(:final reason) => EditRefused(reason),
-    SqlError(:final message) => EditRejected(message),
+    SqlException(:final message) => EditRejected(message),
     _ => null,
   };
 }

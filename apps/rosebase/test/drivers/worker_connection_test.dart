@@ -45,7 +45,7 @@ void main() {
     await expectLater(
       WorkerConnection.spawn(_throwsOnStart, 'no library', debugName: 't'),
       throwsA(
-        isA<SqlError>().having(
+        isA<SqlException>().having(
           (e) => e.message,
           'message',
           contains('no library'),
@@ -57,7 +57,7 @@ void main() {
   test('spawn fails when the worker exits without opening', () async {
     await expectLater(
       WorkerConnection.spawn(_returnsWithoutReply, '', debugName: 't'),
-      throwsA(isA<SqlError>()),
+      throwsA(isA<SqlException>()),
     );
   }, timeout: _quick);
 
@@ -71,7 +71,7 @@ void main() {
     await expectLater(
       connection.execute('select 1'),
       emitsError(
-        isA<SqlError>().having(
+        isA<SqlException>().having(
           (e) => e.message,
           'message',
           contains('broken pipe'),

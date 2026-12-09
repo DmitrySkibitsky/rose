@@ -164,7 +164,7 @@ class PostgresConnection._(super._worker, @override final String name)
       "SELECT relkind, CASE WHEN relkind IN ('v', 'm') "
       'THEN pg_get_viewdef(oid, true) END FROM pg_class WHERE oid = $relation',
     );
-    if (kind.rowCount == 0) throw SqlError('No table named $name');
+    if (kind.rowCount == 0) throw SqlException('No table named $name');
     if (!kind.isNull(0, 1)) {
       var body = kind.format(0, 1).trim();
       if (body.endsWith(';')) body = body.substring(0, body.length - 1);
@@ -237,7 +237,7 @@ class PostgresConnection._(super._worker, @override final String name)
       'WHERE n.nspname = ${_literal(namespace)} '
       "AND c.relname = ${_literal(name)} AND c.relkind IN ('r', 'p')",
     );
-    if (table.rowCount == 0) throw SqlError('No table named $name');
+    if (table.rowCount == 0) throw SqlException('No table named $name');
     final relation = table.format(0, 0);
     String? text(TableData t, int r, int c) =>
         t.isNull(r, c) || t.format(r, c).isEmpty ? null : t.format(r, c);

@@ -21,8 +21,8 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
   bool _closed = false;
 
   /// Starts [entryPoint] in a new isolate with [args] and waits until it
-  /// opened the database. Throws the worker's [SqlError] if it could not,
-  /// or an [SqlError] with the worker's uncaught error if it died first.
+  /// opened the database. Throws the worker's [SqlException] if it could not,
+  /// or an [SqlException] with the worker's uncaught error if it died first.
   static Future<SpawnedWorker> spawn<A>(
     void Function((SendPort, A)) entryPoint,
     A args, {
@@ -49,7 +49,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
         return;
       }
       exits.close();
-      final stopped = SqlError(
+      final stopped = SqlException(
         crash == null
             ? 'the database worker stopped'
             : 'the database worker stopped: $crash',
@@ -153,7 +153,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
     // call is killed.
     await _worker.exited.timeout(_closeTimeout, onTimeout: _worker._kill);
     _worker._replies.close();
-    _finish(const SqlError('connection closed'));
+    _finish(const SqlException('connection closed'));
   }
 
   void _handle(WorkerReply reply) {
@@ -194,7 +194,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
     }
   }
 
-  void _workerStopped(SqlError error) {
+  void _workerStopped(SqlException error) {
     // After close() the exit is expected, and close() ends the query.
     if (_closed) return;
     _closed = true;
@@ -202,7 +202,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
   }
 
   /// Ends the running query, if any, with [error].
-  void _finish(SqlError error) {
+  void _finish(SqlException error) {
     final active = _active;
     if (active == null) return;
     _active = null;
@@ -219,8 +219,8 @@ final class SpawnedWorker._(
 ) {
   final _exited = Completer<void>();
   void Function(WorkerReply reply)? _handler;
-  void Function(SqlError error)? _onStopped;
-  SqlError? _stopped;
+  void Function(SqlException error)? _onStopped;
+  SqlException? _stopped;
 
   SendPort get commands => opened.commands;
 
@@ -229,7 +229,7 @@ final class SpawnedWorker._(
 
   bool get hasExited => _exited.isCompleted;
 
-  void _stop(SqlError error) {
+  void _stop(SqlException error) {
     _stopped = error;
     if (!hasExited) _exited.complete();
     _onStopped?.call(error);

@@ -53,7 +53,7 @@ void main() {
       fake.finish(rows: 1);
       await settle();
       unawaited(notifier().run('SELEC 2'));
-      fake.fail(const SqlError('syntax error'));
+      fake.fail(const SqlException('syntax error'));
       await settle();
       unawaited(notifier().showTable('people'));
       await settle();
@@ -75,7 +75,7 @@ void main() {
       overrides: [
         ...appOverrides(db),
         connectionOpenerProvider.overrideWithValue(
-          (_, {password}) async => throw const SqlError('unable to open'),
+          (_, {password}) async => throw const SqlException('unable to open'),
         ),
       ],
     );
@@ -147,7 +147,7 @@ void main() {
   test('errors are placed in the editor text', () async {
     unawaited(notifier().run('SELEC 1', offsetInEditor: 20));
     fake.fail(
-      const SqlError(
+      const SqlException(
         'syntax error',
         offset: 0,
         statementStart: 0,
@@ -171,7 +171,7 @@ void main() {
       ),
     );
     fake.fail(
-      const SqlError('syntax error', statementStart: 10, statementEnd: 18),
+      const SqlException('syntax error', statementStart: 10, statementEnd: 18),
     );
     await settle();
     expect(
@@ -235,7 +235,7 @@ void main() {
     unawaited(notifier().requery('SELECT * FROM (SELECT * FROM t) q WHERE x'));
     await settle();
     expect(fake.lastFetchLimit, read().pageSize);
-    fake.fail(const SqlError('no column x', offset: 40));
+    fake.fail(const SqlException('no column x', offset: 40));
     await settle();
     expect(read().error?.offset, isNull, reason: 'not a place in the editor');
     expect((read().resultQuery, read().resultRun), ('SELECT * FROM t', 1));
@@ -331,7 +331,7 @@ void main() {
     await settle();
 
     await notifier().showTable('people', offset: 1000);
-    fake.fail(const SqlError('no such table'));
+    fake.fail(const SqlException('no such table'));
     await settle();
     expect(read().error?.message, 'no such table');
     expect(read().page?.offset, 1000);
@@ -487,7 +487,7 @@ void main() {
       notifier().setSchema('gone');
       unawaited(notifier().run('SELECT 1'));
       await settle();
-      fake.fail(const SqlError('Unknown database'));
+      fake.fail(const SqlException('Unknown database'));
       await settle();
       expect(db.history(server.id).map((e) => (e.sql, e.schema)), [
         ('SELECT 1', 'gone'),
@@ -526,7 +526,7 @@ void main() {
       notifier().setSchema('gone');
       unawaited(notifier().run('DROP TABLE orders'));
       await settle();
-      fake.fail(const SqlError('Unknown database', offset: 4));
+      fake.fail(const SqlException('Unknown database', offset: 4));
       await settle();
       expect(ran(), ['USE `gone`']);
       expect(read().status, QueryStatus.failed);

@@ -36,7 +36,7 @@ final class const OpenedReply(
   final int handleAddress = 0,
 }) extends WorkerReply {}
 
-final class const OpenFailedReply(final SqlError error) extends WorkerReply;
+final class const OpenFailedReply(final SqlException error) extends WorkerReply;
 
 /// Replies about query [id].
 sealed class const QueryReply(final int id) extends WorkerReply;
@@ -70,20 +70,20 @@ final class const FinishedReply(
   required final bool cancelled,
 }) extends QueryReply {}
 
-final class const FailedReply(super.id, final SqlError error)
+final class const FailedReply(super.id, final SqlException error)
     extends QueryReply {
   /// [error] got past the driver's own handling: it ends the query, but
   /// the worker and its connection stay. Logged with [stack], which the
   /// reply cannot carry.
   factory unexpected(int id, Object error, StackTrace stack) {
-    if (error is SqlError) return FailedReply(id, error);
+    if (error is SqlException) return FailedReply(id, error);
     developer.log(
       'query $id failed unexpectedly',
       name: 'rosebase.worker',
       error: error,
       stackTrace: stack,
     );
-    return FailedReply(id, SqlError('$error'));
+    return FailedReply(id, SqlException('$error'));
   }
 }
 

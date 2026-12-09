@@ -110,12 +110,15 @@ Future<void> postgresWorkerMain((SendPort, PgTarget) message) async {
   });
 }
 
-SqlError _openError(Object e) => switch (e) {
-  ServerException() => SqlError(e.message, code: int.tryParse(e.code ?? '')),
-  PgException() => SqlError(e.message),
-  SocketException() => SqlError('cannot reach the server: ${e.message}'),
-  TimeoutException() => const SqlError('the server did not answer in time'),
-  _ => SqlError('$e'),
+SqlException _openError(Object e) => switch (e) {
+  ServerException() => SqlException(
+    e.message,
+    code: int.tryParse(e.code ?? ''),
+  ),
+  PgException() => SqlException(e.message),
+  SocketException() => SqlException('cannot reach the server: ${e.message}'),
+  TimeoutException() => const SqlException('the server did not answer in time'),
+  _ => SqlException('$e'),
 };
 
 class _PgWorker(
@@ -217,7 +220,7 @@ class _PgWorker(
           return;
         }
       } on PgException catch (e) {
-        replies.send(FailedReply(id, SqlError(e.message)));
+        replies.send(FailedReply(id, SqlException(e.message)));
         return;
       }
     }
@@ -356,11 +359,11 @@ String _withoutSemicolon(String text) {
       : trimmed;
 }
 
-/// Converts a server error into a [SqlError] positioned in the whole
+/// Converts a server error into a [SqlException] positioned in the whole
 /// script. PostgreSQL reports a 1-based character position in the text it
 /// received: the statement alone, after [shift] characters of DECLARE for a
 /// cursor.
-SqlError _error(
+SqlException _error(
   ServerException e,
   String sql,
   StatementRange range, {
@@ -376,7 +379,7 @@ SqlError _error(
     if (e.detail != null) 'DETAIL: ${e.detail}',
     if (e.hint != null) 'HINT: ${e.hint}',
   ].join('\n');
-  return SqlError(
+  return SqlException(
     message,
     offset: offset,
     statementStart: range.start,

@@ -25,7 +25,7 @@ abstract interface class Connection {
   PostgreSQL and MariaDB stop the statement from a side connection.
 - **Per-statement outcomes**: a driver splits a script itself and sends a
   `QueryStatementFinished` (the statement's range and time) after each statement that succeeds;
-  a failure carries the failing statement's range in its `SqlError`. A statement whose result
+  a failure carries the failing statement's range in its `SqlException`. A statement whose result
   pauses is reported at its first pause, timed to its first page (`StatementReporter`): the
   rest of its rows may never be fetched. For the same reason a console's query goes into the
   history at its first pause, not when it ends. A console keeps these as

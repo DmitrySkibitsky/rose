@@ -248,7 +248,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
       final count = await queryAll(connection, sql);
       _query.recordHistory(sql, rows: 1, duration: watch.elapsed);
       if (mounted) setState(() => _total = int.tryParse(count.format(0, 0)));
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       _query.recordHistory(sql, error: e.message);
       if (!mounted) return;
       showAlert(messenger, .error, context.l10n.cannotCount('$e'));

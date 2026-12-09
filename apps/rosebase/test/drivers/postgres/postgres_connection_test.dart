@@ -48,7 +48,7 @@ Future<Result> run(DatabaseConnection c, String sql, {int? limit}) async {
   try {
     await (limit == null ? c.execute(sql) : c.execute(sql, fetchLimit: limit))
         .forEach(result.events.add);
-  } on SqlError catch (e) {
+  } on SqlException catch (e) {
     result.error = e;
   }
   return result;
@@ -155,7 +155,7 @@ void main() {
   test('each statement that succeeds reports its range', () async {
     const sql = 'SELECT 1;\nSELECT 2;\nSELEC 3;';
     final result = await run(c, sql);
-    expect(result.error, isA<SqlError>());
+    expect(result.error, isA<SqlException>());
     final done = result.events.whereType<QueryStatementFinished>();
     expect(
       [for (final s in done) sql.substring(s.start, s.end).trim()],
@@ -180,11 +180,11 @@ void main() {
 
   test('errors point into the script', () async {
     const syntax = 'SELECT 1;\nSELEC 2;';
-    final e1 = (await run(c, syntax)).error! as SqlError;
+    final e1 = (await run(c, syntax)).error! as SqlException;
     expect(e1.offset, syntax.indexOf('SELEC 2'));
 
     const column = 'SELECT 1;\nSELECT nope FROM items';
-    final e2 = (await run(c, column)).error! as SqlError;
+    final e2 = (await run(c, column)).error! as SqlException;
     expect(e2.message, contains('nope'));
     expect(e2.offset, column.indexOf('nope'));
   }, skip: skip);
@@ -227,7 +227,7 @@ void main() {
     await expectLater(
       PostgresConnection.open(target(password: 'not-it')),
       throwsA(
-        isA<SqlError>().having(
+        isA<SqlException>().having(
           (e) => e.message,
           'message',
           contains('password'),

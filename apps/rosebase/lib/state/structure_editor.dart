@@ -21,7 +21,7 @@ final class const StructureConnectFailed(
   final Object? error,
 ) extends StructureApplyError;
 
-final class const StructureStatementFailed(final SqlError error)
+final class const StructureStatementFailed(final SqlException error)
     extends StructureApplyError;
 
 class const StructureEditorState({
@@ -417,11 +417,11 @@ class StructureEditorNotifier(final String tabId)
         script,
         if (transaction) 'COMMIT',
       ]);
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       if (transaction) {
         try {
           await query.execute(const ['ROLLBACK']);
-        } on SqlError {
+        } on SqlException {
           // The transaction may not have started.
         }
       }

@@ -222,7 +222,7 @@ class _ConsoleResultState() extends ConsumerState<ConsoleResult> {
         dialect.countAll(QuerySource(source), where: _applied.where),
       );
       if (mounted) setState(() => _counted = int.tryParse(count.format(0, 0)));
-    } on SqlError catch (e) {
+    } on SqlException catch (e) {
       if (!mounted) return;
       showAlert(messenger, .error, context.l10n.cannotCount('$e'));
     } finally {

@@ -337,7 +337,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   void _runAll() => _execute(_editor.text, 0);
 
   /// Selects the token the error points at, or the failing statement.
-  void _revealError(SqlError error) {
+  void _revealError(SqlException error) {
     final text = _editor.text;
     final offset = error.offset;
     if (offset != null && offset <= text.length) {

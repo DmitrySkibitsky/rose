@@ -698,7 +698,7 @@ String groupDigits(int n) {
 }
 
 class const _ErrorPanel({
-  required final SqlError error,
+  required final SqlException error,
   required final String sql,
 }) extends StatelessWidget {
   @override

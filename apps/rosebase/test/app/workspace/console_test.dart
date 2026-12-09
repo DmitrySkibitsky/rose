@@ -220,7 +220,7 @@ void main() {
       expect(fake.lastSql, 'SELEC 2;');
       // Offsets are in the executed statement, which starts at 10.
       fake.fail(
-        const SqlError(
+        const SqlException(
           'near "SELEC": syntax error',
           offset: 0,
           statementStart: 0,
