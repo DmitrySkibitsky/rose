@@ -382,9 +382,6 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         ),
       ),
     );
-    final keymap = ref.watch(keymapProvider);
-    final l = context.l10n;
-    final run = StatusColors.from(context).success;
     ref.listen(queryTabProvider(widget.tab.id).select((s) => s.error), (
       _,
       error,
@@ -445,86 +442,21 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          // A band like every pane's, its buttons as compact as a table
-          // tab's toolbar.
-          PanelHeader(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(
-              children: [
-                IconButton(
-                  iconSize: 18,
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l.withShortcut(
-                    l.runStatementTooltip,
-                    keymap.primary(DbCommand.runQuery),
-                  ),
-                  onPressed: !state.connected || state.isRunning ? null : _run,
-                  color: run,
-                  icon: const Icon(Icons.play_arrow),
-                ),
-                IconButton(
-                  iconSize: 18,
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l.withShortcut(
-                    l.runAllTooltip,
-                    keymap.primary(DbCommand.runScript),
-                  ),
-                  onPressed: !state.connected || state.isRunning
-                      ? null
-                      : _runAll,
-                  color: run,
-                  icon: const Icon(Icons.fast_forward),
-                ),
-                IconButton(
-                  iconSize: 18,
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l.withShortcut(
-                    l.stopTooltip,
-                    keymap.primary(DbCommand.stopQuery),
-                  ),
-                  onPressed: state.isRunning || state.isPaused
-                      ? _query.cancel
-                      : null,
-                  icon: const Icon(Icons.stop),
-                ),
-                if (!widget.embedded)
-                  IconButton(
-                    iconSize: 18,
-                    visualDensity: VisualDensity.compact,
-                    tooltip: l.withShortcut(
-                      l.historyTooltip,
-                      keymap.primary(DbCommand.openHistory),
-                    ),
-                    onPressed: _openHistory,
-                    icon: const Icon(Icons.history),
-                  ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    widget.tab.profile.name,
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-                if (widget.tab.profile.driver.structure.sql.hasSchemas)
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: _SchemaSelect(
-                        profile: widget.tab.profile,
-                        schema: _schema,
-                        onChanged: state.isRunning
-                            ? null
-                            : (schema) {
-                                _query.setSchema(schema);
-                                _editorFocus.requestFocus();
-                              },
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          _ConsoleToolbar(
+            profile: widget.tab.profile,
+            embedded: widget.embedded,
+            connected: state.connected,
+            isRunning: state.isRunning,
+            isPaused: state.isPaused,
+            schema: _schema,
+            onRun: _run,
+            onRunAll: _runAll,
+            onStop: _query.cancel,
+            onHistory: _openHistory,
+            onSchemaChanged: (schema) {
+              _query.setSchema(schema);
+              _editorFocus.requestFocus();
+            },
           ),
           const Divider(height: 1),
           Expanded(
@@ -562,8 +494,10 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                                   Flexible(
                                     child: PanelTab(
                                       label: switch (tab) {
-                                        .output => l.consoleOutputTab,
-                                        .history => l.consoleHistoryTab,
+                                        .output =>
+                                          context.l10n.consoleOutputTab,
+                                        .history =>
+                                          context.l10n.consoleHistoryTab,
                                       },
                                       selected: tab == _bottom,
                                       onTap: () =>
@@ -653,4 +587,98 @@ class const _SchemaSelect({
 enum ConsoleBottom() {
   output,
   history,
+}
+
+/// The console's band: run, run all, stop, history, the data source and
+/// the schema queries run in, its buttons as compact as a table tab's
+/// toolbar.
+class const _ConsoleToolbar({
+  required final ConnectionProfile profile,
+  required final bool embedded,
+  required final bool connected,
+  required final bool isRunning,
+  required final bool isPaused,
+  required final String? schema,
+  required final VoidCallback onRun,
+  required final VoidCallback onRunAll,
+  required final VoidCallback onStop,
+  required final VoidCallback onHistory,
+  required final ValueChanged<String> onSchemaChanged,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final keymap = ref.watch(keymapProvider);
+    final run = StatusColors.from(context).success;
+    return PanelHeader(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          IconButton(
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            tooltip: l.withShortcut(
+              l.runStatementTooltip,
+              keymap.primary(DbCommand.runQuery),
+            ),
+            onPressed: !connected || isRunning ? null : onRun,
+            color: run,
+            icon: const Icon(Icons.play_arrow),
+          ),
+          IconButton(
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            tooltip: l.withShortcut(
+              l.runAllTooltip,
+              keymap.primary(DbCommand.runScript),
+            ),
+            onPressed: !connected || isRunning ? null : onRunAll,
+            color: run,
+            icon: const Icon(Icons.fast_forward),
+          ),
+          IconButton(
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            tooltip: l.withShortcut(
+              l.stopTooltip,
+              keymap.primary(DbCommand.stopQuery),
+            ),
+            onPressed: isRunning || isPaused ? onStop : null,
+            icon: const Icon(Icons.stop),
+          ),
+          if (!embedded)
+            IconButton(
+              iconSize: 18,
+              visualDensity: VisualDensity.compact,
+              tooltip: l.withShortcut(
+                l.historyTooltip,
+                keymap.primary(DbCommand.openHistory),
+              ),
+              onPressed: onHistory,
+              icon: const Icon(Icons.history),
+            ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              profile.name,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          if (profile.driver.structure.sql.hasSchemas)
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: _SchemaSelect(
+                  profile: profile,
+                  schema: schema,
+                  onChanged: isRunning ? null : onSchemaChanged,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
