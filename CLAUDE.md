@@ -77,6 +77,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   CREATE text (`sqlite_ddl_parser.dart`). Design: `docs/architecture/005-editing.md#editing-structure`.
 - The cell editor is outside the grid's `Focus`: key events bubble up the focus chain, and the
   grid's arrow keys would otherwise take them from the text field.
+- The grid's commands (select all, copy, edit) are intents it acts on, bound by the keymap's
+  `DbScope.grid` commands that its owner passes as `DataGrid.shortcuts`; Enter, typing and
+  Shift+Enter are the grid's own keys, since the keymap takes no Shift with a key that types.
 - `paints` matchers: a `Paint` keeps its colour as float32, so compare `color.toARGB32()`, not
   `Color`s.
 - Text that needs shaping (combining marks, RTL, surrogate pairs) or does not fit a full atlas
@@ -180,6 +183,39 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Strings stay only at the boundaries: text the user reads, SQL, what a server returns, and
   storage (`enum.name`, parsed back with `values.asNameMap()`).
 
+## Dart and Flutter
+
+- **Syntax of Dart 3.14.** Constructors that only store their parameters are primary
+  constructors in the class header (`class const Point(final int x, final int y);`), and a class
+  declared entirely there ends in `;`. An enum value whose type the context gives is a dot
+  shorthand (`kind: .rows`, `case .finished:`). Closed sets of types are `sealed` hierarchies
+  matched by exhaustive `switch`es, not `is` chains; several values travel as records.
+- **Class modifiers.** Subclasses of a sealed type are `final`. Value classes of the shared
+  packages are `final`; widgets stay open, as Flutter's are.
+- **Errors.** What is thrown implements `Exception` (or is an `Error` for a bug). Code that turns
+  a failure into a message for the user catches `on Exception` or narrower: a `TypeError` must
+  stay loud. `on Object` only keeps a worker or a best-effort task alive, and then logs the
+  stack (`catch (e, stack)`). A rethrow as another type keeps the stack with
+  `Error.throwWithStackTrace`.
+- **Providers.** What a tab owns (its query tabs, table editor, waiting edits) is auto-dispose
+  and calls `ref.keepWhileTabOpen(id)` in `build` (`lib/state/tab_lifetime.dart`): closing the
+  tab releases it. Never free a provider's resources with `invalidate`: one nobody listens to
+  keeps its subscriptions. A notifier exposes its state and methods, no public getters
+  (`riverpod_lint`); after each `await` it checks `ref.mounted`. A widget watches with `select`
+  what it shows when the state changes often (a query's state changes with every chunk). The
+  time comes from `clockProvider`, not `DateTime.now()`.
+- **Widgets.** A widget acts on another through a controller (`DataGridController`), not a
+  `GlobalKey` to its `State`. A build method that grows past a screen gives its parts widgets of
+  their own. Nothing with side effects (measuring, starting work) runs in `build`.
+- **Accessibility.** Anything clickable that is not a Material control is a `Semantics` node
+  (button, selected, expanded); content a widget paints itself describes itself to a screen
+  reader (the grid: its size and the focused cell). Every context menu also opens from the
+  keyboard: the widget acts on `ShowContextMenuIntent` (Shift+F10, Menu).
+- **Text scaling.** Fixed heights come from `UiFont.of(context).scale(...)`, which follows the
+  desktop's text scaling; a hard-coded height cuts large text.
+- **Packages.** A shared package's code is under `lib/src/`; apps import
+  `package:rose_ui/rose_ui.dart` and `package:rose_shell/rose_shell.dart`, never a `src/` file.
+
 ## Comments
 
 - A comment says **why**: a constraint, a workaround, a non-obvious invariant, a link to a bug or
@@ -198,5 +234,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 
 ## Lint and format
 
-`analysis_options.yaml` uses `flutter_lints`; `make analyze` fails on infos too. Formatting is
-plain `dart format`. Formatting-only changes go in their own `style:` commit.
+`analysis_options.yaml` adds to `flutter_lints` strict casts, inference and raw types, lints for
+futures, dynamic calls, unresolved doc references and the newer syntax, and `riverpod_lint` as
+an analyzer plugin; `make analyze` fails on infos too. A future nobody awaits is wrapped in
+`unawaited`. An `// ignore:` names its lint and says why after a comma; there are almost none,
+keep it so. Formatting is plain `dart format`. Formatting-only changes go in their own `style:`
+commit.

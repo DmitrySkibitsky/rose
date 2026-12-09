@@ -36,7 +36,7 @@ l10n-check: ## Fail if the generated localizations differ from the ARB files
 	cd packages/rose_ui && flutter gen-l10n
 	git diff --exit-code -- apps/rosebase/lib/l10n packages/rose_ui/lib/l10n
 
-check: format-check analyze test ## Everything CI checks, except the Linux build
+check: format-check analyze l10n-check test ## Everything CI checks, except the Linux and Nix builds
 
 build: ## Profile build of the Linux app (APP=rosebase)
 	cd $(APP_DIR) && flutter build linux --profile
