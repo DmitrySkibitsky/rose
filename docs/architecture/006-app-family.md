@@ -63,6 +63,11 @@ A package's code lives under `lib/src/`, and one library at the top of `lib/`
 (`package:rose_ui/rose_ui.dart`, `package:rose_shell/rose_shell.dart`) exports its public API:
 apps import that library, never a file under `src/`.
 
+What the shell asks of its platform plugin (the window's geometry, the desktop's fonts) is
+declared once in `packages/rose_shell/pigeons/messages.dart`; `make pigeon` generates the typed
+Dart side (`lib/src/messages.g.dart`) and the GObject side the Linux plugin implements
+(`linux/messages.g.*`). A plugin for another platform implements the same generated API.
+
 | Package | Contents | May import |
 |---------|----------|------------|
 | `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |

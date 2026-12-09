@@ -8,6 +8,7 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 set(PLUGIN_NAME "rose_shell_plugin")
 
 add_library(${PLUGIN_NAME} SHARED
+  "messages.g.cc"
   "rose_shell_plugin.cc"
   "system_fonts.cc"
   "window_geometry.cc"

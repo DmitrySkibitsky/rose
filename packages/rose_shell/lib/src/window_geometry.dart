@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'messages.g.dart';
 import 'shell_database.dart';
 
 /// The main window's size, position and maximized state, kept between
@@ -10,35 +11,33 @@ import 'shell_database.dart';
 /// reports them (`packages/rose_shell/linux/window_geometry.cc`). Sizes and positions are in the
 /// desktop's window coordinates, not Flutter's logical pixels.
 abstract final class WindowGeometry() {
-  static const _channel = MethodChannel('rose/window');
+  static final _api = WindowApi();
 
-  /// The settings keys of the runner's fields, which the runner names the
-  /// same in both directions.
-  static const _ints = {
-    'x': 'window_x',
-    'y': 'window_y',
-    'width': 'window_width',
-    'height': 'window_height',
-  };
-  static const _maximized = 'maximized';
+  /// The settings keys of the geometry's fields.
+  static const _xKey = 'window_x';
+  static const _yKey = 'window_y';
+  static const _widthKey = 'window_width';
+  static const _heightKey = 'window_height';
   static const _maximizedKey = 'window_maximized';
 
   /// Hands the saved geometry to the runner, which applies it before the
   /// first frame shows the window, then saves every change it reports.
   /// Does nothing where no runner answers (a test).
   static Future<void> restore(ShellDatabase db) async {
-    _channel.setMethodCallHandler((call) async {
-      if (call.method == 'changed') _save(db, call.arguments);
-    });
-    final saved = <String, Object>{
-      for (final MapEntry(key: field, value: key) in _ints.entries)
-        field: ?int.tryParse(db.setting(key) ?? ''),
-      if (db.setting(_maximizedKey) == 'true') _maximized: true,
-    };
+    int? saved(String key) => int.tryParse(db.setting(key) ?? '');
+    WindowEvents.setUp(_Saver(db));
     try {
-      await _channel.invokeMethod<void>('restore', saved);
-    } on MissingPluginException {
-      _channel.setMethodCallHandler(null);
+      await _api.restore(
+        WindowState(
+          x: saved(_xKey),
+          y: saved(_yKey),
+          width: saved(_widthKey),
+          height: saved(_heightKey),
+          maximized: db.setting(_maximizedKey) == 'true',
+        ),
+      );
+    } on PlatformException {
+      WindowEvents.setUp(null);
     }
   }
 
@@ -51,25 +50,29 @@ abstract final class WindowGeometry() {
   static Future<void> setMinimumSize(double scale) async {
     final size = minimumSize * scale;
     try {
-      await _channel.invokeMethod<void>('setMinimumSize', {
-        'width': size.width.ceil(),
-        'height': size.height.ceil(),
-      });
-    } on MissingPluginException {
+      await _api.setMinimumSize(size.width.ceil(), size.height.ceil());
+    } on PlatformException {
       return;
     }
   }
+}
 
-  /// Saves what the runner reports; it leaves out the size and position
-  /// while the desktop places the window (maximized, tiled), so the last
-  /// size of its own is kept to restore.
-  static void _save(ShellDatabase db, Object? arguments) {
-    if (arguments is! Map) return;
-    for (final MapEntry(key: field, value: key) in _ints.entries) {
-      if (arguments[field] case final int value) db.setSetting(key, '$value');
+/// Saves what the runner reports; it leaves out the size and position
+/// while the desktop places the window (maximized, tiled), so the last
+/// size of its own is kept to restore.
+final class _Saver(final ShellDatabase db) implements WindowEvents {
+  @override
+  void changed(WindowState state) {
+    for (final (key, value) in [
+      (WindowGeometry._xKey, state.x),
+      (WindowGeometry._yKey, state.y),
+      (WindowGeometry._widthKey, state.width),
+      (WindowGeometry._heightKey, state.height),
+    ]) {
+      if (value != null) db.setSetting(key, '$value');
     }
-    if (arguments[_maximized] case final bool maximized) {
-      db.setSetting(_maximizedKey, '$maximized');
+    if (state.maximized case final maximized?) {
+      db.setSetting(WindowGeometry._maximizedKey, '$maximized');
     }
   }
 }

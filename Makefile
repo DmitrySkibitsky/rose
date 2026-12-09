@@ -12,7 +12,7 @@ APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' $(APP_DIR)/pubsp
 DIST_NAME = $(APP)-$(APP_VERSION)-linux-x64
 DEMO_DB := $(CURDIR)/build/demo.sqlite
 
-.PHONY: help format format-check analyze test check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard release dist sync-alpha
+.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard release dist sync-alpha
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -30,6 +30,9 @@ test: ## Unit and widget tests of every package; server tests run when ROSEBASE_
 	@set -e; for package in $(PACKAGES); do \
 	  if [ -d $$package/test ]; then echo "== $$package"; (cd $$package && flutter test $(if $(COVERAGE),--coverage)); fi; \
 	done
+
+pigeon: ## Regenerate the shell's platform messages (packages/rose_shell/pigeons/messages.dart)
+	cd packages/rose_shell && dart run pigeon --input pigeons/messages.dart
 
 l10n-check: ## Fail if the generated localizations differ from the ARB files
 	cd apps/rosebase && flutter gen-l10n
