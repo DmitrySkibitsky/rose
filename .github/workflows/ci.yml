@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      nix: ${{ steps.diff.outputs.nix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,12 +41,17 @@ jobs:
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             # An unknown base: check everything.
             echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "nix=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # --no-renames: a rename lists its old path too, so moving code under docs/ is a code change.
           git diff --name-only --no-renames "$BASE" "$GITHUB_SHA"
           code=$(git diff --name-only --no-renames "$BASE" "$GITHUB_SHA" | grep -v -E '^docs/|\.md$|^LICENSE$' | head -1)
           echo "code=$([ -n "$code" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          # What the Nix package is built from by name: a new file or package there must reach it.
+          nix=$(git diff --name-only --no-renames "$BASE" "$GITHUB_SHA" \
+            | grep -E '^(flake\.(nix|lock)|nix/|\.github/workflows/ci\.yml|pubspec\.(yaml|lock)|(apps|packages)/[^/]+/(pubspec\.yaml|l10n\.yaml|linux/))' | head -1)
+          echo "nix=$([ -n "$nix" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   check:
     name: Formatting, analysis and tests
@@ -96,7 +102,14 @@ jobs:
       - run: flutter pub get
       - run: make format-check
       - run: make analyze
-      - run: make test
+      - run: make l10n-check
+      - run: make test COVERAGE=1
+      - name: Coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: '*/*/coverage/lcov.info'
+          retention-days: 14
 
   linux:
     name: Linux build
@@ -121,11 +134,32 @@ jobs:
       - name: Release build of every app
         run: for app in apps/*/; do make dist APP="$(basename "$app")"; done
 
+  # The flake's package lists the workspace's files by name, and its Flutter must be the one
+  # pinned above: both break silently without this job.
+  nix:
+    name: Nix package
+    needs: changes
+    if: needs.changes.outputs.nix == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: The flake's Flutter is FLUTTER_VERSION
+        run: |
+          flake=$(nix develop -c flutter --version --machine \
+            | sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')
+          echo "flake: $flake, CI: $FLUTTER_VERSION"
+          [ "$flake" = "$FLUTTER_VERSION" ]
+      - run: nix build .#default --print-build-logs
+
   # The one check to require: it reports for every run, including documentation-only changes.
   result:
     name: CI result
     if: always()
-    needs: [changes, check, linux]
+    needs: [changes, check, linux, nix]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
