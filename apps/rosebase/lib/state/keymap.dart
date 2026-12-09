@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:rose_shell/commands.dart';
 import 'package:rose_shell/keymap.dart';
 
+import '../grid/grid_intents.dart';
 import 'pane_sizes.dart';
 
 export 'package:rose_shell/commands.dart';
@@ -12,6 +13,9 @@ enum DbScope implements CommandScope {
   /// In a table tab whose rows can be edited; there they win over the
   /// workspace's.
   tableEditing,
+
+  /// In a grid of rows, where it has the keyboard.
+  grid,
 }
 
 /// Rosebase's own commands.
@@ -54,7 +58,15 @@ enum DbCommand implements CommandSpec {
   ], SetNullIntent()),
   revertChanges(DbScope.tableEditing, [
     KeyCombo(ShortcutKey.z, control: true, alt: true),
-  ], RevertChangesIntent());
+  ], RevertChangesIntent()),
+  selectAllCells(DbScope.grid, [
+    KeyCombo(ShortcutKey.a, control: true),
+  ], SelectAllTextIntent(SelectionChangedCause.keyboard)),
+  copyCells(DbScope.grid, [
+    KeyCombo(ShortcutKey.c, control: true),
+    KeyCombo(ShortcutKey.insert, control: true),
+  ], CopySelectionTextIntent.copy),
+  editCell(DbScope.grid, [KeyCombo(ShortcutKey.f2)], EditCellIntent());
 
   const DbCommand(this.scope, this.defaults, this.intent);
 
@@ -91,6 +103,9 @@ const rosebaseCommands = <CommandSpec>[
   DbCommand.deleteRows,
   DbCommand.setNull,
   DbCommand.revertChanges,
+  DbCommand.selectAllCells,
+  DbCommand.copyCells,
+  DbCommand.editCell,
 ];
 
 /// Rosebase's shortcuts before the user changes any.

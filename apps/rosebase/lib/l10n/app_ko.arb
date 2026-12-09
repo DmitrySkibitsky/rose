@@ -284,6 +284,12 @@
   "commandSetNullDescription": "선택한 셀을 NULL로 설정합니다.",
   "commandRevertChangesTitle": "변경 사항 되돌리기",
   "commandRevertChangesDescription": "테이블의 보류 중인 변경 사항을 버립니다.",
+  "commandSelectAllCellsTitle": "모든 셀 선택",
+  "commandSelectAllCellsDescription": "그리드의 모든 행과 열을 선택합니다.",
+  "commandCopyCellsTitle": "셀 복사",
+  "commandCopyCellsDescription": "선택한 셀을 탭으로 구분해 복사합니다.",
+  "commandEditCellTitle": "셀 편집",
+  "commandEditCellDescription": "포커스된 셀에서 편집기를 엽니다.",
   "consoleOutputTab": "데이터베이스 출력",
   "consoleHistoryTab": "기록",
   "historyScopeTab": "이 탭",
@@ -401,5 +407,7 @@
   "hintNoDefault": "기본값 없음",
   "hintNoPassword": "비밀번호 없음",
   "hintEmptyString": "빈 문자열",
-  "structureSearchHint": "구조 검색"
+  "structureSearchHint": "구조 검색",
+  "gridSemanticsLabel": "행: {rows}, 열: {columns}",
+  "gridCellSemantics": "{row}행, {column}: {value}"
 }

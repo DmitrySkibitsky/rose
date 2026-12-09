@@ -999,6 +999,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commandRevertChangesDescription => '테이블의 보류 중인 변경 사항을 버립니다.';
 
   @override
+  String get commandSelectAllCellsTitle => '모든 셀 선택';
+
+  @override
+  String get commandSelectAllCellsDescription => '그리드의 모든 행과 열을 선택합니다.';
+
+  @override
+  String get commandCopyCellsTitle => '셀 복사';
+
+  @override
+  String get commandCopyCellsDescription => '선택한 셀을 탭으로 구분해 복사합니다.';
+
+  @override
+  String get commandEditCellTitle => '셀 편집';
+
+  @override
+  String get commandEditCellDescription => '포커스된 셀에서 편집기를 엽니다.';
+
+  @override
   String get consoleOutputTab => '데이터베이스 출력';
 
   @override
@@ -1366,4 +1384,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get structureSearchHint => '구조 검색';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return '행: $rows, 열: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return '$row행, $column: $value';
+  }
 }

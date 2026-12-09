@@ -49,6 +49,9 @@ String _dbTitle(AppLocalizations l, DbCommand command) => switch (command) {
   DbCommand.deleteRows => l.commandDeleteRowsTitle,
   DbCommand.setNull => l.commandSetNullTitle,
   DbCommand.revertChanges => l.commandRevertChangesTitle,
+  DbCommand.selectAllCells => l.commandSelectAllCellsTitle,
+  DbCommand.copyCells => l.commandCopyCellsTitle,
+  DbCommand.editCell => l.commandEditCellTitle,
 };
 
 String _commonDescription(AppLocalizations l, CommonCommand command) =>
@@ -79,6 +82,9 @@ String _dbDescription(AppLocalizations l, DbCommand command) =>
       DbCommand.deleteRows => l.commandDeleteRowsDescription,
       DbCommand.setNull => l.commandSetNullDescription,
       DbCommand.revertChanges => l.commandRevertChangesDescription,
+      DbCommand.selectAllCells => l.commandSelectAllCellsDescription,
+      DbCommand.copyCells => l.commandCopyCellsDescription,
+      DbCommand.editCell => l.commandEditCellDescription,
     };
 
 /// Takes the keyboard and reports the first shortcut pressed. Its key

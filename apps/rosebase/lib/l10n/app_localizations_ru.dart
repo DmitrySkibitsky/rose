@@ -1046,6 +1046,27 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отбрасывает несохранённые изменения таблицы.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Выделить все ячейки';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Выделяет все строки и столбцы таблицы.';
+
+  @override
+  String get commandCopyCellsTitle => 'Копировать ячейки';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Копирует выделенные ячейки, разделяя их табуляцией.';
+
+  @override
+  String get commandEditCellTitle => 'Редактировать ячейку';
+
+  @override
+  String get commandEditCellDescription =>
+      'Открывает редактор в текущей ячейке.';
+
+  @override
   String get consoleOutputTab => 'Вывод базы данных';
 
   @override
@@ -1421,4 +1442,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Поиск по структуре';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Строк: $rows, столбцов: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Строка $row, $column: $value';
+  }
 }

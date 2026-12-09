@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Ustawia zaznaczone komórki na NULL.",
   "commandRevertChangesTitle": "Cofnij zmiany",
   "commandRevertChangesDescription": "Odrzuca oczekujące zmiany tabeli.",
+  "commandSelectAllCellsTitle": "Zaznacz wszystkie komórki",
+  "commandSelectAllCellsDescription": "Zaznacza wszystkie wiersze i kolumny siatki.",
+  "commandCopyCellsTitle": "Kopiuj komórki",
+  "commandCopyCellsDescription": "Kopiuje zaznaczone komórki, rozdzielone tabulatorami.",
+  "commandEditCellTitle": "Edytuj komórkę",
+  "commandEditCellDescription": "Otwiera edytor w aktywnej komórce.",
   "consoleOutputTab": "Wynik bazy danych",
   "consoleHistoryTab": "Historia",
   "historyScopeTab": "Ta karta",
@@ -401,5 +407,7 @@
   "hintNoDefault": "brak wartości domyślnej",
   "hintNoPassword": "bez hasła",
   "hintEmptyString": "pusty ciąg",
-  "structureSearchHint": "Szukaj w strukturze"
+  "structureSearchHint": "Szukaj w strukturze",
+  "gridSemanticsLabel": "Wiersze: {rows}, kolumny: {columns}",
+  "gridCellSemantics": "Wiersz {row}, {column}: {value}"
 }

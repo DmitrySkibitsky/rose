@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Pone NULL en las celdas seleccionadas.",
   "commandRevertChangesTitle": "Revertir cambios",
   "commandRevertChangesDescription": "Descarta los cambios pendientes de la tabla.",
+  "commandSelectAllCellsTitle": "Seleccionar todas las celdas",
+  "commandSelectAllCellsDescription": "Selecciona todas las filas y columnas de la cuadrícula.",
+  "commandCopyCellsTitle": "Copiar celdas",
+  "commandCopyCellsDescription": "Copia las celdas seleccionadas, separadas por tabulaciones.",
+  "commandEditCellTitle": "Editar celda",
+  "commandEditCellDescription": "Abre el editor en la celda enfocada.",
   "consoleOutputTab": "Salida de la base de datos",
   "consoleHistoryTab": "Historial",
   "historyScopeTab": "Esta pestaña",
@@ -401,5 +407,7 @@
   "hintNoDefault": "sin valor predeterminado",
   "hintNoPassword": "sin contraseña",
   "hintEmptyString": "cadena vacía",
-  "structureSearchHint": "Buscar en la estructura"
+  "structureSearchHint": "Buscar en la estructura",
+  "gridSemanticsLabel": "Filas: {rows}, columnas: {columns}",
+  "gridCellSemantics": "Fila {row}, {column}: {value}"
 }

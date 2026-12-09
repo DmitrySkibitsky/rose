@@ -1041,6 +1041,26 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scarta le modifiche in sospeso della tabella.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Seleziona tutte le celle';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Seleziona tutte le righe e colonne della griglia.';
+
+  @override
+  String get commandCopyCellsTitle => 'Copia celle';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Copia le celle selezionate, separate da tabulazioni.';
+
+  @override
+  String get commandEditCellTitle => 'Modifica cella';
+
+  @override
+  String get commandEditCellDescription => 'Apre l’editor sulla cella attiva.';
+
+  @override
   String get consoleOutputTab => 'Output del database';
 
   @override
@@ -1416,4 +1436,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Cerca nella struttura';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Righe: $rows, colonne: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Riga $row, $column: $value';
+  }
 }

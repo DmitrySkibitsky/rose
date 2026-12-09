@@ -284,6 +284,12 @@
   "commandSetNullDescription": "将所选单元格设为 NULL。",
   "commandRevertChangesTitle": "撤销更改",
   "commandRevertChangesDescription": "丢弃表的待处理更改。",
+  "commandSelectAllCellsTitle": "全选单元格",
+  "commandSelectAllCellsDescription": "选择表格的所有行和列。",
+  "commandCopyCellsTitle": "复制单元格",
+  "commandCopyCellsDescription": "以制表符分隔复制所选单元格。",
+  "commandEditCellTitle": "编辑单元格",
+  "commandEditCellDescription": "在当前单元格中打开编辑器。",
   "consoleOutputTab": "数据库输出",
   "consoleHistoryTab": "历史",
   "historyScopeTab": "此标签页",
@@ -401,5 +407,7 @@
   "hintNoDefault": "无默认值",
   "hintNoPassword": "无密码",
   "hintEmptyString": "空字符串",
-  "structureSearchHint": "搜索结构"
+  "structureSearchHint": "搜索结构",
+  "gridSemanticsLabel": "行数：{rows}，列数：{columns}",
+  "gridCellSemantics": "第 {row} 行，{column}：{value}"
 }

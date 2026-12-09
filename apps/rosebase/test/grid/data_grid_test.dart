@@ -9,6 +9,7 @@ import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/grid_paint_stats.dart';
 import 'package:rosebase/grid/grid_style.dart';
 import 'package:rosebase/grid/render_data_grid.dart';
+import 'package:rosebase/state/keymap.dart';
 
 import '../support/grid.dart';
 
@@ -587,7 +588,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: DataGrid(data: table, onOpenValue: () => opened++),
+          body: DataGrid(
+            data: table,
+            shortcuts: defaultKeymap.shortcutsOf(DbScope.grid),
+            onOpenValue: () => opened++,
+          ),
         ),
       ),
     );
@@ -597,6 +602,53 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     expect(opened, 1);
+  });
+
+  testWidgets("the menu key opens the focused column's menu under its header", (
+    tester,
+  ) async {
+    final menus = <(int, Offset)>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        shortcuts: {
+          ...WidgetsApp.defaultShortcuts,
+          ...defaultKeymap.shortcutsOf(ShellScope.workspace),
+        },
+        home: Scaffold(
+          body: DataGrid(
+            data: table,
+            onColumnMenu: (column, at) => menus.add((column, at)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tapAt(cellCenter(tester, 1, 2));
+    await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+    await tester.pumpAndSettle();
+    expect(menus, hasLength(1));
+    final (column, at) = menus.single;
+    expect(column, 2);
+    final cell = cellRect(tester, 1, 2);
+    expect(at.dx, closeTo(cell.left, 1));
+    expect(at.dy, lessThan(cell.top + 1));
+  });
+
+  testWidgets('a screen reader hears the size and the focused cell', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpGrid(tester);
+    await tester.tapAt(cellCenter(tester, 1, 1));
+    await tester.pump();
+    final grid = find.bySemanticsLabel(
+      'Rows: ${table.rowCount}, columns: ${table.columns.length}',
+    );
+    expect(
+      tester.getSemantics(grid).value,
+      'Row 2, ${table.columns[1].name}: ${table.format(1, 1)}',
+    );
+    semantics.dispose();
   });
 
   testWidgets('Ctrl+A and the corner select everything', (tester) async {

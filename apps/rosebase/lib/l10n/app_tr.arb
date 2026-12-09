@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Seçili hücreleri NULL yapar.",
   "commandRevertChangesTitle": "Değişiklikleri geri al",
   "commandRevertChangesDescription": "Tablonun bekleyen değişikliklerini atar.",
+  "commandSelectAllCellsTitle": "Tüm hücreleri seç",
+  "commandSelectAllCellsDescription": "Tablonun tüm satır ve sütunlarını seçer.",
+  "commandCopyCellsTitle": "Hücreleri kopyala",
+  "commandCopyCellsDescription": "Seçili hücreleri sekmeyle ayırarak kopyalar.",
+  "commandEditCellTitle": "Hücreyi düzenle",
+  "commandEditCellDescription": "Odaktaki hücrede düzenleyiciyi açar.",
   "consoleOutputTab": "Veritabanı çıktısı",
   "consoleHistoryTab": "Geçmiş",
   "historyScopeTab": "Bu sekme",
@@ -401,5 +407,7 @@
   "hintNoDefault": "varsayılan değer yok",
   "hintNoPassword": "parola yok",
   "hintEmptyString": "boş dize",
-  "structureSearchHint": "Yapıda ara"
+  "structureSearchHint": "Yapıda ara",
+  "gridSemanticsLabel": "Satır: {rows}, sütun: {columns}",
+  "gridCellSemantics": "Satır {row}, {column}: {value}"
 }

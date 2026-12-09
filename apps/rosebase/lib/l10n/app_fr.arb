@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Met les cellules sélectionnées à NULL.",
   "commandRevertChangesTitle": "Annuler les modifications",
   "commandRevertChangesDescription": "Abandonne les modifications en attente de la table.",
+  "commandSelectAllCellsTitle": "Sélectionner toutes les cellules",
+  "commandSelectAllCellsDescription": "Sélectionne toutes les lignes et colonnes de la grille.",
+  "commandCopyCellsTitle": "Copier les cellules",
+  "commandCopyCellsDescription": "Copie les cellules sélectionnées, séparées par des tabulations.",
+  "commandEditCellTitle": "Modifier la cellule",
+  "commandEditCellDescription": "Ouvre l’éditeur sur la cellule active.",
   "consoleOutputTab": "Sortie de la base",
   "consoleHistoryTab": "Historique",
   "historyScopeTab": "Cet onglet",
@@ -401,5 +407,7 @@
   "hintNoDefault": "pas de valeur par défaut",
   "hintNoPassword": "pas de mot de passe",
   "hintEmptyString": "chaîne vide",
-  "structureSearchHint": "Rechercher dans la structure"
+  "structureSearchHint": "Rechercher dans la structure",
+  "gridSemanticsLabel": "Lignes : {rows}, colonnes : {columns}",
+  "gridCellSemantics": "Ligne {row}, {column} : {value}"
 }

@@ -284,6 +284,12 @@
   "commandSetNullDescription": "選択したセルを NULL にします。",
   "commandRevertChangesTitle": "変更を元に戻す",
   "commandRevertChangesDescription": "テーブルの保留中の変更を破棄します。",
+  "commandSelectAllCellsTitle": "すべてのセルを選択",
+  "commandSelectAllCellsDescription": "グリッドのすべての行と列を選択します。",
+  "commandCopyCellsTitle": "セルをコピー",
+  "commandCopyCellsDescription": "選択したセルをタブ区切りでコピーします。",
+  "commandEditCellTitle": "セルを編集",
+  "commandEditCellDescription": "フォーカスのあるセルでエディターを開きます。",
   "consoleOutputTab": "データベース出力",
   "consoleHistoryTab": "履歴",
   "historyScopeTab": "このタブ",
@@ -401,5 +407,7 @@
   "hintNoDefault": "既定値なし",
   "hintNoPassword": "パスワードなし",
   "hintEmptyString": "空文字列",
-  "structureSearchHint": "構造を検索"
+  "structureSearchHint": "構造を検索",
+  "gridSemanticsLabel": "行: {rows}、列: {columns}",
+  "gridCellSemantics": "{row} 行目、{column}: {value}"
 }

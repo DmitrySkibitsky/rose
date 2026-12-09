@@ -284,6 +284,12 @@
   "commandSetNullDescription": "Записывает NULL в выбранные ячейки.",
   "commandRevertChangesTitle": "Отменить изменения",
   "commandRevertChangesDescription": "Отбрасывает несохранённые изменения таблицы.",
+  "commandSelectAllCellsTitle": "Выделить все ячейки",
+  "commandSelectAllCellsDescription": "Выделяет все строки и столбцы таблицы.",
+  "commandCopyCellsTitle": "Копировать ячейки",
+  "commandCopyCellsDescription": "Копирует выделенные ячейки, разделяя их табуляцией.",
+  "commandEditCellTitle": "Редактировать ячейку",
+  "commandEditCellDescription": "Открывает редактор в текущей ячейке.",
   "consoleOutputTab": "Вывод базы данных",
   "consoleHistoryTab": "История",
   "historyScopeTab": "Эта вкладка",
@@ -401,5 +407,7 @@
   "hintNoDefault": "нет значения по умолчанию",
   "hintNoPassword": "без пароля",
   "hintEmptyString": "пустая строка",
-  "structureSearchHint": "Поиск по структуре"
+  "structureSearchHint": "Поиск по структуре",
+  "gridSemanticsLabel": "Строк: {rows}, столбцов: {columns}",
+  "gridCellSemantics": "Строка {row}, {column}: {value}"
 }

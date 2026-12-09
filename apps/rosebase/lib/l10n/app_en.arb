@@ -816,6 +816,12 @@
   "commandSetNullDescription": "Sets the selected cells to NULL.",
   "commandRevertChangesTitle": "Revert changes",
   "commandRevertChangesDescription": "Drops the pending changes of the table.",
+  "commandSelectAllCellsTitle": "Select all cells",
+  "commandSelectAllCellsDescription": "Selects every row and column of the grid.",
+  "commandCopyCellsTitle": "Copy cells",
+  "commandCopyCellsDescription": "Copies the selected cells, tab-separated.",
+  "commandEditCellTitle": "Edit cell",
+  "commandEditCellDescription": "Opens the editor on the focused cell.",
   "consoleOutputTab": "Database Output",
   "@consoleOutputTab": {
     "description": "The tab under a console's editor that shows the result of its query."
@@ -1288,5 +1294,32 @@
   "structureSearchHint": "Search structure",
   "@structureSearchHint": {
     "description": "Hint of the search field over a structure tab's tree."
+  },
+  "gridSemanticsLabel": "Rows: {rows}, columns: {columns}",
+  "@gridSemanticsLabel": {
+    "description": "What a screen reader says of a grid of rows.",
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "gridCellSemantics": "Row {row}, {column}: {value}",
+  "@gridCellSemantics": {
+    "description": "What a screen reader says of the focused cell of a grid: its row number, its column's name and its value.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

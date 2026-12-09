@@ -1041,6 +1041,26 @@ class AppLocalizationsPl extends AppLocalizations {
       'Odrzuca oczekujące zmiany tabeli.';
 
   @override
+  String get commandSelectAllCellsTitle => 'Zaznacz wszystkie komórki';
+
+  @override
+  String get commandSelectAllCellsDescription =>
+      'Zaznacza wszystkie wiersze i kolumny siatki.';
+
+  @override
+  String get commandCopyCellsTitle => 'Kopiuj komórki';
+
+  @override
+  String get commandCopyCellsDescription =>
+      'Kopiuje zaznaczone komórki, rozdzielone tabulatorami.';
+
+  @override
+  String get commandEditCellTitle => 'Edytuj komórkę';
+
+  @override
+  String get commandEditCellDescription => 'Otwiera edytor w aktywnej komórce.';
+
+  @override
   String get consoleOutputTab => 'Wynik bazy danych';
 
   @override
@@ -1416,4 +1436,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get structureSearchHint => 'Szukaj w strukturze';
+
+  @override
+  String gridSemanticsLabel(int rows, int columns) {
+    return 'Wiersze: $rows, kolumny: $columns';
+  }
+
+  @override
+  String gridCellSemantics(int row, String column, String value) {
+    return 'Wiersz $row, $column: $value';
+  }
 }
