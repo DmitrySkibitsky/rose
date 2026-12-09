@@ -13,6 +13,7 @@ import 'connection_providers.dart';
 import 'profiles.dart';
 import 'schema_providers.dart';
 import 'settings.dart';
+import 'tab_lifetime.dart';
 
 enum QueryStatus { idle, running, paused, finished, cancelled, failed }
 
@@ -165,12 +166,10 @@ class QueryTabState {
 
 /// One query tab: its own connection, one query at a time.
 ///
-/// Kept alive while the tab is open; closing the tab invalidates it, which
-/// closes the connection.
-final queryTabProvider =
-    NotifierProvider.family<QueryTabNotifier, QueryTabState, String>(
-      QueryTabNotifier.new,
-    );
+/// Kept alive while the tab is open; closing the tab releases it, which
+/// closes the connection (`tab_lifetime.dart`).
+final queryTabProvider = NotifierProvider.autoDispose
+    .family<QueryTabNotifier, QueryTabState, String>(QueryTabNotifier.new);
 
 class QueryTabNotifier extends Notifier<QueryTabState> {
   QueryTabNotifier(this.tabId);
@@ -216,6 +215,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
 
   @override
   QueryTabState build() {
+    ref.keepWhileTabOpen(tabId);
     ref.onDispose(() {
       unawaited(_subscription?.cancel());
       unawaited(_connection?.close());
@@ -264,12 +264,19 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       final next = await ref.read(connectionOpenerProvider)(profile);
       await _subscription?.cancel();
       await _connection?.close();
+      // The tab closed meanwhile.
+      if (!ref.mounted) {
+        unawaited(next.close());
+        return;
+      }
       _connection = next;
       _sessionSchema = profile.sessionSchema;
       _resetResult();
       state = state.copyWith(connected: true, opening: false);
     } on SqlError catch (e) {
-      state = state.copyWith(opening: false, openError: () => e.message);
+      if (ref.mounted) {
+        state = state.copyWith(opening: false, openError: () => e.message);
+      }
     }
   }
 
@@ -323,6 +330,7 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
       final done = _queryDone;
       connection.cancel();
       await done?.future;
+      if (!ref.mounted) return;
     }
     _page = page;
     _holding = keepShown && state.table != null && state.error == null;
@@ -740,14 +748,9 @@ class QueryTabNotifier extends Notifier<QueryTabState> {
   }
 }
 
-/// Separates a tab's id from the name of one of its panels in the id of
-/// the panel's query tab.
-const panelSeparator = '/';
-
 /// The tab whose history the queries of query tab [queryTabId] go into:
 /// the tab itself, or the tab a panel belongs to.
-String historyTabOf(String queryTabId) =>
-    queryTabId.split(panelSeparator).first;
+String historyTabOf(String queryTabId) => ownerTabOf(queryTabId);
 
 /// Grows each time a query is recorded in the history, so that open lists
 /// of it read it again.

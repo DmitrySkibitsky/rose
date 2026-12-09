@@ -6,6 +6,7 @@ import '../storage/app_database.dart';
 import 'profiles.dart';
 import 'query_tab.dart';
 import 'session.dart';
+import 'tab_lifetime.dart';
 
 /// An open tab: a query console, a table's data, a table's structure or
 /// the settings.
@@ -152,16 +153,21 @@ final class DropStructureItem extends StructureRequest {
 /// The requests to the structure tab of an id, until its editor has read
 /// the table and takes them. Apart from the tab, which the session saves:
 /// each is carried out once, not on every start.
-final structureRequestsProvider =
-    NotifierProvider.family<
-      StructureRequestsNotifier,
-      List<StructureRequest>,
-      String
-    >((_) => StructureRequestsNotifier());
+final structureRequestsProvider = NotifierProvider.autoDispose
+    .family<StructureRequestsNotifier, List<StructureRequest>, String>(
+      StructureRequestsNotifier.new,
+    );
 
 class StructureRequestsNotifier extends Notifier<List<StructureRequest>> {
+  StructureRequestsNotifier(this.tabId);
+
+  final String tabId;
+
   @override
-  List<StructureRequest> build() => const [];
+  List<StructureRequest> build() {
+    ref.keepWhileTabOpen(tabId);
+    return const [];
+  }
 
   void add(StructureRequest request) => state = [...state, request];
 
@@ -202,10 +208,8 @@ typedef ConsoleEdit = ({String sql, bool replace});
 
 /// Edits waiting for a console's editor, by console id; the console takes
 /// them as soon as it is built.
-final consoleAppendsProvider =
-    NotifierProvider.family<ConsoleAppends, List<ConsoleEdit>, String>(
-      ConsoleAppends.new,
-    );
+final consoleAppendsProvider = NotifierProvider.autoDispose
+    .family<ConsoleAppends, List<ConsoleEdit>, String>(ConsoleAppends.new);
 
 class ConsoleAppends extends Notifier<List<ConsoleEdit>> {
   ConsoleAppends(this.tabId);
@@ -213,7 +217,10 @@ class ConsoleAppends extends Notifier<List<ConsoleEdit>> {
   final String tabId;
 
   @override
-  List<ConsoleEdit> build() => const [];
+  List<ConsoleEdit> build() {
+    ref.keepWhileTabOpen(tabId);
+    return const [];
+  }
 
   void append(String sql) => state = [...state, (sql: sql, replace: false)];
 
@@ -231,10 +238,9 @@ class ConsoleAppends extends Notifier<List<ConsoleEdit>> {
 typedef TableRef = ({String profileId, String? schema, String table});
 
 /// Grows each time a console writes to a table: a tab showing the table
-/// reads its rows again.
-final tableWritesProvider = NotifierProvider.family<TableWrites, int, TableRef>(
-  TableWrites.new,
-);
+/// reads its rows again. A table no tab shows needs no count.
+final tableWritesProvider = NotifierProvider.autoDispose
+    .family<TableWrites, int, TableRef>(TableWrites.new);
 
 class TableWrites extends Notifier<int> {
   TableWrites(this.table);
@@ -696,12 +702,8 @@ class WorkspaceNotifier extends Notifier<Workspace> {
       pinned: state.pinned.difference(ids),
       canReopen: true,
     );
-    for (final id in ids) {
-      ref.invalidate(queryTabProvider(id));
-      for (final kind in TableConsole.values) {
-        ref.invalidate(queryTabProvider(panelQueryTabId(id, kind)));
-      }
-    }
+    final lifetimes = ref.read(tabLifetimesProvider);
+    ids.forEach(lifetimes.release);
   }
 
   /// Closes the tabs of [table], which is gone, pinned ones included, and

@@ -37,8 +37,13 @@ As built in M3 (`lib/state/`):
 | `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
 | `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |
 
-A query tab's notifier lives until the tab closes (`close` invalidates it, which closes the
-connection); schema providers auto-dispose when their branch of the tree collapses.
+What a tab owns (its query tabs, its table editor, the edits and requests waiting for it) lives
+until the tab closes, not while a widget watches it: a hidden or not yet shown tab watches
+nothing. These providers auto-dispose and keep themselves alive with `ref.keepWhileTabOpen`
+(`lib/state/tab_lifetime.dart`); closing the tab releases them, which closes their
+connections. Invalidating a provider without auto-dispose would not do: one nobody listens to
+keeps its subscriptions, and through them the schema connection, until it is read again.
+Schema providers auto-dispose when their branch of the tree collapses.
 
 ## Tabs
 
