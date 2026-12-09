@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "Diminui toda a interface.",
   "commandZoomResetTitle": "Redefinir zoom",
   "commandZoomResetDescription": "Mostra a interface em 100%.",
+  "commandShowContextMenuTitle": "Abrir menu de contexto",
+  "commandShowContextMenuDescription": "Abre o menu do item selecionado, como um clique com o botão direito nele.",
   "commandAddRowTitle": "Adicionar linha",
   "commandAddRowDescription": "Adiciona uma linha à tabela em edição.",
   "commandDeleteRowsTitle": "Excluir linhas",

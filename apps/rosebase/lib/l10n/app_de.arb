@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "Verkleinert die gesamte Oberfläche.",
   "commandZoomResetTitle": "Zoom zurücksetzen",
   "commandZoomResetDescription": "Zeigt die Oberfläche in 100 %.",
+  "commandShowContextMenuTitle": "Kontextmenü öffnen",
+  "commandShowContextMenuDescription": "Öffnet das Menü des ausgewählten Elements wie ein Rechtsklick darauf.",
   "commandAddRowTitle": "Zeile hinzufügen",
   "commandAddRowDescription": "Fügt der bearbeiteten Tabelle eine Zeile hinzu.",
   "commandDeleteRowsTitle": "Zeilen löschen",

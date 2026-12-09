@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "Зменшує весь інтерфейс.",
   "commandZoomResetTitle": "Скинути масштаб",
   "commandZoomResetDescription": "Показує інтерфейс у масштабі 100%.",
+  "commandShowContextMenuTitle": "Відкрити контекстне меню",
+  "commandShowContextMenuDescription": "Відкриває меню вибраного елемента, як клацання по ньому правою кнопкою.",
   "commandAddRowTitle": "Додати рядок",
   "commandAddRowDescription": "Додає рядок до таблиці, що редагується.",
   "commandDeleteRowsTitle": "Видалити рядки",

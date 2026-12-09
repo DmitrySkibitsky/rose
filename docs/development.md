@@ -99,6 +99,7 @@ the interface scale are saved in `~/.local/share/dev.rosebase.rosebase/rosebase.
 | Ctrl+F5                     | refresh the schema of the current data source |
 | Ctrl+= / Ctrl+- / Ctrl+0    | zoom the interface / reset to 100% |
 | Ctrl+Alt+S                  | settings |
+| Shift+F10, Menu             | the context menu of the selected tree row or grid column |
 | Shift+Enter                 | Value tab of the side panel (in the grid) |
 | Ctrl+C                      | copy the selected cells as TSV (in the grid) |
 

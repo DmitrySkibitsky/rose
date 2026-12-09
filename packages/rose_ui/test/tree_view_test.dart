@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/context_menu.dart';
 import 'package:rose_ui/gliding_scroll.dart';
 import 'package:rose_ui/tree_view.dart';
 
@@ -37,6 +38,7 @@ void main() {
   late String? selected;
   late List<String> selections;
   late List<String> opened;
+  late List<(String, Offset)> menus;
   late StateSetter rebuild;
 
   List<TreeLine> flatten(List<_Item> items, int level) => [
@@ -53,6 +55,7 @@ void main() {
               : open.add(item.label),
         ),
         onOpen: item.openable ? () => opened.add(item.label) : null,
+        onSecondaryTap: (at) => menus.add((item.label, at)),
       ),
       if (open.contains(item.label))
         if (loading.contains(item.label))
@@ -75,11 +78,18 @@ void main() {
     selected = null;
     selections = [];
     opened = [];
+    menus = [];
     tester.view.physicalSize = const Size(400, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        // What the app's keymap binds to the intent.
+        shortcuts: {
+          ...WidgetsApp.defaultShortcuts,
+          const SingleActivator(LogicalKeyboardKey.f10, shift: true):
+              const ShowContextMenuIntent(),
+        },
         home: Scaffold(
           body: Column(
             children: [
@@ -228,6 +238,45 @@ void main() {
       expect(open, {'db'});
       await clickAt(tester, find.byIcon(Icons.expand_more).first, 100);
       expect(open, isEmpty);
+    });
+
+    testWidgets('a row tells a screen reader its label and state', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, initiallyOpen: {'db'});
+      await click(tester, 'schemas');
+      expect(
+        tester.getSemantics(find.text('db')),
+        isSemantics(
+          label: 'db',
+          isButton: true,
+          isExpanded: true,
+          isSelected: false,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.text('schemas')),
+        isSemantics(label: 'schemas', isExpanded: false, isSelected: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets("the menu key opens the selected row's menu under it", (
+      tester,
+    ) async {
+      await pump(tester, initiallyOpen: {'db'});
+      await click(tester, 'views');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      expect(menus, hasLength(1));
+      final (label, at) = menus.single;
+      expect(label, 'views');
+      final row = tester.getRect(find.text('views'));
+      expect(at.dy, closeTo(row.bottom, 8));
+      expect(at.dx, lessThan(row.left));
     });
 
     testWidgets('two clicks far apart only select', (tester) async {

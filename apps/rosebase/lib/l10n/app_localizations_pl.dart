@@ -1008,6 +1008,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get commandZoomResetDescription => 'Pokazuje interfejs w skali 100%.';
 
   @override
+  String get commandShowContextMenuTitle => 'Otwórz menu kontekstowe';
+
+  @override
+  String get commandShowContextMenuDescription =>
+      'Otwiera menu zaznaczonego elementu, tak jak kliknięcie go prawym przyciskiem.';
+
+  @override
   String get commandAddRowTitle => 'Dodaj wiersz';
 
   @override

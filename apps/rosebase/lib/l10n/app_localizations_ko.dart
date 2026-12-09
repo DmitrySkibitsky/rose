@@ -969,6 +969,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commandZoomResetDescription => '인터페이스를 100%로 표시합니다.';
 
   @override
+  String get commandShowContextMenuTitle => '컨텍스트 메뉴 열기';
+
+  @override
+  String get commandShowContextMenuDescription => '선택한 항목의 메뉴를 오른쪽 클릭과 같이 엽니다.';
+
+  @override
   String get commandAddRowTitle => '행 추가';
 
   @override

@@ -1010,6 +1010,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Показує інтерфейс у масштабі 100%.';
 
   @override
+  String get commandShowContextMenuTitle => 'Відкрити контекстне меню';
+
+  @override
+  String get commandShowContextMenuDescription =>
+      'Відкриває меню вибраного елемента, як клацання по ньому правою кнопкою.';
+
+  @override
   String get commandAddRowTitle => 'Додати рядок';
 
   @override

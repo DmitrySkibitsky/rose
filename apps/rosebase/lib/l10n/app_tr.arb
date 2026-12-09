@@ -274,6 +274,8 @@
   "commandZoomOutDescription": "Tüm arayüzü küçültür.",
   "commandZoomResetTitle": "Yakınlaştırmayı sıfırla",
   "commandZoomResetDescription": "Arayüzü %100 ölçekte gösterir.",
+  "commandShowContextMenuTitle": "Bağlam menüsünü aç",
+  "commandShowContextMenuDescription": "Seçili öğenin menüsünü, üzerine sağ tıklamış gibi açar.",
   "commandAddRowTitle": "Satır ekle",
   "commandAddRowDescription": "Düzenlenen tabloya bir satır ekler.",
   "commandDeleteRowsTitle": "Satırları sil",
