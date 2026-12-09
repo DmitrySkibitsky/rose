@@ -192,10 +192,15 @@ class UiFont extends ThemeExtension<UiFont> {
   /// pixels.
   double scale(double height) => (height * size / base).roundToDouble();
 
-  /// The size in [context]'s theme; a theme without one (a test's) has the
-  /// base size.
-  static UiFont of(BuildContext context) =>
-      Theme.of(context).extension<UiFont>() ?? const UiFont(base);
+  /// The size in [context]'s theme, grown by the desktop's text scaling,
+  /// which Flutter applies to every text: rows and fields sized with
+  /// [scale] then grow with their text instead of cutting it. A theme
+  /// without one (a test's) has the base size.
+  static UiFont of(BuildContext context) {
+    final font = Theme.of(context).extension<UiFont>() ?? const UiFont(base);
+    final scaled = MediaQuery.textScalerOf(context).scale(font.size);
+    return scaled == font.size ? font : UiFont(scaled);
+  }
 
   @override
   UiFont copyWith({double? size}) => UiFont(size ?? this.size);

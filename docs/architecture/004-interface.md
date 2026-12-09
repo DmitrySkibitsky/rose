@@ -110,6 +110,12 @@ takes its family as `GridStyle.fontFamily`, which its glyph atlas and column fit
 `FontChoice` is the picker: a button with the family's name in that family, and a list under it
 that narrows as the user types.
 
+The desktop's text scaling (GNOME's *Large Text*, `text-scaling-factor`) reaches Flutter as
+`MediaQuery.textScaler`, which every `Text` applies. Fixed heights of the interface (rows,
+fields, menus) are given for the base size and taken through `UiFont.scale`; `UiFont.of` folds
+the text scaler into the size, so they grow with their text instead of cutting it. The grid
+draws its own text in its own font size and ignores the scaler.
+
 ### Scrolling
 
 A wheel tick glides: the view scrolls by it in a short animation (100 ms, easing out) instead of

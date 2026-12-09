@@ -53,6 +53,27 @@ void main() {
     expect(large.extension<UiFont>()!.scale(24), 36);
   });
 
+  testWidgets("fixed heights grow with the desktop's text scaling", (
+    tester,
+  ) async {
+    late double row;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+        child: Theme(
+          data: appTheme(ColorTheme.nord),
+          child: Builder(
+            builder: (context) {
+              row = UiFont.of(context).scale(24);
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+    expect(row, 36);
+  });
+
   test('the interface text takes the interface family', () {
     const fonts = AppFonts(interface: 'Inter', grid: 'Iosevka');
     final theme = appTheme(ColorTheme.nord, fonts: fonts);
