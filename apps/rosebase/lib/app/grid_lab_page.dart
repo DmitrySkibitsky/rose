@@ -96,7 +96,7 @@ class _GridLabPageState extends State<GridLabPage> {
   bool _showOverlay = true;
   bool _showValue = false;
   SidePanelTab _sideTab = SidePanelTab.record;
-  final GlobalKey<DataGridState> _dataGrid = GlobalKey();
+  final _dataGrid = DataGridController();
 
   void _toggleValue() => setState(() => _showValue = !_showValue);
 
@@ -291,7 +291,7 @@ class _GridLabPageState extends State<GridLabPage> {
                               child: RepaintBoundary(
                                 key: _gridKey,
                                 child: DataGrid(
-                                  key: _dataGrid,
+                                  controller: _dataGrid,
                                   data: table,
                                   textMode: _textMode,
                                   verticalController: _vertical,
@@ -328,7 +328,7 @@ class _GridLabPageState extends State<GridLabPage> {
                             onSelectColumn: (column, {required keyboard}) {
                               final row = _selected?.focus.row;
                               if (row == null) return;
-                              _dataGrid.currentState?.select((
+                              _dataGrid.select((
                                 row: row,
                                 column: column,
                               ), keyboard: keyboard);
