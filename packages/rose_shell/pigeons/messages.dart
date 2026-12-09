@@ -1,0 +1,59 @@
+// What the shell asks of its platform plugin and what the plugin reports.
+// Regenerate with `make pigeon` after a change.
+import 'package:pigeon/pigeon.dart';
+
+@ConfigurePigeon(
+  PigeonOptions(
+    dartOut: 'lib/src/messages.g.dart',
+    gobjectHeaderOut: 'linux/messages.g.h',
+    gobjectSourceOut: 'linux/messages.g.cc',
+    gobjectOptions: GObjectOptions(module: 'RoseShell'),
+    dartPackageName: 'rose_shell',
+  ),
+)
+/// A window's size, position and maximized state, in the desktop's window
+/// coordinates; a field the desktop decides (tiled, maximized) is null.
+class WindowState {
+  int? x;
+  int? y;
+  int? width;
+  int? height;
+  bool? maximized;
+}
+
+/// The desktop's font families; null where it names none.
+class DesktopFonts {
+  String? interface;
+  String? monospace;
+}
+
+class FontFamilyInfo {
+  FontFamilyInfo({required this.name, required this.monospace});
+
+  String name;
+
+  /// Every character is as wide as the others.
+  bool monospace;
+}
+
+@HostApi()
+abstract class WindowApi {
+  /// Applies [saved] before the first frame shows the window, then reports
+  /// every change through [WindowEvents].
+  void restore(WindowState saved);
+
+  /// The window cannot be made smaller than this.
+  void setMinimumSize(int width, int height);
+}
+
+@FlutterApi()
+abstract class WindowEvents {
+  void changed(WindowState state);
+}
+
+@HostApi()
+abstract class FontsApi {
+  DesktopFonts defaults();
+
+  List<FontFamilyInfo> families();
+}

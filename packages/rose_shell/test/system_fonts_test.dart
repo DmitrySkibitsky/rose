@@ -1,26 +1,32 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_shell/src/messages.g.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('rose/system_fonts');
+  const codec = FontsApi.pigeonChannelCodec;
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
-  void answer(Object? Function(MethodCall call) reply) =>
-      messenger.setMockMethodCallHandler(channel, (call) async => reply(call));
+  /// Answers [method] of the runner's FontsApi with [result].
+  void answer(String method, Object? result) =>
+      messenger.setMockDecodedMessageHandler<Object?>(
+        BasicMessageChannel(
+          'dev.flutter.pigeon.rose_shell.FontsApi.$method',
+          codec,
+        ),
+        result == null ? null : (_) async => <Object?>[result],
+      );
 
-  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  tearDown(() {
+    answer('defaults', null);
+    answer('families', null);
+  });
 
   test("the runner's defaults are the desktop's families", () async {
-    answer(
-      (call) => switch (call.method) {
-        'defaults' => {'interface': 'Inter', 'monospace': null},
-        _ => null,
-      },
-    );
+    answer('defaults', DesktopFonts(interface: 'Inter'));
     final fonts = await SystemFonts.load();
     expect((fonts.interface, fonts.monospace), ('Inter', null));
   });
@@ -32,13 +38,11 @@ void main() {
   });
 
   test('the installed families come sorted by name, ignoring case', () async {
-    answer(
-      (call) => [
-        ['ZedMono Nerd Font', true],
-        ['cursor.pcf', false],
-        ['DejaVu Sans', false],
-      ],
-    );
+    answer('families', [
+      FontFamilyInfo(name: 'ZedMono Nerd Font', monospace: true),
+      FontFamilyInfo(name: 'cursor.pcf', monospace: false),
+      FontFamilyInfo(name: 'DejaVu Sans', monospace: false),
+    ]);
     final families = await SystemFonts.families();
     expect(
       [for (final f in families) (f.name, f.monospace)],

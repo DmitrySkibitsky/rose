@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_shell/src/messages.g.dart';
 import 'package:rose_ui/rose_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -68,18 +69,21 @@ void main() {
   testWidgets("the window's minimum size follows the interface scale", (
     tester,
   ) async {
-    const channel = MethodChannel('rose/window');
     final messenger = tester.binding.defaultBinaryMessenger;
-    final sizes = <Object?>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'setMinimumSize') sizes.add(call.arguments);
-      return null;
+    final channel = BasicMessageChannel<Object?>(
+      'dev.flutter.pigeon.rose_shell.WindowApi.setMinimumSize',
+      WindowApi.pigeonChannelCodec,
+    );
+    final sizes = <List<Object?>>[];
+    messenger.setMockDecodedMessageHandler(channel, (message) async {
+      sizes.add(message! as List<Object?>);
+      return <Object?>[];
     });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    Map<String, int> at(double scale) => {
-      'width': (WindowGeometry.minimumSize.width * scale).ceil(),
-      'height': (WindowGeometry.minimumSize.height * scale).ceil(),
-    };
+    addTearDown(() => messenger.setMockDecodedMessageHandler(channel, null));
+    List<int> at(double scale) => [
+      (WindowGeometry.minimumSize.width * scale).ceil(),
+      (WindowGeometry.minimumSize.height * scale).ceil(),
+    ];
 
     db.setSetting('ui_scale', '1.5');
     await pump(tester);

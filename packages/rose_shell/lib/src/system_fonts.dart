@@ -2,22 +2,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rose_ui/rose_ui.dart';
 
+import 'messages.g.dart';
+
 /// The desktop's font families, from the shell's Linux plugin
 /// (`packages/rose_shell/linux/system_fonts.cc`). A family is null where the desktop
 /// does not name one, and on other platforms.
 class const SystemFonts({final String? interface, final String? monospace}) {
-  static const _channel = MethodChannel('rose/system_fonts');
+  static final _api = FontsApi();
 
   /// Asks the runner; none are known where it does not answer (a test).
   static Future<SystemFonts> load() async {
     try {
-      final fonts = await _channel.invokeMapMethod<String, String?>('defaults');
+      final fonts = await _api.defaults();
       return SystemFonts(
-        interface: fonts?['interface'],
-        monospace: fonts?['monospace'],
+        interface: fonts.interface,
+        monospace: fonts.monospace,
       );
-    } on MissingPluginException {
-      return const SystemFonts();
     } on PlatformException {
       return const SystemFonts();
     }
@@ -26,16 +26,15 @@ class const SystemFonts({final String? interface, final String? monospace}) {
   /// Every installed family, sorted by name; none where the runner does
   /// not answer.
   static Future<List<FontFamily>> families() async {
-    final List<List<Object?>>? list;
+    final List<FontFamilyInfo> list;
     try {
-      list = await _channel.invokeListMethod<List<Object?>>('families');
-    } on MissingPluginException {
+      list = await _api.families();
+    } on PlatformException {
       return const [];
     }
     return [
-      for (final family in list ?? const <List<Object?>>[])
-        if (family case [final String name, final bool monospace])
-          FontFamily(name, monospace: monospace),
+      for (final family in list)
+        FontFamily(family.name, monospace: family.monospace),
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 

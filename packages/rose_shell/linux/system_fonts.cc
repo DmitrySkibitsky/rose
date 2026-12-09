@@ -1,11 +1,12 @@
 #include "system_fonts.h"
 
+#include "messages.g.h"
+
 #include <gtk/gtk.h>
 #include <pango/pangocairo.h>
 
 namespace {
 
-constexpr char kChannel[] = "rose/system_fonts";
 constexpr char kInterfaceSchema[] = "org.gnome.desktop.interface";
 
 // The family of a Pango font description such as "ZedMono Nerd Font 15".
@@ -43,65 +44,42 @@ gchar* gtk_font() {
   return family_of(description);
 }
 
-FlValue* string_or_null(gchar* value) {
-  FlValue* result =
-      value != nullptr ? fl_value_new_string(value) : fl_value_new_null();
-  g_free(value);
-  return result;
-}
-
-// {"interface": family?, "monospace": family?}
-FlValue* defaults() {
-  gchar* interface_font = desktop_font("font-name");
+RoseShellFontsApiDefaultsResponse* handle_defaults(gpointer) {
+  g_autofree gchar* interface_font = desktop_font("font-name");
   if (interface_font == nullptr) interface_font = gtk_font();
-  FlValue* result = fl_value_new_map();
-  fl_value_set_string_take(result, "interface", string_or_null(interface_font));
-  fl_value_set_string_take(result, "monospace",
-                           string_or_null(desktop_font("monospace-font-name")));
-  return result;
+  g_autofree gchar* monospace_font = desktop_font("monospace-font-name");
+  g_autoptr(RoseShellDesktopFonts) fonts =
+      rose_shell_desktop_fonts_new(interface_font, monospace_font);
+  return rose_shell_fonts_api_defaults_response_new(fonts);
 }
 
-// [[name, is monospace], ...] of every installed family.
-FlValue* families() {
+// Every installed family, with whether it is monospaced.
+RoseShellFontsApiFamiliesResponse* handle_families(gpointer) {
   PangoFontFamily** list = nullptr;
   int count = 0;
   pango_font_map_list_families(pango_cairo_font_map_get_default(), &list,
                                &count);
-  FlValue* result = fl_value_new_list();
+  g_autoptr(FlValue) families = fl_value_new_list();
   for (int i = 0; i < count; i++) {
-    FlValue* family = fl_value_new_list();
-    fl_value_append_take(family,
-                         fl_value_new_string(pango_font_family_get_name(list[i])));
+    g_autoptr(RoseShellFontFamilyInfo) family = rose_shell_font_family_info_new(
+        pango_font_family_get_name(list[i]),
+        pango_font_family_is_monospace(list[i]));
     fl_value_append_take(
-        family, fl_value_new_bool(pango_font_family_is_monospace(list[i])));
-    fl_value_append_take(result, family);
+        families, fl_value_new_custom_object(rose_shell_font_family_info_type_id,
+                                             G_OBJECT(family)));
   }
   g_free(list);
-  return result;
+  return rose_shell_fonts_api_families_response_new(families);
 }
 
-void handle(FlMethodChannel* channel, FlMethodCall* call, gpointer) {
-  const gchar* method = fl_method_call_get_name(call);
-  g_autoptr(FlMethodResponse) response = nullptr;
-  if (g_strcmp0(method, "defaults") == 0) {
-    response = FL_METHOD_RESPONSE(fl_method_success_response_new(defaults()));
-  } else if (g_strcmp0(method, "families") == 0) {
-    response = FL_METHOD_RESPONSE(fl_method_success_response_new(families()));
-  } else {
-    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
-  }
-  g_autoptr(GError) error = nullptr;
-  if (!fl_method_call_respond(call, response, &error)) {
-    g_warning("Failed to answer %s: %s", method, error->message);
-  }
-}
+constexpr RoseShellFontsApiVTable kFontsApi = {
+    .defaults = handle_defaults,
+    .families = handle_families,
+};
 
 }  // namespace
 
-FlMethodChannel* system_fonts_channel_new(FlBinaryMessenger* messenger) {
-  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
-  FlMethodChannel* channel =
-      fl_method_channel_new(messenger, kChannel, FL_METHOD_CODEC(codec));
-  fl_method_channel_set_method_call_handler(channel, handle, nullptr, nullptr);
-  return channel;
+void system_fonts_register(FlBinaryMessenger* messenger) {
+  rose_shell_fonts_api_set_method_handlers(messenger, nullptr, &kFontsApi,
+                                           nullptr, nullptr);
 }

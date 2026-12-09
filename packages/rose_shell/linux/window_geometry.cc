@@ -1,8 +1,8 @@
 #include "window_geometry.h"
 
-namespace {
+#include "messages.g.h"
 
-constexpr char kChannel[] = "rose/window";
+namespace {
 
 // A drag or a resize sends a configure event per step; the app hears of
 // the geometry once it has rested this long.
@@ -16,7 +16,7 @@ constexpr int kMinVisibleHeight = 50;
 
 struct Tracker {
   GtkWindow* window;  // A weak pointer: null once the window is destroyed.
-  FlMethodChannel* channel;
+  RoseShellWindowEvents* events;
   guint timer;
   // Changes are reported only after the saved geometry was applied, so
   // the default size of the start-up is never saved over it.
@@ -33,26 +33,23 @@ bool placed_by_desktop(GtkWindow* window) {
           GDK_WINDOW_STATE_TILED);
 }
 
-// {"maximized": bool}, with "x", "y", "width" and "height" while the window
+// Whether the window is maximized, with its position and size while it
 // has a size of its own.
 void report(Tracker* tracker) {
   if (tracker->window == nullptr) return;
-  FlValue* args = fl_value_new_map();
-  fl_value_set_string_take(
-      args, "maximized",
-      fl_value_new_bool(gtk_window_is_maximized(tracker->window)));
-  if (!placed_by_desktop(tracker->window)) {
-    int x, y, width, height;
+  gboolean maximized = gtk_window_is_maximized(tracker->window);
+  int x = 0, y = 0, width = 0, height = 0;
+  const bool own = !placed_by_desktop(tracker->window);
+  if (own) {
     gtk_window_get_position(tracker->window, &x, &y);
     gtk_window_get_size(tracker->window, &width, &height);
-    fl_value_set_string_take(args, "x", fl_value_new_int(x));
-    fl_value_set_string_take(args, "y", fl_value_new_int(y));
-    fl_value_set_string_take(args, "width", fl_value_new_int(width));
-    fl_value_set_string_take(args, "height", fl_value_new_int(height));
   }
-  fl_method_channel_invoke_method(tracker->channel, "changed", args, nullptr,
-                                  nullptr, nullptr);
-  fl_value_unref(args);
+  int64_t x64 = x, y64 = y, width64 = width, height64 = height;
+  g_autoptr(RoseShellWindowState) state = rose_shell_window_state_new(
+      own ? &x64 : nullptr, own ? &y64 : nullptr, own ? &width64 : nullptr,
+      own ? &height64 : nullptr, &maximized);
+  rose_shell_window_events_changed(tracker->events, state, nullptr, nullptr,
+                                   nullptr);
 }
 
 gboolean report_now(gpointer data) {
@@ -96,73 +93,50 @@ bool on_a_monitor(GtkWindow* window, const GdkRectangle& rect) {
   return false;
 }
 
-// An int field of [args], or false when it is missing.
-bool int_arg(FlValue* args, const char* key, int* value) {
-  FlValue* field = fl_value_lookup_string(args, key);
-  if (field == nullptr || fl_value_get_type(field) != FL_VALUE_TYPE_INT) {
-    return false;
-  }
-  *value = static_cast<int>(fl_value_get_int(field));
-  return true;
-}
-
-// Takes {"x"?, "y"?, "width"?, "height"?, "maximized"?}; applied before the
-// window is first shown, so the window opens in place.
-void restore(Tracker* tracker, FlValue* args) {
+// Applied before the window is first shown, so the window opens in place.
+RoseShellWindowApiRestoreResponse* handle_restore(RoseShellWindowState* saved,
+                                                  gpointer data) {
+  auto* tracker = static_cast<Tracker*>(data);
   GtkWindow* window = tracker->window;
-  if (window != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_MAP) {
-    int width, height, x, y;
-    if (int_arg(args, "width", &width) && int_arg(args, "height", &height) &&
-        width > 0 && height > 0) {
-      gtk_window_resize(window, width, height);
-      if (int_arg(args, "x", &x) && int_arg(args, "y", &y) &&
-          on_a_monitor(window, {x, y, width, height})) {
-        gtk_window_move(window, x, y);
+  if (window != nullptr) {
+    const int64_t* width = rose_shell_window_state_get_width(saved);
+    const int64_t* height = rose_shell_window_state_get_height(saved);
+    if (width != nullptr && height != nullptr && *width > 0 && *height > 0) {
+      gtk_window_resize(window, *width, *height);
+      const int64_t* x = rose_shell_window_state_get_x(saved);
+      const int64_t* y = rose_shell_window_state_get_y(saved);
+      if (x != nullptr && y != nullptr &&
+          on_a_monitor(window, {static_cast<int>(*x), static_cast<int>(*y),
+                                static_cast<int>(*width),
+                                static_cast<int>(*height)})) {
+        gtk_window_move(window, *x, *y);
       }
     }
-    FlValue* maximized = fl_value_lookup_string(args, "maximized");
-    if (maximized != nullptr &&
-        fl_value_get_type(maximized) == FL_VALUE_TYPE_BOOL &&
-        fl_value_get_bool(maximized)) {
-      gtk_window_maximize(window);
-    }
+    const gboolean* maximized = rose_shell_window_state_get_maximized(saved);
+    if (maximized != nullptr && *maximized) gtk_window_maximize(window);
   }
   tracker->tracking = true;
+  return rose_shell_window_api_restore_response_new();
 }
 
-// Takes {"width", "height"}: the window cannot be made smaller.
-void set_minimum_size(Tracker* tracker, FlValue* args) {
-  int width, height;
-  if (tracker->window == nullptr ||
-      fl_value_get_type(args) != FL_VALUE_TYPE_MAP ||
-      !int_arg(args, "width", &width) || !int_arg(args, "height", &height)) {
-    return;
-  }
-  GdkGeometry hints = {};
-  hints.min_width = width;
-  hints.min_height = height;
-  gtk_window_set_geometry_hints(tracker->window, nullptr, &hints,
-                                GDK_HINT_MIN_SIZE);
-}
-
-void handle(FlMethodChannel*, FlMethodCall* call, gpointer data) {
+// The window cannot be made smaller than this.
+RoseShellWindowApiSetMinimumSizeResponse* handle_set_minimum_size(
+    int64_t width, int64_t height, gpointer data) {
   auto* tracker = static_cast<Tracker*>(data);
-  const gchar* method = fl_method_call_get_name(call);
-  g_autoptr(FlMethodResponse) response = nullptr;
-  if (g_strcmp0(method, "restore") == 0) {
-    restore(tracker, fl_method_call_get_args(call));
-    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
-  } else if (g_strcmp0(method, "setMinimumSize") == 0) {
-    set_minimum_size(tracker, fl_method_call_get_args(call));
-    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
-  } else {
-    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  if (tracker->window != nullptr) {
+    GdkGeometry hints = {};
+    hints.min_width = width;
+    hints.min_height = height;
+    gtk_window_set_geometry_hints(tracker->window, nullptr, &hints,
+                                  GDK_HINT_MIN_SIZE);
   }
-  g_autoptr(GError) error = nullptr;
-  if (!fl_method_call_respond(call, response, &error)) {
-    g_warning("Failed to answer %s: %s", method, error->message);
-  }
+  return rose_shell_window_api_set_minimum_size_response_new();
 }
+
+constexpr RoseShellWindowApiVTable kWindowApi = {
+    .restore = handle_restore,
+    .set_minimum_size = handle_set_minimum_size,
+};
 
 void free_tracker(gpointer data) {
   auto* tracker = static_cast<Tracker*>(data);
@@ -172,26 +146,23 @@ void free_tracker(gpointer data) {
     g_object_remove_weak_pointer(G_OBJECT(tracker->window),
                                  reinterpret_cast<gpointer*>(&tracker->window));
   }
+  g_clear_object(&tracker->events);
   g_free(tracker);
 }
 
 }  // namespace
 
-FlMethodChannel* window_geometry_channel_new(FlBinaryMessenger* messenger,
-                                             GtkWindow* window) {
-  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
-  FlMethodChannel* channel =
-      fl_method_channel_new(messenger, kChannel, FL_METHOD_CODEC(codec));
+void window_geometry_register(FlBinaryMessenger* messenger,
+                              GtkWindow* window) {
   auto* tracker = g_new0(Tracker, 1);
   tracker->window = window;
-  tracker->channel = channel;
+  tracker->events = rose_shell_window_events_new(messenger, nullptr);
   g_object_add_weak_pointer(G_OBJECT(window),
                             reinterpret_cast<gpointer*>(&tracker->window));
   g_signal_connect(window, "configure-event", G_CALLBACK(on_change), tracker);
   g_signal_connect(window, "window-state-event", G_CALLBACK(on_change),
                    tracker);
   g_signal_connect(window, "delete-event", G_CALLBACK(on_delete), tracker);
-  fl_method_channel_set_method_call_handler(channel, handle, tracker,
-                                            free_tracker);
-  return channel;
+  rose_shell_window_api_set_method_handlers(messenger, nullptr, &kWindowApi,
+                                            tracker, free_tracker);
 }

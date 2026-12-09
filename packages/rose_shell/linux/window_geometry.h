@@ -8,7 +8,8 @@
 // maximized state the app saved, then reports every change of them, and
 // keeps the window from getting smaller than the app asks. The
 // returned channel must stay referenced while the view lives.
-FlMethodChannel* window_geometry_channel_new(FlBinaryMessenger* messenger,
-                                             GtkWindow* window);
+// Answers the shell's WindowApi for [window] and reports its changes
+// through WindowEvents (pigeons/messages.dart).
+void window_geometry_register(FlBinaryMessenger* messenger, GtkWindow* window);
 
 #endif  // ROSE_SHELL_WINDOW_GEOMETRY_H_
