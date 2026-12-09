@@ -5,11 +5,17 @@ import 'column_vector.dart';
 import 'columnar_table.dart';
 import 'table_data.dart';
 
-const _null = 0;
-const _int = 1;
-const _double = 2;
-const _text = 3;
-const _blob = 4;
+/// The type of one collected value; a column keeps its values' indexes in
+/// a byte list and the set of types seen as bits.
+enum _Value {
+  none,
+  integer,
+  real,
+  text,
+  blob;
+
+  int get bit => 1 << index;
+}
 
 /// Collects the values of one result column, of any dynamic type, and
 /// turns them into the most specific [ColumnVector]: integers stay
@@ -25,30 +31,30 @@ class DynamicColumnBuilder {
 
   int get length => _count;
 
-  void addNull() => _add(_null);
+  void addNull() => _add(_Value.none);
 
   void addInt(int value) {
     _grow();
     _ints[_count] = value;
-    _add(_int);
+    _add(_Value.integer);
   }
 
   void addDouble(double value) {
     _grow();
     _doubles[_count] = value;
-    _add(_double);
+    _add(_Value.real);
   }
 
   void addText(String value) {
     _grow();
     _bytes.add(utf8.encode(value));
-    _push(_text);
+    _push(_Value.text);
   }
 
   void addBlob(List<int> value) {
     _grow();
     _bytes.add(value);
-    _push(_blob);
+    _push(_Value.blob);
   }
 
   /// For copying a value straight from a native buffer: write [size] bytes
@@ -63,23 +69,23 @@ class DynamicColumnBuilder {
 
   void commitText(int size) {
     _bytes.commit(size);
-    _push(_text);
+    _push(_Value.text);
   }
 
   void commitBlob(int size) {
     _bytes.commit(size);
-    _push(_blob);
+    _push(_Value.blob);
   }
 
-  void _add(int type) {
+  void _add(_Value type) {
     _grow();
     _bytes.addEmpty();
     _push(type);
   }
 
-  void _push(int type) {
-    _types[_count++] = type;
-    _seen |= 1 << type;
+  void _push(_Value type) {
+    _types[_count++] = type.index;
+    _seen |= type.bit;
   }
 
   void _grow() {
@@ -90,21 +96,21 @@ class DynamicColumnBuilder {
     _doubles = Float64List(capacity)..setAll(0, _doubles);
   }
 
-  bool _only(int types) => _seen & ~(1 << _null) & ~types == 0;
+  bool _only(int types) => _seen & ~_Value.none.bit & ~types == 0;
 
   /// The column's kind and values.
   (ColumnKind, ColumnVector) build() {
-    final hasNulls = _seen & (1 << _null) != 0;
+    final hasNulls = _seen & _Value.none.bit != 0;
     NullMask? nulls;
     if (hasNulls) {
       nulls = NullMask(_count);
       for (var i = 0; i < _count; i++) {
-        if (_types[i] == _null) nulls.setNull(i);
+        if (_types[i] == _Value.none.index) nulls.setNull(i);
       }
     }
-    final valueTypes = _seen & ~(1 << _null);
+    final valueTypes = _seen & ~_Value.none.bit;
 
-    if (valueTypes == 1 << _int) {
+    if (valueTypes == _Value.integer.bit) {
       return (
         ColumnKind.integer,
         IntVector(
@@ -113,17 +119,19 @@ class DynamicColumnBuilder {
         ),
       );
     }
-    if (valueTypes != 0 && _only(1 << _int | 1 << _double)) {
+    if (valueTypes != 0 && _only(_Value.integer.bit | _Value.real.bit)) {
       final values = Float64List(_count);
       for (var i = 0; i < _count; i++) {
-        values[i] = _types[i] == _int ? _ints[i].toDouble() : _doubles[i];
+        values[i] = _types[i] == _Value.integer.index
+            ? _ints[i].toDouble()
+            : _doubles[i];
       }
       return (ColumnKind.real, RealVector(values, nulls));
     }
-    if (valueTypes == 0 || valueTypes == 1 << _text) {
+    if (valueTypes == 0 || valueTypes == _Value.text.bit) {
       return (ColumnKind.text, _bytes.buildText(nulls));
     }
-    if (valueTypes == 1 << _blob) {
+    if (valueTypes == _Value.blob.bit) {
       return (ColumnKind.blob, _bytes.buildBlob(nulls));
     }
 
@@ -131,16 +139,16 @@ class DynamicColumnBuilder {
     final text = BytesVectorBuilder();
     final source = _bytes.buildBlob();
     for (var i = 0; i < _count; i++) {
-      switch (_types[i]) {
-        case _null:
+      switch (_Value.values[_types[i]]) {
+        case _Value.none:
           text.addEmpty();
-        case _int:
+        case _Value.integer:
           text.add(utf8.encode(_ints[i].toString()));
-        case _double:
+        case _Value.real:
           text.add(utf8.encode(_doubles[i].toString()));
-        case _text:
+        case _Value.text:
           text.add(source.valueBytes(i));
-        case _blob:
+        case _Value.blob:
           text.add(utf8.encode(blobPreview(source.valueBytes(i))));
       }
     }
