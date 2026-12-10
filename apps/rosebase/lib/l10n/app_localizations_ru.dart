@@ -1891,4 +1891,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionAllowChanges => 'Разрешить изменения';
+
+  @override
+  String get actionColour => 'Цвет';
+
+  @override
+  String get colourNone => 'Нет';
+
+  @override
+  String get colourRed => 'Красный';
+
+  @override
+  String get colourOrange => 'Оранжевый';
+
+  @override
+  String get colourYellow => 'Жёлтый';
+
+  @override
+  String get colourGreen => 'Зелёный';
+
+  @override
+  String get colourTeal => 'Бирюзовый';
+
+  @override
+  String get colourBlue => 'Синий';
+
+  @override
+  String get colourPurple => 'Фиолетовый';
+
+  @override
+  String get colourPink => 'Розовый';
+
+  @override
+  String get colourGrey => 'Серый';
 }

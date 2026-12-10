@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "データソースは読み取り専用です。ここでは行の変更やインポートはできません。",
   "readOnlyStructure": "データソースは読み取り専用です。変更を準備してコンソールで開くことはできますが、ここでは実行できません。",
   "actionMakeReadOnly": "読み取り専用にする",
-  "actionAllowChanges": "変更を許可"
+  "actionAllowChanges": "変更を許可",
+  "actionColour": "色",
+  "colourNone": "なし",
+  "colourRed": "赤",
+  "colourOrange": "オレンジ",
+  "colourYellow": "黄",
+  "colourGreen": "緑",
+  "colourTeal": "青緑",
+  "colourBlue": "青",
+  "colourPurple": "紫",
+  "colourPink": "ピンク",
+  "colourGrey": "灰"
 }

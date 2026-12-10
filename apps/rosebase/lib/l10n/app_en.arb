@@ -1755,5 +1755,22 @@
   "actionAllowChanges": "Allow changes",
   "@actionAllowChanges": {
     "description": "Menu item that turns a data source's read-only mode off."
-  }
+  },
+  "actionColour": "Colour",
+  "@actionColour": {
+    "description": "Submenu of a data source: the colour it is marked with in the tree, on its tabs and in its consoles."
+  },
+  "colourNone": "None",
+  "@colourNone": {
+    "description": "No colour for a data source."
+  },
+  "colourRed": "Red",
+  "colourOrange": "Orange",
+  "colourYellow": "Yellow",
+  "colourGreen": "Green",
+  "colourTeal": "Teal",
+  "colourBlue": "Blue",
+  "colourPurple": "Purple",
+  "colourPink": "Pink",
+  "colourGrey": "Grey"
 }

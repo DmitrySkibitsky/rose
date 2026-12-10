@@ -97,6 +97,21 @@ enum SslMode(final String label) {
   verifyFull('verify-full'),
 }
 
+/// A colour a data source is marked with in the tree, on its tabs and in
+/// its consoles, chosen by the user; the interface picks the shade for
+/// the theme.
+enum SourceColor() {
+  red,
+  orange,
+  yellow,
+  green,
+  teal,
+  blue,
+  purple,
+  pink,
+  grey,
+}
+
 /// A data source's id, `<driver's prefix>:<rest>` (`DriverKind.idPrefix`):
 /// a type of its own, so that a tab's id cannot pass for one. It reads as
 /// the text it is stored as.
@@ -132,6 +147,9 @@ class const ConnectionProfile({
   /// mode back with SQL; only the user's rights stop that
   /// (`docs/architecture/005-editing.md#read-only-data-sources`).
   final bool readOnly = false,
+
+  /// What it is marked with; null for no colour.
+  final SourceColor? color,
 
   /// Schemas the tree shows besides [defaultSchema], chosen by the user.
   /// Null until a choice is made: then the tree shows only [defaultSchema]
@@ -208,6 +226,7 @@ class const ConnectionProfile({
     List<String>? Function()? shownSchemas,
     SshSettings? Function()? ssh,
     bool? readOnly,
+    SourceColor? Function()? color,
   }) => ConnectionProfile(
     id: id,
     name: name ?? this.name,
@@ -222,6 +241,7 @@ class const ConnectionProfile({
     shownSchemas: shownSchemas == null ? this.shownSchemas : shownSchemas(),
     ssh: ssh == null ? this.ssh : ssh(),
     readOnly: readOnly ?? this.readOnly,
+    color: color == null ? this.color : color(),
     lastUsed: lastUsed ?? this.lastUsed,
   );
 
@@ -241,6 +261,7 @@ class const ConnectionProfile({
       _sameList(other.shownSchemas, shownSchemas) &&
       other.ssh == ssh &&
       other.readOnly == readOnly &&
+      other.color == color &&
       other.lastUsed == lastUsed;
 
   @override
@@ -258,6 +279,7 @@ class const ConnectionProfile({
     shownSchemas == null ? null : Object.hashAll(shownSchemas!),
     ssh,
     readOnly,
+    color,
     lastUsed,
   );
 

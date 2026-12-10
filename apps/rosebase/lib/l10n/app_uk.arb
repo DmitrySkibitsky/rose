@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "Джерело даних лише для читання: його рядки тут не можна змінювати чи імпортувати.",
   "readOnlyStructure": "Джерело даних лише для читання: зміни можна підготувати й відкрити в консолі, але не виконати тут.",
   "actionMakeReadOnly": "Зробити лише для читання",
-  "actionAllowChanges": "Дозволити зміни"
+  "actionAllowChanges": "Дозволити зміни",
+  "actionColour": "Колір",
+  "colourNone": "Немає",
+  "colourRed": "Червоний",
+  "colourOrange": "Помаранчевий",
+  "colourYellow": "Жовтий",
+  "colourGreen": "Зелений",
+  "colourTeal": "Бірюзовий",
+  "colourBlue": "Синій",
+  "colourPurple": "Фіолетовий",
+  "colourPink": "Рожевий",
+  "colourGrey": "Сірий"
 }

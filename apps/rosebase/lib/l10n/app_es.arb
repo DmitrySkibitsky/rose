@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "La fuente de datos es de solo lectura: aquí no se pueden cambiar ni importar sus filas.",
   "readOnlyStructure": "La fuente de datos es de solo lectura: los cambios se pueden preparar y abrir en una consola, pero no ejecutar aquí.",
   "actionMakeReadOnly": "Hacer de solo lectura",
-  "actionAllowChanges": "Permitir cambios"
+  "actionAllowChanges": "Permitir cambios",
+  "actionColour": "Color",
+  "colourNone": "Ninguno",
+  "colourRed": "Rojo",
+  "colourOrange": "Naranja",
+  "colourYellow": "Amarillo",
+  "colourGreen": "Verde",
+  "colourTeal": "Verde azulado",
+  "colourBlue": "Azul",
+  "colourPurple": "Morado",
+  "colourPink": "Rosa",
+  "colourGrey": "Gris"
 }

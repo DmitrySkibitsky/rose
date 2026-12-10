@@ -1882,4 +1882,37 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get actionAllowChanges => 'Consenti modifiche';
+
+  @override
+  String get actionColour => 'Colore';
+
+  @override
+  String get colourNone => 'Nessuno';
+
+  @override
+  String get colourRed => 'Rosso';
+
+  @override
+  String get colourOrange => 'Arancione';
+
+  @override
+  String get colourYellow => 'Giallo';
+
+  @override
+  String get colourGreen => 'Verde';
+
+  @override
+  String get colourTeal => 'Verde acqua';
+
+  @override
+  String get colourBlue => 'Blu';
+
+  @override
+  String get colourPurple => 'Viola';
+
+  @override
+  String get colourPink => 'Rosa';
+
+  @override
+  String get colourGrey => 'Grigio';
 }

@@ -1886,4 +1886,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get actionAllowChanges => 'Änderungen erlauben';
+
+  @override
+  String get actionColour => 'Farbe';
+
+  @override
+  String get colourNone => 'Keine';
+
+  @override
+  String get colourRed => 'Rot';
+
+  @override
+  String get colourOrange => 'Orange';
+
+  @override
+  String get colourYellow => 'Gelb';
+
+  @override
+  String get colourGreen => 'Grün';
+
+  @override
+  String get colourTeal => 'Petrol';
+
+  @override
+  String get colourBlue => 'Blau';
+
+  @override
+  String get colourPurple => 'Lila';
+
+  @override
+  String get colourPink => 'Rosa';
+
+  @override
+  String get colourGrey => 'Grau';
 }

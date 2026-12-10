@@ -9,6 +9,7 @@ import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 import '../core/table_export.dart';
+import '../features/explorer/source_color.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../features/results/export_result.dart';
@@ -18,6 +19,7 @@ import '../grid/move_flash.dart';
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
+import '../state/profiles.dart';
 import '../state/query_tab.dart';
 import '../state/schema_providers.dart';
 import '../state/workspace.dart';
@@ -1165,6 +1167,12 @@ class const _TabTile({
       workspaceProvider.select((w) => w.isPinned(tab.id)),
     );
     final title = tabTitle(context, ref, tab);
+    final mark = switch (tab) {
+      ConnectionTab(:final profile) => ref.watch(
+        profileColorProvider(profile.id),
+      ),
+      SettingsTab() => null,
+    };
     final text = Text.rich(
       highlightMatches(
         title,
@@ -1208,7 +1216,15 @@ class const _TabTile({
           padding: const EdgeInsets.all(_gap),
           child: _TabFlash(
             tabId: tab.id,
-            color: active ? colors.chosenItem : Colors.transparent,
+            color: switch ((active, mark)) {
+              (true, null) => colors.chosenItem,
+              (true, final mark?) => Color.alphaBlend(
+                colors.chosenItem,
+                sourceWash(context, mark),
+              ),
+              (false, final mark?) => sourceWash(context, mark),
+              (false, null) => Colors.transparent,
+            },
             shape: shape,
             child: InkWell(
               customBorder: shape,
@@ -1238,7 +1254,9 @@ class const _TabTile({
                         SettingsTab() => Icons.settings_outlined,
                       },
                       size: 15,
-                      color: colors.onSurfaceVariant,
+                      color: mark == null
+                          ? colors.onSurfaceVariant
+                          : sourceColor(context, mark),
                     ),
                     const SizedBox(width: 6),
                     label,

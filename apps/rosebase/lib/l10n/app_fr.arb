@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "La source de données est en lecture seule : ses lignes ne peuvent pas être modifiées ni importées ici.",
   "readOnlyStructure": "La source de données est en lecture seule : les modifications peuvent être préparées et ouvertes dans une console, mais pas exécutées ici.",
   "actionMakeReadOnly": "Passer en lecture seule",
-  "actionAllowChanges": "Autoriser les modifications"
+  "actionAllowChanges": "Autoriser les modifications",
+  "actionColour": "Couleur",
+  "colourNone": "Aucune",
+  "colourRed": "Rouge",
+  "colourOrange": "Orange",
+  "colourYellow": "Jaune",
+  "colourGreen": "Vert",
+  "colourTeal": "Bleu canard",
+  "colourBlue": "Bleu",
+  "colourPurple": "Violet",
+  "colourPink": "Rose",
+  "colourGrey": "Gris"
 }

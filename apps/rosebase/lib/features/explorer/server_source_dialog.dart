@@ -152,6 +152,7 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
             )
           : null,
       readOnly: _readOnly,
+      color: widget.existing?.color,
       shownSchemas: widget.existing?.shownSchemas,
       lastUsed: widget.existing?.lastUsed,
     );

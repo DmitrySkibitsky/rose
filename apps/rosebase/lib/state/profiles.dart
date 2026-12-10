@@ -35,6 +35,15 @@ final profileReadOnlyProvider = Provider.family<bool, ProfileId>(
   ),
 );
 
+/// The colour a data source is marked with, as saved now.
+final profileColorProvider = Provider.family<SourceColor?, ProfileId>(
+  (ref, id) => ref.watch(
+    profilesProvider.select(
+      (profiles) => profiles.where((p) => p.id == id).firstOrNull?.color,
+    ),
+  ),
+);
+
 /// Saved data sources, the most recently used first.
 final profilesProvider =
     NotifierProvider<ProfilesNotifier, List<ConnectionProfile>>(
@@ -78,6 +87,14 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
     final profile = state.where((p) => p.id == id).firstOrNull;
     if (profile == null) return;
     _db.saveProfile(profile.copyWith(readOnly: readOnly));
+    state = _db.profiles();
+  }
+
+  /// Marks [id] with [color], or with none.
+  void setColor(String id, SourceColor? color) {
+    final profile = state.where((p) => p.id == id).firstOrNull;
+    if (profile == null) return;
+    _db.saveProfile(profile.copyWith(color: () => color));
     state = _db.profiles();
   }
 

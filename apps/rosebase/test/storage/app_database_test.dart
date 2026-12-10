@@ -114,6 +114,7 @@ void main() {
           keyPath: '~/.ssh/id_ed25519',
         ),
         readOnly: true,
+        color: () => SourceColor.teal,
       );
       db.saveProfile(tunnelled);
       expect(db.profiles().firstWhere((p) => p.id == 'pg:1'), tunnelled);
