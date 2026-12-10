@@ -22,6 +22,7 @@ Future<void> main(List<String> args) async {
   // Known before the first frame, so the text does not change font after it.
   final systemFonts = await SystemFonts.load();
   final appVersion = await AppVersion.load();
+  startLogging(app: 'rosebase', version: appVersion, supportDir: dataDir);
   // The lab and the benchmarks keep the default window, so their reports
   // compare.
   if (!gridLabRequested && !editorBenchRequested) {

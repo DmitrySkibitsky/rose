@@ -11,6 +11,7 @@ decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Paths under `lib/`, `
 - [Editing data](005-editing.md): Editing data, Editing structure
 - [App family](006-app-family.md): Repository, Packages, What an app adds, Commands, settings and
   storage across packages, Migration
+- [Diagnostics](007-diagnostics.md): Logs
 
 ## UI/UX reference: DataGrip
 
@@ -29,12 +30,13 @@ features (UI)  ──►  state (Riverpod)  ──►  drivers  ──►  core
 ```
 
 Dependencies point one way only. Every layer may also import `rose_ui`, the family's shared
-look ([App family](006-app-family.md)), except `core` and `drivers`.
+look ([App family](006-app-family.md)), except `core` and `drivers`; every layer but `core`
+writes to the log through `rose_log`, which has no Flutter ([Diagnostics](007-diagnostics.md)).
 
 | Layer      | Contents                                                        | May import |
 |------------|-----------------------------------------------------------------|------------|
 | `core`     | `TableData`, column vectors, value types, result chunks         | Dart only |
-| `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL and MariaDB drivers | `core`, Dart only |
+| `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL and MariaDB drivers | `core`, `rose_log`, Dart only |
 | `l10n`     | the interface's strings, generated from the ARB files            | Flutter |
 | `grid`     | the data grid render object and its text rendering               | `core`, `l10n`, Flutter |
 | `state`    | Riverpod providers and notifiers                                 | `core`, `drivers` |

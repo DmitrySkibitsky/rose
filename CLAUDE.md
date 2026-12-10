@@ -87,6 +87,10 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Uncached text is built within `RenderDataGrid.textBudgetMicros` per frame; the rest is
   deferred and repainted from a post-frame callback. Widget tests must `pumpAndSettle` before
   asserting on painted cells.
+- The log (`packages/rose_log`, `docs/architecture/007-diagnostics.md`) holds no user data by
+  construction: a `Log` call's message is a string literal (`log_rule_test.dart`), what varies
+  goes into `LogValue` fields (numbers, flags, enum names, durations), and an error is logged as
+  its type and stack, never its text. Workers get the log through `WorkerConnection.spawn`.
 - Result sets are columnar typed arrays (`lib/core/`). Chunks cross isolates through
   `encodeChunk`/`decodeChunk` (`TransferableTypedData`); never send a `ColumnarTable` through a
   port directly, the receiving UI isolate would copy every list and string.

@@ -48,12 +48,18 @@ void main() {
     'packages/rose_ui/lib',
   );
 
+  final log = p.join(
+    Directory.current.parent.parent.path,
+    'packages/rose_log/lib',
+  );
+
   bool inLayer(String target, List<String> layers) =>
       layers.any((layer) => target.startsWith('$layer/'));
 
   test('the rules read the sources', () {
     expect(_importsUnder(app, 'grid'), isNotEmpty);
     expect(_importsUnder(ui, '.'), isNotEmpty);
+    expect(_importsUnder(log, '.'), isNotEmpty);
   });
 
   test('core imports no Flutter', () {
@@ -98,6 +104,16 @@ void main() {
       _violations(
         _importsUnder(app, 'state'),
         (t) => inLayer(t, ['features', 'app']),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('the log imports no Flutter, so that every isolate can write it', () {
+    expect(
+      _violations(
+        _importsUnder(log, '.'),
+        (t) => t.startsWith('package:') && !t.startsWith('package:path/'),
       ),
       isEmpty,
     );

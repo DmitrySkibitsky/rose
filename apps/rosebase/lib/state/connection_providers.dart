@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:postgres/postgres.dart' as pg;
+import 'package:rose_log/rose_log.dart';
 
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
@@ -32,6 +33,31 @@ Future<DatabaseConnection> openConnection(
   required SecretStore secrets,
   String? password,
 }) async {
+  final watch = Stopwatch()..start();
+  final driver = LogValue.name(profile.driver);
+  try {
+    final connection = await _open(profile, secrets, password);
+    Log.info('connected', {
+      'driver': driver,
+      'took': LogValue.duration(watch.elapsed),
+    });
+    return connection;
+  } on Exception catch (e, stack) {
+    Log.warning(
+      'connection failed',
+      error: e,
+      stack: stack,
+      fields: {'driver': driver, 'took': LogValue.duration(watch.elapsed)},
+    );
+    rethrow;
+  }
+}
+
+Future<DatabaseConnection> _open(
+  ConnectionProfile profile,
+  SecretStore secrets,
+  String? password,
+) async {
   switch (profile.driver) {
     case .sqlite:
       return SqliteConnection.open(profile.path!);
