@@ -79,7 +79,9 @@ its level, and the view adds what every tree shares. The open nodes stick over t
 list while their rows scroll away, a search field over it shows only the matching rows with the
 nodes they are in, typing into the tree searches it, and the arrows walk it. The database tree
 puts each data source in a card of its own; a structure tab's tree lies in the card it shares
-with the item's properties.
+with the item's properties. A tree whose owner passes `onMoveRoot` lets its roots be dragged
+among each other, card and all: a line shows where the root goes, the list scrolls near its
+edges, and a drag starts only past a few pixels, so a shaky click still selects.
 
 The interface font size and the data views' font size are separate settings, each typed into a
 `NumberBox` and kept within the same bounds. The interface size scales the theme's text styles

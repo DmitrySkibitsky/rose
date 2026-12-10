@@ -7,7 +7,7 @@ import 'package:rosebase/drivers/ssh/ssh_settings.dart';
 import 'package:rosebase/storage/app_database.dart';
 
 void main() {
-  test('profiles are saved, updated and ordered by last use', () {
+  test('profiles are saved, updated and kept in the order given', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     final a = ConnectionProfile.sqliteFile('/data/a.sqlite');
@@ -19,21 +19,50 @@ void main() {
       ..saveProfile(a)
       ..saveProfile(b)
       ..saveProfile(c);
-    expect(db.profiles().map((p) => p.name), [
-      'c.sqlite',
-      'b.sqlite',
-      'a.sqlite',
-    ]);
+    List<String> names() => [for (final p in db.profiles()) p.name];
+    expect(names(), ['a.sqlite', 'b.sqlite', 'c.sqlite'], reason: 'new last');
 
+    // Using or editing one does not move it.
     db.saveProfile(a.copyWith(name: 'Archive', lastUsed: DateTime(2026, 2)));
     expect(
       db.profiles().first,
       a.copyWith(name: 'Archive', lastUsed: DateTime(2026, 2)),
     );
-    expect(db.profiles(), hasLength(3));
 
-    db.deleteProfile(b.id);
-    expect(db.profiles().map((p) => p.id), [a.id, c.id]);
+    db.moveProfile(c.id, 0);
+    expect(names(), ['c.sqlite', 'Archive', 'b.sqlite']);
+    db.moveProfile(c.id, 2);
+    expect(names(), ['Archive', 'b.sqlite', 'c.sqlite']);
+    db.moveProfile(b.id, 99);
+    expect(names(), ['Archive', 'c.sqlite', 'b.sqlite']);
+
+    db.deleteProfile(c.id);
+    expect(db.profiles().map((p) => p.id), [a.id, b.id]);
+  });
+
+  test('profiles saved before an order was kept start most recent '
+      'first', () {
+    final dir = Directory.systemTemp.createTempSync('rosebase_order');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/app.sqlite';
+    sqlite3.open(path)
+      ..execute('''
+        CREATE TABLE profiles(id TEXT PRIMARY KEY, name TEXT NOT NULL,
+          driver TEXT NOT NULL, path TEXT, last_used INTEGER);
+        CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        INSERT INTO profiles VALUES
+          ('sqlite:/a', 'a', 'sqlite', '/a', 1),
+          ('sqlite:/b', 'b', 'sqlite', '/b', 3),
+          ('sqlite:/c', 'c', 'sqlite', '/c', NULL),
+          ('sqlite:/d', 'd', 'sqlite', '/d', 2);
+        PRAGMA user_version = 1;
+      ''')
+      ..close();
+    final db = AppDatabase.open(path);
+    addTearDown(db.close);
+    expect(db.profiles().map((p) => p.name), ['b', 'd', 'a', 'c']);
+    db.saveProfile(ConnectionProfile.sqliteFile('/e.sqlite'));
+    expect(db.profiles().last.name, 'e.sqlite');
   });
 
   test('settings are strings by key', () {

@@ -157,18 +157,31 @@ class AppDatabase._(super.database) extends ShellDatabase {
     ''',
     'ALTER TABLE profiles ADD COLUMN read_only INTEGER NOT NULL DEFAULT 0;',
     'ALTER TABLE profiles ADD COLUMN color TEXT;',
+    // The order the user gives the data sources, from the one they had:
+    // the most recently used first.
+    '''
+    ALTER TABLE profiles ADD COLUMN position INTEGER;
+    UPDATE profiles SET position = (
+      SELECT ordered.n FROM (
+        SELECT id, ROW_NUMBER() OVER (
+          ORDER BY last_used IS NULL, last_used DESC, name
+        ) AS n FROM profiles
+      ) AS ordered WHERE ordered.id = profiles.id
+    );
+    ''',
   ];
 
   /// Entries kept per profile; older ones are dropped.
   static const historyLimit = 1000;
 
-  /// Saved profiles, the most recently used first.
+  /// Saved profiles, in the order the user gave them ([moveProfile]); a new
+  /// one comes last.
   List<ConnectionProfile> profiles() => [
     for (final row in _db.select(
       'SELECT id, name, driver, path, last_used, host, port, database_name, '
       'username, ssl_mode, search_path, shown_schemas, ssh_host, ssh_port, '
       'ssh_user, ssh_auth, ssh_key_path, read_only, color FROM profiles '
-      'ORDER BY last_used IS NULL, last_used DESC, name',
+      'ORDER BY position, name',
     ))
       ConnectionProfile(
         id: ProfileId(row['id'] as String),
@@ -210,8 +223,10 @@ class AppDatabase._(super.database) extends ShellDatabase {
     _db.execute(
       'INSERT INTO profiles(id, name, driver, path, last_used, host, port, '
       'database_name, username, ssl_mode, search_path, shown_schemas, '
-      'ssh_host, ssh_port, ssh_user, ssh_auth, ssh_key_path, read_only, color) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'ssh_host, ssh_port, ssh_user, ssh_auth, ssh_key_path, read_only, color, '
+      'position) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '
+      '(SELECT COALESCE(MAX(position), 0) + 1 FROM profiles)) '
       'ON CONFLICT(id) DO UPDATE SET name = excluded.name, '
       'driver = excluded.driver, path = excluded.path, '
       'last_used = excluded.last_used, host = excluded.host, '
@@ -274,6 +289,31 @@ class AppDatabase._(super.database) extends ShellDatabase {
     'DELETE FROM ssh_host_keys WHERE host = ? AND port = ?',
     [host, port],
   );
+
+  /// Moves profile [id] to [index] in the order of [profiles].
+  void moveProfile(String id, int index) {
+    final ids = [
+      for (final row in _db.select(
+        'SELECT id FROM profiles ORDER BY position, name',
+      ))
+        row['id'] as String,
+    ];
+    if (!ids.remove(id)) return;
+    ids.insert(index.clamp(0, ids.length), id);
+    _db.execute('BEGIN');
+    try {
+      for (final (i, id) in ids.indexed) {
+        _db.execute('UPDATE profiles SET position = ? WHERE id = ?', [
+          i + 1,
+          id,
+        ]);
+      }
+      _db.execute('COMMIT');
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
 
   /// Removes the profile and its query history.
   void deleteProfile(String id) {

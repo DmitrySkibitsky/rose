@@ -307,6 +307,71 @@ void main() {
     });
   });
 
+  group('data source order', () {
+    Finder inTree(String label) => find.descendant(
+      of: find.byType(ExplorerPanel),
+      matching: find.text(label),
+    );
+
+    testDesktop('a data source is dragged to another place in the tree', (
+      tester,
+    ) async {
+      for (final name in ['a', 'b', 'c']) {
+        db.saveProfile(ConnectionProfile.sqliteFile('/data/$name.sqlite'));
+      }
+      await pumpApp(tester, database: null);
+      List<String> order() => [for (final p in db.profiles()) p.name];
+
+      // A click that shakes a little moves nothing.
+      final shaken = await tester.startGesture(
+        tester.getCenter(inTree('a.sqlite')),
+      );
+      // Dragged, its row would fade under the copy that follows the pointer.
+      final faded = find.byWidgetPredicate(
+        (w) => w is Opacity && w.opacity < 1,
+      );
+      await tester.pump();
+      expect(faded, findsNothing, reason: 'a press is no drag');
+      await shaken.moveBy(const Offset(0, 3));
+      await tester.pump();
+      expect(faded, findsNothing, reason: 'nor a shaky one');
+      await shaken.up();
+      await tester.pumpAndSettle();
+      expect(order(), ['a.sqlite', 'b.sqlite', 'c.sqlite']);
+
+      final drag = await tester.startGesture(
+        tester.getCenter(inTree('a.sqlite')),
+      );
+      await drag.moveBy(const Offset(0, 10));
+      await tester.pump();
+      expect(faded, findsOneWidget);
+      await drag.moveTo(
+        tester.getCenter(inTree('c.sqlite')) + const Offset(0, 20),
+      );
+      await tester.pump();
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(order(), ['b.sqlite', 'c.sqlite', 'a.sqlite']);
+      expect(
+        tester.getTopLeft(inTree('a.sqlite')).dy,
+        greaterThan(tester.getTopLeft(inTree('c.sqlite')).dy),
+      );
+
+      final up = await tester.startGesture(
+        tester.getCenter(inTree('c.sqlite')),
+      );
+      await up.moveBy(const Offset(0, -10));
+      await tester.pump();
+      await up.moveTo(
+        tester.getCenter(inTree('b.sqlite')) - const Offset(0, 20),
+      );
+      await tester.pump();
+      await up.up();
+      await tester.pumpAndSettle();
+      expect(order(), ['c.sqlite', 'b.sqlite', 'a.sqlite']);
+    });
+  });
+
   group('data source colours', () {
     Finder inTree(String label) => find.descendant(
       of: find.byType(ExplorerPanel),

@@ -106,6 +106,11 @@ port, user and options); each query tab opens its own connection to one profile,
 tabs on different servers run in parallel. For a server, the schema tree shows its databases
 and schemas under the profile.
 
+The data sources keep the order the user gives them by dragging them in the tree (a root of a
+`TreeView` moves among the roots with `onMoveRoot`, as a tab moves along the tabs; not while the
+tree is searched): a new one comes last, and using one does not move it. The data sources saved
+before the order was kept start in the order they had, the most recently used first.
+
 The tree shows the schemas the user picked: the "shown of all" count next to a profile opens a
 searchable list with checkboxes (the schemas shown when it opened first, then all of them; rows
 keep their places while ticked), and the choice is saved with the profile

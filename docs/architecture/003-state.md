@@ -22,7 +22,7 @@ As built in M3 (`lib/state/`):
 | Provider | Holds |
 |----------|-------|
 | `appDatabaseProvider` | the local app database; `main` overrides it and the shell's `shellDatabaseProvider` with `databaseOverrides` |
-| `profilesProvider` | saved data sources, most recently used first |
+| `profilesProvider` | saved data sources, in the order the user drags them into; a new one last |
 | `shellSettingsProvider` (shell), `dbSettingsProvider` | the family's settings: interface language, theme, the light and dark colour schemes, the high-contrast mode, the interface's font family and size, interface scale, tab placement, keymap; rosebase's: the font families of the grid and the SQL editor, the data views' font size, row height, page size |
 | `workspaceProvider` | open tabs (consoles, table data, table structure, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
