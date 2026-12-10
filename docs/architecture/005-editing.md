@@ -34,12 +34,17 @@ would be cut off.
     six weeks), months and years, so the panel never changes size; its title goes up from a
     month's days to the year's months to twelve years, and a click on a year or a month comes
     back down.
-  - Keyboard: only the hours, minutes and seconds fields take it (typed, Up and Down, Tab
-    between them); everything else is clicked, so the value can be typed in the editor while
-    the panel is open. The edit ends when the keyboard leaves both the editor and the panel.
-    Escape or the close button hide the panel and give the keyboard back to the editor;
-    Alt+Down or the icon in the editor bring it back. Typing into a cell opens the editor
-    without the panel.
+  - Keyboard: the editor keeps it while the panel opens, so the value can be typed. Down (the
+    field has one line) sends it into the panel: to the calendar, or to the hours without one;
+    Alt+Down opens the panel with the keyboard in it. In the calendar the arrows move a framed
+    day (only Enter or Space take it: walking past days changes nothing), Page Up and Down
+    turn a month, with Shift a year, Home and End go to the month's ends; Enter takes the day
+    and goes on to the editor, which ends the edit, as it does from a time field. The hours,
+    minutes and seconds are typed or stepped with Up and Down; Tab goes from the calendar
+    through them, Shift+Tab back. The edit ends when the keyboard leaves both the editor and
+    the panel. Escape or the close button hide the panel and give the keyboard back to the
+    editor; the icon in the editor brings it back. Typing into a cell opens the editor without
+    the panel.
   - A pick rewrites only the date or the time: fractional seconds, a zone offset and a `T`
     separator stay as written. Text the panel cannot read (`infinity`, MariaDB's
     `0000-00-00`, a time over 24 hours) is left alone until a pick.

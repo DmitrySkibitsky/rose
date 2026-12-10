@@ -245,6 +245,99 @@ void main() {
   String? focused(WidgetTester tester) =>
       tester.binding.focusManager.primaryFocus?.debugLabel;
 
+  group('the calendar from the keyboard', () {
+    Future<void> shiftKey(WidgetTester tester, LogicalKeyboardKey k) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(k);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Down goes into it, the arrows walk the days and Enter '
+        'takes one, ending the edit', (tester) async {
+      await pumpGrid(tester);
+      await open(tester, 0, 1);
+      expect(focused(tester), 'Cell editor');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(focused(tester), 'Calendar');
+      // From 10 March 2024: a week on, a day back, two days on.
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      await key(tester, LogicalKeyboardKey.arrowLeft);
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      expect(editorText(tester), '2024-03-10', reason: 'only Enter takes it');
+      await key(tester, LogicalKeyboardKey.enter);
+      expect(cellEditor(), findsNothing);
+      expect(edits, [((row: 0, column: 1), '2024-03-18')]);
+    });
+
+    testWidgets('pages turn a month, or a year with Shift; Home and End go '
+        'to the ends of the month', (tester) async {
+      await pumpGrid(tester);
+      await open(tester, 0, 1);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      await key(tester, LogicalKeyboardKey.pageDown);
+      expect(inPicker(find.text('April 2024')), findsOneWidget);
+      await shiftKey(tester, LogicalKeyboardKey.pageUp);
+      expect(inPicker(find.text('April 2023')), findsOneWidget);
+      await key(tester, LogicalKeyboardKey.end);
+      await key(tester, LogicalKeyboardKey.space);
+      expect(editorText(tester), '2023-04-30');
+      expect(focused(tester), 'Calendar', reason: 'Space keeps the keyboard');
+      await key(tester, LogicalKeyboardKey.home);
+      await key(tester, LogicalKeyboardKey.enter);
+      expect(edits, [((row: 0, column: 1), '2023-04-01')]);
+    });
+
+    testWidgets('Escape gives the keyboard back to the cell', (tester) async {
+      await pumpGrid(tester);
+      await open(tester, 0, 1);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      await key(tester, LogicalKeyboardKey.escape);
+      expect(find.byType(TemporalPicker), findsNothing);
+      expect(focused(tester), 'Cell editor');
+      expect(editorText(tester), '2024-03-10');
+      expect(edits, isEmpty);
+    });
+
+    testWidgets('Alt+Down opens the picker with the keyboard in it', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      await open(tester, 0, 1);
+      await key(tester, LogicalKeyboardKey.escape);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pumpAndSettle();
+      expect(focused(tester), 'Calendar');
+    });
+
+    testWidgets('Tab goes on to the time and Shift+Tab comes back', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      await open(tester, 0, 2);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(focused(tester), 'Calendar');
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(focused(tester), 'Hours');
+      await shiftKey(tester, LogicalKeyboardKey.tab);
+      expect(focused(tester), 'Calendar');
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      await key(tester, LogicalKeyboardKey.enter);
+      expect(edits, [((row: 0, column: 2), '2024-03-11 08:30:00.25+03')]);
+    });
+
+    testWidgets('a time cell sends the keyboard to its hours', (tester) async {
+      await pumpGrid(tester);
+      await open(tester, 0, 3);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(focused(tester), 'Hours');
+    });
+  });
+
   testWidgets('the time is typed into its fields', (tester) async {
     await pumpGrid(tester);
     await open(tester, 0, 2);
