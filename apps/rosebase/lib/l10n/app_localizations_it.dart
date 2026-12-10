@@ -1798,4 +1798,60 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Considera attendibile e connetti';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'La connessione è stata persa ($reason). La prossima query si riconnette; ciò che la sessione conteneva, come una transazione aperta o lo schema scelto, è perso.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'La connessione è stata persa prima del commit delle modifiche ($reason), quindi il server le ha annullate: non è stato scritto nulla. Le modifiche sono ancora qui; Applica si riconnette.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'La connessione è stata persa durante il commit delle modifiche ($reason): potrebbero essere state scritte oppure no. Ricarica le righe per verificarlo prima di inviare di nuovo, il che potrebbe scriverle due volte.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'La connessione è stata persa ($reason) e il server ha annullato la transazione aperta: le modifiche inviate in essa non sono nel database. Anche le modifiche ancora mostrate non sono scritte; Applica si riconnette e avvia una nuova transazione.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Le modifiche potrebbero essere scritte';
+
+  @override
+  String get transactionRolledBack => 'Transazione annullata';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'La connessione è stata persa prima del commit delle modifiche ($reason): la tabella è invariata. Esegui si riconnette.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'La connessione è stata persa durante il commit delle modifiche ($reason): potrebbero essere state applicate oppure no. La tabella è stata riletta; confrontala con ciò che intendevi.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'dopo che $applied istruzioni hanno avuto effetto',
+      one: 'dopo che 1 istruzione ha avuto effetto',
+      zero: 'prima che qualsiasi istruzione avesse effetto',
+    );
+    return 'La connessione è stata persa ($reason) $_temp0; la tabella è stata riletta. Questa istruzione potrebbe essere stata applicata oppure no:';
+  }
+
+  @override
+  String get structureNotRun => 'Queste non sono state eseguite:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver esegue il commit di ogni istruzione: quelle precedenti hanno avuto effetto e la tabella è stata riletta.';
+  }
 }

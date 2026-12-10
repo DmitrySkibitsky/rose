@@ -95,6 +95,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Result sets are columnar typed arrays (`lib/core/`). Chunks cross isolates through
   `encodeChunk`/`decodeChunk` (`TransferableTypedData`); never send a `ColumnarTable` through a
   port directly, the receiving UI isolate would copy every list and string.
+- A lost connection is a `ConnectionLost` from the driver, and `DatabaseConnection.lost` between
+  queries. A write that meets one says what became of it, by where it came, and never connects
+  again in the middle of a transaction (`docs/architecture/005-editing.md#broken-connections`).
 - An SSH tunnel belongs to its connection's worker: `SshTunnel` forwards a loopback port the
   driver connects to. Host keys are trusted on first use in the app database, never accepted
   unchecked (`docs/architecture/002-drivers.md#ssh-tunnels`).

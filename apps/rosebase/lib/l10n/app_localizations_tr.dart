@@ -1787,4 +1787,59 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Güven ve bağlan';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'Bağlantı koptu ($reason). Sonraki sorgu yeniden bağlanır; oturumun tuttuğu şeyler, örneğin açık bir işlem veya geçilen şema, kayboldu.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'Değişiklikler işlenmeden önce bağlantı koptu ($reason), bu yüzden sunucu onları geri aldı: hiçbir şey yazılmadı. Değişiklikler hâlâ burada; Uygula yeniden bağlanır.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'Değişiklikler işlenirken bağlantı koptu ($reason): yazılmış da olabilirler, yazılmamış da. Yeniden uygulamadan önce satırları yeniden yükleyip bakın; aksi halde iki kez yazılabilirler.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'Bağlantı koptu ($reason) ve sunucu açık işlemi geri aldı: içinde gönderilen değişiklikler veritabanında değil. Hâlâ görünen değişiklikler de yazılmadı; Uygula yeniden bağlanır ve yeni bir işlem başlatır.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Değişiklikler yazılmış olabilir';
+
+  @override
+  String get transactionRolledBack => 'İşlem geri alındı';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'Değişiklikler işlenmeden önce bağlantı koptu ($reason): tablo değişmedi. Çalıştır yeniden bağlanır.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'Değişiklikler işlenirken bağlantı koptu ($reason): uygulanmış da olabilirler, uygulanmamış da. Tablo yeniden okundu; amaçladığınızla karşılaştırın.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: '$applied deyim etkili olduktan sonra',
+      zero: 'hiçbir deyim etkili olmadan önce',
+    );
+    return 'Bağlantı koptu ($reason), $_temp0; tablo yeniden okundu. Bu deyim uygulanmış da olabilir, uygulanmamış da:';
+  }
+
+  @override
+  String get structureNotRun => 'Bunlar çalıştırılmadı:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver her deyimi ayrı işler: öncekiler etkili oldu ve tablo yeniden okundu.';
+  }
 }

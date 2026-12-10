@@ -331,11 +331,57 @@ console instead; Reset drops the changes.
   change (triggers, foreign keys, checks, indexes, keys), then the table's rename, the columns,
   and what is added back. An item that only changed its name is renamed where the database can.
   - PostgreSQL runs the statements in one transaction, which a failure rolls back whole.
-  - MariaDB commits every DDL statement; columns are placed with `FIRST` / `AFTER` as they are
-    reached in the new order, and a statement whose body has semicolons (a trigger) goes between
-    `DELIMITER` lines.
+  - MariaDB commits every DDL statement, so they run one at a time: a failure after some took
+    effect reads the table again, and says which ran. Columns are placed with `FIRST` / `AFTER`
+    as they are reached in the new order, and a statement whose body has semicolons (a trigger)
+    goes between `DELIMITER` lines.
   - SQLite's ALTER TABLE only renames and adds simple columns. Any other change rebuilds the
     table as its documentation describes: a new table, the rows copied, the old one dropped,
     the new one renamed (with `legacy_alter_table` on, or views on the table fail the rename),
     then its indexes and triggers written again — as read while neither the table nor a column
     was renamed, otherwise from their fields. It runs in one transaction too.
+
+## Broken connections
+
+A connection can break while it writes: the server restarts or ends the session, the network or
+an [SSH tunnel](002-drivers.md#ssh-tunnels) drops. What then happened in the database is
+defined by one fact, true of PostgreSQL, MariaDB (InnoDB) and SQLite alike: the server rolls
+back whatever a lost session left uncommitted. What the app knows is where in its own sequence
+the loss came, so it tells the user that, and never guesses past it.
+
+- **The drivers** report a lost connection as a `ConnectionLost` (an `SqlException`): a
+  statement that was running fails with it, and a loss between queries completes
+  `DatabaseConnection.lost`, which the workers notice from the socket's end (`LostReply`). The
+  connection is then closed for good; every later query fails with the same error.
+- **A tab** that lost its connection shows it over its result ("the next query connects
+  again"), and its next query, page or reload connects again, keeping the rows on screen and
+  their pending changes. What the session held is gone: an open transaction, temporary tables,
+  a schema it changed to (entered again by the next query).
+  `QueryTabNotifier.execute`, which the editors use, does not connect again by itself: what it
+  runs may belong to the lost session.
+- **Submitting rows** (`TableEditorNotifier.submit`), by where the loss came:
+
+  | When                                  | Outcome            | What the user is told |
+  |---------------------------------------|--------------------|-----------------------|
+  | before COMMIT (auto mode)             | `NothingWritten`   | the server rolled the changes back; they are still pending, and Submit connects again |
+  | during COMMIT (auto mode)             | `CommitUnknown`    | they may or may not be written; reload the rows before submitting again, which could write them twice |
+  | any time a manual transaction is open | `TransactionLost`  | the server rolled back the transaction with every change submitted into it; the pending changes are not written either |
+  | during Commit (manual mode)           | `CommitUnknown`    | as above, for the whole transaction |
+  | during Rollback (manual mode)         | none               | the server did what was asked: the rows are read again |
+
+  The changes being submitted always stay pending: they are either not written or not known to
+  be. A manual transaction lost between submits is noticed when the tab hears of the loss, not
+  at the next click. Only a new transaction connects again: Submit never carries on a
+  transaction on a new session as if it were the old one.
+- **Changing a structure** (`StructureEditorNotifier.apply`, `StructureConnectionLost`): where
+  DDL is transactional (PostgreSQL, SQLite), a loss before COMMIT changed nothing and keeps the
+  edits; a loss during COMMIT may have applied them, so the table is read again. MariaDB runs the
+  statements one at a time and commits each: the error lists those that ran, the one that may or
+  may not have, and those that did not run, and the table is read again so that nothing is
+  written twice.
+- **The tree's connection** reconnects on its next read after a loss.
+
+Tests: `test/state/connection_lost_test.dart` loses real SQLite connections at chosen
+statements (`LosingConnection`), which also shows the rollback; `test/drivers/connection_lost_test.dart`
+has the PostgreSQL and MariaDB servers end the session between and during queries, and checks
+that they roll back the open transaction.

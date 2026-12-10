@@ -1803,4 +1803,60 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Zaufaj i połącz';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'Połączenie zostało utracone ($reason). Następne zapytanie połączy się ponownie; to, co miała sesja, np. otwarta transakcja lub wybrany schemat, przepadło.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'Połączenie zostało utracone przed zatwierdzeniem zmian ($reason), więc serwer je wycofał: nic nie zapisano. Zmiany wciąż tu są; Zastosuj połączy się ponownie.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'Połączenie zostało utracone podczas zatwierdzania zmian ($reason): mogły zostać zapisane albo nie. Odśwież wiersze, zanim zastosujesz je ponownie, bo mogłyby zostać zapisane dwa razy.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'Połączenie zostało utracone ($reason), a serwer wycofał otwartą transakcję: zmiany w niej zatwierdzone nie są w bazie. Wciąż widoczne zmiany też nie są zapisane; Zastosuj połączy się ponownie i rozpocznie nową transakcję.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Zmiany mogły zostać zapisane';
+
+  @override
+  String get transactionRolledBack => 'Transakcja wycofana';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'Połączenie zostało utracone przed zatwierdzeniem zmian ($reason): tabela się nie zmieniła. Wykonaj połączy się ponownie.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'Połączenie zostało utracone podczas zatwierdzania zmian ($reason): mogły zostać zastosowane albo nie. Tabela została odczytana ponownie; porównaj ją z zamierzoną.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'po zastosowaniu $applied instrukcji',
+      one: 'po zastosowaniu 1 instrukcji',
+      zero: 'zanim zadziałała jakakolwiek instrukcja',
+    );
+    return 'Połączenie zostało utracone ($reason) $_temp0; tabela została odczytana ponownie. Ta instrukcja mogła zostać zastosowana albo nie:';
+  }
+
+  @override
+  String get structureNotRun => 'Te nie zostały wykonane:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver zatwierdza każdą instrukcję osobno: wcześniejsze zadziałały, a tabela została odczytana ponownie.';
+  }
 }

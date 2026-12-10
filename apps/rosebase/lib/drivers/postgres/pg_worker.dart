@@ -129,6 +129,17 @@ Future<void> postgresWorkerMain((SendPort, PgTarget) message) async {
   final commands = ReceivePort();
   replies.send(OpenedReply(commands.sendPort));
   final worker = _PgWorker(connection, target, pid, replies);
+  var closing = false;
+  // A statement running then reports the loss itself, where it failed.
+  unawaited(
+    connection.closed.then((_) {
+      if (!closing && !worker.onServer) {
+        replies.send(
+          const LostReply(ConnectionLost('the server closed the connection')),
+        );
+      }
+    }),
+  );
   commands.listen((command) {
     switch (command as WorkerCommand) {
       case ExecuteCommand(:final id, :final sql, :final fetchLimit):
@@ -138,6 +149,7 @@ Future<void> postgresWorkerMain((SendPort, PgTarget) message) async {
       case CancelCommand(:final id):
         unawaited(worker.cancel(id));
       case CloseCommand():
+        closing = true;
         unawaited(worker.cancel(worker.current));
         unawaited(
           connection.close(force: true).whenComplete(() => tunnel?.close()),
@@ -168,6 +180,10 @@ class _PgWorker(
   int current = -1;
   bool _cancelled = false;
   bool _running = false;
+
+  /// A statement of the current query is on the server: not idle, not
+  /// paused at the fetch limit.
+  bool get onServer => current != -1 && _resume == null;
 
   /// Characters the server saw before the statement's own text: an error
   /// position inside a cursor's DECLARE counts its prefix.
@@ -212,11 +228,25 @@ class _PgWorker(
     try {
       await _execute(id, sql, fetchLimit);
     } on Object catch (e, stack) {
-      replies.send(FailedReply.unexpected(id, e, stack));
+      replies.send(_lostOr(FailedReply.unexpected(id, e, stack)));
     } finally {
       current = -1;
       _running = false;
     }
+  }
+
+  /// [reply], or a [ConnectionLost] when its error closed the connection.
+  FailedReply _lostOr(FailedReply reply) {
+    final error = reply.error;
+    if (connection.isOpen || error is ConnectionLost) return reply;
+    return FailedReply(
+      reply.id,
+      ConnectionLost(
+        error.message,
+        statementStart: error.statementStart,
+        statementEnd: error.statementEnd,
+      ),
+    );
   }
 
   Future<void> _execute(int id, String sql, int fetchLimit) async {
@@ -253,12 +283,25 @@ class _PgWorker(
           _cancelled = true;
         } else {
           replies.send(
-            FailedReply(id, _error(e, sql, range, shift: _positionShift)),
+            _lostOr(
+              FailedReply(id, _error(e, sql, range, shift: _positionShift)),
+            ),
           );
           return;
         }
       } on PgException catch (e) {
-        replies.send(FailedReply(id, SqlException(e.message)));
+        replies.send(
+          _lostOr(
+            FailedReply(
+              id,
+              SqlException(
+                e.message,
+                statementStart: range.start,
+                statementEnd: range.end,
+              ),
+            ),
+          ),
+        );
         return;
       }
     }

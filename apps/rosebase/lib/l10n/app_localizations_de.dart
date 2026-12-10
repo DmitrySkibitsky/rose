@@ -1802,4 +1802,60 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Vertrauen und verbinden';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'Die Verbindung ist verloren gegangen ($reason). Die nächste Abfrage verbindet sich neu; was ihre Sitzung hatte, etwa eine offene Transaktion oder das gewechselte Schema, ist verloren.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'Die Verbindung ging verloren, bevor die Änderungen bestätigt wurden ($reason); der Server hat sie zurückgerollt: Nichts wurde geschrieben. Die Änderungen sind noch da; Übernehmen verbindet sich neu.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'Die Verbindung ging während der Bestätigung verloren ($reason): Die Änderungen sind vielleicht geschrieben, vielleicht nicht. Laden Sie die Zeilen neu, bevor Sie erneut übernehmen, sonst werden sie womöglich doppelt geschrieben.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'Die Verbindung ist verloren gegangen ($reason), und der Server hat die offene Transaktion zurückgerollt: Die darin übernommenen Änderungen sind nicht in der Datenbank. Die noch angezeigten Änderungen sind ebenfalls nicht geschrieben; Übernehmen verbindet sich neu und beginnt eine neue Transaktion.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Änderungen sind womöglich geschrieben';
+
+  @override
+  String get transactionRolledBack => 'Transaktion zurückgerollt';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'Die Verbindung ging verloren, bevor die Änderungen bestätigt wurden ($reason): Die Tabelle ist unverändert. Ausführen verbindet sich neu.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'Die Verbindung ging während der Bestätigung verloren ($reason): Die Änderungen sind vielleicht angewendet, vielleicht nicht. Die Tabelle wurde neu gelesen; vergleichen Sie sie mit dem, was Sie wollten.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'nachdem $applied Anweisungen wirksam wurden',
+      one: 'nachdem 1 Anweisung wirksam wurde',
+      zero: 'bevor eine Anweisung wirksam wurde',
+    );
+    return 'Die Verbindung ist verloren gegangen ($reason), $_temp0; die Tabelle wurde neu gelesen. Diese Anweisung wurde vielleicht angewendet, vielleicht nicht:';
+  }
+
+  @override
+  String get structureNotRun => 'Diese wurden nicht ausgeführt:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver bestätigt jede Anweisung einzeln: Die vorherigen wurden wirksam, und die Tabelle wurde neu gelesen.';
+  }
 }

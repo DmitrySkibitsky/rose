@@ -173,6 +173,10 @@ class PacketReader() {
   Completer<void>? _waiter;
   Object? _error;
   bool _done = false;
+  final _ended = Completer<void>();
+
+  /// Completes when the server closes the connection or it breaks.
+  Future<void> get ended => _ended.future;
 
   /// Sequence number of the last packet read; a reply in the same exchange
   /// takes the next one.
@@ -185,10 +189,12 @@ class PacketReader() {
       onError: (Object e) {
         _error = e;
         _wake();
+        if (!_ended.isCompleted) _ended.complete();
       },
       onDone: () {
         _done = true;
         _wake();
+        if (!_ended.isCompleted) _ended.complete();
       },
     );
   }
@@ -292,7 +298,7 @@ class PacketReader() {
   }
 }
 
-SqlException _connectionLost(Object cause) => SqlException(
+ConnectionLost _connectionLost(Object cause) => ConnectionLost(
   'connection lost: ${cause is SocketException ? cause.message : cause}',
 );
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,6 +24,12 @@ final schemaConnectionProvider = FutureProvider.autoDispose
       final connection = await ref.read(connectionOpenerProvider)(profile);
       _logSlow('${profile.name}: connect', watch);
       ref.onDispose(connection.close);
+      // The tree's next read connects again instead of failing for good.
+      unawaited(
+        connection.lost.then((_) {
+          if (ref.mounted) ref.invalidateSelf();
+        }),
+      );
       return connection;
     });
 

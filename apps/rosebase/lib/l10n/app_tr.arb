@@ -505,5 +505,16 @@
   "forgetHostKey": "Unut",
   "hostKeyTitle": "{server} SSH sunucusuna güvenilsin mi?",
   "hostKeyWarning": "Ana makine anahtarı henüz bilinmiyor. Aşağıdaki parmak izini sunucu yöneticisinin verdiğiyle karşılaştırın: farklıysa, sizinle sunucu arasında biri olabilir.",
-  "hostKeyTrust": "Güven ve bağlan"
+  "hostKeyTrust": "Güven ve bağlan",
+  "connectionLostNotice": "Bağlantı koptu ({reason}). Sonraki sorgu yeniden bağlanır; oturumun tuttuğu şeyler, örneğin açık bir işlem veya geçilen şema, kayboldu.",
+  "lostBeforeCommit": "Değişiklikler işlenmeden önce bağlantı koptu ({reason}), bu yüzden sunucu onları geri aldı: hiçbir şey yazılmadı. Değişiklikler hâlâ burada; Uygula yeniden bağlanır.",
+  "lostDuringCommit": "Değişiklikler işlenirken bağlantı koptu ({reason}): yazılmış da olabilirler, yazılmamış da. Yeniden uygulamadan önce satırları yeniden yükleyip bakın; aksi halde iki kez yazılabilirler.",
+  "lostTransaction": "Bağlantı koptu ({reason}) ve sunucu açık işlemi geri aldı: içinde gönderilen değişiklikler veritabanında değil. Hâlâ görünen değişiklikler de yazılmadı; Uygula yeniden bağlanır ve yeni bir işlem başlatır.",
+  "changesMayBeWritten": "Değişiklikler yazılmış olabilir",
+  "transactionRolledBack": "İşlem geri alındı",
+  "structureLostUnchanged": "Değişiklikler işlenmeden önce bağlantı koptu ({reason}): tablo değişmedi. Çalıştır yeniden bağlanır.",
+  "structureLostCommit": "Değişiklikler işlenirken bağlantı koptu ({reason}): uygulanmış da olabilirler, uygulanmamış da. Tablo yeniden okundu; amaçladığınızla karşılaştırın.",
+  "structureLostPartly": "Bağlantı koptu ({reason}), {applied, plural, =0{hiçbir deyim etkili olmadan önce} other{{applied} deyim etkili olduktan sonra}}; tablo yeniden okundu. Bu deyim uygulanmış da olabilir, uygulanmamış da:",
+  "structureNotRun": "Bunlar çalıştırılmadı:",
+  "structureAppliedBefore": "{driver} her deyimi ayrı işler: öncekiler etkili oldu ve tablo yeniden okundu."
 }

@@ -505,5 +505,16 @@
   "forgetHostKey": "Olvidar",
   "hostKeyTitle": "¿Confiar en el servidor SSH {server}?",
   "hostKeyWarning": "Su clave de host aún no se conoce. Compare la huella de abajo con la que le dé el administrador del servidor: si no coinciden, alguien podría estar entre usted y el servidor.",
-  "hostKeyTrust": "Confiar y conectar"
+  "hostKeyTrust": "Confiar y conectar",
+  "connectionLostNotice": "Se perdió la conexión ({reason}). La siguiente consulta vuelve a conectarse; lo que tenía su sesión, como una transacción abierta o el esquema al que cambió, se ha perdido.",
+  "lostBeforeCommit": "Se perdió la conexión antes de confirmar los cambios ({reason}), así que el servidor los revirtió: no se escribió nada. Los cambios siguen aquí; Enviar vuelve a conectarse.",
+  "lostDuringCommit": "Se perdió la conexión mientras se confirmaban los cambios ({reason}): puede que se hayan escrito o no. Recargue las filas para comprobarlo antes de enviar de nuevo, lo que podría escribirlos dos veces.",
+  "lostTransaction": "Se perdió la conexión ({reason}) y el servidor revirtió la transacción abierta: los cambios enviados en ella no están en la base de datos. Los cambios que aún se muestran tampoco están escritos; Enviar vuelve a conectarse e inicia una transacción nueva.",
+  "changesMayBeWritten": "Puede que los cambios se hayan escrito",
+  "transactionRolledBack": "Transacción revertida",
+  "structureLostUnchanged": "Se perdió la conexión antes de confirmar los cambios ({reason}): la tabla no ha cambiado. Ejecutar vuelve a conectarse.",
+  "structureLostCommit": "Se perdió la conexión mientras se confirmaban los cambios ({reason}): puede que se hayan aplicado o no. La tabla se volvió a leer; compárela con lo que pretendía.",
+  "structureLostPartly": "Se perdió la conexión ({reason}) {applied, plural, =0{antes de que se aplicara ninguna sentencia} =1{después de aplicarse 1 sentencia} other{después de aplicarse {applied} sentencias}}; la tabla se volvió a leer. Puede que esta sentencia se haya aplicado o no:",
+  "structureNotRun": "Estas no se ejecutaron:",
+  "structureAppliedBefore": "{driver} confirma cada sentencia: las anteriores a esta se aplicaron y la tabla se volvió a leer."
 }

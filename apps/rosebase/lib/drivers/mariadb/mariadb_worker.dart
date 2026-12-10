@@ -49,6 +49,17 @@ Future<void> mariaDbWorkerMain((SendPort, MariaDbTarget) message) async {
   final commands = ReceivePort();
   replies.send(OpenedReply(commands.sendPort));
   final worker = _MariaDbWorker(session, target, replies);
+  var closing = false;
+  // A statement running then reports the loss itself, where it failed.
+  unawaited(
+    session.reader.ended.then((_) {
+      if (!closing && !worker.onServer) {
+        replies.send(
+          const LostReply(ConnectionLost('the server closed the connection')),
+        );
+      }
+    }),
+  );
   commands.listen((command) {
     switch (command as WorkerCommand) {
       case ExecuteCommand(:final id, :final sql, :final fetchLimit):
@@ -58,6 +69,7 @@ Future<void> mariaDbWorkerMain((SendPort, MariaDbTarget) message) async {
       case CancelCommand(:final id):
         worker.cancel(id);
       case CloseCommand():
+        closing = true;
         worker.cancel(worker.current);
         unawaited(session.close().whenComplete(() => tunnel?.close()));
         commands.close();
@@ -74,6 +86,10 @@ class _MariaDbWorker(
 
   int current = -1;
   bool _cancelled = false;
+
+  /// A statement of the current query is on the server: not idle, not
+  /// paused at the fetch limit.
+  bool get onServer => current != -1 && _resume == null;
 
   /// A statement was sent and its last packet not read yet.
   bool _serverBusy = false;
@@ -151,7 +167,16 @@ class _MariaDbWorker(
       final last = i == statements.length - 1;
       _serverBusy = true;
       session.query(text);
-      final outcome = await _readResults(id, show: last, limit: fetchLimit);
+      final (int, int?, SqlException?) outcome;
+      try {
+        outcome = await _readResults(id, show: last, limit: fetchLimit);
+      } on ConnectionLost catch (e) {
+        throw ConnectionLost(
+          e.message,
+          statementStart: statement.start,
+          statementEnd: statement.end,
+        );
+      }
       _serverBusy = false;
       final (changed, shown, error) = outcome;
       rows = shown ?? rows;

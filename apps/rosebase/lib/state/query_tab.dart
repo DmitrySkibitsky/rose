@@ -64,6 +64,10 @@ class const QueryTabState({
   final bool connected = false,
   final bool opening = false,
   final String? openError,
+
+  /// The tab's connection was lost and no other opened since: the next
+  /// query connects again ([QueryTabNotifier.reconnect]).
+  final ConnectionLost? lost,
   final QueryStatus status = .idle,
 
   /// Rows of the last statement that returns rows; null if there is none
@@ -127,6 +131,7 @@ class const QueryTabState({
     bool? connected,
     bool? opening,
     String? Function()? openError,
+    ConnectionLost? Function()? lost,
     QueryStatus? status,
     TableData? Function()? table,
     int? rowsFetched,
@@ -146,6 +151,7 @@ class const QueryTabState({
     connected: connected ?? this.connected,
     opening: opening ?? this.opening,
     openError: openError == null ? this.openError : openError(),
+    lost: lost == null ? this.lost : lost(),
     status: status ?? this.status,
     table: table == null ? this.table : table(),
     rowsFetched: rowsFetched ?? this.rowsFetched,
@@ -240,7 +246,16 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   /// Connects to [profile]. [schema] is the tab's table's: a console's
   /// queries run in it unless another was chosen, or in the profile's own one
   /// when null.
-  Future<void> open(ConnectionProfile profile, {String? schema}) async {
+  Future<void> open(ConnectionProfile profile, {String? schema}) =>
+      _open(profile, schema: schema, keepResult: false);
+
+  /// [open], keeping the shown result when [keepResult]: a table's pending
+  /// changes are made on its rows.
+  Future<void> _open(
+    ConnectionProfile profile, {
+    String? schema,
+    required bool keepResult,
+  }) async {
     state = state.copyWith(
       profile: profile,
       schema: () => _ownSchema ?? schema ?? profile.sessionSchema,
@@ -257,10 +272,12 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         return;
       }
       _connection = next;
-      _resetResult();
+      unawaited(next.lost.then((error) => _lose(next, error)));
+      if (!keepResult) _resetResult();
       state = state.copyWith(
         connected: true,
         opening: false,
+        lost: () => null,
         dialect: next.dialect,
         sessionSchema: () => profile.sessionSchema,
       );
@@ -269,6 +286,29 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         state = state.copyWith(opening: false, openError: () => e.message);
       }
     }
+  }
+
+  /// [connection], the tab's, broke: the tab is no longer connected, and
+  /// the next query connects again.
+  void _lose(DatabaseConnection connection, ConnectionLost error) {
+    if (!ref.mounted || connection != _connection) return;
+    _connection = null;
+    // The session's schema went with it.
+    state = state.copyWith(
+      connected: false,
+      lost: () => error,
+      sessionSchema: () => null,
+    );
+  }
+
+  /// Connects again after the connection was lost; true when the tab is
+  /// connected. A query run after a loss does this itself.
+  Future<bool> reconnect() async {
+    final profile = state.profile;
+    if (_connection != null) return true;
+    if (state.lost == null || profile == null || state.opening) return false;
+    await _open(profile, schema: state.schema, keepResult: true);
+    return ref.mounted && state.connected;
   }
 
   /// Runs [sql], which starts at [offsetInEditor] in the editor text.
@@ -315,8 +355,10 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     bool entersSchema = false,
     String? Function()? readQuery,
   }) async {
+    if (state.isRunning || sql.trim().isEmpty) return;
+    if (_connection == null && !await reconnect()) return;
     final connection = _connection;
-    if (connection == null || state.isRunning || sql.trim().isEmpty) return;
+    if (connection == null || state.isRunning) return;
     if (state.isPaused) {
       final done = _queryDone;
       connection.cancel();
@@ -426,6 +468,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   /// Shows the page of [table] at [offset]: the rows that pass the tab's
   /// [QueryTabState.filter], [QueryTabState.pageSize] of them.
   Future<void> showTable(String table, {String? schema, int offset = 0}) async {
+    if (_connection == null && !await reconnect()) return;
     final connection = _connection;
     if (connection == null) return;
     final filter = state.filter;
@@ -473,11 +516,13 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   /// Runs [statements] one at a time, leaving the shown result as it is,
   /// and returns the rows each one changed. The first failure throws its
   /// [SqlException]; later statements are not run. A result paused at the
-  /// fetch limit is closed first.
+  /// fetch limit is closed first. After a loss it throws the
+  /// [ConnectionLost] without connecting again: what runs next may depend
+  /// on the session that was lost ([reconnect]).
   Future<List<int>> execute(List<String> statements) async {
     final connection = _connection;
     if (connection == null) {
-      throw const ExecuteRefused(.notConnected);
+      throw state.lost ?? const ExecuteRefused(.notConnected);
     }
     if (state.isRunning) {
       throw const ExecuteRefused(.queryRunning);

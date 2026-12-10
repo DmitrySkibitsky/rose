@@ -1645,5 +1645,86 @@
     }
   },
   "hostKeyWarning": "Its host key is not known yet. Compare the fingerprint below with the one the server's administrator gives you: if they differ, someone may stand between you and the server.",
-  "hostKeyTrust": "Trust and connect"
+  "hostKeyTrust": "Trust and connect",
+  "connectionLostNotice": "The connection was lost ({reason}). The next query connects again; what its session held, such as an open transaction or the schema it changed to, is gone.",
+  "@connectionLostNotice": {
+    "description": "Over a tab's result when its connection was lost; reason is the driver's text, in English.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "lostBeforeCommit": "The connection was lost before the changes were committed ({reason}), so the server rolled them back: nothing was written. The changes are still here; Submit connects again.",
+  "@lostBeforeCommit": {
+    "description": "A submit of row changes whose connection was lost before COMMIT.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "lostDuringCommit": "The connection was lost while the changes were committed ({reason}): they may or may not be written. Reload the rows to see before submitting again, which could write them twice.",
+  "@lostDuringCommit": {
+    "description": "A submit whose connection was lost while COMMIT ran: it is not known whether the changes were written.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "lostTransaction": "The connection was lost ({reason}), and the server rolled back the open transaction: the changes submitted into it are not in the database. The changes still shown are not written either; Submit connects again and starts a new transaction.",
+  "@lostTransaction": {
+    "description": "A manual transaction lost with its connection.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "changesMayBeWritten": "Changes may be written",
+  "@changesMayBeWritten": {
+    "description": "Title of the dialog about a commit whose outcome is unknown."
+  },
+  "transactionRolledBack": "Transaction rolled back",
+  "structureLostUnchanged": "The connection was lost before the changes were committed ({reason}): the table is unchanged. Execute connects again.",
+  "@structureLostUnchanged": {
+    "description": "A structure change whose connection was lost before anything took effect.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "structureLostCommit": "The connection was lost while the changes were committed ({reason}): they may or may not be applied. The table was read again; compare it with what you meant.",
+  "@structureLostCommit": {
+    "description": "A structure change whose connection was lost while it was committed.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "structureLostPartly": "The connection was lost ({reason}) {applied, plural, =0{before any statement took effect} =1{after 1 statement took effect} other{after {applied} statements took effect}}; the table was read again. This statement may or may not have been applied:",
+  "@structureLostPartly": {
+    "description": "A structure change on a database that commits each statement (MariaDB), lost after some statements ran. The statement that was running follows.",
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "structureNotRun": "These did not run:",
+  "structureAppliedBefore": "{driver} commits each statement: the ones before this took effect, and the table was read again.",
+  "@structureAppliedBefore": {
+    "description": "After a failed statement of a structure change on a database that commits each statement; driver is MariaDB.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  }
 }

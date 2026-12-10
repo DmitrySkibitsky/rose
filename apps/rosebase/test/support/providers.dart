@@ -48,7 +48,13 @@ Future<void> until(
 /// Real connections opened through [override], to close and wait for in
 /// a test's tear-down: disposing a container closes them without waiting,
 /// and a worker may still hold a file the test then deletes.
-final class OpenedConnections(final SecretStore _secrets) {
+final class OpenedConnections(
+  final SecretStore _secrets, {
+
+  /// What the opened connections are wrapped in, such as a
+  /// `LosingConnection`.
+  final DatabaseConnection Function(DatabaseConnection opened)? wrap,
+}) {
   final _opened = <DatabaseConnection>[];
 
   Override get override => connectionOpenerProvider.overrideWithValue((
@@ -56,13 +62,13 @@ final class OpenedConnections(final SecretStore _secrets) {
     password,
     sshSecret,
   }) async {
-    final connection = await openConnection(
+    final opened = await openConnection(
       profile,
       secrets: _secrets,
       password: password,
     );
-    _opened.add(connection);
-    return connection;
+    _opened.add(opened);
+    return wrap?.call(opened) ?? opened;
   });
 
   Future<void> closeAll() async {

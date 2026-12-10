@@ -39,6 +39,11 @@ final class const OpenedReply(
 
 final class const OpenFailedReply(final SqlException error) extends WorkerReply;
 
+/// The worker's connection broke while no query ran; the worker then
+/// waits for [CloseCommand]. A query that was running ends with a
+/// [FailedReply] carrying a [ConnectionLost] instead.
+final class const LostReply(final ConnectionLost error) extends WorkerReply;
+
 /// Replies about query [id].
 sealed class const QueryReply(final int id) extends WorkerReply;
 

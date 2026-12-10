@@ -21,6 +21,8 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
   int _lastId = 0;
   ({int id, StreamController<QueryEvent> events})? _active;
   bool _closed = false;
+  final _lost = Completer<ConnectionLost>();
+  ConnectionLost? _lostError;
 
   /// Starts [entryPoint] in a new isolate with [args] and waits until it
   /// opened the database. Throws the worker's [SqlException] if it could not,
@@ -57,7 +59,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
         return;
       }
       exits.close();
-      final stopped = SqlException(
+      final stopped = ConnectionLost(
         crash == null
             ? 'the database worker stopped'
             : 'the database worker stopped: $crash',
@@ -97,7 +99,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
         replies.close();
         isolate.kill();
         throw error;
-      case QueryReply():
+      case QueryReply() || LostReply():
         replies.close();
         isolate.kill();
         throw StateError('unexpected reply $reply');
@@ -120,7 +122,11 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
   bool get isClosed => _closed;
 
   @override
+  Future<ConnectionLost> get lost => _lost.future;
+
+  @override
   Stream<QueryEvent> execute(String sql, {int fetchLimit = defaultFetchLimit}) {
+    if (_lostError case final error?) return Stream.error(error);
     if (_closed) throw StateError('connection is closed');
     if (_active != null) throw StateError('a query is already running');
     final id = ++_lastId;
@@ -165,6 +171,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
   }
 
   void _handle(WorkerReply reply) {
+    if (reply case LostReply(:final error)) return _lose(error);
     final active = _active;
     if (reply is! QueryReply || active == null || reply.id != active.id) {
       return;
@@ -199,14 +206,31 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
         unawaited(events.close());
       case FailedReply(:final error):
         _finish(error);
+        if (error is ConnectionLost) _lose(error);
     }
   }
 
-  void _workerStopped(SqlException error) {
+  /// The connection broke: the worker is let go, and every later query
+  /// fails with [error].
+  void _lose(ConnectionLost error) {
+    if (_closed) return;
+    _closed = true;
+    _finish(error);
+    _lost.complete(_lostError = error);
+    _worker.commands.send(const CloseCommand());
+    unawaited(
+      _worker.exited
+          .timeout(_closeTimeout, onTimeout: _worker._kill)
+          .whenComplete(_worker._replies.close),
+    );
+  }
+
+  void _workerStopped(ConnectionLost error) {
     // After close() the exit is expected, and close() ends the query.
     if (_closed) return;
     _closed = true;
     _finish(error);
+    _lost.complete(_lostError = error);
   }
 
   /// Ends the running query, if any, with [error].
@@ -227,8 +251,8 @@ final class SpawnedWorker._(
 ) {
   final _exited = Completer<void>();
   void Function(WorkerReply reply)? _handler;
-  void Function(SqlException error)? _onStopped;
-  SqlException? _stopped;
+  void Function(ConnectionLost error)? _onStopped;
+  ConnectionLost? _stopped;
 
   SendPort get commands => opened.commands;
 
@@ -237,7 +261,7 @@ final class SpawnedWorker._(
 
   bool get hasExited => _exited.isCompleted;
 
-  void _stop(SqlException error) {
+  void _stop(ConnectionLost error) {
     _stopped = error;
     if (!hasExited) _exited.complete();
     _onStopped?.call(error);

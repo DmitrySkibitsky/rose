@@ -58,6 +58,12 @@ class FakeConnection() implements DatabaseConnection {
 
   /// Statements it finishes by itself, each changing one row.
   bool Function(String sql)? changesOneRow;
+
+  /// Statements that fail as if the connection was lost.
+  bool Function(String sql)? losesAt;
+
+  /// Statements that fail with a [SqlException] of their own.
+  bool Function(String sql)? failsAt;
   final fetches = <int?>[];
   var cancels = 0;
   var closed = false;
@@ -67,6 +73,15 @@ class FakeConnection() implements DatabaseConnection {
     lastSql = sql;
     lastFetchLimit = fetchLimit;
     executed.add(sql);
+    // The fake is every opener's connection: the statement fails as lost,
+    // but [lost] stays for the test to complete, or the tree would open
+    // the same lost connection again and again.
+    if (_lost.isCompleted || (losesAt?.call(sql) ?? false)) {
+      return Stream.error(const ConnectionLost('connection lost'));
+    }
+    if (failsAt?.call(sql) ?? false) {
+      return Stream.error(SqlException('failed: $sql'));
+    }
     final controller = StreamController<QueryEvent>();
     if (changesOneRow?.call(sql) ?? false) {
       scheduleMicrotask(() {
@@ -94,6 +109,15 @@ class FakeConnection() implements DatabaseConnection {
 
   @override
   Future<void> close() async => closed = true;
+
+  final _lost = Completer<ConnectionLost>();
+
+  @override
+  Future<ConnectionLost> get lost => _lost.future;
+
+  /// Loses the connection between queries.
+  void lose([ConnectionLost error = const ConnectionLost('connection lost')]) =>
+      _lost.complete(error);
 
   void emit(QueryEvent event) => query!.add(event);
 

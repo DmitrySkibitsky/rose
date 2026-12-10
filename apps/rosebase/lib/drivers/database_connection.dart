@@ -28,6 +28,18 @@ class const SqlException(
   String toString() => offset == null ? message : '$message (at $offset)';
 }
 
+/// The connection to the database is gone: the server closed it, the
+/// network or the SSH session dropped, or the worker stopped. The statement
+/// it was running may or may not have taken effect; a transaction it left
+/// open was rolled back by the server. The connection stays closed: the
+/// next query needs a new one
+/// (`docs/architecture/005-editing.md#broken-connections`).
+final class const ConnectionLost(
+  super.message, {
+  super.statementStart,
+  super.statementEnd,
+}) extends SqlException;
+
 /// Progress of a query, in order: [QueryColumns], any number of
 /// [QueryRows] and [QueryPaused], then [QueryFinished]. A
 /// [QueryStatementFinished] follows each statement that succeeds, or comes
@@ -120,6 +132,10 @@ abstract interface class DatabaseConnection() {
   /// Stops the running query as soon as possible, also in the middle of a
   /// long step. The stream then ends with a cancelled [QueryFinished].
   void cancel();
+
+  /// Completes when the connection is lost, also between queries; never
+  /// after [close]. A query running then ends with the same error.
+  Future<ConnectionLost> get lost;
 
   Future<void> close();
 }

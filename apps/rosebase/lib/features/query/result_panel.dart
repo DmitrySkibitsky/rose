@@ -703,6 +703,15 @@ class _ResultPanelState()
       children: [
         widget.toolbar(this),
         const Divider(height: 1),
+        if (state.lost case final lost?)
+          Padding(
+            padding: const EdgeInsets.all(Panel.inset),
+            child: Alert(
+              kind: .warning,
+              dense: true,
+              message: context.l10n.connectionLostNotice(lost.message),
+            ),
+          ),
         Expanded(
           child: WindowEdge(
             atTop: false,

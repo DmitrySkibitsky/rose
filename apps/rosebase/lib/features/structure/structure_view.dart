@@ -449,6 +449,24 @@ class const _PreviewPane({
   required final StructureTab tab,
   required final StructureEditorState state,
 }) extends ConsumerWidget {
+  /// What became of the changes when the connection was lost.
+  String _lost(AppLocalizations l, StructureConnectionLost lost) {
+    final reason = lost.error.message;
+    final uncertain = lost.uncertain;
+    if (lost.unchanged) return l.structureLostUnchanged(reason);
+    if (uncertain == null || state.dialect.transactionalDdl) {
+      return l.structureLostCommit(reason);
+    }
+    return [
+      l.structureLostPartly(lost.applied.length, reason),
+      state.dialect.script([uncertain]),
+      if (lost.notRun.isNotEmpty) ...[
+        l.structureNotRun,
+        state.dialect.script(lost.notRun),
+      ],
+    ].join('\n\n');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -468,7 +486,12 @@ class const _PreviewPane({
         '$error',
       ),
       StructureConnectFailed() => l.refusedNotConnected,
+      StructureStatementFailed(:final error, :final applied)
+          when applied.isNotEmpty =>
+        '${error.message}\n\n'
+            '${l.structureAppliedBefore(tab.profile.driver.label)}',
       StructureStatementFailed(:final error) => error.message,
+      final StructureConnectionLost lost => _lost(l, lost),
       null => null,
     };
     return Panel(
