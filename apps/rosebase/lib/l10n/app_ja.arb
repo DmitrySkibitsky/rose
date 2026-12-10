@@ -541,5 +541,16 @@
   "dropSchemaWarning": "スキーマがサーバーから削除され、そのテーブルのタブが閉じられます。元に戻せません。",
   "dropDatabaseWarning": "データベースが、すべてのテーブルとその行とともにサーバーから削除され、タブが閉じられます。元に戻せません。",
   "dropDefaultDatabaseWarning": "{name} はこのデータソースのデフォルトのデータベースです。削除後、データソースにはデフォルトがなくなります。",
-  "dropSchemaCascade": "CASCADE：中身すべてと、それに依存するものも削除。指定しない場合、空のスキーマしか削除できません"
+  "dropSchemaCascade": "CASCADE：中身すべてと、それに依存するものも削除。指定しない場合、空のスキーマしか削除できません",
+  "dropTablesTitle": "選択したテーブル ({count}) を削除しますか？",
+  "dropViewsTitle": "選択したビュー ({count}) を削除しますか？",
+  "dropTablesAndViewsTitle": "選択したテーブルとビュー ({count}) を削除しますか？",
+  "dropSchemasTitle": "選択したスキーマ ({count}) を削除しますか？",
+  "dropDatabasesTitle": "選択したデータベース ({count}) を削除しますか？",
+  "truncateTablesTitle": "選択したテーブル ({count}) のすべての行を削除しますか？",
+  "removeSourcesTitle": "選択したデータソース ({count}) を一覧から削除しますか？",
+  "dropSeveralWarning": "中身もすべて削除され、タブが閉じられます。元に戻せません。",
+  "truncateSeveralWarning": "テーブルは残り、すべての行が削除されます。元に戻せません。",
+  "removeSourcesWarning": "データソースが、接続設定と保存されたパスワードとともに一覧から削除されます。データベース自体は変更されません。",
+  "changePartlyMade": "{total} 件中 {done} 件が完了しました。残りの文をここに表示しています。"
 }

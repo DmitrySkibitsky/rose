@@ -1875,4 +1875,54 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE：中身すべてと、それに依存するものも削除。指定しない場合、空のスキーマしか削除できません';
+
+  @override
+  String dropTablesTitle(int count) {
+    return '選択したテーブル ($count) を削除しますか？';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return '選択したビュー ($count) を削除しますか？';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return '選択したテーブルとビュー ($count) を削除しますか？';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return '選択したスキーマ ($count) を削除しますか？';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return '選択したデータベース ($count) を削除しますか？';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return '選択したテーブル ($count) のすべての行を削除しますか？';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return '選択したデータソース ($count) を一覧から削除しますか？';
+  }
+
+  @override
+  String get dropSeveralWarning => '中身もすべて削除され、タブが閉じられます。元に戻せません。';
+
+  @override
+  String get truncateSeveralWarning => 'テーブルは残り、すべての行が削除されます。元に戻せません。';
+
+  @override
+  String get removeSourcesWarning =>
+      'データソースが、接続設定と保存されたパスワードとともに一覧から削除されます。データベース自体は変更されません。';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return '$total 件中 $done 件が完了しました。残りの文をここに表示しています。';
+  }
 }

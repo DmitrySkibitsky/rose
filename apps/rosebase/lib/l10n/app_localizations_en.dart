@@ -1927,4 +1927,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: also drop everything in it and what depends on that. Without it, only an empty schema can be dropped';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Drop the selected tables ($count)?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Drop the selected views ($count)?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Drop the selected tables and views ($count)?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Drop the selected schemas ($count)?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Drop the selected databases ($count)?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Delete all rows of the selected tables ($count)?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Remove the selected data sources ($count)?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'They are deleted with everything in them, and their tabs are closed. This cannot be undone.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'The tables stay, all their rows are deleted. This cannot be undone.';
+
+  @override
+  String get removeSourcesWarning =>
+      'The data sources are removed from the list with their connection settings and saved passwords. The databases themselves are not changed.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Done: $done of $total. The statements left are shown here.';
+  }
 }

@@ -1872,4 +1872,54 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: 안의 모든 항목과 이에 종속된 항목도 삭제. 선택하지 않으면 빈 스키마만 삭제할 수 있습니다';
+
+  @override
+  String dropTablesTitle(int count) {
+    return '선택한 테이블($count)을 삭제할까요?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return '선택한 뷰($count)를 삭제할까요?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return '선택한 테이블과 뷰($count)를 삭제할까요?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return '선택한 스키마($count)를 삭제할까요?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return '선택한 데이터베이스($count)를 삭제할까요?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return '선택한 테이블($count)의 모든 행을 삭제할까요?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return '선택한 데이터 소스($count)를 제거할까요?';
+  }
+
+  @override
+  String get dropSeveralWarning => '모든 내용과 함께 삭제되고 해당 탭이 닫힙니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get truncateSeveralWarning => '테이블은 남고 모든 행이 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get removeSourcesWarning =>
+      '데이터 소스가 연결 설정 및 저장된 비밀번호와 함께 목록에서 제거됩니다. 데이터베이스 자체는 변경되지 않습니다.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return '$total개 중 $done개 완료. 남은 명령문이 여기에 표시됩니다.';
+  }
 }

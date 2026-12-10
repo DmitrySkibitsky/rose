@@ -541,5 +541,16 @@
   "dropSchemaWarning": "Le schéma est supprimé sur le serveur et les onglets de ses tables sont fermés. Cette action est irréversible.",
   "dropDatabaseWarning": "La base de données est supprimée sur le serveur avec toutes ses tables et leurs lignes, et leurs onglets sont fermés. Cette action est irréversible.",
   "dropDefaultDatabaseWarning": "{name} est la base par défaut de la source de données, qui n’en aura plus.",
-  "dropSchemaCascade": "CASCADE : supprimer aussi tout son contenu et ce qui en dépend. Sans cela, seul un schéma vide peut être supprimé"
+  "dropSchemaCascade": "CASCADE : supprimer aussi tout son contenu et ce qui en dépend. Sans cela, seul un schéma vide peut être supprimé",
+  "dropTablesTitle": "Supprimer les tables sélectionnées ({count}) ?",
+  "dropViewsTitle": "Supprimer les vues sélectionnées ({count}) ?",
+  "dropTablesAndViewsTitle": "Supprimer les tables et vues sélectionnées ({count}) ?",
+  "dropSchemasTitle": "Supprimer les schémas sélectionnés ({count}) ?",
+  "dropDatabasesTitle": "Supprimer les bases de données sélectionnées ({count}) ?",
+  "truncateTablesTitle": "Supprimer toutes les lignes des tables sélectionnées ({count}) ?",
+  "removeSourcesTitle": "Retirer les sources de données sélectionnées ({count}) ?",
+  "dropSeveralWarning": "Tout est supprimé avec son contenu et les onglets correspondants sont fermés. Cette action est irréversible.",
+  "truncateSeveralWarning": "Les tables sont conservées, toutes leurs lignes sont supprimées. Cette action est irréversible.",
+  "removeSourcesWarning": "Les sources de données sont retirées de la liste avec leurs paramètres de connexion et leurs mots de passe enregistrés. Les bases de données elles-mêmes ne sont pas modifiées.",
+  "changePartlyMade": "Terminé : {done} sur {total}. Les instructions restantes sont affichées ici."
 }

@@ -1947,4 +1947,56 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: eliminar también todo su contenido y lo que depende de él. Sin esto, solo se puede eliminar un esquema vacío';
+
+  @override
+  String dropTablesTitle(int count) {
+    return '¿Eliminar las tablas seleccionadas ($count)?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return '¿Eliminar las vistas seleccionadas ($count)?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return '¿Eliminar las tablas y vistas seleccionadas ($count)?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return '¿Eliminar los esquemas seleccionados ($count)?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return '¿Eliminar las bases de datos seleccionadas ($count)?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return '¿Eliminar todas las filas de las tablas seleccionadas ($count)?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return '¿Quitar las fuentes de datos seleccionadas ($count)?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'Se eliminan con todo su contenido y se cierran sus pestañas. No se puede deshacer.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'Las tablas se conservan, se eliminan todas sus filas. No se puede deshacer.';
+
+  @override
+  String get removeSourcesWarning =>
+      'Las fuentes de datos se quitan de la lista junto con sus ajustes de conexión y sus contraseñas guardadas. Las bases de datos no cambian.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Hecho: $done de $total. Aquí se muestran las sentencias pendientes.';
+  }
 }

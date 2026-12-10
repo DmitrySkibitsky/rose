@@ -1854,4 +1854,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dropSchemaCascade => 'CASCADE：同时删除其中的所有内容及依赖它们的对象。不勾选时只能删除空架构';
+
+  @override
+  String dropTablesTitle(int count) {
+    return '删除所选的表（$count）？';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return '删除所选的视图（$count）？';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return '删除所选的表和视图（$count）？';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return '删除所选的架构（$count）？';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return '删除所选的数据库（$count）？';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return '删除所选表（$count）的所有行？';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return '移除所选的数据源（$count）？';
+  }
+
+  @override
+  String get dropSeveralWarning => '它们及其全部内容将被删除，相关标签页将关闭。此操作无法撤销。';
+
+  @override
+  String get truncateSeveralWarning => '表会保留，其所有行将被删除。此操作无法撤销。';
+
+  @override
+  String get removeSourcesWarning => '数据源及其连接设置和保存的密码将从列表中移除。数据库本身不会改变。';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return '已完成 $done/$total。此处显示剩余的语句。';
+  }
 }

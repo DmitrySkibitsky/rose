@@ -39,6 +39,13 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   final Set<String> _expanded = {};
   String? _selected;
 
+  /// The other nodes selected with Ctrl+click, all of [_selected]'s sort.
+  Set<String> _alsoSelected = const {};
+
+  /// What the nodes of the last build that can be selected together stand
+  /// for, in their order.
+  final _selectable = <String, _Selectable>{};
+
   final _tree = GlobalKey<TreeViewState>();
   final _scroll = GlidingScrollController();
   final _treeFocus = FocusNode(debugLabel: 'tree');
@@ -96,7 +103,10 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     }
     // The selection shows that the tree has the keyboard.
     if (!_rows.any((r) => r is TreeNode && r.nodeKey == _selected)) {
-      setState(() => _selected = _profileKey(profiles.first));
+      setState(() {
+        _selected = _profileKey(profiles.first);
+        _alsoSelected = const {};
+      });
     }
     _treeFocus.requestFocus();
   }
@@ -157,14 +167,67 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
 
   /// Closes [key] and everything open inside it, so that opening it again
   /// shows only its children. A node's key starts with its parent's.
-  void _collapse(String key) =>
-      _expanded.removeWhere((k) => k == key || k.startsWith('$key/'));
+  /// What was selected inside is out of sight, so a menu must not act on it.
+  void _collapse(String key) {
+    _expanded.removeWhere((k) => k == key || k.startsWith('$key/'));
+    _alsoSelected = {
+      for (final k in _alsoSelected)
+        if (!k.startsWith('$key/')) k,
+    };
+  }
+
+  /// Adds the node [key] to the selection, or takes it out. One that no
+  /// menu could act on together with the others starts a new selection.
+  void _toggleSelected(String key) => setState(() {
+    final item = _selectable[key];
+    final selected = _selectable[_selected];
+    if (item == null || selected == null || !item.goesWith(selected)) {
+      _selected = key;
+      _alsoSelected = const {};
+    } else if (_alsoSelected.contains(key)) {
+      _alsoSelected = {..._alsoSelected}..remove(key);
+    } else if (key != _selected) {
+      _alsoSelected = {..._alsoSelected, _selected!};
+      _selected = key;
+    } else if (_alsoSelected.isNotEmpty) {
+      _selected = _alsoSelected.last;
+      _alsoSelected = {..._alsoSelected}..remove(_selected);
+    }
+  });
+
+  /// Opens the menu for the node [key], or for all the selected ones when
+  /// it is among several.
+  Future<void> _menu(Offset at, String key) {
+    final keys = {?_selected, ..._alsoSelected};
+    final items = [
+      for (final MapEntry(key: k, value: item) in _selectable.entries)
+        if (keys.contains(key) ? keys.contains(k) : k == key) item,
+    ];
+    return switch (items) {
+      [_SelectableSource(:final profile)] => _profileMenu(at, profile),
+      [_SelectableObject(:final profile, :final object)] => _objectMenu(
+        at,
+        profile,
+        object,
+      ),
+      [_SelectableSource(), ...] => _profilesMenu(at, [
+        for (final item in items.whereType<_SelectableSource>()) item.profile,
+      ]),
+      [_SelectableSchema(:final profile), ...] => _schemasMenu(at, profile, [
+        for (final item in items.whereType<_SelectableSchema>()) item.schema,
+      ]),
+      [_SelectableObject(:final profile), ...] => _objectsMenu(at, profile, [
+        for (final item in items.whereType<_SelectableObject>()) item.object,
+      ]),
+      [] => Future.value(),
+    };
+  }
 
   Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
     final choice = await _showMenu<_ProfileMenuAction>(at, [
       for (final action in _ProfileAction.values) ...[
         if (action.shownFor(profile)) _choice(action),
-        if (action == _ProfileAction.rename) _colourSubmenu(profile),
+        if (action == _ProfileAction.rename) _colourSubmenu([profile]),
       ],
     ]);
     if (!mounted) return;
@@ -179,32 +242,72 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         );
       case _ProfileAction.console:
         _goTo((w) => w.openConsole(profile));
-      case _ProfileAction.refresh:
-        ref.invalidate(schemaConnectionProvider(profile.id));
       case _ProfileAction.rename:
         final name = await _askName(profile.name);
         if (name != null) {
           ref.read(profilesProvider.notifier).rename(profile.id, name);
         }
-      case _ProfileAction.makeReadOnly || _ProfileAction.allowChanges:
-        ref
-            .read(profilesProvider.notifier)
-            .setReadOnly(
-              profile.id,
-              readOnly: choice == _ProfileAction.makeReadOnly,
-            );
-        // The tree reads again in the new mode.
-        ref.invalidate(schemaConnectionProvider(profile.id));
-      case _ProfileAction.remove:
-        await _removeProfile(profile);
-      case _ColourAction(:final color):
-        ref.read(profilesProvider.notifier).setColor(profile.id, color);
+      case _ProfileAction() || _ColourAction():
+        await _changeProfiles([profile], choice);
     }
   }
 
-  /// The colours to mark [profile] with, each shown as a sample; the
-  /// current one ticked.
-  Choice<_ProfileMenuAction> _colourSubmenu(ConnectionProfile profile) {
+  /// The menu of several data sources.
+  Future<void> _profilesMenu(
+    Offset at,
+    List<ConnectionProfile> profiles,
+  ) async {
+    final choice = await _showMenu<_ProfileMenuAction>(at, [
+      _choice(_ProfileAction.refresh),
+      _colourSubmenu(profiles),
+      for (final action in const [
+        _ProfileAction.makeReadOnly,
+        _ProfileAction.allowChanges,
+      ])
+        if (profiles.any(action.shownFor)) _choice(action),
+      _choice(_ProfileAction.remove),
+    ]);
+    if (mounted && choice != null) await _changeProfiles(profiles, choice);
+  }
+
+  /// Does [action], one that takes any number of data sources.
+  Future<void> _changeProfiles(
+    List<ConnectionProfile> profiles,
+    _ProfileMenuAction action,
+  ) async {
+    final saved = ref.read(profilesProvider.notifier);
+    switch (action) {
+      case _ProfileAction.refresh:
+        for (final profile in profiles) {
+          ref.invalidate(schemaConnectionProvider(profile.id));
+        }
+      case _ProfileAction.makeReadOnly || _ProfileAction.allowChanges:
+        for (final profile in profiles.where(
+          (action as _ProfileAction).shownFor,
+        )) {
+          saved.setReadOnly(
+            profile.id,
+            readOnly: action == _ProfileAction.makeReadOnly,
+          );
+          // The tree reads again in the new mode.
+          ref.invalidate(schemaConnectionProvider(profile.id));
+        }
+      case _ProfileAction.remove:
+        await _removeProfiles(profiles);
+      case _ColourAction(:final color):
+        for (final profile in profiles) {
+          saved.setColor(profile.id, color);
+        }
+      case _ProfileAction.console ||
+          _ProfileAction.edit ||
+          _ProfileAction.rename:
+        throw ArgumentError.value(action, 'action', 'is for one data source');
+    }
+  }
+
+  /// The colours to mark [profiles] with, each shown as a sample; the
+  /// one they all have ticked.
+  Choice<_ProfileMenuAction> _colourSubmenu(List<ConnectionProfile> profiles) {
     final l = context.l10n;
     return Choice.submenu(
       l.actionColour,
@@ -217,7 +320,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             _ColourAction(color).label(l),
             alsoMatches: _ColourAction(color).label(englishStrings),
             leading: Icon(
-              color == profile.color
+              profiles.every((p) => p.color == color)
                   ? Icons.check_circle
                   : _ColourAction(color).icon,
               size: 16,
@@ -230,23 +333,39 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     );
   }
 
-  Future<void> _removeProfile(ConnectionProfile profile) => showDialog<void>(
-    context: context,
-    builder: (context) => ConfirmDialog(
-      title: context.l10n.removeSourceTitle(profile.name),
-      warning: context.l10n.removeSourceWarning,
-      confirmLabel: context.l10n.actionRemove,
-      onConfirm: () {
-        ref.read(profilesProvider.notifier).remove(profile.id);
-        Navigator.of(context).pop();
-      },
-    ),
-  );
+  Future<void> _removeProfiles(List<ConnectionProfile> profiles) {
+    final l = context.l10n;
+    final (title, warning) = switch (profiles) {
+      [final profile] => (
+        l.removeSourceTitle(profile.name),
+        l.removeSourceWarning,
+      ),
+      _ => (l.removeSourcesTitle(profiles.length), l.removeSourcesWarning),
+    };
+    return showDialog<void>(
+      context: context,
+      builder: (context) => ConfirmDialog(
+        title: title,
+        warning: warning,
+        content: profiles.length == 1
+            ? null
+            : Text(profiles.map((p) => p.name).join('\n')),
+        confirmLabel: l.actionRemove,
+        onConfirm: () {
+          for (final profile in profiles) {
+            ref.read(profilesProvider.notifier).remove(profile.id);
+          }
+          Navigator.of(context).pop();
+        },
+      ),
+    );
+  }
 
-  Future<void> _schemaMenu(
+  /// The menu of one or several schemas of [profile].
+  Future<void> _schemasMenu(
     Offset at,
     ConnectionProfile profile,
-    String schema,
+    List<String> schemas,
   ) async {
     final choice = await _showMenu(at, [
       _choice(_SchemaAction.refresh),
@@ -262,14 +381,16 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       case null:
         break;
       case _SchemaAction.refresh:
-        _refresh.schema(profile.id, schema);
+        for (final schema in schemas) {
+          _refresh.schema(profile.id, schema);
+        }
       case _SchemaAction.copyName:
-        await _copy(schema);
+        await _copy(schemas.join('\n'));
       case _SchemaAction.drop:
         await showObjectChangeDialog(
           context,
           profile: profile,
-          target: SchemaTarget(schema),
+          targets: [for (final schema in schemas) SchemaTarget(schema)],
           change: .drop,
         );
     }
@@ -291,11 +412,19 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   Future<void> _copy(String text) =>
       Clipboard.setData(ClipboardData(text: text));
 
-  Future<void> _copyDdl(ConnectionProfile profile, SchemaObject object) async {
+  Future<void> _copyDdl(
+    ConnectionProfile profile,
+    List<SchemaObject> objects,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final reader = await ref.read(schemaReaderProvider(profile.id).future);
-      await _copy(await reader.tableDdl(object.name, schema: object.schema));
+      await _copy(
+        [
+          for (final object in objects)
+            await reader.tableDdl(object.name, schema: object.schema),
+        ].join('\n\n'),
+      );
     } on Exception catch (e) {
       if (messenger.mounted) showAlert(messenger, .error, '$e');
     }
@@ -334,7 +463,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     Future<void> change(ObjectChange change) => showObjectChangeDialog(
       context,
       profile: profile,
-      target: ObjectTarget(object),
+      targets: [ObjectTarget(object)],
       change: change,
     );
     switch (choice) {
@@ -363,7 +492,61 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       case _CopyAction.qualifiedName:
         await _copy(_qualifiedName(profile, object));
       case _CopyAction.ddl:
-        await _copyDdl(profile, object);
+        await _copyDdl(profile, [object]);
+    }
+  }
+
+  /// The menu of several tables and views of [profile].
+  Future<void> _objectsMenu(
+    Offset at,
+    ConnectionProfile profile,
+    List<SchemaObject> objects,
+  ) async {
+    final locked = _readOnly(profile);
+    final onlyTables = objects.every((o) => o.kind == .table);
+    final choice = await _showMenu<_ObjectMenuAction>(at, [
+      _choice(_ObjectAction.data),
+      _copySubmenu(_CopyAction.values, startsGroup: true),
+      _choice(_ObjectAction.refresh),
+      if (onlyTables)
+        _choice(_ObjectAction.truncate, startsGroup: true, locked: locked),
+      _choice(_ObjectAction.drop, startsGroup: !onlyTables, locked: locked),
+    ]);
+    if (!mounted) return;
+    Future<void> change(ObjectChange change) => showObjectChangeDialog(
+      context,
+      profile: profile,
+      targets: [for (final object in objects) ObjectTarget(object)],
+      change: change,
+    );
+    switch (choice) {
+      case null:
+        break;
+      case _ObjectAction.data:
+        _goTo((w) {
+          for (final object in objects) {
+            w.openTable(profile, object.name, schema: object.schema);
+          }
+        });
+      case _ObjectAction.refresh:
+        for (final object in objects) {
+          _refresh.table(profile.id, object);
+        }
+      case _ObjectAction.truncate:
+        await change(.truncate);
+      case _ObjectAction.drop:
+        await change(.drop);
+      case _CopyAction.name:
+        await _copy(objects.map((o) => o.name).join('\n'));
+      case _CopyAction.qualifiedName:
+        await _copy(objects.map((o) => _qualifiedName(profile, o)).join('\n'));
+      case _CopyAction.ddl:
+        await _copyDdl(profile, objects);
+      case _ObjectAction.modify ||
+          _ObjectAction.rename ||
+          _ObjectAction.console ||
+          _NewItemAction():
+        throw ArgumentError.value(choice, 'choice', 'is for one table');
     }
   }
 
@@ -464,7 +647,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         );
         await _copy('${_qualifiedName(profile, table)}.$column');
       case _CopyAction.ddl:
-        await _copyDdl(profile, table);
+        await _copyDdl(profile, [table]);
     }
   }
 
@@ -566,6 +749,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     final version = ref.watch(appVersionProvider);
     final theme = Theme.of(context);
     final rows = _rows = <TreeLine>[];
+    _selectable.clear();
     for (final profile in profiles) {
       _addProfile(rows, profile);
     }
@@ -658,7 +842,12 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                   key: _tree,
                   rows: rows,
                   selected: _selected,
-                  onSelected: (key) => setState(() => _selected = key),
+                  alsoSelected: _alsoSelected,
+                  onSelected: (key) => setState(() {
+                    _selected = key;
+                    _alsoSelected = const {};
+                  }),
+                  onToggleSelected: _toggleSelected,
                   searchHint: context.l10n.treeSearchHint,
                   background: theme.colorScheme.surfaceContainerLow,
                   cards: true,
@@ -709,6 +898,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
           )
         : null;
     final color = profile.color;
+    _selectable[key] = _SelectableSource(profile);
     rows.add(
       TreeNode(
         level: 0,
@@ -730,7 +920,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         nodeKey: key,
         onToggle: () => _toggle(key),
         onOpen: () => _goTo((w) => w.openConsole(profile)),
-        onSecondaryTap: (at) => _profileMenu(at, profile),
+        onSecondaryTap: (at) => _menu(at, key),
       ),
     );
     if (!expanded) return;
@@ -742,6 +932,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         for (final schema in visible!) {
           final schemaKey = '$key/s:${_segment(schema)}';
           final schemaExpanded = _expanded.contains(schemaKey);
+          _selectable[schemaKey] = _SelectableSchema(profile, schema);
           rows.add(
             TreeNode(
               level: 1,
@@ -753,7 +944,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                   : null,
               nodeKey: schemaKey,
               onToggle: () => _toggle(schemaKey),
-              onSecondaryTap: (at) => _schemaMenu(at, profile, schema),
+              onSecondaryTap: (at) => _menu(at, schemaKey),
             ),
           );
           if (schemaExpanded) {
@@ -863,6 +1054,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   ) {
     final key = '$parent/t:${_segment(object.name)}';
     final expanded = _expanded.contains(key);
+    _selectable[key] = _SelectableObject(profile, object);
     rows.add(
       TreeNode(
         level: level,
@@ -876,7 +1068,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         onOpen: () => _goTo(
           (w) => w.openTable(profile, object.name, schema: object.schema),
         ),
-        onSecondaryTap: (at) => _objectMenu(at, profile, object),
+        onSecondaryTap: (at) => _menu(at, key),
       ),
     );
     if (!expanded) return;
@@ -972,6 +1164,27 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   TreeLine _loadingMessage(int level) =>
       TreeMessage(context.l10n.loading, level: level, isLoading: true);
 }
+
+/// What a node that can be selected with others stands for.
+sealed class const _Selectable(final ConnectionProfile profile) {
+  /// Whether one menu can act on this and [other]: data sources together,
+  /// and the schemas, or the tables and views, of one data source.
+  bool goesWith(_Selectable other) => switch (this) {
+    _SelectableSource() => other is _SelectableSource,
+    _SelectableSchema() =>
+      other is _SelectableSchema && other.profile.id == profile.id,
+    _SelectableObject() =>
+      other is _SelectableObject && other.profile.id == profile.id,
+  };
+}
+
+final class const _SelectableSource(super.profile) extends _Selectable;
+
+final class const _SelectableSchema(super.profile, final String schema)
+    extends _Selectable;
+
+final class const _SelectableObject(super.profile, final SchemaObject object)
+    extends _Selectable;
 
 /// "shown of all" schemas next to a data source; a click opens the picker.
 class const _SchemaCount({

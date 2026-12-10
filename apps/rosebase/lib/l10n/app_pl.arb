@@ -541,5 +541,16 @@
   "dropSchemaWarning": "Schemat zostanie usunięty z serwera, a karty jego tabel zamknięte. Tego nie można cofnąć.",
   "dropDatabaseWarning": "Baza danych zostanie usunięta z serwera ze wszystkimi tabelami i ich wierszami, a ich karty zamknięte. Tego nie można cofnąć.",
   "dropDefaultDatabaseWarning": "{name} to domyślna baza danych tego źródła: źródło zostanie bez domyślnej bazy.",
-  "dropSchemaCascade": "CASCADE: usuń też całą zawartość i to, co od niej zależy. Bez tego można usunąć tylko pusty schemat"
+  "dropSchemaCascade": "CASCADE: usuń też całą zawartość i to, co od niej zależy. Bez tego można usunąć tylko pusty schemat",
+  "dropTablesTitle": "Usunąć zaznaczone tabele ({count})?",
+  "dropViewsTitle": "Usunąć zaznaczone widoki ({count})?",
+  "dropTablesAndViewsTitle": "Usunąć zaznaczone tabele i widoki ({count})?",
+  "dropSchemasTitle": "Usunąć zaznaczone schematy ({count})?",
+  "dropDatabasesTitle": "Usunąć zaznaczone bazy danych ({count})?",
+  "truncateTablesTitle": "Usunąć wszystkie wiersze z zaznaczonych tabel ({count})?",
+  "removeSourcesTitle": "Usunąć zaznaczone źródła danych ({count})?",
+  "dropSeveralWarning": "Zostaną usunięte z całą zawartością, a ich karty zamknięte. Tego nie można cofnąć.",
+  "truncateSeveralWarning": "Tabele pozostaną, wszystkie ich wiersze zostaną usunięte. Tego nie można cofnąć.",
+  "removeSourcesWarning": "Źródła danych zostaną usunięte z listy wraz z ustawieniami połączeń i zapisanymi hasłami. Same bazy danych się nie zmienią.",
+  "changePartlyMade": "Wykonano: {done} z {total}. Tutaj są pozostałe instrukcje."
 }

@@ -541,5 +541,16 @@
   "dropSchemaWarning": "Lo schema viene eliminato sul server e le schede delle sue tabelle vengono chiuse. L’operazione è irreversibile.",
   "dropDatabaseWarning": "Il database viene eliminato sul server con tutte le tabelle e le loro righe, e le relative schede vengono chiuse. L’operazione è irreversibile.",
   "dropDefaultDatabaseWarning": "{name} è il database predefinito dell’origine dati, che ne resterà priva.",
-  "dropSchemaCascade": "CASCADE: elimina anche tutto il contenuto e ciò che ne dipende. Senza, si può eliminare solo uno schema vuoto"
+  "dropSchemaCascade": "CASCADE: elimina anche tutto il contenuto e ciò che ne dipende. Senza, si può eliminare solo uno schema vuoto",
+  "dropTablesTitle": "Eliminare le tabelle selezionate ({count})?",
+  "dropViewsTitle": "Eliminare le viste selezionate ({count})?",
+  "dropTablesAndViewsTitle": "Eliminare le tabelle e le viste selezionate ({count})?",
+  "dropSchemasTitle": "Eliminare gli schemi selezionati ({count})?",
+  "dropDatabasesTitle": "Eliminare i database selezionati ({count})?",
+  "truncateTablesTitle": "Eliminare tutte le righe delle tabelle selezionate ({count})?",
+  "removeSourcesTitle": "Rimuovere le origini dati selezionate ({count})?",
+  "dropSeveralWarning": "Vengono eliminati con tutto il contenuto e le relative schede vengono chiuse. L’operazione è irreversibile.",
+  "truncateSeveralWarning": "Le tabelle rimangono, tutte le loro righe vengono eliminate. L’operazione è irreversibile.",
+  "removeSourcesWarning": "Le origini dati vengono rimosse dall’elenco con le impostazioni di connessione e le password salvate. I database non vengono modificati.",
+  "changePartlyMade": "Completati: {done} di {total}. Qui sono mostrate le istruzioni rimanenti."
 }

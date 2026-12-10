@@ -289,7 +289,8 @@ another session's lock; Cancel then stops it. A change to several objects is one
 the database makes that whole or not at all (PostgreSQL, `StructureFeature.severalAtOnce`),
 otherwise one for each: a failure does not stop the others, and what failed is tried again as long
 as something else went through, since a table may be held by the foreign key of one dropped after
-it. Nothing is tried again once the connection is lost; the tree then reads what is there.
+it. Those that still fail stay in the dialog with the reason, to try again, with CASCADE for
+example. Nothing is tried again once the connection is lost; the tree then reads what is there.
 
 A dropped table's data and structure tabs are closed and cannot be reopened, its consoles stay, as
 they hold what the user wrote; a truncated table's tab reads its rows again. A dropped schema does

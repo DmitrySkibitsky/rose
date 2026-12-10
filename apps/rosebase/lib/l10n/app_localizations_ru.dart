@@ -1951,4 +1951,56 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: удалить и всё содержимое, и то, что от него зависит. Без этого можно удалить только пустую схему';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Удалить выбранные таблицы ($count)?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Удалить выбранные представления ($count)?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Удалить выбранные таблицы и представления ($count)?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Удалить выбранные схемы ($count)?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Удалить выбранные базы данных ($count)?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Удалить все строки из выбранных таблиц ($count)?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Убрать выбранные источники данных ($count)?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'Они будут удалены со всем содержимым, а их вкладки закрыты. Отменить это нельзя.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'Таблицы останутся, все их строки будут удалены. Отменить это нельзя.';
+
+  @override
+  String get removeSourcesWarning =>
+      'Источники данных будут убраны из списка вместе с настройками подключения и сохранёнными паролями. Сами базы данных не изменятся.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Выполнено: $done из $total. Здесь показаны оставшиеся запросы.';
+  }
 }

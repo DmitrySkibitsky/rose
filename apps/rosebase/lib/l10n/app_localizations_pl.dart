@@ -1946,4 +1946,56 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: usuń też całą zawartość i to, co od niej zależy. Bez tego można usunąć tylko pusty schemat';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Usunąć zaznaczone tabele ($count)?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Usunąć zaznaczone widoki ($count)?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Usunąć zaznaczone tabele i widoki ($count)?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Usunąć zaznaczone schematy ($count)?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Usunąć zaznaczone bazy danych ($count)?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Usunąć wszystkie wiersze z zaznaczonych tabel ($count)?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Usunąć zaznaczone źródła danych ($count)?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'Zostaną usunięte z całą zawartością, a ich karty zamknięte. Tego nie można cofnąć.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'Tabele pozostaną, wszystkie ich wiersze zostaną usunięte. Tego nie można cofnąć.';
+
+  @override
+  String get removeSourcesWarning =>
+      'Źródła danych zostaną usunięte z listy wraz z ustawieniami połączeń i zapisanymi hasłami. Same bazy danych się nie zmienią.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Wykonano: $done z $total. Tutaj są pozostałe instrukcje.';
+  }
 }

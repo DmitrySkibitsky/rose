@@ -81,7 +81,14 @@ nodes they are in, typing into the tree searches it, and the arrows walk it. The
 puts each data source in a card of its own; a structure tab's tree lies in the card it shares
 with the item's properties. A tree whose owner passes `onMoveRoot` lets its roots be dragged
 among each other, card and all: a line shows where the root goes, the list scrolls near its
-edges, and a drag starts only past a few pixels, so a shaky click still selects.
+edges, and a drag starts only past a few pixels, so a shaky click still selects. One whose
+owner passes `onToggleSelected` selects several rows: Ctrl+click adds a row or takes it out, a
+click starts over, and a context menu on a selected row is for all of them. The database tree
+lets go together only what one menu can act on (`_Selectable` in `explorer_panel.dart`): data
+sources; the schemas of one data source; its tables and views. Ctrl+click on anything else
+starts a new selection, and rows hidden by closing their node leave it, so that nothing out of
+sight is changed. The menu then has the actions that take any number: refresh, copy, open data,
+truncate (tables only) and drop, and for data sources the colour, read-only and remove.
 
 The interface font size and the data views' font size are separate settings, each typed into a
 `NumberBox` and kept within the same bounds. The interface size scales the theme's text styles

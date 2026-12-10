@@ -3375,6 +3375,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CASCADE: also drop everything in it and what depends on that. Without it, only an empty schema can be dropped'**
   String get dropSchemaCascade;
+
+  /// Several tables selected in the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the selected tables ({count})?'**
+  String dropTablesTitle(int count);
+
+  /// No description provided for @dropViewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the selected views ({count})?'**
+  String dropViewsTitle(int count);
+
+  /// No description provided for @dropTablesAndViewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the selected tables and views ({count})?'**
+  String dropTablesAndViewsTitle(int count);
+
+  /// No description provided for @dropSchemasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the selected schemas ({count})?'**
+  String dropSchemasTitle(int count);
+
+  /// No description provided for @dropDatabasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the selected databases ({count})?'**
+  String dropDatabasesTitle(int count);
+
+  /// No description provided for @truncateTablesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all rows of the selected tables ({count})?'**
+  String truncateTablesTitle(int count);
+
+  /// Several data sources selected in the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the selected data sources ({count})?'**
+  String removeSourcesTitle(int count);
+
+  /// Several tables, views or databases.
+  ///
+  /// In en, this message translates to:
+  /// **'They are deleted with everything in them, and their tabs are closed. This cannot be undone.'**
+  String get dropSeveralWarning;
+
+  /// No description provided for @truncateSeveralWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The tables stay, all their rows are deleted. This cannot be undone.'**
+  String get truncateSeveralWarning;
+
+  /// No description provided for @removeSourcesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The data sources are removed from the list with their connection settings and saved passwords. The databases themselves are not changed.'**
+  String get removeSourcesWarning;
+
+  /// In the dialog that drops or empties several objects, when some went through and the listed statements are left.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {done} of {total}. The statements left are shown here.'**
+  String changePartlyMade(int done, int total);
 }
 
 class _AppLocalizationsDelegate

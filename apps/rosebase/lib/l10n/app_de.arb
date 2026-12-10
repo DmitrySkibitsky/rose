@@ -541,5 +541,16 @@
   "dropSchemaWarning": "Das Schema wird auf dem Server gelöscht, die Tabs seiner Tabellen werden geschlossen. Das lässt sich nicht rückgängig machen.",
   "dropDatabaseWarning": "Die Datenbank wird auf dem Server mit allen Tabellen und deren Zeilen gelöscht, ihre Tabs werden geschlossen. Das lässt sich nicht rückgängig machen.",
   "dropDefaultDatabaseWarning": "{name} ist die Standarddatenbank der Datenquelle: Die Datenquelle hat danach keine mehr.",
-  "dropSchemaCascade": "CASCADE: auch den gesamten Inhalt und alles davon Abhängige löschen. Ohne dies lässt sich nur ein leeres Schema löschen"
+  "dropSchemaCascade": "CASCADE: auch den gesamten Inhalt und alles davon Abhängige löschen. Ohne dies lässt sich nur ein leeres Schema löschen",
+  "dropTablesTitle": "Ausgewählte Tabellen löschen ({count})?",
+  "dropViewsTitle": "Ausgewählte Views löschen ({count})?",
+  "dropTablesAndViewsTitle": "Ausgewählte Tabellen und Views löschen ({count})?",
+  "dropSchemasTitle": "Ausgewählte Schemas löschen ({count})?",
+  "dropDatabasesTitle": "Ausgewählte Datenbanken löschen ({count})?",
+  "truncateTablesTitle": "Alle Zeilen der ausgewählten Tabellen löschen ({count})?",
+  "removeSourcesTitle": "Ausgewählte Datenquellen entfernen ({count})?",
+  "dropSeveralWarning": "Sie werden mit ihrem gesamten Inhalt gelöscht, ihre Tabs werden geschlossen. Das lässt sich nicht rückgängig machen.",
+  "truncateSeveralWarning": "Die Tabellen bleiben, alle ihre Zeilen werden gelöscht. Das lässt sich nicht rückgängig machen.",
+  "removeSourcesWarning": "Die Datenquellen werden mit Verbindungseinstellungen und gespeicherten Passwörtern aus der Liste entfernt. Die Datenbanken selbst bleiben unverändert.",
+  "changePartlyMade": "Erledigt: {done} von {total}. Hier stehen die verbleibenden Anweisungen."
 }

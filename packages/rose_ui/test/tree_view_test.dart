@@ -68,6 +68,8 @@ void main() {
     ScrollController? controller,
     Key? key,
     double height = 400,
+    Set<String> alsoSelected = const {},
+    ValueChanged<String>? onToggleSelected,
   }) async {
     open = {...initiallyOpen};
     loading = {};
@@ -99,6 +101,8 @@ void main() {
                       key: key,
                       rows: flatten(items, 0),
                       selected: selected,
+                      alsoSelected: alsoSelected,
+                      onToggleSelected: onToggleSelected,
                       onSelected: (k) => setState(() {
                         selected = k;
                         selections.add(k);
@@ -587,5 +591,53 @@ void main() {
       await tester.pump();
       expect(tree.topNode(), (key: 't5', offset: 10.0));
     });
+  });
+
+  testWidgets('Ctrl+click is the owner\'s to add a row to the selection', (
+    tester,
+  ) async {
+    final toggled = <String>[];
+    await pump(tester, initiallyOpen: {'db'}, onToggleSelected: toggled.add);
+    await click(tester, 'db');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await click(tester, 'other');
+    // Twice is no double click.
+    await click(tester, 'log');
+    await click(tester, 'log');
+    // On the arrow it opens the node, the selection as it is.
+    await tester.tap(find.byIcon(Icons.chevron_right).first);
+    await tester.pumpAndSettle();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    expect(toggled, ['other', 'log', 'log']);
+    expect(opened, isEmpty);
+    expect(selections, ['db']);
+    expect(open, {'db', 'schemas'});
+
+    await click(tester, 'other');
+    expect(selections, ['db', 'other']);
+  });
+
+  testWidgets('without an owner for it, Ctrl+click is a click', (tester) async {
+    await pump(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await click(tester, 'other');
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    expect(selections, ['other']);
+  });
+
+  testWidgets('a context menu leaves the selection it is opened on', (
+    tester,
+  ) async {
+    await pump(tester, alsoSelected: {'other'}, onToggleSelected: (_) {});
+    await click(tester, 'db');
+    for (final label in ['other', 'db']) {
+      await tester.tap(find.text(label), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+    }
+    expect(selections, ['db']);
+    expect([for (final (label, _) in menus) label], ['other', 'db']);
+    await tester.tap(find.text('log'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(selections, ['db', 'log']);
   });
 }
