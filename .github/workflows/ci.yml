@@ -134,6 +134,55 @@ jobs:
       - name: Release build of every app
         run: for app in apps/*/; do make dist APP="$(basename "$app")"; done
 
+  # Builds for the platforms the apps do not support yet, to see early what they will cost
+  # (docs/roadmap.md, 0.2): the runners are made for the run by `flutter create` and thrown away,
+  # the builds are kept a week for a look and published nowhere, and a failure is a finding, not
+  # a reason to hold the pull request back (the job is not among CI result's).
+  trial:
+    name: Trial build (${{ matrix.platform }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            runner: macos-latest
+            output: build/macos/Build/Products/Release
+          - platform: windows
+            runner: windows-latest
+            output: build/windows/x64/runner/Release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: The platform's runner, for this run only
+        working-directory: apps/rosebase
+        run: >-
+          flutter create --platforms=${{ matrix.platform }} --org dev.rosebase
+          --project-name rosebase .
+      - name: Release build
+        working-directory: apps/rosebase
+        run: flutter build ${{ matrix.platform }} --release
+      - name: The build, for a look
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rosebase-${{ matrix.platform }}-trial
+          path: apps/rosebase/${{ matrix.output }}
+          retention-days: 7
+
   # The flake's package lists the workspace's files by name, and its Flutter must be the one
   # pinned above: both break silently without this job.
   nix:
