@@ -22,6 +22,7 @@ import '../state/query_tab.dart';
 import '../state/schema_providers.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
+import 'empty_workspace.dart';
 import 'pane_toggle.dart';
 
 /// [tab]'s title as the tabs show it: a table's schema only when its data
@@ -317,15 +318,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
     final content = KeyedSubtree(
       key: _content,
       child: tabs.isEmpty
-          ? Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                context.l10n.noTabsHint,
-                textAlign: .center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            )
+          ? const EmptyWorkspace()
           : IndexedStack(
               index: active < 0 ? 0 : active,
               children: [
