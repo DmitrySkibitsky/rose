@@ -218,6 +218,24 @@ Under a console's editor are two tabs: **Database Output** and **History**.
     column index with a counter bumped for another result): a column hidden and shown again,
     or moved, keeps its width. Fitting to the window scales the widths to the grid's width,
     keeping their proportions; resetting fits them to the content as when the rows arrived.
+- **A cell's menu** (`DataGrid.onCellMenu`: a secondary click on a cell, which selects it
+  unless the selection holds it, or Shift+F10 and the Menu key at the current cell; with whole
+  columns selected the key opens the column's menu instead) lists, in groups with an icon
+  each: Copy and a **Copy as** submenu (the export's formats, applied to the selected cells
+  through a `TableSlice`, with the columns' names; INSERT statements name the table, or
+  `result` in a console); Edit, Set NULL and Revert values (the selected cells' unwritten
+  values, `EditedTable.revertValue`); a **Filter by value** submenu; Show value (the side
+  panel's Value tab); and in a table tab Add row, Duplicate rows (`duplicateRows`: blobs left
+  to their defaults, the grid has only a preview of them) and Delete or Restore rows. An item
+  that cannot apply to the cell is shown disabled, not left out: a console's result can be
+  copied, not edited. Items with a command show its shortcut.
+  - The filter is a `ValueFilter` (`lib/core/value_filter.dart`): `= value` and `<> value`,
+    `LIKE '%value%'` for text without LIKE's wildcards (escaping them differs between
+    databases), `IS NULL` and `IS NOT NULL` for NULL. The condition is added to the applied
+    WHERE with AND (`addCondition`, the old filter in parentheses when it has an OR), and
+    the first page is read again. The menu shows the condition with the value cut to 40
+    characters; the filter gets it whole. It is disabled while changes wait (reading the rows
+    again would drop them) and in a console's result that cannot be read again.
 - **Transpose** (the view menu, an eye in the toolbar, as in DataGrip) shows each row of the
   page as a column, headed by its number, and each column as a row, headed in the gutter by
   its name and type. The panel gives the grid a `TransposedTable` (`lib/core/`) of the arranged

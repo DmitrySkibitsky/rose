@@ -9,7 +9,11 @@ import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
 import '../../core/order_by.dart';
 import '../../core/table_data.dart';
+import '../../core/table_edits.dart' show EditedTable;
+import '../../core/table_export.dart';
+import '../../core/table_slice.dart';
 import '../../core/transposed_table.dart';
+import '../../core/value_filter.dart';
 import '../../drivers/database_connection.dart';
 import '../../grid/cell_editor.dart';
 import '../../grid/data_grid.dart';
@@ -20,6 +24,8 @@ import '../../state/pane_sizes.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../state/table_editor.dart';
+import '../editor/sql_completion.dart';
+import '../results/export_result.dart';
 import '../results/result_side_panel.dart';
 
 /// What a table tab's toolbar asks of the result panel under it.
@@ -74,6 +80,14 @@ class const ResultPanel({
   /// Opens the structure of the table the rows come from at `column`;
   /// null when they come from no table whose structure can change.
   final void Function(String column)? onModifyColumn,
+
+  /// Adds a condition on a cell's value to the rows' filter and reads them
+  /// again; null where the rows cannot be filtered.
+  final ValueChanged<String>? onFilter,
+
+  /// The table that INSERT statements copied from the cells write into, as
+  /// SQL names it; null for `result`.
+  final String? insertTable,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ResultPanel> createState() => _ResultPanelState();
@@ -112,6 +126,10 @@ class _ResultPanelState()
   /// What the grid shows: the result's rows in the window, its columns
   /// arranged, turned on their side when [transposed].
   TableData? _shown;
+
+  /// The result's rows in the window, its columns arranged: [_shown] before
+  /// it is turned.
+  TableData? _table;
 
   /// [transposed] and there are rows to turn: without any, the grid shows
   /// the columns and that there are no rows.
@@ -407,6 +425,243 @@ class _ResultPanelState()
     }
   }
 
+  /// The selected cells, in [_table]'s coordinates; null without any.
+  TableSlice? _selectedCells() {
+    final table = _table;
+    final shown = _shown;
+    final selection = _selection;
+    if (table == null ||
+        shown == null ||
+        selection == null ||
+        shown.rowCount == 0 ||
+        shown.columns.isEmpty) {
+      return null;
+    }
+    final rows = selection.rowRange(shown.rowCount);
+    final columns = selection.columnRange(shown.columns.length);
+    final (r, c) = _turned ? (columns, rows) : (rows, columns);
+    return TableSlice(
+      table,
+      firstRow: r.first,
+      rowCount: r.last - r.first + 1,
+      columnsOfBase: [for (var i = c.first; i <= c.last; i++) i],
+    );
+  }
+
+  /// Copies the selected cells as [format], with their columns' names.
+  Future<void> _copyAs(ExportFormat format) async {
+    final cells = _selectedCells();
+    final dialect = ref.read(queryTabProvider(widget.tabId)).dialect;
+    if (cells == null || dialect == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final out = StringBuffer();
+    await exportTable(
+      cells,
+      format,
+      out,
+      insert: (
+        table: widget.insertTable ?? dialect.quoteIdentifier('result'),
+        quoteIdentifier: dialect.quoteIdentifier,
+        quoteLiteral: dialect.quoteLiteral,
+      ),
+    );
+    await Clipboard.setData(ClipboardData(text: out.toString()));
+    showAlert(
+      messenger,
+      .info,
+      l.copiedCells('${cells.rowCount} × ${cells.columns.length}'),
+    );
+  }
+
+  /// Gives the selected cells their saved values back.
+  void _revertValues() {
+    final cells = _selectedCells();
+    final editor = _editor;
+    if (cells == null || editor == null) return;
+    for (var r = 0; r < cells.rowCount; r++) {
+      for (final c in cells.columnsOfBase) {
+        editor.revertValue(cells.firstRow + r, _resultColumn(c));
+      }
+    }
+  }
+
+  /// Whether a selected cell has a value not written yet.
+  bool _selectionModified(TableSlice cells, EditedTable edited) {
+    final columns = {for (final c in cells.columnsOfBase) _resultColumn(c)};
+    return edited.edits.updated.entries.any(
+      (e) =>
+          e.key >= cells.firstRow &&
+          e.key < cells.firstRow + cells.rowCount &&
+          e.value.keys.any(columns.contains),
+    );
+  }
+
+  void _duplicateRows() {
+    final table = _table;
+    final editor = _editor;
+    if (table == null || editor == null) return;
+    final row = editor.duplicateRows(_selectedRows(table.rowCount));
+    if (row == null) return;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) =>
+          _grid.select(_turned ? (row: 0, column: row) : (row: row, column: 0)),
+    );
+  }
+
+  /// The menu of [cell] of the grid, at [at] on the screen: what can be
+  /// done to the selection, its value and its rows.
+  Future<void> _cellMenu(CellPosition cell, Offset at) async {
+    final table = _table;
+    final cells = _selectedCells();
+    if (table == null || cells == null) return;
+    final l = context.l10n;
+    final colors = Theme.of(context).colorScheme;
+    final keymap = ref.read(keymapProvider);
+    final dialect = ref.read(queryTabProvider(widget.tabId)).dialect;
+    final key = widget.editor;
+    final editing = key == null ? null : ref.read(tableEditorProvider(key));
+    final edited = editing?.table;
+    final cellEditing = _cellEditing(editing);
+    final target = _unturned(cell);
+    final deleted =
+        edited?.changeAt(target.row, _resultColumn(target.column)) ==
+        CellChange.deleted;
+    final editable =
+        cellEditing != null && cellEditing.canEditCell(target) && !deleted;
+    final rows = _selectedRows(table.rowCount).toList();
+    final canEditRows = editing?.canEdit ?? false;
+    final allDeleted =
+        edited != null &&
+        rows.isNotEmpty &&
+        rows.every(edited.edits.deleted.contains);
+    final column = table.columns[target.column];
+    final value = table.isNull(target.row, target.column)
+        ? null
+        : table.format(target.row, target.column);
+    final canFilter =
+        widget.onFilter != null &&
+        dialect != null &&
+        column.kind != .blob &&
+        !(editing?.hasChanges ?? false);
+    final filterColumn = dialect == null
+        ? column.name
+        : typedName(column.name, dialect);
+    final literal = dialect?.quoteLiteral ?? (String v) => "'$v'";
+    // A long or multi-line value is cut in the menu, not in the filter.
+    String brief(String value) {
+      final line = value.replaceAll(RegExp(r'\s+'), ' ');
+      return line.length > 40 ? '${line.substring(0, 40)}…' : line;
+    }
+
+    Widget icon(IconData data) =>
+        Icon(data, size: 16, color: colors.onSurfaceVariant);
+    Choice<_CellAction> command(
+      _CellCommand action, {
+      bool enabled = true,
+      bool startsGroup = false,
+    }) => Choice(
+      action,
+      action.label(l, rows: rows.length),
+      leading: icon(action.icon),
+      detail: switch (action.command) {
+        final command? => keymap.primary(command)?.label,
+        null => null,
+      },
+      alsoMatches: action.label(englishStrings, rows: rows.length),
+      enabled: enabled,
+      startsGroup: startsGroup,
+    );
+    final choice = await showChoiceMenu<_CellAction>(
+      context,
+      position: at,
+      choices: [
+        command(.copy),
+        Choice.submenu(
+          l.cellMenuCopyAs,
+          leading: icon(Icons.copy_all_outlined),
+          alsoMatches: englishStrings.cellMenuCopyAs,
+          children: [
+            for (final format in ExportFormat.values)
+              Choice(
+                _CopyAs(format),
+                exportFormatLabel(l, format),
+                leading: icon(_CopyAs.iconOf(format)),
+                alsoMatches: exportFormatLabel(englishStrings, format),
+                enabled: dialect != null,
+              ),
+          ],
+        ),
+        command(.edit, enabled: editable, startsGroup: true),
+        command(.setNull, enabled: editable),
+        command(
+          .revertValues,
+          enabled: edited != null && _selectionModified(cells, edited),
+        ),
+        Choice.submenu(
+          l.cellMenuFilter,
+          leading: icon(Icons.filter_alt_outlined),
+          alsoMatches: englishStrings.cellMenuFilter,
+          startsGroup: true,
+          children: [
+            for (final filter in ValueFilter.forValue(
+              value,
+              text: column.kind == .text,
+            ))
+              Choice(
+                _FilterBy(filter, filterColumn, value),
+                filter.condition(
+                  filterColumn,
+                  value == null ? null : brief(value),
+                  literal,
+                ),
+                leading: icon(_FilterBy.iconOf(filter)),
+                enabled: canFilter,
+              ),
+          ],
+        ),
+        command(.showValue),
+        if (key != null) ...[
+          command(.addRow, enabled: canEditRows, startsGroup: true),
+          command(
+            .duplicateRows,
+            enabled: canEditRows && rows.isNotEmpty && !allDeleted,
+          ),
+          command(
+            allDeleted ? .restoreRows : .deleteRows,
+            enabled: canEditRows && rows.isNotEmpty,
+          ),
+        ],
+      ],
+    );
+    if (!mounted || choice == null) return;
+    switch (choice.value) {
+      case _CellCommand.copy:
+        _grid.copySelection();
+      case _CellCommand.edit:
+        _grid.edit(cell);
+      case _CellCommand.setNull:
+        _setNull();
+      case _CellCommand.revertValues:
+        _revertValues();
+      case _CellCommand.showValue:
+        setState(() {
+          _showValue = true;
+          _sideTab = .value;
+        });
+      case _CellCommand.addRow:
+        addRow();
+      case _CellCommand.duplicateRows:
+        _duplicateRows();
+      case _CellCommand.deleteRows || _CellCommand.restoreRows:
+        deleteSelectedRows();
+      case _CopyAs(:final format):
+        await _copyAs(format);
+      case _FilterBy(:final filter, :final column, :final value):
+        widget.onFilter?.call(filter.condition(column, value, literal));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(queryTabProvider(widget.tabId));
@@ -504,6 +759,7 @@ class _ResultPanelState()
     }
     final firstRowNumber =
         (widget.window?.offset ?? state.page?.offset ?? 0) + 1;
+    _table = table;
     final turned = _turned = transposed && table.rowCount > 0;
     final shown = _shown = turned ? _turn(table, firstRowNumber) : table;
     final focus = _selection?.focus;
@@ -569,6 +825,7 @@ class _ResultPanelState()
         onRowHeaderMenu: turned
             ? (row, at) => _columnMenu(table, row, at)
             : null,
+        onCellMenu: _cellMenu,
         columnKeys: turned
             ? [
                 for (var c = 0; c < shown.columns.length; c++)
@@ -692,6 +949,81 @@ enum _ColumnAction() {
     showAll ||
     resetWidths ||
     sortDescending => false,
+  };
+}
+
+/// An item of a cell's menu.
+sealed class _CellAction() {}
+
+/// What a cell's menu does to the selection, its value or its rows.
+enum _CellCommand() implements _CellAction {
+  copy,
+  edit,
+  setNull,
+  revertValues,
+  showValue,
+  addRow,
+  duplicateRows,
+  deleteRows,
+  restoreRows;
+
+  /// [rows]: how many rows are selected.
+  String label(AppLocalizations l, {required int rows}) => switch (this) {
+    copy => l.copy,
+    edit => l.commandEditCellTitle,
+    setNull => l.commandSetNullTitle,
+    revertValues => l.cellMenuRevertValues,
+    showValue => l.cellMenuShowValue,
+    addRow => l.commandAddRowTitle,
+    duplicateRows => l.cellMenuDuplicateRows(rows),
+    deleteRows => l.cellMenuDeleteRows(rows),
+    restoreRows => l.cellMenuRestoreRows(rows),
+  };
+
+  IconData get icon => switch (this) {
+    copy => Icons.content_copy,
+    edit => Icons.edit_outlined,
+    setNull => Icons.block,
+    revertValues => Icons.undo,
+    showValue => Icons.vertical_split_outlined,
+    addRow => Icons.add,
+    duplicateRows => Icons.control_point_duplicate,
+    deleteRows => Icons.remove,
+    restoreRows => Icons.restore_from_trash_outlined,
+  };
+
+  /// The command with the same effect, whose shortcut the menu shows.
+  CommandSpec? get command => switch (this) {
+    copy => DbCommand.copyCells,
+    edit => DbCommand.editCell,
+    setNull => DbCommand.setNull,
+    addRow => DbCommand.addRow,
+    deleteRows || restoreRows => DbCommand.deleteRows,
+    revertValues || showValue || duplicateRows => null,
+  };
+}
+
+/// Copies the selected cells in one of the export's formats.
+final class const _CopyAs(final ExportFormat format) implements _CellAction {
+  static IconData iconOf(ExportFormat format) => switch (format) {
+    .csv => Icons.grid_on_outlined,
+    .tsv => Icons.view_column_outlined,
+    .json => Icons.data_object,
+    .sqlInserts => Icons.code,
+  };
+}
+
+/// Adds a condition on [value] (null for NULL) of [column], as SQL names
+/// it, to the rows' filter.
+final class const _FilterBy(
+  final ValueFilter filter,
+  final String column,
+  final String? value,
+) implements _CellAction {
+  static IconData iconOf(ValueFilter filter) => switch (filter) {
+    .equal || .isNull => Icons.filter_alt_outlined,
+    .notEqual || .isNotNull => Icons.filter_alt_off_outlined,
+    .contains => Icons.manage_search,
   };
 }
 

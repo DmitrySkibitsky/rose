@@ -9,6 +9,7 @@ import '../../core/table_data.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
 import '../../core/table_export.dart';
+import '../../core/value_filter.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
 import '../../drivers/sql_dialect.dart';
@@ -156,6 +157,12 @@ class _ConsoleResultState() extends ConsumerState<ConsoleResult> {
   }
 
   /// Enter in the WHERE or ORDER BY field.
+  /// Adds [condition], from a cell's menu, to the applied filter.
+  void _filterBy(String condition) {
+    _where.text = addCondition(_applied.where, condition);
+    _applyFilter();
+  }
+
   void _applyFilter() {
     _applied = (where: _where.text, orderBy: _orderBy.text);
     _reread(first: true);
@@ -270,6 +277,7 @@ class _ConsoleResultState() extends ConsumerState<ConsoleResult> {
       sql: widget.sql,
       window: (offset: _offset, size: state.pageSize),
       onSort: rereads ? _sort : null,
+      onFilter: rereads ? _filterBy : null,
       filter: _applied,
       toolbar: (controls) => Column(
         crossAxisAlignment: .stretch,

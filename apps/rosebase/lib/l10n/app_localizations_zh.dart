@@ -1051,6 +1051,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commandEditCellDescription => '在当前单元格中打开编辑器。';
 
   @override
+  String get cellMenuCopyAs => '复制为';
+
+  @override
+  String get cellMenuFilter => '按值筛选';
+
+  @override
+  String get cellMenuRevertValues => '还原值';
+
+  @override
+  String get cellMenuShowValue => '显示值';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '克隆 $count 行',
+      one: '克隆行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '删除 $count 行',
+      one: '删除行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '恢复 $count 行',
+      one: '恢复行',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => '数据库输出';
 
   @override

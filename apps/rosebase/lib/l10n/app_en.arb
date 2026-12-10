@@ -836,6 +836,49 @@
   "commandCopyCellsDescription": "Copies the selected cells, tab-separated.",
   "commandEditCellTitle": "Edit cell",
   "commandEditCellDescription": "Opens the editor on the focused cell.",
+  "cellMenuCopyAs": "Copy as",
+  "@cellMenuCopyAs": {
+    "description": "Grid cell menu: a submenu of formats to copy the selected cells in."
+  },
+  "cellMenuFilter": "Filter by value",
+  "@cellMenuFilter": {
+    "description": "Grid cell menu: a submenu of conditions on the cell's value added to the rows' filter."
+  },
+  "cellMenuRevertValues": "Revert values",
+  "@cellMenuRevertValues": {
+    "description": "Grid cell menu: gives the selected cells the values saved in the database back."
+  },
+  "cellMenuShowValue": "Show value",
+  "@cellMenuShowValue": {
+    "description": "Grid cell menu: opens the cell's value in the side panel."
+  },
+  "cellMenuDuplicateRows": "{count, plural, =1{Duplicate row} other{Duplicate {count} rows}}",
+  "@cellMenuDuplicateRows": {
+    "description": "Grid cell menu: adds a copy of each selected row as a new row.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cellMenuDeleteRows": "{count, plural, =1{Delete row} other{Delete {count} rows}}",
+  "@cellMenuDeleteRows": {
+    "description": "Grid cell menu: marks the selected rows for deletion.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cellMenuRestoreRows": "{count, plural, =1{Restore row} other{Restore {count} rows}}",
+  "@cellMenuRestoreRows": {
+    "description": "Grid cell menu: takes the deletion mark off the selected rows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "consoleOutputTab": "Database Output",
   "@consoleOutputTab": {
     "description": "The tab under a console's editor that shows the result of its query."

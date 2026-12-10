@@ -1110,6 +1110,57 @@ class AppLocalizationsPl extends AppLocalizations {
   String get commandEditCellDescription => 'Otwiera edytor w aktywnej komórce.';
 
   @override
+  String get cellMenuCopyAs => 'Kopiuj jako';
+
+  @override
+  String get cellMenuFilter => 'Filtruj według wartości';
+
+  @override
+  String get cellMenuRevertValues => 'Przywróć wartości';
+
+  @override
+  String get cellMenuShowValue => 'Pokaż wartość';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Duplikuj $count wiersza',
+      many: 'Duplikuj $count wierszy',
+      few: 'Duplikuj $count wiersze',
+      one: 'Duplikuj wiersz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Usuń $count wiersza',
+      many: 'Usuń $count wierszy',
+      few: 'Usuń $count wiersze',
+      one: 'Usuń wiersz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Przywróć $count wiersza',
+      many: 'Przywróć $count wierszy',
+      few: 'Przywróć $count wiersze',
+      one: 'Przywróć wiersz',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'Wynik bazy danych';
 
   @override

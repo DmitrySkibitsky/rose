@@ -1948,6 +1948,48 @@ abstract class AppLocalizations {
   /// **'Opens the editor on the focused cell.'**
   String get commandEditCellDescription;
 
+  /// Grid cell menu: a submenu of formats to copy the selected cells in.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as'**
+  String get cellMenuCopyAs;
+
+  /// Grid cell menu: a submenu of conditions on the cell's value added to the rows' filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by value'**
+  String get cellMenuFilter;
+
+  /// Grid cell menu: gives the selected cells the values saved in the database back.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert values'**
+  String get cellMenuRevertValues;
+
+  /// Grid cell menu: opens the cell's value in the side panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show value'**
+  String get cellMenuShowValue;
+
+  /// Grid cell menu: adds a copy of each selected row as a new row.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate row} other{Duplicate {count} rows}}'**
+  String cellMenuDuplicateRows(int count);
+
+  /// Grid cell menu: marks the selected rows for deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete row} other{Delete {count} rows}}'**
+  String cellMenuDeleteRows(int count);
+
+  /// Grid cell menu: takes the deletion mark off the selected rows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Restore row} other{Restore {count} rows}}'**
+  String cellMenuRestoreRows(int count);
+
   /// The tab under a console's editor that shows the result of its query.
   ///
   /// In en, this message translates to:

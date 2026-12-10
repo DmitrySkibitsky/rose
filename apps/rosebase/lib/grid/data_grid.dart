@@ -108,6 +108,11 @@ class const DataGrid({
   /// A secondary click on `column`'s header, at `position` on the screen.
   final void Function(int column, Offset position)? onColumnMenu,
 
+  /// A secondary click on `cell`, at `position` on the screen, the cell
+  /// selected unless the selection holds it; the menu key opens it at the
+  /// current cell, unless whole columns are selected.
+  final void Function(CellPosition cell, Offset position)? onCellMenu,
+
   /// A secondary click on `row`'s header in the gutter, at `position` on
   /// the screen: with [rowHeaders], the menu of the result's column the
   /// row shows.
@@ -158,6 +163,9 @@ final class DataGridController() {
 
   /// See [DataGridState.resetWidths].
   void resetWidths() => _state?.resetWidths();
+
+  /// See [DataGridState.copySelection].
+  void copySelection() => _state?.copySelection();
 }
 
 enum _Hover() {
@@ -682,6 +690,20 @@ class DataGridState()
           _selectRowFor(row);
           menu(row, event.position);
         }
+      case CellHit(:final cell):
+        if (widget.onCellMenu case final menu?) {
+          final selected =
+              _selection.value?.contains(
+                cell,
+                rowCount: _rowCount,
+                columnCount: _columnCount,
+              ) ??
+              false;
+          if (!selected) {
+            _selection.value = GridSelection.cell(cell);
+          }
+          menu(cell, event.position);
+        }
       case _:
         break;
     }
@@ -795,6 +817,34 @@ class DataGridState()
     if (_rowCount > 0 && _columnCount > 0) action();
   }
 
+  /// Opens the current cell's menu under it, or its column's when whole
+  /// columns are selected or there is no cell menu.
+  void _showMenu() {
+    final menu = widget.onCellMenu;
+    final render = _renderGrid;
+    final selection = _selection.value;
+    if (menu == null ||
+        render == null ||
+        selection == null ||
+        selection.kind == .columns ||
+        _rowCount == 0) {
+      _showColumnMenu();
+      return;
+    }
+    final cell = selection.focus;
+    _ensureVisible(cell);
+    final pinned = cell.column < render.pinnedCount;
+    final left =
+        render.gutterWidth +
+        _layout.startOf(cell.column) -
+        (pinned ? 0 : render.horizontalOffset.pixels);
+    final top =
+        render.style.headerHeight +
+        (cell.row + 1) * render.style.rowHeight -
+        render.verticalOffset.pixels;
+    menu(cell, render.localToGlobal(Offset(left, top)));
+  }
+
   /// Opens the focused column's menu under its header, where a secondary
   /// click on the header would.
   void _showColumnMenu() {
@@ -898,6 +948,10 @@ class DataGridState()
     _ensureVisible(cell);
     return .handled;
   }
+
+  /// Puts the selected cells on the clipboard as TSV, as the copy command
+  /// does.
+  void copySelection() => _whenRows(_copySelection);
 
   void _copySelection() {
     final selection = _selection.value;
@@ -1180,7 +1234,7 @@ class DataGridState()
             },
           ),
           ShowContextMenuIntent: CallbackAction<ShowContextMenuIntent>(
-            onInvoke: (_) => _showColumnMenu(),
+            onInvoke: (_) => _showMenu(),
           ),
         },
         child: ValueListenableBuilder(

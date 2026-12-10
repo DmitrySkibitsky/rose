@@ -1063,6 +1063,51 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commandEditCellDescription => '포커스된 셀에서 편집기를 엽니다.';
 
   @override
+  String get cellMenuCopyAs => '다른 형식으로 복사';
+
+  @override
+  String get cellMenuFilter => '값으로 필터';
+
+  @override
+  String get cellMenuRevertValues => '값 되돌리기';
+
+  @override
+  String get cellMenuShowValue => '값 보기';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 행 복제',
+      one: '행 복제',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 행 삭제',
+      one: '행 삭제',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 행 복원',
+      one: '행 복원',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => '데이터베이스 출력';
 
   @override

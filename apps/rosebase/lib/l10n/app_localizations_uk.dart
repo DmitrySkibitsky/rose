@@ -1113,6 +1113,57 @@ class AppLocalizationsUk extends AppLocalizations {
       'Відкриває редактор у поточній клітинці.';
 
   @override
+  String get cellMenuCopyAs => 'Копіювати як';
+
+  @override
+  String get cellMenuFilter => 'Фільтрувати за значенням';
+
+  @override
+  String get cellMenuRevertValues => 'Повернути значення';
+
+  @override
+  String get cellMenuShowValue => 'Показати значення';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Дублювати $count рядка',
+      many: 'Дублювати $count рядків',
+      few: 'Дублювати $count рядки',
+      one: 'Дублювати $count рядок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Видалити $count рядка',
+      many: 'Видалити $count рядків',
+      few: 'Видалити $count рядки',
+      one: 'Видалити $count рядок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Відновити $count рядка',
+      many: 'Відновити $count рядків',
+      few: 'Відновити $count рядки',
+      one: 'Відновити $count рядок',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'Вивід бази даних';
 
   @override
