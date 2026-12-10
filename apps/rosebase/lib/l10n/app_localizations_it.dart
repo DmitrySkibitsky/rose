@@ -1942,4 +1942,56 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: elimina anche tutto il contenuto e ciò che ne dipende. Senza, si può eliminare solo uno schema vuoto';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Eliminare le tabelle selezionate ($count)?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Eliminare le viste selezionate ($count)?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Eliminare le tabelle e le viste selezionate ($count)?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Eliminare gli schemi selezionati ($count)?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Eliminare i database selezionati ($count)?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Eliminare tutte le righe delle tabelle selezionate ($count)?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Rimuovere le origini dati selezionate ($count)?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'Vengono eliminati con tutto il contenuto e le relative schede vengono chiuse. L’operazione è irreversibile.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'Le tabelle rimangono, tutte le loro righe vengono eliminate. L’operazione è irreversibile.';
+
+  @override
+  String get removeSourcesWarning =>
+      'Le origini dati vengono rimosse dall’elenco con le impostazioni di connessione e le password salvate. I database non vengono modificati.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Completati: $done di $total. Qui sono mostrate le istruzioni rimanenti.';
+  }
 }

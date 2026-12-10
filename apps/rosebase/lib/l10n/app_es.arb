@@ -541,5 +541,16 @@
   "dropSchemaWarning": "El esquema se elimina en el servidor y se cierran las pestañas de sus tablas. No se puede deshacer.",
   "dropDatabaseWarning": "La base de datos se elimina en el servidor con todas sus tablas y filas, y se cierran sus pestañas. No se puede deshacer.",
   "dropDefaultDatabaseWarning": "{name} es la base de datos predeterminada de la fuente de datos, que se quedará sin ninguna.",
-  "dropSchemaCascade": "CASCADE: eliminar también todo su contenido y lo que depende de él. Sin esto, solo se puede eliminar un esquema vacío"
+  "dropSchemaCascade": "CASCADE: eliminar también todo su contenido y lo que depende de él. Sin esto, solo se puede eliminar un esquema vacío",
+  "dropTablesTitle": "¿Eliminar las tablas seleccionadas ({count})?",
+  "dropViewsTitle": "¿Eliminar las vistas seleccionadas ({count})?",
+  "dropTablesAndViewsTitle": "¿Eliminar las tablas y vistas seleccionadas ({count})?",
+  "dropSchemasTitle": "¿Eliminar los esquemas seleccionados ({count})?",
+  "dropDatabasesTitle": "¿Eliminar las bases de datos seleccionadas ({count})?",
+  "truncateTablesTitle": "¿Eliminar todas las filas de las tablas seleccionadas ({count})?",
+  "removeSourcesTitle": "¿Quitar las fuentes de datos seleccionadas ({count})?",
+  "dropSeveralWarning": "Se eliminan con todo su contenido y se cierran sus pestañas. No se puede deshacer.",
+  "truncateSeveralWarning": "Las tablas se conservan, se eliminan todas sus filas. No se puede deshacer.",
+  "removeSourcesWarning": "Las fuentes de datos se quitan de la lista junto con sus ajustes de conexión y sus contraseñas guardadas. Las bases de datos no cambian.",
+  "changePartlyMade": "Hecho: {done} de {total}. Aquí se muestran las sentencias pendientes."
 }

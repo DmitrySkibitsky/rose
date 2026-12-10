@@ -1930,4 +1930,56 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: içindeki her şeyi ve bunlara bağlı olanları da sil. Bu olmadan yalnızca boş bir şema silinebilir';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Seçili tablolar ($count) silinsin mi?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Seçili görünümler ($count) silinsin mi?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Seçili tablolar ve görünümler ($count) silinsin mi?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Seçili şemalar ($count) silinsin mi?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Seçili veritabanları ($count) silinsin mi?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Seçili tablolardaki ($count) tüm satırlar silinsin mi?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Seçili veri kaynakları ($count) kaldırılsın mı?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'Tüm içerikleriyle birlikte silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'Tablolar kalır, tüm satırları silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get removeSourcesWarning =>
+      'Veri kaynakları, bağlantı ayarları ve kayıtlı parolalarıyla birlikte listeden kaldırılır. Veritabanlarının kendisi değişmez.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Tamamlanan: $done / $total. Kalan ifadeler burada gösteriliyor.';
+  }
 }

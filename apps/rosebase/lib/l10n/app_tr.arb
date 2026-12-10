@@ -541,5 +541,16 @@
   "dropSchemaWarning": "Şema sunucudan silinir ve tablolarının sekmeleri kapatılır. Bu işlem geri alınamaz.",
   "dropDatabaseWarning": "Veritabanı, tüm tabloları ve satırlarıyla birlikte sunucudan silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.",
   "dropDefaultDatabaseWarning": "{name}, veri kaynağının varsayılan veritabanıdır: veri kaynağı varsayılansız kalır.",
-  "dropSchemaCascade": "CASCADE: içindeki her şeyi ve bunlara bağlı olanları da sil. Bu olmadan yalnızca boş bir şema silinebilir"
+  "dropSchemaCascade": "CASCADE: içindeki her şeyi ve bunlara bağlı olanları da sil. Bu olmadan yalnızca boş bir şema silinebilir",
+  "dropTablesTitle": "Seçili tablolar ({count}) silinsin mi?",
+  "dropViewsTitle": "Seçili görünümler ({count}) silinsin mi?",
+  "dropTablesAndViewsTitle": "Seçili tablolar ve görünümler ({count}) silinsin mi?",
+  "dropSchemasTitle": "Seçili şemalar ({count}) silinsin mi?",
+  "dropDatabasesTitle": "Seçili veritabanları ({count}) silinsin mi?",
+  "truncateTablesTitle": "Seçili tablolardaki ({count}) tüm satırlar silinsin mi?",
+  "removeSourcesTitle": "Seçili veri kaynakları ({count}) kaldırılsın mı?",
+  "dropSeveralWarning": "Tüm içerikleriyle birlikte silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.",
+  "truncateSeveralWarning": "Tablolar kalır, tüm satırları silinir. Bu işlem geri alınamaz.",
+  "removeSourcesWarning": "Veri kaynakları, bağlantı ayarları ve kayıtlı parolalarıyla birlikte listeden kaldırılır. Veritabanlarının kendisi değişmez.",
+  "changePartlyMade": "Tamamlanan: {done} / {total}. Kalan ifadeler burada gösteriliyor."
 }

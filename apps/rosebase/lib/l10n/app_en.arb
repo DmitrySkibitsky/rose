@@ -1805,5 +1805,81 @@
   "dropSchemaCascade": "CASCADE: also drop everything in it and what depends on that. Without it, only an empty schema can be dropped",
   "@dropSchemaCascade": {
     "description": "Checkbox that adds CASCADE to a DROP SCHEMA statement."
+  },
+  "dropTablesTitle": "Drop the selected tables ({count})?",
+  "@dropTablesTitle": {
+    "description": "Several tables selected in the database tree.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropViewsTitle": "Drop the selected views ({count})?",
+  "@dropViewsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropTablesAndViewsTitle": "Drop the selected tables and views ({count})?",
+  "@dropTablesAndViewsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropSchemasTitle": "Drop the selected schemas ({count})?",
+  "@dropSchemasTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropDatabasesTitle": "Drop the selected databases ({count})?",
+  "@dropDatabasesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "truncateTablesTitle": "Delete all rows of the selected tables ({count})?",
+  "@truncateTablesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeSourcesTitle": "Remove the selected data sources ({count})?",
+  "@removeSourcesTitle": {
+    "description": "Several data sources selected in the database tree.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropSeveralWarning": "They are deleted with everything in them, and their tabs are closed. This cannot be undone.",
+  "@dropSeveralWarning": {
+    "description": "Several tables, views or databases."
+  },
+  "truncateSeveralWarning": "The tables stay, all their rows are deleted. This cannot be undone.",
+  "removeSourcesWarning": "The data sources are removed from the list with their connection settings and saved passwords. The databases themselves are not changed.",
+  "changePartlyMade": "Done: {done} of {total}. The statements left are shown here.",
+  "@changePartlyMade": {
+    "description": "In the dialog that drops or empties several objects, when some went through and the listed statements are left.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -541,5 +541,16 @@
   "dropSchemaWarning": "O esquema é eliminado no servidor e os separadores das suas tabelas são fechados. Não é possível anular.",
   "dropDatabaseWarning": "A base de dados é eliminada no servidor com todas as tabelas e respetivas linhas, e os seus separadores são fechados. Não é possível anular.",
   "dropDefaultDatabaseWarning": "{name} é a base de dados padrão da fonte de dados, que ficará sem nenhuma.",
-  "dropSchemaCascade": "CASCADE: eliminar também todo o conteúdo e o que depende dele. Sem isto, só é possível eliminar um esquema vazio"
+  "dropSchemaCascade": "CASCADE: eliminar também todo o conteúdo e o que depende dele. Sem isto, só é possível eliminar um esquema vazio",
+  "dropTablesTitle": "Eliminar as tabelas selecionadas ({count})?",
+  "dropViewsTitle": "Eliminar as vistas selecionadas ({count})?",
+  "dropTablesAndViewsTitle": "Eliminar as tabelas e vistas selecionadas ({count})?",
+  "dropSchemasTitle": "Eliminar os esquemas selecionados ({count})?",
+  "dropDatabasesTitle": "Eliminar as bases de dados selecionadas ({count})?",
+  "truncateTablesTitle": "Eliminar todas as linhas das tabelas selecionadas ({count})?",
+  "removeSourcesTitle": "Remover as fontes de dados selecionadas ({count})?",
+  "dropSeveralWarning": "São eliminados com todo o conteúdo e os seus separadores são fechados. Não é possível anular.",
+  "truncateSeveralWarning": "As tabelas mantêm-se, todas as suas linhas são eliminadas. Não é possível anular.",
+  "removeSourcesWarning": "As fontes de dados são removidas da lista com as definições de ligação e as palavras-passe guardadas. As bases de dados não são alteradas.",
+  "changePartlyMade": "Concluído: {done} de {total}. As instruções restantes são mostradas aqui."
 }

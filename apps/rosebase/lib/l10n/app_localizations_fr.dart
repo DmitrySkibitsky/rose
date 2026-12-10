@@ -1944,4 +1944,56 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE : supprimer aussi tout son contenu et ce qui en dépend. Sans cela, seul un schéma vide peut être supprimé';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Supprimer les tables sélectionnées ($count) ?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Supprimer les vues sélectionnées ($count) ?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Supprimer les tables et vues sélectionnées ($count) ?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Supprimer les schémas sélectionnés ($count) ?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Supprimer les bases de données sélectionnées ($count) ?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Supprimer toutes les lignes des tables sélectionnées ($count) ?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Retirer les sources de données sélectionnées ($count) ?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'Tout est supprimé avec son contenu et les onglets correspondants sont fermés. Cette action est irréversible.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'Les tables sont conservées, toutes leurs lignes sont supprimées. Cette action est irréversible.';
+
+  @override
+  String get removeSourcesWarning =>
+      'Les sources de données sont retirées de la liste avec leurs paramètres de connexion et leurs mots de passe enregistrés. Les bases de données elles-mêmes ne sont pas modifiées.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Terminé : $done sur $total. Les instructions restantes sont affichées ici.';
+  }
 }

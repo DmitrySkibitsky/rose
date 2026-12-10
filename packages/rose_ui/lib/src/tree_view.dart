@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,15 @@ class const TreeView({
   /// The [TreeNode.nodeKey] of the selected row.
   required final String? selected,
   required final ValueChanged<String> onSelected,
+
+  /// The other rows selected with [selected], the one the keyboard moves
+  /// from. A context menu is for all of them: a secondary click on one
+  /// leaves the selection as it is.
+  final Set<String> alsoSelected = const {},
+
+  /// Ctrl+click on a row: the owner adds it to the selection or takes it
+  /// out. Null when only one row can be selected: then it is a click.
+  final ValueChanged<String>? onToggleSelected,
   required final String searchHint,
 
   /// The colour behind the rows, under the rows stuck over the list.
@@ -164,7 +174,18 @@ class TreeViewState() extends State<TreeView> {
   /// Selects [row]; a second primary click soon after counts as a double
   /// click. A secondary click selects the row its context menu is for.
   void _press(TreeNode row, PointerDownEvent event) {
+    final toggle = widget.onToggleSelected;
+    final keyboard = HardwareKeyboard.instance;
     switch (event.buttons) {
+      case kPrimaryButton
+          when toggle != null &&
+              (keyboard.isControlPressed || keyboard.isMetaPressed):
+        _lastDown = null;
+        // On the arrow it opens the node, the selection as it is: what is
+        // to be selected next may be inside.
+        if (!_arrowDown) toggle(row.nodeKey);
+        _arrowDown = false;
+        return;
       case kPrimaryButton:
         final last = _lastDown;
         if (_arrowDown) {
@@ -182,6 +203,11 @@ class TreeViewState() extends State<TreeView> {
         }
       case kSecondaryButton:
         _lastDown = null;
+        final others = widget.alsoSelected;
+        if (others.contains(row.nodeKey) ||
+            others.isNotEmpty && row.nodeKey == _selected) {
+          return;
+        }
       default:
         return;
     }
@@ -668,6 +694,7 @@ class TreeViewState() extends State<TreeView> {
                   onPointerSignal: (_) => widget.onUserMove?.call(),
                   child: _TreeScope(
                     selected: _selected,
+                    alsoSelected: widget.alsoSelected,
                     focused: _focus.hasFocus,
                     query: _query,
                     onPress: _press,
@@ -841,6 +868,7 @@ class _RootDrag(
 /// The tree's selection and focus, and its handler of clicks on rows.
 class const _TreeScope({
   required final String? selected,
+  required final Set<String> alsoSelected,
   required final bool focused,
 
   /// The search typed into the tree; matching letters are highlighted.
@@ -857,7 +885,10 @@ class const _TreeScope({
 
   @override
   bool updateShouldNotify(_TreeScope old) =>
-      old.selected != selected || old.focused != focused || old.query != query;
+      old.selected != selected ||
+      !setEquals(old.alsoSelected, alsoSelected) ||
+      old.focused != focused ||
+      old.query != query;
 }
 
 /// A line of a [TreeView], [level] steps deep: a node or a message.
@@ -938,7 +969,8 @@ class const TreeNode({
     final colors = theme.colorScheme;
     final expanded = this.expanded;
     final scope = _TreeScope.of(context);
-    final selected = scope.selected == nodeKey;
+    final selected =
+        scope.selected == nodeKey || scope.alsoSelected.contains(nodeKey);
     // One node for a screen reader: the label, whether it is open, and
     // whether it is the selected row.
     return Semantics(

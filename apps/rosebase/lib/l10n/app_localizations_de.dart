@@ -1946,4 +1946,56 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: auch den gesamten Inhalt und alles davon Abhängige löschen. Ohne dies lässt sich nur ein leeres Schema löschen';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Ausgewählte Tabellen löschen ($count)?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Ausgewählte Views löschen ($count)?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Ausgewählte Tabellen und Views löschen ($count)?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Ausgewählte Schemas löschen ($count)?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Ausgewählte Datenbanken löschen ($count)?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Alle Zeilen der ausgewählten Tabellen löschen ($count)?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Ausgewählte Datenquellen entfernen ($count)?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'Sie werden mit ihrem gesamten Inhalt gelöscht, ihre Tabs werden geschlossen. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'Die Tabellen bleiben, alle ihre Zeilen werden gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get removeSourcesWarning =>
+      'Die Datenquellen werden mit Verbindungseinstellungen und gespeicherten Passwörtern aus der Liste entfernt. Die Datenbanken selbst bleiben unverändert.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Erledigt: $done von $total. Hier stehen die verbleibenden Anweisungen.';
+  }
 }

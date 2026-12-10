@@ -1933,4 +1933,56 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get dropSchemaCascade =>
       'CASCADE: eliminar também todo o conteúdo e o que depende dele. Sem isto, só é possível eliminar um esquema vazio';
+
+  @override
+  String dropTablesTitle(int count) {
+    return 'Eliminar as tabelas selecionadas ($count)?';
+  }
+
+  @override
+  String dropViewsTitle(int count) {
+    return 'Eliminar as vistas selecionadas ($count)?';
+  }
+
+  @override
+  String dropTablesAndViewsTitle(int count) {
+    return 'Eliminar as tabelas e vistas selecionadas ($count)?';
+  }
+
+  @override
+  String dropSchemasTitle(int count) {
+    return 'Eliminar os esquemas selecionados ($count)?';
+  }
+
+  @override
+  String dropDatabasesTitle(int count) {
+    return 'Eliminar as bases de dados selecionadas ($count)?';
+  }
+
+  @override
+  String truncateTablesTitle(int count) {
+    return 'Eliminar todas as linhas das tabelas selecionadas ($count)?';
+  }
+
+  @override
+  String removeSourcesTitle(int count) {
+    return 'Remover as fontes de dados selecionadas ($count)?';
+  }
+
+  @override
+  String get dropSeveralWarning =>
+      'São eliminados com todo o conteúdo e os seus separadores são fechados. Não é possível anular.';
+
+  @override
+  String get truncateSeveralWarning =>
+      'As tabelas mantêm-se, todas as suas linhas são eliminadas. Não é possível anular.';
+
+  @override
+  String get removeSourcesWarning =>
+      'As fontes de dados são removidas da lista com as definições de ligação e as palavras-passe guardadas. As bases de dados não são alteradas.';
+
+  @override
+  String changePartlyMade(int done, int total) {
+    return 'Concluído: $done de $total. As instruções restantes são mostradas aqui.';
+  }
 }

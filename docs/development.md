@@ -126,6 +126,7 @@ Left, Right and Enter work the same in its search field):
 | Left                        | close an open node; on a closed one or a leaf, go to its parent |
 | Right                       | open the node and go into it; on a leaf, the next row |
 | Enter                       | what a double click does: open a console or a table, or open/close a folder |
+| Ctrl+click                  | add the row to the selection or take it out, in the database tree: data sources, schemas, or tables and views; the context menu is then for all of them |
 | typing                      | search the shown rows loosely (`zmem` finds `z_change_log_members`); Up/Down go from match to match, a node opened meanwhile shows all its rows, Backspace edits, Escape ends |
 
 In the tab list (a click in it takes the keyboard): Up/Down (and Left/Right) switch to the

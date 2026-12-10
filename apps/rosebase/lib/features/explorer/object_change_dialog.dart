@@ -6,24 +6,25 @@ import '../../drivers/connection_profile.dart';
 import '../../drivers/structure/structure_dialect.dart';
 import '../../l10n/l10n.dart';
 import '../../state/object_change.dart';
+import '../../state/profiles.dart';
 import '../editor/sql_highlight.dart';
 
-/// Asks to confirm [change], showing the statement that makes it, and runs
-/// it.
+/// Asks to confirm [change] to [targets], all tables and views or all
+/// schemas, showing the statements that make it, and runs them.
 Future<void> showObjectChangeDialog(
   BuildContext context, {
   required ConnectionProfile profile,
-  required ChangeTarget target,
+  required List<ChangeTarget> targets,
   required ObjectChange change,
 }) => showDialog<void>(
   context: context,
   builder: (_) =>
-      _ObjectChangeDialog(profile: profile, target: target, change: change),
+      _ObjectChangeDialog(profile: profile, targets: targets, change: change),
 );
 
 class const _ObjectChangeDialog({
   required final ConnectionProfile profile,
-  required final ChangeTarget target,
+  required final List<ChangeTarget> targets,
   required final ObjectChange change,
 }) extends ConsumerStatefulWidget {
   @override
@@ -34,51 +35,117 @@ class const _ObjectChangeDialog({
 class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
   bool _cascade = false;
 
+  /// What the change is still to be made to.
+  late List<ChangeTarget> _left = widget.targets;
+
   ObjectChangeNotifier get _runner => ref.read(objectChangeProvider.notifier);
 
   Future<void> _run() async {
     final made = await _runner.run(
-      widget.profile,
-      [widget.target],
+      // As it is now: an earlier try may have dropped its default database.
+      ref
+          .read(profilesProvider)
+          .firstWhere(
+            (p) => p.id == widget.profile.id,
+            orElse: () => widget.profile,
+          ),
+      _left,
       widget.change,
       cascade: _cascade,
     );
-    if (made.isNotEmpty && mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    final left = [..._left.where((t) => !made.contains(t))];
+    if (left.isEmpty) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _left = left);
+    }
   }
 
   /// The question, what is lost, and what CASCADE adds.
-  (String title, String warning, String cascade) _words(AppLocalizations l) {
-    switch (widget.target) {
-      case ObjectTarget(:final object) when widget.change == .truncate:
-        return (
-          l.truncateTitle(object.name),
-          l.truncateWarning,
-          l.truncateCascade,
-        );
-      case ObjectTarget(:final object) when object.kind == .view:
-        return (l.dropViewTitle(object.name), l.dropViewWarning, l.dropCascade);
-      case ObjectTarget(:final object):
-        return (
-          l.dropTableTitle(object.name),
-          l.dropTableWarning,
-          l.dropCascade,
-        );
-      case SchemaTarget(:final name):
-        return switch (widget.profile.driver.schemaNoun) {
-          .schemas => (
-            l.dropSchemaTitle(name),
-            l.dropSchemaWarning,
-            l.dropSchemaCascade,
-          ),
-          .databases => (
-            l.dropDatabaseTitle(name),
-            name == widget.profile.defaultSchema
-                ? '${l.dropDatabaseWarning} ${l.dropDefaultDatabaseWarning(name)}'
-                : l.dropDatabaseWarning,
-            l.dropSchemaCascade,
-          ),
-        };
+  (String title, String warning, String cascade) _words(AppLocalizations l) =>
+      switch (_left) {
+        [final target] => _wordsForOne(l, target),
+        final several => _wordsForSeveral(l, several),
+      };
+
+  (String, String, String) _wordsForOne(
+    AppLocalizations l,
+    ChangeTarget target,
+  ) => switch (target) {
+    ObjectTarget(:final object) when widget.change == .truncate => (
+      l.truncateTitle(object.name),
+      l.truncateWarning,
+      l.truncateCascade,
+    ),
+    ObjectTarget(:final object) when object.kind == .view => (
+      l.dropViewTitle(object.name),
+      l.dropViewWarning,
+      l.dropCascade,
+    ),
+    ObjectTarget(:final object) => (
+      l.dropTableTitle(object.name),
+      l.dropTableWarning,
+      l.dropCascade,
+    ),
+    SchemaTarget(:final name) => switch (widget.profile.driver.schemaNoun) {
+      .schemas => (
+        l.dropSchemaTitle(name),
+        l.dropSchemaWarning,
+        l.dropSchemaCascade,
+      ),
+      .databases => (
+        l.dropDatabaseTitle(name),
+        _withDefault(l, l.dropDatabaseWarning),
+        l.dropSchemaCascade,
+      ),
+    },
+  };
+
+  (String, String, String) _wordsForSeveral(
+    AppLocalizations l,
+    List<ChangeTarget> targets,
+  ) {
+    final count = targets.length;
+    if (widget.change == .truncate) {
+      return (
+        l.truncateTablesTitle(count),
+        l.truncateSeveralWarning,
+        l.truncateCascade,
+      );
     }
+    final kinds = {
+      for (final target in targets)
+        if (target case ObjectTarget(:final object)) object.kind,
+    };
+    if (kinds.isEmpty) {
+      return (
+        switch (widget.profile.driver.schemaNoun) {
+          .schemas => l.dropSchemasTitle(count),
+          .databases => l.dropDatabasesTitle(count),
+        },
+        _withDefault(l, l.dropSeveralWarning),
+        l.dropSchemaCascade,
+      );
+    }
+    return (
+      kinds.length > 1
+          ? l.dropTablesAndViewsTitle(count)
+          : kinds.single == .view
+          ? l.dropViewsTitle(count)
+          : l.dropTablesTitle(count),
+      l.dropSeveralWarning,
+      l.dropCascade,
+    );
+  }
+
+  /// [warning], and that the data source loses its default database when
+  /// that is among what is dropped.
+  String _withDefault(AppLocalizations l, String warning) {
+    final name = widget.profile.defaultSchema;
+    return name != null && _left.contains(SchemaTarget(name))
+        ? '$warning ${l.dropDefaultDatabaseWarning(name)}'
+        : warning;
   }
 
   @override
@@ -90,7 +157,7 @@ class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
     final (title, warning, cascadeLabel) = _words(l);
     final sql = dialect.script([
       for (final (sql: sql, targets: _) in dialect.changes(
-        [widget.target],
+        _left,
         widget.change,
         cascade: _cascade,
       ))
@@ -110,6 +177,16 @@ class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
       content: Column(
         crossAxisAlignment: .stretch,
         children: [
+          if (_left.length < widget.targets.length) ...[
+            Alert(
+              kind: .info,
+              message: l.changePartlyMade(
+                widget.targets.length - _left.length,
+                widget.targets.length,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           SelectableText.rich(
             highlightSql(
               context,
