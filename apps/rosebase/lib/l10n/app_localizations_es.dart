@@ -1803,4 +1803,60 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Confiar y conectar';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'Se perdió la conexión ($reason). La siguiente consulta vuelve a conectarse; lo que tenía su sesión, como una transacción abierta o el esquema al que cambió, se ha perdido.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'Se perdió la conexión antes de confirmar los cambios ($reason), así que el servidor los revirtió: no se escribió nada. Los cambios siguen aquí; Enviar vuelve a conectarse.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'Se perdió la conexión mientras se confirmaban los cambios ($reason): puede que se hayan escrito o no. Recargue las filas para comprobarlo antes de enviar de nuevo, lo que podría escribirlos dos veces.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'Se perdió la conexión ($reason) y el servidor revirtió la transacción abierta: los cambios enviados en ella no están en la base de datos. Los cambios que aún se muestran tampoco están escritos; Enviar vuelve a conectarse e inicia una transacción nueva.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Puede que los cambios se hayan escrito';
+
+  @override
+  String get transactionRolledBack => 'Transacción revertida';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'Se perdió la conexión antes de confirmar los cambios ($reason): la tabla no ha cambiado. Ejecutar vuelve a conectarse.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'Se perdió la conexión mientras se confirmaban los cambios ($reason): puede que se hayan aplicado o no. La tabla se volvió a leer; compárela con lo que pretendía.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'después de aplicarse $applied sentencias',
+      one: 'después de aplicarse 1 sentencia',
+      zero: 'antes de que se aplicara ninguna sentencia',
+    );
+    return 'Se perdió la conexión ($reason) $_temp0; la tabla se volvió a leer. Puede que esta sentencia se haya aplicado o no:';
+  }
+
+  @override
+  String get structureNotRun => 'Estas no se ejecutaron:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver confirma cada sentencia: las anteriores a esta se aplicaron y la tabla se volvió a leer.';
+  }
 }

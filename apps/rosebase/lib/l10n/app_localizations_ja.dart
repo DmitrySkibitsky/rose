@@ -1735,4 +1735,59 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hostKeyTrust => '信頼して接続';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return '接続が失われました ($reason)。次のクエリで再接続します。開いていたトランザクションや切り替えたスキーマなど、セッションの状態は失われています。';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return '変更をコミットする前に接続が失われたため ($reason)、サーバーはロールバックしました。何も書き込まれていません。変更はまだここにあります。送信で再接続します。';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return '変更のコミット中に接続が失われました ($reason)。書き込まれたかどうかは分かりません。再送信すると二重に書き込まれる可能性があるため、先に行を再読み込みして確認してください。';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return '接続が失われ ($reason)、サーバーは開いていたトランザクションをロールバックしました。そこで送信した変更はデータベースにありません。表示中の変更も書き込まれていません。送信で再接続し、新しいトランザクションを開始します。';
+  }
+
+  @override
+  String get changesMayBeWritten => '変更が書き込まれた可能性があります';
+
+  @override
+  String get transactionRolledBack => 'トランザクションがロールバックされました';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return '変更をコミットする前に接続が失われました ($reason)。テーブルは変更されていません。実行で再接続します。';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return '変更のコミット中に接続が失われました ($reason)。適用されたかどうかは分かりません。テーブルを読み直したので、意図した内容と比べてください。';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: '$applied 個のステートメントが適用された後に',
+      zero: 'どのステートメントも適用される前に',
+    );
+    return '$_temp0接続が失われました ($reason)。テーブルを読み直しました。次のステートメントは適用されたかどうか分かりません:';
+  }
+
+  @override
+  String get structureNotRun => '次は実行されていません:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver はステートメントごとにコミットします。これより前のものは適用され、テーブルを読み直しました。';
+  }
 }

@@ -505,5 +505,16 @@
   "forgetHostKey": "Oublier",
   "hostKeyTitle": "Faire confiance au serveur SSH {server} ?",
   "hostKeyWarning": "Sa clé d’hôte n’est pas encore connue. Comparez l’empreinte ci-dessous avec celle que vous donne l’administrateur du serveur : si elles diffèrent, quelqu’un peut se trouver entre vous et le serveur.",
-  "hostKeyTrust": "Faire confiance et se connecter"
+  "hostKeyTrust": "Faire confiance et se connecter",
+  "connectionLostNotice": "La connexion a été perdue ({reason}). La prochaine requête se reconnecte ; ce que contenait sa session, comme une transaction ouverte ou le schéma choisi, est perdu.",
+  "lostBeforeCommit": "La connexion a été perdue avant la validation des modifications ({reason}) ; le serveur les a annulées : rien n’a été écrit. Les modifications sont toujours là ; Soumettre se reconnecte.",
+  "lostDuringCommit": "La connexion a été perdue pendant la validation des modifications ({reason}) : elles sont peut-être écrites, peut-être pas. Rechargez les lignes pour le voir avant de soumettre à nouveau, ce qui pourrait les écrire deux fois.",
+  "lostTransaction": "La connexion a été perdue ({reason}) et le serveur a annulé la transaction ouverte : les modifications soumises dans celle-ci ne sont pas dans la base. Les modifications encore affichées ne sont pas écrites non plus ; Soumettre se reconnecte et ouvre une nouvelle transaction.",
+  "changesMayBeWritten": "Les modifications sont peut-être écrites",
+  "transactionRolledBack": "Transaction annulée",
+  "structureLostUnchanged": "La connexion a été perdue avant la validation des modifications ({reason}) : la table est inchangée. Exécuter se reconnecte.",
+  "structureLostCommit": "La connexion a été perdue pendant la validation des modifications ({reason}) : elles sont peut-être appliquées, peut-être pas. La table a été relue ; comparez-la avec ce que vous vouliez.",
+  "structureLostPartly": "La connexion a été perdue ({reason}) {applied, plural, =0{avant qu’aucune instruction ne prenne effet} =1{après qu’1 instruction a pris effet} other{après que {applied} instructions ont pris effet}} ; la table a été relue. Cette instruction a peut-être été appliquée, peut-être pas :",
+  "structureNotRun": "Celles-ci n’ont pas été exécutées :",
+  "structureAppliedBefore": "{driver} valide chaque instruction : celles d’avant ont pris effet, et la table a été relue."
 }

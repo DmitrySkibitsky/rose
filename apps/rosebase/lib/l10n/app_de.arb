@@ -505,5 +505,16 @@
   "forgetHostKey": "Vergessen",
   "hostKeyTitle": "Dem SSH-Server {server} vertrauen?",
   "hostKeyWarning": "Sein Host-Schlüssel ist noch unbekannt. Vergleichen Sie den Fingerabdruck unten mit dem, den Ihnen der Administrator des Servers nennt: Weichen sie ab, steht womöglich jemand zwischen Ihnen und dem Server.",
-  "hostKeyTrust": "Vertrauen und verbinden"
+  "hostKeyTrust": "Vertrauen und verbinden",
+  "connectionLostNotice": "Die Verbindung ist verloren gegangen ({reason}). Die nächste Abfrage verbindet sich neu; was ihre Sitzung hatte, etwa eine offene Transaktion oder das gewechselte Schema, ist verloren.",
+  "lostBeforeCommit": "Die Verbindung ging verloren, bevor die Änderungen bestätigt wurden ({reason}); der Server hat sie zurückgerollt: Nichts wurde geschrieben. Die Änderungen sind noch da; Übernehmen verbindet sich neu.",
+  "lostDuringCommit": "Die Verbindung ging während der Bestätigung verloren ({reason}): Die Änderungen sind vielleicht geschrieben, vielleicht nicht. Laden Sie die Zeilen neu, bevor Sie erneut übernehmen, sonst werden sie womöglich doppelt geschrieben.",
+  "lostTransaction": "Die Verbindung ist verloren gegangen ({reason}), und der Server hat die offene Transaktion zurückgerollt: Die darin übernommenen Änderungen sind nicht in der Datenbank. Die noch angezeigten Änderungen sind ebenfalls nicht geschrieben; Übernehmen verbindet sich neu und beginnt eine neue Transaktion.",
+  "changesMayBeWritten": "Änderungen sind womöglich geschrieben",
+  "transactionRolledBack": "Transaktion zurückgerollt",
+  "structureLostUnchanged": "Die Verbindung ging verloren, bevor die Änderungen bestätigt wurden ({reason}): Die Tabelle ist unverändert. Ausführen verbindet sich neu.",
+  "structureLostCommit": "Die Verbindung ging während der Bestätigung verloren ({reason}): Die Änderungen sind vielleicht angewendet, vielleicht nicht. Die Tabelle wurde neu gelesen; vergleichen Sie sie mit dem, was Sie wollten.",
+  "structureLostPartly": "Die Verbindung ist verloren gegangen ({reason}), {applied, plural, =0{bevor eine Anweisung wirksam wurde} =1{nachdem 1 Anweisung wirksam wurde} other{nachdem {applied} Anweisungen wirksam wurden}}; die Tabelle wurde neu gelesen. Diese Anweisung wurde vielleicht angewendet, vielleicht nicht:",
+  "structureNotRun": "Diese wurden nicht ausgeführt:",
+  "structureAppliedBefore": "{driver} bestätigt jede Anweisung einzeln: Die vorherigen wurden wirksam, und die Tabelle wurde neu gelesen."
 }

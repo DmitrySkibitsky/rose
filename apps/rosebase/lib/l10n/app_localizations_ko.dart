@@ -1731,4 +1731,59 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hostKeyTrust => '신뢰하고 연결';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return '연결이 끊어졌습니다 ($reason). 다음 쿼리에서 다시 연결합니다. 열려 있던 트랜잭션이나 바꾼 스키마 등 세션의 상태는 사라졌습니다.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return '변경 사항을 커밋하기 전에 연결이 끊어져 ($reason) 서버가 롤백했습니다. 아무것도 기록되지 않았습니다. 변경 사항은 그대로 있으며, 제출하면 다시 연결합니다.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return '변경 사항을 커밋하는 중에 연결이 끊어졌습니다 ($reason). 기록되었는지 알 수 없습니다. 다시 제출하면 두 번 기록될 수 있으니 먼저 행을 다시 불러와 확인하세요.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return '연결이 끊어져 ($reason) 서버가 열려 있던 트랜잭션을 롤백했습니다. 그 안에서 제출한 변경 사항은 데이터베이스에 없습니다. 아직 표시된 변경 사항도 기록되지 않았으며, 제출하면 다시 연결해 새 트랜잭션을 시작합니다.';
+  }
+
+  @override
+  String get changesMayBeWritten => '변경 사항이 기록되었을 수 있습니다';
+
+  @override
+  String get transactionRolledBack => '트랜잭션이 롤백되었습니다';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return '변경 사항을 커밋하기 전에 연결이 끊어졌습니다 ($reason). 테이블은 바뀌지 않았습니다. 실행하면 다시 연결합니다.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return '변경 사항을 커밋하는 중에 연결이 끊어졌습니다 ($reason). 적용되었는지 알 수 없습니다. 테이블을 다시 읽었으니 의도한 내용과 비교해 보세요.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: '문 $applied개가 적용된 후',
+      zero: '어떤 문도 적용되기 전에',
+    );
+    return '$_temp0 연결이 끊어졌습니다 ($reason). 테이블을 다시 읽었습니다. 다음 문은 적용되었는지 알 수 없습니다:';
+  }
+
+  @override
+  String get structureNotRun => '다음은 실행되지 않았습니다:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver는 문마다 커밋합니다. 이전 문들은 적용되었고 테이블을 다시 읽었습니다.';
+  }
 }

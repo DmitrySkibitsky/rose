@@ -3159,6 +3159,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trust and connect'**
   String get hostKeyTrust;
+
+  /// Over a tab's result when its connection was lost; reason is the driver's text, in English.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost ({reason}). The next query connects again; what its session held, such as an open transaction or the schema it changed to, is gone.'**
+  String connectionLostNotice(String reason);
+
+  /// A submit of row changes whose connection was lost before COMMIT.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost before the changes were committed ({reason}), so the server rolled them back: nothing was written. The changes are still here; Submit connects again.'**
+  String lostBeforeCommit(String reason);
+
+  /// A submit whose connection was lost while COMMIT ran: it is not known whether the changes were written.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost while the changes were committed ({reason}): they may or may not be written. Reload the rows to see before submitting again, which could write them twice.'**
+  String lostDuringCommit(String reason);
+
+  /// A manual transaction lost with its connection.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost ({reason}), and the server rolled back the open transaction: the changes submitted into it are not in the database. The changes still shown are not written either; Submit connects again and starts a new transaction.'**
+  String lostTransaction(String reason);
+
+  /// Title of the dialog about a commit whose outcome is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes may be written'**
+  String get changesMayBeWritten;
+
+  /// No description provided for @transactionRolledBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction rolled back'**
+  String get transactionRolledBack;
+
+  /// A structure change whose connection was lost before anything took effect.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost before the changes were committed ({reason}): the table is unchanged. Execute connects again.'**
+  String structureLostUnchanged(String reason);
+
+  /// A structure change whose connection was lost while it was committed.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost while the changes were committed ({reason}): they may or may not be applied. The table was read again; compare it with what you meant.'**
+  String structureLostCommit(String reason);
+
+  /// A structure change on a database that commits each statement (MariaDB), lost after some statements ran. The statement that was running follows.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost ({reason}) {applied, plural, =0{before any statement took effect} =1{after 1 statement took effect} other{after {applied} statements took effect}}; the table was read again. This statement may or may not have been applied:'**
+  String structureLostPartly(int applied, String reason);
+
+  /// No description provided for @structureNotRun.
+  ///
+  /// In en, this message translates to:
+  /// **'These did not run:'**
+  String get structureNotRun;
+
+  /// After a failed statement of a structure change on a database that commits each statement; driver is MariaDB.
+  ///
+  /// In en, this message translates to:
+  /// **'{driver} commits each statement: the ones before this took effect, and the table was read again.'**
+  String structureAppliedBefore(String driver);
 }
 
 class _AppLocalizationsDelegate

@@ -1800,4 +1800,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Faire confiance et se connecter';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'La connexion a été perdue ($reason). La prochaine requête se reconnecte ; ce que contenait sa session, comme une transaction ouverte ou le schéma choisi, est perdu.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'La connexion a été perdue avant la validation des modifications ($reason) ; le serveur les a annulées : rien n’a été écrit. Les modifications sont toujours là ; Soumettre se reconnecte.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'La connexion a été perdue pendant la validation des modifications ($reason) : elles sont peut-être écrites, peut-être pas. Rechargez les lignes pour le voir avant de soumettre à nouveau, ce qui pourrait les écrire deux fois.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'La connexion a été perdue ($reason) et le serveur a annulé la transaction ouverte : les modifications soumises dans celle-ci ne sont pas dans la base. Les modifications encore affichées ne sont pas écrites non plus ; Soumettre se reconnecte et ouvre une nouvelle transaction.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Les modifications sont peut-être écrites';
+
+  @override
+  String get transactionRolledBack => 'Transaction annulée';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'La connexion a été perdue avant la validation des modifications ($reason) : la table est inchangée. Exécuter se reconnecte.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'La connexion a été perdue pendant la validation des modifications ($reason) : elles sont peut-être appliquées, peut-être pas. La table a été relue ; comparez-la avec ce que vous vouliez.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'après que $applied instructions ont pris effet',
+      one: 'après qu’1 instruction a pris effet',
+      zero: 'avant qu’aucune instruction ne prenne effet',
+    );
+    return 'La connexion a été perdue ($reason) $_temp0 ; la table a été relue. Cette instruction a peut-être été appliquée, peut-être pas :';
+  }
+
+  @override
+  String get structureNotRun => 'Celles-ci n’ont pas été exécutées :';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver valide chaque instruction : celles d’avant ont pris effet, et la table a été relue.';
+  }
 }

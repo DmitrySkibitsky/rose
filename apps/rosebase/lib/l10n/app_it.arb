@@ -505,5 +505,16 @@
   "forgetHostKey": "Dimentica",
   "hostKeyTitle": "Considerare attendibile il server SSH {server}?",
   "hostKeyWarning": "La sua chiave host non è ancora nota. Confronta l’impronta qui sotto con quella fornita dall’amministratore del server: se sono diverse, qualcuno potrebbe trovarsi tra te e il server.",
-  "hostKeyTrust": "Considera attendibile e connetti"
+  "hostKeyTrust": "Considera attendibile e connetti",
+  "connectionLostNotice": "La connessione è stata persa ({reason}). La prossima query si riconnette; ciò che la sessione conteneva, come una transazione aperta o lo schema scelto, è perso.",
+  "lostBeforeCommit": "La connessione è stata persa prima del commit delle modifiche ({reason}), quindi il server le ha annullate: non è stato scritto nulla. Le modifiche sono ancora qui; Applica si riconnette.",
+  "lostDuringCommit": "La connessione è stata persa durante il commit delle modifiche ({reason}): potrebbero essere state scritte oppure no. Ricarica le righe per verificarlo prima di inviare di nuovo, il che potrebbe scriverle due volte.",
+  "lostTransaction": "La connessione è stata persa ({reason}) e il server ha annullato la transazione aperta: le modifiche inviate in essa non sono nel database. Anche le modifiche ancora mostrate non sono scritte; Applica si riconnette e avvia una nuova transazione.",
+  "changesMayBeWritten": "Le modifiche potrebbero essere scritte",
+  "transactionRolledBack": "Transazione annullata",
+  "structureLostUnchanged": "La connessione è stata persa prima del commit delle modifiche ({reason}): la tabella è invariata. Esegui si riconnette.",
+  "structureLostCommit": "La connessione è stata persa durante il commit delle modifiche ({reason}): potrebbero essere state applicate oppure no. La tabella è stata riletta; confrontala con ciò che intendevi.",
+  "structureLostPartly": "La connessione è stata persa ({reason}) {applied, plural, =0{prima che qualsiasi istruzione avesse effetto} =1{dopo che 1 istruzione ha avuto effetto} other{dopo che {applied} istruzioni hanno avuto effetto}}; la tabella è stata riletta. Questa istruzione potrebbe essere stata applicata oppure no:",
+  "structureNotRun": "Queste non sono state eseguite:",
+  "structureAppliedBefore": "{driver} esegue il commit di ogni istruzione: quelle precedenti hanno avuto effetto e la tabella è stata riletta."
 }

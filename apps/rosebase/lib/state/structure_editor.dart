@@ -21,8 +21,33 @@ final class const StructureConnectFailed(
   final Object? error,
 ) extends StructureApplyError;
 
-final class const StructureStatementFailed(final SqlException error)
-    extends StructureApplyError;
+/// A statement failed. Where DDL is not transactional, the statements
+/// before it, [applied], took effect.
+final class const StructureStatementFailed(
+  final SqlException error, {
+  final List<String> applied = const [],
+}) extends StructureApplyError {}
+
+/// The connection was lost while the statements ran
+/// (`docs/architecture/005-editing.md#broken-connections`).
+final class const StructureConnectionLost(
+  final ConnectionLost error, {
+
+  /// Statements that took effect: where DDL is not transactional, those
+  /// that ran before the loss.
+  final List<String> applied = const [],
+
+  /// What was running when the connection was lost and may or may not
+  /// have taken effect: a statement, or the COMMIT of them all. Null when
+  /// the server rolled everything back.
+  final String? uncertain,
+
+  /// Statements that did not run.
+  final List<String> notRun = const [],
+}) extends StructureApplyError {
+  /// Nothing changed in the database.
+  bool get unchanged => applied.isEmpty && uncertain == null;
+}
 
 class const StructureEditorState({
   required final StructureDialect dialect,
@@ -391,7 +416,8 @@ class StructureEditorNotifier(final String tabId)
 
   /// Runs the statements over the tab's own connection, then reads the
   /// table again. Where DDL is transactional they run in one transaction,
-  /// which a failure rolls back.
+  /// which a failure rolls back; elsewhere one at a time, and a failure
+  /// after some took effect reads the table again.
   Future<void> apply() async {
     final original = state.original;
     final edited = state.edited;
@@ -409,14 +435,41 @@ class StructureEditorNotifier(final String tabId)
         return;
       }
     }
-    final script = state.script;
-    final transaction = state.dialect.transactionalDdl;
+    final statements = state.statements;
+    final dialect = state.dialect;
+    final transaction = dialect.transactionalDdl;
+    var ran = 0;
+    var committing = false;
     try {
-      await query.execute([
-        if (transaction) 'BEGIN',
-        script,
-        if (transaction) 'COMMIT',
-      ]);
+      if (transaction) {
+        await query.execute(['BEGIN', state.script]);
+        committing = true;
+        await query.execute(const ['COMMIT']);
+      } else {
+        for (final statement in statements) {
+          await query.execute([
+            dialect.script([statement]),
+          ]);
+          ran++;
+        }
+      }
+    } on ConnectionLost catch (e) {
+      if (!ref.mounted) return;
+      final failure = transaction
+          ? StructureConnectionLost(
+              e,
+              uncertain: committing ? 'COMMIT' : null,
+              notRun: committing ? const [] : statements,
+            )
+          : StructureConnectionLost(
+              e,
+              applied: statements.sublist(0, ran),
+              uncertain: statements[ran],
+              notRun: statements.sublist(ran + 1),
+            );
+      _applyFailed(failure);
+      if (!failure.unchanged) await _afterPartial(tab, original, edited);
+      return;
     } on SqlException catch (e) {
       if (transaction) {
         try {
@@ -425,7 +478,10 @@ class StructureEditorNotifier(final String tabId)
           // The transaction may not have started.
         }
       }
-      if (ref.mounted) _applyFailed(StructureStatementFailed(e));
+      if (!ref.mounted) return;
+      final applied = statements.sublist(0, ran);
+      _applyFailed(StructureStatementFailed(e, applied: applied));
+      if (applied.isNotEmpty) await _afterPartial(tab, original, edited);
       return;
     }
     if (!ref.mounted) return;
@@ -443,6 +499,20 @@ class StructureEditorNotifier(final String tabId)
     }
     state = state.copyWith(applying: false);
     await _load(keep: state.selected);
+  }
+
+  /// Some changes may have taken effect: the table is read again, so that
+  /// the editor shows what it is now and writes no change twice. The
+  /// failure stays shown.
+  Future<void> _afterPartial(
+    StructureTab tab,
+    TableStructure original,
+    TableStructure edited,
+  ) async {
+    _refreshSchema(tab, original, edited);
+    final error = state.applyError;
+    await _load(keep: state.selected);
+    if (ref.mounted) state = state.copyWith(applyError: () => error);
   }
 
   void _applyFailed(StructureApplyError error) {

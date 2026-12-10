@@ -1784,4 +1784,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Trust and connect';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'The connection was lost ($reason). The next query connects again; what its session held, such as an open transaction or the schema it changed to, is gone.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'The connection was lost before the changes were committed ($reason), so the server rolled them back: nothing was written. The changes are still here; Submit connects again.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'The connection was lost while the changes were committed ($reason): they may or may not be written. Reload the rows to see before submitting again, which could write them twice.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'The connection was lost ($reason), and the server rolled back the open transaction: the changes submitted into it are not in the database. The changes still shown are not written either; Submit connects again and starts a new transaction.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Changes may be written';
+
+  @override
+  String get transactionRolledBack => 'Transaction rolled back';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'The connection was lost before the changes were committed ($reason): the table is unchanged. Execute connects again.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'The connection was lost while the changes were committed ($reason): they may or may not be applied. The table was read again; compare it with what you meant.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'after $applied statements took effect',
+      one: 'after 1 statement took effect',
+      zero: 'before any statement took effect',
+    );
+    return 'The connection was lost ($reason) $_temp0; the table was read again. This statement may or may not have been applied:';
+  }
+
+  @override
+  String get structureNotRun => 'These did not run:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver commits each statement: the ones before this took effect, and the table was read again.';
+  }
 }

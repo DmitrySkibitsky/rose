@@ -347,6 +347,49 @@ void main() {
       ]);
     });
 
+    testDesktop('a commit lost with its connection says the changes may be '
+        'written, and keeps them', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(treeExpanders().first);
+      await tester.pumpAndSettle();
+      await tester.tap(treeExpanders().first);
+      await tester.pumpAndSettle();
+      await doubleClick(tester, find.text('people'));
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann'), (2, 'Bo')])))
+        ..finish(rows: 2)
+        ..changesOneRow = ((sql) => !sql.startsWith('SELECT'))
+        ..losesAt = (sql) => sql == 'COMMIT';
+      await tester.pumpAndSettle();
+      tester
+          .state<DataGridState>(
+            find.descendant(
+              of: find.byType(TableDataView),
+              matching: find.byType(DataGrid),
+            ),
+          )
+          .edit((row: 0, column: 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Anna');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(Badge), matching: find.text('1')),
+        findsOneWidget,
+        reason: 'the change is still pending',
+      );
+      await tester.tap(find.byIcon(Icons.error_outline));
+      await tester.pumpAndSettle();
+      expect(find.text('Changes may be written'), findsOneWidget);
+      expect(
+        find.textContaining('they may or may not be written'),
+        findsOneWidget,
+      );
+    });
+
     testDesktop('a date column is edited with a calendar under the cell', (
       tester,
     ) async {

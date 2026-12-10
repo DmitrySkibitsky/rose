@@ -1806,4 +1806,60 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Довіряти й підключитися';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'З’єднання втрачено ($reason). Наступний запит підключиться знову; те, що було в сесії, наприклад відкрита транзакція або вибрана схема, зникло.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'З’єднання втрачено до фіксації змін ($reason), тому сервер їх відкотив: нічого не записано. Зміни лишилися тут; «Застосувати» підключиться знову.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'З’єднання втрачено під час фіксації змін ($reason): невідомо, записані вони чи ні. Перечитайте рядки, перш ніж надсилати знову: інакше зміни можуть записатися двічі.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'З’єднання втрачено ($reason), і сервер відкотив відкриту транзакцію: зміни, надіслані в неї, не потрапили до бази. Зміни, які ще видно, теж не записані; «Застосувати» підключиться знову й почне нову транзакцію.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Зміни могли записатися';
+
+  @override
+  String get transactionRolledBack => 'Транзакцію відкочено';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'З’єднання втрачено до фіксації змін ($reason): таблиця не змінилася. Виконати підключиться знову.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'З’єднання втрачено під час фіксації змін ($reason): невідомо, застосовані вони чи ні. Таблицю прочитано знову; порівняйте її з тим, що задумували.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'після $applied операторів, що спрацювали',
+      one: 'після 1 оператора, що спрацював',
+      zero: 'до того, як спрацював хоч один оператор',
+    );
+    return 'З’єднання втрачено ($reason) $_temp0; таблицю прочитано знову. Цей оператор міг застосуватися, а міг і ні:';
+  }
+
+  @override
+  String get structureNotRun => 'Ці не виконувалися:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver фіксує кожен оператор: попередні спрацювали, і таблицю прочитано знову.';
+  }
 }

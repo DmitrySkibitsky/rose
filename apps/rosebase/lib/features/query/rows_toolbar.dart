@@ -132,14 +132,30 @@ class const RowsToolbar({
           .notConnected => l.refusedNotConnected,
           .queryRunning => l.refusedQueryRunning,
         },
+        NothingWritten(:final error) => l.lostBeforeCommit(error.message),
+        CommitUnknown(:final error) => l.lostDuringCommit(error.message),
+        TransactionLost(:final error) => l.lostTransaction(error.message),
       };
 
-  static Future<void> _showError(BuildContext context, String error) =>
+  static String _failureTitle(AppLocalizations l, EditFailure failure) =>
+      switch (failure) {
+        CommitUnknown() => l.changesMayBeWritten,
+        TransactionLost() => l.transactionRolledBack,
+        EditRejected() ||
+        RowCountMismatch() ||
+        EditRefused() ||
+        NothingWritten() => l.changesNotWritten,
+      };
+
+  static Future<void> _showError(BuildContext context, EditFailure failure) =>
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(context.l10n.changesNotWritten),
-          content: Alert(kind: .error, message: error),
+          title: Text(_failureTitle(context.l10n, failure)),
+          content: Alert(
+            kind: .error,
+            message: _failure(context.l10n, failure),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -572,8 +588,7 @@ class const _EditStatus(final TableEditorState state) extends StatelessWidget {
             iconSize: 18,
             visualDensity: VisualDensity.compact,
             color: colors.error,
-            onPressed: () =>
-                RowsToolbar._showError(context, RowsToolbar._failure(l, error)),
+            onPressed: () => RowsToolbar._showError(context, error),
             icon: const Icon(Icons.error_outline),
           )
         else if (state.blocked case final blocked?)

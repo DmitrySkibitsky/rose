@@ -105,6 +105,16 @@ class TableEditorNotifier(final TableEditorKey key)
     ));
     ref.listen(tableProvider, (_, table) => _update(base: table));
     ref.listen(detailsProvider, (_, details) => _update(details: details));
+    // A loss between submits takes the open transaction; one during a
+    // submit or its end is told by it.
+    ref.listen(queryTabProvider(key.tabId).select((s) => s.lost), (_, lost) {
+      if (lost != null && state.inTransaction && !state.busy) {
+        state = state.copyWith(
+          inTransaction: false,
+          error: () => TransactionLost(lost),
+        );
+      }
+    });
     _base = ref.read(tableProvider);
     _details = ref.read(detailsProvider);
     return _derive(const TableEditorState());
@@ -258,13 +268,24 @@ class TableEditorNotifier(final TableEditorKey key)
 
   /// Writes the pending changes, all or nothing: each statement must
   /// change exactly one row, else everything is undone. On success the
-  /// rows are read again.
+  /// rows are read again. A lost connection leaves the changes pending and
+  /// says what became of them
+  /// (`docs/architecture/005-editing.md#broken-connections`).
   Future<bool> submit() async {
     final statements = this.statements();
     if (statements.isEmpty || state.busy) return statements.isEmpty;
     final manual = state.mode == .manual;
+    // Changes submitted before into the open transaction.
+    final earlier = manual && state.inTransaction;
     state = state.copyWith(busy: true, error: () => null);
+    // Only a new transaction may start on a new connection; an open one
+    // was told lost when the connection went.
+    if (!state.inTransaction) {
+      await _query.reconnect();
+      if (!ref.mounted) return false;
+    }
     var opened = false;
+    var committing = false;
     try {
       if (!manual) {
         await _query.execute(const ['BEGIN']);
@@ -279,9 +300,22 @@ class TableEditorNotifier(final TableEditorKey key)
       for (var i = 0; i < statements.length; i++) {
         if (changed[i] != 1) throw RowCountMismatch(statements[i], changed[i]);
       }
+      committing = !manual;
       await _query.execute([
         manual ? 'RELEASE SAVEPOINT $_savepoint' : 'COMMIT',
       ]);
+    } on ConnectionLost catch (e) {
+      // The server rolls back what a lost session left uncommitted.
+      state = state.copyWith(
+        busy: false,
+        inTransaction: false,
+        error: () => committing
+            ? CommitUnknown(e)
+            : earlier
+            ? TransactionLost(e)
+            : NothingWritten(e),
+      );
+      return false;
     } on Object catch (e) {
       final failure = EditFailure._of(e);
       if (failure == null) rethrow;
@@ -319,6 +353,14 @@ class TableEditorNotifier(final TableEditorKey key)
     try {
       await _query.execute([commit ? 'COMMIT' : 'ROLLBACK']);
       state = state.copyWith(busy: false, inTransaction: false);
+    } on ConnectionLost catch (e) {
+      // A rollback is what the server does with a lost session anyway.
+      state = state.copyWith(
+        busy: false,
+        inTransaction: false,
+        error: () => commit ? CommitUnknown(e) : null,
+      );
+      if (commit) return;
     } on SqlException catch (e) {
       state = state.copyWith(busy: false, error: () => EditFailure._of(e));
       return;
@@ -352,6 +394,31 @@ final class const RowCountMismatch(final String statement, final int changed)
     extends EditFailure {
   @override
   String toString() => '$statement\nchanged $changed rows';
+}
+
+/// The connection was lost before the changes were committed: the server
+/// rolled them back, and they are still pending.
+final class const NothingWritten(final ConnectionLost error)
+    extends EditFailure {
+  @override
+  String toString() => error.message;
+}
+
+/// The connection was lost while the changes were committed: they may or
+/// may not be in the database. Submitting them again could write them
+/// twice; the rows read again tell.
+final class const CommitUnknown(final ConnectionLost error)
+    extends EditFailure {
+  @override
+  String toString() => error.message;
+}
+
+/// The connection was lost with a manual transaction open: the server
+/// rolled it back, with every change submitted into it.
+final class const TransactionLost(final ConnectionLost error)
+    extends EditFailure {
+  @override
+  String toString() => error.message;
 }
 
 /// The tab ran nothing: it is not connected, or runs a query.

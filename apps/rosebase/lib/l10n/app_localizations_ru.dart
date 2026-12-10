@@ -1808,4 +1808,60 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get hostKeyTrust => 'Доверять и подключиться';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return 'Соединение потеряно ($reason). Следующий запрос подключится заново; то, что было в сессии, например открытая транзакция или выбранная схема, пропало.';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return 'Соединение потеряно до фиксации изменений ($reason), поэтому сервер их откатил: ничего не записано. Изменения остались здесь; «Применить» подключится заново.';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return 'Соединение потеряно во время фиксации изменений ($reason): неизвестно, записаны они или нет. Перечитайте строки, прежде чем отправлять снова: иначе изменения могут записаться дважды.';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return 'Соединение потеряно ($reason), и сервер откатил открытую транзакцию: изменения, отправленные в неё, не попали в базу. Изменения, которые ещё видны, тоже не записаны; «Применить» подключится заново и начнёт новую транзакцию.';
+  }
+
+  @override
+  String get changesMayBeWritten => 'Изменения могли записаться';
+
+  @override
+  String get transactionRolledBack => 'Транзакция откачена';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return 'Соединение потеряно до фиксации изменений ($reason): таблица не изменилась. Выполнить подключится заново.';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return 'Соединение потеряно во время фиксации изменений ($reason): неизвестно, применены они или нет. Таблица прочитана заново; сравните её с тем, что задумывали.';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: 'после $applied сработавших операторов',
+      one: 'после 1 сработавшего оператора',
+      zero: 'до того, как сработал хоть один оператор',
+    );
+    return 'Соединение потеряно ($reason) $_temp0; таблица прочитана заново. Этот оператор мог примениться, а мог и нет:';
+  }
+
+  @override
+  String get structureNotRun => 'Эти не выполнялись:';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver фиксирует каждый оператор: предыдущие сработали, и таблица прочитана заново.';
+  }
 }

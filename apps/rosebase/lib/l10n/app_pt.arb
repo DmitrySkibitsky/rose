@@ -505,5 +505,16 @@
   "forgetHostKey": "Esquecer",
   "hostKeyTitle": "Confiar no servidor SSH {server}?",
   "hostKeyWarning": "A chave de host ainda não é conhecida. Compare a impressão digital abaixo com a que o administrador do servidor lhe der: se forem diferentes, alguém pode estar entre você e o servidor.",
-  "hostKeyTrust": "Confiar e conectar"
+  "hostKeyTrust": "Confiar e conectar",
+  "connectionLostNotice": "A conexão foi perdida ({reason}). A próxima consulta conecta de novo; o que a sessão tinha, como uma transação aberta ou o esquema escolhido, se perdeu.",
+  "lostBeforeCommit": "A conexão foi perdida antes de as alterações serem confirmadas ({reason}), então o servidor as reverteu: nada foi gravado. As alterações continuam aqui; Aplicar conecta de novo.",
+  "lostDuringCommit": "A conexão foi perdida enquanto as alterações eram confirmadas ({reason}): elas podem ou não ter sido gravadas. Recarregue as linhas para ver antes de aplicar de novo, o que poderia gravá-las duas vezes.",
+  "lostTransaction": "A conexão foi perdida ({reason}) e o servidor reverteu a transação aberta: as alterações enviadas nela não estão no banco. As alterações ainda exibidas também não foram gravadas; Aplicar conecta de novo e inicia uma nova transação.",
+  "changesMayBeWritten": "As alterações podem ter sido gravadas",
+  "transactionRolledBack": "Transação revertida",
+  "structureLostUnchanged": "A conexão foi perdida antes de as alterações serem confirmadas ({reason}): a tabela não mudou. Executar conecta de novo.",
+  "structureLostCommit": "A conexão foi perdida enquanto as alterações eram confirmadas ({reason}): elas podem ou não ter sido aplicadas. A tabela foi lida de novo; compare-a com o que pretendia.",
+  "structureLostPartly": "A conexão foi perdida ({reason}) {applied, plural, =0{antes de qualquer instrução ter efeito} =1{depois de 1 instrução ter efeito} other{depois de {applied} instruções terem efeito}}; a tabela foi lida de novo. Esta instrução pode ou não ter sido aplicada:",
+  "structureNotRun": "Estas não foram executadas:",
+  "structureAppliedBefore": "{driver} confirma cada instrução: as anteriores tiveram efeito e a tabela foi lida de novo."
 }

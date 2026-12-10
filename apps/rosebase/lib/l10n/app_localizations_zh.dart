@@ -1717,4 +1717,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hostKeyTrust => '信任并连接';
+
+  @override
+  String connectionLostNotice(String reason) {
+    return '连接已断开（$reason）。下一个查询会重新连接；会话中的内容（如打开的事务或切换到的架构）已丢失。';
+  }
+
+  @override
+  String lostBeforeCommit(String reason) {
+    return '提交更改之前连接已断开（$reason），因此服务器已将其回滚：未写入任何内容。更改仍保留在此；提交时会重新连接。';
+  }
+
+  @override
+  String lostDuringCommit(String reason) {
+    return '提交更改时连接已断开（$reason）：更改可能已写入，也可能没有。再次提交前请先重新加载行查看，否则可能写入两次。';
+  }
+
+  @override
+  String lostTransaction(String reason) {
+    return '连接已断开（$reason），服务器已回滚打开的事务：其中提交的更改不在数据库中。仍显示的更改也未写入；提交时会重新连接并开始新事务。';
+  }
+
+  @override
+  String get changesMayBeWritten => '更改可能已写入';
+
+  @override
+  String get transactionRolledBack => '事务已回滚';
+
+  @override
+  String structureLostUnchanged(String reason) {
+    return '提交更改之前连接已断开（$reason）：表未改变。执行时会重新连接。';
+  }
+
+  @override
+  String structureLostCommit(String reason) {
+    return '提交更改时连接已断开（$reason）：更改可能已应用，也可能没有。已重新读取表，请与预期进行比较。';
+  }
+
+  @override
+  String structureLostPartly(int applied, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      applied,
+      locale: localeName,
+      other: '在 $applied 条语句生效之后',
+      zero: '在任何语句生效之前',
+    );
+    return '$_temp0连接已断开（$reason）；已重新读取表。下面这条语句可能已应用，也可能没有：';
+  }
+
+  @override
+  String get structureNotRun => '以下语句未执行：';
+
+  @override
+  String structureAppliedBefore(String driver) {
+    return '$driver 会逐条提交语句：此前的语句已生效，并已重新读取表。';
+  }
 }

@@ -505,5 +505,16 @@
   "forgetHostKey": "Zapomnij",
   "hostKeyTitle": "Zaufać serwerowi SSH {server}?",
   "hostKeyWarning": "Jego klucz hosta nie jest jeszcze znany. Porównaj poniższy odcisk z tym, który poda administrator serwera: jeśli się różnią, ktoś może stać między tobą a serwerem.",
-  "hostKeyTrust": "Zaufaj i połącz"
+  "hostKeyTrust": "Zaufaj i połącz",
+  "connectionLostNotice": "Połączenie zostało utracone ({reason}). Następne zapytanie połączy się ponownie; to, co miała sesja, np. otwarta transakcja lub wybrany schemat, przepadło.",
+  "lostBeforeCommit": "Połączenie zostało utracone przed zatwierdzeniem zmian ({reason}), więc serwer je wycofał: nic nie zapisano. Zmiany wciąż tu są; Zastosuj połączy się ponownie.",
+  "lostDuringCommit": "Połączenie zostało utracone podczas zatwierdzania zmian ({reason}): mogły zostać zapisane albo nie. Odśwież wiersze, zanim zastosujesz je ponownie, bo mogłyby zostać zapisane dwa razy.",
+  "lostTransaction": "Połączenie zostało utracone ({reason}), a serwer wycofał otwartą transakcję: zmiany w niej zatwierdzone nie są w bazie. Wciąż widoczne zmiany też nie są zapisane; Zastosuj połączy się ponownie i rozpocznie nową transakcję.",
+  "changesMayBeWritten": "Zmiany mogły zostać zapisane",
+  "transactionRolledBack": "Transakcja wycofana",
+  "structureLostUnchanged": "Połączenie zostało utracone przed zatwierdzeniem zmian ({reason}): tabela się nie zmieniła. Wykonaj połączy się ponownie.",
+  "structureLostCommit": "Połączenie zostało utracone podczas zatwierdzania zmian ({reason}): mogły zostać zastosowane albo nie. Tabela została odczytana ponownie; porównaj ją z zamierzoną.",
+  "structureLostPartly": "Połączenie zostało utracone ({reason}) {applied, plural, =0{zanim zadziałała jakakolwiek instrukcja} =1{po zastosowaniu 1 instrukcji} other{po zastosowaniu {applied} instrukcji}}; tabela została odczytana ponownie. Ta instrukcja mogła zostać zastosowana albo nie:",
+  "structureNotRun": "Te nie zostały wykonane:",
+  "structureAppliedBefore": "{driver} zatwierdza każdą instrukcję osobno: wcześniejsze zadziałały, a tabela została odczytana ponownie."
 }
