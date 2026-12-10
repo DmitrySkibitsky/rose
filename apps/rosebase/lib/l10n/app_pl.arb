@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "Źródło danych jest tylko do odczytu: nie można tu zmieniać ani importować jego wierszy.",
   "readOnlyStructure": "Źródło danych jest tylko do odczytu: zmiany można przygotować i otworzyć w konsoli, ale nie wykonać tutaj.",
   "actionMakeReadOnly": "Ustaw tylko do odczytu",
-  "actionAllowChanges": "Zezwól na zmiany"
+  "actionAllowChanges": "Zezwól na zmiany",
+  "actionColour": "Kolor",
+  "colourNone": "Brak",
+  "colourRed": "Czerwony",
+  "colourOrange": "Pomarańczowy",
+  "colourYellow": "Żółty",
+  "colourGreen": "Zielony",
+  "colourTeal": "Morski",
+  "colourBlue": "Niebieski",
+  "colourPurple": "Fioletowy",
+  "colourPink": "Różowy",
+  "colourGrey": "Szary"
 }

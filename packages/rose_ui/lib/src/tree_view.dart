@@ -726,6 +726,13 @@ class const TreeNode({
 
   /// The colour of the icon and the label, such as a changed item's.
   final Color? tint,
+
+  /// The colour of the icon alone, such as a data source's mark.
+  final Color? iconColor,
+
+  /// What the row is washed with while it is not selected, such as a data
+  /// source's mark.
+  final Color? wash,
   final VoidCallback? onToggle,
   final void Function(Offset globalPosition)? onSecondaryTap,
 }) extends TreeLine {
@@ -755,14 +762,19 @@ class const TreeNode({
           child: Container(
             height: UiFont.of(context).scale(24),
             // Dimmer while another part of the window has the keyboard.
-            decoration: !selected
-                ? null
-                : BoxDecoration(
-                    borderRadius: BorderRadius.circular(Corners.item),
-                    color: scope.focused
-                        ? colors.chosenItem
-                        : colors.onSurface.withValues(alpha: 0.08),
-                  ),
+            decoration: switch ((selected, wash)) {
+              (true, _) => BoxDecoration(
+                borderRadius: BorderRadius.circular(Corners.item),
+                color: scope.focused
+                    ? colors.chosenItem
+                    : colors.onSurface.withValues(alpha: 0.08),
+              ),
+              (false, final wash?) => BoxDecoration(
+                borderRadius: BorderRadius.circular(Corners.item),
+                color: wash,
+              ),
+              (false, null) => null,
+            },
             padding: EdgeInsets.only(left: level * 16.0),
             child: Row(
               children: [
@@ -784,7 +796,11 @@ class const TreeNode({
                             ),
                           ),
                   ),
-                Icon(icon, size: 15, color: tint ?? colors.onSurfaceVariant),
+                Icon(
+                  icon,
+                  size: 15,
+                  color: tint ?? iconColor ?? colors.onSurfaceVariant,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: CustomMultiChildLayout(

@@ -21,6 +21,7 @@ import '../structure/structure_view.dart';
 import 'object_change_dialog.dart';
 import 'schema_picker.dart';
 import 'server_source_dialog.dart';
+import 'source_color.dart';
 
 /// The database tree: saved data sources, their tables and views, and
 /// each table's columns and indexes, loaded as nodes are expanded.
@@ -160,9 +161,11 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       _expanded.removeWhere((k) => k == key || k.startsWith('$key/'));
 
   Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
-    final choice = await _showMenu(at, [
-      for (final action in _ProfileAction.values)
+    final choice = await _showMenu<_ProfileMenuAction>(at, [
+      for (final action in _ProfileAction.values) ...[
         if (action.shownFor(profile)) _choice(action),
+        if (action == _ProfileAction.rename) _colourSubmenu(profile),
+      ],
     ]);
     if (!mounted) return;
     switch (choice) {
@@ -194,7 +197,37 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         ref.invalidate(schemaConnectionProvider(profile.id));
       case _ProfileAction.remove:
         await _removeProfile(profile);
+      case _ColourAction(:final color):
+        ref.read(profilesProvider.notifier).setColor(profile.id, color);
     }
+  }
+
+  /// The colours to mark [profile] with, each shown as a sample; the
+  /// current one ticked.
+  Choice<_ProfileMenuAction> _colourSubmenu(ConnectionProfile profile) {
+    final l = context.l10n;
+    return Choice.submenu(
+      l.actionColour,
+      leading: _menuIcon(Icons.palette_outlined),
+      alsoMatches: englishStrings.actionColour,
+      children: [
+        for (final color in [null, ...SourceColor.values])
+          Choice(
+            _ColourAction(color),
+            _ColourAction(color).label(l),
+            alsoMatches: _ColourAction(color).label(englishStrings),
+            leading: Icon(
+              color == profile.color
+                  ? Icons.check_circle
+                  : _ColourAction(color).icon,
+              size: 16,
+              color: color == null
+                  ? Theme.of(context).colorScheme.onSurfaceVariant
+                  : sourceColor(context, color),
+            ),
+          ),
+      ],
+    );
   }
 
   Future<void> _removeProfile(ConnectionProfile profile) => showDialog<void>(
@@ -655,6 +688,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             ),
           )
         : null;
+    final color = profile.color;
     rows.add(
       TreeNode(
         level: 0,
@@ -662,6 +696,8 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         icon: profile.driver.isServer
             ? Icons.dns_outlined
             : Icons.storage_outlined,
+        iconColor: color == null ? null : sourceColor(context, color),
+        wash: color == null ? null : sourceWash(context, color),
         label: profile.name,
         trailing: switch ((lock, count)) {
           (final lock?, final count?) => Row(
@@ -963,7 +999,23 @@ abstract interface class _MenuAction() {
   IconData get icon;
 }
 
-enum _ProfileAction() implements _MenuAction {
+/// An item of a data source's menu.
+sealed class _ProfileMenuAction() implements _MenuAction {}
+
+/// Marks the data source with [color], or with none.
+final class const _ColourAction(final SourceColor? color)
+    implements _ProfileMenuAction {
+  @override
+  String label(AppLocalizations l) => switch (color) {
+    final color? => sourceColorLabel(l, color),
+    null => l.colourNone,
+  };
+
+  @override
+  IconData get icon => color == null ? Icons.block : Icons.circle;
+}
+
+enum _ProfileAction() implements _ProfileMenuAction {
   console,
   refresh,
   edit,

@@ -115,6 +115,12 @@ show every schema. The default database is always shown. Under a schema, objects
 in `tables`, `views` and `routines` folders, each only when the schema has such objects;
 routines list without extension-owned PostgreSQL functions, which belong to the extension.
 
+A data source can be marked with a colour (`SourceColor`, from its menu in the tree), so that
+production and a test copy do not pass for each other: its row in the tree and its tabs are
+washed with it and their icons take it, and its consoles' editors are washed with it. The palette
+is fixed and the shade follows the theme (`lib/features/explorer/source_color.dart`). It says
+nothing about what may be done: that is [read-only](005-editing.md#read-only-data-sources).
+
 ## SSH tunnels
 
 A PostgreSQL or MariaDB data source may reach its server through an SSH server

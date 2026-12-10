@@ -3273,6 +3273,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow changes'**
   String get actionAllowChanges;
+
+  /// Submenu of a data source: the colour it is marked with in the tree, on its tabs and in its consoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get actionColour;
+
+  /// No colour for a data source.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get colourNone;
+
+  /// No description provided for @colourRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get colourRed;
+
+  /// No description provided for @colourOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get colourOrange;
+
+  /// No description provided for @colourYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get colourYellow;
+
+  /// No description provided for @colourGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colourGreen;
+
+  /// No description provided for @colourTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get colourTeal;
+
+  /// No description provided for @colourBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colourBlue;
+
+  /// No description provided for @colourPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get colourPurple;
+
+  /// No description provided for @colourPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colourPink;
+
+  /// No description provided for @colourGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get colourGrey;
 }
 
 class _AppLocalizationsDelegate

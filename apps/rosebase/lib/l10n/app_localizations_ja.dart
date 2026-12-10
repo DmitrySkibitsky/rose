@@ -1816,4 +1816,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionAllowChanges => '変更を許可';
+
+  @override
+  String get actionColour => '色';
+
+  @override
+  String get colourNone => 'なし';
+
+  @override
+  String get colourRed => '赤';
+
+  @override
+  String get colourOrange => 'オレンジ';
+
+  @override
+  String get colourYellow => '黄';
+
+  @override
+  String get colourGreen => '緑';
+
+  @override
+  String get colourTeal => '青緑';
+
+  @override
+  String get colourBlue => '青';
+
+  @override
+  String get colourPurple => '紫';
+
+  @override
+  String get colourPink => 'ピンク';
+
+  @override
+  String get colourGrey => '灰';
 }

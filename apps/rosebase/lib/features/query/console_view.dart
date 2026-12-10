@@ -22,6 +22,7 @@ import '../../state/workspace.dart';
 import '../../storage/app_database.dart';
 import '../editor/sql_editor.dart';
 import '../editor/text_positions.dart';
+import '../explorer/source_color.dart';
 import 'console_result.dart';
 import 'query_history.dart';
 import 'schema_completion.dart';
@@ -471,6 +472,12 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                     driver: widget.tab.profile.driver,
                     completion: _completion,
                     statementRuns: state.statementRuns,
+                    wash: switch (ref.watch(
+                      profileColorProvider(widget.tab.profile.id),
+                    )) {
+                      final mark? => sourceWash(context, mark),
+                      null => null,
+                    },
                     fontSize:
                         ref.watch(
                           dbSettingsProvider.select((s) => s.fontSize),

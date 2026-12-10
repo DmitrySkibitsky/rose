@@ -1797,4 +1797,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionAllowChanges => '允许更改';
+
+  @override
+  String get actionColour => '颜色';
+
+  @override
+  String get colourNone => '无';
+
+  @override
+  String get colourRed => '红色';
+
+  @override
+  String get colourOrange => '橙色';
+
+  @override
+  String get colourYellow => '黄色';
+
+  @override
+  String get colourGreen => '绿色';
+
+  @override
+  String get colourTeal => '青色';
+
+  @override
+  String get colourBlue => '蓝色';
+
+  @override
+  String get colourPurple => '紫色';
+
+  @override
+  String get colourPink => '粉色';
+
+  @override
+  String get colourGrey => '灰色';
 }

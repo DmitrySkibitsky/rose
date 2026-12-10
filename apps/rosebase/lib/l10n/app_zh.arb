@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "数据源为只读：无法在此更改或导入其行。",
   "readOnlyStructure": "数据源为只读：可以准备更改并在控制台中打开，但不能在此执行。",
   "actionMakeReadOnly": "设为只读",
-  "actionAllowChanges": "允许更改"
+  "actionAllowChanges": "允许更改",
+  "actionColour": "颜色",
+  "colourNone": "无",
+  "colourRed": "红色",
+  "colourOrange": "橙色",
+  "colourYellow": "黄色",
+  "colourGreen": "绿色",
+  "colourTeal": "青色",
+  "colourBlue": "蓝色",
+  "colourPurple": "紫色",
+  "colourPink": "粉色",
+  "colourGrey": "灰色"
 }

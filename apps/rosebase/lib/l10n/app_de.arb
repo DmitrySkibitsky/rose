@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "Die Datenquelle ist schreibgeschützt: Ihre Zeilen können hier weder geändert noch importiert werden.",
   "readOnlyStructure": "Die Datenquelle ist schreibgeschützt: Die Änderungen können vorbereitet und in einer Konsole geöffnet, aber hier nicht ausgeführt werden.",
   "actionMakeReadOnly": "Schreibschutz aktivieren",
-  "actionAllowChanges": "Änderungen erlauben"
+  "actionAllowChanges": "Änderungen erlauben",
+  "actionColour": "Farbe",
+  "colourNone": "Keine",
+  "colourRed": "Rot",
+  "colourOrange": "Orange",
+  "colourYellow": "Gelb",
+  "colourGreen": "Grün",
+  "colourTeal": "Petrol",
+  "colourBlue": "Blau",
+  "colourPurple": "Lila",
+  "colourPink": "Rosa",
+  "colourGrey": "Grau"
 }

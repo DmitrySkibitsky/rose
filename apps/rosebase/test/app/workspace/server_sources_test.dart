@@ -9,6 +9,9 @@ import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/ssh/ssh_tunnel.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/explorer/host_key_dialog.dart';
+import 'package:rosebase/features/explorer/source_color.dart';
+import 'package:rosebase/features/editor/sql_editor.dart';
+import 'package:rosebase/app/workspace_tabs.dart';
 import 'package:rosebase/state/host_keys.dart';
 import 'package:rose_ui/rose_ui.dart';
 
@@ -301,6 +304,55 @@ void main() {
         find.byTooltip('Read-only: the database refuses changes'),
         findsNothing,
       );
+    });
+  });
+
+  group('data source colours', () {
+    Finder inTree(String label) => find.descendant(
+      of: find.byType(ExplorerPanel),
+      matching: find.text(label),
+    );
+
+    Future<void> mark(WidgetTester tester, String colour) async {
+      await tester.tap(inTree('shop.sqlite'), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Colour'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceRow, colour));
+      await tester.pumpAndSettle();
+    }
+
+    testDesktop('a colour marks the source in the tree, on its tabs and in '
+        'its consoles', (tester) async {
+      await pumpApp(tester);
+      final context = tester.element(find.byType(ExplorerPanel));
+      final teal = sourceColor(context, .teal).toARGB32();
+      final wash = sourceWash(context, .teal).toARGB32();
+      TreeNode node() => tester.widget<TreeNode>(
+        find.ancestor(
+          of: inTree('shop.sqlite'),
+          matching: find.byType(TreeNode),
+        ),
+      );
+      Icon tabIcon() => tester.widget<Icon>(
+        find.descendant(
+          of: find.byType(WorkspaceTabs),
+          matching: find.byIcon(Icons.terminal),
+        ),
+      );
+
+      await mark(tester, 'Teal');
+      expect(db.profiles().single.color, SourceColor.teal);
+      expect(node().iconColor?.toARGB32(), teal);
+      expect(node().wash?.toARGB32(), wash);
+      expect(tabIcon().color?.toARGB32(), teal);
+      expect(tester.widget<SqlEditor>(find.byType(SqlEditor)).wash, isNotNull);
+
+      await mark(tester, 'None');
+      expect(db.profiles().single.color, isNull);
+      expect(node().wash, isNull);
+      expect(tabIcon().color?.toARGB32(), isNot(teal));
+      expect(tester.widget<SqlEditor>(find.byType(SqlEditor)).wash, isNull);
     });
   });
 

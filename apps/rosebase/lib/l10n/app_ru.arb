@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "Источник данных только для чтения: его строки здесь нельзя изменять или импортировать.",
   "readOnlyStructure": "Источник данных только для чтения: изменения можно подготовить и открыть в консоли, но не выполнить здесь.",
   "actionMakeReadOnly": "Сделать только для чтения",
-  "actionAllowChanges": "Разрешить изменения"
+  "actionAllowChanges": "Разрешить изменения",
+  "actionColour": "Цвет",
+  "colourNone": "Нет",
+  "colourRed": "Красный",
+  "colourOrange": "Оранжевый",
+  "colourYellow": "Жёлтый",
+  "colourGreen": "Зелёный",
+  "colourTeal": "Бирюзовый",
+  "colourBlue": "Синий",
+  "colourPurple": "Фиолетовый",
+  "colourPink": "Розовый",
+  "colourGrey": "Серый"
 }

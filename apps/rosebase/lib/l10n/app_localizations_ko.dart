@@ -1813,4 +1813,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get actionAllowChanges => '변경 허용';
+
+  @override
+  String get actionColour => '색상';
+
+  @override
+  String get colourNone => '없음';
+
+  @override
+  String get colourRed => '빨강';
+
+  @override
+  String get colourOrange => '주황';
+
+  @override
+  String get colourYellow => '노랑';
+
+  @override
+  String get colourGreen => '초록';
+
+  @override
+  String get colourTeal => '청록';
+
+  @override
+  String get colourBlue => '파랑';
+
+  @override
+  String get colourPurple => '보라';
+
+  @override
+  String get colourPink => '분홍';
+
+  @override
+  String get colourGrey => '회색';
 }

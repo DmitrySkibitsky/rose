@@ -1870,4 +1870,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get actionAllowChanges => 'Değişikliklere izin ver';
+
+  @override
+  String get actionColour => 'Renk';
+
+  @override
+  String get colourNone => 'Yok';
+
+  @override
+  String get colourRed => 'Kırmızı';
+
+  @override
+  String get colourOrange => 'Turuncu';
+
+  @override
+  String get colourYellow => 'Sarı';
+
+  @override
+  String get colourGreen => 'Yeşil';
+
+  @override
+  String get colourTeal => 'Camgöbeği';
+
+  @override
+  String get colourBlue => 'Mavi';
+
+  @override
+  String get colourPurple => 'Mor';
+
+  @override
+  String get colourPink => 'Pembe';
+
+  @override
+  String get colourGrey => 'Gri';
 }

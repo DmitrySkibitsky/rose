@@ -524,5 +524,16 @@
   "readOnlySourceBlocked": "Veri kaynağı salt okunur: satırları burada değiştirilemez veya içe aktarılamaz.",
   "readOnlyStructure": "Veri kaynağı salt okunur: değişiklikler hazırlanıp bir konsolda açılabilir, ancak burada çalıştırılamaz.",
   "actionMakeReadOnly": "Salt okunur yap",
-  "actionAllowChanges": "Değişikliklere izin ver"
+  "actionAllowChanges": "Değişikliklere izin ver",
+  "actionColour": "Renk",
+  "colourNone": "Yok",
+  "colourRed": "Kırmızı",
+  "colourOrange": "Turuncu",
+  "colourYellow": "Sarı",
+  "colourGreen": "Yeşil",
+  "colourTeal": "Camgöbeği",
+  "colourBlue": "Mavi",
+  "colourPurple": "Mor",
+  "colourPink": "Pembe",
+  "colourGrey": "Gri"
 }

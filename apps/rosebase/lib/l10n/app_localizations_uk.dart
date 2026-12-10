@@ -1889,4 +1889,37 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get actionAllowChanges => 'Дозволити зміни';
+
+  @override
+  String get actionColour => 'Колір';
+
+  @override
+  String get colourNone => 'Немає';
+
+  @override
+  String get colourRed => 'Червоний';
+
+  @override
+  String get colourOrange => 'Помаранчевий';
+
+  @override
+  String get colourYellow => 'Жовтий';
+
+  @override
+  String get colourGreen => 'Зелений';
+
+  @override
+  String get colourTeal => 'Бірюзовий';
+
+  @override
+  String get colourBlue => 'Синій';
+
+  @override
+  String get colourPurple => 'Фіолетовий';
+
+  @override
+  String get colourPink => 'Рожевий';
+
+  @override
+  String get colourGrey => 'Сірий';
 }
