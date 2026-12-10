@@ -1157,6 +1157,13 @@ class const _TabTile({
       ),
       SettingsTab() => null,
     };
+    // Followed as the data source is switched, with the tab open.
+    final readOnly = switch (tab) {
+      ConnectionTab(:final profile) => ref.watch(
+        profileReadOnlyProvider(profile.id),
+      ),
+      SettingsTab() => false,
+    };
     final text = Text.rich(
       highlightMatches(
         title,
@@ -1242,6 +1249,18 @@ class const _TabTile({
                           ? colors.onSurfaceVariant
                           : sourceColor(context, mark),
                     ),
+                    if (readOnly)
+                      Tooltip(
+                        message: context.l10n.readOnlySourceTooltip,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 2),
+                          child: Icon(
+                            Icons.lock_outline,
+                            size: 13,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
                     const SizedBox(width: 6),
                     label,
                     const SizedBox(width: 4),
