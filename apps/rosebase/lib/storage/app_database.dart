@@ -4,6 +4,7 @@ import 'package:rose_shell/rose_shell.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../drivers/connection_profile.dart';
+import '../drivers/ssh/ssh_settings.dart';
 
 /// A query run from a console.
 class const HistoryEntry({
@@ -140,6 +141,20 @@ class AppDatabase._(super.database) extends ShellDatabase {
     'ALTER TABLE history ADD COLUMN schema_name TEXT;',
     // The history of data sources removed before deleteProfile took it.
     'DELETE FROM history WHERE profile_id NOT IN (SELECT id FROM profiles);',
+    '''
+    ALTER TABLE profiles ADD COLUMN ssh_host TEXT;
+    ALTER TABLE profiles ADD COLUMN ssh_port INTEGER;
+    ALTER TABLE profiles ADD COLUMN ssh_user TEXT;
+    ALTER TABLE profiles ADD COLUMN ssh_auth TEXT;
+    ALTER TABLE profiles ADD COLUMN ssh_key_path TEXT;
+    CREATE TABLE ssh_host_keys(
+      host TEXT NOT NULL,
+      port INTEGER NOT NULL,
+      key_type TEXT NOT NULL,
+      fingerprint TEXT NOT NULL,
+      PRIMARY KEY (host, port)
+    );
+    ''',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -149,7 +164,8 @@ class AppDatabase._(super.database) extends ShellDatabase {
   List<ConnectionProfile> profiles() => [
     for (final row in _db.select(
       'SELECT id, name, driver, path, last_used, host, port, database_name, '
-      'username, ssl_mode, search_path, shown_schemas FROM profiles '
+      'username, ssl_mode, search_path, shown_schemas, ssh_host, ssh_port, '
+      'ssh_user, ssh_auth, ssh_key_path FROM profiles '
       'ORDER BY last_used IS NULL, last_used DESC, name',
     ))
       ConnectionProfile(
@@ -168,6 +184,18 @@ class AppDatabase._(super.database) extends ShellDatabase {
           final String json => (jsonDecode(json) as List).cast<String>(),
           _ => null,
         },
+        ssh: switch (row['ssh_host']) {
+          final String host => SshSettings(
+            host: host,
+            port: row['ssh_port'] as int? ?? 22,
+            user: row['ssh_user'] as String? ?? '',
+            auth:
+                SshAuth.values.asNameMap()[row['ssh_auth'] as String?] ??
+                .password,
+            keyPath: row['ssh_key_path'] as String?,
+          ),
+          _ => null,
+        },
         lastUsed: row['last_used'] == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(row['last_used'] as int),
@@ -177,15 +205,18 @@ class AppDatabase._(super.database) extends ShellDatabase {
   void saveProfile(ConnectionProfile profile) {
     _db.execute(
       'INSERT INTO profiles(id, name, driver, path, last_used, host, port, '
-      'database_name, username, ssl_mode, search_path, shown_schemas) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'database_name, username, ssl_mode, search_path, shown_schemas, '
+      'ssh_host, ssh_port, ssh_user, ssh_auth, ssh_key_path) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(id) DO UPDATE SET name = excluded.name, '
       'driver = excluded.driver, path = excluded.path, '
       'last_used = excluded.last_used, host = excluded.host, '
       'port = excluded.port, database_name = excluded.database_name, '
       'username = excluded.username, ssl_mode = excluded.ssl_mode, '
       'search_path = excluded.search_path, '
-      'shown_schemas = excluded.shown_schemas',
+      'shown_schemas = excluded.shown_schemas, ssh_host = excluded.ssh_host, '
+      'ssh_port = excluded.ssh_port, ssh_user = excluded.ssh_user, '
+      'ssh_auth = excluded.ssh_auth, ssh_key_path = excluded.ssh_key_path',
       [
         profile.id,
         profile.name,
@@ -202,9 +233,40 @@ class AppDatabase._(super.database) extends ShellDatabase {
           final shown? => jsonEncode(shown),
           null => null,
         },
+        profile.ssh?.host,
+        profile.ssh?.port,
+        profile.ssh?.user,
+        profile.ssh?.auth.name,
+        profile.ssh?.keyPath,
       ],
     );
   }
+
+  /// The host key trusted for the SSH server at [host]:[port], if any.
+  HostKey? hostKey(String host, int port) {
+    final rows = _db.select(
+      'SELECT key_type, fingerprint FROM ssh_host_keys '
+      'WHERE host = ? AND port = ?',
+      [host, port],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return HostKey(row['key_type'] as String, row['fingerprint'] as String);
+  }
+
+  /// Trusts [key] for the SSH server at [host]:[port], instead of the key
+  /// trusted before.
+  void trustHostKey(String host, int port, HostKey key) => _db.execute(
+    'INSERT INTO ssh_host_keys(host, port, key_type, fingerprint) '
+    'VALUES (?, ?, ?, ?) ON CONFLICT(host, port) DO UPDATE SET '
+    'key_type = excluded.key_type, fingerprint = excluded.fingerprint',
+    [host, port, key.type, key.fingerprint],
+  );
+
+  void forgetHostKey(String host, int port) => _db.execute(
+    'DELETE FROM ssh_host_keys WHERE host = ? AND port = ?',
+    [host, port],
+  );
 
   /// Removes the profile and its query history.
   void deleteProfile(String id) {

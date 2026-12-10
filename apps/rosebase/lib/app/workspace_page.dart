@@ -5,6 +5,7 @@ import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 import '../features/explorer/explorer_panel.dart';
+import '../features/explorer/host_key_dialog.dart';
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
@@ -279,19 +280,21 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
               .toolbar || .editor || .grid => 2,
             },
             child: Scaffold(
-              body: Actions(
-                actions: dismiss,
-                child: WindowFrame(
-                  child: SplitView(
-                    pane: Pane.explorer,
-                    axis: .horizontal,
-                    initialSize: 280,
-                    minSize: 160,
-                    minRestSize: 400,
-                    first: ExplorerPanel(onOpenFile: _pickFile),
-                    hiddenSize: PaneToggle.hiddenWidth,
-                    second: WorkspaceTabs(
-                      contentFocusRequests: _contentFocusRequests,
+              body: HostKeyPrompt(
+                child: Actions(
+                  actions: dismiss,
+                  child: WindowFrame(
+                    child: SplitView(
+                      pane: Pane.explorer,
+                      axis: .horizontal,
+                      initialSize: 280,
+                      minSize: 160,
+                      minRestSize: 400,
+                      first: ExplorerPanel(onOpenFile: _pickFile),
+                      hiddenSize: PaneToggle.hiddenWidth,
+                      second: WorkspaceTabs(
+                        contentFocusRequests: _contentFocusRequests,
+                      ),
                     ),
                   ),
                 ),

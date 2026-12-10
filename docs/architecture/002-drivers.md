@@ -115,6 +115,40 @@ show every schema. The default database is always shown. Under a schema, objects
 in `tables`, `views` and `routines` folders, each only when the schema has such objects;
 routines list without extension-owned PostgreSQL functions, which belong to the extension.
 
+## SSH tunnels
+
+A PostgreSQL or MariaDB data source may reach its server through an SSH server
+(`ConnectionProfile.ssh`, `lib/drivers/ssh/`): its host and port are then as the SSH server sees
+them. The tunnel is the connection's own, in its worker isolate: `SshTunnel` signs in with
+`dartssh2` (pure Dart, like the drivers) and forwards a port on 127.0.0.1 to the server, and the
+driver connects to that port instead. A port rather than a stream, because both drivers need a
+real `Socket` for TLS (`SecureSocket.secure`) and open side connections to cancel a statement;
+each connection to the port is a channel of its own. Like `ssh -L`, other users of the computer
+could connect to the port while it is open; they reach only the database server, which still asks
+them to sign in. A dropped SSH session closes the forwarded connections, and the driver reports
+the connection as lost.
+
+- **Signing in**: a password (also asked through keyboard-interactive, which PAM uses), a key
+  file with or without a passphrase, or the keys of the user's SSH agent (`SSH_AUTH_SOCK`,
+  `SshAgent`), which signs without the app seeing the key. The password and the passphrase are
+  in the keyring under `ConnectionProfile.sshSecretKey`, beside the database's password.
+- **Host keys**: trusted on first use, as `ssh` does, but in the app's database
+  (`ssh_host_keys`: host, port, key type and SHA-256 fingerprint), not in `~/.ssh/known_hosts`.
+  The worker is given the trusted key and refuses any other before signing in
+  (`HostKeyException`). An unknown key is put to the user (`hostKeyQuestionsProvider`, the
+  workspace's `HostKeyPrompt`): trusted, it is saved and the connection is tried again; several
+  connections meeting the same key wait for one answer. A changed key is refused outright, since
+  someone may stand between the app and the server; the data source's dialog shows the trusted
+  key and forgets it on request, and the next connection asks again.
+- **TLS through a tunnel** is still checked against the data source's host name, not the
+  tunnel's address: the MariaDB client takes the name separately (`MariaDbTarget.tlsHost`). The
+  `postgres` package checks the certificate against the address it connects to and has no way to
+  give it another name, so a tunnelled PostgreSQL source cannot use `verify-full`
+  (`DriverKind.checksTlsHostThroughSsh`); the dialog says so and the worker refuses it.
+- **Tests** run through a throwaway `sshd` (`make ssh-start`, `ROSEBASE_SSH`) to the test
+  database servers; it signs in with keys only, so password sign-in is covered only up to what
+  is sent.
+
 ## Local storage
 
 - Connection profiles, query history, settings and the session ([Session](003-state.md#session)): a local
@@ -122,7 +156,7 @@ routines list without extension-owned PostgreSQL functions, which belong to the 
   changes through numbered migrations applied on start (`AppDatabase` on the shell's
   `ShellDatabase`, which counts its own migrations and the app's apart: [App family](006-app-family.md)), so new
   profile fields (e.g. for PostgreSQL) keep the profiles users already saved.
-- Passwords: the desktop keyring, never in the local database. The app speaks the freedesktop
+- Passwords, SSH passwords and key passphrases: the desktop keyring, never in the local database. The app speaks the freedesktop
   Secret Service API over D-Bus itself (`package:dbus`, `lib/storage/secret_store.dart`), which
   gnome-keyring and KWallet both provide. `flutter_secure_storage` was the first choice; it
   needs libsecret as a native library at build and run time, which the Flutter toolchain in

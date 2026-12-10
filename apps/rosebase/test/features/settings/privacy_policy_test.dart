@@ -26,7 +26,14 @@ void main() {
     };
     expect(
       tables,
-      {'settings', 'schema_version', 'profiles', 'history', 'session_tabs'},
+      {
+        'settings',
+        'schema_version',
+        'profiles',
+        'history',
+        'session_tabs',
+        'ssh_host_keys',
+      },
       reason:
           'PRIVACY.md says what the app keeps: describe a new table there, '
           'then add it here',

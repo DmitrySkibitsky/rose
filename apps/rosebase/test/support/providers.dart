@@ -51,16 +51,19 @@ Future<void> until(
 final class OpenedConnections(final SecretStore _secrets) {
   final _opened = <DatabaseConnection>[];
 
-  Override get override =>
-      connectionOpenerProvider.overrideWithValue((profile, {password}) async {
-        final connection = await openConnection(
-          profile,
-          secrets: _secrets,
-          password: password,
-        );
-        _opened.add(connection);
-        return connection;
-      });
+  Override get override => connectionOpenerProvider.overrideWithValue((
+    profile, {
+    password,
+    sshSecret,
+  }) async {
+    final connection = await openConnection(
+      profile,
+      secrets: _secrets,
+      password: password,
+    );
+    _opened.add(connection);
+    return connection;
+  });
 
   Future<void> closeAll() async {
     await Future.wait([for (final c in _opened) c.close()]);

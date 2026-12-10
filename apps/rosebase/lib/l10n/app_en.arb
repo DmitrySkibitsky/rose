@@ -1583,5 +1583,67 @@
   "logEmpty": "The log is empty.",
   "@logEmpty": {
     "description": "Shown when the log has no text."
-  }
+  },
+  "sshTunnel": "Connect through an SSH tunnel",
+  "@sshTunnel": {
+    "description": "Checkbox of a server data source that turns its SSH tunnel on."
+  },
+  "sshTunnelHint": "The host and port above are as the SSH server sees them.",
+  "@sshTunnelHint": {
+    "description": "Under the SSH tunnel checkbox: the database's host and port are resolved by the SSH server."
+  },
+  "fieldSshHost": "SSH host",
+  "fieldSshPort": "SSH port",
+  "fieldSshUser": "SSH user",
+  "fieldSshAuth": "Sign in with",
+  "@fieldSshAuth": {
+    "description": "Label of the choice between password, key file and SSH agent."
+  },
+  "sshAuthPassword": "Password",
+  "sshAuthKey": "Key file",
+  "sshAuthAgent": "SSH agent",
+  "fieldKeyFile": "Key file",
+  "chooseKeyFile": "Choose a key file",
+  "@chooseKeyFile": {
+    "description": "Tooltip of the button that opens a file dialog for the SSH key."
+  },
+  "fieldSshPassword": "SSH password",
+  "fieldPassphrase": "Key passphrase",
+  "hintNoPassphrase": "no passphrase",
+  "@hintNoPassphrase": {
+    "description": "Placeholder of the empty passphrase field of an SSH key."
+  },
+  "sshAgentNote": "Signs in with the keys of the running SSH agent.",
+  "secretsInKeyring": "The passwords and the key's passphrase are kept in the desktop keyring.",
+  "@secretsInKeyring": {
+    "description": "Under a data source with an SSH tunnel: where its secrets are kept."
+  },
+  "sshVerifyFullUnsupported": "verify-full cannot check the certificate through an SSH tunnel: choose require.",
+  "@sshVerifyFullUnsupported": {
+    "description": "A PostgreSQL data source with an SSH tunnel cannot use the TLS mode verify-full; require is the other TLS mode. Keep verify-full and require as they are."
+  },
+  "trustedHostKey": "Trusted host key: {key}",
+  "@trustedHostKey": {
+    "description": "The SSH server's key the app trusts, such as: ssh-ed25519 SHA256:…",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "forgetHostKey": "Forget",
+  "@forgetHostKey": {
+    "description": "Button that removes the trusted SSH host key, so that the next connection asks again."
+  },
+  "hostKeyTitle": "Trust the SSH server {server}?",
+  "@hostKeyTitle": {
+    "description": "Title of the question about an SSH server seen for the first time; server is host:port.",
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "hostKeyWarning": "Its host key is not known yet. Compare the fingerprint below with the one the server's administrator gives you: if they differ, someone may stand between you and the server.",
+  "hostKeyTrust": "Trust and connect"
 }

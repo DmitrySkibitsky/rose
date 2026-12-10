@@ -31,7 +31,7 @@ void main() {
       overrides: [
         ...appOverrides(db),
         connectionOpenerProvider.overrideWithValue(
-          (_, {password}) async => fake,
+          (_, {password, sshSecret}) async => fake,
         ),
       ],
     );
@@ -75,7 +75,8 @@ void main() {
       overrides: [
         ...appOverrides(db),
         connectionOpenerProvider.overrideWithValue(
-          (_, {password}) async => throw const SqlException('unable to open'),
+          (_, {password, sshSecret}) async =>
+              throw const SqlException('unable to open'),
         ),
       ],
     );

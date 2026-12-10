@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/ssh/ssh_settings.dart';
 import 'package:rosebase/storage/app_database.dart';
 
 void main() {
@@ -103,8 +104,37 @@ void main() {
       );
       db.saveProfile(pg);
       expect(db.profiles().firstWhere((p) => p.id == 'pg:1'), pg);
+
+      final tunnelled = pg.copyWith(
+        ssh: () => const SshSettings(
+          host: 'bastion.example.com',
+          port: 2222,
+          user: 'deploy',
+          auth: .key,
+          keyPath: '~/.ssh/id_ed25519',
+        ),
+      );
+      db.saveProfile(tunnelled);
+      expect(db.profiles().firstWhere((p) => p.id == 'pg:1'), tunnelled);
+      db.saveProfile(pg);
+      expect(db.profiles().firstWhere((p) => p.id == 'pg:1').ssh, isNull);
     },
   );
+
+  test('an SSH server keeps one trusted host key until it is forgotten', () {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    const first = HostKey('ssh-ed25519', 'SHA256:first');
+    const second = HostKey('ecdsa-sha2-nistp256', 'SHA256:second');
+    expect(db.hostKey('bastion', 22), isNull);
+    db.trustHostKey('bastion', 22, first);
+    expect(db.hostKey('bastion', 22), first);
+    expect(db.hostKey('bastion', 2222), isNull);
+    db.trustHostKey('bastion', 22, second);
+    expect(db.hostKey('bastion', 22), second);
+    db.forgetHostKey('bastion', 22);
+    expect(db.hostKey('bastion', 22), isNull);
+  });
 
   group('history', () {
     HistoryEntry entry(

@@ -580,7 +580,7 @@ void main() {
           overrides: [
             ...appOverrides(db),
             connectionOpenerProvider.overrideWithValue(
-              (_, {password}) async => fake,
+              (_, {password, sshSecret}) async => fake,
             ),
           ],
           child: Consumer(
@@ -671,7 +671,7 @@ void main() {
             ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
-              (_, {password}) async => fake,
+              (_, {password, sshSecret}) async => fake,
             ),
           ],
           child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),
@@ -698,7 +698,7 @@ void main() {
             ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
-              (_, {password}) async => fake,
+              (_, {password, sshSecret}) async => fake,
             ),
             systemFontsProvider.overrideWithValue(
               const SystemFonts(interface: 'Inter', monospace: 'Fira Code'),
@@ -741,7 +741,7 @@ void main() {
             ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
-              (_, {password}) async => fake,
+              (_, {password, sshSecret}) async => fake,
             ),
           ],
           child: const RosebaseApp(initialDatabase: '/data/shop.sqlite'),

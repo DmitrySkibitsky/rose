@@ -53,6 +53,8 @@ without git (`make run APP=rosegit`).
 | `make mariadb-start` | starts a local MariaDB 11.4 in `build/mariadb` (port 53306, user and password `rosebase`) and prints its URL |
 | `make mariadb-demo` | loads the MariaDB demo database `demo` (decimal, datetime(3), json, enum, bit, varbinary, a table without a key) |
 | `make mariadb-stop` | stops the local MariaDB |
+| `make ssh-start`    | starts a local SSH server in `build/sshd` (port 52222, the current user, key sign-in only) and prints its URL |
+| `make ssh-stop`     | stops the local SSH server |
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 | `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
 | `make dist`         | release build of `APP` packed into `build/dist/<app>-<version>-linux-x64.tar.gz` with its SHA-256 |
@@ -63,14 +65,22 @@ host `127.0.0.1`, database `demo`, user and password `rosebase`, and port `55432
 (PostgreSQL) or `53306` (MariaDB).
 
 Server driver tests run only when their variable holds a server URL; they create and drop their
-own schemas or databases. Locally: `make pg-start` and `make mariadb-start`, then
+own schemas or databases. Locally: `make pg-start`, `make mariadb-start` and `make ssh-start`,
+then
 
 ```sh
 ROSEBASE_PG=postgres://rosebase:rosebase@127.0.0.1:55432/rosebase \
-ROSEBASE_MARIADB=mariadb://rosebase:rosebase@127.0.0.1:53306/rosebase make test
+ROSEBASE_MARIADB=mariadb://rosebase:rosebase@127.0.0.1:53306/rosebase \
+ROSEBASE_SSH=$(make -s ssh-start) make test
 ```
 
-CI runs them against `postgres:17` and `mariadb:11.4` service containers.
+The SSH server lets in the current user with the keys it generates in `build/sshd`
+(`client_ed25519`, and `client_rsa` with the passphrase `rosebase`); the tunnel tests reach the
+database servers through it and start an `ssh-agent` of their own. It cannot check passwords
+without root, so password sign-in is tested only up to what is sent.
+
+CI runs them against `postgres:17` and `mariadb:11.4` service containers and the runner's own
+`sshd`.
 
 Performance numbers only mean something in profile or release mode; the overlay says so in a debug
 build.

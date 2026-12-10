@@ -1732,4 +1732,78 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get logEmpty => 'Лог порожній.';
+
+  @override
+  String get sshTunnel => 'Підключатися через SSH-тунель';
+
+  @override
+  String get sshTunnelHint =>
+      'Хост і порт вище — такі, якими їх бачить SSH-сервер.';
+
+  @override
+  String get fieldSshHost => 'SSH-хост';
+
+  @override
+  String get fieldSshPort => 'SSH-порт';
+
+  @override
+  String get fieldSshUser => 'SSH-користувач';
+
+  @override
+  String get fieldSshAuth => 'Вхід';
+
+  @override
+  String get sshAuthPassword => 'Пароль';
+
+  @override
+  String get sshAuthKey => 'Файл ключа';
+
+  @override
+  String get sshAuthAgent => 'SSH-агент';
+
+  @override
+  String get fieldKeyFile => 'Файл ключа';
+
+  @override
+  String get chooseKeyFile => 'Вибрати файл ключа';
+
+  @override
+  String get fieldSshPassword => 'SSH-пароль';
+
+  @override
+  String get fieldPassphrase => 'Пароль ключа';
+
+  @override
+  String get hintNoPassphrase => 'без пароля';
+
+  @override
+  String get sshAgentNote => 'Вхід виконується ключами запущеного SSH-агента.';
+
+  @override
+  String get secretsInKeyring =>
+      'Паролі та пароль ключа зберігаються у в’язці ключів робочого столу.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full не може перевірити сертифікат через SSH-тунель: виберіть require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Довірений ключ хоста: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Забути';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Довіряти SSH-серверу $server?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'Його ключ хоста ще невідомий. Порівняйте відбиток нижче з тим, що дасть адміністратор сервера: якщо вони різняться, між вами та сервером може хтось стояти.';
+
+  @override
+  String get hostKeyTrust => 'Довіряти й підключитися';
 }

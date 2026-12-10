@@ -1,5 +1,7 @@
 import 'package:path/path.dart' as p;
 
+import 'ssh/ssh_settings.dart';
+
 import 'structure/mariadb_structure.dart';
 import 'structure/postgres_structure.dart';
 import 'structure/sqlite_structure.dart';
@@ -44,6 +46,12 @@ enum DriverKind({
 
   /// How its tables' definitions are changed.
   required final StructureDialect structure,
+
+  /// Through an SSH tunnel its TLS certificate is still checked against
+  /// the data source's host name. PostgreSQL's driver checks it against
+  /// the address it connects to, the tunnel's, so `verify-full` cannot be
+  /// used with a tunnel.
+  final bool checksTlsHostThroughSsh = false,
 }) {
   sqlite(
     label: 'SQLite',
@@ -70,6 +78,7 @@ enum DriverKind({
     databaseIsSchema: true,
     versionQuery: 'SELECT VERSION()',
     structure: MariaDbStructure(),
+    checksTlsHostThroughSsh: true,
   );
 
   /// Reached over the network, with a host, a user and a password.
@@ -114,6 +123,10 @@ class const ConnectionProfile({
   /// Schema to put first on the search path of new sessions (PostgreSQL).
   final String? searchPath,
 
+  /// The SSH server the database server is reached through; null for a
+  /// direct connection.
+  final SshSettings? ssh,
+
   /// Schemas the tree shows besides [defaultSchema], chosen by the user.
   /// Null until a choice is made: then the tree shows only [defaultSchema]
   /// when there is one, every schema otherwise.
@@ -132,6 +145,9 @@ class const ConnectionProfile({
 
   /// The keyring entry holding this profile's password.
   String get passwordKey => 'password:$id';
+
+  /// The keyring entry holding the SSH password or the key's passphrase.
+  String get sshSecretKey => 'ssh:$id';
 
   /// The schema sessions start in, always shown in the tree: MariaDB's
   /// default database.
@@ -169,8 +185,9 @@ class const ConnectionProfile({
   /// A second line for the tree: where the data source is.
   String? get description => switch (driver) {
     .sqlite => path,
-    .postgres ||
-    .mariadb => '$user@$host:$port${database == null ? '' : '/$database'}',
+    .postgres || .mariadb =>
+      '$user@$host:$port${database == null ? '' : '/$database'}'
+          '${ssh == null ? '' : ' via ${ssh!.host}'}',
   };
 
   ConnectionProfile copyWith({
@@ -183,6 +200,7 @@ class const ConnectionProfile({
     SslMode? sslMode,
     String? Function()? searchPath,
     List<String>? Function()? shownSchemas,
+    SshSettings? Function()? ssh,
   }) => ConnectionProfile(
     id: id,
     name: name ?? this.name,
@@ -195,6 +213,7 @@ class const ConnectionProfile({
     sslMode: sslMode ?? this.sslMode,
     searchPath: searchPath == null ? this.searchPath : searchPath(),
     shownSchemas: shownSchemas == null ? this.shownSchemas : shownSchemas(),
+    ssh: ssh == null ? this.ssh : ssh(),
     lastUsed: lastUsed ?? this.lastUsed,
   );
 
@@ -212,6 +231,7 @@ class const ConnectionProfile({
       other.sslMode == sslMode &&
       other.searchPath == searchPath &&
       _sameList(other.shownSchemas, shownSchemas) &&
+      other.ssh == ssh &&
       other.lastUsed == lastUsed;
 
   @override
@@ -227,6 +247,7 @@ class const ConnectionProfile({
     sslMode,
     searchPath,
     shownSchemas == null ? null : Object.hashAll(shownSchemas!),
+    ssh,
     lastUsed,
   );
 }

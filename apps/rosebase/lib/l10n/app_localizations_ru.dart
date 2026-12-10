@@ -1734,4 +1734,78 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get logEmpty => 'Лог пуст.';
+
+  @override
+  String get sshTunnel => 'Подключаться через SSH-туннель';
+
+  @override
+  String get sshTunnelHint =>
+      'Хост и порт выше — такие, какими их видит SSH-сервер.';
+
+  @override
+  String get fieldSshHost => 'SSH-хост';
+
+  @override
+  String get fieldSshPort => 'SSH-порт';
+
+  @override
+  String get fieldSshUser => 'SSH-пользователь';
+
+  @override
+  String get fieldSshAuth => 'Вход';
+
+  @override
+  String get sshAuthPassword => 'Пароль';
+
+  @override
+  String get sshAuthKey => 'Файл ключа';
+
+  @override
+  String get sshAuthAgent => 'SSH-агент';
+
+  @override
+  String get fieldKeyFile => 'Файл ключа';
+
+  @override
+  String get chooseKeyFile => 'Выбрать файл ключа';
+
+  @override
+  String get fieldSshPassword => 'SSH-пароль';
+
+  @override
+  String get fieldPassphrase => 'Пароль ключа';
+
+  @override
+  String get hintNoPassphrase => 'без пароля';
+
+  @override
+  String get sshAgentNote => 'Вход выполняется ключами запущенного SSH-агента.';
+
+  @override
+  String get secretsInKeyring =>
+      'Пароли и пароль ключа хранятся в связке ключей рабочего стола.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full не может проверить сертификат через SSH-туннель: выберите require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Доверенный ключ хоста: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Забыть';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Доверять SSH-серверу $server?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'Его ключ хоста пока неизвестен. Сравните отпечаток ниже с тем, что даст администратор сервера: если они различаются, между вами и сервером может кто-то стоять.';
+
+  @override
+  String get hostKeyTrust => 'Доверять и подключиться';
 }

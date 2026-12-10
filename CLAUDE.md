@@ -50,7 +50,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   XWayland window only while it has the desktop focus (not under the script's control);
   synthetic mouse clicks never arrive. Prove behaviour with widget tests first.
 - PostgreSQL tests need `ROSEBASE_PG` (`make pg-start` prints it), MariaDB tests
-  `ROSEBASE_MARIADB` (`make mariadb-start`); the real-keyring test needs `ROSEBASE_KEYRING=1`.
+  `ROSEBASE_MARIADB` (`make mariadb-start`), SSH tunnel tests `ROSEBASE_SSH` (`make ssh-start`);
+  the real-keyring test needs `ROSEBASE_KEYRING=1`.
   The machine also runs a system MariaDB on port 3306: never use it, the tests' server is on
   53306. Never run `psql` without `PGPASSWORD`: it waits for a password and
   hangs the command.
@@ -94,6 +95,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Result sets are columnar typed arrays (`lib/core/`). Chunks cross isolates through
   `encodeChunk`/`decodeChunk` (`TransferableTypedData`); never send a `ColumnarTable` through a
   port directly, the receiving UI isolate would copy every list and string.
+- An SSH tunnel belongs to its connection's worker: `SshTunnel` forwards a loopback port the
+  driver connects to. Host keys are trusted on first use in the app database, never accepted
+  unchecked (`docs/architecture/002-drivers.md#ssh-tunnels`).
 - Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
   statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
   errors) are in `docs/architecture/002-drivers.md#drivers`.

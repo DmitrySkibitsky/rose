@@ -5,7 +5,7 @@ decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Paths under `lib/`, `
 `linux/` and `assets/` in these notes are inside `apps/rosebase/` ([App family](006-app-family.md)).
 
 - [Data grid and result sets](001-grid.md): Data grid, Result sets
-- [Drivers and storage](002-drivers.md): Drivers, Connections and profiles, Local storage
+- [Drivers and storage](002-drivers.md): Drivers, Connections and profiles, SSH tunnels, Local storage
 - [App state](003-state.md): State: Riverpod, Tabs, Session, Pane sizes, Settings
 - [Interface](004-interface.md): Visual style, Localization, Commands and shortcuts, SQL editor
 - [Editing data](005-editing.md): Editing data, Editing structure

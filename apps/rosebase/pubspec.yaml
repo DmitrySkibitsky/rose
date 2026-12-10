@@ -22,6 +22,7 @@ resolution: workspace
 # versions available, run `flutter pub outdated`.
 dependencies:
   crypto: ^3.0.8
+  dartssh2: ^4.3.0
   dbus: ^0.8.1
   file_selector: ^1.1.0
   flutter:

@@ -1645,4 +1645,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get logEmpty => '日志为空。';
+
+  @override
+  String get sshTunnel => '通过 SSH 隧道连接';
+
+  @override
+  String get sshTunnelHint => '上面的主机和端口以 SSH 服务器看到的为准。';
+
+  @override
+  String get fieldSshHost => 'SSH 主机';
+
+  @override
+  String get fieldSshPort => 'SSH 端口';
+
+  @override
+  String get fieldSshUser => 'SSH 用户';
+
+  @override
+  String get fieldSshAuth => '登录方式';
+
+  @override
+  String get sshAuthPassword => '密码';
+
+  @override
+  String get sshAuthKey => '密钥文件';
+
+  @override
+  String get sshAuthAgent => 'SSH 代理';
+
+  @override
+  String get fieldKeyFile => '密钥文件';
+
+  @override
+  String get chooseKeyFile => '选择密钥文件';
+
+  @override
+  String get fieldSshPassword => 'SSH 密码';
+
+  @override
+  String get fieldPassphrase => '密钥口令';
+
+  @override
+  String get hintNoPassphrase => '无口令';
+
+  @override
+  String get sshAgentNote => '使用正在运行的 SSH 代理中的密钥登录。';
+
+  @override
+  String get secretsInKeyring => '密码和密钥口令保存在桌面密钥环中。';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full 无法通过 SSH 隧道验证证书：请选择 require。';
+
+  @override
+  String trustedHostKey(String key) {
+    return '受信任的主机密钥：$key';
+  }
+
+  @override
+  String get forgetHostKey => '忘记';
+
+  @override
+  String hostKeyTitle(String server) {
+    return '信任 SSH 服务器 $server 吗？';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      '其主机密钥尚不为人所知。请将下面的指纹与服务器管理员提供的指纹进行比较：如果不同，可能有人位于你和服务器之间。';
+
+  @override
+  String get hostKeyTrust => '信任并连接';
 }

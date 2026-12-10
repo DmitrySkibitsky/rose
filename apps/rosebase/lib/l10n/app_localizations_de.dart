@@ -1727,4 +1727,79 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logEmpty => 'Das Protokoll ist leer.';
+
+  @override
+  String get sshTunnel => 'Über einen SSH-Tunnel verbinden';
+
+  @override
+  String get sshTunnelHint =>
+      'Host und Port oben gelten so, wie der SSH-Server sie sieht.';
+
+  @override
+  String get fieldSshHost => 'SSH-Host';
+
+  @override
+  String get fieldSshPort => 'SSH-Port';
+
+  @override
+  String get fieldSshUser => 'SSH-Benutzer';
+
+  @override
+  String get fieldSshAuth => 'Anmelden mit';
+
+  @override
+  String get sshAuthPassword => 'Passwort';
+
+  @override
+  String get sshAuthKey => 'Schlüsseldatei';
+
+  @override
+  String get sshAuthAgent => 'SSH-Agent';
+
+  @override
+  String get fieldKeyFile => 'Schlüsseldatei';
+
+  @override
+  String get chooseKeyFile => 'Schlüsseldatei wählen';
+
+  @override
+  String get fieldSshPassword => 'SSH-Passwort';
+
+  @override
+  String get fieldPassphrase => 'Passphrase des Schlüssels';
+
+  @override
+  String get hintNoPassphrase => 'keine Passphrase';
+
+  @override
+  String get sshAgentNote =>
+      'Meldet sich mit den Schlüsseln des laufenden SSH-Agenten an.';
+
+  @override
+  String get secretsInKeyring =>
+      'Die Passwörter und die Passphrase des Schlüssels werden im Schlüsselbund des Desktops gespeichert.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full kann das Zertifikat nicht durch einen SSH-Tunnel prüfen: wählen Sie require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Vertrauenswürdiger Host-Schlüssel: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Vergessen';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Dem SSH-Server $server vertrauen?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'Sein Host-Schlüssel ist noch unbekannt. Vergleichen Sie den Fingerabdruck unten mit dem, den Ihnen der Administrator des Servers nennt: Weichen sie ab, steht womöglich jemand zwischen Ihnen und dem Server.';
+
+  @override
+  String get hostKeyTrust => 'Vertrauen und verbinden';
 }

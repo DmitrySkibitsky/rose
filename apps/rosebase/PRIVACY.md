@@ -10,7 +10,10 @@ computer, and it connects only to the databases you set up.
 (`~/.local/share/dev.rosebase.rosebase/` on Linux):
 
 - your data sources: name, driver, file path, host, port, database, user name, SSL mode,
-  search path and the schemas you chose to show;
+  search path and the schemas you chose to show; for one reached through an SSH tunnel, the SSH
+  server's host, port and user name, how you sign in to it and the path of the key file;
+- the host keys of the SSH servers you chose to trust: the server's host name and port and the
+  key's type and fingerprint;
 - the query history: the SQL you ran, when, how long it took, how many rows it returned and
   the error, if there was one; the last 1000 queries of each data source;
 - the session: the open tabs, the text of each console, the filters of table tabs and the
@@ -18,15 +21,18 @@ computer, and it connects only to the databases you set up.
 - your settings and keymap, the window's size and position and the sizes of its panes.
 
 It is kept until you change or delete it: removing a data source removes its query history,
-closing a tab forgets its text. Deleting the file resets the app; the passwords stay in the
+closing a tab forgets its text. A trusted host key stays until you forget it in the settings of
+a data source that uses the server. Deleting the file resets the app; the passwords stay in the
 keyring until you remove them there.
 
-**Passwords** are kept in your system's keyring (the Secret Service on Linux), never in the
-app's database or anywhere else. Removing a data source removes its password.
+**Passwords**, SSH passwords and the passphrases of SSH keys are kept in your system's keyring
+(the Secret Service on Linux), never in the app's database or anywhere else. Removing a data
+source removes them. The key files themselves stay where they are; the app reads one when it
+connects.
 
 **The log**, `rosebase.log` and up to four older files of about 1 MiB each, in
 `~/.local/state/rosebase/logs/` on Linux. It records the app's start (version and system),
-connections opened or refused (the driver and the time taken) and errors (their type and where
+connections opened or refused (the driver, whether through SSH, and the time taken) and errors (their type and where
 in the app's code they happened). It holds no passwords, no SQL, no values, no host names and no
 file paths: the code that writes it has no way to put them there. Old files are deleted as new
 ones fill.
@@ -39,6 +45,12 @@ Only what you ask for, to the servers you set up: connecting to a PostgreSQL or 
 source sends its user name and password to that server, then the queries you run and the
 changes you submit. What that server keeps is up to its owner. A SQLite data source is a file
 and uses no network.
+
+**An SSH tunnel** sends the SSH user name to the SSH server, then the SSH password, or a
+signature made with your key (by the app, or by your SSH agent; the key itself is never sent),
+and asks it to connect to the database server; everything above then travels encrypted through
+it. The SSH server sees which database server you connect to, and keeps logs as its owner
+chooses.
 
 **Reporting a problem** (Settings, About) opens GitHub's bug report form in your browser with
 the app's version and your system (distribution, desktop, session type, kernel) filled in, and

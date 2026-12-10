@@ -40,7 +40,7 @@ void main() {
       overrides: [
         ...appOverrides(db),
         connectionOpenerProvider.overrideWithValue(
-          (_, {password}) async => connection,
+          (_, {password, sshSecret}) async => connection,
         ),
       ],
     );

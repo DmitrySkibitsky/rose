@@ -1725,4 +1725,79 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get logEmpty => 'Le journal est vide.';
+
+  @override
+  String get sshTunnel => 'Se connecter via un tunnel SSH';
+
+  @override
+  String get sshTunnelHint =>
+      'L’hôte et le port ci-dessus sont ceux que voit le serveur SSH.';
+
+  @override
+  String get fieldSshHost => 'Hôte SSH';
+
+  @override
+  String get fieldSshPort => 'Port SSH';
+
+  @override
+  String get fieldSshUser => 'Utilisateur SSH';
+
+  @override
+  String get fieldSshAuth => 'Se connecter avec';
+
+  @override
+  String get sshAuthPassword => 'Mot de passe';
+
+  @override
+  String get sshAuthKey => 'Fichier de clé';
+
+  @override
+  String get sshAuthAgent => 'Agent SSH';
+
+  @override
+  String get fieldKeyFile => 'Fichier de clé';
+
+  @override
+  String get chooseKeyFile => 'Choisir un fichier de clé';
+
+  @override
+  String get fieldSshPassword => 'Mot de passe SSH';
+
+  @override
+  String get fieldPassphrase => 'Phrase secrète de la clé';
+
+  @override
+  String get hintNoPassphrase => 'aucune phrase secrète';
+
+  @override
+  String get sshAgentNote =>
+      'Se connecte avec les clés de l’agent SSH en cours d’exécution.';
+
+  @override
+  String get secretsInKeyring =>
+      'Les mots de passe et la phrase secrète de la clé sont conservés dans le trousseau du bureau.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full ne peut pas vérifier le certificat à travers un tunnel SSH : choisissez require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Clé d’hôte approuvée : $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Oublier';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Faire confiance au serveur SSH $server ?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'Sa clé d’hôte n’est pas encore connue. Comparez l’empreinte ci-dessous avec celle que vous donne l’administrateur du serveur : si elles diffèrent, quelqu’un peut se trouver entre vous et le serveur.';
+
+  @override
+  String get hostKeyTrust => 'Faire confiance et se connecter';
 }

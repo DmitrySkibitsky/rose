@@ -70,7 +70,7 @@ void main() {
         overrides: [
           ...appOverrides(db),
           connectionOpenerProvider.overrideWithValue(
-            (_, {password}) => opener(),
+            (_, {password, sshSecret}) => opener(),
           ),
         ],
         child: MaterialApp(

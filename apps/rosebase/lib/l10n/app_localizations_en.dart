@@ -1710,4 +1710,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logEmpty => 'The log is empty.';
+
+  @override
+  String get sshTunnel => 'Connect through an SSH tunnel';
+
+  @override
+  String get sshTunnelHint =>
+      'The host and port above are as the SSH server sees them.';
+
+  @override
+  String get fieldSshHost => 'SSH host';
+
+  @override
+  String get fieldSshPort => 'SSH port';
+
+  @override
+  String get fieldSshUser => 'SSH user';
+
+  @override
+  String get fieldSshAuth => 'Sign in with';
+
+  @override
+  String get sshAuthPassword => 'Password';
+
+  @override
+  String get sshAuthKey => 'Key file';
+
+  @override
+  String get sshAuthAgent => 'SSH agent';
+
+  @override
+  String get fieldKeyFile => 'Key file';
+
+  @override
+  String get chooseKeyFile => 'Choose a key file';
+
+  @override
+  String get fieldSshPassword => 'SSH password';
+
+  @override
+  String get fieldPassphrase => 'Key passphrase';
+
+  @override
+  String get hintNoPassphrase => 'no passphrase';
+
+  @override
+  String get sshAgentNote => 'Signs in with the keys of the running SSH agent.';
+
+  @override
+  String get secretsInKeyring =>
+      'The passwords and the key\'s passphrase are kept in the desktop keyring.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full cannot check the certificate through an SSH tunnel: choose require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Trusted host key: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Forget';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Trust the SSH server $server?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'Its host key is not known yet. Compare the fingerprint below with the one the server\'s administrator gives you: if they differ, someone may stand between you and the server.';
+
+  @override
+  String get hostKeyTrust => 'Trust and connect';
 }

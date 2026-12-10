@@ -1,6 +1,8 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../drivers/ssh/ssh_tunnel.dart' show expandHome;
+
 /// Asks where to save a file; null when the user cancels.
 typedef SaveFileChooser = Future<String?> Function({
   required String suggestedName,
@@ -37,4 +39,15 @@ final openFileChooserProvider = Provider<OpenFileChooser>(
               XTypeGroup(label: allFilesLabel),
             ],
           ))?.path,
+);
+
+/// Asks for a private key file; null when the user cancels.
+typedef KeyFileChooser = Future<String?> Function();
+
+/// The platform's open dialog in `~/.ssh`, where keys usually are; widget
+/// tests replace it.
+final keyFileChooserProvider = Provider<KeyFileChooser>(
+  (ref) =>
+      () async =>
+          (await openFile(initialDirectory: expandHome('~/.ssh')))?.path,
 );

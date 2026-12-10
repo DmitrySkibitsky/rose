@@ -105,7 +105,7 @@ void main() {
             ...appOverrides(db),
             secretStoreProvider.overrideWithValue(secrets),
             connectionOpenerProvider.overrideWithValue(
-              (_, {password}) async => fake,
+              (_, {password, sshSecret}) async => fake,
             ),
           ],
           child: MaterialApp(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
+import 'package:rosebase/drivers/ssh/ssh_settings.dart';
 import 'package:rosebase/state/clock.dart';
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/profiles.dart';
@@ -82,4 +83,42 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(await secrets.read(pg.passwordKey), isNull);
   });
+
+  test(
+    'an SSH password stays in the keyring while the tunnel uses one',
+    () async {
+      const pg = ConnectionProfile(
+        id: ProfileId('pg:1'),
+        name: 'prod',
+        driver: .postgres,
+        host: 'db.internal',
+        port: 5432,
+        database: 'shop',
+        user: 'me',
+        ssh: SshSettings(host: 'bastion', user: 'deploy'),
+      );
+      await profiles().save(pg, password: 'db', sshSecret: 'ssh');
+      expect(await secrets.read(pg.passwordKey), 'db');
+      expect(await secrets.read(pg.sshSecretKey), 'ssh');
+
+      await profiles().save(pg.copyWith(name: 'production'));
+      expect(await secrets.read(pg.sshSecretKey), 'ssh');
+
+      // The agent signs: nothing of the tunnel's is kept.
+      await profiles().save(
+        pg.copyWith(
+          ssh: () =>
+              const SshSettings(host: 'bastion', user: 'deploy', auth: .agent),
+        ),
+      );
+      expect(await secrets.read(pg.sshSecretKey), isNull);
+      expect(await secrets.read(pg.passwordKey), 'db');
+
+      await profiles().save(pg, sshSecret: 'again');
+      profiles().remove(pg.id);
+      await Future<void>.delayed(Duration.zero);
+      expect(await secrets.read(pg.sshSecretKey), isNull);
+      expect(await secrets.read(pg.passwordKey), isNull);
+    },
+  );
 }

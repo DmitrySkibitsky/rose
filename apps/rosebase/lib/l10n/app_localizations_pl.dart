@@ -1729,4 +1729,78 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get logEmpty => 'Log jest pusty.';
+
+  @override
+  String get sshTunnel => 'Połącz przez tunel SSH';
+
+  @override
+  String get sshTunnelHint =>
+      'Host i port powyżej są takie, jak widzi je serwer SSH.';
+
+  @override
+  String get fieldSshHost => 'Host SSH';
+
+  @override
+  String get fieldSshPort => 'Port SSH';
+
+  @override
+  String get fieldSshUser => 'Użytkownik SSH';
+
+  @override
+  String get fieldSshAuth => 'Logowanie przez';
+
+  @override
+  String get sshAuthPassword => 'Hasło';
+
+  @override
+  String get sshAuthKey => 'Plik klucza';
+
+  @override
+  String get sshAuthAgent => 'Agent SSH';
+
+  @override
+  String get fieldKeyFile => 'Plik klucza';
+
+  @override
+  String get chooseKeyFile => 'Wybierz plik klucza';
+
+  @override
+  String get fieldSshPassword => 'Hasło SSH';
+
+  @override
+  String get fieldPassphrase => 'Hasło klucza';
+
+  @override
+  String get hintNoPassphrase => 'bez hasła';
+
+  @override
+  String get sshAgentNote => 'Loguje się kluczami działającego agenta SSH.';
+
+  @override
+  String get secretsInKeyring =>
+      'Hasła i hasło klucza są przechowywane w pęku kluczy pulpitu.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full nie może sprawdzić certyfikatu przez tunel SSH: wybierz require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Zaufany klucz hosta: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Zapomnij';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Zaufać serwerowi SSH $server?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'Jego klucz hosta nie jest jeszcze znany. Porównaj poniższy odcisk z tym, który poda administrator serwera: jeśli się różnią, ktoś może stać między tobą a serwerem.';
+
+  @override
+  String get hostKeyTrust => 'Zaufaj i połącz';
 }
