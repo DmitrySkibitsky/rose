@@ -1166,6 +1166,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => 'Перейти к столбцу';
+
+  @override
+  String get columnListSearchHint => 'Поиск столбцов';
+
+  @override
+  String get columnListPrimaryKey => 'первичный ключ';
+
+  @override
   String get consoleOutputTab => 'Вывод базы данных';
 
   @override

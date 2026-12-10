@@ -1147,6 +1147,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => 'Ir para a coluna';
+
+  @override
+  String get columnListSearchHint => 'Pesquisar colunas';
+
+  @override
+  String get columnListPrimaryKey => 'chave primária';
+
+  @override
   String get consoleOutputTab => 'Saída do banco de dados';
 
   @override

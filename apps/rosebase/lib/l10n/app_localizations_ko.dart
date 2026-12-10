@@ -1108,6 +1108,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => '열로 이동';
+
+  @override
+  String get columnListSearchHint => '열 검색';
+
+  @override
+  String get columnListPrimaryKey => '기본 키';
+
+  @override
   String get consoleOutputTab => '데이터베이스 출력';
 
   @override

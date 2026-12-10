@@ -1108,6 +1108,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => '列へ移動';
+
+  @override
+  String get columnListSearchHint => '列を検索';
+
+  @override
+  String get columnListPrimaryKey => '主キー';
+
+  @override
   String get consoleOutputTab => 'データベース出力';
 
   @override

@@ -9,12 +9,14 @@ import 'package:rose_ui/rose_ui.dart';
 import '../../app/file_dialogs.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
+import '../../core/table_data.dart';
 import '../../core/table_export.dart';
 import '../../core/value_filter.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/sql_dialect.dart';
+import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
 import '../../state/keymap.dart';
@@ -497,6 +499,70 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     );
   }
 
+  /// The table's columns for the toolbar's list, in the definition's order,
+  /// each with its type and keys.
+  List<ListedColumn> _listedColumns(
+    BuildContext context,
+    WidgetRef ref,
+    QueryTabState query,
+  ) {
+    final key = (
+      profileId: widget.tab.profile.id,
+      schema: widget.tab.schema,
+      table: widget.tab.table,
+    );
+    final details = ref.watch(tableDetailsProvider(key)).value;
+    // Only the shown tab reads the keys: hidden tabs are built too.
+    final shown = ref.watch(
+      workspaceProvider.select((w) => w.activeId == widget.tab.id),
+    );
+    final structure = shown
+        ? ref.watch(tableStructureProvider(key)).value
+        : null;
+    final l = context.l10n;
+    final columns = <({String name, String type, bool primary})>[
+      if (details != null)
+        for (final c in details.columns)
+          (name: c.name, type: c.declaredType, primary: c.isPrimaryKey)
+      else
+        for (final c in query.table?.columns ?? const <ColumnSpec>[])
+          (name: c.name, type: '', primary: false),
+    ];
+    bool unique(String name) =>
+        (structure?.keys ?? const <KeyDef>[]).any(
+          (k) => !k.primary && k.columns.length == 1 && k.columns[0] == name,
+        ) ||
+        (details?.indexes ?? const <IndexInfo>[]).any(
+          (i) => i.unique && i.columns.length == 1 && i.columns[0] == name,
+        );
+    Iterable<String> references(String name) sync* {
+      for (final fk in structure?.foreignKeys ?? const <ForeignKeyDef>[]) {
+        final at = fk.columns.indexOf(name);
+        if (at < 0) continue;
+        final table = switch (fk.targetSchema) {
+          final schema? => '$schema.${fk.targetTable}',
+          null => fk.targetTable,
+        };
+        yield at < fk.targetColumns.length
+            ? '→ $table.${fk.targetColumns[at]}'
+            : '→ $table';
+      }
+    }
+
+    return [
+      for (final c in columns)
+        (
+          name: c.name,
+          detail: [
+            if (c.type.isNotEmpty) c.type,
+            if (c.primary) l.columnListPrimaryKey,
+            if (!c.primary && unique(c.name)) l.treeUniqueIndex,
+            ...references(c.name),
+          ].join(' · '),
+        ),
+    ];
+  }
+
   /// The toolbar, the filter and the grid.
   Widget _rows(
     BuildContext context,
@@ -541,6 +607,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
                 onCount: _countRows,
                 onReload: _reload,
                 reloadCommand: DbCommand.runQuery,
+                columns: _listedColumns(context, ref, query),
                 onAutoRefresh: _autoRefresh,
                 onStop: _query.cancel,
                 onExport: _export,

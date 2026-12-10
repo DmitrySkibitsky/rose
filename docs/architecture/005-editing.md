@@ -87,6 +87,12 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
 - **Reload**, **auto-refresh** (a timer that skips a tick while a query runs or changes are
   pending) and **Stop**.
 - **Editing**: add, delete, revert, preview and submit, and the transaction mode.
+- **Go to column** (a column icon at the toolbar's end) lists the table's columns in the
+  definition's order, each with its type and keys: primary key and unique from the table's
+  details, foreign keys (`→ table.column`) from its structure (`tableStructureProvider`, read
+  only while the tab is shown: hidden tabs are built too). Typing searches the list; the
+  chosen column, shown again if it was hidden, becomes the current cell in the current row,
+  flashes, and the grid takes the keyboard (`ResultPanelControls.goToColumn`).
 - **The panel over the grid** (`TableToolPanel`, `lib/features/query/table_panel.dart`):
   **Preview**, **DDL** and the history button open it, on Changes, DDL or History. It covers
   the lower part of the grid instead of taking height from it, its top edge sets its height

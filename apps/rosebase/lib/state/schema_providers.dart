@@ -174,6 +174,19 @@ final tableDetailsProvider = FutureProvider.autoDispose
       return reader.describeTable(key.table, schema: key.schema);
     });
 
+/// A table's definition: its keys and foreign keys as well as its columns.
+final tableStructureProvider = FutureProvider.autoDispose
+    .family<
+      TableStructure,
+      ({ProfileId profileId, String? schema, String table})
+    >((ref, key) async {
+      _followTableRefresh(ref, key);
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
+      );
+      return reader.tableStructure(key.table, schema: key.schema);
+    });
+
 /// The statements that create a table or view.
 final tableDdlProvider = FutureProvider.autoDispose
     .family<String, ({ProfileId profileId, String? schema, String table})>((

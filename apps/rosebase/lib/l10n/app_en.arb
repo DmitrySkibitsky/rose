@@ -879,6 +879,15 @@
       }
     }
   },
+  "columnListTooltip": "Go to column",
+  "@columnListTooltip": {
+    "description": "Table toolbar: a button listing the table's columns; choosing one scrolls the grid to it."
+  },
+  "columnListSearchHint": "Search columns",
+  "columnListPrimaryKey": "primary key",
+  "@columnListPrimaryKey": {
+    "description": "Table toolbar's column list: the column is (part of) the primary key."
+  },
   "consoleOutputTab": "Database Output",
   "@consoleOutputTab": {
     "description": "The tab under a console's editor that shows the result of its query."

@@ -64,6 +64,10 @@ class const ColumnArrangement({
 
   ColumnArrangement showAll() => ColumnArrangement(pinned: pinned);
 
+  ColumnArrangement show(int column) => hidden.contains(column)
+      ? ColumnArrangement(pinned: pinned, hidden: {...hidden}..remove(column))
+      : this;
+
   ColumnArrangement unpinAll() => ColumnArrangement(hidden: hidden);
 }
 

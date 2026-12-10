@@ -1164,6 +1164,15 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => 'Перейти до стовпця';
+
+  @override
+  String get columnListSearchHint => 'Пошук стовпців';
+
+  @override
+  String get columnListPrimaryKey => 'первинний ключ';
+
+  @override
   String get consoleOutputTab => 'Вивід бази даних';
 
   @override

@@ -41,6 +41,10 @@ abstract interface class ResultPanelControls() {
 
   /// Gives the keyboard to the grid.
   void focusGrid();
+
+  /// Scrolls the grid to the result's column [name], showing it if it is
+  /// hidden, and gives the grid the keyboard on it.
+  void goToColumn(String name);
 }
 
 /// The result of a tab's last query: a status line, then the grid (with
@@ -331,6 +335,26 @@ class _ResultPanelState()
 
   @override
   void focusGrid() => _grid.focus();
+
+  @override
+  void goToColumn(String name) {
+    final names = _arrangedNames;
+    final result = names?.indexOf(name) ?? -1;
+    if (names == null || result < 0) return;
+    setState(() => _arrangement = _arrangement.show(result));
+    // Once the grid shows the column.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final column = _arrangement.order(names.length).indexOf(result);
+      if (column < 0) return;
+      final row = _selection?.focus;
+      final at = row == null ? 0 : _unturned(row).row;
+      _grid.select(
+        _turned ? (row: column, column: at) : (row: at, column: column),
+      );
+      if (!_turned) _grid.flashColumns({column});
+    });
+  }
 
   @override
   bool get showValue => _showValue;

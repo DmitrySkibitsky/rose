@@ -1990,6 +1990,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Restore row} other{Restore {count} rows}}'**
   String cellMenuRestoreRows(int count);
 
+  /// Table toolbar: a button listing the table's columns; choosing one scrolls the grid to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to column'**
+  String get columnListTooltip;
+
+  /// No description provided for @columnListSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search columns'**
+  String get columnListSearchHint;
+
+  /// Table toolbar's column list: the column is (part of) the primary key.
+  ///
+  /// In en, this message translates to:
+  /// **'primary key'**
+  String get columnListPrimaryKey;
+
   /// The tab under a console's editor that shows the result of its query.
   ///
   /// In en, this message translates to:

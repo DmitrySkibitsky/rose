@@ -1096,6 +1096,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => '转到列';
+
+  @override
+  String get columnListSearchHint => '搜索列';
+
+  @override
+  String get columnListPrimaryKey => '主键';
+
+  @override
   String get consoleOutputTab => '数据库输出';
 
   @override
