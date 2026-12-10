@@ -16,6 +16,7 @@ class const PostgresStructure() extends StructureDialect {
     .triggerEvents,
     .unnamedIndexes,
     .cascade,
+    .severalAtOnce,
   };
 
   @override

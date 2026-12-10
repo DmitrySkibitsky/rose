@@ -1903,4 +1903,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get colourGrey => 'Gri';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return '$name şeması silinsin mi?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return '$name veritabanı silinsin mi?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'Şema sunucudan silinir ve tablolarının sekmeleri kapatılır. Bu işlem geri alınamaz.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'Veritabanı, tüm tabloları ve satırlarıyla birlikte sunucudan silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name, veri kaynağının varsayılan veritabanıdır: veri kaynağı varsayılansız kalır.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: içindeki her şeyi ve bunlara bağlı olanları da sil. Bu olmadan yalnızca boş bir şema silinebilir';
 }

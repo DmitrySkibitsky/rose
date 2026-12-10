@@ -535,5 +535,11 @@
   "colourBlue": "Mavi",
   "colourPurple": "Mor",
   "colourPink": "Pembe",
-  "colourGrey": "Gri"
+  "colourGrey": "Gri",
+  "dropSchemaTitle": "{name} şeması silinsin mi?",
+  "dropDatabaseTitle": "{name} veritabanı silinsin mi?",
+  "dropSchemaWarning": "Şema sunucudan silinir ve tablolarının sekmeleri kapatılır. Bu işlem geri alınamaz.",
+  "dropDatabaseWarning": "Veritabanı, tüm tabloları ve satırlarıyla birlikte sunucudan silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.",
+  "dropDefaultDatabaseWarning": "{name}, veri kaynağının varsayılan veritabanıdır: veri kaynağı varsayılansız kalır.",
+  "dropSchemaCascade": "CASCADE: içindeki her şeyi ve bunlara bağlı olanları da sil. Bu olmadan yalnızca boş bir şema silinebilir"
 }

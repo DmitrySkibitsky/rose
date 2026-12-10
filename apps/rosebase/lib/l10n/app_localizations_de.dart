@@ -1919,4 +1919,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get colourGrey => 'Grau';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return 'Schema $name löschen?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return 'Datenbank $name löschen?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'Das Schema wird auf dem Server gelöscht, die Tabs seiner Tabellen werden geschlossen. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'Die Datenbank wird auf dem Server mit allen Tabellen und deren Zeilen gelöscht, ihre Tabs werden geschlossen. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name ist die Standarddatenbank der Datenquelle: Die Datenquelle hat danach keine mehr.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: auch den gesamten Inhalt und alles davon Abhängige löschen. Ohne dies lässt sich nur ein leeres Schema löschen';
 }

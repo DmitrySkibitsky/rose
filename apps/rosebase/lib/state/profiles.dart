@@ -97,6 +97,15 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
     state = _db.profiles();
   }
 
+  /// Leaves [id] without a default database: it was dropped, and no
+  /// session could start in it.
+  void clearDatabase(String id) {
+    final profile = state.where((p) => p.id == id).firstOrNull;
+    if (profile == null || profile.driver.requiresDatabase) return;
+    _db.saveProfile(profile.copyWith(database: () => null));
+    state = _db.profiles();
+  }
+
   /// Marks [id] with [color], or with none.
   void setColor(String id, SourceColor? color) {
     final profile = state.where((p) => p.id == id).firstOrNull;

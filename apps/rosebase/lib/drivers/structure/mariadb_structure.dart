@@ -62,6 +62,9 @@ class const MariaDbStructure() extends StructureDialect {
     'binary',
   ];
 
+  @override
+  String get schemaKeyword => 'DATABASE';
+
   /// Every DDL statement commits.
   @override
   bool get transactionalDdl => false;

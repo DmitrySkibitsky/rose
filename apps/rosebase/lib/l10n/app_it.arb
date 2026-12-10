@@ -535,5 +535,11 @@
   "colourBlue": "Blu",
   "colourPurple": "Viola",
   "colourPink": "Rosa",
-  "colourGrey": "Grigio"
+  "colourGrey": "Grigio",
+  "dropSchemaTitle": "Eliminare lo schema {name}?",
+  "dropDatabaseTitle": "Eliminare il database {name}?",
+  "dropSchemaWarning": "Lo schema viene eliminato sul server e le schede delle sue tabelle vengono chiuse. L’operazione è irreversibile.",
+  "dropDatabaseWarning": "Il database viene eliminato sul server con tutte le tabelle e le loro righe, e le relative schede vengono chiuse. L’operazione è irreversibile.",
+  "dropDefaultDatabaseWarning": "{name} è il database predefinito dell’origine dati, che ne resterà priva.",
+  "dropSchemaCascade": "CASCADE: elimina anche tutto il contenuto e ciò che ne dipende. Senza, si può eliminare solo uno schema vuoto"
 }

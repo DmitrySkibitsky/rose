@@ -1846,4 +1846,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get colourGrey => '회색';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return '스키마 $name을(를) 삭제할까요?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return '데이터베이스 $name을(를) 삭제할까요?';
+  }
+
+  @override
+  String get dropSchemaWarning => '스키마가 서버에서 삭제되고 해당 테이블의 탭이 닫힙니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get dropDatabaseWarning =>
+      '데이터베이스가 모든 테이블 및 행과 함께 서버에서 삭제되고 해당 탭이 닫힙니다. 되돌릴 수 없습니다.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name은(는) 이 데이터 소스의 기본 데이터베이스입니다. 삭제하면 데이터 소스에 기본 데이터베이스가 없게 됩니다.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: 안의 모든 항목과 이에 종속된 항목도 삭제. 선택하지 않으면 빈 스키마만 삭제할 수 있습니다';
 }

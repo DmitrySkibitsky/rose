@@ -1830,4 +1830,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get colourGrey => '灰色';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return '删除架构 $name？';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return '删除数据库 $name？';
+  }
+
+  @override
+  String get dropSchemaWarning => '架构将从服务器上删除，其表的标签页将关闭。此操作无法撤销。';
+
+  @override
+  String get dropDatabaseWarning => '数据库及其所有表和行将从服务器上删除，相关标签页将关闭。此操作无法撤销。';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name 是该数据源的默认数据库：删除后数据源将没有默认数据库。';
+  }
+
+  @override
+  String get dropSchemaCascade => 'CASCADE：同时删除其中的所有内容及依赖它们的对象。不勾选时只能删除空架构';
 }

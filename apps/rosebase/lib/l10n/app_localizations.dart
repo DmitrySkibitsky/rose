@@ -3339,6 +3339,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grey'**
   String get colourGrey;
+
+  /// PostgreSQL's schema.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop schema {name}?'**
+  String dropSchemaTitle(String name);
+
+  /// A MariaDB database, deleted on the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop database {name}?'**
+  String dropDatabaseTitle(String name);
+
+  /// No description provided for @dropSchemaWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The schema is deleted on the server, and the tabs of its tables are closed. This cannot be undone.'**
+  String get dropSchemaWarning;
+
+  /// No description provided for @dropDatabaseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The database is deleted on the server with all its tables and their rows, and their tabs are closed. This cannot be undone.'**
+  String get dropDatabaseWarning;
+
+  /// Follows dropDatabaseWarning when the database is the one the data source connects to by default.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is the data source\'s default database: the data source is left without one.'**
+  String dropDefaultDatabaseWarning(String name);
+
+  /// Checkbox that adds CASCADE to a DROP SCHEMA statement.
+  ///
+  /// In en, this message translates to:
+  /// **'CASCADE: also drop everything in it and what depends on that. Without it, only an empty schema can be dropped'**
+  String get dropSchemaCascade;
 }
 
 class _AppLocalizationsDelegate

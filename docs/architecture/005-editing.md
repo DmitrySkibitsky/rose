@@ -276,16 +276,25 @@ Under a console's editor are two tabs: **Database Output** and **History**.
 
 ## Dropping and truncating
 
-Drop on a table or a view of the tree, and Truncate on a table, run at once and cannot be undone, so
-a `ConfirmDialog` shows the exact statement first (`showObjectChangeDialog`). CASCADE is
-offered where the database has it (`StructureFeature.cascade`), off by default. `StructureDialect.change`
-writes the statement: SQLite has no TRUNCATE, and PostgreSQL's materialized views and foreign tables
-have a DROP of their own (`SchemaObjectVariant`).
+Drop on a table, a view or a schema of the tree, and Truncate on a table, run at once and cannot be
+undone, so a `ConfirmDialog` shows the exact statement first (`showObjectChangeDialog`). CASCADE is
+offered where the database has it (`StructureFeature.cascade`), off by default.
+`StructureDialect.changes` writes the statements: SQLite has no TRUNCATE, PostgreSQL's
+materialized views and foreign tables have a DROP of their own (`SchemaObjectVariant`), and a
+MariaDB schema is a database (`schemaKeyword`), dropped with everything in it. Without CASCADE
+PostgreSQL drops only an empty schema, and its refusal is shown.
 
-The statement runs over a connection of its own (`objectChangeProvider`), because it may wait for
-another session's lock; Cancel then stops it. A dropped table's data and structure tabs are closed and
-cannot be reopened, its consoles stay, as they hold what the user wrote; a truncated table's tab reads
-its rows again.
+The statements run over a connection of their own (`objectChangeProvider`), because one may wait for
+another session's lock; Cancel then stops it. A change to several objects is one statement where
+the database makes that whole or not at all (PostgreSQL, `StructureFeature.severalAtOnce`),
+otherwise one for each: a failure does not stop the others, and what failed is tried again as long
+as something else went through, since a table may be held by the foreign key of one dropped after
+it. Nothing is tried again once the connection is lost; the tree then reads what is there.
+
+A dropped table's data and structure tabs are closed and cannot be reopened, its consoles stay, as
+they hold what the user wrote; a truncated table's tab reads its rows again. A dropped schema does
+the same for all its tables. When it was the data source's default database, which every session
+starts in, the data source is left without one, or it could not connect any more; the dialog says so.
 
 ## Editing structure
 

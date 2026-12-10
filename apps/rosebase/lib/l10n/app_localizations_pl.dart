@@ -1919,4 +1919,31 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get colourGrey => 'Szary';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return 'Usunąć schemat $name?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return 'Usunąć bazę danych $name?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'Schemat zostanie usunięty z serwera, a karty jego tabel zamknięte. Tego nie można cofnąć.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'Baza danych zostanie usunięta z serwera ze wszystkimi tabelami i ich wierszami, a ich karty zamknięte. Tego nie można cofnąć.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name to domyślna baza danych tego źródła: źródło zostanie bez domyślnej bazy.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: usuń też całą zawartość i to, co od niej zależy. Bez tego można usunąć tylko pusty schemat';
 }

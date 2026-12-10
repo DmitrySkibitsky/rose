@@ -1915,4 +1915,31 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get colourGrey => 'Grigio';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return 'Eliminare lo schema $name?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return 'Eliminare il database $name?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'Lo schema viene eliminato sul server e le schede delle sue tabelle vengono chiuse. L’operazione è irreversibile.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'Il database viene eliminato sul server con tutte le tabelle e le loro righe, e le relative schede vengono chiuse. L’operazione è irreversibile.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name è il database predefinito dell’origine dati, che ne resterà priva.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: elimina anche tutto il contenuto e ciò che ne dipende. Senza, si può eliminare solo uno schema vuoto';
 }
