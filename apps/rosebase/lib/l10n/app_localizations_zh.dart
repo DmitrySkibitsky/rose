@@ -868,6 +868,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commandOpenFileDescription => '选择一个数据库文件并将其添加为数据源。';
 
   @override
+  String get commandGlobalSearchTitle => '随处搜索';
+
+  @override
+  String get commandGlobalSearchDescription => '查找数据源、已读取的表和列、打开的标签页以及设置。';
+
+  @override
   String get commandNewConsoleTitle => '新建控制台';
 
   @override
@@ -1103,6 +1109,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => '主键';
+
+  @override
+  String get globalSearchHint => '数据源、表、列、标签页、设置';
+
+  @override
+  String get globalSearchPrompt => '输入以搜索。按 Tab 切换类别。';
+
+  @override
+  String get nothingFound => '未找到任何内容';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return '未搜索：$sources。读取其架构后（例如在数据库树中展开）即可找到其中的表和列。';
+  }
+
+  @override
+  String get searchCategoryAll => '全部';
+
+  @override
+  String get searchCategoryDataSources => '数据源';
+
+  @override
+  String get searchCategoryTables => '表';
+
+  @override
+  String get searchCategoryColumns => '列';
+
+  @override
+  String get searchCategoryTabs => '打开的标签页';
+
+  @override
+  String get searchCategorySettings => '设置';
 
   @override
   String get consoleOutputTab => '数据库输出';

@@ -776,6 +776,8 @@
   "@commandOpenFileDescription": {
     "description": "Keymap: what the command does."
   },
+  "commandGlobalSearchTitle": "Search everywhere",
+  "commandGlobalSearchDescription": "Finds data sources, the tables and columns already read, open tabs and settings.",
   "commandNewConsoleTitle": "New console",
   "commandNewConsoleDescription": "Opens a console on the data source of the current tab.",
   "commandCloseTabTitle": "Close tab",
@@ -888,6 +890,27 @@
   "@columnListPrimaryKey": {
     "description": "Table toolbar's column list: the column is (part of) the primary key."
   },
+  "globalSearchHint": "Data sources, tables, columns, tabs, settings",
+  "@globalSearchHint": {
+    "description": "Hint of the global search's field: what it searches."
+  },
+  "globalSearchPrompt": "Type to search. Tab changes the category.",
+  "nothingFound": "Nothing found",
+  "globalSearchNotSearched": "Not searched: {sources}. Their tables and columns are found once their schemas have been read, for example by opening them in the database tree.",
+  "@globalSearchNotSearched": {
+    "description": "Global search: the data sources whose schemas have not been read, so their tables and columns were not searched; the search never connects by itself.",
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
+  "searchCategoryAll": "All",
+  "searchCategoryDataSources": "Data sources",
+  "searchCategoryTables": "Tables",
+  "searchCategoryColumns": "Columns",
+  "searchCategoryTabs": "Open tabs",
+  "searchCategorySettings": "Settings",
   "consoleOutputTab": "Database Output",
   "@consoleOutputTab": {
     "description": "The tab under a console's editor that shows the result of its query."

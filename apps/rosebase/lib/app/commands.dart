@@ -4,6 +4,6 @@ import '../state/keymap.dart';
 extension ShortcutTooltips on AppLocalizations {
   /// [action] followed by [combo], for a tooltip; [action] alone for a
   /// command without a shortcut.
-  String withShortcut(String action, KeyCombo? combo) =>
+  String withShortcut(String action, Shortcut? combo) =>
       combo == null ? action : actionWithShortcut(action, combo.label);
 }

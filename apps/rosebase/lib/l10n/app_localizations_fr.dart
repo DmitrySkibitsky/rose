@@ -909,6 +909,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Demande un fichier de base de données et l’ajoute comme source de données.';
 
   @override
+  String get commandGlobalSearchTitle => 'Rechercher partout';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Trouve les sources de données, les tables et colonnes déjà lues, les onglets ouverts et les paramètres.';
+
+  @override
   String get commandNewConsoleTitle => 'Nouvelle console';
 
   @override
@@ -1164,6 +1171,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'clé primaire';
+
+  @override
+  String get globalSearchHint =>
+      'Sources de données, tables, colonnes, onglets, paramètres';
+
+  @override
+  String get globalSearchPrompt =>
+      'Tapez pour rechercher. Tab change de catégorie.';
+
+  @override
+  String get nothingFound => 'Aucun résultat';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Non recherchés : $sources. Leurs tables et colonnes sont trouvées une fois leurs schémas lus, par exemple en les ouvrant dans l’arborescence des bases.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Tout';
+
+  @override
+  String get searchCategoryDataSources => 'Sources de données';
+
+  @override
+  String get searchCategoryTables => 'Tables';
+
+  @override
+  String get searchCategoryColumns => 'Colonnes';
+
+  @override
+  String get searchCategoryTabs => 'Onglets ouverts';
+
+  @override
+  String get searchCategorySettings => 'Paramètres';
 
   @override
   String get consoleOutputTab => 'Sortie de la base';

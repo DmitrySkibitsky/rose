@@ -110,7 +110,7 @@ List<SettingEntry> findSettings(
 /// The commands bound to [combo] in [keymap], as entries of the settings
 /// in the language of [l].
 List<SettingEntry> findShortcut(
-  KeyCombo combo,
+  Shortcut combo,
   AppLocalizations l,
   Keymap keymap,
 ) => [

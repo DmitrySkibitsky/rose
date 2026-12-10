@@ -910,6 +910,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Pyta o plik bazy danych i dodaje go jako źródło danych.';
 
   @override
+  String get commandGlobalSearchTitle => 'Szukaj wszędzie';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Znajduje źródła danych, już odczytane tabele i kolumny, otwarte karty i ustawienia.';
+
+  @override
   String get commandNewConsoleTitle => 'Nowa konsola';
 
   @override
@@ -1168,6 +1175,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'klucz główny';
+
+  @override
+  String get globalSearchHint =>
+      'Źródła danych, tabele, kolumny, karty, ustawienia';
+
+  @override
+  String get globalSearchPrompt => 'Pisz, aby szukać. Tab zmienia kategorię.';
+
+  @override
+  String get nothingFound => 'Nic nie znaleziono';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Nie przeszukano: $sources. Ich tabele i kolumny będą znajdowane po odczytaniu schematów, na przykład po otwarciu ich w drzewie baz danych.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Wszystko';
+
+  @override
+  String get searchCategoryDataSources => 'Źródła danych';
+
+  @override
+  String get searchCategoryTables => 'Tabele';
+
+  @override
+  String get searchCategoryColumns => 'Kolumny';
+
+  @override
+  String get searchCategoryTabs => 'Otwarte karty';
+
+  @override
+  String get searchCategorySettings => 'Ustawienia';
 
   @override
   String get consoleOutputTab => 'Wynik bazy danych';

@@ -188,7 +188,8 @@ class _AppFirstShortcuts(final Keymap keymap)
   this
     : _taken = [
         for (final command in keymap.commands)
-          if (command.scope == ShellScope.workspace) ...keymap.of(command),
+          if (command.scope == ShellScope.workspace)
+            ...keymap.of(command).whereType<KeyCombo>(),
       ];
 
   final List<KeyCombo> _taken;

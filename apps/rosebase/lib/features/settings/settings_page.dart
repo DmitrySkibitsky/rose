@@ -10,6 +10,7 @@ import 'package:rose_ui/rose_ui.dart';
 import '../../app/pane_toggle.dart';
 import '../../l10n/l10n.dart';
 import '../../state/pane_sizes.dart';
+import '../../state/requests.dart';
 import '../../state/workspace.dart';
 import 'keymap_settings.dart';
 import 'settings_catalog.dart';
@@ -34,13 +35,17 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
   bool _byShortcut = false;
 
   /// The shortcut searched for, once one is pressed.
-  KeyCombo? _shortcut;
+  Shortcut? _shortcut;
   ValueNotifier<int>? _focusRequests;
 
   @override
   void initState() {
     super.initState();
     _search.addListener(() => setState(() {}));
+    // Opened to show a setting the global search found.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _takeSearch();
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusIfActive();
     });
@@ -76,6 +81,20 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
     }
   }
 
+  /// Searches for what the global search asked for, if it did.
+  void _takeSearch() {
+    final query = ref.read(settingsSearchProvider.notifier).take();
+    if (query == null) return;
+    setState(() {
+      _byShortcut = false;
+      _shortcut = null;
+    });
+    _search.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+  }
+
   void _searchByShortcut(bool on) {
     setState(() {
       _byShortcut = on;
@@ -89,6 +108,9 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(settingsSearchProvider, (_, query) {
+      if (query != null) _takeSearch();
+    });
     ref.listen(workspaceProvider.select((w) => w.activeId), (_, active) {
       // After the frame: the tab must be visible before it takes the focus.
       if (active == widget.tab.id) {
@@ -434,7 +456,7 @@ class const _CategoryPage({
   required final SettingsCategory? shown,
   required final List<SettingEntry> entries,
   required final String query,
-  required final KeyCombo? shortcut,
+  required final Shortcut? shortcut,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

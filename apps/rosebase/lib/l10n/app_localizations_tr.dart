@@ -899,6 +899,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir veritabanı dosyası sorar ve onu veri kaynağı olarak ekler.';
 
   @override
+  String get commandGlobalSearchTitle => 'Her yerde ara';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Veri kaynaklarını, okunmuş tabloları ve sütunları, açık sekmeleri ve ayarları bulur.';
+
+  @override
   String get commandNewConsoleTitle => 'Yeni konsol';
 
   @override
@@ -1151,6 +1158,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'birincil anahtar';
+
+  @override
+  String get globalSearchHint =>
+      'Veri kaynakları, tablolar, sütunlar, sekmeler, ayarlar';
+
+  @override
+  String get globalSearchPrompt =>
+      'Aramak için yazın. Tab kategoriyi değiştirir.';
+
+  @override
+  String get nothingFound => 'Hiçbir şey bulunamadı';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Aranmadı: $sources. Tabloları ve sütunları, şemaları okunduğunda (örneğin veritabanı ağacında açıldığında) bulunur.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Tümü';
+
+  @override
+  String get searchCategoryDataSources => 'Veri kaynakları';
+
+  @override
+  String get searchCategoryTables => 'Tablolar';
+
+  @override
+  String get searchCategoryColumns => 'Sütunlar';
+
+  @override
+  String get searchCategoryTabs => 'Açık sekmeler';
+
+  @override
+  String get searchCategorySettings => 'Ayarlar';
 
   @override
   String get consoleOutputTab => 'Veritabanı çıktısı';

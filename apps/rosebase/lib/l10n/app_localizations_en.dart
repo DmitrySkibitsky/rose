@@ -897,6 +897,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Asks for a database file and adds it as a data source.';
 
   @override
+  String get commandGlobalSearchTitle => 'Search everywhere';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Finds data sources, the tables and columns already read, open tabs and settings.';
+
+  @override
   String get commandNewConsoleTitle => 'New console';
 
   @override
@@ -1150,6 +1157,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'primary key';
+
+  @override
+  String get globalSearchHint =>
+      'Data sources, tables, columns, tabs, settings';
+
+  @override
+  String get globalSearchPrompt => 'Type to search. Tab changes the category.';
+
+  @override
+  String get nothingFound => 'Nothing found';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Not searched: $sources. Their tables and columns are found once their schemas have been read, for example by opening them in the database tree.';
+  }
+
+  @override
+  String get searchCategoryAll => 'All';
+
+  @override
+  String get searchCategoryDataSources => 'Data sources';
+
+  @override
+  String get searchCategoryTables => 'Tables';
+
+  @override
+  String get searchCategoryColumns => 'Columns';
+
+  @override
+  String get searchCategoryTabs => 'Open tabs';
+
+  @override
+  String get searchCategorySettings => 'Settings';
 
   @override
   String get consoleOutputTab => 'Database Output';

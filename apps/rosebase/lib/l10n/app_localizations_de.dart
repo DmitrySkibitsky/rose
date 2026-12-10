@@ -912,6 +912,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fragt nach einer Datenbankdatei und fügt sie als Datenquelle hinzu.';
 
   @override
+  String get commandGlobalSearchTitle => 'Überall suchen';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Findet Datenquellen, bereits gelesene Tabellen und Spalten, offene Tabs und Einstellungen.';
+
+  @override
   String get commandNewConsoleTitle => 'Neue Konsole';
 
   @override
@@ -1166,6 +1173,40 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'Primärschlüssel';
+
+  @override
+  String get globalSearchHint =>
+      'Datenquellen, Tabellen, Spalten, Tabs, Einstellungen';
+
+  @override
+  String get globalSearchPrompt =>
+      'Tippen zum Suchen. Tab wechselt die Kategorie.';
+
+  @override
+  String get nothingFound => 'Nichts gefunden';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Nicht durchsucht: $sources. Ihre Tabellen und Spalten werden gefunden, sobald ihre Schemas gelesen wurden, etwa durch Öffnen im Datenbankbaum.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Alle';
+
+  @override
+  String get searchCategoryDataSources => 'Datenquellen';
+
+  @override
+  String get searchCategoryTables => 'Tabellen';
+
+  @override
+  String get searchCategoryColumns => 'Spalten';
+
+  @override
+  String get searchCategoryTabs => 'Offene Tabs';
+
+  @override
+  String get searchCategorySettings => 'Einstellungen';
 
   @override
   String get consoleOutputTab => 'Datenbankausgabe';

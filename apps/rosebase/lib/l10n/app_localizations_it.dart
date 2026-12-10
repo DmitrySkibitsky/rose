@@ -907,6 +907,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Chiede un file di database e lo aggiunge come origine dati.';
 
   @override
+  String get commandGlobalSearchTitle => 'Cerca ovunque';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Trova le origini dati, le tabelle e le colonne già lette, le schede aperte e le impostazioni.';
+
+  @override
   String get commandNewConsoleTitle => 'Nuova console';
 
   @override
@@ -1162,6 +1169,39 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'chiave primaria';
+
+  @override
+  String get globalSearchHint =>
+      'Origini dati, tabelle, colonne, schede, impostazioni';
+
+  @override
+  String get globalSearchPrompt => 'Digita per cercare. Tab cambia categoria.';
+
+  @override
+  String get nothingFound => 'Nessun risultato';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Non cercati: $sources. Le loro tabelle e colonne si trovano dopo la lettura degli schemi, ad esempio aprendoli nell’albero dei database.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Tutto';
+
+  @override
+  String get searchCategoryDataSources => 'Origini dati';
+
+  @override
+  String get searchCategoryTables => 'Tabelle';
+
+  @override
+  String get searchCategoryColumns => 'Colonne';
+
+  @override
+  String get searchCategoryTabs => 'Schede aperte';
+
+  @override
+  String get searchCategorySettings => 'Impostazioni';
 
   @override
   String get consoleOutputTab => 'Output del database';
