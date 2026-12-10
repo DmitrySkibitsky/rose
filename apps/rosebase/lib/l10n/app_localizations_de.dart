@@ -1683,4 +1683,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Öffnen';
+
+  @override
+  String get settingReportProblemTitle => 'Problem melden';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Öffnet eine Fehlermeldung auf GitHub mit eingetragener Version und System. Das Protokoll kommt nur hinein, wenn Sie es nach dem Ansehen hinzufügen.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'melden, Problem, Fehler, Bug, Absturz, Protokoll, Feedback, Issue';
+
+  @override
+  String get reportProblemButton => 'Melden…';
+
+  @override
+  String get reportProblemIntro =>
+      'Öffnet das Formular für Fehlermeldungen auf GitHub mit dem, was unten steht. Der Browser sendet es beim Öffnen der Seite an GitHub; veröffentlicht wird die Meldung erst, wenn Sie sie dort absenden, und Issues sind öffentlich.';
+
+  @override
+  String get reportVersionLabel => 'Version';
+
+  @override
+  String get reportSystemLabel => 'System';
+
+  @override
+  String get reportAddLog => 'Protokoll wie angezeigt hinzufügen';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'Die letzten $shown der $total Zeilen des Protokolls passen in die Meldung. Um alles zu senden, hängen Sie die Dateien aus dem Protokollordner an.';
+  }
+
+  @override
+  String get openLogFolder => 'Protokollordner öffnen';
+
+  @override
+  String get openOnGitHub => 'Auf GitHub öffnen';
+
+  @override
+  String get logUnreadable => 'Das Protokoll konnte nicht gelesen werden.';
+
+  @override
+  String get logEmpty => 'Das Protokoll ist leer.';
 }

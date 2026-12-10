@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase 以 MIT 许可证开源，并使用各自拥有许可证的开源软件包构建。",
   "settingLicencesKeywords": "许可证, 开源, MIT, 版权, 法律, 第三方",
   "showLicences": "显示",
-  "openLinkButton": "打开"
+  "openLinkButton": "打开",
+  "settingReportProblemTitle": "报告问题",
+  "settingReportProblemDescription": "在 GitHub 上打开已填好版本和系统的错误报告。只有在你查看日志并添加后，日志才会包含在内。",
+  "settingReportProblemKeywords": "报告, 问题, 错误, 缺陷, 崩溃, 日志, 反馈, issue",
+  "reportProblemButton": "报告…",
+  "reportProblemIntro": "用下方内容打开 GitHub 上的错误报告表单。打开页面时浏览器就会把这些内容发送给 GitHub；只有在你在那里提交后报告才会发布，而 issues 是公开的。",
+  "reportVersionLabel": "版本",
+  "reportSystemLabel": "系统",
+  "reportAddLog": "按显示内容添加日志",
+  "reportLogFits": "日志的 {total} 行中，最后 {shown} 行可放入报告。要发送全部内容，请附上日志文件夹中的文件。",
+  "openLogFolder": "打开日志文件夹",
+  "openOnGitHub": "在 GitHub 上打开",
+  "logUnreadable": "无法读取日志。",
+  "logEmpty": "日志为空。"
 }

@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase ist Open Source unter der MIT-Lizenz und wird mit Open-Source-Paketen gebaut, jedes unter seiner eigenen Lizenz.",
   "settingLicencesKeywords": "Lizenz, Open Source, MIT, Urheberrecht, rechtlich, Drittanbieter",
   "showLicences": "Anzeigen",
-  "openLinkButton": "Öffnen"
+  "openLinkButton": "Öffnen",
+  "settingReportProblemTitle": "Problem melden",
+  "settingReportProblemDescription": "Öffnet eine Fehlermeldung auf GitHub mit eingetragener Version und System. Das Protokoll kommt nur hinein, wenn Sie es nach dem Ansehen hinzufügen.",
+  "settingReportProblemKeywords": "melden, Problem, Fehler, Bug, Absturz, Protokoll, Feedback, Issue",
+  "reportProblemButton": "Melden…",
+  "reportProblemIntro": "Öffnet das Formular für Fehlermeldungen auf GitHub mit dem, was unten steht. Der Browser sendet es beim Öffnen der Seite an GitHub; veröffentlicht wird die Meldung erst, wenn Sie sie dort absenden, und Issues sind öffentlich.",
+  "reportVersionLabel": "Version",
+  "reportSystemLabel": "System",
+  "reportAddLog": "Protokoll wie angezeigt hinzufügen",
+  "reportLogFits": "Die letzten {shown} der {total} Zeilen des Protokolls passen in die Meldung. Um alles zu senden, hängen Sie die Dateien aus dem Protokollordner an.",
+  "openLogFolder": "Protokollordner öffnen",
+  "openOnGitHub": "Auf GitHub öffnen",
+  "logUnreadable": "Das Protokoll konnte nicht gelesen werden.",
+  "logEmpty": "Das Protokoll ist leer."
 }

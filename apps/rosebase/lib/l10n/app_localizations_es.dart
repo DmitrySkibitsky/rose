@@ -1684,4 +1684,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Abrir';
+
+  @override
+  String get settingReportProblemTitle => 'Informar de un problema';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Abre un informe de error en GitHub con la versión y el sistema rellenados. El registro se incluye solo si lo añade después de verlo.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'informar, problema, error, fallo, cierre, registro, comentarios, incidencia';
+
+  @override
+  String get reportProblemButton => 'Informar…';
+
+  @override
+  String get reportProblemIntro =>
+      'Abre el formulario de informe de errores en GitHub con lo que aparece abajo. El navegador lo envía a GitHub al abrir la página; el informe se publica solo cuando lo envía allí, y las incidencias son públicas.';
+
+  @override
+  String get reportVersionLabel => 'Versión';
+
+  @override
+  String get reportSystemLabel => 'Sistema';
+
+  @override
+  String get reportAddLog => 'Añadir el registro tal como se muestra';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'Las últimas $shown de las $total líneas del registro caben en el informe. Para enviarlo entero, adjunte los archivos de la carpeta del registro.';
+  }
+
+  @override
+  String get openLogFolder => 'Abrir la carpeta del registro';
+
+  @override
+  String get openOnGitHub => 'Abrir en GitHub';
+
+  @override
+  String get logUnreadable => 'No se pudo leer el registro.';
+
+  @override
+  String get logEmpty => 'El registro está vacío.';
 }

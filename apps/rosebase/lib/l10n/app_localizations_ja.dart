@@ -1619,4 +1619,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get openLinkButton => '開く';
+
+  @override
+  String get settingReportProblemTitle => '問題を報告';
+
+  @override
+  String get settingReportProblemDescription =>
+      'バージョンとシステムを記入済みのバグ報告を GitHub で開きます。ログは内容を確認して追加した場合にのみ含まれます。';
+
+  @override
+  String get settingReportProblemKeywords =>
+      '報告, 問題, バグ, 不具合, クラッシュ, エラー, ログ, フィードバック, issue';
+
+  @override
+  String get reportProblemButton => '報告…';
+
+  @override
+  String get reportProblemIntro =>
+      '下の内容で GitHub のバグ報告フォームを開きます。ページを開いた時点でブラウザーが内容を GitHub に送信します。報告は GitHub で送信したときにのみ公開され、Issues は公開されます。';
+
+  @override
+  String get reportVersionLabel => 'バージョン';
+
+  @override
+  String get reportSystemLabel => 'システム';
+
+  @override
+  String get reportAddLog => '表示どおりにログを追加';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'ログ $total 行のうち最後の $shown 行が報告に入ります。すべて送るには、ログフォルダーのファイルを添付してください。';
+  }
+
+  @override
+  String get openLogFolder => 'ログフォルダーを開く';
+
+  @override
+  String get openOnGitHub => 'GitHub で開く';
+
+  @override
+  String get logUnreadable => 'ログを読み込めませんでした。';
+
+  @override
+  String get logEmpty => 'ログは空です。';
 }

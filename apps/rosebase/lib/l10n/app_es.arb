@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase es de código abierto bajo la licencia MIT y se construye con paquetes de código abierto, cada uno con su propia licencia.",
   "settingLicencesKeywords": "licencia, código abierto, MIT, derechos de autor, legal, terceros",
   "showLicences": "Mostrar",
-  "openLinkButton": "Abrir"
+  "openLinkButton": "Abrir",
+  "settingReportProblemTitle": "Informar de un problema",
+  "settingReportProblemDescription": "Abre un informe de error en GitHub con la versión y el sistema rellenados. El registro se incluye solo si lo añade después de verlo.",
+  "settingReportProblemKeywords": "informar, problema, error, fallo, cierre, registro, comentarios, incidencia",
+  "reportProblemButton": "Informar…",
+  "reportProblemIntro": "Abre el formulario de informe de errores en GitHub con lo que aparece abajo. El navegador lo envía a GitHub al abrir la página; el informe se publica solo cuando lo envía allí, y las incidencias son públicas.",
+  "reportVersionLabel": "Versión",
+  "reportSystemLabel": "Sistema",
+  "reportAddLog": "Añadir el registro tal como se muestra",
+  "reportLogFits": "Las últimas {shown} de las {total} líneas del registro caben en el informe. Para enviarlo entero, adjunte los archivos de la carpeta del registro.",
+  "openLogFolder": "Abrir la carpeta del registro",
+  "openOnGitHub": "Abrir en GitHub",
+  "logUnreadable": "No se pudo leer el registro.",
+  "logEmpty": "El registro está vacío."
 }

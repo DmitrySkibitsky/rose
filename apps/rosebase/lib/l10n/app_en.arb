@@ -1523,5 +1523,65 @@
   "openLinkButton": "Open",
   "@openLinkButton": {
     "description": "Button that opens a web page in the browser."
+  },
+  "settingReportProblemTitle": "Report a problem",
+  "@settingReportProblemTitle": {
+    "description": "Title of the entry that starts a bug report, and of its dialog."
+  },
+  "settingReportProblemDescription": "Opens a bug report on GitHub with the version and the system filled in. The log goes in only if you add it after seeing it.",
+  "@settingReportProblemDescription": {
+    "description": "Description of the bug report entry."
+  },
+  "settingReportProblemKeywords": "report, problem, bug, crash, error, log, feedback, issue",
+  "@settingReportProblemKeywords": {
+    "description": "Comma-separated words that find the bug report in the settings search."
+  },
+  "reportProblemButton": "Report…",
+  "@reportProblemButton": {
+    "description": "Button that opens the bug report dialog."
+  },
+  "reportProblemIntro": "Opens the bug report form on GitHub with what is below. The browser sends it to GitHub as the page opens; the report is published only when you submit it there, and issues are public.",
+  "@reportProblemIntro": {
+    "description": "Explains what opening the report sends and when it becomes public."
+  },
+  "reportVersionLabel": "Version",
+  "@reportVersionLabel": {
+    "description": "Label of the version the report holds."
+  },
+  "reportSystemLabel": "System",
+  "@reportSystemLabel": {
+    "description": "Label of the system the report holds."
+  },
+  "reportAddLog": "Add the log as shown",
+  "@reportAddLog": {
+    "description": "Checkbox that adds the log shown below to the report."
+  },
+  "reportLogFits": "The last {shown} of the log's {total} lines fit into the report. To send all of it, attach the files from the log's folder.",
+  "@reportLogFits": {
+    "description": "How much of the log fits into the report's address.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "openLogFolder": "Open the log folder",
+  "@openLogFolder": {
+    "description": "Button that opens the log's folder in the file manager."
+  },
+  "openOnGitHub": "Open on GitHub",
+  "@openOnGitHub": {
+    "description": "Button that opens the bug report on GitHub."
+  },
+  "logUnreadable": "The log could not be read.",
+  "@logUnreadable": {
+    "description": "Shown when the log files could not be read."
+  },
+  "logEmpty": "The log is empty.",
+  "@logEmpty": {
+    "description": "Shown when the log has no text."
   }
 }

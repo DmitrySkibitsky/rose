@@ -42,6 +42,25 @@ cannot carry them:
 - **An error is its type and its stack trace**, never its `toString()`. A worker's crash arrives
   as text only, so its record is a `RemoteError` with the worker's stack.
 
+## Report a problem
+
+Settings, About, Report a problem opens the repository's bug report form
+(`.github/ISSUE_TEMPLATE/bug_report.yml`) in the browser, its fields filled through the address:
+GitHub fills a form's fields from query parameters named by their ids. The app has no account
+and no server, so the user finishes and submits the report on GitHub, and nothing is sent
+without the browser showing it.
+
+- **Filled in:** the app, its version and build, and the system (`describeSystem` in
+  `rose_shell`: the distribution from `/etc/os-release`, `XDG_CURRENT_DESKTOP`,
+  `XDG_SESSION_TYPE`, a `GDK_BACKEND` if set, and the kernel).
+- **The log only as seen.** The dialog shows the text that would go in, exactly, under a
+  checkbox that is off; the report holds the log only once it is ticked.
+- **What fits.** GitHub refuses addresses much longer than 8000 characters, so the report holds
+  the log's last whole lines that fit (`ProblemReport.fitLog`) and says how many; the button by
+  it opens the log's folder for the files themselves.
+- **The browser sends it as the page opens.** The dialog says so, and so does the privacy policy:
+  the address reaches GitHub before the user submits anything.
+
 ## Privacy policy
 
 Each app's policy is a file of its own, `apps/<app>/PRIVACY.md`, in English: what the app keeps

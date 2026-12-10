@@ -1668,4 +1668,48 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Aç';
+
+  @override
+  String get settingReportProblemTitle => 'Sorun bildir';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Sürümü ve sistemi doldurulmuş bir hata raporunu GitHub\'da açar. Günlük, ancak gördükten sonra eklerseniz rapora girer.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'bildir, sorun, hata, bug, çökme, günlük, log, geri bildirim, issue';
+
+  @override
+  String get reportProblemButton => 'Bildir…';
+
+  @override
+  String get reportProblemIntro =>
+      'GitHub\'daki hata raporu formunu aşağıdakilerle açar. Tarayıcı bunları sayfa açılırken GitHub\'a gönderir; rapor yalnızca orada gönderdiğinizde yayımlanır ve sorunlar herkese açıktır.';
+
+  @override
+  String get reportVersionLabel => 'Sürüm';
+
+  @override
+  String get reportSystemLabel => 'Sistem';
+
+  @override
+  String get reportAddLog => 'Günlüğü gösterildiği gibi ekle';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'Günlüğün $total satırından son $shown satırı rapora sığar. Tamamını göndermek için günlük klasöründeki dosyaları ekleyin.';
+  }
+
+  @override
+  String get openLogFolder => 'Günlük klasörünü aç';
+
+  @override
+  String get openOnGitHub => 'GitHub\'da aç';
+
+  @override
+  String get logUnreadable => 'Günlük okunamadı.';
+
+  @override
+  String get logEmpty => 'Günlük boş.';
 }

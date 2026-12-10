@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase MIT Lisansı altında açık kaynaklıdır ve her biri kendi lisansına sahip açık kaynak paketlerle yapılmıştır.",
   "settingLicencesKeywords": "lisans, açık kaynak, MIT, telif hakkı, yasal, üçüncü taraf",
   "showLicences": "Göster",
-  "openLinkButton": "Aç"
+  "openLinkButton": "Aç",
+  "settingReportProblemTitle": "Sorun bildir",
+  "settingReportProblemDescription": "Sürümü ve sistemi doldurulmuş bir hata raporunu GitHub'da açar. Günlük, ancak gördükten sonra eklerseniz rapora girer.",
+  "settingReportProblemKeywords": "bildir, sorun, hata, bug, çökme, günlük, log, geri bildirim, issue",
+  "reportProblemButton": "Bildir…",
+  "reportProblemIntro": "GitHub'daki hata raporu formunu aşağıdakilerle açar. Tarayıcı bunları sayfa açılırken GitHub'a gönderir; rapor yalnızca orada gönderdiğinizde yayımlanır ve sorunlar herkese açıktır.",
+  "reportVersionLabel": "Sürüm",
+  "reportSystemLabel": "Sistem",
+  "reportAddLog": "Günlüğü gösterildiği gibi ekle",
+  "reportLogFits": "Günlüğün {total} satırından son {shown} satırı rapora sığar. Tamamını göndermek için günlük klasöründeki dosyaları ekleyin.",
+  "openLogFolder": "Günlük klasörünü aç",
+  "openOnGitHub": "GitHub'da aç",
+  "logUnreadable": "Günlük okunamadı.",
+  "logEmpty": "Günlük boş."
 }

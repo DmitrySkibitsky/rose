@@ -80,5 +80,7 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Terminal output, if there is any.
+      description: >-
+        The app's log, if you want to add it: Rosebase fills it in from Settings, About, Report a
+        problem, after showing it to you. Otherwise terminal output, if there is any.
       render: shell

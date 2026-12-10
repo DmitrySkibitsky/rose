@@ -14,5 +14,6 @@ export 'src/settings.dart';
 export 'src/shell_app.dart';
 export 'src/shell_database.dart';
 export 'src/split_view.dart';
+export 'src/system_info.dart';
 export 'src/system_fonts.dart';
 export 'src/window_geometry.dart';

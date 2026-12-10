@@ -1685,4 +1685,48 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Otwórz';
+
+  @override
+  String get settingReportProblemTitle => 'Zgłoś problem';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Otwiera zgłoszenie błędu na GitHubie z wypełnioną wersją i systemem. Log trafia do niego tylko wtedy, gdy dodasz go po obejrzeniu.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'zgłoś, problem, błąd, awaria, log, opinia, zgłoszenie';
+
+  @override
+  String get reportProblemButton => 'Zgłoś…';
+
+  @override
+  String get reportProblemIntro =>
+      'Otwiera formularz zgłoszenia błędu na GitHubie z tym, co poniżej. Przeglądarka wysyła to do GitHuba przy otwarciu strony; zgłoszenie zostaje opublikowane dopiero, gdy wyślesz je tam, a zgłoszenia są publiczne.';
+
+  @override
+  String get reportVersionLabel => 'Wersja';
+
+  @override
+  String get reportSystemLabel => 'System';
+
+  @override
+  String get reportAddLog => 'Dodaj log tak, jak pokazano';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'Ostatnie $shown z $total wierszy logu mieszczą się w zgłoszeniu. Aby wysłać całość, dołącz pliki z folderu logu.';
+  }
+
+  @override
+  String get openLogFolder => 'Otwórz folder logu';
+
+  @override
+  String get openOnGitHub => 'Otwórz na GitHubie';
+
+  @override
+  String get logUnreadable => 'Nie udało się odczytać logu.';
+
+  @override
+  String get logEmpty => 'Log jest pusty.';
 }

@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase는 MIT 라이선스의 오픈 소스이며, 각자의 라이선스를 가진 오픈 소스 패키지로 만들어졌습니다.",
   "settingLicencesKeywords": "라이선스, 오픈 소스, MIT, 저작권, 법적 고지, 서드파티",
   "showLicences": "보기",
-  "openLinkButton": "열기"
+  "openLinkButton": "열기",
+  "settingReportProblemTitle": "문제 보고",
+  "settingReportProblemDescription": "버전과 시스템이 채워진 버그 보고서를 GitHub에서 엽니다. 로그는 확인한 뒤 추가한 경우에만 포함됩니다.",
+  "settingReportProblemKeywords": "보고, 문제, 버그, 충돌, 오류, 로그, 피드백, 이슈",
+  "reportProblemButton": "보고…",
+  "reportProblemIntro": "아래 내용으로 GitHub의 버그 보고 양식을 엽니다. 페이지가 열릴 때 브라우저가 내용을 GitHub에 보냅니다. 보고서는 그곳에서 제출할 때만 게시되며, 이슈는 공개됩니다.",
+  "reportVersionLabel": "버전",
+  "reportSystemLabel": "시스템",
+  "reportAddLog": "표시된 대로 로그 추가",
+  "reportLogFits": "로그 {total}줄 중 마지막 {shown}줄이 보고서에 들어갑니다. 전부 보내려면 로그 폴더의 파일을 첨부하세요.",
+  "openLogFolder": "로그 폴더 열기",
+  "openOnGitHub": "GitHub에서 열기",
+  "logUnreadable": "로그를 읽을 수 없습니다.",
+  "logEmpty": "로그가 비어 있습니다."
 }

@@ -22,7 +22,11 @@ Future<void> main(List<String> args) async {
   // Known before the first frame, so the text does not change font after it.
   final systemFonts = await SystemFonts.load();
   final appVersion = await AppVersion.load();
-  startLogging(app: 'rosebase', version: appVersion, supportDir: dataDir);
+  final log = startLogging(
+    app: 'rosebase',
+    version: appVersion,
+    supportDir: dataDir,
+  );
   // The lab and the benchmarks keep the default window, so their reports
   // compare.
   if (!gridLabRequested && !editorBenchRequested) {
@@ -34,6 +38,7 @@ Future<void> main(List<String> args) async {
         ...appOverrides(appDatabase),
         systemFontsProvider.overrideWithValue(systemFonts),
         appVersionProvider.overrideWithValue(appVersion),
+        appLogProvider.overrideWithValue(log),
       ],
       child: RosebaseApp(initialDatabase: args.isEmpty ? null : args.first),
     ),
