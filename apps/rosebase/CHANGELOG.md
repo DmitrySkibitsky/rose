@@ -11,6 +11,24 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.4.0-alpha.2] - 2026-12-11
+
+### Added
+
+- Drop a MariaDB database or a PostgreSQL schema from its menu in the database tree, after a
+  dialog that shows the statement. The tabs of its tables are closed, consoles stay. PostgreSQL
+  drops a schema that is not empty only with CASCADE. When it is the data source's default
+  database, the dialog says so and the data source is left without one.
+- Select several rows of the database tree with Ctrl+click: data sources, the databases of one
+  data source, or its tables and views. Their menu acts on all of them: refresh, copy, open data,
+  truncate and drop, and for data sources the colour, read-only and remove. When some cannot be
+  dropped, the others are, and the dialog keeps the rest with the reason, to try again.
+
+### Fixed
+
+- In a narrow window the tab column on the right folds away sooner, while there is still room
+  for the content beside it.
+
 ## [0.4.0-alpha.1] - 2026-12-11
 
 ### Added
