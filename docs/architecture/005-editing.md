@@ -356,8 +356,9 @@ enforces it, never a check of the SQL's text, which a statement can always slip 
 - **The interface** turns off what would change the data source and says why: a table's rows
   cannot be edited or imported (`ReadOnlySource`, a lock in the toolbar), the structure tab
   prepares changes and opens them in a console but does not execute them, and the tree's
-  menus show rename, new, truncate and drop disabled, marked read-only. The tree shows a lock
-  beside the data source.
+  menus show rename, new, truncate and drop disabled, marked read-only. A lock shows beside the
+  data source in the tree and after the icon of every tab open on it; both follow the switch
+  while the tabs are open.
 - **Switching** the mode ends the sessions of the tabs open on the data source, which connect
   again in the new mode on their next query: a session opened writable stays writable
   (`ConnectionProfile.connectsLike`). The same goes for any change to how a data source connects.

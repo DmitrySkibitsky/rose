@@ -269,6 +269,11 @@ void main() {
     testDesktop('a source made read-only from its menu locks what would '
         'change it', (tester) async {
       await pumpApp(tester);
+      Finder tabLock() => find.descendant(
+        of: find.byType(WorkspaceTabs),
+        matching: find.byIcon(Icons.lock_outline),
+      );
+      expect(tabLock(), findsNothing);
       await tester.tap(inTree('shop.sqlite'), buttons: kSecondaryButton);
       await tester.pumpAndSettle();
       expect(find.text('Allow changes'), findsNothing);
@@ -276,9 +281,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(db.profiles().single.readOnly, isTrue);
       expect(
-        find.byTooltip('Read-only: the database refuses changes'),
+        find.descendant(
+          of: find.byType(ExplorerPanel),
+          matching: find.byTooltip('Read-only: the database refuses changes'),
+        ),
         findsOneWidget,
       );
+      // The console open on it shows it too.
+      expect(tabLock(), findsOneWidget);
 
       for (var i = 0; i < 2; i++) {
         await tester.tap(treeExpanders().first);
@@ -304,6 +314,7 @@ void main() {
         find.byTooltip('Read-only: the database refuses changes'),
         findsNothing,
       );
+      expect(tabLock(), findsNothing);
     });
   });
 
