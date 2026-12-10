@@ -287,7 +287,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
                     child: SplitView(
                       pane: Pane.explorer,
                       axis: .horizontal,
-                      initialSize: 280,
+                      initialSize: Pane.explorerWidth,
                       minSize: 160,
                       minRestSize: 400,
                       first: ExplorerPanel(onOpenFile: _pickFile),

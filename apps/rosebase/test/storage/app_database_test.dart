@@ -65,6 +65,26 @@ void main() {
     expect(db.profiles().last.name, 'e.sqlite');
   });
 
+  test('the tab column\'s width saved by earlier releases is dropped', () {
+    final dir = Directory.systemTemp.createTempSync('rosebase_tabs');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/app.sqlite';
+    sqlite3.open(path)
+      ..execute('''
+        CREATE TABLE profiles(id TEXT PRIMARY KEY, name TEXT NOT NULL,
+          driver TEXT NOT NULL, path TEXT, last_used INTEGER);
+        CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        INSERT INTO settings VALUES
+          ('pane_size.tabColumn', '212.5'), ('pane_size.explorer', '320.0');
+        PRAGMA user_version = 1;
+      ''')
+      ..close();
+    final db = AppDatabase.open(path);
+    addTearDown(db.close);
+    expect(db.setting('pane_size.tabColumn'), isNull);
+    expect(db.setting('pane_size.explorer'), '320.0');
+  });
+
   test('settings are strings by key', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);

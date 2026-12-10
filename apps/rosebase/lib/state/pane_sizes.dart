@@ -46,5 +46,9 @@ enum Pane({@override final double? foldsBelow}) implements PaneSpec {
 
   /// The height of the statements' preview in a structure tab; every one
   /// shares it.
-  structurePreview,
+  structurePreview;
+
+  /// The explorer's width until the user resizes it, and the tab column's
+  /// until the user resizes that, in logical pixels.
+  static const explorerWidth = 280.0;
 }
