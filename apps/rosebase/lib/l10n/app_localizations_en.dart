@@ -1840,4 +1840,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver commits each statement: the ones before this took effect, and the table was read again.';
   }
+
+  @override
+  String get readOnlySource => 'Read-only';
+
+  @override
+  String get readOnlySourceHint =>
+      'The database refuses changes, so that nothing is changed by accident. A console can turn this off with SQL; only the user\'s rights stop that.';
+
+  @override
+  String get readOnlySourceTooltip => 'Read-only: the database refuses changes';
+
+  @override
+  String get readOnlyDetail => 'read-only';
+
+  @override
+  String get readOnlySourceBlocked =>
+      'The data source is read-only: its rows cannot be changed or imported here.';
+
+  @override
+  String get readOnlyStructure =>
+      'The data source is read-only: the changes can be prepared and opened in a console, but not executed here.';
+
+  @override
+  String get actionMakeReadOnly => 'Make read-only';
+
+  @override
+  String get actionAllowChanges => 'Allow changes';
 }

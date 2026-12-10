@@ -3225,6 +3225,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{driver} commits each statement: the ones before this took effect, and the table was read again.'**
   String structureAppliedBefore(String driver);
+
+  /// Checkbox of a data source that makes it read-only.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get readOnlySource;
+
+  /// Under the read-only checkbox of a data source.
+  ///
+  /// In en, this message translates to:
+  /// **'The database refuses changes, so that nothing is changed by accident. A console can turn this off with SQL; only the user\'s rights stop that.'**
+  String get readOnlySourceHint;
+
+  /// Tooltip of the lock beside a read-only data source in the tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only: the database refuses changes'**
+  String get readOnlySourceTooltip;
+
+  /// Muted text beside a disabled menu item that would change a read-only data source.
+  ///
+  /// In en, this message translates to:
+  /// **'read-only'**
+  String get readOnlyDetail;
+
+  /// Why a table's rows cannot be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'The data source is read-only: its rows cannot be changed or imported here.'**
+  String get readOnlySourceBlocked;
+
+  /// Over the structure changes of a read-only data source; Execute is off.
+  ///
+  /// In en, this message translates to:
+  /// **'The data source is read-only: the changes can be prepared and opened in a console, but not executed here.'**
+  String get readOnlyStructure;
+
+  /// No description provided for @actionMakeReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Make read-only'**
+  String get actionMakeReadOnly;
+
+  /// Menu item that turns a data source's read-only mode off.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow changes'**
+  String get actionAllowChanges;
 }
 
 class _AppLocalizationsDelegate

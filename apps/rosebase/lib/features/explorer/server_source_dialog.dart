@@ -51,6 +51,7 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
   late final _schema = TextEditingController(text: widget.existing?.searchPath);
   late SslMode _sslMode = widget.existing?.sslMode ?? .disable;
 
+  late bool _readOnly = widget.existing?.readOnly ?? false;
   late bool _sshOn = widget.existing?.ssh != null;
   late final _sshHost = TextEditingController(text: widget.existing?.ssh?.host);
   late final _sshPort = TextEditingController(
@@ -150,6 +151,7 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
               keyPath: _sshAuth == .key ? keyPath : null,
             )
           : null,
+      readOnly: _readOnly,
       shownSchemas: widget.existing?.shownSchemas,
       lastUsed: widget.existing?.lastUsed,
     );
@@ -307,6 +309,15 @@ class _ServerSourceDialogState() extends ConsumerState<ServerSourceDialog> {
                       ),
                     ),
                   ],
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  controlAffinity: .leading,
+                  value: _readOnly,
+                  onChanged: (on) => setState(() => _readOnly = on ?? false),
+                  title: Text(l.readOnlySource),
+                  subtitle: Text(l.readOnlySourceHint),
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,

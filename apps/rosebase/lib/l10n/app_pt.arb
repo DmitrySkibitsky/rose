@@ -516,5 +516,13 @@
   "structureLostCommit": "A conexão foi perdida enquanto as alterações eram confirmadas ({reason}): elas podem ou não ter sido aplicadas. A tabela foi lida de novo; compare-a com o que pretendia.",
   "structureLostPartly": "A conexão foi perdida ({reason}) {applied, plural, =0{antes de qualquer instrução ter efeito} =1{depois de 1 instrução ter efeito} other{depois de {applied} instruções terem efeito}}; a tabela foi lida de novo. Esta instrução pode ou não ter sido aplicada:",
   "structureNotRun": "Estas não foram executadas:",
-  "structureAppliedBefore": "{driver} confirma cada instrução: as anteriores tiveram efeito e a tabela foi lida de novo."
+  "structureAppliedBefore": "{driver} confirma cada instrução: as anteriores tiveram efeito e a tabela foi lida de novo.",
+  "readOnlySource": "Somente leitura",
+  "readOnlySourceHint": "O banco recusa alterações, para que nada mude por acidente. Um console pode desligar isso com SQL; só as permissões do usuário impedem.",
+  "readOnlySourceTooltip": "Somente leitura: o banco recusa alterações",
+  "readOnlyDetail": "somente leitura",
+  "readOnlySourceBlocked": "A fonte de dados é somente leitura: aqui suas linhas não podem ser alteradas nem importadas.",
+  "readOnlyStructure": "A fonte de dados é somente leitura: as alterações podem ser preparadas e abertas em um console, mas não executadas aqui.",
+  "actionMakeReadOnly": "Tornar somente leitura",
+  "actionAllowChanges": "Permitir alterações"
 }

@@ -113,6 +113,7 @@ void main() {
           auth: .key,
           keyPath: '~/.ssh/id_ed25519',
         ),
+        readOnly: true,
       );
       db.saveProfile(tunnelled);
       expect(db.profiles().firstWhere((p) => p.id == 'pg:1'), tunnelled);

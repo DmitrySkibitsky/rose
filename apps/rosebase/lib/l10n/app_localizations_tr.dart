@@ -1842,4 +1842,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver her deyimi ayrı işler: öncekiler etkili oldu ve tablo yeniden okundu.';
   }
+
+  @override
+  String get readOnlySource => 'Salt okunur';
+
+  @override
+  String get readOnlySourceHint =>
+      'Hiçbir şey yanlışlıkla değişmesin diye veritabanı değişiklikleri reddeder. Bir konsol bunu SQL ile kapatabilir; bunu yalnızca kullanıcının yetkileri engeller.';
+
+  @override
+  String get readOnlySourceTooltip =>
+      'Salt okunur: veritabanı değişiklikleri reddeder';
+
+  @override
+  String get readOnlyDetail => 'salt okunur';
+
+  @override
+  String get readOnlySourceBlocked =>
+      'Veri kaynağı salt okunur: satırları burada değiştirilemez veya içe aktarılamaz.';
+
+  @override
+  String get readOnlyStructure =>
+      'Veri kaynağı salt okunur: değişiklikler hazırlanıp bir konsolda açılabilir, ancak burada çalıştırılamaz.';
+
+  @override
+  String get actionMakeReadOnly => 'Salt okunur yap';
+
+  @override
+  String get actionAllowChanges => 'Değişikliklere izin ver';
 }

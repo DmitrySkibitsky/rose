@@ -1772,4 +1772,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver 会逐条提交语句：此前的语句已生效，并已重新读取表。';
   }
+
+  @override
+  String get readOnlySource => '只读';
+
+  @override
+  String get readOnlySourceHint =>
+      '数据库会拒绝更改，以免误改任何内容。控制台可以用 SQL 关闭此限制；只有用户权限能阻止这一点。';
+
+  @override
+  String get readOnlySourceTooltip => '只读：数据库会拒绝更改';
+
+  @override
+  String get readOnlyDetail => '只读';
+
+  @override
+  String get readOnlySourceBlocked => '数据源为只读：无法在此更改或导入其行。';
+
+  @override
+  String get readOnlyStructure => '数据源为只读：可以准备更改并在控制台中打开，但不能在此执行。';
+
+  @override
+  String get actionMakeReadOnly => '设为只读';
+
+  @override
+  String get actionAllowChanges => '允许更改';
 }

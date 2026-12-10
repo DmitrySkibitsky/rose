@@ -7,6 +7,7 @@ import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/edit_statements.dart';
 import '../drivers/schema.dart';
+import 'profiles.dart';
 import 'query_tab.dart';
 import 'schema_providers.dart';
 import 'tab_lifetime.dart';
@@ -91,6 +92,7 @@ class TableEditorNotifier(final TableEditorKey key)
 
   TableData? _base;
   AsyncValue<TableDetails> _details = const AsyncLoading();
+  bool _readOnly = false;
 
   QueryTabNotifier get _query => ref.read(queryTabProvider(key.tabId).notifier);
 
@@ -115,6 +117,12 @@ class TableEditorNotifier(final TableEditorKey key)
         );
       }
     });
+    final readOnly = profileReadOnlyProvider(key.profileId);
+    ref.listen(readOnly, (_, now) {
+      _readOnly = now;
+      state = _derive(state);
+    });
+    _readOnly = ref.read(readOnly);
     _base = ref.read(tableProvider);
     _details = ref.read(detailsProvider);
     return _derive(const TableEditorState());
@@ -144,6 +152,7 @@ class TableEditorNotifier(final TableEditorKey key)
       _ => null,
     };
     final blocked = switch (details) {
+      _ when _readOnly => const ReadOnlySource(),
       AsyncError(:final error) => DefinitionUnreadable(error),
       AsyncLoading() => const DefinitionLoading(),
       _ when key == null => null,

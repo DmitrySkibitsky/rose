@@ -24,6 +24,17 @@ List<Override> appOverrides(AppDatabase db) => [
   appSpecProvider.overrideWithValue(rosebaseSpec),
 ];
 
+/// Whether a data source is read-only, as saved now: what the open tabs
+/// let the user change follows it.
+final profileReadOnlyProvider = Provider.family<bool, ProfileId>(
+  (ref, id) => ref.watch(
+    profilesProvider.select(
+      (profiles) =>
+          profiles.where((p) => p.id == id).firstOrNull?.readOnly ?? false,
+    ),
+  ),
+);
+
 /// Saved data sources, the most recently used first.
 final profilesProvider =
     NotifierProvider<ProfilesNotifier, List<ConnectionProfile>>(
@@ -58,6 +69,15 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
     final profile = state.where((p) => p.id == id).firstOrNull;
     if (profile == null || name.trim().isEmpty) return;
     _db.saveProfile(profile.copyWith(name: name.trim()));
+    state = _db.profiles();
+  }
+
+  /// Makes [id] read-only or lets it change again; open tabs connect
+  /// again in the new mode.
+  void setReadOnly(String id, {required bool readOnly}) {
+    final profile = state.where((p) => p.id == id).firstOrNull;
+    if (profile == null) return;
+    _db.saveProfile(profile.copyWith(readOnly: readOnly));
     state = _db.profiles();
   }
 

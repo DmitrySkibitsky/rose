@@ -111,7 +111,7 @@ Future<DatabaseConnection> _open(
 ) async {
   switch (profile.driver) {
     case .sqlite:
-      return SqliteConnection.open(profile.path!);
+      return SqliteConnection.open(profile.path!, readOnly: profile.readOnly);
     case .postgres:
       return PostgresConnection.open(
         PgTarget(
@@ -127,6 +127,7 @@ Future<DatabaseConnection> _open(
           },
           searchPath: profile.searchPath,
           ssh: ssh,
+          readOnly: profile.readOnly,
         ),
       );
     case .mariadb:
@@ -139,6 +140,7 @@ Future<DatabaseConnection> _open(
           password: password ?? await _saved(secrets, profile.passwordKey),
           sslMode: profile.sslMode,
           ssh: ssh,
+          readOnly: profile.readOnly,
         ),
       );
   }

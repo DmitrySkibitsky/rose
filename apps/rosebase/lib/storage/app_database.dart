@@ -155,6 +155,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
       PRIMARY KEY (host, port)
     );
     ''',
+    'ALTER TABLE profiles ADD COLUMN read_only INTEGER NOT NULL DEFAULT 0;',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -165,7 +166,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
     for (final row in _db.select(
       'SELECT id, name, driver, path, last_used, host, port, database_name, '
       'username, ssl_mode, search_path, shown_schemas, ssh_host, ssh_port, '
-      'ssh_user, ssh_auth, ssh_key_path FROM profiles '
+      'ssh_user, ssh_auth, ssh_key_path, read_only FROM profiles '
       'ORDER BY last_used IS NULL, last_used DESC, name',
     ))
       ConnectionProfile(
@@ -196,6 +197,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
           ),
           _ => null,
         },
+        readOnly: row['read_only'] == 1,
         lastUsed: row['last_used'] == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(row['last_used'] as int),
@@ -206,8 +208,8 @@ class AppDatabase._(super.database) extends ShellDatabase {
     _db.execute(
       'INSERT INTO profiles(id, name, driver, path, last_used, host, port, '
       'database_name, username, ssl_mode, search_path, shown_schemas, '
-      'ssh_host, ssh_port, ssh_user, ssh_auth, ssh_key_path) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'ssh_host, ssh_port, ssh_user, ssh_auth, ssh_key_path, read_only) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(id) DO UPDATE SET name = excluded.name, '
       'driver = excluded.driver, path = excluded.path, '
       'last_used = excluded.last_used, host = excluded.host, '
@@ -216,7 +218,8 @@ class AppDatabase._(super.database) extends ShellDatabase {
       'search_path = excluded.search_path, '
       'shown_schemas = excluded.shown_schemas, ssh_host = excluded.ssh_host, '
       'ssh_port = excluded.ssh_port, ssh_user = excluded.ssh_user, '
-      'ssh_auth = excluded.ssh_auth, ssh_key_path = excluded.ssh_key_path',
+      'ssh_auth = excluded.ssh_auth, ssh_key_path = excluded.ssh_key_path, '
+      'read_only = excluded.read_only',
       [
         profile.id,
         profile.name,
@@ -238,6 +241,7 @@ class AppDatabase._(super.database) extends ShellDatabase {
         profile.ssh?.user,
         profile.ssh?.auth.name,
         profile.ssh?.keyPath,
+        if (profile.readOnly) 1 else 0,
       ],
     );
   }

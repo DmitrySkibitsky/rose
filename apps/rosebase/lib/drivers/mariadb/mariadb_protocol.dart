@@ -30,6 +30,9 @@ class const MariaDbTarget({
   /// The name the server's certificate is checked against, when it is not
   /// [host].
   final String? tlsHost,
+
+  /// The session is read-only.
+  final bool readOnly = false,
 }) {
   /// This server, reached at a tunnel's loopback [port].
   MariaDbTarget through(int port) => MariaDbTarget(
@@ -40,6 +43,7 @@ class const MariaDbTarget({
     database: database,
     sslMode: sslMode,
     tlsHost: host,
+    readOnly: readOnly,
   );
 }
 

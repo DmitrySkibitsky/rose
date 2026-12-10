@@ -30,6 +30,9 @@ class const PgTarget({
   /// The SSH server [host] is reached through; null for a direct
   /// connection.
   final SshTarget? ssh,
+
+  /// The session is read-only.
+  final bool readOnly = false,
 }) {
   /// This server, reached at a tunnel's loopback [port].
   PgTarget through(int port) => PgTarget(
@@ -40,6 +43,7 @@ class const PgTarget({
     password: password,
     sslMode: sslMode,
     searchPath: searchPath,
+    readOnly: readOnly,
   );
 
   Endpoint get endpoint => Endpoint(
@@ -115,6 +119,11 @@ Future<void> postgresWorkerMain((SendPort, PgTarget) message) async {
     target = tunnel == null ? requested : requested.through(tunnel.port);
     connection = await _open(target);
     pid = firstText(await connection.execute('SELECT pg_backend_pid()'))!;
+    if (target.readOnly) {
+      await connection.execute(
+        'SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY',
+      );
+    }
     final schema = target.searchPath;
     if (schema != null && schema.isNotEmpty) {
       await connection.execute(

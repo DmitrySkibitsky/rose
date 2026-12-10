@@ -516,5 +516,13 @@
   "structureLostCommit": "変更のコミット中に接続が失われました ({reason})。適用されたかどうかは分かりません。テーブルを読み直したので、意図した内容と比べてください。",
   "structureLostPartly": "{applied, plural, =0{どのステートメントも適用される前に} other{{applied} 個のステートメントが適用された後に}}接続が失われました ({reason})。テーブルを読み直しました。次のステートメントは適用されたかどうか分かりません:",
   "structureNotRun": "次は実行されていません:",
-  "structureAppliedBefore": "{driver} はステートメントごとにコミットします。これより前のものは適用され、テーブルを読み直しました。"
+  "structureAppliedBefore": "{driver} はステートメントごとにコミットします。これより前のものは適用され、テーブルを読み直しました。",
+  "readOnlySource": "読み取り専用",
+  "readOnlySourceHint": "誤って変更しないよう、データベースが変更を拒否します。コンソールから SQL で解除できます。それを防げるのはユーザーの権限だけです。",
+  "readOnlySourceTooltip": "読み取り専用: データベースは変更を拒否します",
+  "readOnlyDetail": "読み取り専用",
+  "readOnlySourceBlocked": "データソースは読み取り専用です。ここでは行の変更やインポートはできません。",
+  "readOnlyStructure": "データソースは読み取り専用です。変更を準備してコンソールで開くことはできますが、ここでは実行できません。",
+  "actionMakeReadOnly": "読み取り専用にする",
+  "actionAllowChanges": "変更を許可"
 }

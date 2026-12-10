@@ -10,7 +10,7 @@ computer, and it connects only to the databases you set up.
 (`~/.local/share/dev.rosebase.rosebase/` on Linux):
 
 - your data sources: name, driver, file path, host, port, database, user name, SSL mode,
-  search path and the schemas you chose to show; for one reached through an SSH tunnel, the SSH
+  search path, whether it is read-only and the schemas you chose to show; for one reached through an SSH tunnel, the SSH
   server's host, port and user name, how you sign in to it and the path of the key file;
 - the host keys of the SSH servers you chose to trust: the server's host name and port and the
   key's type and fingerprint;

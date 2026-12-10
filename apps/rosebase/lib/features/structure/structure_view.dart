@@ -7,6 +7,7 @@ import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
+import '../../state/profiles.dart';
 import '../../state/settings.dart';
 import '../../state/structure_editor.dart';
 import '../../state/workspace.dart';
@@ -473,6 +474,7 @@ class const _PreviewPane({
     final l = context.l10n;
     final editor = ref.read(structureEditorProvider(tab.id).notifier);
     final ready = state.hasChanges && !state.applying;
+    final readOnly = ref.watch(profileReadOnlyProvider(tab.profile.id));
     final fontSize =
         ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1;
     final code = TextStyle(
@@ -541,7 +543,7 @@ class const _PreviewPane({
                         ),
                         const SizedBox(width: 4),
                         FilledButton(
-                          onPressed: ready ? editor.apply : null,
+                          onPressed: ready && !readOnly ? editor.apply : null,
                           child: Text(l.structureExecute),
                         ),
                       ],
@@ -558,6 +560,10 @@ class const _PreviewPane({
           controller: scroll,
           padding: const EdgeInsets.all(Panel.inset + 4),
           children: [
+            if (readOnly) ...[
+              Alert(kind: .info, message: l.readOnlyStructure),
+              const SizedBox(height: Panel.inset),
+            ],
             if (error != null) ...[
               Alert(kind: .error, message: error, code: true),
               const SizedBox(height: Panel.inset),

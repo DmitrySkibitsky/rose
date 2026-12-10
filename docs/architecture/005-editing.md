@@ -341,6 +341,28 @@ console instead; Reset drops the changes.
     then its indexes and triggers written again — as read while neither the table nor a column
     was renamed, otherwise from their fields. It runs in one transaction too.
 
+## Read-only data sources
+
+A data source can be made read-only (`ConnectionProfile.readOnly`): from its menu in the tree, or
+in its dialog for a server. It guards against changing production by accident, and the database
+enforces it, never a check of the SQL's text, which a statement can always slip past:
+
+- **SQLite** opens the file read-only; nothing in the session can change that.
+- **PostgreSQL** sessions start with `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY`,
+  **MariaDB** sessions with `SET SESSION TRANSACTION READ ONLY`. Both refuse rows and
+  definitions alike (INSERT, UPDATE, DELETE, TRUNCATE, CREATE, ALTER, DROP). A console can set
+  the session back to read-write with SQL: this guards against mistakes; against intent, only
+  the database user's rights do.
+- **The interface** turns off what would change the data source and says why: a table's rows
+  cannot be edited or imported (`ReadOnlySource`, a lock in the toolbar), the structure tab
+  prepares changes and opens them in a console but does not execute them, and the tree's
+  menus show rename, new, truncate and drop disabled, marked read-only. The tree shows a lock
+  beside the data source.
+- **Switching** the mode ends the sessions of the tabs open on the data source, which connect
+  again in the new mode on their next query: a session opened writable stays writable
+  (`ConnectionProfile.connectsLike`). The same goes for any change to how a data source connects.
+  An open manual transaction is rolled back with it, as for a [broken connection](#broken-connections).
+
 ## Broken connections
 
 A connection can break while it writes: the server restarts or ends the session, the network or
