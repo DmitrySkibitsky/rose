@@ -14,6 +14,9 @@ Paths under `lib/`, `test/` and `linux/` below are inside `apps/rosebase/`
   `make bench` before and after; both reports go into the pull request.
 - **Painting stays proportional to the viewport.** The grid never iterates rows or columns outside
   the visible range and creates no widget per cell.
+- **The privacy policy stays true.** A change that stores something new on the user's computer
+  or sends anything over the network updates `apps/<app>/PRIVACY.md` in the same pull request
+  ([Privacy policy](docs/architecture/007-diagnostics.md#privacy-policy)).
 - **The grid knows only `TableData`.** Nothing under `lib/grid/` depends on a database driver;
   `lib/core/` imports no Flutter. The design behind these rules is in
   [docs/architecture/](docs/architecture/README.md).

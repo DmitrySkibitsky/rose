@@ -2799,6 +2799,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Row {row}, {column}: {value}'**
   String gridCellSemantics(int row, String column, String value);
+
+  /// Settings category with the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsCategoryPrivacy;
+
+  /// Title of the setting that opens the privacy policy, and of the dialog showing it.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingPrivacyPolicyTitle;
+
+  /// Description of the privacy policy entry; the policy text itself is English only.
+  ///
+  /// In en, this message translates to:
+  /// **'What Rosebase keeps on this computer and what it sends over the network. The policy is in English.'**
+  String get settingPrivacyPolicyDescription;
+
+  /// Comma-separated words that find the privacy policy in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'privacy, policy, data, personal data, telemetry, tracking, statistics, logs, passwords, network, GDPR'**
+  String get settingPrivacyPolicyKeywords;
+
+  /// Button that opens the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get readPrivacyPolicy;
+
+  /// Shown when the bundled privacy policy file cannot be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The policy could not be read from the app\'s files.'**
+  String get privacyPolicyUnreadable;
+
+  /// Shown when a clicked link could not be opened in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'The desktop could not open {url}.'**
+  String cannotOpenLink(String url);
 }
 
 class _AppLocalizationsDelegate

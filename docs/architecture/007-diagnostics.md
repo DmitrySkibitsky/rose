@@ -41,3 +41,22 @@ cannot carry them:
   duration; a name the user chose (a data source, a table) has no way in.
 - **An error is its type and its stack trace**, never its `toString()`. A worker's crash arrives
   as text only, so its record is a `RemoteError` with the worker's stack.
+
+## Privacy policy
+
+Each app's policy is a file of its own, `apps/<app>/PRIVACY.md`, in English: what the app keeps
+on the computer, what it sends over the network, where to and for how long. The app bundles the
+same file as an asset and shows it from the settings (category Privacy), so it reads without a
+network and cannot drift from the repository's.
+
+- **One language.** The policy is the text one can hold the app to; translations would be
+  thirteen versions of it to keep exact. The interface around it is translated.
+- **Markdown it can show.** `MarkdownView` in `rose_ui` shows headings, paragraphs, bullets,
+  bold, code and links, and `parseMarkdown` refuses anything else, so a policy that uses a table
+  fails its test instead of showing the markup.
+- **Links open in the browser** through `openLink` in `rose_shell` (`url_launcher`), which takes
+  web addresses only: a document the app shows must not start a program or open a file. A link
+  the desktop does not open is told in the dialog, where a snack bar would sit under its barrier.
+- **Kept true by tests.** `privacy_policy_test.dart` lists the tables of the app's database: a new
+  one fails it until the policy says what it holds. A change that sends something over the network
+  updates the policy in the same pull request ([CONTRIBUTING.md](../../CONTRIBUTING.md)).

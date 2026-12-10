@@ -445,5 +445,12 @@
   "hintEmptyString": "stringa vuota",
   "structureSearchHint": "Cerca nella struttura",
   "gridSemanticsLabel": "Righe: {rows}, colonne: {columns}",
-  "gridCellSemantics": "Riga {row}, {column}: {value}"
+  "gridCellSemantics": "Riga {row}, {column}: {value}",
+  "settingsCategoryPrivacy": "Privacy",
+  "settingPrivacyPolicyTitle": "Informativa sulla privacy",
+  "settingPrivacyPolicyDescription": "Cosa conserva Rosebase su questo computer e cosa invia in rete. L'informativa è in inglese.",
+  "settingPrivacyPolicyKeywords": "privacy, riservatezza, informativa, dati, dati personali, telemetria, tracciamento, statistiche, log, password, rete, GDPR",
+  "readPrivacyPolicy": "Leggi",
+  "privacyPolicyUnreadable": "Impossibile leggere l'informativa dai file dell'app.",
+  "cannotOpenLink": "Il desktop non è riuscito ad aprire {url}."
 }

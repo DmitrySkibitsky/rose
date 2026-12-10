@@ -445,5 +445,12 @@
   "hintEmptyString": "пустая строка",
   "structureSearchHint": "Поиск по структуре",
   "gridSemanticsLabel": "Строк: {rows}, столбцов: {columns}",
-  "gridCellSemantics": "Строка {row}, {column}: {value}"
+  "gridCellSemantics": "Строка {row}, {column}: {value}",
+  "settingsCategoryPrivacy": "Конфиденциальность",
+  "settingPrivacyPolicyTitle": "Политика конфиденциальности",
+  "settingPrivacyPolicyDescription": "Что Rosebase хранит на этом компьютере и что отправляет по сети. Политика на английском.",
+  "settingPrivacyPolicyKeywords": "конфиденциальность, приватность, политика, данные, персональные данные, телеметрия, слежка, статистика, логи, пароли, сеть",
+  "readPrivacyPolicy": "Прочитать",
+  "privacyPolicyUnreadable": "Не удалось прочитать политику из файлов приложения.",
+  "cannotOpenLink": "Рабочий стол не смог открыть {url}."
 }

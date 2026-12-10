@@ -445,5 +445,12 @@
   "hintEmptyString": "chaîne vide",
   "structureSearchHint": "Rechercher dans la structure",
   "gridSemanticsLabel": "Lignes : {rows}, colonnes : {columns}",
-  "gridCellSemantics": "Ligne {row}, {column} : {value}"
+  "gridCellSemantics": "Ligne {row}, {column} : {value}",
+  "settingsCategoryPrivacy": "Confidentialité",
+  "settingPrivacyPolicyTitle": "Politique de confidentialité",
+  "settingPrivacyPolicyDescription": "Ce que Rosebase conserve sur cet ordinateur et ce qu'il envoie sur le réseau. La politique est en anglais.",
+  "settingPrivacyPolicyKeywords": "confidentialité, vie privée, politique, données, données personnelles, télémétrie, suivi, statistiques, journaux, mots de passe, réseau, RGPD",
+  "readPrivacyPolicy": "Lire",
+  "privacyPolicyUnreadable": "La politique n'a pas pu être lue dans les fichiers de l'application.",
+  "cannotOpenLink": "Le bureau n'a pas pu ouvrir {url}."
 }

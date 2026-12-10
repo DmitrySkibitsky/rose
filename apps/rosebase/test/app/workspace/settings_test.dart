@@ -18,6 +18,7 @@ import 'package:rosebase/l10n/l10n.dart';
 import 'package:rosebase/main.dart' show RosebaseApp;
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/keymap.dart';
+import 'package:rosebase/state/privacy_policy.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/state/workspace.dart';
@@ -268,6 +269,66 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Theme'), findsNothing);
       expect(find.text('Page size'), findsOneWidget);
+    });
+
+    Future<void> openPrivacyPolicy(
+      WidgetTester tester,
+      ProviderContainer container,
+    ) async {
+      // The bundle is read for real, which the test's fake time does not
+      // wait for.
+      await tester.runAsync(() => container.read(privacyPolicyProvider.future));
+      await openSettings(tester);
+      await tester.tap(find.text('Privacy'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read'));
+      await tester.pumpAndSettle();
+    }
+
+    testDesktop('the privacy category shows the policy the repository has', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      await openPrivacyPolicy(tester, container);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('What is sent over the network'), findsOneWidget);
+      // The setting's title and the dialog's; the file's own heading is
+      // left out.
+      expect(find.text('Privacy policy'), findsNWidgets(2));
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testDesktop('a link of the policy opens in the browser, or says it did '
+        'not', (tester) async {
+      final opened = <Uri>[];
+      var works = true;
+      final container = await pumpApp(
+        tester,
+        overrides: [
+          linkOpenerProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return works;
+          }),
+        ],
+      );
+      await openPrivacyPolicy(tester, container);
+      const issues = 'https://github.com/DmitrySkibitsky/rose/issues';
+      // At the end of the policy, below what the dialog shows at first.
+      await tester.ensureVisible(
+        find.textContaining(issues, findRichText: true),
+      );
+      await tester.pumpAndSettle();
+      await tester.tapOnText(find.textRange.ofSubstring(issues));
+      await tester.pumpAndSettle();
+      expect(opened, [Uri.parse(issues)]);
+      expect(find.byType(Alert), findsNothing);
+
+      works = false;
+      await tester.tapOnText(find.textRange.ofSubstring(issues));
+      await tester.pumpAndSettle();
+      expect(find.text('The desktop could not open $issues.'), findsOneWidget);
     });
 
     testDesktop('a search keeps the categories and settings that match', (

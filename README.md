@@ -59,6 +59,7 @@ the flake provides Rosebase as a package and an overlay:
 ## Documentation
 
 - Rosebase's road to 1.0: [docs/roadmap.md](docs/roadmap.md)
+- Rosebase's privacy policy: [apps/rosebase/PRIVACY.md](apps/rosebase/PRIVACY.md)
 - Architecture: [docs/architecture/](docs/architecture/README.md)
 - Development, commands, benchmark and releases: [docs/development.md](docs/development.md)
 - Rules for changes and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)

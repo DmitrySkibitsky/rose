@@ -445,5 +445,12 @@
   "hintEmptyString": "cadena vacía",
   "structureSearchHint": "Buscar en la estructura",
   "gridSemanticsLabel": "Filas: {rows}, columnas: {columns}",
-  "gridCellSemantics": "Fila {row}, {column}: {value}"
+  "gridCellSemantics": "Fila {row}, {column}: {value}",
+  "settingsCategoryPrivacy": "Privacidad",
+  "settingPrivacyPolicyTitle": "Política de privacidad",
+  "settingPrivacyPolicyDescription": "Qué guarda Rosebase en este equipo y qué envía por la red. La política está en inglés.",
+  "settingPrivacyPolicyKeywords": "privacidad, política, datos, datos personales, telemetría, rastreo, estadísticas, registros, contraseñas, red, RGPD",
+  "readPrivacyPolicy": "Leer",
+  "privacyPolicyUnreadable": "No se pudo leer la política de los archivos de la aplicación.",
+  "cannotOpenLink": "El escritorio no pudo abrir {url}."
 }

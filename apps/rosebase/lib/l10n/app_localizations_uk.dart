@@ -1599,4 +1599,30 @@ class AppLocalizationsUk extends AppLocalizations {
   String gridCellSemantics(int row, String column, String value) {
     return 'Рядок $row, $column: $value';
   }
+
+  @override
+  String get settingsCategoryPrivacy => 'Конфіденційність';
+
+  @override
+  String get settingPrivacyPolicyTitle => 'Політика конфіденційності';
+
+  @override
+  String get settingPrivacyPolicyDescription =>
+      'Що Rosebase зберігає на цьому комп\'ютері і що надсилає мережею. Політика англійською.';
+
+  @override
+  String get settingPrivacyPolicyKeywords =>
+      'конфіденційність, приватність, політика, дані, персональні дані, телеметрія, стеження, статистика, логи, паролі, мережа';
+
+  @override
+  String get readPrivacyPolicy => 'Прочитати';
+
+  @override
+  String get privacyPolicyUnreadable =>
+      'Не вдалося прочитати політику з файлів застосунку.';
+
+  @override
+  String cannotOpenLink(String url) {
+    return 'Робочий стіл не зміг відкрити $url.';
+  }
 }

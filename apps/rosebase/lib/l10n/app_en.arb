@@ -1410,5 +1410,38 @@
         "type": "String"
       }
     }
+  },
+  "settingsCategoryPrivacy": "Privacy",
+  "@settingsCategoryPrivacy": {
+    "description": "Settings category with the privacy policy."
+  },
+  "settingPrivacyPolicyTitle": "Privacy policy",
+  "@settingPrivacyPolicyTitle": {
+    "description": "Title of the setting that opens the privacy policy, and of the dialog showing it."
+  },
+  "settingPrivacyPolicyDescription": "What Rosebase keeps on this computer and what it sends over the network. The policy is in English.",
+  "@settingPrivacyPolicyDescription": {
+    "description": "Description of the privacy policy entry; the policy text itself is English only."
+  },
+  "settingPrivacyPolicyKeywords": "privacy, policy, data, personal data, telemetry, tracking, statistics, logs, passwords, network, GDPR",
+  "@settingPrivacyPolicyKeywords": {
+    "description": "Comma-separated words that find the privacy policy in the settings search."
+  },
+  "readPrivacyPolicy": "Read",
+  "@readPrivacyPolicy": {
+    "description": "Button that opens the privacy policy."
+  },
+  "privacyPolicyUnreadable": "The policy could not be read from the app's files.",
+  "@privacyPolicyUnreadable": {
+    "description": "Shown when the bundled privacy policy file cannot be loaded."
+  },
+  "cannotOpenLink": "The desktop could not open {url}.",
+  "@cannotOpenLink": {
+    "description": "Shown when a clicked link could not be opened in the browser.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
   }
 }

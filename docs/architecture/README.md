@@ -11,7 +11,7 @@ decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Paths under `lib/`, `
 - [Editing data](005-editing.md): Editing data, Editing structure
 - [App family](006-app-family.md): Repository, Packages, What an app adds, Commands, settings and
   storage across packages, Migration
-- [Diagnostics](007-diagnostics.md): Logs
+- [Diagnostics](007-diagnostics.md): Logs, Privacy policy
 
 ## UI/UX reference: DataGrip
 

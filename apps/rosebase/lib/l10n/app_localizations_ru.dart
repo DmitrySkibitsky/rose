@@ -1601,4 +1601,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String gridCellSemantics(int row, String column, String value) {
     return 'Строка $row, $column: $value';
   }
+
+  @override
+  String get settingsCategoryPrivacy => 'Конфиденциальность';
+
+  @override
+  String get settingPrivacyPolicyTitle => 'Политика конфиденциальности';
+
+  @override
+  String get settingPrivacyPolicyDescription =>
+      'Что Rosebase хранит на этом компьютере и что отправляет по сети. Политика на английском.';
+
+  @override
+  String get settingPrivacyPolicyKeywords =>
+      'конфиденциальность, приватность, политика, данные, персональные данные, телеметрия, слежка, статистика, логи, пароли, сеть';
+
+  @override
+  String get readPrivacyPolicy => 'Прочитать';
+
+  @override
+  String get privacyPolicyUnreadable =>
+      'Не удалось прочитать политику из файлов приложения.';
+
+  @override
+  String cannotOpenLink(String url) {
+    return 'Рабочий стол не смог открыть $url.';
+  }
 }

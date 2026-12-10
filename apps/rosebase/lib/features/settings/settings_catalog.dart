@@ -9,6 +9,7 @@ import '../../state/settings.dart';
 import '../query/result_panel.dart';
 import 'font_choice.dart';
 import 'keymap_settings.dart';
+import 'privacy_policy.dart';
 
 /// The groups the settings page lists on its left.
 enum SettingsCategory(final IconData icon) {
@@ -16,7 +17,8 @@ enum SettingsCategory(final IconData icon) {
   tabs(Icons.tab_outlined),
   dataViews(Icons.grid_on_outlined),
   editor(Icons.code),
-  keymap(Icons.keyboard_outlined);
+  keymap(Icons.keyboard_outlined),
+  privacy(Icons.privacy_tip_outlined);
 
   String label(AppLocalizations l) => switch (this) {
     appearance => l.settingsCategoryAppearance,
@@ -24,6 +26,7 @@ enum SettingsCategory(final IconData icon) {
     dataViews => l.settingsCategoryDataViews,
     editor => l.settingsCategoryEditor,
     keymap => l.settingsCategoryKeymap,
+    privacy => l.settingsCategoryPrivacy,
   };
 }
 
@@ -416,6 +419,14 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
         ),
       ),
     ),
+  SettingEntry(
+    category: .privacy,
+    title: l.settingPrivacyPolicyTitle,
+    description: l.settingPrivacyPolicyDescription,
+    options: const [],
+    keywords: _words(l.settingPrivacyPolicyKeywords),
+    control: (_) => const ReadPrivacyPolicyButton(),
+  ),
 ];
 
 /// A [FontChoice] that names the family the system's stands for.
