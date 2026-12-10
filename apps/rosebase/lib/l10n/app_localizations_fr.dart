@@ -1856,4 +1856,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver valide chaque instruction : celles d’avant ont pris effet, et la table a été relue.';
   }
+
+  @override
+  String get readOnlySource => 'Lecture seule';
+
+  @override
+  String get readOnlySourceHint =>
+      'La base refuse les modifications, pour que rien ne soit changé par accident. Une console peut le désactiver en SQL ; seuls les droits de l’utilisateur l’en empêchent.';
+
+  @override
+  String get readOnlySourceTooltip =>
+      'Lecture seule : la base refuse les modifications';
+
+  @override
+  String get readOnlyDetail => 'lecture seule';
+
+  @override
+  String get readOnlySourceBlocked =>
+      'La source de données est en lecture seule : ses lignes ne peuvent pas être modifiées ni importées ici.';
+
+  @override
+  String get readOnlyStructure =>
+      'La source de données est en lecture seule : les modifications peuvent être préparées et ouvertes dans une console, mais pas exécutées ici.';
+
+  @override
+  String get actionMakeReadOnly => 'Passer en lecture seule';
+
+  @override
+  String get actionAllowChanges => 'Autoriser les modifications';
 }

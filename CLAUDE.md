@@ -95,6 +95,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Result sets are columnar typed arrays (`lib/core/`). Chunks cross isolates through
   `encodeChunk`/`decodeChunk` (`TransferableTypedData`); never send a `ColumnarTable` through a
   port directly, the receiving UI isolate would copy every list and string.
+- A read-only data source is enforced by the database (a read-only file or session), never by
+  checking SQL text; the interface only turns writes off and says why
+  (`docs/architecture/005-editing.md#read-only-data-sources`).
 - A lost connection is a `ConnectionLost` from the driver, and `DatabaseConnection.lost` between
   queries. A write that meets one says what became of it, by where it came, and never connects
   again in the middle of a transaction (`docs/architecture/005-editing.md#broken-connections`).

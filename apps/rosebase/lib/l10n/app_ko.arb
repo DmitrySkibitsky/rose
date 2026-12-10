@@ -516,5 +516,13 @@
   "structureLostCommit": "변경 사항을 커밋하는 중에 연결이 끊어졌습니다 ({reason}). 적용되었는지 알 수 없습니다. 테이블을 다시 읽었으니 의도한 내용과 비교해 보세요.",
   "structureLostPartly": "{applied, plural, =0{어떤 문도 적용되기 전에} other{문 {applied}개가 적용된 후}} 연결이 끊어졌습니다 ({reason}). 테이블을 다시 읽었습니다. 다음 문은 적용되었는지 알 수 없습니다:",
   "structureNotRun": "다음은 실행되지 않았습니다:",
-  "structureAppliedBefore": "{driver}는 문마다 커밋합니다. 이전 문들은 적용되었고 테이블을 다시 읽었습니다."
+  "structureAppliedBefore": "{driver}는 문마다 커밋합니다. 이전 문들은 적용되었고 테이블을 다시 읽었습니다.",
+  "readOnlySource": "읽기 전용",
+  "readOnlySourceHint": "실수로 바뀌지 않도록 데이터베이스가 변경을 거부합니다. 콘솔에서 SQL로 해제할 수 있으며, 이를 막는 것은 사용자 권한뿐입니다.",
+  "readOnlySourceTooltip": "읽기 전용: 데이터베이스가 변경을 거부합니다",
+  "readOnlyDetail": "읽기 전용",
+  "readOnlySourceBlocked": "데이터 소스가 읽기 전용입니다. 여기서는 행을 변경하거나 가져올 수 없습니다.",
+  "readOnlyStructure": "데이터 소스가 읽기 전용입니다. 변경 사항을 준비해 콘솔에서 열 수는 있지만 여기서 실행할 수는 없습니다.",
+  "actionMakeReadOnly": "읽기 전용으로 설정",
+  "actionAllowChanges": "변경 허용"
 }

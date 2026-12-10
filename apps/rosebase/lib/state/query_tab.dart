@@ -217,6 +217,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   @override
   QueryTabState build() {
     ref.keepWhileTabOpen(tabId);
+    ref.listen(profilesProvider, (_, profiles) => _follow(profiles));
     ref.onDispose(() {
       unawaited(_subscription?.cancel());
       unawaited(_connection?.close());
@@ -286,6 +287,21 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         state = state.copyWith(opening: false, openError: () => e.message);
       }
     }
+  }
+
+  /// Follows a change of the tab's data source. One that changes how it
+  /// connects, such as making it read-only, ends the tab's session: the
+  /// next query connects in the new way.
+  void _follow(List<ConnectionProfile> profiles) {
+    final current = state.profile;
+    if (current == null) return;
+    final now = profiles.where((p) => p.id == current.id).firstOrNull;
+    if (now == null || now == current) return;
+    state = state.copyWith(profile: now);
+    final connection = _connection;
+    if (connection == null || now.connectsLike(current)) return;
+    _lose(connection, const ConnectionLost('the data source was changed'));
+    unawaited(connection.close());
   }
 
   /// [connection], the tab's, broke: the tab is no longer connected, and

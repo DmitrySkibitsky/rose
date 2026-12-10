@@ -1786,4 +1786,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver는 문마다 커밋합니다. 이전 문들은 적용되었고 테이블을 다시 읽었습니다.';
   }
+
+  @override
+  String get readOnlySource => '읽기 전용';
+
+  @override
+  String get readOnlySourceHint =>
+      '실수로 바뀌지 않도록 데이터베이스가 변경을 거부합니다. 콘솔에서 SQL로 해제할 수 있으며, 이를 막는 것은 사용자 권한뿐입니다.';
+
+  @override
+  String get readOnlySourceTooltip => '읽기 전용: 데이터베이스가 변경을 거부합니다';
+
+  @override
+  String get readOnlyDetail => '읽기 전용';
+
+  @override
+  String get readOnlySourceBlocked =>
+      '데이터 소스가 읽기 전용입니다. 여기서는 행을 변경하거나 가져올 수 없습니다.';
+
+  @override
+  String get readOnlyStructure =>
+      '데이터 소스가 읽기 전용입니다. 변경 사항을 준비해 콘솔에서 열 수는 있지만 여기서 실행할 수는 없습니다.';
+
+  @override
+  String get actionMakeReadOnly => '읽기 전용으로 설정';
+
+  @override
+  String get actionAllowChanges => '변경 허용';
 }

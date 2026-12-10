@@ -106,6 +106,7 @@ class const RowsToolbar({
 
   static String _blocked(AppLocalizations l, EditingBlocked blocked) =>
       switch (blocked) {
+        ReadOnlySource() => l.readOnlySourceBlocked,
         DefinitionLoading() => l.blockedDefinitionLoading,
         DefinitionUnreadable(:final error) => l.blockedDefinitionUnreadable(
           '$error',
@@ -597,7 +598,9 @@ class const _EditStatus(final TableEditorState state) extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Icon(
-                Icons.edit_off_outlined,
+                blocked is ReadOnlySource
+                    ? Icons.lock_outline
+                    : Icons.edit_off_outlined,
                 size: 18,
                 color: colors.outline,
               ),

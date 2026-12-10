@@ -516,5 +516,13 @@
   "structureLostCommit": "Die Verbindung ging während der Bestätigung verloren ({reason}): Die Änderungen sind vielleicht angewendet, vielleicht nicht. Die Tabelle wurde neu gelesen; vergleichen Sie sie mit dem, was Sie wollten.",
   "structureLostPartly": "Die Verbindung ist verloren gegangen ({reason}), {applied, plural, =0{bevor eine Anweisung wirksam wurde} =1{nachdem 1 Anweisung wirksam wurde} other{nachdem {applied} Anweisungen wirksam wurden}}; die Tabelle wurde neu gelesen. Diese Anweisung wurde vielleicht angewendet, vielleicht nicht:",
   "structureNotRun": "Diese wurden nicht ausgeführt:",
-  "structureAppliedBefore": "{driver} bestätigt jede Anweisung einzeln: Die vorherigen wurden wirksam, und die Tabelle wurde neu gelesen."
+  "structureAppliedBefore": "{driver} bestätigt jede Anweisung einzeln: Die vorherigen wurden wirksam, und die Tabelle wurde neu gelesen.",
+  "readOnlySource": "Schreibgeschützt",
+  "readOnlySourceHint": "Die Datenbank lehnt Änderungen ab, damit nichts versehentlich geändert wird. Eine Konsole kann das per SQL abschalten; das verhindern nur die Rechte des Benutzers.",
+  "readOnlySourceTooltip": "Schreibgeschützt: Die Datenbank lehnt Änderungen ab",
+  "readOnlyDetail": "schreibgeschützt",
+  "readOnlySourceBlocked": "Die Datenquelle ist schreibgeschützt: Ihre Zeilen können hier weder geändert noch importiert werden.",
+  "readOnlyStructure": "Die Datenquelle ist schreibgeschützt: Die Änderungen können vorbereitet und in einer Konsole geöffnet, aber hier nicht ausgeführt werden.",
+  "actionMakeReadOnly": "Schreibschutz aktivieren",
+  "actionAllowChanges": "Änderungen erlauben"
 }

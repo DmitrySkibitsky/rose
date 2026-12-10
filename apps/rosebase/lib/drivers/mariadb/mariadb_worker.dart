@@ -41,6 +41,7 @@ Future<void> mariaDbWorkerMain((SendPort, MariaDbTarget) message) async {
     target = tunnel == null ? requested : requested.through(tunnel.port);
     session = await MariaDbSession.connect(target);
     await session.run('SET SESSION net_write_timeout = $_writeTimeout');
+    if (target.readOnly) await session.run('SET SESSION TRANSACTION READ ONLY');
   } on SqlException catch (e) {
     await tunnel?.close();
     replies.send(OpenFailedReply(e));

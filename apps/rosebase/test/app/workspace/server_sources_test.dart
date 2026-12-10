@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/ssh/ssh_tunnel.dart';
+import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/explorer/host_key_dialog.dart';
 import 'package:rosebase/state/host_keys.dart';
 import 'package:rose_ui/rose_ui.dart';
@@ -229,6 +231,76 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(shown), findsNothing);
       expect(db.hostKey('bastion', 22), isNull);
+    });
+  });
+
+  group('read-only data sources', () {
+    Finder inTree(String label) => find.descendant(
+      of: find.byType(ExplorerPanel),
+      matching: find.text(label),
+    );
+
+    ChoiceRow row(WidgetTester tester, String label) =>
+        tester.widget<ChoiceRow>(find.widgetWithText(ChoiceRow, label));
+
+    testDesktop('a server source is made read-only in its dialog', (
+      tester,
+    ) async {
+      await pumpApp(tester, database: null);
+      await tester.tap(find.byTooltip('Add a data source'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('MariaDB…'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'User'), 'reader');
+      await tester.tap(find.text('Read-only'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(db.profiles().single.readOnly, isTrue);
+      expect(
+        find.byTooltip('Read-only: the database refuses changes'),
+        findsOneWidget,
+      );
+    });
+
+    testDesktop('a source made read-only from its menu locks what would '
+        'change it', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(inTree('shop.sqlite'), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Allow changes'), findsNothing);
+      await tester.tap(find.text('Make read-only'));
+      await tester.pumpAndSettle();
+      expect(db.profiles().single.readOnly, isTrue);
+      expect(
+        find.byTooltip('Read-only: the database refuses changes'),
+        findsOneWidget,
+      );
+
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(inTree('people'), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      for (final label in ['Rename…', 'Truncate…', 'Drop…']) {
+        expect(row(tester, label).enabled, isFalse, reason: label);
+        expect(row(tester, label).detail, 'read-only', reason: label);
+      }
+      expect(row(tester, 'Open data').enabled, isTrue);
+      expect(row(tester, 'Modify Table…').enabled, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      await tester.tap(inTree('shop.sqlite'), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Allow changes'));
+      await tester.pumpAndSettle();
+      expect(db.profiles().single.readOnly, isFalse);
+      expect(
+        find.byTooltip('Read-only: the database refuses changes'),
+        findsNothing,
+      );
     });
   });
 

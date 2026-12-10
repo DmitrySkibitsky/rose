@@ -162,8 +162,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   Future<void> _profileMenu(Offset at, ConnectionProfile profile) async {
     final choice = await _showMenu(at, [
       for (final action in _ProfileAction.values)
-        if (action != _ProfileAction.edit || profile.driver.isServer)
-          _choice(action),
+        if (action.shownFor(profile)) _choice(action),
     ]);
     if (!mounted) return;
     switch (choice) {
@@ -184,6 +183,15 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         if (name != null) {
           ref.read(profilesProvider.notifier).rename(profile.id, name);
         }
+      case _ProfileAction.makeReadOnly || _ProfileAction.allowChanges:
+        ref
+            .read(profilesProvider.notifier)
+            .setReadOnly(
+              profile.id,
+              readOnly: choice == _ProfileAction.makeReadOnly,
+            );
+        // The tree reads again in the new mode.
+        ref.invalidate(schemaConnectionProvider(profile.id));
       case _ProfileAction.remove:
         await _removeProfile(profile);
     }
@@ -253,18 +261,20 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     SchemaObject object,
   ) async {
     final isTable = object.kind == .table;
+    final locked = _readOnly(profile);
     final choice = await _showMenu<_ObjectMenuAction>(at, [
-      if (isTable) _newSubmenu(),
+      if (isTable) _newSubmenu(locked: locked),
       _choice(_ObjectAction.data),
       if (isTable) ...[
         _choice(_ObjectAction.modify),
-        _choice(_ObjectAction.rename),
+        _choice(_ObjectAction.rename, locked: locked),
       ],
       _choice(_ObjectAction.console),
       _copySubmenu(_CopyAction.values, startsGroup: true),
       _choice(_ObjectAction.refresh),
-      if (isTable) _choice(_ObjectAction.truncate, startsGroup: true),
-      _choice(_ObjectAction.drop, startsGroup: !isTable),
+      if (isTable)
+        _choice(_ObjectAction.truncate, startsGroup: true, locked: locked),
+      _choice(_ObjectAction.drop, startsGroup: !isTable, locked: locked),
     ]);
     if (!mounted) return;
     void request(StructureRequest request) => _goTo(
@@ -331,11 +341,11 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     table,
     (kind: .column, name: column),
     [
-      _newSubmenu(),
+      _newSubmenu(locked: _readOnly(profile)),
       _choice(_ItemAction.modifyColumn),
-      _choice(_ItemAction.rename),
+      _choice(_ItemAction.rename, locked: _readOnly(profile)),
       _copySubmenu(const [_CopyAction.name, _CopyAction.qualifiedName]),
-      _choice(_ItemAction.drop, startsGroup: true),
+      _choice(_ItemAction.drop, startsGroup: true, locked: _readOnly(profile)),
     ],
   );
 
@@ -351,9 +361,15 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     (kind: .tableIndex, name: index.name),
     [
       _choice(_ItemAction.modifyIndex),
-      if (!index.automatic) _choice(_ItemAction.rename),
+      if (!index.automatic)
+        _choice(_ItemAction.rename, locked: _readOnly(profile)),
       _choice(_ItemAction.copyName),
-      if (!index.automatic) _choice(_ItemAction.drop, startsGroup: true),
+      if (!index.automatic)
+        _choice(
+          _ItemAction.drop,
+          startsGroup: true,
+          locked: _readOnly(profile),
+        ),
     ],
   );
 
@@ -426,25 +442,34 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     return choice?.value;
   }
 
+  /// An item of a menu; [locked] when it would change a read-only data
+  /// source, which it then says.
   Choice<T> _choice<T extends _MenuAction>(
     T action, {
     bool startsGroup = false,
+    bool locked = false,
   }) => Choice(
     action,
     action.label(context.l10n),
     leading: _menuIcon(action.icon),
     alsoMatches: action.label(englishStrings),
     startsGroup: startsGroup,
+    enabled: !locked,
+    detail: locked ? context.l10n.readOnlyDetail : null,
   );
 
-  Choice<_NewItemAction> _newSubmenu() => Choice.submenu(
+  Choice<_NewItemAction> _newSubmenu({required bool locked}) => Choice.submenu(
     context.l10n.actionNew,
     leading: _menuIcon(Icons.add),
     alsoMatches: englishStrings.actionNew,
     children: [
-      for (final kind in StructureKind.values) _choice(_NewItemAction(kind)),
+      for (final kind in StructureKind.values)
+        _choice(_NewItemAction(kind), locked: locked),
     ],
   );
+
+  bool _readOnly(ConnectionProfile profile) =>
+      ref.read(profileReadOnlyProvider(profile.id));
 
   Choice<_CopyAction> _copySubmenu(
     List<_CopyAction> actions, {
@@ -614,6 +639,22 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       _ => null,
     };
     final visible = choices == null ? null : profile.visibleSchemas(choices);
+    final count = choices == null || choices.isEmpty
+        ? null
+        : _SchemaCount(
+            profile: profile,
+            shown: visible!.length,
+            choices: choices,
+          );
+    final lock = profile.readOnly
+        ? Tooltip(
+            message: context.l10n.readOnlySourceTooltip,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: _menuIcon(Icons.lock_outline),
+            ),
+          )
+        : null;
     rows.add(
       TreeNode(
         level: 0,
@@ -622,13 +663,13 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             ? Icons.dns_outlined
             : Icons.storage_outlined,
         label: profile.name,
-        trailing: choices == null || choices.isEmpty
-            ? null
-            : _SchemaCount(
-                profile: profile,
-                shown: visible!.length,
-                choices: choices,
-              ),
+        trailing: switch ((lock, count)) {
+          (final lock?, final count?) => Row(
+            mainAxisSize: .min,
+            children: [lock, count],
+          ),
+          (final lock, final count) => lock ?? count,
+        },
         detail: profile.description,
         nodeKey: key,
         onToggle: () => _toggle(key),
@@ -927,6 +968,8 @@ enum _ProfileAction() implements _MenuAction {
   refresh,
   edit,
   rename,
+  makeReadOnly,
+  allowChanges,
   remove;
 
   @override
@@ -935,6 +978,8 @@ enum _ProfileAction() implements _MenuAction {
     refresh => l.actionRefresh,
     edit => l.actionEdit,
     rename => l.actionRename,
+    makeReadOnly => l.actionMakeReadOnly,
+    allowChanges => l.actionAllowChanges,
     remove => l.actionRemove,
   };
 
@@ -944,7 +989,17 @@ enum _ProfileAction() implements _MenuAction {
     refresh => Icons.refresh,
     edit => Icons.tune,
     rename => Icons.drive_file_rename_outline,
+    makeReadOnly => Icons.lock_outline,
+    allowChanges => Icons.lock_open_outlined,
     remove => Icons.delete_outline,
+  };
+
+  /// Whether the menu of [profile] lists it.
+  bool shownFor(ConnectionProfile profile) => switch (this) {
+    edit => profile.driver.isServer,
+    makeReadOnly => !profile.readOnly,
+    allowChanges => profile.readOnly,
+    console || refresh || rename || remove => true,
   };
 }
 

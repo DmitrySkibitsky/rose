@@ -516,5 +516,13 @@
   "structureLostCommit": "Değişiklikler işlenirken bağlantı koptu ({reason}): uygulanmış da olabilirler, uygulanmamış da. Tablo yeniden okundu; amaçladığınızla karşılaştırın.",
   "structureLostPartly": "Bağlantı koptu ({reason}), {applied, plural, =0{hiçbir deyim etkili olmadan önce} other{{applied} deyim etkili olduktan sonra}}; tablo yeniden okundu. Bu deyim uygulanmış da olabilir, uygulanmamış da:",
   "structureNotRun": "Bunlar çalıştırılmadı:",
-  "structureAppliedBefore": "{driver} her deyimi ayrı işler: öncekiler etkili oldu ve tablo yeniden okundu."
+  "structureAppliedBefore": "{driver} her deyimi ayrı işler: öncekiler etkili oldu ve tablo yeniden okundu.",
+  "readOnlySource": "Salt okunur",
+  "readOnlySourceHint": "Hiçbir şey yanlışlıkla değişmesin diye veritabanı değişiklikleri reddeder. Bir konsol bunu SQL ile kapatabilir; bunu yalnızca kullanıcının yetkileri engeller.",
+  "readOnlySourceTooltip": "Salt okunur: veritabanı değişiklikleri reddeder",
+  "readOnlyDetail": "salt okunur",
+  "readOnlySourceBlocked": "Veri kaynağı salt okunur: satırları burada değiştirilemez veya içe aktarılamaz.",
+  "readOnlyStructure": "Veri kaynağı salt okunur: değişiklikler hazırlanıp bir konsolda açılabilir, ancak burada çalıştırılamaz.",
+  "actionMakeReadOnly": "Salt okunur yap",
+  "actionAllowChanges": "Değişikliklere izin ver"
 }

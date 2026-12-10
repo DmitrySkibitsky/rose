@@ -516,5 +516,13 @@
   "structureLostCommit": "La connexion a été perdue pendant la validation des modifications ({reason}) : elles sont peut-être appliquées, peut-être pas. La table a été relue ; comparez-la avec ce que vous vouliez.",
   "structureLostPartly": "La connexion a été perdue ({reason}) {applied, plural, =0{avant qu’aucune instruction ne prenne effet} =1{après qu’1 instruction a pris effet} other{après que {applied} instructions ont pris effet}} ; la table a été relue. Cette instruction a peut-être été appliquée, peut-être pas :",
   "structureNotRun": "Celles-ci n’ont pas été exécutées :",
-  "structureAppliedBefore": "{driver} valide chaque instruction : celles d’avant ont pris effet, et la table a été relue."
+  "structureAppliedBefore": "{driver} valide chaque instruction : celles d’avant ont pris effet, et la table a été relue.",
+  "readOnlySource": "Lecture seule",
+  "readOnlySourceHint": "La base refuse les modifications, pour que rien ne soit changé par accident. Une console peut le désactiver en SQL ; seuls les droits de l’utilisateur l’en empêchent.",
+  "readOnlySourceTooltip": "Lecture seule : la base refuse les modifications",
+  "readOnlyDetail": "lecture seule",
+  "readOnlySourceBlocked": "La source de données est en lecture seule : ses lignes ne peuvent pas être modifiées ni importées ici.",
+  "readOnlyStructure": "La source de données est en lecture seule : les modifications peuvent être préparées et ouvertes dans une console, mais pas exécutées ici.",
+  "actionMakeReadOnly": "Passer en lecture seule",
+  "actionAllowChanges": "Autoriser les modifications"
 }

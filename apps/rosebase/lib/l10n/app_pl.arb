@@ -516,5 +516,13 @@
   "structureLostCommit": "Połączenie zostało utracone podczas zatwierdzania zmian ({reason}): mogły zostać zastosowane albo nie. Tabela została odczytana ponownie; porównaj ją z zamierzoną.",
   "structureLostPartly": "Połączenie zostało utracone ({reason}) {applied, plural, =0{zanim zadziałała jakakolwiek instrukcja} =1{po zastosowaniu 1 instrukcji} other{po zastosowaniu {applied} instrukcji}}; tabela została odczytana ponownie. Ta instrukcja mogła zostać zastosowana albo nie:",
   "structureNotRun": "Te nie zostały wykonane:",
-  "structureAppliedBefore": "{driver} zatwierdza każdą instrukcję osobno: wcześniejsze zadziałały, a tabela została odczytana ponownie."
+  "structureAppliedBefore": "{driver} zatwierdza każdą instrukcję osobno: wcześniejsze zadziałały, a tabela została odczytana ponownie.",
+  "readOnlySource": "Tylko do odczytu",
+  "readOnlySourceHint": "Baza odrzuca zmiany, by nic nie zmieniło się przypadkiem. Konsola może to wyłączyć poleceniem SQL; powstrzymają to tylko uprawnienia użytkownika.",
+  "readOnlySourceTooltip": "Tylko do odczytu: baza odrzuca zmiany",
+  "readOnlyDetail": "tylko do odczytu",
+  "readOnlySourceBlocked": "Źródło danych jest tylko do odczytu: nie można tu zmieniać ani importować jego wierszy.",
+  "readOnlyStructure": "Źródło danych jest tylko do odczytu: zmiany można przygotować i otworzyć w konsoli, ale nie wykonać tutaj.",
+  "actionMakeReadOnly": "Ustaw tylko do odczytu",
+  "actionAllowChanges": "Zezwól na zmiany"
 }

@@ -1790,4 +1790,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver はステートメントごとにコミットします。これより前のものは適用され、テーブルを読み直しました。';
   }
+
+  @override
+  String get readOnlySource => '読み取り専用';
+
+  @override
+  String get readOnlySourceHint =>
+      '誤って変更しないよう、データベースが変更を拒否します。コンソールから SQL で解除できます。それを防げるのはユーザーの権限だけです。';
+
+  @override
+  String get readOnlySourceTooltip => '読み取り専用: データベースは変更を拒否します';
+
+  @override
+  String get readOnlyDetail => '読み取り専用';
+
+  @override
+  String get readOnlySourceBlocked => 'データソースは読み取り専用です。ここでは行の変更やインポートはできません。';
+
+  @override
+  String get readOnlyStructure =>
+      'データソースは読み取り専用です。変更を準備してコンソールで開くことはできますが、ここでは実行できません。';
+
+  @override
+  String get actionMakeReadOnly => '読み取り専用にする';
+
+  @override
+  String get actionAllowChanges => '変更を許可';
 }

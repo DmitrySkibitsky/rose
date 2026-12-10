@@ -1859,4 +1859,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver zatwierdza każdą instrukcję osobno: wcześniejsze zadziałały, a tabela została odczytana ponownie.';
   }
+
+  @override
+  String get readOnlySource => 'Tylko do odczytu';
+
+  @override
+  String get readOnlySourceHint =>
+      'Baza odrzuca zmiany, by nic nie zmieniło się przypadkiem. Konsola może to wyłączyć poleceniem SQL; powstrzymają to tylko uprawnienia użytkownika.';
+
+  @override
+  String get readOnlySourceTooltip => 'Tylko do odczytu: baza odrzuca zmiany';
+
+  @override
+  String get readOnlyDetail => 'tylko do odczytu';
+
+  @override
+  String get readOnlySourceBlocked =>
+      'Źródło danych jest tylko do odczytu: nie można tu zmieniać ani importować jego wierszy.';
+
+  @override
+  String get readOnlyStructure =>
+      'Źródło danych jest tylko do odczytu: zmiany można przygotować i otworzyć w konsoli, ale nie wykonać tutaj.';
+
+  @override
+  String get actionMakeReadOnly => 'Ustaw tylko do odczytu';
+
+  @override
+  String get actionAllowChanges => 'Zezwól na zmiany';
 }

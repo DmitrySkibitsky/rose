@@ -8,7 +8,7 @@ decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Paths under `lib/`, `
 - [Drivers and storage](002-drivers.md): Drivers, Connections and profiles, SSH tunnels, Local storage
 - [App state](003-state.md): State: Riverpod, Tabs, Session, Pane sizes, Settings
 - [Interface](004-interface.md): Visual style, Localization, Commands and shortcuts, SQL editor
-- [Editing data](005-editing.md): Editing data, Editing structure, Broken connections
+- [Editing data](005-editing.md): Editing data, Editing structure, Read-only data sources, Broken connections
 - [App family](006-app-family.md): Repository, Packages, What an app adds, Commands, settings and
   storage across packages, Migration
 - [Diagnostics](007-diagnostics.md): Logs, Report a problem, Privacy policy

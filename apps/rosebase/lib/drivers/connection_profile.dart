@@ -127,6 +127,12 @@ class const ConnectionProfile({
   /// direct connection.
   final SshSettings? ssh,
 
+  /// The database refuses changes: SQLite opens the file read-only, a
+  /// server's sessions are read-only. A console may turn a server session's
+  /// mode back with SQL; only the user's rights stop that
+  /// (`docs/architecture/005-editing.md#read-only-data-sources`).
+  final bool readOnly = false,
+
   /// Schemas the tree shows besides [defaultSchema], chosen by the user.
   /// Null until a choice is made: then the tree shows only [defaultSchema]
   /// when there is one, every schema otherwise.
@@ -201,6 +207,7 @@ class const ConnectionProfile({
     String? Function()? searchPath,
     List<String>? Function()? shownSchemas,
     SshSettings? Function()? ssh,
+    bool? readOnly,
   }) => ConnectionProfile(
     id: id,
     name: name ?? this.name,
@@ -214,6 +221,7 @@ class const ConnectionProfile({
     searchPath: searchPath == null ? this.searchPath : searchPath(),
     shownSchemas: shownSchemas == null ? this.shownSchemas : shownSchemas(),
     ssh: ssh == null ? this.ssh : ssh(),
+    readOnly: readOnly ?? this.readOnly,
     lastUsed: lastUsed ?? this.lastUsed,
   );
 
@@ -232,6 +240,7 @@ class const ConnectionProfile({
       other.searchPath == searchPath &&
       _sameList(other.shownSchemas, shownSchemas) &&
       other.ssh == ssh &&
+      other.readOnly == readOnly &&
       other.lastUsed == lastUsed;
 
   @override
@@ -248,8 +257,23 @@ class const ConnectionProfile({
     searchPath,
     shownSchemas == null ? null : Object.hashAll(shownSchemas!),
     ssh,
+    readOnly,
     lastUsed,
   );
+
+  /// Whether a connection opened for [other] would be one for this profile:
+  /// the same database, reached the same way, with the same mode.
+  bool connectsLike(ConnectionProfile other) =>
+      other.driver == driver &&
+      other.path == path &&
+      other.host == host &&
+      other.port == port &&
+      other.database == database &&
+      other.user == user &&
+      other.sslMode == sslMode &&
+      other.searchPath == searchPath &&
+      other.ssh == ssh &&
+      other.readOnly == readOnly;
 }
 
 bool _sameList(List<String>? a, List<String>? b) {

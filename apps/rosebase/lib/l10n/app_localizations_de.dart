@@ -1858,4 +1858,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver bestätigt jede Anweisung einzeln: Die vorherigen wurden wirksam, und die Tabelle wurde neu gelesen.';
   }
+
+  @override
+  String get readOnlySource => 'Schreibgeschützt';
+
+  @override
+  String get readOnlySourceHint =>
+      'Die Datenbank lehnt Änderungen ab, damit nichts versehentlich geändert wird. Eine Konsole kann das per SQL abschalten; das verhindern nur die Rechte des Benutzers.';
+
+  @override
+  String get readOnlySourceTooltip =>
+      'Schreibgeschützt: Die Datenbank lehnt Änderungen ab';
+
+  @override
+  String get readOnlyDetail => 'schreibgeschützt';
+
+  @override
+  String get readOnlySourceBlocked =>
+      'Die Datenquelle ist schreibgeschützt: Ihre Zeilen können hier weder geändert noch importiert werden.';
+
+  @override
+  String get readOnlyStructure =>
+      'Die Datenquelle ist schreibgeschützt: Die Änderungen können vorbereitet und in einer Konsole geöffnet, aber hier nicht ausgeführt werden.';
+
+  @override
+  String get actionMakeReadOnly => 'Schreibschutz aktivieren';
+
+  @override
+  String get actionAllowChanges => 'Änderungen erlauben';
 }

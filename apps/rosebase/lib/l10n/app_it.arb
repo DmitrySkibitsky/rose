@@ -516,5 +516,13 @@
   "structureLostCommit": "La connessione è stata persa durante il commit delle modifiche ({reason}): potrebbero essere state applicate oppure no. La tabella è stata riletta; confrontala con ciò che intendevi.",
   "structureLostPartly": "La connessione è stata persa ({reason}) {applied, plural, =0{prima che qualsiasi istruzione avesse effetto} =1{dopo che 1 istruzione ha avuto effetto} other{dopo che {applied} istruzioni hanno avuto effetto}}; la tabella è stata riletta. Questa istruzione potrebbe essere stata applicata oppure no:",
   "structureNotRun": "Queste non sono state eseguite:",
-  "structureAppliedBefore": "{driver} esegue il commit di ogni istruzione: quelle precedenti hanno avuto effetto e la tabella è stata riletta."
+  "structureAppliedBefore": "{driver} esegue il commit di ogni istruzione: quelle precedenti hanno avuto effetto e la tabella è stata riletta.",
+  "readOnlySource": "Sola lettura",
+  "readOnlySourceHint": "Il database rifiuta le modifiche, così nulla cambia per sbaglio. Una console può disattivarlo con SQL; lo impediscono solo i permessi dell’utente.",
+  "readOnlySourceTooltip": "Sola lettura: il database rifiuta le modifiche",
+  "readOnlyDetail": "sola lettura",
+  "readOnlySourceBlocked": "L’origine dati è in sola lettura: qui le sue righe non possono essere modificate né importate.",
+  "readOnlyStructure": "L’origine dati è in sola lettura: le modifiche si possono preparare e aprire in una console, ma non eseguire qui.",
+  "actionMakeReadOnly": "Rendi di sola lettura",
+  "actionAllowChanges": "Consenti modifiche"
 }

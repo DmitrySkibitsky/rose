@@ -1726,5 +1726,34 @@
         "type": "String"
       }
     }
+  },
+  "readOnlySource": "Read-only",
+  "@readOnlySource": {
+    "description": "Checkbox of a data source that makes it read-only."
+  },
+  "readOnlySourceHint": "The database refuses changes, so that nothing is changed by accident. A console can turn this off with SQL; only the user's rights stop that.",
+  "@readOnlySourceHint": {
+    "description": "Under the read-only checkbox of a data source."
+  },
+  "readOnlySourceTooltip": "Read-only: the database refuses changes",
+  "@readOnlySourceTooltip": {
+    "description": "Tooltip of the lock beside a read-only data source in the tree."
+  },
+  "readOnlyDetail": "read-only",
+  "@readOnlyDetail": {
+    "description": "Muted text beside a disabled menu item that would change a read-only data source."
+  },
+  "readOnlySourceBlocked": "The data source is read-only: its rows cannot be changed or imported here.",
+  "@readOnlySourceBlocked": {
+    "description": "Why a table's rows cannot be edited."
+  },
+  "readOnlyStructure": "The data source is read-only: the changes can be prepared and opened in a console, but not executed here.",
+  "@readOnlyStructure": {
+    "description": "Over the structure changes of a read-only data source; Execute is off."
+  },
+  "actionMakeReadOnly": "Make read-only",
+  "actionAllowChanges": "Allow changes",
+  "@actionAllowChanges": {
+    "description": "Menu item that turns a data source's read-only mode off."
   }
 }

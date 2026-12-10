@@ -6,6 +6,9 @@ import 'sql_dialect.dart';
 /// Why a table's rows cannot be edited.
 sealed class const EditingBlocked();
 
+/// The data source is read-only (`ConnectionProfile.readOnly`).
+final class const ReadOnlySource() extends EditingBlocked;
+
 /// The table's definition, with its primary key, is still being read.
 final class const DefinitionLoading() extends EditingBlocked;
 

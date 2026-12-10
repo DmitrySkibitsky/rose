@@ -1862,4 +1862,31 @@ class AppLocalizationsUk extends AppLocalizations {
   String structureAppliedBefore(String driver) {
     return '$driver фіксує кожен оператор: попередні спрацювали, і таблицю прочитано знову.';
   }
+
+  @override
+  String get readOnlySource => 'Лише читання';
+
+  @override
+  String get readOnlySourceHint =>
+      'База відхиляє зміни, щоб нічого не змінилося випадково. Консоль може вимкнути це через SQL; завадять лише права користувача.';
+
+  @override
+  String get readOnlySourceTooltip => 'Лише читання: база відхиляє зміни';
+
+  @override
+  String get readOnlyDetail => 'лише читання';
+
+  @override
+  String get readOnlySourceBlocked =>
+      'Джерело даних лише для читання: його рядки тут не можна змінювати чи імпортувати.';
+
+  @override
+  String get readOnlyStructure =>
+      'Джерело даних лише для читання: зміни можна підготувати й відкрити в консолі, але не виконати тут.';
+
+  @override
+  String get actionMakeReadOnly => 'Зробити лише для читання';
+
+  @override
+  String get actionAllowChanges => 'Дозволити зміни';
 }

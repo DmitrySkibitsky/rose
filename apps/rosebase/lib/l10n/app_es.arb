@@ -516,5 +516,13 @@
   "structureLostCommit": "Se perdió la conexión mientras se confirmaban los cambios ({reason}): puede que se hayan aplicado o no. La tabla se volvió a leer; compárela con lo que pretendía.",
   "structureLostPartly": "Se perdió la conexión ({reason}) {applied, plural, =0{antes de que se aplicara ninguna sentencia} =1{después de aplicarse 1 sentencia} other{después de aplicarse {applied} sentencias}}; la tabla se volvió a leer. Puede que esta sentencia se haya aplicado o no:",
   "structureNotRun": "Estas no se ejecutaron:",
-  "structureAppliedBefore": "{driver} confirma cada sentencia: las anteriores a esta se aplicaron y la tabla se volvió a leer."
+  "structureAppliedBefore": "{driver} confirma cada sentencia: las anteriores a esta se aplicaron y la tabla se volvió a leer.",
+  "readOnlySource": "Solo lectura",
+  "readOnlySourceHint": "La base de datos rechaza los cambios, para que nada se cambie por accidente. Una consola puede desactivarlo con SQL; solo los permisos del usuario lo impiden.",
+  "readOnlySourceTooltip": "Solo lectura: la base de datos rechaza los cambios",
+  "readOnlyDetail": "solo lectura",
+  "readOnlySourceBlocked": "La fuente de datos es de solo lectura: aquí no se pueden cambiar ni importar sus filas.",
+  "readOnlyStructure": "La fuente de datos es de solo lectura: los cambios se pueden preparar y abrir en una consola, pero no ejecutar aquí.",
+  "actionMakeReadOnly": "Hacer de solo lectura",
+  "actionAllowChanges": "Permitir cambios"
 }

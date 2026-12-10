@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/structure/structure_dialect.dart';
 import '../drivers/structure/table_structure.dart';
+import 'profiles.dart';
 import 'query_tab.dart';
 import 'schema_providers.dart';
 import 'workspace.dart';
@@ -424,6 +425,8 @@ class StructureEditorNotifier(final String tabId)
     if (original == null || edited == null || !state.hasChanges) return;
     if (state.applying) return;
     final tab = _tab;
+    // The database would refuse it too; the view says why it is off.
+    if (ref.read(profileReadOnlyProvider(tab.profile.id))) return;
     state = state.copyWith(applying: true, applyError: () => null);
     final query = ref.read(queryTabProvider(tabId).notifier);
     if (!ref.read(queryTabProvider(tabId)).connected) {
