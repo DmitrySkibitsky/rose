@@ -1,0 +1,17 @@
+name: rose_log
+description: "The log every rose app and its isolates write to: rotated local files that hold no user data."
+publish_to: 'none'
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  path: ^1.9.1
+
+dev_dependencies:
+  # The library is Dart only; `make test` runs every package with `flutter test`.
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

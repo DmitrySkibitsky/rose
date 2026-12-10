@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:isolate';
 
+import 'package:rose_log/rose_log.dart';
+
 import '../../core/chunk_codec.dart';
 import '../database_connection.dart';
 import 'worker_protocol.dart';
@@ -44,8 +46,14 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
     // An uncaught error arrives as [error, stack trace] before the exit
     // notice, which is null.
     exits.listen((message) {
-      if (message case [final error, _]) {
+      if (message case [final Object error, final String? stack]) {
         crash = error;
+        // Its text may quote what the worker was working on.
+        Log.error(
+          'database worker stopped',
+          RemoteError('', stack ?? ''),
+          StackTrace.fromString(stack ?? ''),
+        );
         return;
       }
       exits.close();
@@ -63,7 +71,7 @@ abstract class WorkerConnection(final SpawnedWorker _worker)
     final Isolate isolate;
     try {
       isolate = await Isolate.spawn(
-        entryPoint,
+        _logging(entryPoint, Log.isolatePort),
         (replies.sendPort, args),
         debugName: debugName,
         onExit: exits.sendPort,
@@ -240,3 +248,13 @@ final class SpawnedWorker._(
     if (!hasExited) _exited.complete();
   }
 }
+
+/// [entryPoint], with the worker's log records sent to [log]. Captures only
+/// what it is given, so that it can be sent to the new isolate.
+void Function(M message) _logging<M>(
+  void Function(M message) entryPoint,
+  SendPort? log,
+) => (message) {
+  Log.forwardTo(log);
+  entryPoint(message);
+};

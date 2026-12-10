@@ -9,6 +9,7 @@ environment:
 workspace:
   - apps/rosebase
   - apps/rosegit
+  - packages/rose_log
   - packages/rose_shell
   - packages/rose_ui
 

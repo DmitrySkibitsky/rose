@@ -1,5 +1,6 @@
-import 'dart:developer' as developer;
 import 'dart:isolate';
+
+import 'package:rose_log/rose_log.dart';
 
 import '../../core/chunk_codec.dart';
 import '../../core/table_data.dart';
@@ -77,12 +78,7 @@ final class const FailedReply(super.id, final SqlException error)
   /// reply cannot carry.
   factory unexpected(int id, Object error, StackTrace stack) {
     if (error is SqlException) return FailedReply(id, error);
-    developer.log(
-      'query $id failed unexpectedly',
-      name: 'rosebase.worker',
-      error: error,
-      stackTrace: stack,
-    );
+    Log.error('query failed unexpectedly', error, stack);
     return FailedReply(id, SqlException('$error'));
   }
 }

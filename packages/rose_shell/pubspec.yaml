@@ -13,6 +13,8 @@ dependencies:
   flutter_riverpod: ^3.5.0
   material_ui: ^1.11.1
   package_info_plus: ^10.2.2
+  path: ^1.9.1
+  rose_log: any
   rose_ui: any
   sqlite3: ^3.9.2
 
