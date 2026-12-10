@@ -11,6 +11,27 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.3.0-alpha.1] - 2026-12-10
+
+### Added
+
+- A local log of the app's starts, connections and errors, in `~/.local/state/rosebase/logs/`
+  on Linux: a few rotated files of about 1 MiB. It holds no passwords, queries, values, host
+  names or file paths.
+- Report a problem (Settings, About): opens GitHub's bug report form with the version and the
+  system filled in. The end of the log goes in only if you tick it after seeing it, and a button
+  opens the log's folder to attach the files themselves.
+- A privacy policy, in the repository and in Settings, Privacy: what the app keeps on your
+  computer and what it sends over the network. Its links open in the browser.
+- Settings, About: the version and build, copied with the system's for a problem report, the
+  changelog and the issues on GitHub, and the licences of the app and the packages it is built
+  with.
+
+### Fixed
+
+- Removing a data source also removes its query history; the history of data sources removed
+  before is deleted on the first start.
+
 ## [0.2.0-alpha.3] - 2026-12-10
 
 ### Added
