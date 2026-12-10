@@ -445,5 +445,12 @@
   "hintEmptyString": "空文字列",
   "structureSearchHint": "構造を検索",
   "gridSemanticsLabel": "行: {rows}、列: {columns}",
-  "gridCellSemantics": "{row} 行目、{column}: {value}"
+  "gridCellSemantics": "{row} 行目、{column}: {value}",
+  "settingsCategoryPrivacy": "プライバシー",
+  "settingPrivacyPolicyTitle": "プライバシーポリシー",
+  "settingPrivacyPolicyDescription": "Rosebase がこのコンピューターに保存するものと、ネットワークに送信するもの。ポリシーは英語です。",
+  "settingPrivacyPolicyKeywords": "プライバシー, ポリシー, データ, 個人データ, テレメトリ, トラッキング, 統計, ログ, パスワード, ネットワーク",
+  "readPrivacyPolicy": "読む",
+  "privacyPolicyUnreadable": "アプリのファイルからポリシーを読み込めませんでした。",
+  "cannotOpenLink": "デスクトップで {url} を開けませんでした。"
 }

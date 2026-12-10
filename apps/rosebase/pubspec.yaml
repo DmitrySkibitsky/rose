@@ -66,6 +66,8 @@ flutter:
   assets:
     # Rendered by `make icon` (assets/icon/README.md).
     - assets/app_icon.png
+    # The privacy policy as the repository has it, shown in the settings.
+    - PRIVACY.md
 
   # To add assets to your application, add an assets section, like this:
   # assets:

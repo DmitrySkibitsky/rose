@@ -1579,4 +1579,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String gridCellSemantics(int row, String column, String value) {
     return 'Satır $row, $column: $value';
   }
+
+  @override
+  String get settingsCategoryPrivacy => 'Gizlilik';
+
+  @override
+  String get settingPrivacyPolicyTitle => 'Gizlilik politikası';
+
+  @override
+  String get settingPrivacyPolicyDescription =>
+      'Rosebase\'in bu bilgisayarda sakladıkları ve ağ üzerinden gönderdikleri. Politika İngilizcedir.';
+
+  @override
+  String get settingPrivacyPolicyKeywords =>
+      'gizlilik, politika, veri, kişisel veri, telemetri, izleme, istatistik, günlükler, parolalar, ağ, KVKK';
+
+  @override
+  String get readPrivacyPolicy => 'Oku';
+
+  @override
+  String get privacyPolicyUnreadable =>
+      'Politika uygulamanın dosyalarından okunamadı.';
+
+  @override
+  String cannotOpenLink(String url) {
+    return 'Masaüstü $url adresini açamadı.';
+  }
 }

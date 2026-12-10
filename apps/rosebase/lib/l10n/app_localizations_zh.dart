@@ -1519,4 +1519,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String gridCellSemantics(int row, String column, String value) {
     return '第 $row 行，$column：$value';
   }
+
+  @override
+  String get settingsCategoryPrivacy => '隐私';
+
+  @override
+  String get settingPrivacyPolicyTitle => '隐私政策';
+
+  @override
+  String get settingPrivacyPolicyDescription =>
+      'Rosebase 在这台计算机上保存什么，以及通过网络发送什么。政策为英文。';
+
+  @override
+  String get settingPrivacyPolicyKeywords =>
+      '隐私, 政策, 数据, 个人数据, 遥测, 跟踪, 统计, 日志, 密码, 网络';
+
+  @override
+  String get readPrivacyPolicy => '阅读';
+
+  @override
+  String get privacyPolicyUnreadable => '无法从应用文件中读取隐私政策。';
+
+  @override
+  String cannotOpenLink(String url) {
+    return '桌面无法打开 $url。';
+  }
 }

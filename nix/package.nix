@@ -33,6 +33,7 @@ flutter.buildFlutterApplication {
       ../apps/rosebase/lib
       ../apps/rosebase/linux
       ../apps/rosebase/assets/app_icon.png
+      ../apps/rosebase/PRIVACY.md
       ../apps/rosegit/pubspec.yaml
       ../packages/rose_log/pubspec.yaml
       ../packages/rose_log/lib

@@ -74,8 +74,8 @@ Dart side (`lib/src/messages.g.dart`) and the GObject side the Linux plugin impl
 
 | Package | Contents | May import |
 |---------|----------|------------|
-| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
-| `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec`, `startLogging` | `rose_ui`, `rose_log`, Riverpod, `sqlite3` |
+| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `MarkdownView`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
+| `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec`, `startLogging`, `openLink` | `rose_ui`, `rose_log`, Riverpod, `sqlite3`, `url_launcher` |
 | `rose_log` | `Log`, `LogValue`, the rotated `LogFile`, records sent between isolates ([Diagnostics](007-diagnostics.md)) | Dart only |
 | `rose_table` | `TableData`, the column vectors, chunks and their codec, sorting, TSV | Dart only |
 | `rose_grid` | `RenderDataGrid` and its text atlas | `rose_table`, `rose_ui`, Flutter |

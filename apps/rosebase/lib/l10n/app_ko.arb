@@ -445,5 +445,12 @@
   "hintEmptyString": "빈 문자열",
   "structureSearchHint": "구조 검색",
   "gridSemanticsLabel": "행: {rows}, 열: {columns}",
-  "gridCellSemantics": "{row}행, {column}: {value}"
+  "gridCellSemantics": "{row}행, {column}: {value}",
+  "settingsCategoryPrivacy": "개인정보",
+  "settingPrivacyPolicyTitle": "개인정보 처리방침",
+  "settingPrivacyPolicyDescription": "Rosebase가 이 컴퓨터에 저장하는 것과 네트워크로 보내는 것. 처리방침은 영어로 되어 있습니다.",
+  "settingPrivacyPolicyKeywords": "개인정보, 프라이버시, 처리방침, 데이터, 개인 데이터, 텔레메트리, 추적, 통계, 로그, 비밀번호, 네트워크",
+  "readPrivacyPolicy": "읽기",
+  "privacyPolicyUnreadable": "앱 파일에서 처리방침을 읽을 수 없습니다.",
+  "cannotOpenLink": "데스크톱에서 {url}을(를) 열 수 없습니다."
 }

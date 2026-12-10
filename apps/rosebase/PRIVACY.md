@@ -1,0 +1,54 @@
+# Privacy policy
+
+Rosebase is a desktop database client. It has no account, shows no ads, and collects nothing
+about you: no usage statistics, no error reports, no identifiers. What it keeps stays on your
+computer, and it connects only to the databases you set up.
+
+## What is stored on your computer
+
+**The app's database**, `rosebase.sqlite` in the app's data directory
+(`~/.local/share/dev.rosebase.rosebase/` on Linux):
+
+- your data sources: name, driver, file path, host, port, database, user name, SSL mode,
+  search path and the schemas you chose to show;
+- the query history: the SQL you ran, when, how long it took, how many rows it returned and
+  the error, if there was one; the last 1000 queries of each data source;
+- the session: the open tabs, the text of each console, the filters of table tabs and the
+  open nodes of the database tree;
+- your settings and keymap, the window's size and position and the sizes of its panes.
+
+It is kept until you change or delete it: removing a data source removes its query history,
+closing a tab forgets its text. Deleting the file resets the app; the passwords stay in the
+keyring until you remove them there.
+
+**Passwords** are kept in your system's keyring (the Secret Service on Linux), never in the
+app's database or anywhere else. Removing a data source removes its password.
+
+**The log**, `rosebase.log` and up to four older files of about 1 MiB each, in
+`~/.local/state/rosebase/logs/` on Linux. It records the app's start (version and system),
+connections opened or refused (the driver and the time taken) and errors (their type and where
+in the app's code they happened). It holds no passwords, no SQL, no values, no host names and no
+file paths: the code that writes it has no way to put them there. Old files are deleted as new
+ones fill.
+
+**Query results** are kept in memory only, and are written to a file only when you export them.
+
+## What is sent over the network
+
+Only what you ask for, to the servers you set up: connecting to a PostgreSQL or MariaDB data
+source sends its user name and password to that server, then the queries you run and the
+changes you submit. What that server keeps is up to its owner. A SQLite data source is a file
+and uses no network.
+
+Nothing else is sent, to us or to anyone: the app does not check for updates and does not
+report errors.
+
+## Changes
+
+A feature that sends anything over the network or stores something new is listed here before
+it is released. The history of this policy is the history of this file:
+<https://github.com/DmitrySkibitsky/rose/commits/main/apps/rosebase/PRIVACY.md>.
+
+## Questions
+
+Open an issue: <https://github.com/DmitrySkibitsky/rose/issues>.

@@ -39,6 +39,8 @@ As built in M3 (`lib/state/`):
 | `floatingPaneProvider` | the pane shown over its neighbour in a narrow window, not saved ([Pane sizes](#pane-sizes)) |
 | `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
 | `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |
+| `privacyPolicyProvider` | the bundled privacy policy, parsed ([Privacy policy](007-diagnostics.md#privacy-policy)) |
+| `linkOpenerProvider` (shell) | how a link opens in the desktop's browser (faked in tests) |
 
 What a tab owns (its query tabs, its table editor, the edits and requests waiting for it) lives
 until the tab closes, not while a widget watches it: a hidden or not yet shown tab watches

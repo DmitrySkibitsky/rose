@@ -1533,4 +1533,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String gridCellSemantics(int row, String column, String value) {
     return '$row행, $column: $value';
   }
+
+  @override
+  String get settingsCategoryPrivacy => '개인정보';
+
+  @override
+  String get settingPrivacyPolicyTitle => '개인정보 처리방침';
+
+  @override
+  String get settingPrivacyPolicyDescription =>
+      'Rosebase가 이 컴퓨터에 저장하는 것과 네트워크로 보내는 것. 처리방침은 영어로 되어 있습니다.';
+
+  @override
+  String get settingPrivacyPolicyKeywords =>
+      '개인정보, 프라이버시, 처리방침, 데이터, 개인 데이터, 텔레메트리, 추적, 통계, 로그, 비밀번호, 네트워크';
+
+  @override
+  String get readPrivacyPolicy => '읽기';
+
+  @override
+  String get privacyPolicyUnreadable => '앱 파일에서 처리방침을 읽을 수 없습니다.';
+
+  @override
+  String cannotOpenLink(String url) {
+    return '데스크톱에서 $url을(를) 열 수 없습니다.';
+  }
 }

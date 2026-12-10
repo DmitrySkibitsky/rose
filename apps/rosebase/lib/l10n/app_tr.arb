@@ -445,5 +445,12 @@
   "hintEmptyString": "boş dize",
   "structureSearchHint": "Yapıda ara",
   "gridSemanticsLabel": "Satır: {rows}, sütun: {columns}",
-  "gridCellSemantics": "Satır {row}, {column}: {value}"
+  "gridCellSemantics": "Satır {row}, {column}: {value}",
+  "settingsCategoryPrivacy": "Gizlilik",
+  "settingPrivacyPolicyTitle": "Gizlilik politikası",
+  "settingPrivacyPolicyDescription": "Rosebase'in bu bilgisayarda sakladıkları ve ağ üzerinden gönderdikleri. Politika İngilizcedir.",
+  "settingPrivacyPolicyKeywords": "gizlilik, politika, veri, kişisel veri, telemetri, izleme, istatistik, günlükler, parolalar, ağ, KVKK",
+  "readPrivacyPolicy": "Oku",
+  "privacyPolicyUnreadable": "Politika uygulamanın dosyalarından okunamadı.",
+  "cannotOpenLink": "Masaüstü {url} adresini açamadı."
 }

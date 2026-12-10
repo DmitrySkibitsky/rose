@@ -149,6 +149,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   it depends only on Flutter, `material_ui` and `intl`, has its own ARB files
   (`packages/rose_ui/lib/l10n/ui_*.arb`, read with `context.uiStrings`) and takes what varies as
   arguments and callbacks; a shared widget never asks which app it is in.
+- A link opens through `linkOpenerProvider` (`openLink` in `rose_shell`, web addresses only),
+  never `url_launcher` directly, so that tests can fake it.
 - `packages/rose_shell` is the family's frame: keymap and `CommonCommand`, `ShellDatabase`,
   pane sizes, `SessionWriter`, `ShellSettings`, `AppSpec`, `ShellApp` (every app's root, which
   lists `UiLocalizations.delegate`) and a Linux plugin for the window's geometry and the

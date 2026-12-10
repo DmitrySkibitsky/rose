@@ -6,6 +6,7 @@ export 'src/app_spec.dart';
 export 'src/app_version.dart';
 export 'src/commands.dart';
 export 'src/keymap.dart';
+export 'src/links.dart';
 export 'src/logging.dart';
 export 'src/pane_sizes.dart';
 export 'src/session.dart';

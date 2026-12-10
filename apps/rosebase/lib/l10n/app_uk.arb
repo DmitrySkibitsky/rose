@@ -445,5 +445,12 @@
   "hintEmptyString": "порожній рядок",
   "structureSearchHint": "Пошук у структурі",
   "gridSemanticsLabel": "Рядків: {rows}, стовпців: {columns}",
-  "gridCellSemantics": "Рядок {row}, {column}: {value}"
+  "gridCellSemantics": "Рядок {row}, {column}: {value}",
+  "settingsCategoryPrivacy": "Конфіденційність",
+  "settingPrivacyPolicyTitle": "Політика конфіденційності",
+  "settingPrivacyPolicyDescription": "Що Rosebase зберігає на цьому комп'ютері і що надсилає мережею. Політика англійською.",
+  "settingPrivacyPolicyKeywords": "конфіденційність, приватність, політика, дані, персональні дані, телеметрія, стеження, статистика, логи, паролі, мережа",
+  "readPrivacyPolicy": "Прочитати",
+  "privacyPolicyUnreadable": "Не вдалося прочитати політику з файлів застосунку.",
+  "cannotOpenLink": "Робочий стіл не зміг відкрити {url}."
 }

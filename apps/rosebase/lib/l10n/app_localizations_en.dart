@@ -1577,4 +1577,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String gridCellSemantics(int row, String column, String value) {
     return 'Row $row, $column: $value';
   }
+
+  @override
+  String get settingsCategoryPrivacy => 'Privacy';
+
+  @override
+  String get settingPrivacyPolicyTitle => 'Privacy policy';
+
+  @override
+  String get settingPrivacyPolicyDescription =>
+      'What Rosebase keeps on this computer and what it sends over the network. The policy is in English.';
+
+  @override
+  String get settingPrivacyPolicyKeywords =>
+      'privacy, policy, data, personal data, telemetry, tracking, statistics, logs, passwords, network, GDPR';
+
+  @override
+  String get readPrivacyPolicy => 'Read';
+
+  @override
+  String get privacyPolicyUnreadable =>
+      'The policy could not be read from the app\'s files.';
+
+  @override
+  String cannotOpenLink(String url) {
+    return 'The desktop could not open $url.';
+  }
 }
