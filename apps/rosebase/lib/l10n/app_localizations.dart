@@ -3027,6 +3027,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The log is empty.'**
   String get logEmpty;
+
+  /// Checkbox of a server data source that turns its SSH tunnel on.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect through an SSH tunnel'**
+  String get sshTunnel;
+
+  /// Under the SSH tunnel checkbox: the database's host and port are resolved by the SSH server.
+  ///
+  /// In en, this message translates to:
+  /// **'The host and port above are as the SSH server sees them.'**
+  String get sshTunnelHint;
+
+  /// No description provided for @fieldSshHost.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH host'**
+  String get fieldSshHost;
+
+  /// No description provided for @fieldSshPort.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH port'**
+  String get fieldSshPort;
+
+  /// No description provided for @fieldSshUser.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH user'**
+  String get fieldSshUser;
+
+  /// Label of the choice between password, key file and SSH agent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with'**
+  String get fieldSshAuth;
+
+  /// No description provided for @sshAuthPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get sshAuthPassword;
+
+  /// No description provided for @sshAuthKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key file'**
+  String get sshAuthKey;
+
+  /// No description provided for @sshAuthAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH agent'**
+  String get sshAuthAgent;
+
+  /// No description provided for @fieldKeyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Key file'**
+  String get fieldKeyFile;
+
+  /// Tooltip of the button that opens a file dialog for the SSH key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a key file'**
+  String get chooseKeyFile;
+
+  /// No description provided for @fieldSshPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH password'**
+  String get fieldSshPassword;
+
+  /// No description provided for @fieldPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Key passphrase'**
+  String get fieldPassphrase;
+
+  /// Placeholder of the empty passphrase field of an SSH key.
+  ///
+  /// In en, this message translates to:
+  /// **'no passphrase'**
+  String get hintNoPassphrase;
+
+  /// No description provided for @sshAgentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs in with the keys of the running SSH agent.'**
+  String get sshAgentNote;
+
+  /// Under a data source with an SSH tunnel: where its secrets are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords and the key\'s passphrase are kept in the desktop keyring.'**
+  String get secretsInKeyring;
+
+  /// A PostgreSQL data source with an SSH tunnel cannot use the TLS mode verify-full; require is the other TLS mode. Keep verify-full and require as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'verify-full cannot check the certificate through an SSH tunnel: choose require.'**
+  String get sshVerifyFullUnsupported;
+
+  /// The SSH server's key the app trusts, such as: ssh-ed25519 SHA256:…
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted host key: {key}'**
+  String trustedHostKey(String key);
+
+  /// Button that removes the trusted SSH host key, so that the next connection asks again.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get forgetHostKey;
+
+  /// Title of the question about an SSH server seen for the first time; server is host:port.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust the SSH server {server}?'**
+  String hostKeyTitle(String server);
+
+  /// No description provided for @hostKeyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Its host key is not known yet. Compare the fingerprint below with the one the server\'s administrator gives you: if they differ, someone may stand between you and the server.'**
+  String get hostKeyWarning;
+
+  /// No description provided for @hostKeyTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust and connect'**
+  String get hostKeyTrust;
 }
 
 class _AppLocalizationsDelegate

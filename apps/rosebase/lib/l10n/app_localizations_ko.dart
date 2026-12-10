@@ -1659,4 +1659,76 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get logEmpty => '로그가 비어 있습니다.';
+
+  @override
+  String get sshTunnel => 'SSH 터널을 통해 연결';
+
+  @override
+  String get sshTunnelHint => '위의 호스트와 포트는 SSH 서버에서 본 값입니다.';
+
+  @override
+  String get fieldSshHost => 'SSH 호스트';
+
+  @override
+  String get fieldSshPort => 'SSH 포트';
+
+  @override
+  String get fieldSshUser => 'SSH 사용자';
+
+  @override
+  String get fieldSshAuth => '로그인 방법';
+
+  @override
+  String get sshAuthPassword => '비밀번호';
+
+  @override
+  String get sshAuthKey => '키 파일';
+
+  @override
+  String get sshAuthAgent => 'SSH 에이전트';
+
+  @override
+  String get fieldKeyFile => '키 파일';
+
+  @override
+  String get chooseKeyFile => '키 파일 선택';
+
+  @override
+  String get fieldSshPassword => 'SSH 비밀번호';
+
+  @override
+  String get fieldPassphrase => '키 암호';
+
+  @override
+  String get hintNoPassphrase => '암호 없음';
+
+  @override
+  String get sshAgentNote => '실행 중인 SSH 에이전트의 키로 로그인합니다.';
+
+  @override
+  String get secretsInKeyring => '비밀번호와 키 암호는 데스크톱 키링에 보관됩니다.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full은 SSH 터널을 통해 인증서를 확인할 수 없습니다. require를 선택하세요.';
+
+  @override
+  String trustedHostKey(String key) {
+    return '신뢰하는 호스트 키: $key';
+  }
+
+  @override
+  String get forgetHostKey => '삭제';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'SSH 서버 $server을(를) 신뢰하시겠습니까?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      '이 호스트 키는 아직 알려지지 않았습니다. 아래 지문을 서버 관리자가 알려 준 지문과 비교하세요. 다르면 누군가 사용자와 서버 사이에 있을 수 있습니다.';
+
+  @override
+  String get hostKeyTrust => '신뢰하고 연결';
 }

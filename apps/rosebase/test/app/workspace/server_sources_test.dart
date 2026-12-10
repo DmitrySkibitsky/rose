@@ -1,8 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rosebase/app/file_dialogs.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/ssh/ssh_tunnel.dart';
+import 'package:rosebase/features/explorer/host_key_dialog.dart';
+import 'package:rosebase/state/host_keys.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../../support/workspace.dart';
 
@@ -93,6 +99,192 @@ void main() {
         (DriverKind.mariadb, 3306, null, null),
       );
       expect(find.text('reader@db.local:3306'), findsOneWidget);
+    });
+
+    Future<void> openNew(WidgetTester tester, String driver) async {
+      await tester.tap(find.byTooltip('Add a data source'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('$driver…'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> enter(WidgetTester tester, String label, String text) async {
+      await tester.ensureVisible(field(label));
+      await tester.enterText(field(label), text);
+      await tester.pump();
+    }
+
+    Future<void> choose(WidgetTester tester, String label, String item) async {
+      final box = find.ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate((w) => w is SelectField),
+      );
+      await tester.ensureVisible(box);
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceRow, item));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tunnel(WidgetTester tester) async {
+      await tester.tap(find.text('Connect through an SSH tunnel'));
+      await tester.pumpAndSettle();
+    }
+
+    testDesktop('a tunnel is saved with its secret in the keyring', (
+      tester,
+    ) async {
+      await pumpApp(tester, database: null);
+      await openNew(tester, 'PostgreSQL');
+      await enter(tester, 'Host', 'db.internal');
+      await enter(tester, 'User', 'reader');
+      await tunnel(tester);
+      await enter(tester, 'SSH host', 'bastion');
+      await enter(tester, 'SSH user', 'deploy');
+      await enter(tester, 'SSH password', 'ssh-secret');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final saved = db.profiles().single;
+      expect(saved.ssh, const SshSettings(host: 'bastion', user: 'deploy'));
+      expect(await secrets.read(saved.sshSecretKey), 'ssh-secret');
+      expect(
+        find.text('reader@db.internal:5432/postgres via bastion'),
+        findsOneWidget,
+      );
+    });
+
+    testDesktop('a key file is chosen, and the agent needs no secret', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        database: null,
+        overrides: [
+          keyFileChooserProvider.overrideWithValue(
+            () async => '/home/me/.ssh/id_ed25519',
+          ),
+        ],
+      );
+      await openNew(tester, 'MariaDB');
+      await enter(tester, 'User', 'reader');
+      await tunnel(tester);
+      await enter(tester, 'SSH host', 'bastion');
+      await enter(tester, 'SSH user', 'deploy');
+      await choose(tester, 'Sign in with', 'Key file');
+      await tester.tap(find.byTooltip('Choose a key file'));
+      await tester.pumpAndSettle();
+      expect(find.text('/home/me/.ssh/id_ed25519'), findsOneWidget);
+      expect(field('Key passphrase'), findsOneWidget);
+
+      await choose(tester, 'Sign in with', 'SSH agent');
+      expect(field('Key passphrase'), findsNothing);
+      expect(
+        find.text('Signs in with the keys of the running SSH agent.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        db.profiles().single.ssh,
+        const SshSettings(host: 'bastion', user: 'deploy', auth: .agent),
+      );
+    });
+
+    testDesktop('PostgreSQL cannot use verify-full through a tunnel', (
+      tester,
+    ) async {
+      await pumpApp(tester, database: null);
+      await openNew(tester, 'PostgreSQL');
+      await enter(tester, 'User', 'reader');
+      await choose(tester, 'TLS', 'verify-full');
+      await tunnel(tester);
+      await enter(tester, 'SSH host', 'bastion');
+      await enter(tester, 'SSH user', 'deploy');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'verify-full cannot check the certificate through an SSH tunnel: '
+          'choose require.',
+        ),
+        findsOneWidget,
+      );
+      expect(db.profiles(), isEmpty);
+    });
+
+    testDesktop('the trusted key of the SSH server is shown and forgotten', (
+      tester,
+    ) async {
+      db.trustHostKey('bastion', 22, const HostKey('ssh-ed25519', 'SHA256:k'));
+      await pumpApp(tester, database: null);
+      await openNew(tester, 'PostgreSQL');
+      await tunnel(tester);
+      const shown = 'Trusted host key: ssh-ed25519 SHA256:k';
+      await enter(tester, 'SSH host', 'bastio');
+      expect(find.text(shown), findsNothing);
+      await enter(tester, 'SSH host', 'bastion');
+      expect(find.text(shown), findsOneWidget);
+      await tester.tap(find.text('Forget'));
+      await tester.pumpAndSettle();
+      expect(find.text(shown), findsNothing);
+      expect(db.hostKey('bastion', 22), isNull);
+    });
+  });
+
+  group('SSH host keys', () {
+    HostKeyException unknown() => HostKeyException(
+      .unknown,
+      host: 'bastion',
+      port: 22,
+      offered: const HostKey('ssh-ed25519', 'SHA256:k'),
+    );
+
+    testDesktop('a key seen for the first time is trusted from a dialog', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester, database: null);
+      final answer = container
+          .read(hostKeyQuestionsProvider.notifier)
+          .ask(unknown());
+      await tester.pumpAndSettle();
+      expect(find.text('Trust the SSH server bastion:22?'), findsOneWidget);
+      expect(find.text('ssh-ed25519\nSHA256:k'), findsOneWidget);
+      await tester.tap(find.text('Trust and connect'));
+      await tester.pumpAndSettle();
+      expect(await answer, isTrue);
+      expect(
+        db.hostKey('bastion', 22),
+        const HostKey('ssh-ed25519', 'SHA256:k'),
+      );
+      expect(find.text('Trust the SSH server bastion:22?'), findsNothing);
+    });
+
+    testDesktop('Escape does not trust the key, and the next one is asked', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester, database: null);
+      final questions = container.read(hostKeyQuestionsProvider.notifier);
+      final first = questions.ask(unknown());
+      final second = questions.ask(
+        HostKeyException(
+          .unknown,
+          host: 'other',
+          port: 2222,
+          offered: const HostKey('ssh-ed25519', 'SHA256:o'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await first, isFalse);
+      expect(db.hostKey('bastion', 22), isNull);
+      expect(find.text('Trust the SSH server other:2222?'), findsOneWidget);
+      // Cancel has the keyboard: Enter out of habit trusts nothing.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(await second, isFalse);
+      expect(find.byType(HostKeyDialog), findsNothing);
     });
   });
 }

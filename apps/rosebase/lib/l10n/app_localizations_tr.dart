@@ -1712,4 +1712,79 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get logEmpty => 'Günlük boş.';
+
+  @override
+  String get sshTunnel => 'SSH tüneli üzerinden bağlan';
+
+  @override
+  String get sshTunnelHint =>
+      'Yukarıdaki ana makine ve bağlantı noktası, SSH sunucusunun gördüğü gibidir.';
+
+  @override
+  String get fieldSshHost => 'SSH ana makinesi';
+
+  @override
+  String get fieldSshPort => 'SSH bağlantı noktası';
+
+  @override
+  String get fieldSshUser => 'SSH kullanıcısı';
+
+  @override
+  String get fieldSshAuth => 'Oturum açma';
+
+  @override
+  String get sshAuthPassword => 'Parola';
+
+  @override
+  String get sshAuthKey => 'Anahtar dosyası';
+
+  @override
+  String get sshAuthAgent => 'SSH aracısı';
+
+  @override
+  String get fieldKeyFile => 'Anahtar dosyası';
+
+  @override
+  String get chooseKeyFile => 'Anahtar dosyası seç';
+
+  @override
+  String get fieldSshPassword => 'SSH parolası';
+
+  @override
+  String get fieldPassphrase => 'Anahtar parolası';
+
+  @override
+  String get hintNoPassphrase => 'parola yok';
+
+  @override
+  String get sshAgentNote =>
+      'Çalışan SSH aracısının anahtarlarıyla oturum açar.';
+
+  @override
+  String get secretsInKeyring =>
+      'Parolalar ve anahtar parolası masaüstü anahtarlığında saklanır.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full, sertifikayı SSH tüneli üzerinden doğrulayamaz: require seçin.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Güvenilen ana makine anahtarı: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Unut';
+
+  @override
+  String hostKeyTitle(String server) {
+    return '$server SSH sunucusuna güvenilsin mi?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'Ana makine anahtarı henüz bilinmiyor. Aşağıdaki parmak izini sunucu yöneticisinin verdiğiyle karşılaştırın: farklıysa, sizinle sunucu arasında biri olabilir.';
+
+  @override
+  String get hostKeyTrust => 'Güven ve bağlan';
 }

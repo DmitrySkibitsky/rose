@@ -70,21 +70,34 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
     state = _db.profiles();
   }
 
-  /// Saves a new or edited data source; a non-null [password] goes to the
-  /// keyring (an empty one removes the saved password).
-  Future<void> save(ConnectionProfile profile, {String? password}) async {
-    if (password != null) {
-      final secrets = ref.read(secretStoreProvider);
-      if (password.isEmpty) {
-        await secrets.delete(profile.passwordKey);
+  /// Saves a new or edited data source. A non-null [password] or
+  /// [sshSecret] goes to the keyring, an empty one removes the saved one;
+  /// a data source that stops using an SSH secret loses its saved one.
+  Future<void> save(
+    ConnectionProfile profile, {
+    String? password,
+    String? sshSecret,
+  }) async {
+    final secrets = ref.read(secretStoreProvider);
+    Future<void> keep(String key, String? value, String label) async {
+      if (value == null) return;
+      if (value.isEmpty) {
+        await secrets.delete(key);
       } else {
-        await secrets.write(
-          profile.passwordKey,
-          password,
-          label: 'Rosebase: ${profile.name}',
-        );
+        await secrets.write(key, value, label: label);
       }
     }
+
+    await keep(profile.passwordKey, password, 'Rosebase: ${profile.name}');
+    final before = state.where((p) => p.id == profile.id).firstOrNull;
+    final hadSshSecret = before?.ssh?.auth.hasSecret ?? false;
+    await keep(
+      profile.sshSecretKey,
+      (profile.ssh?.auth.hasSecret ?? false)
+          ? sshSecret
+          : (hadSshSecret ? '' : null),
+      'Rosebase: ${profile.name} (SSH)',
+    );
     _db.saveProfile(profile);
     state = _db.profiles();
   }
@@ -94,13 +107,15 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
     _db.deleteProfile(id);
     state = _db.profiles();
     if (profile != null && profile.driver.isServer) {
-      // Best effort: a keyring that cannot be reached keeps the entry.
-      unawaited(
-        ref
-            .read(secretStoreProvider)
-            .delete(profile.passwordKey)
-            .catchError((Object _) {}, test: (e) => e is Exception),
-      );
+      final secrets = ref.read(secretStoreProvider);
+      for (final key in [profile.passwordKey, profile.sshSecretKey]) {
+        // Best effort: a keyring that cannot be reached keeps the entry.
+        unawaited(
+          secrets
+              .delete(key)
+              .catchError((Object _) {}, test: (e) => e is Exception),
+        );
+      }
     }
   }
 }

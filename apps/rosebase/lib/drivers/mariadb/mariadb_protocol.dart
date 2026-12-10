@@ -10,6 +10,7 @@ import 'package:crypto/crypto.dart';
 
 import '../connection_profile.dart';
 import '../database_connection.dart';
+import '../ssh/ssh_tunnel.dart';
 
 /// Where to connect; sent to the worker isolate.
 class const MariaDbTarget({
@@ -21,7 +22,26 @@ class const MariaDbTarget({
   /// The default database; none if null.
   final String? database,
   final SslMode sslMode = .disable,
-}) {}
+
+  /// The SSH server [host] is reached through; null for a direct
+  /// connection.
+  final SshTarget? ssh,
+
+  /// The name the server's certificate is checked against, when it is not
+  /// [host].
+  final String? tlsHost,
+}) {
+  /// This server, reached at a tunnel's loopback [port].
+  MariaDbTarget through(int port) => MariaDbTarget(
+    host: '127.0.0.1',
+    port: port,
+    user: user,
+    password: password,
+    database: database,
+    sslMode: sslMode,
+    tlsHost: host,
+  );
+}
 
 // Capability flags.
 const _longPassword = 0x1;
@@ -399,7 +419,7 @@ class MariaDbSession._(
         reader.detach();
         socket = await SecureSocket.secure(
           plain,
-          host: target.host,
+          host: target.tlsHost ?? target.host,
           onBadCertificate: target.sslMode == .require ? (_) => true : null,
         );
         reader

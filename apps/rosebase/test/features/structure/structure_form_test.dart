@@ -81,7 +81,7 @@ void main() {
         overrides: [
           ...appOverrides(db),
           connectionOpenerProvider.overrideWithValue(
-            (_, {password}) async => fake,
+            (_, {password, sshSecret}) async => fake,
           ),
         ],
         child: MaterialApp(

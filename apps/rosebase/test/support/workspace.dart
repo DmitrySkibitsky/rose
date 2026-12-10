@@ -95,7 +95,11 @@ Future<ProviderContainer> pumpApp(
       overrides: [
         ...appOverrides(db),
         secretStoreProvider.overrideWithValue(secrets),
-        connectionOpenerProvider.overrideWithValue((_, {password}) async {
+        connectionOpenerProvider.overrideWithValue((
+          _, {
+          password,
+          sshSecret,
+        }) async {
           await connecting?.future;
           return fake;
         }),

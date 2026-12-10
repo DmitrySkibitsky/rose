@@ -26,7 +26,8 @@ As built in M3 (`lib/state/`):
 | `shellSettingsProvider` (shell), `dbSettingsProvider` | the family's settings: interface language, theme, the light and dark colour schemes, the high-contrast mode, the interface's font family and size, interface scale, tab placement, keymap; rosebase's: the font families of the grid and the SQL editor, the data views' font size, row height, page size |
 | `workspaceProvider` | open tabs (consoles, table data, table structure, the settings) and the active one |
 | `queryTabProvider(tabId)` | a tab's connection and the result of its last query |
-| `connectionOpenerProvider` | how a profile becomes a connection (faked in tests) |
+| `connectionOpenerProvider` | how a profile becomes a connection (faked in tests); asks about an unknown SSH host key and tries again |
+| `hostKeyQuestionsProvider` | SSH host keys waiting for the user to trust them ([SSH tunnels](002-drivers.md#ssh-tunnels)) |
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
 | `tableStructureProvider` | a table's keys and foreign keys, for the table toolbar's column list |

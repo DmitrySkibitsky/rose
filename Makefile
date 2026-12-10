@@ -12,7 +12,7 @@ APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' $(APP_DIR)/pubsp
 DIST_NAME = $(APP)-$(APP_VERSION)-linux-x64
 DEMO_DB := $(CURDIR)/build/demo.sqlite
 
-.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo icon icon-leopard release dist sync-alpha
+.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo ssh-start ssh-stop icon icon-leopard release dist sync-alpha
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -26,7 +26,7 @@ format-check: ## Fail if Dart code is not formatted
 analyze: ## Static analysis, infos included
 	dart analyze --fatal-infos
 
-test: ## Unit and widget tests of every package; server tests run when ROSEBASE_PG / ROSEBASE_MARIADB are set; COVERAGE=1 writes <package>/coverage/lcov.info
+test: ## Unit and widget tests of every package; server tests run when ROSEBASE_PG / ROSEBASE_MARIADB / ROSEBASE_SSH are set; COVERAGE=1 writes <package>/coverage/lcov.info
 	@set -e; for package in $(PACKAGES); do \
 	  if [ -d $$package/test ]; then echo "== $$package"; (cd $$package && flutter test $(if $(COVERAGE),--coverage)); fi; \
 	done
@@ -103,6 +103,12 @@ mariadb-stop: ## Stop the local MariaDB
 
 mariadb-demo: ## Load the MariaDB demo database (needs mariadb-start)
 	tool/mariadb.sh demo
+
+ssh-start: ## Start a local SSH server (build/sshd) for the tunnel tests; prints the URL for ROSEBASE_SSH
+	tool/sshd.sh start
+
+ssh-stop: ## Stop the local SSH server
+	tool/sshd.sh stop
 
 icon: ## Render rosebase's icon from its layers (apps/rosebase/assets/icon) to build/icon and its app_icon.png
 	tool/icon/build.sh

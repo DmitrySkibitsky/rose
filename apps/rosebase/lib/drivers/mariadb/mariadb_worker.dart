@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../../core/chunk_codec.dart';
 import '../database_connection.dart';
+import '../ssh/ssh_tunnel.dart';
 import '../worker/worker_protocol.dart';
 import 'mariadb_protocol.dart';
 import 'mariadb_splitter.dart';
@@ -25,12 +26,23 @@ const _writeTimeout = 24 * 60 * 60;
 
 /// Entry point of the isolate that owns one MariaDB connection.
 Future<void> mariaDbWorkerMain((SendPort, MariaDbTarget) message) async {
-  final (replies, target) = message;
+  final (replies, requested) = message;
+  SshTunnel? tunnel;
+  final MariaDbTarget target;
   final MariaDbSession session;
   try {
+    if (requested.ssh case final ssh?) {
+      tunnel = await SshTunnel.open(
+        ssh,
+        host: requested.host,
+        port: requested.port,
+      );
+    }
+    target = tunnel == null ? requested : requested.through(tunnel.port);
     session = await MariaDbSession.connect(target);
     await session.run('SET SESSION net_write_timeout = $_writeTimeout');
   } on SqlException catch (e) {
+    await tunnel?.close();
     replies.send(OpenFailedReply(e));
     return;
   }
@@ -47,7 +59,7 @@ Future<void> mariaDbWorkerMain((SendPort, MariaDbTarget) message) async {
         worker.cancel(id);
       case CloseCommand():
         worker.cancel(worker.current);
-        unawaited(session.close());
+        unawaited(session.close().whenComplete(() => tunnel?.close()));
         commands.close();
     }
   });

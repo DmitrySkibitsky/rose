@@ -1715,4 +1715,78 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get logEmpty => 'O registo está vazio.';
+
+  @override
+  String get sshTunnel => 'Conectar por um túnel SSH';
+
+  @override
+  String get sshTunnelHint =>
+      'O host e a porta acima são os que o servidor SSH vê.';
+
+  @override
+  String get fieldSshHost => 'Host SSH';
+
+  @override
+  String get fieldSshPort => 'Porta SSH';
+
+  @override
+  String get fieldSshUser => 'Usuário SSH';
+
+  @override
+  String get fieldSshAuth => 'Entrar com';
+
+  @override
+  String get sshAuthPassword => 'Senha';
+
+  @override
+  String get sshAuthKey => 'Arquivo de chave';
+
+  @override
+  String get sshAuthAgent => 'Agente SSH';
+
+  @override
+  String get fieldKeyFile => 'Arquivo de chave';
+
+  @override
+  String get chooseKeyFile => 'Escolher um arquivo de chave';
+
+  @override
+  String get fieldSshPassword => 'Senha SSH';
+
+  @override
+  String get fieldPassphrase => 'Frase secreta da chave';
+
+  @override
+  String get hintNoPassphrase => 'sem frase secreta';
+
+  @override
+  String get sshAgentNote => 'Entra com as chaves do agente SSH em execução.';
+
+  @override
+  String get secretsInKeyring =>
+      'As senhas e a frase secreta da chave ficam no chaveiro da área de trabalho.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full não consegue verificar o certificado por um túnel SSH: escolha require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Chave de host confiável: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Esquecer';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Confiar no servidor SSH $server?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'A chave de host ainda não é conhecida. Compare a impressão digital abaixo com a que o administrador do servidor lhe der: se forem diferentes, alguém pode estar entre você e o servidor.';
+
+  @override
+  String get hostKeyTrust => 'Confiar e conectar';
 }

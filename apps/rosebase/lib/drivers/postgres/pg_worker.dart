@@ -8,6 +8,7 @@ import 'package:postgres/postgres.dart';
 import '../../core/chunk_codec.dart';
 import '../../core/table_data.dart';
 import '../database_connection.dart';
+import '../ssh/ssh_tunnel.dart';
 import '../sql_dialect.dart';
 import '../statement_range.dart';
 import '../worker/worker_protocol.dart';
@@ -25,7 +26,22 @@ class const PgTarget({
 
   /// Schema to put first on the session's search path.
   final String? searchPath,
+
+  /// The SSH server [host] is reached through; null for a direct
+  /// connection.
+  final SshTarget? ssh,
 }) {
+  /// This server, reached at a tunnel's loopback [port].
+  PgTarget through(int port) => PgTarget(
+    host: '127.0.0.1',
+    port: port,
+    database: database,
+    user: user,
+    password: password,
+    sslMode: sslMode,
+    searchPath: searchPath,
+  );
+
   Endpoint get endpoint => Endpoint(
     host: host,
     port: port,
@@ -75,10 +91,28 @@ String localTimeZone() {
 
 /// Entry point of the isolate that owns one PostgreSQL connection.
 Future<void> postgresWorkerMain((SendPort, PgTarget) message) async {
-  final (replies, target) = message;
+  final (replies, requested) = message;
+  SshTunnel? tunnel;
+  final PgTarget target;
   final Connection connection;
   final String pid;
   try {
+    if (requested.ssh case final ssh?) {
+      // The driver would check the certificate against the tunnel's
+      // address (DriverKind.checksTlsHostThroughSsh).
+      if (requested.sslMode == .verifyFull) {
+        throw const SqlException(
+          'verify-full cannot check the certificate through an SSH tunnel: '
+          'choose require',
+        );
+      }
+      tunnel = await SshTunnel.open(
+        ssh,
+        host: requested.host,
+        port: requested.port,
+      );
+    }
+    target = tunnel == null ? requested : requested.through(tunnel.port);
     connection = await _open(target);
     pid = firstText(await connection.execute('SELECT pg_backend_pid()'))!;
     final schema = target.searchPath;
@@ -88,6 +122,7 @@ Future<void> postgresWorkerMain((SendPort, PgTarget) message) async {
       );
     }
   } on Object catch (e) {
+    await tunnel?.close();
     replies.send(OpenFailedReply(_openError(e)));
     return;
   }
@@ -104,13 +139,16 @@ Future<void> postgresWorkerMain((SendPort, PgTarget) message) async {
         unawaited(worker.cancel(id));
       case CloseCommand():
         unawaited(worker.cancel(worker.current));
-        unawaited(connection.close(force: true));
+        unawaited(
+          connection.close(force: true).whenComplete(() => tunnel?.close()),
+        );
         commands.close();
     }
   });
 }
 
 SqlException _openError(Object e) => switch (e) {
+  SqlException() => e,
   ServerException() => SqlException(
     e.message,
     code: int.tryParse(e.code ?? ''),

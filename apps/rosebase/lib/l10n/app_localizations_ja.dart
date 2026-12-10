@@ -1663,4 +1663,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get logEmpty => 'ログは空です。';
+
+  @override
+  String get sshTunnel => 'SSH トンネル経由で接続';
+
+  @override
+  String get sshTunnelHint => '上のホストとポートは SSH サーバーから見たものです。';
+
+  @override
+  String get fieldSshHost => 'SSH ホスト';
+
+  @override
+  String get fieldSshPort => 'SSH ポート';
+
+  @override
+  String get fieldSshUser => 'SSH ユーザー';
+
+  @override
+  String get fieldSshAuth => '認証方法';
+
+  @override
+  String get sshAuthPassword => 'パスワード';
+
+  @override
+  String get sshAuthKey => '鍵ファイル';
+
+  @override
+  String get sshAuthAgent => 'SSH エージェント';
+
+  @override
+  String get fieldKeyFile => '鍵ファイル';
+
+  @override
+  String get chooseKeyFile => '鍵ファイルを選択';
+
+  @override
+  String get fieldSshPassword => 'SSH パスワード';
+
+  @override
+  String get fieldPassphrase => '鍵のパスフレーズ';
+
+  @override
+  String get hintNoPassphrase => 'パスフレーズなし';
+
+  @override
+  String get sshAgentNote => '実行中の SSH エージェントの鍵で認証します。';
+
+  @override
+  String get secretsInKeyring => 'パスワードと鍵のパスフレーズはデスクトップのキーリングに保存されます。';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full は SSH トンネル越しに証明書を検証できません。require を選んでください。';
+
+  @override
+  String trustedHostKey(String key) {
+    return '信頼済みのホスト鍵: $key';
+  }
+
+  @override
+  String get forgetHostKey => '削除';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'SSH サーバー $server を信頼しますか?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'このホスト鍵はまだ知られていません。下のフィンガープリントをサーバー管理者から伝えられたものと比べてください。異なる場合、あなたとサーバーの間に第三者がいる可能性があります。';
+
+  @override
+  String get hostKeyTrust => '信頼して接続';
 }

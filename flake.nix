@@ -66,6 +66,8 @@
             pkgs.postgresql_17
             # A local server for the MariaDB driver (tool/mariadb.sh).
             pkgs.mariadb
+            # A local SSH server and agent for the tunnel tests (tool/sshd.sh).
+            pkgs.openssh
           ];
 
           shellHook = ''

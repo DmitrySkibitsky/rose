@@ -1723,4 +1723,79 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get logEmpty => 'Il log è vuoto.';
+
+  @override
+  String get sshTunnel => 'Connetti tramite un tunnel SSH';
+
+  @override
+  String get sshTunnelHint =>
+      'Host e porta qui sopra sono quelli visti dal server SSH.';
+
+  @override
+  String get fieldSshHost => 'Host SSH';
+
+  @override
+  String get fieldSshPort => 'Porta SSH';
+
+  @override
+  String get fieldSshUser => 'Utente SSH';
+
+  @override
+  String get fieldSshAuth => 'Accedi con';
+
+  @override
+  String get sshAuthPassword => 'Password';
+
+  @override
+  String get sshAuthKey => 'File di chiave';
+
+  @override
+  String get sshAuthAgent => 'Agente SSH';
+
+  @override
+  String get fieldKeyFile => 'File di chiave';
+
+  @override
+  String get chooseKeyFile => 'Scegli un file di chiave';
+
+  @override
+  String get fieldSshPassword => 'Password SSH';
+
+  @override
+  String get fieldPassphrase => 'Passphrase della chiave';
+
+  @override
+  String get hintNoPassphrase => 'nessuna passphrase';
+
+  @override
+  String get sshAgentNote =>
+      'Accede con le chiavi dell’agente SSH in esecuzione.';
+
+  @override
+  String get secretsInKeyring =>
+      'Le password e la passphrase della chiave sono conservate nel portachiavi del desktop.';
+
+  @override
+  String get sshVerifyFullUnsupported =>
+      'verify-full non può verificare il certificato attraverso un tunnel SSH: scegli require.';
+
+  @override
+  String trustedHostKey(String key) {
+    return 'Chiave host attendibile: $key';
+  }
+
+  @override
+  String get forgetHostKey => 'Dimentica';
+
+  @override
+  String hostKeyTitle(String server) {
+    return 'Considerare attendibile il server SSH $server?';
+  }
+
+  @override
+  String get hostKeyWarning =>
+      'La sua chiave host non è ancora nota. Confronta l’impronta qui sotto con quella fornita dall’amministratore del server: se sono diverse, qualcuno potrebbe trovarsi tra te e il server.';
+
+  @override
+  String get hostKeyTrust => 'Considera attendibile e connetti';
 }
