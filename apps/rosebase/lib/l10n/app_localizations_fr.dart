@@ -1618,4 +1618,67 @@ class AppLocalizationsFr extends AppLocalizations {
   String cannotOpenLink(String url) {
     return 'Le bureau n\'a pas pu ouvrir $url.';
   }
+
+  @override
+  String get settingsCategoryAbout => 'À propos';
+
+  @override
+  String get settingVersionTitle => 'Version';
+
+  @override
+  String get settingVersionDescription =>
+      'La version de Rosebase en cours d\'exécution. Copiez-la avec celle du système pour signaler un problème.';
+
+  @override
+  String get settingVersionKeywords => 'version, build, publication, à propos';
+
+  @override
+  String versionWithBuild(String version, String build) {
+    return '$version, build $build';
+  }
+
+  @override
+  String get copyVersionTooltip => 'Copier la version et le système';
+
+  @override
+  String get versionCopied => 'Version et système copiés';
+
+  @override
+  String get settingChangelogTitle => 'Journal des modifications';
+
+  @override
+  String get settingChangelogDescription =>
+      'Ce qui a changé à chaque version, sur GitHub.';
+
+  @override
+  String get settingChangelogKeywords =>
+      'journal des modifications, changements, notes de version, nouveautés, historique';
+
+  @override
+  String get settingIssuesTitle => 'Tickets';
+
+  @override
+  String get settingIssuesDescription =>
+      'Signaler un problème ou proposer une fonctionnalité sur GitHub.';
+
+  @override
+  String get settingIssuesKeywords =>
+      'tickets, bogue, bug, problème, signaler, retour, demande de fonctionnalité, support';
+
+  @override
+  String get settingLicencesTitle => 'Licences';
+
+  @override
+  String get settingLicencesDescription =>
+      'Rosebase est open source sous licence MIT et est construit avec des paquets open source, chacun sous sa propre licence.';
+
+  @override
+  String get settingLicencesKeywords =>
+      'licence, open source, MIT, droit d\'auteur, mentions légales, tiers';
+
+  @override
+  String get showLicences => 'Afficher';
+
+  @override
+  String get openLinkButton => 'Ouvrir';
 }

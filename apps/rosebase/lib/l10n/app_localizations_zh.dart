@@ -1544,4 +1544,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String cannotOpenLink(String url) {
     return '桌面无法打开 $url。';
   }
+
+  @override
+  String get settingsCategoryAbout => '关于';
+
+  @override
+  String get settingVersionTitle => '版本';
+
+  @override
+  String get settingVersionDescription => '正在运行的 Rosebase 版本。报告问题时请连同系统信息一起复制。';
+
+  @override
+  String get settingVersionKeywords => '版本, 构建, 发布, 关于';
+
+  @override
+  String versionWithBuild(String version, String build) {
+    return '$version，构建 $build';
+  }
+
+  @override
+  String get copyVersionTooltip => '复制版本和系统信息';
+
+  @override
+  String get versionCopied => '已复制版本和系统信息';
+
+  @override
+  String get settingChangelogTitle => '更新日志';
+
+  @override
+  String get settingChangelogDescription => '每个版本的变化（GitHub）。';
+
+  @override
+  String get settingChangelogKeywords => '更新日志, 变更, 发布说明, 新功能, 历史';
+
+  @override
+  String get settingIssuesTitle => '问题';
+
+  @override
+  String get settingIssuesDescription => '在 GitHub 上报告问题或建议功能。';
+
+  @override
+  String get settingIssuesKeywords => '问题, issues, 错误, 缺陷, 报告, 反馈, 功能请求, 支持';
+
+  @override
+  String get settingLicencesTitle => '许可证';
+
+  @override
+  String get settingLicencesDescription =>
+      'Rosebase 以 MIT 许可证开源，并使用各自拥有许可证的开源软件包构建。';
+
+  @override
+  String get settingLicencesKeywords => '许可证, 开源, MIT, 版权, 法律, 第三方';
+
+  @override
+  String get showLicences => '显示';
+
+  @override
+  String get openLinkButton => '打开';
 }
