@@ -1849,4 +1849,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get colourGrey => '灰';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return 'スキーマ $name を削除しますか？';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return 'データベース $name を削除しますか？';
+  }
+
+  @override
+  String get dropSchemaWarning => 'スキーマがサーバーから削除され、そのテーブルのタブが閉じられます。元に戻せません。';
+
+  @override
+  String get dropDatabaseWarning =>
+      'データベースが、すべてのテーブルとその行とともにサーバーから削除され、タブが閉じられます。元に戻せません。';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name はこのデータソースのデフォルトのデータベースです。削除後、データソースにはデフォルトがなくなります。';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE：中身すべてと、それに依存するものも削除。指定しない場合、空のスキーマしか削除できません';
 }

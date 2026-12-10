@@ -535,5 +535,11 @@
   "colourBlue": "青",
   "colourPurple": "紫",
   "colourPink": "ピンク",
-  "colourGrey": "灰"
+  "colourGrey": "灰",
+  "dropSchemaTitle": "スキーマ {name} を削除しますか？",
+  "dropDatabaseTitle": "データベース {name} を削除しますか？",
+  "dropSchemaWarning": "スキーマがサーバーから削除され、そのテーブルのタブが閉じられます。元に戻せません。",
+  "dropDatabaseWarning": "データベースが、すべてのテーブルとその行とともにサーバーから削除され、タブが閉じられます。元に戻せません。",
+  "dropDefaultDatabaseWarning": "{name} はこのデータソースのデフォルトのデータベースです。削除後、データソースにはデフォルトがなくなります。",
+  "dropSchemaCascade": "CASCADE：中身すべてと、それに依存するものも削除。指定しない場合、空のスキーマしか削除できません"
 }

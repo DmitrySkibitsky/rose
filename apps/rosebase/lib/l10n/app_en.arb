@@ -1772,5 +1772,38 @@
   "colourBlue": "Blue",
   "colourPurple": "Purple",
   "colourPink": "Pink",
-  "colourGrey": "Grey"
+  "colourGrey": "Grey",
+  "dropSchemaTitle": "Drop schema {name}?",
+  "@dropSchemaTitle": {
+    "description": "PostgreSQL's schema.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropDatabaseTitle": "Drop database {name}?",
+  "@dropDatabaseTitle": {
+    "description": "A MariaDB database, deleted on the server.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropSchemaWarning": "The schema is deleted on the server, and the tabs of its tables are closed. This cannot be undone.",
+  "dropDatabaseWarning": "The database is deleted on the server with all its tables and their rows, and their tabs are closed. This cannot be undone.",
+  "dropDefaultDatabaseWarning": "{name} is the data source's default database: the data source is left without one.",
+  "@dropDefaultDatabaseWarning": {
+    "description": "Follows dropDatabaseWarning when the database is the one the data source connects to by default.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropSchemaCascade": "CASCADE: also drop everything in it and what depends on that. Without it, only an empty schema can be dropped",
+  "@dropSchemaCascade": {
+    "description": "Checkbox that adds CASCADE to a DROP SCHEMA statement."
+  }
 }

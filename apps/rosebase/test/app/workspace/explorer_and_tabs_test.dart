@@ -1498,6 +1498,54 @@ void main() {
         expect(shown(), 'analytics');
       });
 
+      testDesktop('a database is dropped from its menu after asking, the '
+          'default one with a word about it', (tester) async {
+        fake.changesOneRow = (_) => true;
+        db.saveProfile(
+          mariadb.copyWith(shownSchemas: () => const ['analytics']),
+        );
+        final container = await pumpApp(tester, database: null);
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+
+        Future<void> openDialog(String name) async {
+          await tester.tap(schemaRow(name), buttons: kSecondaryButton);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Drop…'));
+          await tester.pumpAndSettle();
+          expect(find.text('Drop database $name?'), findsOneWidget);
+        }
+
+        const isDefault = 'default database';
+        await openDialog('analytics');
+        expect(find.textContaining(isDefault), findsNothing);
+        expect(find.byType(CheckboxListTile), findsNothing);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(fake.executed, isEmpty, reason: 'Enter is on Cancel');
+
+        await openDialog('shop');
+        expect(find.textContaining(isDefault), findsOneWidget);
+        fake.schemas = const ['analytics', 'staging'];
+        await tester.tap(find.widgetWithText(FilledButton, 'Drop'));
+        await tester.pumpAndSettle();
+        expect(fake.executed, ['DROP DATABASE `shop`']);
+        expect(schemaRow('shop'), findsNothing);
+        expect(schemaRow('analytics'), findsOneWidget);
+        expect(container.read(profilesProvider).single.database, isNull);
+
+        container
+            .read(profilesProvider.notifier)
+            .setReadOnly(mariadb.id, readOnly: true);
+        await tester.pumpAndSettle();
+        await tester.tap(schemaRow('analytics'), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        final drop = tester.widget<ChoiceRow>(
+          find.widgetWithText(ChoiceRow, 'Drop…'),
+        );
+        expect((drop.enabled, drop.detail), (false, 'read-only'));
+      });
+
       testDesktop('a default database is the only one shown at first', (
         tester,
       ) async {

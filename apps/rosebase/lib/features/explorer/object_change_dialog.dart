@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 import '../../drivers/connection_profile.dart';
-import '../../drivers/schema.dart';
 import '../../drivers/structure/structure_dialect.dart';
 import '../../l10n/l10n.dart';
 import '../../state/object_change.dart';
@@ -14,17 +13,17 @@ import '../editor/sql_highlight.dart';
 Future<void> showObjectChangeDialog(
   BuildContext context, {
   required ConnectionProfile profile,
-  required SchemaObject object,
+  required ChangeTarget target,
   required ObjectChange change,
 }) => showDialog<void>(
   context: context,
   builder: (_) =>
-      _ObjectChangeDialog(profile: profile, object: object, change: change),
+      _ObjectChangeDialog(profile: profile, target: target, change: change),
 );
 
 class const _ObjectChangeDialog({
   required final ConnectionProfile profile,
-  required final SchemaObject object,
+  required final ChangeTarget target,
   required final ObjectChange change,
 }) extends ConsumerStatefulWidget {
   @override
@@ -40,11 +39,46 @@ class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
   Future<void> _run() async {
     final made = await _runner.run(
       widget.profile,
-      widget.object,
+      [widget.target],
       widget.change,
       cascade: _cascade,
     );
-    if (made && mounted) Navigator.of(context).pop();
+    if (made.isNotEmpty && mounted) Navigator.of(context).pop();
+  }
+
+  /// The question, what is lost, and what CASCADE adds.
+  (String title, String warning, String cascade) _words(AppLocalizations l) {
+    switch (widget.target) {
+      case ObjectTarget(:final object) when widget.change == .truncate:
+        return (
+          l.truncateTitle(object.name),
+          l.truncateWarning,
+          l.truncateCascade,
+        );
+      case ObjectTarget(:final object) when object.kind == .view:
+        return (l.dropViewTitle(object.name), l.dropViewWarning, l.dropCascade);
+      case ObjectTarget(:final object):
+        return (
+          l.dropTableTitle(object.name),
+          l.dropTableWarning,
+          l.dropCascade,
+        );
+      case SchemaTarget(:final name):
+        return switch (widget.profile.driver.schemaNoun) {
+          .schemas => (
+            l.dropSchemaTitle(name),
+            l.dropSchemaWarning,
+            l.dropSchemaCascade,
+          ),
+          .databases => (
+            l.dropDatabaseTitle(name),
+            name == widget.profile.defaultSchema
+                ? '${l.dropDatabaseWarning} ${l.dropDefaultDatabaseWarning(name)}'
+                : l.dropDatabaseWarning,
+            l.dropSchemaCascade,
+          ),
+        };
+    }
   }
 
   @override
@@ -53,29 +87,22 @@ class _ObjectChangeDialogState() extends ConsumerState<_ObjectChangeDialog> {
     final theme = Theme.of(context);
     final (:running, :error) = ref.watch(objectChangeProvider);
     final dialect = widget.profile.driver.structure;
-    final name = widget.object.name;
-    final isView = widget.object.kind == .view;
-    final (title, warning, cascadeLabel, confirm) = switch (widget.change) {
-      .drop => (
-        isView ? l.dropViewTitle(name) : l.dropTableTitle(name),
-        isView ? l.dropViewWarning : l.dropTableWarning,
-        l.dropCascade,
-        l.dropConfirm,
-      ),
-      .truncate => (
-        l.truncateTitle(name),
-        l.truncateWarning,
-        l.truncateCascade,
-        l.truncateConfirm,
-      ),
-    };
+    final (title, warning, cascadeLabel) = _words(l);
     final sql = dialect.script([
-      dialect.change(widget.object, widget.change, cascade: _cascade),
+      for (final (sql: sql, targets: _) in dialect.changes(
+        [widget.target],
+        widget.change,
+        cascade: _cascade,
+      ))
+        sql,
     ]);
     return ConfirmDialog(
       title: title,
       warning: warning,
-      confirmLabel: confirm,
+      confirmLabel: switch (widget.change) {
+        .drop => l.dropConfirm,
+        .truncate => l.truncateConfirm,
+      },
       onConfirm: _run,
       running: running,
       onStop: _runner.cancel,

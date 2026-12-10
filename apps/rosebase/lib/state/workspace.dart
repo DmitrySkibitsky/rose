@@ -667,14 +667,20 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
   /// Closes the tabs of [table], which is gone, pinned ones included, and
   /// forgets those closed before. Its consoles stay: they hold what the
   /// user wrote.
-  void closeTable(TableRef table) {
+  void closeTable(TableRef table) => _closeTables((t) => t == table);
+
+  /// [closeTable] for every table of [schema], which is gone.
+  void closeSchema(ProfileId profileId, String schema) =>
+      _closeTables((t) => t.profileId == profileId && t.schema == schema);
+
+  void _closeTables(bool Function(TableRef table) gone) {
     bool shows(WorkspaceTab tab) => switch (tab) {
       TableTab(:final profile, table: final name, :final schema) ||
       StructureTab(
         :final profile,
         table: final name,
         :final schema,
-      ) => (profileId: profile.id, schema: schema, table: name) == table,
+      ) => gone((profileId: profile.id, schema: schema, table: name)),
       ConsoleTab() || SettingsTab() => false,
     };
     _close({

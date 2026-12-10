@@ -1920,4 +1920,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get colourGrey => 'Gris';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return '¿Eliminar el esquema $name?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return '¿Eliminar la base de datos $name?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'El esquema se elimina en el servidor y se cierran las pestañas de sus tablas. No se puede deshacer.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'La base de datos se elimina en el servidor con todas sus tablas y filas, y se cierran sus pestañas. No se puede deshacer.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name es la base de datos predeterminada de la fuente de datos, que se quedará sin ninguna.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: eliminar también todo su contenido y lo que depende de él. Sin esto, solo se puede eliminar un esquema vacío';
 }

@@ -1924,4 +1924,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get colourGrey => 'Серый';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return 'Удалить схему $name?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return 'Удалить базу данных $name?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'Схема будет удалена на сервере, а вкладки её таблиц закрыты. Отменить это нельзя.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'База данных будет удалена на сервере со всеми таблицами и их строками, а их вкладки закрыты. Отменить это нельзя.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name — база данных по умолчанию для этого источника: он останется без неё.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: удалить и всё содержимое, и то, что от него зависит. Без этого можно удалить только пустую схему';
 }

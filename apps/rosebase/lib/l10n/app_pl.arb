@@ -535,5 +535,11 @@
   "colourBlue": "Niebieski",
   "colourPurple": "Fioletowy",
   "colourPink": "Różowy",
-  "colourGrey": "Szary"
+  "colourGrey": "Szary",
+  "dropSchemaTitle": "Usunąć schemat {name}?",
+  "dropDatabaseTitle": "Usunąć bazę danych {name}?",
+  "dropSchemaWarning": "Schemat zostanie usunięty z serwera, a karty jego tabel zamknięte. Tego nie można cofnąć.",
+  "dropDatabaseWarning": "Baza danych zostanie usunięta z serwera ze wszystkimi tabelami i ich wierszami, a ich karty zamknięte. Tego nie można cofnąć.",
+  "dropDefaultDatabaseWarning": "{name} to domyślna baza danych tego źródła: źródło zostanie bez domyślnej bazy.",
+  "dropSchemaCascade": "CASCADE: usuń też całą zawartość i to, co od niej zależy. Bez tego można usunąć tylko pusty schemat"
 }

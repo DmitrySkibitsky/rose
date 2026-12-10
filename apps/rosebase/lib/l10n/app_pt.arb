@@ -535,5 +535,11 @@
   "colourBlue": "Azul",
   "colourPurple": "Roxo",
   "colourPink": "Rosa",
-  "colourGrey": "Cinza"
+  "colourGrey": "Cinza",
+  "dropSchemaTitle": "Eliminar o esquema {name}?",
+  "dropDatabaseTitle": "Eliminar a base de dados {name}?",
+  "dropSchemaWarning": "O esquema é eliminado no servidor e os separadores das suas tabelas são fechados. Não é possível anular.",
+  "dropDatabaseWarning": "A base de dados é eliminada no servidor com todas as tabelas e respetivas linhas, e os seus separadores são fechados. Não é possível anular.",
+  "dropDefaultDatabaseWarning": "{name} é a base de dados padrão da fonte de dados, que ficará sem nenhuma.",
+  "dropSchemaCascade": "CASCADE: eliminar também todo o conteúdo e o que depende dele. Sem isto, só é possível eliminar um esquema vazio"
 }

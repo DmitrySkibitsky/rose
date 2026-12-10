@@ -1917,4 +1917,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get colourGrey => 'Gris';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return 'Supprimer le schéma $name ?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return 'Supprimer la base de données $name ?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'Le schéma est supprimé sur le serveur et les onglets de ses tables sont fermés. Cette action est irréversible.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'La base de données est supprimée sur le serveur avec toutes ses tables et leurs lignes, et leurs onglets sont fermés. Cette action est irréversible.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name est la base par défaut de la source de données, qui n’en aura plus.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE : supprimer aussi tout son contenu et ce qui en dépend. Sans cela, seul un schéma vide peut être supprimé';
 }

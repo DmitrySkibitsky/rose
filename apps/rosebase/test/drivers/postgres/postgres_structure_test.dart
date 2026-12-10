@@ -99,7 +99,12 @@ void main() {
     };
     final before = await objects();
     Future<void> change(String name, ObjectChange change, {bool all = false}) =>
-        run(dialect.change(before[name]!, change, cascade: all));
+        run(
+          dialect
+              .changes([ObjectTarget(before[name]!)], change, cascade: all)
+              .single
+              .sql,
+        );
 
     await change('stored', .drop);
     await change('remote', .drop);

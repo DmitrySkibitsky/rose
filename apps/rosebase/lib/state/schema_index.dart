@@ -40,6 +40,25 @@ class SchemaIndex() extends Notifier<Map<ProfileId, SourceIndex>> {
     };
   }
 
+  /// Forgets [schema], which is gone.
+  void forgetSchema(ProfileId profileId, String schema) {
+    final source = state[profileId];
+    if (source == null) return;
+    state = {
+      ...state,
+      profileId: SourceIndex(
+        objects: {
+          for (final MapEntry(:key, :value) in source.objects.entries)
+            if (key != schema) key: value,
+        },
+        columns: {
+          for (final MapEntry(:key, :value) in source.columns.entries)
+            if (key.schema != schema) key: value,
+        },
+      ),
+    };
+  }
+
   void recordColumns(
     ProfileId profileId,
     ({String? schema, String table}) table,

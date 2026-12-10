@@ -1900,4 +1900,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colourGrey => 'Grey';
+
+  @override
+  String dropSchemaTitle(String name) {
+    return 'Drop schema $name?';
+  }
+
+  @override
+  String dropDatabaseTitle(String name) {
+    return 'Drop database $name?';
+  }
+
+  @override
+  String get dropSchemaWarning =>
+      'The schema is deleted on the server, and the tabs of its tables are closed. This cannot be undone.';
+
+  @override
+  String get dropDatabaseWarning =>
+      'The database is deleted on the server with all its tables and their rows, and their tabs are closed. This cannot be undone.';
+
+  @override
+  String dropDefaultDatabaseWarning(String name) {
+    return '$name is the data source\'s default database: the data source is left without one.';
+  }
+
+  @override
+  String get dropSchemaCascade =>
+      'CASCADE: also drop everything in it and what depends on that. Without it, only an empty schema can be dropped';
 }

@@ -43,7 +43,7 @@ void main() {
     });
 
     test('a default database the server does not list is still a choice', () {
-      final system = mariadb.copyWith(database: 'mysql');
+      final system = mariadb.copyWith(database: () => 'mysql');
       final choices = system.schemaChoices(listed);
       expect(choices, ['analytics', 'mysql', 'shop', 'staging']);
       expect(system.visibleSchemas(choices), ['mysql']);

@@ -45,15 +45,45 @@ enum StructureFeature() {
 
   /// An [ObjectChange] can take what depends on the object with it.
   cascade,
+
+  /// An [ObjectChange] names several objects in one statement, which is
+  /// made to all of them or to none.
+  severalAtOnce,
 }
 
-/// What is done to a whole table or view, at once and for good.
+/// What is done to a whole table, view or schema, at once and for good.
 enum ObjectChange() {
   drop,
 
   /// Deletes every row of a table.
   truncate,
 }
+
+/// What an [ObjectChange] is made to.
+sealed class const ChangeTarget();
+
+/// A table or a view.
+final class const ObjectTarget(final SchemaObject object) extends ChangeTarget {
+  @override
+  bool operator ==(Object other) =>
+      other is ObjectTarget && other.object == object;
+
+  @override
+  int get hashCode => object.hashCode;
+}
+
+/// A schema, or a database of a server whose databases are its schemas,
+/// with everything in it. It can only be dropped.
+final class const SchemaTarget(final String name) extends ChangeTarget {
+  @override
+  bool operator ==(Object other) => other is SchemaTarget && other.name == name;
+
+  @override
+  int get hashCode => name.hashCode;
+}
+
+/// A statement, without its closing semicolon, and what it changes.
+typedef TargetChange = ({String sql, List<ChangeTarget> targets});
 
 /// How one database's tables are changed: the statements that turn one
 /// [TableStructure] into another.
@@ -82,33 +112,64 @@ abstract class const StructureDialect() {
   /// same table. Each statement is without its closing semicolon.
   List<String> alter(TableStructure from, TableStructure to);
 
-  /// The statement that makes [change] to [object], a table or a view,
-  /// without its closing semicolon. [cascade] needs
-  /// [StructureFeature.cascade].
-  String change(
-    SchemaObject object,
+  /// The statements that make [change] to [targets]: one for each, or for
+  /// all of a kind ([StructureFeature.severalAtOnce]). Views come before
+  /// the tables they read. [cascade] needs [StructureFeature.cascade].
+  List<TargetChange> changes(
+    List<ChangeTarget> targets,
     ObjectChange change, {
     bool cascade = false,
   }) {
     assert(!cascade || has(.cascade));
-    final name = sql.qualifiedName(object.name, schema: object.schema);
-    final statement = switch (change) {
-      .drop => 'DROP ${_keyword(object)} $name',
-      .truncate => truncate(name),
-    };
-    return cascade ? '$statement CASCADE' : statement;
+    final kinds = <String, List<ChangeTarget>>{};
+    for (final target in targets) {
+      // TRUNCATE takes every kind of table alike.
+      final keyword = change == .truncate ? 'TABLE' : _keyword(target);
+      (kinds[keyword] ??= []).add(target);
+    }
+    TargetChange statement(String keyword, List<ChangeTarget> targets) {
+      final names = targets.map(_name).join(', ');
+      final sql = switch (change) {
+        .drop => 'DROP $keyword $names',
+        .truncate => truncate(names),
+      };
+      return (sql: cascade ? '$sql CASCADE' : sql, targets: targets);
+    }
+
+    return [
+      for (final views in [true, false])
+        for (final MapEntry(key: keyword, value: targets) in kinds.entries)
+          if (keyword.endsWith('VIEW') == views)
+            if (has(.severalAtOnce))
+              statement(keyword, targets)
+            else
+              for (final target in targets) statement(keyword, [target]),
+    ];
   }
 
-  static String _keyword(SchemaObject object) =>
-      switch ((object.kind, object.variant)) {
-        (.view, .materialized) => 'MATERIALIZED VIEW',
-        (.view, _) => 'VIEW',
-        (.table, .foreign) => 'FOREIGN TABLE',
-        (.table, _) => 'TABLE',
-        (.routine, _) => throw ArgumentError.value(object),
-      };
+  String _name(ChangeTarget target) => switch (target) {
+    ObjectTarget(:final object) => sql.qualifiedName(
+      object.name,
+      schema: object.schema,
+    ),
+    SchemaTarget(:final name) => quote(name),
+  };
 
-  /// Deletes every row of [target], already quoted.
+  String _keyword(ChangeTarget target) => switch (target) {
+    SchemaTarget() => schemaKeyword,
+    ObjectTarget(:final object) => switch ((object.kind, object.variant)) {
+      (.view, .materialized) => 'MATERIALIZED VIEW',
+      (.view, _) => 'VIEW',
+      (.table, .foreign) => 'FOREIGN TABLE',
+      (.table, _) => 'TABLE',
+      (.routine, _) => throw ArgumentError.value(object),
+    },
+  };
+
+  /// What a DROP calls a schema.
+  String get schemaKeyword => 'SCHEMA';
+
+  /// Deletes every row of [target], names already quoted.
   String truncate(String target) => 'TRUNCATE TABLE $target';
 
   /// [statements] as a script for a console.

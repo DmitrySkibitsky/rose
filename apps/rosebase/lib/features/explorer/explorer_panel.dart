@@ -249,7 +249,13 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     String schema,
   ) async {
     final choice = await _showMenu(at, [
-      for (final action in _SchemaAction.values) _choice(action),
+      _choice(_SchemaAction.refresh),
+      _choice(_SchemaAction.copyName),
+      _choice(
+        _SchemaAction.drop,
+        startsGroup: true,
+        locked: _readOnly(profile),
+      ),
     ]);
     if (!mounted) return;
     switch (choice) {
@@ -259,6 +265,13 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         _refresh.schema(profile.id, schema);
       case _SchemaAction.copyName:
         await _copy(schema);
+      case _SchemaAction.drop:
+        await showObjectChangeDialog(
+          context,
+          profile: profile,
+          target: SchemaTarget(schema),
+          change: .drop,
+        );
     }
   }
 
@@ -321,7 +334,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     Future<void> change(ObjectChange change) => showObjectChangeDialog(
       context,
       profile: profile,
-      object: object,
+      target: ObjectTarget(object),
       change: change,
     );
     switch (choice) {
@@ -1101,18 +1114,21 @@ enum _CopyAction() implements _ObjectMenuAction, _ItemMenuAction {
 
 enum _SchemaAction() implements _MenuAction {
   refresh,
-  copyName;
+  copyName,
+  drop;
 
   @override
   String label(AppLocalizations l) => switch (this) {
     refresh => l.actionRefresh,
     copyName => l.actionCopyName,
+    drop => l.actionDrop,
   };
 
   @override
   IconData get icon => switch (this) {
     refresh => Icons.refresh,
     copyName => Icons.copy_outlined,
+    drop => Icons.delete_outline,
   };
 }
 
