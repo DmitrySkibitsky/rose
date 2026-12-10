@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase — відкрите ПЗ за ліцензією MIT, зібране з пакетів з відкритим кодом, кожен з яких має власну ліцензію.",
   "settingLicencesKeywords": "ліцензія, відкритий код, open source, MIT, авторське право, правова інформація, сторонні",
   "showLicences": "Показати",
-  "openLinkButton": "Відкрити"
+  "openLinkButton": "Відкрити",
+  "settingReportProblemTitle": "Повідомити про проблему",
+  "settingReportProblemDescription": "Відкриває звіт про помилку на GitHub із заповненими версією і системою. Лог потрапляє до нього, лише якщо ви додасте його, побачивши.",
+  "settingReportProblemKeywords": "повідомити, проблема, помилка, баг, збій, лог, журнал, відгук, issue",
+  "reportProblemButton": "Повідомити…",
+  "reportProblemIntro": "Відкриває форму звіту про помилку на GitHub з тим, що нижче. Браузер надсилає це на GitHub під час відкриття сторінки; звіт публікується, лише коли ви надішлете його там, і issues публічні.",
+  "reportVersionLabel": "Версія",
+  "reportSystemLabel": "Система",
+  "reportAddLog": "Додати лог як показано",
+  "reportLogFits": "До звіту вміщуються останні {shown} з {total} рядків логу. Щоб надіслати все, додайте файли з теки логу.",
+  "openLogFolder": "Відкрити теку логу",
+  "openOnGitHub": "Відкрити на GitHub",
+  "logUnreadable": "Не вдалося прочитати лог.",
+  "logEmpty": "Лог порожній."
 }

@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase est open source sous licence MIT et est construit avec des paquets open source, chacun sous sa propre licence.",
   "settingLicencesKeywords": "licence, open source, MIT, droit d'auteur, mentions légales, tiers",
   "showLicences": "Afficher",
-  "openLinkButton": "Ouvrir"
+  "openLinkButton": "Ouvrir",
+  "settingReportProblemTitle": "Signaler un problème",
+  "settingReportProblemDescription": "Ouvre un rapport de bogue sur GitHub avec la version et le système renseignés. Le journal n'y est ajouté que si vous l'ajoutez après l'avoir vu.",
+  "settingReportProblemKeywords": "signaler, problème, bogue, bug, plantage, erreur, journal, retour, ticket",
+  "reportProblemButton": "Signaler…",
+  "reportProblemIntro": "Ouvre le formulaire de rapport de bogue sur GitHub avec ce qui figure ci-dessous. Le navigateur l'envoie à GitHub à l'ouverture de la page ; le rapport n'est publié que lorsque vous l'y envoyez, et les tickets sont publics.",
+  "reportVersionLabel": "Version",
+  "reportSystemLabel": "Système",
+  "reportAddLog": "Ajouter le journal tel qu'affiché",
+  "reportLogFits": "Les {shown} dernières des {total} lignes du journal tiennent dans le rapport. Pour tout envoyer, joignez les fichiers du dossier du journal.",
+  "openLogFolder": "Ouvrir le dossier du journal",
+  "openOnGitHub": "Ouvrir sur GitHub",
+  "logUnreadable": "Le journal n'a pas pu être lu.",
+  "logEmpty": "Le journal est vide."
 }

@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:rose_log/rose_log.dart';
 import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/branding.dart';
@@ -11,6 +14,7 @@ import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/query/console_view.dart';
 import 'package:rosebase/features/settings/font_choice.dart';
+import 'package:rosebase/features/settings/report_problem.dart';
 import 'package:rosebase/features/settings/settings_catalog.dart';
 import 'package:rosebase/features/settings/settings_page.dart';
 import 'package:rosebase/grid/data_grid.dart';
@@ -19,6 +23,7 @@ import 'package:rosebase/main.dart' show RosebaseApp;
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/keymap.dart';
 import 'package:rosebase/state/privacy_policy.dart';
+import 'package:rosebase/state/problem_report.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/state/workspace.dart';
@@ -410,6 +415,67 @@ void main() {
       await tester.tap(find.text('Show'));
       await tester.pumpAndSettle();
       expect(find.byType(LicensePage), findsOneWidget);
+    });
+
+    testDesktop('a problem report holds the log only once it is ticked', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('rosebase_report_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final log = LogFile.open(dir, 'rosebase');
+      addTearDown(log.close);
+      final opened = <Uri>[];
+      final folders = <String>[];
+      await pumpApp(
+        tester,
+        overrides: [
+          appVersionProvider.overrideWithValue(
+            const AppVersion('0.3.0-alpha.1', buildNumber: '5'),
+          ),
+          systemDescriptionProvider.overrideWith((ref) async => 'TestOS 1'),
+          appLogProvider.overrideWithValue(log),
+          logTextProvider.overrideWith((ref) async => 'first\nlast\n'),
+          linkOpenerProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return true;
+          }),
+          folderOpenerProvider.overrideWithValue((dir) async {
+            folders.add(dir.path);
+            return true;
+          }),
+        ],
+      );
+      await openSettings(tester);
+      await tester.tap(find.text('About'));
+      await tester.pumpAndSettle();
+
+      Future<void> openReport() async {
+        await tester.tap(find.text('Report…'));
+        await tester.pumpAndSettle();
+      }
+
+      await openReport();
+      expect(find.text('0.3.0-alpha.1+5'), findsOneWidget);
+      expect(find.text('TestOS 1'), findsOneWidget);
+      expect(find.text('first\nlast'), findsOneWidget, reason: 'seen first');
+      await tester.tap(find.text('Open on GitHub'));
+      await tester.pumpAndSettle();
+      expect(opened.single.queryParameters, {
+        'template': 'bug_report.yml',
+        'app': 'Rosebase (database client)',
+        'version': '0.3.0-alpha.1+5',
+        'system': 'TestOS 1',
+      });
+      expect(find.byType(ReportProblemDialog), findsNothing);
+
+      await openReport();
+      await tester.tap(find.text('Add the log as shown'));
+      await tester.tap(find.text('Open the log folder'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open on GitHub'));
+      await tester.pumpAndSettle();
+      expect(folders, [dir.path]);
+      expect(opened.last.queryParameters['logs'], 'first\nlast');
     });
 
     testDesktop('a search keeps the categories and settings that match', (

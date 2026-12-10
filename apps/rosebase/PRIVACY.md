@@ -40,8 +40,17 @@ source sends its user name and password to that server, then the queries you run
 changes you submit. What that server keeps is up to its owner. A SQLite data source is a file
 and uses no network.
 
+**Reporting a problem** (Settings, About) opens GitHub's bug report form in your browser with
+the app's version and your system (distribution, desktop, session type, kernel) filled in, and
+the end of the log if you tick it after seeing it. The browser sends all of it to GitHub as the
+page opens; the report is published only when you submit it there, and GitHub's issues are
+public. GitHub's own privacy statement applies to what it receives.
+
+**Links** in the app, such as the changelog and the issues, open in your browser like any other
+page.
+
 Nothing else is sent, to us or to anyone: the app does not check for updates and does not
-report errors.
+report errors by itself.
 
 ## Changes
 

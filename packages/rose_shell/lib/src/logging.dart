@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:rose_log/rose_log.dart';
 
@@ -12,7 +13,9 @@ import 'app_version.dart';
 ///
 /// [supportDir] is the app's data directory: the log goes there on
 /// platforms without a place of their own for logs.
-void startLogging({
+///
+/// Returns the log's files, for [appLogProvider].
+LogFile startLogging({
   required String app,
   required AppVersion version,
   required Directory supportDir,
@@ -36,7 +39,11 @@ void startLogging({
     // Not handled: the engine still reports it as before.
     return false;
   };
+  return file;
 }
+
+/// The log [startLogging] opened; none in tests that do not set it.
+final appLogProvider = Provider<LogFile?>((ref) => null);
 
 /// Linux keeps logs in the XDG state directory, which a backup or a sync of
 /// the data directory leaves out; elsewhere they sit in [supportDir].

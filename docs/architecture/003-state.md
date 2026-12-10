@@ -40,7 +40,8 @@ As built in M3 (`lib/state/`):
 | `sessionWriterProvider` | writes of what changes often, waiting to be saved ([Session](#session)) |
 | `treeSessionProvider` | the tree's open nodes, selection and scroll of the last session |
 | `privacyPolicyProvider` | the bundled privacy policy, parsed ([Privacy policy](007-diagnostics.md#privacy-policy)) |
-| `linkOpenerProvider` (shell) | how a link opens in the desktop's browser (faked in tests) |
+| `linkOpenerProvider`, `folderOpenerProvider` (shell) | how a link opens in the desktop's browser and a folder in its file manager (faked in tests) |
+| `appLogProvider`, `systemDescriptionProvider` (shell), `logTextProvider` | the log `main` opened, the system as a problem report names it, and the log's text ([Report a problem](007-diagnostics.md#report-a-problem)) |
 
 What a tab owns (its query tabs, its table editor, the edits and requests waiting for it) lives
 until the tab closes, not while a widget watches it: a hidden or not yet shown tab watches
@@ -195,7 +196,7 @@ Two categories hold no settings but what the app tells of itself, as entries wit
 that the search finds them like any setting and the app needs no Help menu: **Privacy** (the
 policy, [Privacy policy](007-diagnostics.md#privacy-policy)) and **About** (the version and
 build, copied with the system's for a problem report by `AppVersion.describe`; the changelog and
-the issues on GitHub, `AppLink` in `lib/app/branding.dart`; the licences of the app and its
+the issues on GitHub, `AppLink` in `lib/app/branding.dart`; a problem report, [Report a problem](007-diagnostics.md#report-a-problem); the licences of the app and its
 packages on Flutter's `LicensePage`; the policy again).
 
 The light and the dark theme each have a colour scheme of their own; each picker offers only

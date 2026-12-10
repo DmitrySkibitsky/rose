@@ -1671,4 +1671,48 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Abrir';
+
+  @override
+  String get settingReportProblemTitle => 'Relatar um problema';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Abre um relatório de erro no GitHub com a versão e o sistema preenchidos. O registo só é incluído se o adicionar depois de o ver.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'relatar, problema, erro, bug, falha, registo, log, feedback, issue';
+
+  @override
+  String get reportProblemButton => 'Relatar…';
+
+  @override
+  String get reportProblemIntro =>
+      'Abre o formulário de relatório de erros no GitHub com o que está abaixo. O navegador envia-o ao GitHub ao abrir a página; o relatório só é publicado quando o submeter lá, e as issues são públicas.';
+
+  @override
+  String get reportVersionLabel => 'Versão';
+
+  @override
+  String get reportSystemLabel => 'Sistema';
+
+  @override
+  String get reportAddLog => 'Adicionar o registo como mostrado';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'As últimas $shown das $total linhas do registo cabem no relatório. Para enviar tudo, anexe os ficheiros da pasta do registo.';
+  }
+
+  @override
+  String get openLogFolder => 'Abrir a pasta do registo';
+
+  @override
+  String get openOnGitHub => 'Abrir no GitHub';
+
+  @override
+  String get logUnreadable => 'Não foi possível ler o registo.';
+
+  @override
+  String get logEmpty => 'O registo está vazio.';
 }

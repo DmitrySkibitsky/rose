@@ -9,7 +9,10 @@ enum AppLink(final String address) {
   changelog(
     'https://github.com/DmitrySkibitsky/rose/blob/main/apps/rosebase/CHANGELOG.md',
   ),
-  issues('https://github.com/DmitrySkibitsky/rose/issues');
+  issues('https://github.com/DmitrySkibitsky/rose/issues'),
+
+  /// The repository's bug report form (`.github/ISSUE_TEMPLATE/`).
+  newIssue('https://github.com/DmitrySkibitsky/rose/issues/new');
 
   Uri get uri => Uri.parse(address);
 }

@@ -1690,4 +1690,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Открыть';
+
+  @override
+  String get settingReportProblemTitle => 'Сообщить о проблеме';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Открывает отчёт об ошибке на GitHub с заполненными версией и системой. Лог попадает в него, только если вы добавите его, увидев.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'сообщить, проблема, ошибка, баг, сбой, лог, журнал, отзыв, issue';
+
+  @override
+  String get reportProblemButton => 'Сообщить…';
+
+  @override
+  String get reportProblemIntro =>
+      'Открывает форму отчёта об ошибке на GitHub с тем, что ниже. Браузер отправляет это на GitHub при открытии страницы; отчёт публикуется, только когда вы отправите его там, и issues публичны.';
+
+  @override
+  String get reportVersionLabel => 'Версия';
+
+  @override
+  String get reportSystemLabel => 'Система';
+
+  @override
+  String get reportAddLog => 'Добавить лог как показано';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'В отчёт помещаются последние $shown из $total строк лога. Чтобы отправить всё, приложите файлы из папки лога.';
+  }
+
+  @override
+  String get openLogFolder => 'Открыть папку лога';
+
+  @override
+  String get openOnGitHub => 'Открыть на GitHub';
+
+  @override
+  String get logUnreadable => 'Не удалось прочитать лог.';
+
+  @override
+  String get logEmpty => 'Лог пуст.';
 }

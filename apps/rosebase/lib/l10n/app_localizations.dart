@@ -2949,6 +2949,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get openLinkButton;
+
+  /// Title of the entry that starts a bug report, and of its dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get settingReportProblemTitle;
+
+  /// Description of the bug report entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a bug report on GitHub with the version and the system filled in. The log goes in only if you add it after seeing it.'**
+  String get settingReportProblemDescription;
+
+  /// Comma-separated words that find the bug report in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'report, problem, bug, crash, error, log, feedback, issue'**
+  String get settingReportProblemKeywords;
+
+  /// Button that opens the bug report dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Report…'**
+  String get reportProblemButton;
+
+  /// Explains what opening the report sends and when it becomes public.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the bug report form on GitHub with what is below. The browser sends it to GitHub as the page opens; the report is published only when you submit it there, and issues are public.'**
+  String get reportProblemIntro;
+
+  /// Label of the version the report holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get reportVersionLabel;
+
+  /// Label of the system the report holds.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get reportSystemLabel;
+
+  /// Checkbox that adds the log shown below to the report.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the log as shown'**
+  String get reportAddLog;
+
+  /// How much of the log fits into the report's address.
+  ///
+  /// In en, this message translates to:
+  /// **'The last {shown} of the log\'s {total} lines fit into the report. To send all of it, attach the files from the log\'s folder.'**
+  String reportLogFits(int shown, int total);
+
+  /// Button that opens the log's folder in the file manager.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the log folder'**
+  String get openLogFolder;
+
+  /// Button that opens the bug report on GitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get openOnGitHub;
+
+  /// Shown when the log files could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The log could not be read.'**
+  String get logUnreadable;
+
+  /// Shown when the log has no text.
+  ///
+  /// In en, this message translates to:
+  /// **'The log is empty.'**
+  String get logEmpty;
 }
 
 class _AppLocalizationsDelegate

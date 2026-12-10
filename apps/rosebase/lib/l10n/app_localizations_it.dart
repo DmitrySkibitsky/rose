@@ -1679,4 +1679,48 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Apri';
+
+  @override
+  String get settingReportProblemTitle => 'Segnala un problema';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Apre una segnalazione di bug su GitHub con versione e sistema già compilati. Il log viene aggiunto solo se lo aggiungi dopo averlo visto.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'segnala, problema, bug, errore, arresto, log, feedback, segnalazione';
+
+  @override
+  String get reportProblemButton => 'Segnala…';
+
+  @override
+  String get reportProblemIntro =>
+      'Apre il modulo di segnalazione bug su GitHub con quanto riportato sotto. Il browser lo invia a GitHub all\'apertura della pagina; la segnalazione viene pubblicata solo quando la invii lì, e le segnalazioni sono pubbliche.';
+
+  @override
+  String get reportVersionLabel => 'Versione';
+
+  @override
+  String get reportSystemLabel => 'Sistema';
+
+  @override
+  String get reportAddLog => 'Aggiungi il log come mostrato';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'Le ultime $shown delle $total righe del log entrano nella segnalazione. Per inviarlo tutto, allega i file della cartella del log.';
+  }
+
+  @override
+  String get openLogFolder => 'Apri la cartella del log';
+
+  @override
+  String get openOnGitHub => 'Apri su GitHub';
+
+  @override
+  String get logUnreadable => 'Impossibile leggere il log.';
+
+  @override
+  String get logEmpty => 'Il log è vuoto.';
 }

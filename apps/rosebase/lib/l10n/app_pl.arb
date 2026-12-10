@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase jest open source na licencji MIT i powstaje z pakietów open source, każdy na własnej licencji.",
   "settingLicencesKeywords": "licencja, open source, MIT, prawa autorskie, informacje prawne, strony trzecie",
   "showLicences": "Pokaż",
-  "openLinkButton": "Otwórz"
+  "openLinkButton": "Otwórz",
+  "settingReportProblemTitle": "Zgłoś problem",
+  "settingReportProblemDescription": "Otwiera zgłoszenie błędu na GitHubie z wypełnioną wersją i systemem. Log trafia do niego tylko wtedy, gdy dodasz go po obejrzeniu.",
+  "settingReportProblemKeywords": "zgłoś, problem, błąd, awaria, log, opinia, zgłoszenie",
+  "reportProblemButton": "Zgłoś…",
+  "reportProblemIntro": "Otwiera formularz zgłoszenia błędu na GitHubie z tym, co poniżej. Przeglądarka wysyła to do GitHuba przy otwarciu strony; zgłoszenie zostaje opublikowane dopiero, gdy wyślesz je tam, a zgłoszenia są publiczne.",
+  "reportVersionLabel": "Wersja",
+  "reportSystemLabel": "System",
+  "reportAddLog": "Dodaj log tak, jak pokazano",
+  "reportLogFits": "Ostatnie {shown} z {total} wierszy logu mieszczą się w zgłoszeniu. Aby wysłać całość, dołącz pliki z folderu logu.",
+  "openLogFolder": "Otwórz folder logu",
+  "openOnGitHub": "Otwórz na GitHubie",
+  "logUnreadable": "Nie udało się odczytać logu.",
+  "logEmpty": "Log jest pusty."
 }

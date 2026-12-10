@@ -470,5 +470,18 @@
   "settingLicencesDescription": "O Rosebase é de código aberto sob a licença MIT e é feito com pacotes de código aberto, cada um com a sua própria licença.",
   "settingLicencesKeywords": "licença, código aberto, MIT, direitos de autor, legal, terceiros",
   "showLicences": "Mostrar",
-  "openLinkButton": "Abrir"
+  "openLinkButton": "Abrir",
+  "settingReportProblemTitle": "Relatar um problema",
+  "settingReportProblemDescription": "Abre um relatório de erro no GitHub com a versão e o sistema preenchidos. O registo só é incluído se o adicionar depois de o ver.",
+  "settingReportProblemKeywords": "relatar, problema, erro, bug, falha, registo, log, feedback, issue",
+  "reportProblemButton": "Relatar…",
+  "reportProblemIntro": "Abre o formulário de relatório de erros no GitHub com o que está abaixo. O navegador envia-o ao GitHub ao abrir a página; o relatório só é publicado quando o submeter lá, e as issues são públicas.",
+  "reportVersionLabel": "Versão",
+  "reportSystemLabel": "Sistema",
+  "reportAddLog": "Adicionar o registo como mostrado",
+  "reportLogFits": "As últimas {shown} das {total} linhas do registo cabem no relatório. Para enviar tudo, anexe os ficheiros da pasta do registo.",
+  "openLogFolder": "Abrir a pasta do registo",
+  "openOnGitHub": "Abrir no GitHub",
+  "logUnreadable": "Não foi possível ler o registo.",
+  "logEmpty": "O registo está vazio."
 }

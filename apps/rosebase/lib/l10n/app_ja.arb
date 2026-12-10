@@ -470,5 +470,18 @@
   "settingLicencesDescription": "Rosebase は MIT ライセンスのオープンソースで、それぞれ独自のライセンスを持つオープンソースのパッケージで作られています。",
   "settingLicencesKeywords": "ライセンス, オープンソース, MIT, 著作権, 法的情報, サードパーティ",
   "showLicences": "表示",
-  "openLinkButton": "開く"
+  "openLinkButton": "開く",
+  "settingReportProblemTitle": "問題を報告",
+  "settingReportProblemDescription": "バージョンとシステムを記入済みのバグ報告を GitHub で開きます。ログは内容を確認して追加した場合にのみ含まれます。",
+  "settingReportProblemKeywords": "報告, 問題, バグ, 不具合, クラッシュ, エラー, ログ, フィードバック, issue",
+  "reportProblemButton": "報告…",
+  "reportProblemIntro": "下の内容で GitHub のバグ報告フォームを開きます。ページを開いた時点でブラウザーが内容を GitHub に送信します。報告は GitHub で送信したときにのみ公開され、Issues は公開されます。",
+  "reportVersionLabel": "バージョン",
+  "reportSystemLabel": "システム",
+  "reportAddLog": "表示どおりにログを追加",
+  "reportLogFits": "ログ {total} 行のうち最後の {shown} 行が報告に入ります。すべて送るには、ログフォルダーのファイルを添付してください。",
+  "openLogFolder": "ログフォルダーを開く",
+  "openOnGitHub": "GitHub で開く",
+  "logUnreadable": "ログを読み込めませんでした。",
+  "logEmpty": "ログは空です。"
 }

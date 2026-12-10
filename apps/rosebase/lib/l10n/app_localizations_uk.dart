@@ -1688,4 +1688,48 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Відкрити';
+
+  @override
+  String get settingReportProblemTitle => 'Повідомити про проблему';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Відкриває звіт про помилку на GitHub із заповненими версією і системою. Лог потрапляє до нього, лише якщо ви додасте його, побачивши.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'повідомити, проблема, помилка, баг, збій, лог, журнал, відгук, issue';
+
+  @override
+  String get reportProblemButton => 'Повідомити…';
+
+  @override
+  String get reportProblemIntro =>
+      'Відкриває форму звіту про помилку на GitHub з тим, що нижче. Браузер надсилає це на GitHub під час відкриття сторінки; звіт публікується, лише коли ви надішлете його там, і issues публічні.';
+
+  @override
+  String get reportVersionLabel => 'Версія';
+
+  @override
+  String get reportSystemLabel => 'Система';
+
+  @override
+  String get reportAddLog => 'Додати лог як показано';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'До звіту вміщуються останні $shown з $total рядків логу. Щоб надіслати все, додайте файли з теки логу.';
+  }
+
+  @override
+  String get openLogFolder => 'Відкрити теку логу';
+
+  @override
+  String get openOnGitHub => 'Відкрити на GitHub';
+
+  @override
+  String get logUnreadable => 'Не вдалося прочитати лог.';
+
+  @override
+  String get logEmpty => 'Лог порожній.';
 }

@@ -1616,4 +1616,47 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get openLinkButton => '열기';
+
+  @override
+  String get settingReportProblemTitle => '문제 보고';
+
+  @override
+  String get settingReportProblemDescription =>
+      '버전과 시스템이 채워진 버그 보고서를 GitHub에서 엽니다. 로그는 확인한 뒤 추가한 경우에만 포함됩니다.';
+
+  @override
+  String get settingReportProblemKeywords => '보고, 문제, 버그, 충돌, 오류, 로그, 피드백, 이슈';
+
+  @override
+  String get reportProblemButton => '보고…';
+
+  @override
+  String get reportProblemIntro =>
+      '아래 내용으로 GitHub의 버그 보고 양식을 엽니다. 페이지가 열릴 때 브라우저가 내용을 GitHub에 보냅니다. 보고서는 그곳에서 제출할 때만 게시되며, 이슈는 공개됩니다.';
+
+  @override
+  String get reportVersionLabel => '버전';
+
+  @override
+  String get reportSystemLabel => '시스템';
+
+  @override
+  String get reportAddLog => '표시된 대로 로그 추가';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return '로그 $total줄 중 마지막 $shown줄이 보고서에 들어갑니다. 전부 보내려면 로그 폴더의 파일을 첨부하세요.';
+  }
+
+  @override
+  String get openLogFolder => '로그 폴더 열기';
+
+  @override
+  String get openOnGitHub => 'GitHub에서 열기';
+
+  @override
+  String get logUnreadable => '로그를 읽을 수 없습니다.';
+
+  @override
+  String get logEmpty => '로그가 비어 있습니다.';
 }

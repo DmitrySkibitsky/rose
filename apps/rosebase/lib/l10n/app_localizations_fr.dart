@@ -1681,4 +1681,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Ouvrir';
+
+  @override
+  String get settingReportProblemTitle => 'Signaler un problème';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Ouvre un rapport de bogue sur GitHub avec la version et le système renseignés. Le journal n\'y est ajouté que si vous l\'ajoutez après l\'avoir vu.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'signaler, problème, bogue, bug, plantage, erreur, journal, retour, ticket';
+
+  @override
+  String get reportProblemButton => 'Signaler…';
+
+  @override
+  String get reportProblemIntro =>
+      'Ouvre le formulaire de rapport de bogue sur GitHub avec ce qui figure ci-dessous. Le navigateur l\'envoie à GitHub à l\'ouverture de la page ; le rapport n\'est publié que lorsque vous l\'y envoyez, et les tickets sont publics.';
+
+  @override
+  String get reportVersionLabel => 'Version';
+
+  @override
+  String get reportSystemLabel => 'Système';
+
+  @override
+  String get reportAddLog => 'Ajouter le journal tel qu\'affiché';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'Les $shown dernières des $total lignes du journal tiennent dans le rapport. Pour tout envoyer, joignez les fichiers du dossier du journal.';
+  }
+
+  @override
+  String get openLogFolder => 'Ouvrir le dossier du journal';
+
+  @override
+  String get openOnGitHub => 'Ouvrir sur GitHub';
+
+  @override
+  String get logUnreadable => 'Le journal n\'a pas pu être lu.';
+
+  @override
+  String get logEmpty => 'Le journal est vide.';
 }

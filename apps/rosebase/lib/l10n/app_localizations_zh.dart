@@ -1601,4 +1601,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get openLinkButton => '打开';
+
+  @override
+  String get settingReportProblemTitle => '报告问题';
+
+  @override
+  String get settingReportProblemDescription =>
+      '在 GitHub 上打开已填好版本和系统的错误报告。只有在你查看日志并添加后，日志才会包含在内。';
+
+  @override
+  String get settingReportProblemKeywords =>
+      '报告, 问题, 错误, 缺陷, 崩溃, 日志, 反馈, issue';
+
+  @override
+  String get reportProblemButton => '报告…';
+
+  @override
+  String get reportProblemIntro =>
+      '用下方内容打开 GitHub 上的错误报告表单。打开页面时浏览器就会把这些内容发送给 GitHub；只有在你在那里提交后报告才会发布，而 issues 是公开的。';
+
+  @override
+  String get reportVersionLabel => '版本';
+
+  @override
+  String get reportSystemLabel => '系统';
+
+  @override
+  String get reportAddLog => '按显示内容添加日志';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return '日志的 $total 行中，最后 $shown 行可放入报告。要发送全部内容，请附上日志文件夹中的文件。';
+  }
+
+  @override
+  String get openLogFolder => '打开日志文件夹';
+
+  @override
+  String get openOnGitHub => '在 GitHub 上打开';
+
+  @override
+  String get logUnreadable => '无法读取日志。';
+
+  @override
+  String get logEmpty => '日志为空。';
 }

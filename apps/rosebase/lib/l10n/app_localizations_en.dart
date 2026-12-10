@@ -1666,4 +1666,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openLinkButton => 'Open';
+
+  @override
+  String get settingReportProblemTitle => 'Report a problem';
+
+  @override
+  String get settingReportProblemDescription =>
+      'Opens a bug report on GitHub with the version and the system filled in. The log goes in only if you add it after seeing it.';
+
+  @override
+  String get settingReportProblemKeywords =>
+      'report, problem, bug, crash, error, log, feedback, issue';
+
+  @override
+  String get reportProblemButton => 'Report…';
+
+  @override
+  String get reportProblemIntro =>
+      'Opens the bug report form on GitHub with what is below. The browser sends it to GitHub as the page opens; the report is published only when you submit it there, and issues are public.';
+
+  @override
+  String get reportVersionLabel => 'Version';
+
+  @override
+  String get reportSystemLabel => 'System';
+
+  @override
+  String get reportAddLog => 'Add the log as shown';
+
+  @override
+  String reportLogFits(int shown, int total) {
+    return 'The last $shown of the log\'s $total lines fit into the report. To send all of it, attach the files from the log\'s folder.';
+  }
+
+  @override
+  String get openLogFolder => 'Open the log folder';
+
+  @override
+  String get openOnGitHub => 'Open on GitHub';
+
+  @override
+  String get logUnreadable => 'The log could not be read.';
+
+  @override
+  String get logEmpty => 'The log is empty.';
 }
