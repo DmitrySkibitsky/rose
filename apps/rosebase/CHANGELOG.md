@@ -11,6 +11,32 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.2.0-alpha.3] - 2026-12-10
+
+### Added
+
+- Search everywhere with Shift, Shift: data sources, the tables and columns already read, open
+  tabs and settings, in categories. The search never connects by itself and says which data
+  sources it could not search. Pressing a modifier twice is a new kind of shortcut that can be
+  rebound in the keymap.
+- The whole window works without a mouse: F6 and Shift+F6 go round the database tree, the tabs,
+  the toolbar, the editor and the grid, and Ctrl+Alt+1…5 go straight to each, showing a hidden
+  pane first. Buttons and the grid's current cell show clearly where the keyboard is.
+- A context menu on grid cells: copy, copy as CSV, TSV, JSON or INSERT statements, edit, set
+  NULL, revert values, filter the rows by the value, show the value, and add, duplicate, delete
+  or restore rows. What cannot be done to the cell is disabled.
+- A button on a table's toolbar lists its columns with their types and keys; choosing one takes
+  the grid to it.
+- The calendar of a date cell works from the keyboard: Down enters it, the arrows and Page
+  Up/Down walk it, Enter takes the day, Escape goes back to the cell.
+- Without open tabs, the workspace shows the logo and the commands to start with, each with its
+  shortcut.
+
+### Fixed
+
+- Escape closes the database tree shown over the tabs in a narrow window when the keyboard is in
+  the tree.
+
 ## [0.2.0-alpha.2] - 2026-12-09
 
 ### Added
