@@ -1144,6 +1144,15 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => 'Sütuna git';
+
+  @override
+  String get columnListSearchHint => 'Sütun ara';
+
+  @override
+  String get columnListPrimaryKey => 'birincil anahtar';
+
+  @override
   String get consoleOutputTab => 'Veritabanı çıktısı';
 
   @override

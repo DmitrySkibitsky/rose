@@ -842,6 +842,9 @@ class const MenuButton<T>({
   final String? tooltip,
   final bool enabled = true,
   final VisualDensity? visualDensity,
+
+  /// See [showChoiceMenu].
+  final String? searchHint,
 }) extends StatelessWidget {
   this : assert((icon == null) != (child == null));
 
@@ -850,6 +853,7 @@ class const MenuButton<T>({
       context,
       choices: choices(),
       selected: selected,
+      searchHint: searchHint,
     );
     if (choice != null) onSelected(choice.value);
   }

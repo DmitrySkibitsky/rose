@@ -66,6 +66,10 @@ class const RowsToolbar({
 
   /// The command whose shortcut reloads, named in the tooltip.
   final CommandSpec? reloadCommand,
+
+  /// The table's columns, listed by a button that goes to one; null for
+  /// rows from no table.
+  final List<ListedColumn>? columns,
   final RowsEditing? editing,
 
   /// Shows the queries the tab ran; null leaves the button out.
@@ -249,6 +253,19 @@ class const RowsToolbar({
                   onPressed: controls.toggleValue,
                   icon: const Icon(Icons.vertical_split_outlined),
                 ),
+                if (columns case final columns?)
+                  MenuButton<String>(
+                    tooltip: l.columnListTooltip,
+                    searchHint: l.columnListSearchHint,
+                    visualDensity: VisualDensity.compact,
+                    enabled: query.table != null,
+                    icon: const Icon(Icons.view_column_outlined),
+                    choices: () => [
+                      for (final column in columns)
+                        Choice(column.name, column.name, detail: column.detail),
+                    ],
+                    onSelected: controls.goToColumn,
+                  ),
                 MenuButton<_ViewOption>(
                   tooltip: l.viewOptionsTooltip,
                   visualDensity: VisualDensity.compact,
@@ -274,6 +291,10 @@ class const RowsToolbar({
     );
   }
 }
+
+/// A column as the toolbar's list shows it: its name, then its type and
+/// keys.
+typedef ListedColumn = ({String name, String detail});
 
 /// WHERE and ORDER BY of the rows' query, completing the column names;
 /// Enter applies both.

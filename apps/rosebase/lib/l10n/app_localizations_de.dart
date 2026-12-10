@@ -1159,6 +1159,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => 'Zu Spalte springen';
+
+  @override
+  String get columnListSearchHint => 'Spalten suchen';
+
+  @override
+  String get columnListPrimaryKey => 'Primärschlüssel';
+
+  @override
   String get consoleOutputTab => 'Datenbankausgabe';
 
   @override

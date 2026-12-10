@@ -1143,6 +1143,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => 'Go to column';
+
+  @override
+  String get columnListSearchHint => 'Search columns';
+
+  @override
+  String get columnListPrimaryKey => 'primary key';
+
+  @override
   String get consoleOutputTab => 'Database Output';
 
   @override

@@ -1161,6 +1161,15 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get columnListTooltip => 'Przejdź do kolumny';
+
+  @override
+  String get columnListSearchHint => 'Szukaj kolumn';
+
+  @override
+  String get columnListPrimaryKey => 'klucz główny';
+
+  @override
   String get consoleOutputTab => 'Wynik bazy danych';
 
   @override
