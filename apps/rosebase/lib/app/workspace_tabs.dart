@@ -97,10 +97,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   /// The titles shown in the last build, in tab order.
   List<String> _titles = const [];
 
-  /// Whether the last build had tabs; null before the first build, so that
-  /// tabs restored on start keep the column's saved width.
-  bool? _hadTabs;
-
   @override
   void dispose() {
     _search.dispose();
@@ -346,8 +342,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
               ],
             ),
     );
-    final firstOpened = _hadTabs == false && tabs.isNotEmpty;
-    _hadTabs = tabs.isNotEmpty;
     switch (placement) {
       case .top:
         return Column(
@@ -368,25 +362,15 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
           ],
         );
       case .right:
-        // The tab that opens into an empty column sets its width, as wide as
-        // its title needs; from then on only the user resizes the column, and
-        // longer titles are cut to it.
-        final width =
-            _TabTile.widthFor(
-              context,
-              tabs.isEmpty ? '' : tabTitle(context, ref, tabs.first),
-            ) +
-            2 * _TabColumn.padding;
-        if (firstOpened) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            ref.read(paneSizeProvider(Pane.tabColumn).notifier).resize(width);
-          });
-        }
+        // As wide as the explorer until the user resizes it; never from the
+        // tabs' titles, which would make it jump as tabs open and close.
+        // Longer titles are cut to it.
         return SplitView(
           pane: Pane.tabColumn,
           axis: .horizontal,
           fixedSecond: true,
-          initialSize: width,
+          initialSize:
+              ref.watch(paneSizeProvider(Pane.explorer)) ?? Pane.explorerWidth,
           minSize: _TabTile.minWidth + 2 * _TabColumn.padding,
           minRestSize: 300,
           first: content,

@@ -169,6 +169,10 @@ class AppDatabase._(super.database) extends ShellDatabase {
       ) AS ordered WHERE ordered.id = profiles.id
     );
     ''',
+    // The tab column took the width of the first tab's title each time it
+    // filled again, and saved it as the user's: it starts over from its
+    // default.
+    "DELETE FROM settings WHERE key = 'pane_size.tabColumn';",
   ];
 
   /// Entries kept per profile; older ones are dropped.

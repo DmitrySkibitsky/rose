@@ -59,9 +59,9 @@ scrolls with the mouse wheel, brings the active tab into view and ends in a menu
 and the settings button, which tabs that do not fit pass under; it builds every tile, so any
 tab can be scrolled to. Over the column, a block as high as a table tab's toolbar, so that
 their lines meet, holds the settings button at its right end; the block stays when no tab is
-open. A tab that opens into an empty column makes it as wide as its title needs (up to a
-limit); otherwise the column keeps the width the user gives it ([Pane sizes](#pane-sizes)),
-and titles longer than that are cut and show in full in a tooltip.
+open. The column is as wide as the explorer until the user resizes it, then keeps the width
+the user gives it ([Pane sizes](#pane-sizes)); the tabs' titles never set it, which would make
+it jump as tabs open and close. Titles longer than it are cut and show in full in a tooltip.
 A table tab names its schema only when its data source shows more than one
 (`showsSeveralSchemasProvider`): with one database picked, the name alone is unambiguous.
 The tab list takes the keyboard on a click like the tree: arrows switch tabs, typing searches

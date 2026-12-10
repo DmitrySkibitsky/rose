@@ -620,8 +620,8 @@ void main() {
       expect(db.setting('tab_placement'), 'right');
     });
 
-    testDesktop('the tab column fits the tab that opens into it empty, '
-        'then keeps the width the user gives it', (tester) async {
+    testDesktop('the tab column starts as wide as the explorer, then keeps '
+        'the width the user gives it, whatever tabs open', (tester) async {
       db.setSetting('tab_placement', TabPlacement.right.name);
       final container = await pumpApp(tester);
       final workspace = container.read(workspaceProvider.notifier);
@@ -631,25 +631,35 @@ void main() {
       double column() =>
           1600 -
           tester.getTopLeft(find.widgetWithText(TextField, 'Search tabs')).dx;
+      final initial = column();
 
       workspace.close(container.read(workspaceProvider).tabs.single.id);
-      await tester.pumpAndSettle();
-      sizes.resize(600);
       await tester.pumpAndSettle();
       workspace.openTable(
         db.profiles().single,
         'a_table_with_a_rather_long_name',
       );
       await tester.pumpAndSettle();
-      final fitted = saved()!;
-      expect(fitted, inExclusiveRange(200, 600));
+      expect(saved(), isNull);
+      expect(column(), initial, reason: 'not from the title');
 
-      sizes.resize(170);
+      // The explorer's width, given by hand, changes nothing.
+      sizes.resize(Pane.explorerWidth);
       await tester.pumpAndSettle();
-      expect(column(), lessThan(170));
+      expect(column(), initial);
+
+      sizes.resize(400);
+      await tester.pumpAndSettle();
+      final resized = column();
+      expect(resized, greaterThan(initial));
+      for (final tab in container.read(workspaceProvider).tabs) {
+        workspace.close(tab.id);
+      }
+      await tester.pumpAndSettle();
       workspace.openConsole(db.profiles().single);
       await tester.pumpAndSettle();
-      expect(saved(), 170);
+      expect(saved(), 400);
+      expect(column(), resized);
     });
 
     testDesktop('a screen reader hears which tab is shown', (tester) async {
