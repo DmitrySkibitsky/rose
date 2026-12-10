@@ -10,6 +10,7 @@ import '../../app/file_dialogs.dart';
 import '../../core/order_by.dart';
 import '../../core/sorting.dart';
 import '../../core/table_export.dart';
+import '../../core/value_filter.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/query_all.dart';
 import '../../drivers/schema.dart';
@@ -392,6 +393,13 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     await _showPage(0);
   }
 
+  /// Adds [condition], from a cell's menu, to the applied filter and reads
+  /// the first page again.
+  void _filterBy(String condition) {
+    _where.text = addCondition(_queryState.filter.where, condition);
+    unawaited(_reload(offset: 0));
+  }
+
   /// A column name as the filter fields insert it.
   String _typedColumn(Suggestion column) => switch (_queryState.dialect) {
     final dialect? => typedName(column.word, dialect),
@@ -498,6 +506,11 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     editor: _editorKey,
     onSort: _sort,
     onModifyColumn: _isTable() ? _modifyColumn : null,
+    onFilter: _filterBy,
+    insertTable: _queryState.dialect?.qualifiedName(
+      widget.tab.table,
+      schema: widget.tab.schema,
+    ),
     toolbar: (controls) {
       _controls = controls;
       // Its own consumer: the toolbar is built inside the result panel's

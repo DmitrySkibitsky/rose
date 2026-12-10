@@ -1098,6 +1098,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'Opens the editor on the focused cell.';
 
   @override
+  String get cellMenuCopyAs => 'Copy as';
+
+  @override
+  String get cellMenuFilter => 'Filter by value';
+
+  @override
+  String get cellMenuRevertValues => 'Revert values';
+
+  @override
+  String get cellMenuShowValue => 'Show value';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Duplicate $count rows',
+      one: 'Duplicate row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count rows',
+      one: 'Delete row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restore $count rows',
+      one: 'Restore row',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'Database Output';
 
   @override

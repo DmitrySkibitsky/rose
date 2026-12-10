@@ -195,6 +195,32 @@ class TableEditorNotifier(final TableEditorKey key)
     return rows.length;
   }
 
+  /// Gives a cell the database's value back.
+  void revertValue(int row, int column) {
+    final table = state.table;
+    if (!state.canEdit || table == null) return;
+    table.revertValue(row, column);
+    _changed();
+  }
+
+  /// Adds a copy of each of [rows] at the end, its blobs left to their
+  /// defaults (the grid has only a preview of them); returns the first new
+  /// row, or null if the table cannot be edited.
+  int? duplicateRows(Iterable<int> rows) {
+    final table = state.table;
+    if (!state.canEdit || table == null) return null;
+    int? first;
+    for (final row in rows.toList()) {
+      final copy = table.insertRow();
+      first ??= copy;
+      for (var c = 0; c < table.columns.length; c++) {
+        if (canEditColumn(c)) table.setValue(copy, c, table.valueAt(row, c));
+      }
+    }
+    _changed();
+    return first;
+  }
+
   /// Marks [rows] for deletion, or restores them if they already are.
   void toggleDeleted(Iterable<int> rows) {
     final table = state.table;

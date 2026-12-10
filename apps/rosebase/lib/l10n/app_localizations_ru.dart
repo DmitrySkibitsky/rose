@@ -1115,6 +1115,57 @@ class AppLocalizationsRu extends AppLocalizations {
       'Открывает редактор в текущей ячейке.';
 
   @override
+  String get cellMenuCopyAs => 'Копировать как';
+
+  @override
+  String get cellMenuFilter => 'Фильтровать по значению';
+
+  @override
+  String get cellMenuRevertValues => 'Вернуть значения';
+
+  @override
+  String get cellMenuShowValue => 'Показать значение';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Дублировать $count строки',
+      many: 'Дублировать $count строк',
+      few: 'Дублировать $count строки',
+      one: 'Дублировать $count строку',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $count строки',
+      many: 'Удалить $count строк',
+      few: 'Удалить $count строки',
+      one: 'Удалить $count строку',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Восстановить $count строки',
+      many: 'Восстановить $count строк',
+      few: 'Восстановить $count строки',
+      one: 'Восстановить $count строку',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'Вывод базы данных';
 
   @override

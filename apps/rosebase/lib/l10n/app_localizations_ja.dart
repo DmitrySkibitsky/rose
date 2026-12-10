@@ -1063,6 +1063,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commandEditCellDescription => 'フォーカスのあるセルでエディターを開きます。';
 
   @override
+  String get cellMenuCopyAs => '形式を指定してコピー';
+
+  @override
+  String get cellMenuFilter => '値で絞り込み';
+
+  @override
+  String get cellMenuRevertValues => '値を元に戻す';
+
+  @override
+  String get cellMenuShowValue => '値を表示';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行を複製',
+      one: '行を複製',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行を削除',
+      one: '行を削除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行を元に戻す',
+      one: '行を元に戻す',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'データベース出力';
 
   @override

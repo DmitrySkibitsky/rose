@@ -110,6 +110,16 @@ class EditedTable(final TableData base, final TableEdits edits)
     edits.revision++;
   }
 
+  /// Drops the edit of a cell of a row read from the database.
+  void revertValue(int row, int column) {
+    if (isInserted(row)) return;
+    final changes = edits.updated[row];
+    if (changes == null || !changes.containsKey(column)) return;
+    changes.remove(column);
+    if (changes.isEmpty) edits.updated.remove(row);
+    edits.revision++;
+  }
+
   /// Adds an empty row at the end and returns its index.
   int insertRow() {
     edits.inserted.add({});

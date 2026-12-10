@@ -1114,6 +1114,51 @@ class AppLocalizationsDe extends AppLocalizations {
       'Öffnet den Editor für die fokussierte Zelle.';
 
   @override
+  String get cellMenuCopyAs => 'Kopieren als';
+
+  @override
+  String get cellMenuFilter => 'Nach Wert filtern';
+
+  @override
+  String get cellMenuRevertValues => 'Werte zurücksetzen';
+
+  @override
+  String get cellMenuShowValue => 'Wert anzeigen';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen duplizieren',
+      one: 'Zeile duplizieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen löschen',
+      one: 'Zeile löschen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen wiederherstellen',
+      one: 'Zeile wiederherstellen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'Datenbankausgabe';
 
   @override

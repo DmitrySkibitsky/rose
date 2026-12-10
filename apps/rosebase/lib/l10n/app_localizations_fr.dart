@@ -1112,6 +1112,51 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvre l’éditeur sur la cellule active.';
 
   @override
+  String get cellMenuCopyAs => 'Copier en tant que';
+
+  @override
+  String get cellMenuFilter => 'Filtrer par valeur';
+
+  @override
+  String get cellMenuRevertValues => 'Rétablir les valeurs';
+
+  @override
+  String get cellMenuShowValue => 'Afficher la valeur';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dupliquer $count lignes',
+      one: 'Dupliquer la ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Supprimer $count lignes',
+      one: 'Supprimer la ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restaurer $count lignes',
+      one: 'Restaurer la ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'Sortie de la base';
 
   @override

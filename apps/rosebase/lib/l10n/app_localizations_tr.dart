@@ -1099,6 +1099,51 @@ class AppLocalizationsTr extends AppLocalizations {
       'Odaktaki hücrede düzenleyiciyi açar.';
 
   @override
+  String get cellMenuCopyAs => 'Farklı kopyala';
+
+  @override
+  String get cellMenuFilter => 'Değere göre filtrele';
+
+  @override
+  String get cellMenuRevertValues => 'Değerleri geri al';
+
+  @override
+  String get cellMenuShowValue => 'Değeri göster';
+
+  @override
+  String cellMenuDuplicateRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count satırı çoğalt',
+      one: 'Satırı çoğalt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuDeleteRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count satırı sil',
+      one: 'Satırı sil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cellMenuRestoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count satırı geri yükle',
+      one: 'Satırı geri yükle',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get consoleOutputTab => 'Veritabanı çıktısı';
 
   @override

@@ -54,6 +54,21 @@ class GridSelection {
 
   bool get isSingleCell => kind == .cells && anchor == focus;
 
+  /// Whether [cell] is selected in a table of [rowCount] rows and
+  /// [columnCount] columns.
+  bool contains(
+    CellPosition cell, {
+    required int rowCount,
+    required int columnCount,
+  }) {
+    final rows = rowRange(rowCount);
+    final columns = columnRange(columnCount);
+    return cell.row >= rows.first &&
+        cell.row <= rows.last &&
+        cell.column >= columns.first &&
+        cell.column <= columns.last;
+  }
+
   @override
   bool operator ==(Object other) =>
       other is GridSelection &&
