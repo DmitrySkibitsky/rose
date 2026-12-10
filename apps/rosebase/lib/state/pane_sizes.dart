@@ -34,8 +34,10 @@ enum Pane({@override final double? foldsBelow}) implements PaneSpec {
   /// The width of the settings' category list.
   settingsCategories(foldsBelow: 1080),
 
-  /// The width of the tab column when the tabs are on the right.
-  tabColumn(foldsBelow: 640),
+  /// The width of the tab column when the tabs are on the right. It folds
+  /// while the content still has about 560 pixels beside a column
+  /// [explorerWidth] wide and the folded explorer's strip.
+  tabColumn(foldsBelow: 880),
 
   /// The width of the Record and Value panel beside a result's grid;
   /// every result shares it.

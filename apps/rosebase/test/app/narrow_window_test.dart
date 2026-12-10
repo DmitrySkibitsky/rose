@@ -129,6 +129,26 @@ void main() {
     expect(explorerOpen(tester), isFalse, reason: 'Escape closes it');
   });
 
+  testDesktop('the tab column folds while the content still has room', (
+    tester,
+  ) async {
+    // Whole in sight, its right edge is the window's; folded, it is past it.
+    bool columnOpen() =>
+        tester.getRect(find.widgetWithText(TextField, 'Search tabs')).right <=
+        tester.view.physicalSize.width;
+    final container = await pumpApp(tester, const Size(900, 900));
+    expect(columnOpen(), isTrue);
+
+    resize(tester, const Size(840, 900));
+    await tester.pumpAndSettle();
+    expect(columnOpen(), isFalse);
+
+    await tester.tap(tabColumnToggle);
+    await tester.pumpAndSettle();
+    expect(container.read(floatingPaneProvider), Pane.tabColumn);
+    expect(columnOpen(), isTrue);
+  });
+
   testDesktop('folding follows the interface scale', (tester) async {
     await pumpApp(tester, const Size(1000, 900), scale: 1.5);
     expect(explorerOpen(tester), isFalse);
