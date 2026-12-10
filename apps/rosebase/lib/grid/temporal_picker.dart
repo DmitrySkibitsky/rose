@@ -1,20 +1,32 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../core/temporal.dart';
 import '../l10n/l10n.dart';
 import 'grid_style.dart';
 
+/// Gives a [TemporalPicker] the keyboard, once it is built.
+final class TemporalPickerController() {
+  _TemporalPickerState? _state;
+
+  /// The calendar takes the keyboard, or the hours without one.
+  void enter() => _state?._enter();
+}
+
 /// The panel under a date or time cell's editor: a calendar, the time of
-/// day, or both, in the grid's font. Only the time fields take the
-/// keyboard; everything else is clicked, so the editor keeps the keyboard
-/// for typing the value. Shape, fill and shadow are the theme's popup
-/// menu's.
+/// day, or both, in the grid's font. The editor keeps the keyboard for
+/// typing the value until [controller] sends it here: the arrows walk the
+/// calendar's days and Tab goes on to the time fields. Shape, fill and
+/// shadow are the theme's popup menu's.
 class const TemporalPicker({
   super.key,
   required final TemporalKind kind,
+  final TemporalPickerController? controller,
 
   /// The editor's value, or null when its text is not one: the panel then
   /// shows the current time and changes nothing until a pick.
@@ -32,19 +44,47 @@ class _TemporalPickerState() extends State<TemporalPicker> {
     for (final label in const ['Hours', 'Minutes', 'Seconds'])
       FocusNode(debugLabel: label),
   ];
+  final _calendarFocus = FocusNode(debugLabel: 'Calendar');
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?._state = this;
+  }
+
+  @override
+  void didUpdateWidget(TemporalPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller?._state == this) {
+        oldWidget.controller?._state = null;
+      }
+      widget.controller?._state = this;
+    }
+  }
 
   @override
   void dispose() {
+    if (widget.controller?._state == this) widget.controller?._state = null;
     for (final node in _timeFocus) {
       node.dispose();
     }
+    _calendarFocus.dispose();
     super.dispose();
   }
 
-  /// Tab and Shift+Tab go from field to field; past the first or the last
-  /// they are left to the editor (which ends the edit like Tab in it).
+  void _enter() =>
+      (widget.kind.hasDate ? _calendarFocus : _timeFocus.first).requestFocus();
+
+  /// Tab and Shift+Tab go from the calendar to the time fields and from
+  /// field to field; past the first or the last they are left to the
+  /// editor (which ends the edit like Tab in it).
   bool _tab(int from, {required bool back}) {
     final to = from + (back ? -1 : 1);
+    if (to < 0 && widget.kind.hasDate) {
+      _calendarFocus.requestFocus();
+      return true;
+    }
     if (to < 0 || to >= _timeFocus.length) return false;
     _timeFocus[to].requestFocus();
     return true;
@@ -98,6 +138,9 @@ class _TemporalPickerState() extends State<TemporalPicker> {
                       selected: shown.date,
                       metrics: metrics,
                       style: style,
+                      focusNode: _calendarFocus,
+                      onTab: ({required back}) =>
+                          !back && kind.hasTime && _tab(-1, back: false),
                       onPicked: (d) => onChanged(
                         shown.copyWith(
                           year: d.year,
@@ -205,11 +248,20 @@ enum _CalendarView() {
 /// size: a click on the title goes up from days to months to years, a
 /// click on a year or a month goes down again. The arrows and the mouse
 /// wheel turn the pages.
+///
+/// With the keyboard, a framed day is walked with the arrows, Page Up and
+/// Page Down (a month; with Shift, a year), Home and End (the month's first
+/// and last day); Enter takes it and goes on to the editor, which ends the
+/// edit, as Escape goes on to close the picker.
 class const _Calendar({
   required final DateTime selected,
   required final _Metrics metrics,
   required final GridStyle style,
+  required final FocusNode focusNode,
   required final ValueChanged<DateTime> onPicked,
+
+  /// Whether Tab (or Shift+Tab with `back`) moved to another field.
+  required final bool Function({required bool back}) onTab,
 }) extends StatefulWidget {
   @override
   State<_Calendar> createState() => _CalendarState();
@@ -223,6 +275,9 @@ class _CalendarState() extends State<_Calendar> {
   late DateTime _month = _monthOf(widget.selected);
   _CalendarView _view = _CalendarView.days;
 
+  /// The day the keyboard is on, framed while the calendar has it.
+  late DateTime _cursor = DateUtils.dateOnly(widget.selected);
+
   static DateTime _monthOf(DateTime date) => DateTime(date.year, date.month);
 
   /// The first of the twelve years shown with [_month]'s.
@@ -235,6 +290,76 @@ class _CalendarState() extends State<_Calendar> {
     if (widget.selected != oldWidget.selected) {
       _month = _monthOf(widget.selected);
       _view = _CalendarView.days;
+      _cursor = DateUtils.dateOnly(widget.selected);
+    }
+  }
+
+  /// [_cursor] [months] later, on the same day or the month's last.
+  DateTime _monthsAway(int months) {
+    final month = DateTime(_cursor.year, _cursor.month + months);
+    return DateTime(
+      month.year,
+      month.month,
+      math.min(_cursor.day, DateUtils.getDaysInMonth(month.year, month.month)),
+    );
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    if (event is KeyUpEvent) return .ignored;
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return .ignored;
+    }
+    final shift = keyboard.isShiftPressed;
+    final day = _cursor;
+    final DateTime? to = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => DateTime(
+        day.year,
+        day.month,
+        day.day - 1,
+      ),
+      LogicalKeyboardKey.arrowRight => DateTime(
+        day.year,
+        day.month,
+        day.day + 1,
+      ),
+      LogicalKeyboardKey.arrowUp => DateTime(day.year, day.month, day.day - 7),
+      LogicalKeyboardKey.arrowDown => DateTime(
+        day.year,
+        day.month,
+        day.day + 7,
+      ),
+      LogicalKeyboardKey.pageUp => _monthsAway(shift ? -12 : -1),
+      LogicalKeyboardKey.pageDown => _monthsAway(shift ? 12 : 1),
+      LogicalKeyboardKey.home => DateTime(day.year, day.month),
+      LogicalKeyboardKey.end => DateTime(day.year, day.month + 1, 0),
+      _ => null,
+    };
+    if (to != null) {
+      if (to.year >= _firstYear && to.year <= _lastYear) {
+        setState(() {
+          _cursor = to;
+          _month = _monthOf(to);
+          _view = _CalendarView.days;
+        });
+      }
+      return .handled;
+    }
+    switch (event.logicalKey) {
+      // The editor ends the edit with the value as Enter goes on to it.
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter
+          when event is KeyDownEvent:
+        widget.onPicked(_cursor);
+        return .ignored;
+      case LogicalKeyboardKey.space:
+        widget.onPicked(_cursor);
+        return .handled;
+      case LogicalKeyboardKey.tab when event is KeyDownEvent:
+        return widget.onTab(back: shift) ? .handled : .ignored;
+      default:
+        return .ignored;
     }
   }
 
@@ -292,7 +417,7 @@ class _CalendarState() extends State<_Calendar> {
         child: Icon(icon),
       ),
     );
-    return Listener(
+    final calendar = Listener(
       onPointerSignal: (event) {
         if (event is PointerScrollEvent && event.scrollDelta.dy != 0) {
           GestureBinding.instance.pointerSignalResolver.register(
@@ -353,6 +478,23 @@ class _CalendarState() extends State<_Calendar> {
         ),
       ),
     );
+    return Focus(
+      focusNode: widget.focusNode,
+      onKeyEvent: _key,
+      // The framed day shows that the calendar has the keyboard.
+      onFocusChange: (focused) => setState(() {
+        if (focused) {
+          _month = _monthOf(_cursor);
+          _view = _CalendarView.days;
+        }
+      }),
+      child: Semantics(
+        label: widget.focusNode.hasFocus
+            ? localizations.formatFullDate(_cursor)
+            : null,
+        child: calendar,
+      ),
+    );
   }
 
   /// A cell of the calendar: the chosen one filled, the current one framed,
@@ -363,14 +505,24 @@ class _CalendarState() extends State<_Calendar> {
     required bool chosen,
     required bool current,
     bool muted = false,
+    bool cursor = false,
     VoidCallback? onTap,
   }) {
     final colors = Theme.of(context).colorScheme;
     final style = widget.style;
     return _FlatButton(
       size: size,
-      fill: chosen ? colors.primary : null,
-      border: !chosen && current ? colors.primary : null,
+      fill: chosen
+          ? colors.primary
+          : cursor
+          ? colors.chosenItem
+          : null,
+      border: cursor
+          ? (chosen ? colors.onSurface : colors.primary)
+          : !chosen && current
+          ? colors.primary
+          : null,
+      borderWidth: cursor ? 2 : 1,
       onTap: onTap,
       child: Text(
         text,
@@ -401,6 +553,7 @@ class _CalendarState() extends State<_Calendar> {
         chosen: DateUtils.isSameDay(date, widget.selected),
         current: date == today,
         muted: date.month != _month.month,
+        cursor: widget.focusNode.hasFocus && date == _cursor,
         onTap: () => widget.onPicked(date),
       );
     }
@@ -716,6 +869,7 @@ class const _FlatButton({
   final Size? size,
   final Color? fill,
   final Color? border,
+  final double borderWidth = 1,
   final String? tooltip,
 }) extends StatelessWidget {
   @override
@@ -725,7 +879,9 @@ class const _FlatButton({
       color: fill ?? Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: border == null ? BorderSide.none : BorderSide(color: border!),
+        side: border == null
+            ? BorderSide.none
+            : BorderSide(color: border!, width: borderWidth),
       ),
       child: InkWell(
         borderRadius: radius,

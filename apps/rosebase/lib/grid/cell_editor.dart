@@ -89,9 +89,11 @@ class CellEdit._(
 }
 
 /// The editor of a [CellEdit]: a framed text field, and for a date or time
-/// a picker under it, which Escape closes to type the value and Alt+Down
-/// or the field's icon opens again. Takes the keyboard when shown;
-/// [onEnd] hears once how the edit ended, and the owner removes it.
+/// a picker under it, which Escape closes to type the value and the
+/// field's icon opens again. Down sends the keyboard into the open picker
+/// (its calendar, or its hours), Alt+Down opens it with the keyboard in
+/// it; Escape there brings it back to the field. Takes the keyboard when
+/// shown; [onEnd] hears once how the edit ended, and the owner removes it.
 ///
 /// Give each edit its own editor (a key per edit): the picker's state is
 /// the edit's.
@@ -162,6 +164,7 @@ class _CellEditorState() extends State<CellEditor> {
     skipTraversal: true,
   );
   final OverlayPortalController _picker = OverlayPortalController();
+  final _pickerKeyboard = TemporalPickerController();
   bool _ended = false;
 
   @override
@@ -206,6 +209,18 @@ class _CellEditorState() extends State<CellEditor> {
     if (_picker.isShowing) _picker.hide();
   }
 
+  /// Opens the picker with the keyboard in it, once it is built.
+  void _enterPicker() {
+    if (_picker.isShowing) {
+      _pickerKeyboard.enter();
+      return;
+    }
+    _picker.show();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_ended) _pickerKeyboard.enter();
+    });
+  }
+
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return .ignored;
     final keyboard = HardwareKeyboard.instance;
@@ -218,7 +233,16 @@ class _CellEditorState() extends State<CellEditor> {
         return .handled;
       case LogicalKeyboardKey.arrowDown
           when keyboard.isAltPressed && widget.edit.kind != null:
-        _picker.show();
+        _enterPicker();
+        return .handled;
+      // The field has one line: Down has nothing else to do in it.
+      case LogicalKeyboardKey.arrowDown
+          when _picker.isShowing &&
+              _editFocus.hasPrimaryFocus &&
+              !keyboard.isControlPressed &&
+              !keyboard.isShiftPressed &&
+              !keyboard.isMetaPressed:
+        _enterPicker();
         return .handled;
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
         _end(.commit);
@@ -339,6 +363,7 @@ class _CellEditorState() extends State<CellEditor> {
             listenable: controller,
             builder: (context, _) => TemporalPicker(
               kind: kind,
+              controller: _pickerKeyboard,
               value: TemporalValue.parse(controller.text, kind),
               style: widget.style,
               onChanged: (value) {

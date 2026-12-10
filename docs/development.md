@@ -126,7 +126,10 @@ In a table tab with a primary key:
 | Key                         | Action |
 |-----------------------------|--------|
 | Enter, F2, double click, typing | edit the cell; Enter or Tab keeps the value, Escape drops it |
-| Escape, Alt+Down (date or time cell) | close the picker to type the value, open it again |
+| Escape, Alt+Down (date or time cell) | close the picker to type the value, open it with the keyboard in it |
+| Down (date or time cell, picker open) | the keyboard to the calendar, or to the hours |
+| Arrows, Page Up/Down, Home/End (calendar) | walk the days, a month (Shift: a year), the month's first or last day |
+| Enter, Space, Escape, Tab (calendar) | take the day and end the edit, take it, back to the cell, on to the time |
 | Up, Down, Tab (time field of the picker) | step the value, go to the next field |
 | Alt+Insert                  | add a row |
 | Ctrl+Y                      | delete the selected rows, or restore them |
