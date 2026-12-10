@@ -45,13 +45,29 @@ class const EmptyWorkspace({super.key}) extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                for (final command in commands)
-                  _Hint(
-                    title: commandTitle(l, command),
-                    shortcut: keymap.primary(command)?.label,
-                    onPressed: () =>
-                        Actions.maybeInvoke(context, command.intent),
+                // A card like the data sources' in the tree beside it.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainer,
+                    borderRadius: BorderRadius.circular(Corners.card),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        for (final command in commands)
+                          _Hint(
+                            title: commandTitle(l, command),
+                            shortcut: keymap.primary(command)?.label,
+                            onPressed: () =>
+                                Actions.maybeInvoke(context, command.intent),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Text(
                   l.noTabsHint,

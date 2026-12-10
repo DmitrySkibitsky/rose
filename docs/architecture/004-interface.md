@@ -218,8 +218,9 @@ Without a tab, the tabs' place shows the logo and a few commands to start with
 (`EmptyWorkspace`, `lib/app/empty_workspace.dart`): the global search first, then a new
 console, opening a file, the database tree, the next block and the settings, each with its
 first shortcut as the keymap has it now, a rebinding showing at once. Each hint is a button
-that invokes its command's intent, so it works from the keyboard too; under them, how to open a
-data source or a table from the tree.
+that invokes its command's intent, so it works from the keyboard too. The hints sit in a card
+like the data sources' in the tree beside them; under it, how to open a data source or a table
+from the tree.
 
 ## Global search
 
