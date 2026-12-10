@@ -876,6 +876,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commandOpenFileDescription => '데이터베이스 파일을 선택해 데이터 원본으로 추가합니다.';
 
   @override
+  String get commandGlobalSearchTitle => '전체 검색';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      '데이터 소스, 이미 읽은 테이블과 열, 열린 탭, 설정을 찾습니다.';
+
+  @override
   String get commandNewConsoleTitle => '새 콘솔';
 
   @override
@@ -1115,6 +1122,38 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => '기본 키';
+
+  @override
+  String get globalSearchHint => '데이터 소스, 테이블, 열, 탭, 설정';
+
+  @override
+  String get globalSearchPrompt => '입력하여 검색합니다. Tab으로 범주를 바꿉니다.';
+
+  @override
+  String get nothingFound => '찾은 항목이 없습니다';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return '검색되지 않음: $sources. 스키마를 읽으면(예: 데이터베이스 트리에서 열기) 테이블과 열이 검색됩니다.';
+  }
+
+  @override
+  String get searchCategoryAll => '전체';
+
+  @override
+  String get searchCategoryDataSources => '데이터 소스';
+
+  @override
+  String get searchCategoryTables => '테이블';
+
+  @override
+  String get searchCategoryColumns => '열';
+
+  @override
+  String get searchCategoryTabs => '열린 탭';
+
+  @override
+  String get searchCategorySettings => '설정';
 
   @override
   String get consoleOutputTab => '데이터베이스 출력';

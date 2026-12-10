@@ -7,6 +7,7 @@ import '../drivers/schema.dart';
 import '../drivers/structure/table_structure.dart';
 import 'connection_providers.dart';
 import 'profiles.dart';
+import 'schema_index.dart';
 
 /// A connection per profile for reading the schema, separate from the
 /// query tabs' connections: a connection runs one query at a time, and the
@@ -158,7 +159,13 @@ final schemaObjectsProvider = FutureProvider.autoDispose
       final reader = await ref.watch(
         schemaReaderProvider(key.profileId).future,
       );
-      return reader.listObjects(schema: key.schema);
+      final objects = await reader.listObjects(schema: key.schema);
+      if (ref.mounted) {
+        ref
+            .read(schemaIndexProvider.notifier)
+            .recordObjects(key.profileId, key.schema, objects);
+      }
+      return objects;
     });
 
 /// Columns and indexes of a table or view.
@@ -171,7 +178,14 @@ final tableDetailsProvider = FutureProvider.autoDispose
       final reader = await ref.watch(
         schemaReaderProvider(key.profileId).future,
       );
-      return reader.describeTable(key.table, schema: key.schema);
+      final details = await reader.describeTable(key.table, schema: key.schema);
+      if (ref.mounted) {
+        ref.read(schemaIndexProvider.notifier).recordColumns(key.profileId, (
+          schema: key.schema,
+          table: key.table,
+        ), details.columns);
+      }
+      return details;
     });
 
 /// A table's definition: its keys and foreign keys as well as its columns.

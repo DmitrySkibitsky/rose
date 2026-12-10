@@ -11,6 +11,7 @@ import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
 import '../state/workspace.dart';
+import 'global_search.dart';
 import 'pane_toggle.dart';
 import 'workspace_tabs.dart';
 
@@ -218,6 +219,9 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
       shortcuts: ref.watch(keymapProvider).shortcutsOf(ShellScope.workspace),
       child: Actions(
         actions: {
+          GlobalSearchIntent: CallbackAction<GlobalSearchIntent>(
+            onInvoke: (_) => showGlobalSearch(context),
+          ),
           OpenFileIntent: CallbackAction<OpenFileIntent>(
             onInvoke: (_) => _pickFile(),
           ),

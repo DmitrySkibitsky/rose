@@ -37,6 +37,7 @@ String _commonTitle(AppLocalizations l, CommonCommand command) =>
     };
 
 String _dbTitle(AppLocalizations l, DbCommand command) => switch (command) {
+  .globalSearch => l.commandGlobalSearchTitle,
   .openFile => l.commandOpenFileTitle,
   .newConsole => l.commandNewConsoleTitle,
   .runQuery => l.commandRunQueryTitle,
@@ -77,6 +78,7 @@ String _commonDescription(AppLocalizations l, CommonCommand command) =>
 
 String _dbDescription(AppLocalizations l, DbCommand command) =>
     switch (command) {
+      .globalSearch => l.commandGlobalSearchDescription,
       .openFile => l.commandOpenFileDescription,
       .newConsole => l.commandNewConsoleDescription,
       .runQuery => l.commandRunQueryDescription,
@@ -100,14 +102,14 @@ String _dbDescription(AppLocalizations l, DbCommand command) =>
       .editCell => l.commandEditCellDescription,
     };
 
-/// Takes the keyboard and reports the first shortcut pressed. Its key
-/// events go nowhere else: Ctrl+W closes no tab while it listens. Escape
-/// on its own cancels.
+/// Takes the keyboard and reports the first shortcut pressed: a key with
+/// modifiers, or a modifier pressed twice. Its key events go nowhere else:
+/// Ctrl+W closes no tab while it listens. Escape on its own cancels.
 class const ShortcutCapture({
   super.key,
   final FocusNode? focusNode,
   final bool autofocus = true,
-  required final ValueChanged<KeyCombo> onCombo,
+  required final ValueChanged<Shortcut> onCombo,
   required final VoidCallback onCancel,
 
   /// Shows the modifiers held so far, such as `Ctrl+Alt+`, or null.
@@ -130,6 +132,10 @@ class _ShortcutCaptureState() extends State<ShortcutCapture> {
     ];
     final shown = held.isEmpty ? null : '${held.join('+')}+';
     if (shown != _held) setState(() => _held = shown);
+    if (ModifierTwice.completedBy(event) case final twice?) {
+      widget.onCombo(twice);
+      return .handled;
+    }
     if (event is! KeyDownEvent) return .handled;
     final combo = KeyCombo.fromEvent(event, keyboard);
     if (combo == null) return .handled;
@@ -151,7 +157,7 @@ class _ShortcutCaptureState() extends State<ShortcutCapture> {
 }
 
 /// What went wrong with the shortcut last pressed for a command.
-sealed class const _Refused(final KeyCombo combo);
+sealed class const _Refused(final Shortcut combo);
 
 /// A key that types on its own.
 class const _NeedsModifier(super.combo) extends _Refused;
@@ -205,7 +211,7 @@ class _CommandShortcutsState() extends State<CommandShortcuts> {
     _refused = null;
   });
 
-  void _pressed(KeyCombo combo) {
+  void _pressed(Shortcut combo) {
     final owner = widget.keymap.commandOf(combo);
     if (!combo.isValid) {
       setState(() => _refused = _NeedsModifier(combo));
@@ -392,8 +398,8 @@ class const _SmallButton({
 class const ShortcutSearchBox({
   super.key,
   required final FocusNode focusNode,
-  required final KeyCombo? combo,
-  required final ValueChanged<KeyCombo> onCombo,
+  required final Shortcut? combo,
+  required final ValueChanged<Shortcut> onCombo,
   required final VoidCallback onCancel,
 }) extends StatelessWidget {
   @override

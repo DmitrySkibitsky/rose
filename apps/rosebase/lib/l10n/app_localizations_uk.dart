@@ -911,6 +911,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Запитує файл бази даних і додає його як джерело даних.';
 
   @override
+  String get commandGlobalSearchTitle => 'Шукати всюди';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Знаходить джерела даних, уже прочитані таблиці й стовпці, відкриті вкладки та налаштування.';
+
+  @override
   String get commandNewConsoleTitle => 'Нова консоль';
 
   @override
@@ -1171,6 +1178,40 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'первинний ключ';
+
+  @override
+  String get globalSearchHint =>
+      'Джерела даних, таблиці, стовпці, вкладки, налаштування';
+
+  @override
+  String get globalSearchPrompt =>
+      'Почніть вводити для пошуку. Tab змінює категорію.';
+
+  @override
+  String get nothingFound => 'Нічого не знайдено';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Не переглянуто: $sources. Їхні таблиці й стовпці знаходяться, коли схеми прочитано, наприклад після відкриття в дереві баз даних.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Усе';
+
+  @override
+  String get searchCategoryDataSources => 'Джерела даних';
+
+  @override
+  String get searchCategoryTables => 'Таблиці';
+
+  @override
+  String get searchCategoryColumns => 'Стовпці';
+
+  @override
+  String get searchCategoryTabs => 'Відкриті вкладки';
+
+  @override
+  String get searchCategorySettings => 'Налаштування';
 
   @override
   String get consoleOutputTab => 'Вивід бази даних';

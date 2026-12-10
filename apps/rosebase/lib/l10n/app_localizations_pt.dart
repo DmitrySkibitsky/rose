@@ -900,6 +900,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pede um arquivo de banco de dados e o adiciona como fonte de dados.';
 
   @override
+  String get commandGlobalSearchTitle => 'Pesquisar em tudo';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Encontra fontes de dados, as tabelas e colunas já lidas, as abas abertas e as configurações.';
+
+  @override
   String get commandNewConsoleTitle => 'Novo console';
 
   @override
@@ -1154,6 +1161,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'chave primária';
+
+  @override
+  String get globalSearchHint =>
+      'Fontes de dados, tabelas, colunas, abas, configurações';
+
+  @override
+  String get globalSearchPrompt =>
+      'Digite para pesquisar. Tab muda a categoria.';
+
+  @override
+  String get nothingFound => 'Nada encontrado';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Não pesquisados: $sources. Suas tabelas e colunas são encontradas depois que os esquemas são lidos, por exemplo ao abri-los na árvore de bancos de dados.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Tudo';
+
+  @override
+  String get searchCategoryDataSources => 'Fontes de dados';
+
+  @override
+  String get searchCategoryTables => 'Tabelas';
+
+  @override
+  String get searchCategoryColumns => 'Colunas';
+
+  @override
+  String get searchCategoryTabs => 'Abas abertas';
+
+  @override
+  String get searchCategorySettings => 'Configurações';
 
   @override
   String get consoleOutputTab => 'Saída do banco de dados';

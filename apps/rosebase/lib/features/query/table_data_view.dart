@@ -21,6 +21,7 @@ import '../../l10n/l10n.dart';
 import '../../state/connection_providers.dart';
 import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
+import '../../state/requests.dart';
 import '../../state/schema_providers.dart';
 import '../../state/table_editor.dart';
 import '../../state/workspace.dart';
@@ -395,6 +396,17 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
     await _showPage(0);
   }
 
+  void _showRequestedColumn() {
+    final query = _queryState;
+    if (query.table == null || query.isRunning) return;
+    final column = ref.read(columnRequestProvider.notifier).take(widget.tab.id);
+    if (column == null) return;
+    // Once the grid shows the rows.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _controls?.goToColumn(column);
+    });
+  }
+
   /// Adds [condition], from a cell's menu, to the applied filter and reads
   /// the first page again.
   void _filterBy(String condition) {
@@ -446,6 +458,16 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
         });
       }
     });
+    // A column asked for (from the global search) is shown once the rows
+    // are there.
+    ref.listen(
+      columnRequestProvider.select((r) => r[widget.tab.id]),
+      (_, column) => _showRequestedColumn(),
+    );
+    ref.listen(
+      queryTabProvider(widget.tab.id).select((s) => s.status),
+      (_, _) => _showRequestedColumn(),
+    );
     // A page with nothing after it tells how many rows there are.
     ref.listen(queryTabProvider(widget.tab.id), (_, query) {
       final page = query.page;

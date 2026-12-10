@@ -88,6 +88,7 @@ the interface scale are saved in `~/.local/share/dev.rosebase.rosebase/rosebase.
 
 | Key                         | Action |
 |-----------------------------|--------|
+| Shift, Shift                | search data sources, tables and columns read, tabs and settings |
 | Ctrl+O                      | add a SQLite file and open a console on it |
 | Ctrl+T                      | new console on the current data source |
 | Ctrl+F4, Ctrl+W             | close the tab |

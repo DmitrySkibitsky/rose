@@ -1588,6 +1588,18 @@ abstract class AppLocalizations {
   /// **'Asks for a database file and adds it as a data source.'**
   String get commandOpenFileDescription;
 
+  /// No description provided for @commandGlobalSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search everywhere'**
+  String get commandGlobalSearchTitle;
+
+  /// No description provided for @commandGlobalSearchDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds data sources, the tables and columns already read, open tabs and settings.'**
+  String get commandGlobalSearchDescription;
+
   /// No description provided for @commandNewConsoleTitle.
   ///
   /// In en, this message translates to:
@@ -2007,6 +2019,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'primary key'**
   String get columnListPrimaryKey;
+
+  /// Hint of the global search's field: what it searches.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources, tables, columns, tabs, settings'**
+  String get globalSearchHint;
+
+  /// No description provided for @globalSearchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to search. Tab changes the category.'**
+  String get globalSearchPrompt;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get nothingFound;
+
+  /// Global search: the data sources whose schemas have not been read, so their tables and columns were not searched; the search never connects by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Not searched: {sources}. Their tables and columns are found once their schemas have been read, for example by opening them in the database tree.'**
+  String globalSearchNotSearched(String sources);
+
+  /// No description provided for @searchCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchCategoryAll;
+
+  /// No description provided for @searchCategoryDataSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources'**
+  String get searchCategoryDataSources;
+
+  /// No description provided for @searchCategoryTables.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables'**
+  String get searchCategoryTables;
+
+  /// No description provided for @searchCategoryColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get searchCategoryColumns;
+
+  /// No description provided for @searchCategoryTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tabs'**
+  String get searchCategoryTabs;
+
+  /// No description provided for @searchCategorySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get searchCategorySettings;
 
   /// The tab under a console's editor that shows the result of its query.
   ///

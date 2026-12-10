@@ -876,6 +876,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commandOpenFileDescription => 'データベースファイルを選んでデータソースとして追加します。';
 
   @override
+  String get commandGlobalSearchTitle => 'どこでも検索';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'データソース、読み込み済みのテーブルと列、開いているタブ、設定を検索します。';
+
+  @override
   String get commandNewConsoleTitle => '新しいコンソール';
 
   @override
@@ -1115,6 +1122,38 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => '主キー';
+
+  @override
+  String get globalSearchHint => 'データソース、テーブル、列、タブ、設定';
+
+  @override
+  String get globalSearchPrompt => '入力して検索します。Tab でカテゴリを切り替えます。';
+
+  @override
+  String get nothingFound => '見つかりません';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return '検索対象外: $sources。スキーマが読み込まれると（データベースツリーで開くなど）テーブルと列が見つかります。';
+  }
+
+  @override
+  String get searchCategoryAll => 'すべて';
+
+  @override
+  String get searchCategoryDataSources => 'データソース';
+
+  @override
+  String get searchCategoryTables => 'テーブル';
+
+  @override
+  String get searchCategoryColumns => '列';
+
+  @override
+  String get searchCategoryTabs => '開いているタブ';
+
+  @override
+  String get searchCategorySettings => '設定';
 
   @override
   String get consoleOutputTab => 'データベース出力';

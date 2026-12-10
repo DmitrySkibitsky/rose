@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Intent, ShortcutActivator;
 
@@ -177,23 +178,66 @@ enum ShortcutKey(
 
 /// A key held with a shortcut's [ShortcutKey], in the order a shortcut
 /// names them.
-enum KeyModifier(final String label) {
-  control('Ctrl'),
-  alt('Alt'),
-  shift('Shift'),
-  meta('Super'),
+enum KeyModifier(
+  final String label,
+
+  /// The keys that are this modifier, on the left and on the right.
+  final List<PhysicalKeyboardKey> keys,
+) {
+  control('Ctrl', [
+    PhysicalKeyboardKey.controlLeft,
+    PhysicalKeyboardKey.controlRight,
+  ]),
+  alt('Alt', [PhysicalKeyboardKey.altLeft, PhysicalKeyboardKey.altRight]),
+  shift('Shift', [
+    PhysicalKeyboardKey.shiftLeft,
+    PhysicalKeyboardKey.shiftRight,
+  ]),
+  meta('Super', [PhysicalKeyboardKey.metaLeft, PhysicalKeyboardKey.metaRight]);
+
+  static KeyModifier? ofPhysical(PhysicalKeyboardKey key) {
+    for (final m in values) {
+      if (m.keys.contains(key)) return m;
+    }
+    return null;
+  }
+}
+
+/// What a command is bound to: a key with modifiers ([KeyCombo]), or a
+/// modifier pressed twice ([ModifierTwice]). Named the same in every
+/// keyboard layout and interface language.
+@immutable
+sealed class const Shortcut() implements ShortcutActivator {
+  /// Such as `Ctrl+Shift+Enter` or `Shift, Shift`.
+  String get label;
+
+  /// How the keymap stores the shortcut.
+  String get storageName;
+
+  /// Whether the shortcut leaves typing alone.
+  bool get isValid;
+
+  static Shortcut? parse(String stored) =>
+      ModifierTwice.parse(stored) ?? KeyCombo.parse(stored);
+
+  /// Every key event is checked: the logical key of a position depends on
+  /// the layout, and a modifier pressed twice ends on a release.
+  @override
+  Iterable<LogicalKeyboardKey>? get triggers => null;
+
+  @override
+  String debugDescribeKeys() => label;
 }
 
 /// A key with the modifiers held with it. It matches an event by the key's
 /// position, so Ctrl+S is the same key under any keyboard layout.
-@immutable
 final class const KeyCombo(
   final ShortcutKey key, {
   final bool control = false,
   final bool alt = false,
   final bool shift = false,
   final bool meta = false,
-}) implements ShortcutActivator {
+}) extends Shortcut {
   /// The shortcut of [event], or null when its key is a modifier or no
   /// [ShortcutKey].
   static KeyCombo? fromEvent(KeyEvent event, HardwareKeyboard keyboard) {
@@ -215,18 +259,19 @@ final class const KeyCombo(
     .meta => meta,
   };
 
-  /// Whether the shortcut leaves typing alone: it holds Ctrl, Alt or Super,
-  /// or its key does nothing by itself.
+  /// It holds Ctrl, Alt or Super, or its key does nothing by itself.
+  @override
   bool get isValid => control || alt || meta || key.standalone;
 
-  /// Such as `Ctrl+Shift+Enter`.
+  @override
   String get label => [
     for (final m in KeyModifier.values)
       if (has(m)) m.label,
     key.label,
   ].join('+');
 
-  /// How the keymap stores the shortcut, such as `control+shift+enter`.
+  /// Such as `control+shift+enter`.
+  @override
   String get storageName => [
     for (final m in KeyModifier.values)
       if (has(m)) m.name,
@@ -252,11 +297,6 @@ final class const KeyCombo(
     );
   }
 
-  /// Every key event is checked: the logical key of the position depends
-  /// on the layout, so it cannot index the shortcut.
-  @override
-  Iterable<LogicalKeyboardKey>? get triggers => null;
-
   @override
   bool accepts(KeyEvent event, HardwareKeyboard state) =>
       (event is KeyDownEvent || event is KeyRepeatEvent) &&
@@ -265,9 +305,6 @@ final class const KeyCombo(
       state.isAltPressed == alt &&
       state.isShiftPressed == shift &&
       state.isMetaPressed == meta;
-
-  @override
-  String debugDescribeKeys() => label;
 
   @override
   bool operator ==(Object other) =>
@@ -283,6 +320,152 @@ final class const KeyCombo(
 
   @override
   String toString() => 'KeyCombo($label)';
+}
+
+/// A modifier pressed and released twice in quick succession, with no
+/// other key or click meanwhile: Shift, Shift. It fires as the second press
+/// ends, so capitals typed with Shift never do, nor Shift+clicks, nor a
+/// modifier held long.
+final class const ModifierTwice(final KeyModifier modifier) extends Shortcut {
+  /// The longest a press and the pause between the presses take.
+  static const interval = Duration(milliseconds: 500);
+
+  @override
+  String get label => '${modifier.label}, ${modifier.label}';
+
+  /// Such as `twice+shift`.
+  @override
+  String get storageName => 'twice+${modifier.name}';
+
+  @override
+  bool get isValid => true;
+
+  static ModifierTwice? parse(String stored) {
+    final parts = stored.split('+');
+    if (parts.length != 2 || parts.first != 'twice') return null;
+    return switch (KeyModifier.values.asNameMap()[parts.last]) {
+      final modifier? => ModifierTwice(modifier),
+      null => null,
+    };
+  }
+
+  /// The shortcut [event] completes, or null; for a widget that records a
+  /// shortcut.
+  static ModifierTwice? completedBy(KeyEvent event) => switch (event) {
+    KeyUpEvent() => _ModifierTaps.instance.completes(event),
+    _ => null,
+  };
+
+  @override
+  bool accepts(KeyEvent event, HardwareKeyboard state) =>
+      event is KeyUpEvent &&
+      _ModifierTaps.instance.completes(event)?.modifier == modifier;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ModifierTwice && other.modifier == modifier;
+
+  @override
+  int get hashCode => modifier.hashCode;
+
+  @override
+  String toString() => 'ModifierTwice($label)';
+}
+
+/// Follows every key event for presses of a modifier alone: a shortcut
+/// sees only the events that reach its widget, and a key handled before
+/// (a letter typed into a field) would not tell it that a press was not
+/// alone.
+final class _ModifierTaps() {
+  static final instance = _ModifierTaps();
+
+  bool _routed = false;
+
+  /// Starts following the events, or goes on: the keyboard's handlers are
+  /// cleared between tests, so each keymap that binds a modifier twice
+  /// hands this one again.
+  void listen() {
+    HardwareKeyboard.instance
+      ..removeHandler(_handle)
+      ..addHandler(_handle);
+    if (!_routed) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_pointer);
+      _routed = true;
+    }
+  }
+
+  /// A click with the modifier held is no press of it alone.
+  void _pointer(PointerEvent event) {
+    if (event is PointerDownEvent) {
+      _alone = null;
+      _tap = null;
+    }
+  }
+
+  /// The modifier held alone so far, and since when.
+  ({KeyModifier modifier, Duration since})? _alone;
+
+  /// The last press of a modifier alone, and when it ended.
+  ({KeyModifier modifier, Duration at})? _tap;
+
+  /// The last event seen, and the shortcut it completed.
+  KeyEvent? _last;
+  ModifierTwice? _lastCompleted;
+
+  bool _handle(KeyEvent event) {
+    _lastCompleted = _step(event, apply: true);
+    _last = event;
+    return false;
+  }
+
+  /// The shortcut that [event] completes. The shortcuts may see the event
+  /// before this follows it, or after.
+  ModifierTwice? completes(KeyUpEvent event) =>
+      identical(event, _last) ? _lastCompleted : _step(event, apply: false);
+
+  ModifierTwice? _step(KeyEvent event, {required bool apply}) {
+    var alone = _alone;
+    var tap = _tap;
+    ModifierTwice? completed;
+    final modifier = KeyModifier.ofPhysical(event.physicalKey);
+    switch (event) {
+      case KeyDownEvent():
+        if (modifier != null && alone == null && !_othersHeld(modifier)) {
+          alone = (modifier: modifier, since: event.timeStamp);
+        } else {
+          alone = null;
+          tap = null;
+        }
+      case KeyRepeatEvent():
+        break;
+      case KeyUpEvent():
+        if (alone != null && modifier != null && modifier == alone.modifier) {
+          final quick = event.timeStamp - alone.since <= ModifierTwice.interval;
+          if (!quick) {
+            tap = null;
+          } else if (tap != null &&
+              tap.modifier == modifier &&
+              event.timeStamp - tap.at <= ModifierTwice.interval * 2) {
+            completed = ModifierTwice(modifier);
+            tap = null;
+          } else {
+            tap = (modifier: modifier, at: event.timeStamp);
+          }
+        }
+        alone = null;
+    }
+    if (apply) {
+      _alone = alone;
+      _tap = tap;
+    }
+    return completed;
+  }
+
+  /// Whether a key other than [modifier]'s is held.
+  bool _othersHeld(KeyModifier modifier) => HardwareKeyboard
+      .instance
+      .physicalKeysPressed
+      .any((key) => !modifier.keys.contains(key));
 }
 
 /// Where a command's shortcuts work. The shell's scope is [ShellScope];
@@ -301,7 +484,7 @@ abstract interface class CommandSpec() implements Enum {
   CommandScope get scope;
 
   /// The keys the command has until the user changes them.
-  List<KeyCombo> get defaults;
+  List<Shortcut> get defaults;
 
   /// What the command's shortcuts invoke.
   Intent get intent;
@@ -317,7 +500,7 @@ final class const Keymap(
 
   /// The commands whose shortcuts differ from the defaults; an empty list
   /// is a command without any.
-  final Map<CommandSpec, List<KeyCombo>> _changed = const {},
+  final Map<CommandSpec, List<Shortcut>> _changed = const {},
 ]) {
   /// The stored keymap; a command it does not name keeps its defaults.
   /// Commands are stored by name, so names are unique among [commands].
@@ -337,28 +520,28 @@ final class const Keymap(
         if (byName[key] case final command? when value is List)
           command: [
             for (final s in value)
-              if (s is String) ?KeyCombo.parse(s),
+              if (s is String) ?Shortcut.parse(s),
           ],
     });
   }
 
-  List<KeyCombo> of(CommandSpec command) =>
+  List<Shortcut> of(CommandSpec command) =>
       _changed[command] ?? command.defaults;
 
   /// The shortcut tooltips and hints name: the command's first.
-  KeyCombo? primary(CommandSpec command) => of(command).firstOrNull;
+  Shortcut? primary(CommandSpec command) => of(command).firstOrNull;
 
   bool isChanged(CommandSpec command) => _changed.containsKey(command);
 
   /// The command [combo] is bound to.
-  CommandSpec? commandOf(KeyCombo combo) {
+  CommandSpec? commandOf(Shortcut combo) {
     for (final command in commands) {
       if (of(command).contains(combo)) return command;
     }
     return null;
   }
 
-  Keymap bind(CommandSpec command, List<KeyCombo> combos) {
+  Keymap bind(CommandSpec command, List<Shortcut> combos) {
     final changed = {..._changed};
     if (listEquals(combos, command.defaults)) {
       changed.remove(command);
@@ -369,7 +552,7 @@ final class const Keymap(
   }
 
   /// Adds [combo] to [command], taking it from the command that had it.
-  Keymap add(CommandSpec command, KeyCombo combo) {
+  Keymap add(CommandSpec command, Shortcut combo) {
     var keymap = this;
     final owner = commandOf(combo);
     if (owner == command) return this;
@@ -377,7 +560,7 @@ final class const Keymap(
     return keymap.bind(command, [...keymap.of(command), combo]);
   }
 
-  Keymap remove(CommandSpec command, KeyCombo combo) =>
+  Keymap remove(CommandSpec command, Shortcut combo) =>
       bind(command, [...of(command)]..remove(combo));
 
   /// Gives [command] its defaults back. A default another command has
@@ -400,11 +583,18 @@ final class const Keymap(
   });
 
   /// The `Shortcuts` of the commands in [scope].
-  Map<ShortcutActivator, Intent> shortcutsOf(CommandScope scope) => {
-    for (final command in commands)
-      if (command.scope == scope)
-        for (final combo in of(command)) combo: command.intent,
-  };
+  Map<ShortcutActivator, Intent> shortcutsOf(CommandScope scope) {
+    final shortcuts = {
+      for (final command in commands)
+        if (command.scope == scope)
+          for (final combo in of(command)) combo: command.intent,
+    };
+    // A modifier pressed twice is told from the first press of the app on.
+    if (shortcuts.keys.any((s) => s is ModifierTwice)) {
+      _ModifierTaps.instance.listen();
+    }
+    return shortcuts;
+  }
 
   @override
   bool operator ==(Object other) =>

@@ -912,6 +912,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запрашивает файл базы данных и добавляет его как источник данных.';
 
   @override
+  String get commandGlobalSearchTitle => 'Искать везде';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Находит источники данных, уже прочитанные таблицы и столбцы, открытые вкладки и настройки.';
+
+  @override
   String get commandNewConsoleTitle => 'Новая консоль';
 
   @override
@@ -1173,6 +1180,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'первичный ключ';
+
+  @override
+  String get globalSearchHint =>
+      'Источники данных, таблицы, столбцы, вкладки, настройки';
+
+  @override
+  String get globalSearchPrompt =>
+      'Начните вводить для поиска. Tab меняет категорию.';
+
+  @override
+  String get nothingFound => 'Ничего не найдено';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Не просмотрены: $sources. Их таблицы и столбцы находятся, когда схемы прочитаны, например после открытия в дереве баз данных.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Все';
+
+  @override
+  String get searchCategoryDataSources => 'Источники данных';
+
+  @override
+  String get searchCategoryTables => 'Таблицы';
+
+  @override
+  String get searchCategoryColumns => 'Столбцы';
+
+  @override
+  String get searchCategoryTabs => 'Открытые вкладки';
+
+  @override
+  String get searchCategorySettings => 'Настройки';
 
   @override
   String get consoleOutputTab => 'Вывод базы данных';

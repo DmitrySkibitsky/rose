@@ -13,6 +13,7 @@ export 'package:rose_shell/rose_shell.dart'
         KeyCombo,
         KeyModifier,
         Keymap,
+        ModifierTwice,
         NextBlockIntent,
         NextTabIntent,
         OpenSettingsIntent,
@@ -20,6 +21,7 @@ export 'package:rose_shell/rose_shell.dart'
         PreviousTabIntent,
         ReopenClosedTabIntent,
         ShellScope,
+        Shortcut,
         ShortcutKey,
         ZoomIntent;
 
@@ -36,9 +38,12 @@ enum DbScope() implements CommandScope {
 /// Rosebase's own commands.
 enum DbCommand(
   @override final CommandScope scope,
-  @override final List<KeyCombo> defaults,
+  @override final List<Shortcut> defaults,
   @override final Intent intent,
 ) implements CommandSpec {
+  globalSearch(ShellScope.workspace, [
+    ModifierTwice(.shift),
+  ], GlobalSearchIntent()),
   openFile(ShellScope.workspace, [
     KeyCombo(.o, control: true),
   ], OpenFileIntent()),
@@ -104,6 +109,7 @@ enum DbCommand(
 /// Every command of rosebase, in the order the keymap settings list them;
 /// a test checks that it holds every value of both enums once.
 const rosebaseCommands = <CommandSpec>[
+  DbCommand.globalSearch,
   DbCommand.openFile,
   DbCommand.newConsole,
   CommonCommand.closeTab,
@@ -142,6 +148,9 @@ const rosebaseCommands = <CommandSpec>[
 const defaultKeymap = Keymap(rosebaseCommands);
 
 class const OpenFileIntent() extends Intent;
+
+/// Opens the search over data sources, tables, columns, tabs and settings.
+class const GlobalSearchIntent() extends Intent;
 
 /// A new console on the data source of the current tab.
 class const NewConsoleIntent() extends Intent;

@@ -910,6 +910,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Pide un archivo de base de datos y lo añade como fuente de datos.';
 
   @override
+  String get commandGlobalSearchTitle => 'Buscar en todo';
+
+  @override
+  String get commandGlobalSearchDescription =>
+      'Encuentra orígenes de datos, las tablas y columnas ya leídas, las pestañas abiertas y los ajustes.';
+
+  @override
   String get commandNewConsoleTitle => 'Nueva consola';
 
   @override
@@ -1166,6 +1173,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get columnListPrimaryKey => 'clave primaria';
+
+  @override
+  String get globalSearchHint =>
+      'Orígenes de datos, tablas, columnas, pestañas, ajustes';
+
+  @override
+  String get globalSearchPrompt =>
+      'Escriba para buscar. Tab cambia la categoría.';
+
+  @override
+  String get nothingFound => 'No se encontró nada';
+
+  @override
+  String globalSearchNotSearched(String sources) {
+    return 'Sin buscar: $sources. Sus tablas y columnas se encuentran una vez leídos sus esquemas, por ejemplo al abrirlos en el árbol de bases de datos.';
+  }
+
+  @override
+  String get searchCategoryAll => 'Todo';
+
+  @override
+  String get searchCategoryDataSources => 'Orígenes de datos';
+
+  @override
+  String get searchCategoryTables => 'Tablas';
+
+  @override
+  String get searchCategoryColumns => 'Columnas';
+
+  @override
+  String get searchCategoryTabs => 'Pestañas abiertas';
+
+  @override
+  String get searchCategorySettings => 'Ajustes';
 
   @override
   String get consoleOutputTab => 'Salida de la base de datos';

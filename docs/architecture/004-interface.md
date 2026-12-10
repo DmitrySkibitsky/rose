@@ -181,10 +181,18 @@ edits in the settings:
   `Keymap.shortcutsOf` builds the `Shortcuts` of a scope. `rosebaseCommands` lists every
   command in the order the settings show them. A new command is a new value, its place in
   that list and its title and description in the ARB files.
-- A shortcut (`KeyCombo`) is a key and the modifiers held with it. It matches the key's
-  position (`PhysicalKeyboardKey`), not what the key types, and is named by its US-layout label
+- A shortcut (`Shortcut`) is a key and the modifiers held with it (`KeyCombo`), or a modifier
+  pressed twice (`ModifierTwice`, `Shift, Shift`). A key matches by its position
+  (`PhysicalKeyboardKey`), not by what it types, and is named by its US-layout label
   (`Ctrl+Alt+S`): a shortcut stays on the same keys and has the same name under a Russian, a
   German or a Dvorak layout, and in every interface language.
+- A modifier pressed twice fires as the second release ends, when both presses were short
+  (500 ms at most, as is the pause) and nothing else was pressed or clicked meanwhile: capitals
+  typed with Shift, a Shift+click or a modifier held long never fire it. Which presses were
+  alone is followed through every key event (`HardwareKeyboard` handler) and every click (a
+  global pointer route), not only those that reach the shortcuts: a field may handle the
+  letter typed with Shift before them. The handler is handed again by every keymap that binds
+  one, as tests clear the keyboard's handlers.
 - `Keymap` stores only the commands the user changed, as JSON in the `keymap` setting; the
   others follow their defaults, so a default changed in a later version reaches them.
 - A shortcut belongs to one command at most, across scopes: a table tab's would hide the
@@ -201,6 +209,24 @@ The keymap is a settings category with an entry per command: its shortcuts can b
 added by pressing them, and reset to the defaults. The settings search finds a command by its
 title, description or shortcuts; the keyboard button next to it searches by a pressed shortcut
 instead and shows the command bound to it.
+
+## Global search
+
+Shift, Shift (`DbCommand.globalSearch`, rebindable) opens a window over the app
+(`lib/app/global_search.dart`): a field, the categories (All, data sources, tables, columns,
+open tabs, settings) with what each holds, and the items found, the best first (fewest
+separate runs of the label, then the shortest), their typed letters marked. Up, Down and the
+pages move, Enter opens, Tab and Shift+Tab change the category, Escape closes; All lists a few
+of each category under its name.
+
+- A data source opens a console; a table its tab; a column its table's tab, which goes to the
+  column once the rows are there (`columnRequestProvider`); a tab comes to the front; a
+  setting opens the settings with it searched for (`settingsSearchProvider`).
+- Tables and columns come only from the schemas already read: the schema providers record what
+  they read in `schemaIndexProvider`, which the search reads; it never connects to a data
+  source or reads a schema itself. Under the items, an `Alert` names the data sources whose
+  schemas were not read, so not searched. Tables, columns and settings wait for a query; an
+  empty one lists the data sources and the tabs.
 
 ## Moving without a mouse
 

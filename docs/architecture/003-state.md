@@ -30,6 +30,8 @@ As built in M3 (`lib/state/`):
 | `schemaConnectionProvider(profileId)` | a connection only for reading the schema |
 | `schemaObjectsProvider`, `tableDetailsProvider` | the tree's tables, views, routines, columns, indexes |
 | `tableStructureProvider` | a table's keys and foreign keys, for the table toolbar's column list |
+| `schemaIndexProvider` | the objects and columns read so far, per data source: what the global search finds without reading ([Global search](004-interface.md#global-search)) |
+| `columnRequestProvider`, `settingsSearchProvider` | a column a table tab is to go to once its rows are there, and a search the settings are to show: what the global search opens |
 | `schemaRefreshProvider` | asks for a profile, a schema or a table to be read again: Refresh in the tree, and a console that ran CREATE, ALTER, DROP or RENAME (again at the COMMIT that follows) |
 | `tableEditorProvider(key)` | a table tab's pending changes and transaction mode |
 | `structureEditorProvider(tabId)` | a structure tab's table as read and as edited, and the statements between them ([Editing structure](005-editing.md#editing-structure)) |

@@ -7,7 +7,7 @@ import 'keymap.dart';
 /// own in its [Keymap].
 enum CommonCommand(
   @override final CommandScope scope,
-  @override final List<KeyCombo> defaults,
+  @override final List<Shortcut> defaults,
   @override final Intent intent,
 ) implements CommandSpec {
   closeTab(ShellScope.workspace, [
