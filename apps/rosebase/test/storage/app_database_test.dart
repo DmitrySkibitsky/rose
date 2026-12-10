@@ -182,6 +182,22 @@ void main() {
       expect(db.history(ProfileId('p')).first.tabId, 'tab-2');
     });
 
+    test('a removed data source takes its history with it', () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      for (final id in ['p', 'other']) {
+        db.saveProfile(
+          ConnectionProfile(id: ProfileId(id), name: id, driver: .sqlite),
+        );
+      }
+      db
+        ..addHistory(entry('SELECT secret', minute: 1))
+        ..addHistory(entry('SELECT 1', profile: 'other', minute: 2))
+        ..deleteProfile('p');
+      expect(db.history(ProfileId('p')), isEmpty);
+      expect(db.history(ProfileId('other')), hasLength(1));
+    });
+
     test('old entries beyond the limit are dropped', () {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);

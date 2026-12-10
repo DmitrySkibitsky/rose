@@ -138,6 +138,8 @@ class AppDatabase._(super.database) extends ShellDatabase {
     // Where a console's queries run; NULL until it is chosen.
     'ALTER TABLE session_tabs ADD COLUMN console_schema TEXT;',
     'ALTER TABLE history ADD COLUMN schema_name TEXT;',
+    // The history of data sources removed before deleteProfile took it.
+    'DELETE FROM history WHERE profile_id NOT IN (SELECT id FROM profiles);',
   ];
 
   /// Entries kept per profile; older ones are dropped.
@@ -204,8 +206,19 @@ class AppDatabase._(super.database) extends ShellDatabase {
     );
   }
 
-  void deleteProfile(String id) =>
-      _db.execute('DELETE FROM profiles WHERE id = ?', [id]);
+  /// Removes the profile and its query history.
+  void deleteProfile(String id) {
+    _db.execute('BEGIN');
+    try {
+      _db
+        ..execute('DELETE FROM history WHERE profile_id = ?', [id])
+        ..execute('DELETE FROM profiles WHERE id = ?', [id])
+        ..execute('COMMIT');
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
 
   /// Records a query run on `profileId`. Running the same SQL again in the
   /// same schema moves its entry to the top instead of adding another one.
