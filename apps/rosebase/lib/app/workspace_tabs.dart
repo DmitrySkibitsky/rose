@@ -16,6 +16,7 @@ import '../features/settings/settings_page.dart';
 import '../features/structure/structure_view.dart';
 import '../grid/move_flash.dart';
 import '../l10n/l10n.dart';
+import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
 import '../state/query_tab.dart';
 import '../state/schema_providers.dart';
@@ -49,7 +50,13 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
 
 /// The open tabs and the active one's content, with the tabs in a row on
 /// top or in a resizable column on the right ([TabPlacement]).
-class const WorkspaceTabs({super.key}) extends ConsumerStatefulWidget {
+class const WorkspaceTabs({
+  super.key,
+
+  /// Grows each time the active tab's content should take the keyboard:
+  /// on Enter in the tab list, or from the workspace.
+  required final ValueNotifier<int> contentFocusRequests,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<WorkspaceTabs> createState() => _WorkspaceTabsState();
 }
@@ -73,7 +80,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   /// The tab list takes the keyboard when clicked: arrows switch tabs and
   /// typing searches their titles.
   final _focus = FocusNode(debugLabel: 'workspace tabs');
-  final _contentFocusRequests = ValueNotifier(0);
 
   /// The search typed into the tab list; empty when not searching.
   String _query = '';
@@ -97,7 +103,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
     _search.dispose();
     _searchFocus.dispose();
     _focus.dispose();
-    _contentFocusRequests.dispose();
     super.dispose();
   }
 
@@ -148,7 +153,16 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   /// Gives the keyboard to the active tab's content, uncovering it.
   void _enterContent() {
     ref.read(floatingPaneProvider.notifier).close();
-    _contentFocusRequests.value++;
+    widget.contentFocusRequests.value++;
+  }
+
+  /// The tab list takes the keyboard, its column shown first.
+  void _enterList() {
+    if (ref.read(shellSettingsProvider).tabPlacement == .right &&
+        !Pane.tabColumn.isShown(context, ref)) {
+      Pane.tabColumn.toggle(context, ref);
+    }
+    _focus.requestFocus();
   }
 
   /// Arrows go to the previous or next tab (the previous or next match
@@ -205,7 +219,13 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   /// [list] taking the keyboard on a click, with the search over it: a
   /// field in the column on the right, which then shows only the matching
   /// tabs, a bar over the row while searching.
-  Widget _focusable(Widget list, {required bool column}) => Focus(
+  Widget _focusable(Widget list, {required bool column}) => FocusBlock(
+    kind: WorkspaceBlock.tabs,
+    onEnter: _enterList,
+    child: _listFocus(list, column: column),
+  );
+
+  Widget _listFocus(Widget list, {required bool column}) => Focus(
     focusNode: _focus,
     onKeyEvent: _onKey,
     // A search lasts while the list (or its field) has the keyboard.
@@ -263,7 +283,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   Widget build(BuildContext context) {
     return TabFocusScope(
       listFocus: _focus,
-      contentFocusRequests: _contentFocusRequests,
+      contentFocusRequests: widget.contentFocusRequests,
       child: _build(context),
     );
   }

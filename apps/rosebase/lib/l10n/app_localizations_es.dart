@@ -991,6 +991,55 @@ class AppLocalizationsEs extends AppLocalizations {
       'Oculta la columna de pestañas dejando visible su borde, o la vuelve a mostrar.';
 
   @override
+  String get commandNextBlockTitle => 'Bloque siguiente';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Pasa el teclado a la siguiente parte de la ventana: el árbol de bases de datos, las pestañas, la barra de herramientas, el editor, la cuadrícula.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Bloque anterior';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Pasa el teclado a la parte anterior de la ventana.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Ir al árbol de bases de datos';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Pasa el teclado al árbol de bases de datos y lo muestra si está oculto.';
+
+  @override
+  String get commandGoToTabsTitle => 'Ir a las pestañas';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Pasa el teclado a la lista de pestañas: las flechas cambian de pestaña, escribir las busca y Enter entra en la pestaña.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Ir a la barra de herramientas';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Pasa el teclado al primer botón sobre el contenido de la pestaña; Tab avanza por los botones.';
+
+  @override
+  String get commandGoToEditorTitle => 'Ir al editor';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Pasa el teclado al editor SQL de la consola, o al filtro de una tabla.';
+
+  @override
+  String get commandGoToGridTitle => 'Ir a la cuadrícula';
+
+  @override
+  String get commandGoToGridDescription =>
+      'Pasa el teclado a la cuadrícula de filas.';
+
+  @override
   String get commandZoomInTitle => 'Acercar';
 
   @override

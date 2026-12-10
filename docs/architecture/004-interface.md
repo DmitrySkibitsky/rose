@@ -202,6 +202,37 @@ added by pressing them, and reset to the defaults. The settings search finds a c
 title, description or shortcuts; the keyboard button next to it searches by a pressed shortcut
 instead and shows the command bound to it.
 
+## Moving without a mouse
+
+The window is made of blocks the keyboard goes between: the database tree, the tabs, and in a
+tab its toolbars, its editors (a console's SQL, a table's filter, a structure tab's tree of
+items and their properties) and its grids. Each is a
+`FocusBlock` (`packages/rose_ui/lib/src/focus_blocks.dart`) under the workspace's
+`FocusBlocks`:
+
+- **F6** and **Shift+F6** (`CommonCommand.nextBlock`, `previousBlock`) go round them in a
+  fixed order: the tree, the tabs when they are on top, the tab's blocks from top to bottom,
+  the tab column when the tabs are on the right. A block that cannot take the keyboard (a
+  hidden tab's, behind `ExcludeFocus`) is left out.
+- **Ctrl+Alt+1…5** (`DbCommand.goToExplorer` … `goToGrid`) go to a block of a kind: the one of
+  that kind that had the keyboard last, or the next one of it when one has it already (a
+  table tab's panel has a console of its own).
+- A block says how it takes the keyboard (`FocusBlock.onEnter`): the tree its rows, the tab
+  list itself, the editor its text, the grid its current cell; a toolbar its first button. Tab
+  goes through a block's controls before it leaves it (each block is a
+  `FocusTraversalGroup`).
+- A hidden pane shows when a command sends the keyboard into it (the tree's toggle shortcut
+  does too), and gives it back to where it was when it hides again; a pane over the tabs in a
+  narrow window does so as it closes, by Escape or a click beside it. Menus and dialogs are
+  routes: Flutter gives the keyboard back to what had it when they close.
+
+The keyboard is always in sight: the tree's selected row, the active tab and the chosen item of
+a list are framed (`chosenItemBorder`) while their list has it, a field's frame turns the
+accent, a button with it is framed in the accent (`appTheme`), and the grid frames its current
+cell in the accent only while it has it (`RenderDataGrid.focused`), in `outline` otherwise. A
+block that takes the keyboard without a current item takes its first: the tree selects its
+first row, the grid makes the first cell in view current.
+
 ## SQL editor
 
 The riskiest component: a Flutter text field is not a code editor. The editor is `re_editor` with

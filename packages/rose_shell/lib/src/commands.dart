@@ -44,6 +44,10 @@ enum CommonCommand(
     KeyCombo(.f10, shift: true),
     KeyCombo(.contextMenu),
   ], ShowContextMenuIntent()),
+  nextBlock(ShellScope.workspace, [KeyCombo(.f6)], NextBlockIntent()),
+  previousBlock(ShellScope.workspace, [
+    KeyCombo(.f6, shift: true),
+  ], PreviousBlockIntent()),
 }
 
 class const CloseTabIntent() extends Intent;
@@ -55,6 +59,12 @@ class const NextTabIntent() extends Intent;
 class const PreviousTabIntent() extends Intent;
 
 class const OpenSettingsIntent() extends Intent;
+
+/// Gives the keyboard to the next block of the window (`FocusBlocks`).
+class const NextBlockIntent() extends Intent;
+
+/// Gives the keyboard to the previous block of the window.
+class const PreviousBlockIntent() extends Intent;
 
 /// Makes the whole interface larger (`+1`), smaller (`-1`) or resets it
 /// (`0`).

@@ -5,6 +5,7 @@ import 'package:rose_ui/rose_ui.dart';
 
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
+import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/settings.dart';
 import '../../state/structure_editor.dart';
@@ -202,48 +203,51 @@ class const _TreePane({
         );
     return Panel(
       headerPadding: const EdgeInsets.symmetric(horizontal: 4),
-      header: GlidingScroll(
-        builder: (context, scroll) => SingleChildScrollView(
-          controller: scroll,
-          scrollDirection: .horizontal,
-          child: Row(
-            children: [
-              MenuButton<StructureKind>(
-                tooltip: l.structureAdd,
-                enabled: enabled,
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.add),
-                choices: () => [
-                  for (final kind in StructureKind.values)
-                    Choice(
-                      kind,
-                      structureKindLabel(l, kind),
-                      alsoMatches: structureKindLabel(englishStrings, kind),
-                    ),
-                ],
-                onSelected: editor.add,
-              ),
-              button(
-                Icons.remove,
-                l.structureRemove,
-                item == null ? null : editor.removeSelected,
-              ),
-              button(
-                Icons.copy_outlined,
-                l.structureDuplicate,
-                item == null ? null : editor.duplicateSelected,
-              ),
-              button(
-                Icons.arrow_upward,
-                l.structureMoveUp,
-                _canMove(state, -1) ? () => editor.moveSelected(-1) : null,
-              ),
-              button(
-                Icons.arrow_downward,
-                l.structureMoveDown,
-                _canMove(state, 1) ? () => editor.moveSelected(1) : null,
-              ),
-            ],
+      header: FocusBlock(
+        kind: WorkspaceBlock.toolbar,
+        child: GlidingScroll(
+          builder: (context, scroll) => SingleChildScrollView(
+            controller: scroll,
+            scrollDirection: .horizontal,
+            child: Row(
+              children: [
+                MenuButton<StructureKind>(
+                  tooltip: l.structureAdd,
+                  enabled: enabled,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.add),
+                  choices: () => [
+                    for (final kind in StructureKind.values)
+                      Choice(
+                        kind,
+                        structureKindLabel(l, kind),
+                        alsoMatches: structureKindLabel(englishStrings, kind),
+                      ),
+                  ],
+                  onSelected: editor.add,
+                ),
+                button(
+                  Icons.remove,
+                  l.structureRemove,
+                  item == null ? null : editor.removeSelected,
+                ),
+                button(
+                  Icons.copy_outlined,
+                  l.structureDuplicate,
+                  item == null ? null : editor.duplicateSelected,
+                ),
+                button(
+                  Icons.arrow_upward,
+                  l.structureMoveUp,
+                  _canMove(state, -1) ? () => editor.moveSelected(-1) : null,
+                ),
+                button(
+                  Icons.arrow_downward,
+                  l.structureMoveDown,
+                  _canMove(state, 1) ? () => editor.moveSelected(1) : null,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -266,6 +270,13 @@ class const _StructureTree({
 
 class _StructureTreeState() extends ConsumerState<_StructureTree> {
   final _collapsed = <StructureKind>{};
+  final _focus = FocusNode(debugLabel: 'structure tree');
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   /// A folder chosen in the tree; it has no properties, so the editor keeps
   /// its selection. Null when the editor's selection is the tree's.
@@ -367,14 +378,19 @@ class _StructureTreeState() extends ConsumerState<_StructureTree> {
       (null, null) => _tableKey,
       (null, final node?) => _itemKey(node),
     };
-    return TreeView(
-      rows: rows,
-      selected: selected,
-      onSelected: _select,
-      searchHint: l.structureSearchHint,
-      background: Theme.of(context).colorScheme.surfaceContainer,
-      // The table's icon under the toolbar's first button.
-      inset: PanelHeader.titlePadding.left - _InCard.frame,
+    return FocusBlock(
+      kind: WorkspaceBlock.editor,
+      onEnter: _focus.requestFocus,
+      child: TreeView(
+        rows: rows,
+        selected: selected,
+        onSelected: _select,
+        searchHint: l.structureSearchHint,
+        background: Theme.of(context).colorScheme.surfaceContainer,
+        // The table's icon under the toolbar's first button.
+        inset: PanelHeader.titlePadding.left - _InCard.frame,
+        focusNode: _focus,
+      ),
     );
   }
 }
@@ -414,12 +430,15 @@ class const _PropertiesPane({
       ),
       body: _InCard(
         start: false,
-        child: StructureForm(
-          // A field of another item starts from its own text.
-          key: ValueKey(state.selected),
-          tab: tab,
-          state: state,
-          table: table,
+        child: FocusBlock(
+          kind: WorkspaceBlock.editor,
+          child: StructureForm(
+            // A field of another item starts from its own text.
+            key: ValueKey(state.selected),
+            tab: tab,
+            state: state,
+            table: table,
+          ),
         ),
       ),
     );
@@ -461,46 +480,49 @@ class const _PreviewPane({
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
-              child: GlidingScroll(
-                builder: (context, scroll) => SingleChildScrollView(
-                  controller: scroll,
-                  scrollDirection: .horizontal,
-                  // Without room for every button, the one that executes is in sight.
-                  reverse: true,
-                  child: Row(
-                    children: [
-                      if (state.applying)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8),
-                          child: SizedBox.square(
-                            dimension: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+              child: FocusBlock(
+                kind: WorkspaceBlock.toolbar,
+                child: GlidingScroll(
+                  builder: (context, scroll) => SingleChildScrollView(
+                    controller: scroll,
+                    scrollDirection: .horizontal,
+                    // Without room for every button, the one that executes is in sight.
+                    reverse: true,
+                    child: Row(
+                      children: [
+                        if (state.applying)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: SizedBox.square(
+                              dimension: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
                           ),
+                        TextButton(
+                          onPressed: ready ? editor.reset : null,
+                          child: Text(l.structureReset),
                         ),
-                      TextButton(
-                        onPressed: ready ? editor.reset : null,
-                        child: Text(l.structureReset),
-                      ),
-                      const SizedBox(width: 4),
-                      TextButton(
-                        onPressed: ready
-                            ? () => ref
-                                  .read(workspaceProvider.notifier)
-                                  .appendToTableConsole(
-                                    tab.profile,
-                                    state.original!.name,
-                                    state.script,
-                                    schema: tab.schema,
-                                  )
-                            : null,
-                        child: Text(l.structureOpenInConsole),
-                      ),
-                      const SizedBox(width: 4),
-                      FilledButton(
-                        onPressed: ready ? editor.apply : null,
-                        child: Text(l.structureExecute),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        TextButton(
+                          onPressed: ready
+                              ? () => ref
+                                    .read(workspaceProvider.notifier)
+                                    .appendToTableConsole(
+                                      tab.profile,
+                                      state.original!.name,
+                                      state.script,
+                                      schema: tab.schema,
+                                    )
+                              : null,
+                          child: Text(l.structureOpenInConsole),
+                        ),
+                        const SizedBox(width: 4),
+                        FilledButton(
+                          onPressed: ready ? editor.apply : null,
+                          child: Text(l.structureExecute),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

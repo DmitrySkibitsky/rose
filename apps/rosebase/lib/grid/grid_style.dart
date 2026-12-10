@@ -19,6 +19,9 @@ class const GridStyle({
   required final Color selectionFill,
   required final Color selectionBorder,
 
+  /// The current cell's frame while the grid does not have the keyboard.
+  required final Color inactiveSelectionBorder,
+
   /// Backgrounds of cells with changes not written to the database yet.
   required final Color modifiedFill,
   required final Color insertedFill,
@@ -62,6 +65,7 @@ class const GridStyle({
       nullText: s.outline,
       selectionFill: s.primary.withValues(alpha: 0.16),
       selectionBorder: s.primary,
+      inactiveSelectionBorder: s.outline,
       modifiedFill: status.info.withValues(alpha: 0.3),
       insertedFill: status.success.withValues(alpha: 0.3),
       deletedFill: status.error.withValues(alpha: 0.25),
@@ -110,6 +114,7 @@ class const GridStyle({
       other.nullText == nullText &&
       other.selectionFill == selectionFill &&
       other.selectionBorder == selectionBorder &&
+      other.inactiveSelectionBorder == inactiveSelectionBorder &&
       other.modifiedFill == modifiedFill &&
       other.insertedFill == insertedFill &&
       other.deletedFill == deletedFill &&
@@ -132,6 +137,7 @@ class const GridStyle({
     nullText,
     selectionFill,
     selectionBorder,
+    inactiveSelectionBorder,
     modifiedFill,
     insertedFill,
     deletedFill,

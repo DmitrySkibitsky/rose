@@ -989,6 +989,55 @@ class AppLocalizationsFr extends AppLocalizations {
       'Masque la colonne des onglets en laissant son bord visible, ou l’affiche à nouveau.';
 
   @override
+  String get commandNextBlockTitle => 'Bloc suivant';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Donne le clavier à la partie suivante de la fenêtre : l’arborescence des bases, les onglets, la barre d’outils, l’éditeur, la grille.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Bloc précédent';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Donne le clavier à la partie précédente de la fenêtre.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Aller à l’arborescence des bases';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Donne le clavier à l’arborescence des bases, en l’affichant si elle est masquée.';
+
+  @override
+  String get commandGoToTabsTitle => 'Aller aux onglets';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Donne le clavier à la liste des onglets : les flèches changent d’onglet, la saisie les recherche, Entrée entre dans l’onglet.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Aller à la barre d’outils';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Donne le clavier au premier bouton au-dessus du contenu de l’onglet ; Tab passe aux boutons suivants.';
+
+  @override
+  String get commandGoToEditorTitle => 'Aller à l’éditeur';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Donne le clavier à l’éditeur SQL de la console, ou au filtre d’une table.';
+
+  @override
+  String get commandGoToGridTitle => 'Aller à la grille';
+
+  @override
+  String get commandGoToGridDescription =>
+      'Donne le clavier à la grille des lignes.';
+
+  @override
   String get commandZoomInTitle => 'Zoom avant';
 
   @override

@@ -976,6 +976,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hides the tab column, leaving its edge in sight, or shows it again.';
 
   @override
+  String get commandNextBlockTitle => 'Next block';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Gives the keyboard to the next part of the window: the database tree, the tabs, the toolbar, the editor, the grid.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Previous block';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Gives the keyboard to the previous part of the window.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Go to the database tree';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Gives the keyboard to the database tree, showing it if it is hidden.';
+
+  @override
+  String get commandGoToTabsTitle => 'Go to the tabs';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Gives the keyboard to the tab list: arrows switch tabs, typing searches them, Enter goes into the tab.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Go to the toolbar';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Gives the keyboard to the first button over the tab\'s content; Tab moves on through the buttons.';
+
+  @override
+  String get commandGoToEditorTitle => 'Go to the editor';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Gives the keyboard to the console\'s SQL editor, or to a table\'s filter.';
+
+  @override
+  String get commandGoToGridTitle => 'Go to the grid';
+
+  @override
+  String get commandGoToGridDescription =>
+      'Gives the keyboard to the grid of rows.';
+
+  @override
   String get commandZoomInTitle => 'Zoom in';
 
   @override

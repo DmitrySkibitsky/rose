@@ -993,6 +993,54 @@ class AppLocalizationsRu extends AppLocalizations {
       'Скрывает колонку вкладок, оставляя её край на виду, или показывает её снова.';
 
   @override
+  String get commandNextBlockTitle => 'Следующий блок';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Передаёт клавиатуру следующей части окна: дереву баз данных, вкладкам, панели инструментов, редактору, таблице.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Предыдущий блок';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Передаёт клавиатуру предыдущей части окна.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Перейти к дереву баз данных';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Передаёт клавиатуру дереву баз данных и показывает его, если оно скрыто.';
+
+  @override
+  String get commandGoToTabsTitle => 'Перейти к вкладкам';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Передаёт клавиатуру списку вкладок: стрелки переключают вкладки, ввод текста ищет по ним, Enter переходит внутрь вкладки.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Перейти к панели инструментов';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Передаёт клавиатуру первой кнопке над содержимым вкладки; Tab переходит к следующим кнопкам.';
+
+  @override
+  String get commandGoToEditorTitle => 'Перейти к редактору';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Передаёт клавиатуру SQL-редактору консоли или фильтру таблицы.';
+
+  @override
+  String get commandGoToGridTitle => 'Перейти к таблице';
+
+  @override
+  String get commandGoToGridDescription => 'Передаёт клавиатуру таблице строк.';
+
+  @override
   String get commandZoomInTitle => 'Увеличить';
 
   @override

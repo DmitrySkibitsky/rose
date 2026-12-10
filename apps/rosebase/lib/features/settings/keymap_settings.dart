@@ -32,6 +32,8 @@ String _commonTitle(AppLocalizations l, CommonCommand command) =>
       .zoomOut => l.commandZoomOutTitle,
       .zoomReset => l.commandZoomResetTitle,
       .showContextMenu => l.commandShowContextMenuTitle,
+      .nextBlock => l.commandNextBlockTitle,
+      .previousBlock => l.commandPreviousBlockTitle,
     };
 
 String _dbTitle(AppLocalizations l, DbCommand command) => switch (command) {
@@ -44,6 +46,11 @@ String _dbTitle(AppLocalizations l, DbCommand command) => switch (command) {
   .refreshSchema => l.commandRefreshSchemaTitle,
   .toggleExplorer => l.commandToggleExplorerTitle,
   .toggleTabColumn => l.commandToggleTabColumnTitle,
+  .goToExplorer => l.commandGoToExplorerTitle,
+  .goToTabs => l.commandGoToTabsTitle,
+  .goToToolbar => l.commandGoToToolbarTitle,
+  .goToEditor => l.commandGoToEditorTitle,
+  .goToGrid => l.commandGoToGridTitle,
   .addRow => l.commandAddRowTitle,
   .deleteRows => l.commandDeleteRowsTitle,
   .setNull => l.commandSetNullTitle,
@@ -64,6 +71,8 @@ String _commonDescription(AppLocalizations l, CommonCommand command) =>
       .zoomOut => l.commandZoomOutDescription,
       .zoomReset => l.commandZoomResetDescription,
       .showContextMenu => l.commandShowContextMenuDescription,
+      .nextBlock => l.commandNextBlockDescription,
+      .previousBlock => l.commandPreviousBlockDescription,
     };
 
 String _dbDescription(AppLocalizations l, DbCommand command) =>
@@ -77,6 +86,11 @@ String _dbDescription(AppLocalizations l, DbCommand command) =>
       .refreshSchema => l.commandRefreshSchemaDescription,
       .toggleExplorer => l.commandToggleExplorerDescription,
       .toggleTabColumn => l.commandToggleTabColumnDescription,
+      .goToExplorer => l.commandGoToExplorerDescription,
+      .goToTabs => l.commandGoToTabsDescription,
+      .goToToolbar => l.commandGoToToolbarDescription,
+      .goToEditor => l.commandGoToEditorDescription,
+      .goToGrid => l.commandGoToGridDescription,
       .addRow => l.commandAddRowDescription,
       .deleteRows => l.commandDeleteRowsDescription,
       .setNull => l.commandSetNullDescription,

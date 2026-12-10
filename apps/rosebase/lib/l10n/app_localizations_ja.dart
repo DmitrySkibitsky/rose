@@ -949,6 +949,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commandToggleTabColumnDescription => 'タブ列を端だけ残して隠すか、再び表示します。';
 
   @override
+  String get commandNextBlockTitle => '次のブロック';
+
+  @override
+  String get commandNextBlockDescription =>
+      'キーボード操作をウィンドウの次の部分に移します：データベースツリー、タブ、ツールバー、エディター、グリッド。';
+
+  @override
+  String get commandPreviousBlockTitle => '前のブロック';
+
+  @override
+  String get commandPreviousBlockDescription => 'キーボード操作をウィンドウの前の部分に移します。';
+
+  @override
+  String get commandGoToExplorerTitle => 'データベースツリーへ移動';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'キーボード操作をデータベースツリーに移します。隠れている場合は表示します。';
+
+  @override
+  String get commandGoToTabsTitle => 'タブへ移動';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'キーボード操作をタブ一覧に移します。矢印キーでタブを切り替え、入力で検索し、Enter でタブの中に入ります。';
+
+  @override
+  String get commandGoToToolbarTitle => 'ツールバーへ移動';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'キーボード操作をタブの内容の上にある最初のボタンに移します。Tab で次のボタンへ進みます。';
+
+  @override
+  String get commandGoToEditorTitle => 'エディターへ移動';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'キーボード操作をコンソールの SQL エディター、またはテーブルのフィルターに移します。';
+
+  @override
+  String get commandGoToGridTitle => 'グリッドへ移動';
+
+  @override
+  String get commandGoToGridDescription => 'キーボード操作を行のグリッドに移します。';
+
+  @override
   String get commandZoomInTitle => '拡大';
 
   @override

@@ -430,21 +430,24 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          _ConsoleToolbar(
-            profile: widget.tab.profile,
-            embedded: widget.embedded,
-            connected: state.connected,
-            isRunning: state.isRunning,
-            isPaused: state.isPaused,
-            schema: _schema,
-            onRun: _run,
-            onRunAll: _runAll,
-            onStop: _query.cancel,
-            onHistory: _openHistory,
-            onSchemaChanged: (schema) {
-              _query.setSchema(schema);
-              _editorFocus.requestFocus();
-            },
+          FocusBlock(
+            kind: WorkspaceBlock.toolbar,
+            child: _ConsoleToolbar(
+              profile: widget.tab.profile,
+              embedded: widget.embedded,
+              connected: state.connected,
+              isRunning: state.isRunning,
+              isPaused: state.isPaused,
+              schema: _schema,
+              onRun: _run,
+              onRunAll: _runAll,
+              onStop: _query.cancel,
+              onHistory: _openHistory,
+              onSchemaChanged: (schema) {
+                _query.setSchema(schema);
+                _editorFocus.requestFocus();
+              },
+            ),
           ),
           const Divider(height: 1),
           Expanded(
@@ -459,15 +462,21 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                 initialSize: widget.embedded ? 140 : 220,
                 minSize: widget.embedded ? 100 : 60,
                 minRestSize: widget.embedded ? 60 : 120,
-                first: SqlEditor(
-                  controller: _editor,
-                  focusNode: _editorFocus,
-                  driver: widget.tab.profile.driver,
-                  completion: _completion,
-                  statementRuns: state.statementRuns,
-                  fontSize:
-                      ref.watch(dbSettingsProvider.select((s) => s.fontSize)) +
-                      1,
+                first: FocusBlock(
+                  kind: WorkspaceBlock.editor,
+                  onEnter: _editorFocus.requestFocus,
+                  child: SqlEditor(
+                    controller: _editor,
+                    focusNode: _editorFocus,
+                    driver: widget.tab.profile.driver,
+                    completion: _completion,
+                    statementRuns: state.statementRuns,
+                    fontSize:
+                        ref.watch(
+                          dbSettingsProvider.select((s) => s.fontSize),
+                        ) +
+                        1,
+                  ),
                 ),
                 second: widget.embedded
                     ? ConsoleResult(tab: widget.tab, sql: () => _editor.text)

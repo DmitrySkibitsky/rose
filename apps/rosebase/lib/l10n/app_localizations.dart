@@ -1732,6 +1732,90 @@ abstract class AppLocalizations {
   /// **'Hides the tab column, leaving its edge in sight, or shows it again.'**
   String get commandToggleTabColumnDescription;
 
+  /// No description provided for @commandNextBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next block'**
+  String get commandNextBlockTitle;
+
+  /// No description provided for @commandNextBlockDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the keyboard to the next part of the window: the database tree, the tabs, the toolbar, the editor, the grid.'**
+  String get commandNextBlockDescription;
+
+  /// No description provided for @commandPreviousBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous block'**
+  String get commandPreviousBlockTitle;
+
+  /// No description provided for @commandPreviousBlockDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the keyboard to the previous part of the window.'**
+  String get commandPreviousBlockDescription;
+
+  /// No description provided for @commandGoToExplorerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the database tree'**
+  String get commandGoToExplorerTitle;
+
+  /// No description provided for @commandGoToExplorerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the keyboard to the database tree, showing it if it is hidden.'**
+  String get commandGoToExplorerDescription;
+
+  /// No description provided for @commandGoToTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the tabs'**
+  String get commandGoToTabsTitle;
+
+  /// No description provided for @commandGoToTabsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the keyboard to the tab list: arrows switch tabs, typing searches them, Enter goes into the tab.'**
+  String get commandGoToTabsDescription;
+
+  /// No description provided for @commandGoToToolbarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the toolbar'**
+  String get commandGoToToolbarTitle;
+
+  /// No description provided for @commandGoToToolbarDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the keyboard to the first button over the tab\'s content; Tab moves on through the buttons.'**
+  String get commandGoToToolbarDescription;
+
+  /// No description provided for @commandGoToEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the editor'**
+  String get commandGoToEditorTitle;
+
+  /// No description provided for @commandGoToEditorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the keyboard to the console\'s SQL editor, or to a table\'s filter.'**
+  String get commandGoToEditorDescription;
+
+  /// No description provided for @commandGoToGridTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the grid'**
+  String get commandGoToGridTitle;
+
+  /// No description provided for @commandGoToGridDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the keyboard to the grid of rows.'**
+  String get commandGoToGridDescription;
+
   /// No description provided for @commandZoomInTitle.
   ///
   /// In en, this message translates to:

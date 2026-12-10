@@ -990,6 +990,55 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ukrywa kolumnę kart, zostawiając widoczną jej krawędź, lub pokazuje ją ponownie.';
 
   @override
+  String get commandNextBlockTitle => 'Następny blok';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Przekazuje klawiaturę do następnej części okna: drzewa baz danych, kart, paska narzędzi, edytora, siatki.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Poprzedni blok';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Przekazuje klawiaturę do poprzedniej części okna.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Przejdź do drzewa baz danych';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Przekazuje klawiaturę do drzewa baz danych, pokazując je, jeśli jest ukryte.';
+
+  @override
+  String get commandGoToTabsTitle => 'Przejdź do kart';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Przekazuje klawiaturę do listy kart: strzałki przełączają karty, pisanie je wyszukuje, Enter wchodzi do karty.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Przejdź do paska narzędzi';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Przekazuje klawiaturę do pierwszego przycisku nad zawartością karty; Tab przechodzi do kolejnych przycisków.';
+
+  @override
+  String get commandGoToEditorTitle => 'Przejdź do edytora';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Przekazuje klawiaturę do edytora SQL konsoli lub do filtra tabeli.';
+
+  @override
+  String get commandGoToGridTitle => 'Przejdź do siatki';
+
+  @override
+  String get commandGoToGridDescription =>
+      'Przekazuje klawiaturę do siatki wierszy.';
+
+  @override
   String get commandZoomInTitle => 'Powiększ';
 
   @override

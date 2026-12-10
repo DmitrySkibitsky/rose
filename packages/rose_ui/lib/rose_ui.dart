@@ -10,6 +10,7 @@ export 'src/color_themes.dart';
 export 'src/confirm_dialog.dart';
 export 'src/context_menu.dart';
 export 'src/controls.dart';
+export 'src/focus_blocks.dart';
 export 'src/fuzzy_match.dart';
 export 'src/gliding_scroll.dart';
 export 'src/panel.dart';

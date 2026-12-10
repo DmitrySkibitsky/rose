@@ -940,6 +940,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commandToggleTabColumnDescription => '隐藏标签页列并保留其边缘可见，或重新显示。';
 
   @override
+  String get commandNextBlockTitle => '下一个区域';
+
+  @override
+  String get commandNextBlockDescription =>
+      '将键盘焦点移到窗口的下一部分：数据库树、标签页、工具栏、编辑器、表格。';
+
+  @override
+  String get commandPreviousBlockTitle => '上一个区域';
+
+  @override
+  String get commandPreviousBlockDescription => '将键盘焦点移到窗口的上一部分。';
+
+  @override
+  String get commandGoToExplorerTitle => '转到数据库树';
+
+  @override
+  String get commandGoToExplorerDescription => '将键盘焦点移到数据库树；如已隐藏则将其显示。';
+
+  @override
+  String get commandGoToTabsTitle => '转到标签页';
+
+  @override
+  String get commandGoToTabsDescription =>
+      '将键盘焦点移到标签页列表：方向键切换标签页，输入可搜索，Enter 进入标签页。';
+
+  @override
+  String get commandGoToToolbarTitle => '转到工具栏';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      '将键盘焦点移到标签页内容上方的第一个按钮；按 Tab 依次切换按钮。';
+
+  @override
+  String get commandGoToEditorTitle => '转到编辑器';
+
+  @override
+  String get commandGoToEditorDescription => '将键盘焦点移到控制台的 SQL 编辑器或表的筛选条件。';
+
+  @override
+  String get commandGoToGridTitle => '转到表格';
+
+  @override
+  String get commandGoToGridDescription => '将键盘焦点移到行表格。';
+
+  @override
   String get commandZoomInTitle => '放大';
 
   @override
