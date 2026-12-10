@@ -17,8 +17,8 @@ from starting or connecting. A feature that comes up during beta waits for 1.1.
 
 ## Scope
 
-The order puts what existing users notice first, and error reports before the app reaches new
-platforms, where most unknown errors are. The versions are the plan, not a promise.
+The order puts what existing users notice first, and the means to report a problem before the
+app reaches new platforms, where most unknown errors are. The versions are the plan, not a promise.
 
 ### 0.2: keyboard and navigation
 
@@ -48,15 +48,6 @@ platforms, where most unknown errors are. The versions are the plan, not a promi
 - **Local logs**: rotated files of limited size. They hold no passwords, query text, or values.
 - **Report a problem**: opens a prefilled GitHub issue with version and system, and shows the log
   for review before the user attaches it. Nothing is attached without being seen.
-- **Error reports** to Sentry or a compatible service:
-  - Off until the user agrees. The first start asks, with both answers equally easy, and says
-    what is sent; a setting changes the answer at any time and takes effect at once.
-  - Built from a list of what is allowed (error type, stack trace, app version, system), not by
-    removing what is known to be private: the text of a database error can quote a row, a host or
-    a query, so messages are not sent. No memory dumps, for the same reason, and no IP address
-    stored.
-  - Tests feed errors with passwords, hosts, paths and SQL through the filter and check that
-    none of it is in the report.
 - **Privacy policy** in the repository and in the app: what is stored locally, what each network
   feature sends, where to and for how long it is kept.
 - **About**: version, build, licences, links to the policy, the changelog and the issues.
