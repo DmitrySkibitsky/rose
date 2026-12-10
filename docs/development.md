@@ -353,6 +353,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 | `check`   | `make format-check`, `make analyze`, `make l10n-check`, `make test COVERAGE=1`; uploads each package's `coverage/lcov.info` |
 | `linux`   | `make dist` of every app under `apps/`: their release builds |
 | `nix`     | only when the flake, `nix/`, a pubspec or a `linux/` directory changes: checks that the flake's Flutter is `FLUTTER_VERSION`, then `nix build` |
+| `trial`   | release builds of rosebase for macOS and Windows, on their runners: the platform's runner is made for the run with `flutter create`; the build is kept a week as an artifact, published nowhere. It shows early what the platforms cost (the password store, the shell's plugin and the keymap's defaults are still Linux's) and holds nothing back: it may fail, and **CI result** does not wait for it |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 
 - Jobs get a read-only token, and checkouts do not keep it.
