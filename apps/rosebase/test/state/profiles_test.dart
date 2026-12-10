@@ -44,13 +44,27 @@ void main() {
     expect(db.profiles().single.name, 'shop.sqlite');
   });
 
-  test('the most recently opened file comes first', () {
+  test('a new file comes last, and opening one again keeps its place', () {
     profiles().addSqliteFile('/data/a.sqlite');
     profiles().addSqliteFile('/data/b.sqlite');
+    profiles().addSqliteFile('/data/a.sqlite');
+    expect(container.read(profilesProvider).map((p) => p.name), [
+      'a.sqlite',
+      'b.sqlite',
+    ]);
+  });
+
+  test('a data source moves where the user puts it', () {
+    final a = profiles().addSqliteFile('/data/a.sqlite');
+    profiles().addSqliteFile('/data/b.sqlite');
+    profiles().addSqliteFile('/data/c.sqlite');
+    profiles().move(a.id, 2);
     expect(container.read(profilesProvider).map((p) => p.name), [
       'b.sqlite',
+      'c.sqlite',
       'a.sqlite',
     ]);
+    expect(db.profiles().last.id, a.id);
   });
 
   test('rename and remove are saved', () {

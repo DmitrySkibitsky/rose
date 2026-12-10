@@ -44,7 +44,8 @@ final profileColorProvider = Provider.family<SourceColor?, ProfileId>(
   ),
 );
 
-/// Saved data sources, the most recently used first.
+/// Saved data sources, in the order the user gave them; a new one comes
+/// last.
 final profilesProvider =
     NotifierProvider<ProfilesNotifier, List<ConnectionProfile>>(
       ProfilesNotifier.new,
@@ -55,6 +56,12 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
 
   @override
   List<ConnectionProfile> build() => ref.watch(appDatabaseProvider).profiles();
+
+  /// Moves [id] to [index] among the data sources.
+  void move(String id, int index) {
+    _db.moveProfile(id, index);
+    state = _db.profiles();
+  }
 
   /// The profile for a SQLite file, saved if it is new, marked as used.
   ConnectionProfile addSqliteFile(String path) {

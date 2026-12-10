@@ -55,9 +55,10 @@ void main() {
           .read(profilesProvider.notifier)
           .addSqliteFile('/data/crm.sqlite');
       await tester.pumpAndSettle();
+      // A new data source comes last.
       final gap =
-          tester.getTopLeft(inTree('shop.sqlite')).dy -
-          tester.getTopLeft(inTree('crm.sqlite')).dy;
+          tester.getTopLeft(inTree('crm.sqlite')).dy -
+          tester.getTopLeft(inTree('shop.sqlite')).dy;
       expect(gap, greaterThan(24), reason: 'one row is 24 pixels high');
     });
 

@@ -48,6 +48,11 @@ class const TreeView({
   /// The rows' focus, for an owner that gives the tree the keyboard; the
   /// view owns one when it is null.
   final FocusNode? focusNode,
+
+  /// Lets a root be dragged to another place among the roots, while the
+  /// tree is not searched: called on the drop with the root's
+  /// [TreeNode.nodeKey] and its new index among the roots.
+  final void Function(String nodeKey, int index)? onMoveRoot,
 }) extends StatefulWidget {
   @override
   State<TreeView> createState() => TreeViewState();
@@ -97,6 +102,17 @@ class TreeViewState() extends State<TreeView> {
   /// The nodes closed during the search: they stay in sight, though the
   /// matches they held no longer show. Forgotten when the search ends.
   final _closedInSearch = <String>{};
+
+  /// The root being dragged to another place; null while none is.
+  _RootDrag? _drag;
+
+  /// A root pressed on, and where: it is dragged once the pointer moves
+  /// far enough away.
+  ({String key, Offset at})? _pressed;
+
+  /// How far the pointer moves before a press on a root becomes a drag, in
+  /// logical pixels: a click that shakes a little stays a click.
+  static const _dragSlop = 6.0;
 
   /// The field over the tree, which shows [_query] and edits it.
   final _searchText = TextEditingController();
@@ -436,6 +452,165 @@ class TreeViewState() extends State<TreeView> {
     }
   }
 
+  /// The rows of the roots, in order.
+  List<int> get _roots => [
+    for (final (i, row) in _rows.indexed)
+      if (row is TreeNode && row.level == 0) i,
+  ];
+
+  /// [global], a pointer position, along the list's content, in logical
+  /// pixels: the list converts it itself, the interface scale may differ.
+  ({double local, double content})? _alongList(Offset global) {
+    final list = _listKey.currentContext?.findRenderObject();
+    if (list is! RenderBox || !_scroll.hasClients) return null;
+    final local = list.globalToLocal(global).dy;
+    return (local: local, content: local + _scroll.offset);
+  }
+
+  // Alone in the gesture arena, the recognizer wins on the press, before
+  // the pointer moves: the drag itself starts here, past the slop.
+  void _onDragStart(String key, DragStartDetails details) =>
+      _pressed = (key: key, at: details.globalPosition);
+
+  void _startDrag(String key, Offset origin) {
+    final index = _indexOf(key);
+    final at = _alongList(origin);
+    if (index < 0 || at == null) return;
+    final roots = _roots;
+    setState(
+      () => _drag = _RootDrag(
+        key,
+        from: roots.indexOf(index),
+        grab: at.content - _layout.contentTop(index),
+        pointer: at.local,
+      ),
+    );
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    if (_drag == null) {
+      final pressed = _pressed;
+      if (pressed == null ||
+          (details.globalPosition - pressed.at).distance <= _dragSlop) {
+        return;
+      }
+      _startDrag(pressed.key, pressed.at);
+    }
+    final drag = _drag;
+    final at = _alongList(details.globalPosition);
+    if (drag == null || at == null) return;
+    // Near an edge the list scrolls under the pointer, so that a root can
+    // be taken past what is in sight.
+    final position = _scroll.position;
+    final edge = _rowHeight;
+    if (at.local < edge) {
+      _scrollTo(position.pixels - edge / 2);
+    } else if (at.local > position.viewportDimension - edge) {
+      _scrollTo(position.pixels + edge / 2);
+    }
+    final y = at.local + _scroll.offset;
+    // Before every root whose card's middle is below the pointer.
+    var target = 0;
+    for (final root in _roots) {
+      final last = _layout.lastDescendants[root];
+      final bottom = _layout.tops[last] + _layout.extents[last];
+      if ((_layout.tops[root] + bottom) / 2 < y) target++;
+    }
+    setState(() {
+      drag
+        ..pointer = at.local
+        ..target = target;
+    });
+  }
+
+  void _onDragEnd() {
+    _pressed = null;
+    final drag = _drag;
+    if (drag == null) return;
+    setState(() => _drag = null);
+    final to = drag.target > drag.from ? drag.target - 1 : drag.target;
+    if (to != drag.from) widget.onMoveRoot?.call(drag.key, to);
+  }
+
+  /// Where a root dropped now would go: a line in the gap before the
+  /// target root's card, or after the last one; null while nothing is
+  /// dragged.
+  double? _dropLine() {
+    final drag = _drag;
+    final roots = _roots;
+    if (drag == null || roots.isEmpty || !_scroll.hasClients) return null;
+    final layout = _layout;
+    final double y;
+    if (drag.target < roots.length) {
+      final root = roots[drag.target];
+      y = layout.tops[root] + layout.gapAbove(root) / 2;
+    } else {
+      final last = layout.lastDescendants[roots.last];
+      y = layout.tops[last] + layout.extents[last] + _cardGap / 2;
+    }
+    return y - _scroll.offset;
+  }
+
+  /// [row] as a root the user may drag, when the owner lets roots move.
+  Widget _draggable(TreeLine row) {
+    if (widget.onMoveRoot == null ||
+        _query.isNotEmpty ||
+        row is! TreeNode ||
+        row.level != 0) {
+      return row;
+    }
+    return RawGestureDetector(
+      gestures: {
+        PanGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
+              PanGestureRecognizer.new,
+              (recognizer) => recognizer
+                // The row follows the point it was grabbed by.
+                ..dragStartBehavior = DragStartBehavior.down
+                ..onStart = ((details) => _onDragStart(row.nodeKey, details))
+                ..onUpdate = _onDragUpdate
+                ..onEnd = ((_) => _onDragEnd())
+                ..onCancel = _onDragEnd,
+            ),
+      },
+      child: Opacity(opacity: _drag?.key == row.nodeKey ? 0.4 : 1, child: row),
+    );
+  }
+
+  /// The dragged root's row under the pointer, and the line where it would
+  /// go.
+  List<Widget> _dragged(BuildContext context) {
+    final drag = _drag;
+    final line = _dropLine();
+    if (drag == null || line == null) return const [];
+    final index = _indexOf(drag.key);
+    if (index < 0) return const [];
+    final colors = Theme.of(context).colorScheme;
+    return [
+      Positioned(
+        left: widget.inset,
+        right: widget.inset,
+        top: line - 1,
+        height: 2,
+        child: ColoredBox(color: colors.primary),
+      ),
+      Positioned(
+        left: widget.inset,
+        right: widget.inset,
+        top: drag.pointer - drag.grab,
+        height: _rowHeight,
+        child: IgnorePointer(
+          child: Material(
+            elevation: 4,
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(Corners.item),
+            child: _rows[index],
+          ),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final rows = _rows = _query.isEmpty ? widget.rows : _found(widget.rows);
@@ -524,7 +699,7 @@ class TreeViewState() extends State<TreeView> {
                                       gap: layout.gapAbove(i),
                                       first: rows[i].level == 0,
                                       last: layout.isCardLast(i),
-                                      child: rows[i],
+                                      child: _draggable(rows[i]),
                                     ),
                                 ],
                               ),
@@ -537,6 +712,7 @@ class TreeViewState() extends State<TreeView> {
                                   ),
                                 ),
                               ),
+                              ..._dragged(context),
                             ],
                           ),
                         ),
@@ -640,6 +816,26 @@ class TreeViewState() extends State<TreeView> {
       );
     });
   }
+}
+
+/// A root being dragged ([TreeView.onMoveRoot]).
+class _RootDrag(
+  final String key, {
+
+  /// The root's index among the roots.
+  required final int from,
+
+  /// How far below its row's top the root was grabbed, in logical pixels.
+  required final double grab,
+
+  /// Where the pointer is, down the list's view, in logical pixels.
+  required var double pointer,
+}) {
+  this : target = from;
+
+  /// The index among the roots it goes before: the roots' count after the
+  /// last one.
+  int target;
 }
 
 /// The tree's selection and focus, and its handler of clicks on rows.

@@ -652,6 +652,13 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                   controller: _scroll,
                   focusNode: _treeFocus,
                   onUserMove: () => _pendingScroll = null,
+                  onMoveRoot: (key, index) {
+                    final profile = profiles
+                        .where((p) => _profileKey(p) == key)
+                        .firstOrNull;
+                    if (profile == null) return;
+                    ref.read(profilesProvider.notifier).move(profile.id, index);
+                  },
                 ),
         ),
       ),

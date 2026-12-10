@@ -156,7 +156,7 @@ class const ConnectionProfile({
   /// when there is one, every schema otherwise.
   final List<String>? shownSchemas,
 
-  /// When the profile was last opened, for ordering recent sources.
+  /// When the profile was last opened.
   final DateTime? lastUsed,
 }) {
   /// A profile for a SQLite file, named after it.
