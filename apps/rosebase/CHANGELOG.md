@@ -11,6 +11,39 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.4.0-alpha.1] - 2026-12-11
+
+### Added
+
+- SSH tunnels for PostgreSQL and MariaDB data sources: sign in to the SSH server with a
+  password, a key file (with or without a passphrase) or your SSH agent. The SSH password and
+  the passphrase are kept in the keyring. The server's host key is shown the first time to be
+  trusted; a key that changes later is refused, and the data source's dialog can forget the
+  trusted one. A PostgreSQL data source cannot use TLS `verify-full` through a tunnel.
+- Read-only data sources, from the data source's menu or its dialog: the database itself
+  refuses changes (SQLite opens the file read-only, PostgreSQL and MariaDB sessions are
+  read-only). Editing rows, import, executing structure changes, rename, truncate and drop are
+  off and say why; a lock shows beside the data source and on its tabs. Switching it connects
+  the open tabs again in the new mode. A console can still turn a server session back with SQL.
+- A colour for a data source, from its menu: it marks the data source in the tree, its tabs and
+  its consoles.
+- Data sources can be dragged into the order you want in the tree. A new one comes last, and
+  using one no longer moves it to the top; the order you had is kept.
+
+### Changed
+
+- A lost connection is now told and handled: the tab says the connection was lost and its next
+  query connects again. Submitting rows says whether nothing was written, the changes may have
+  been written (the connection broke during the commit), or the server rolled back an open
+  transaction; the changes stay pending. A MariaDB structure change runs one statement at a
+  time and says which ones ran. The database tree connects again by itself.
+- The hints shown when no tab is open sit in a card.
+
+### Fixed
+
+- The tab column on the right no longer changes width with the titles of the tabs you open: it
+  starts as wide as the database tree and keeps the width you give it. Its width is reset once.
+
 ## [0.3.0-alpha.1] - 2026-12-10
 
 ### Added
