@@ -2841,6 +2841,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The desktop could not open {url}.'**
   String cannotOpenLink(String url);
+
+  /// Settings category with the version, the licences and the app's links.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsCategoryAbout;
+
+  /// Title of the setting that shows the running version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingVersionTitle;
+
+  /// Description of the version entry; the button copies the version and the system.
+  ///
+  /// In en, this message translates to:
+  /// **'The version of Rosebase that is running. Copy it with the system\'s for a problem report.'**
+  String get settingVersionDescription;
+
+  /// Comma-separated words that find the version in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'version, build, release, about'**
+  String get settingVersionKeywords;
+
+  /// The running version and its build number.
+  ///
+  /// In en, this message translates to:
+  /// **'{version}, build {build}'**
+  String versionWithBuild(String version, String build);
+
+  /// Tooltip of the button that copies the version and the system.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the version and the system'**
+  String get copyVersionTooltip;
+
+  /// Shown after the version and the system were copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied the version and the system'**
+  String get versionCopied;
+
+  /// Title of the entry that opens the changelog on GitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Changelog'**
+  String get settingChangelogTitle;
+
+  /// Description of the changelog entry.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed in each release, on GitHub.'**
+  String get settingChangelogDescription;
+
+  /// Comma-separated words that find the changelog in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'changelog, changes, release notes, what\'s new, history'**
+  String get settingChangelogKeywords;
+
+  /// Title of the entry that opens the issues on GitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get settingIssuesTitle;
+
+  /// Description of the issues entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem or suggest a feature on GitHub.'**
+  String get settingIssuesDescription;
+
+  /// Comma-separated words that find the issues in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'issues, bug, problem, report, feedback, feature request, support'**
+  String get settingIssuesKeywords;
+
+  /// Title of the entry that shows the licences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get settingLicencesTitle;
+
+  /// Description of the licences entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase is open source under the MIT License and is built with open-source packages, each under its own licence.'**
+  String get settingLicencesDescription;
+
+  /// Comma-separated words that find the licences in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'licence, license, open source, MIT, copyright, legal, third party'**
+  String get settingLicencesKeywords;
+
+  /// Button that shows the licences.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showLicences;
+
+  /// Button that opens a web page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLinkButton;
 }
 
 class _AppLocalizationsDelegate

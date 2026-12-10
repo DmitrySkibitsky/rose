@@ -19,4 +19,14 @@ void main() {
     final version = await AppVersion.load();
     expect(version.channel, ReleaseChannel.alpha);
   });
+
+  test('a problem report gets the version with its build and the system', () {
+    const version = AppVersion('0.3.0-alpha.1', buildNumber: '5');
+    expect(version.full, '0.3.0-alpha.1+5');
+    expect(const AppVersion('1.0.0').full, '1.0.0');
+    expect(
+      version.describe('Rosebase'),
+      allOf(startsWith('Rosebase 0.3.0-alpha.1+5, '), contains('Dart ')),
+    );
+  });
 }

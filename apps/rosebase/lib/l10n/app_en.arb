@@ -1443,5 +1443,85 @@
         "type": "String"
       }
     }
+  },
+  "settingsCategoryAbout": "About",
+  "@settingsCategoryAbout": {
+    "description": "Settings category with the version, the licences and the app's links."
+  },
+  "settingVersionTitle": "Version",
+  "@settingVersionTitle": {
+    "description": "Title of the setting that shows the running version."
+  },
+  "settingVersionDescription": "The version of Rosebase that is running. Copy it with the system's for a problem report.",
+  "@settingVersionDescription": {
+    "description": "Description of the version entry; the button copies the version and the system."
+  },
+  "settingVersionKeywords": "version, build, release, about",
+  "@settingVersionKeywords": {
+    "description": "Comma-separated words that find the version in the settings search."
+  },
+  "versionWithBuild": "{version}, build {build}",
+  "@versionWithBuild": {
+    "description": "The running version and its build number.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "copyVersionTooltip": "Copy the version and the system",
+  "@copyVersionTooltip": {
+    "description": "Tooltip of the button that copies the version and the system."
+  },
+  "versionCopied": "Copied the version and the system",
+  "@versionCopied": {
+    "description": "Shown after the version and the system were copied."
+  },
+  "settingChangelogTitle": "Changelog",
+  "@settingChangelogTitle": {
+    "description": "Title of the entry that opens the changelog on GitHub."
+  },
+  "settingChangelogDescription": "What changed in each release, on GitHub.",
+  "@settingChangelogDescription": {
+    "description": "Description of the changelog entry."
+  },
+  "settingChangelogKeywords": "changelog, changes, release notes, what's new, history",
+  "@settingChangelogKeywords": {
+    "description": "Comma-separated words that find the changelog in the settings search."
+  },
+  "settingIssuesTitle": "Issues",
+  "@settingIssuesTitle": {
+    "description": "Title of the entry that opens the issues on GitHub."
+  },
+  "settingIssuesDescription": "Report a problem or suggest a feature on GitHub.",
+  "@settingIssuesDescription": {
+    "description": "Description of the issues entry."
+  },
+  "settingIssuesKeywords": "issues, bug, problem, report, feedback, feature request, support",
+  "@settingIssuesKeywords": {
+    "description": "Comma-separated words that find the issues in the settings search."
+  },
+  "settingLicencesTitle": "Licences",
+  "@settingLicencesTitle": {
+    "description": "Title of the entry that shows the licences."
+  },
+  "settingLicencesDescription": "Rosebase is open source under the MIT License and is built with open-source packages, each under its own licence.",
+  "@settingLicencesDescription": {
+    "description": "Description of the licences entry."
+  },
+  "settingLicencesKeywords": "licence, license, open source, MIT, copyright, legal, third party",
+  "@settingLicencesKeywords": {
+    "description": "Comma-separated words that find the licences in the settings search."
+  },
+  "showLicences": "Show",
+  "@showLicences": {
+    "description": "Button that shows the licences."
+  },
+  "openLinkButton": "Open",
+  "@openLinkButton": {
+    "description": "Button that opens a web page in the browser."
   }
 }

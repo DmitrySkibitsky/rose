@@ -1605,4 +1605,67 @@ class AppLocalizationsTr extends AppLocalizations {
   String cannotOpenLink(String url) {
     return 'Masaüstü $url adresini açamadı.';
   }
+
+  @override
+  String get settingsCategoryAbout => 'Hakkında';
+
+  @override
+  String get settingVersionTitle => 'Sürüm';
+
+  @override
+  String get settingVersionDescription =>
+      'Çalışan Rosebase sürümü. Bir sorun bildirmek için sistemin sürümüyle birlikte kopyalayın.';
+
+  @override
+  String get settingVersionKeywords => 'sürüm, derleme, yayın, hakkında';
+
+  @override
+  String versionWithBuild(String version, String build) {
+    return '$version, derleme $build';
+  }
+
+  @override
+  String get copyVersionTooltip => 'Sürümü ve sistemi kopyala';
+
+  @override
+  String get versionCopied => 'Sürüm ve sistem kopyalandı';
+
+  @override
+  String get settingChangelogTitle => 'Değişiklik günlüğü';
+
+  @override
+  String get settingChangelogDescription =>
+      'Her sürümde neyin değiştiği, GitHub\'da.';
+
+  @override
+  String get settingChangelogKeywords =>
+      'değişiklik günlüğü, değişiklikler, sürüm notları, yenilikler, geçmiş';
+
+  @override
+  String get settingIssuesTitle => 'Sorunlar';
+
+  @override
+  String get settingIssuesDescription =>
+      'GitHub\'da bir sorun bildirin veya özellik önerin.';
+
+  @override
+  String get settingIssuesKeywords =>
+      'sorunlar, hata, bug, sorun, bildir, geri bildirim, özellik isteği, destek';
+
+  @override
+  String get settingLicencesTitle => 'Lisanslar';
+
+  @override
+  String get settingLicencesDescription =>
+      'Rosebase MIT Lisansı altında açık kaynaklıdır ve her biri kendi lisansına sahip açık kaynak paketlerle yapılmıştır.';
+
+  @override
+  String get settingLicencesKeywords =>
+      'lisans, açık kaynak, MIT, telif hakkı, yasal, üçüncü taraf';
+
+  @override
+  String get showLicences => 'Göster';
+
+  @override
+  String get openLinkButton => 'Aç';
 }

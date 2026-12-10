@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -31,6 +33,15 @@ final class const AppVersion(
   static const unknown = AppVersion('0.0.0-alpha');
 
   ReleaseChannel get channel => ReleaseChannel.of(version);
+
+  /// [version] with the build number: `1.2.0+7`.
+  String get full => buildNumber.isEmpty ? version : '$version+$buildNumber';
+
+  /// What a problem report needs to know of [app] and the system it runs
+  /// on: `Rosebase 0.2.0+4, linux Linux 6.12.1 #1 SMP, Dart 3.14.0 (stable)`.
+  String describe(String app) =>
+      '$app $full, ${Platform.operatingSystem} '
+      '${Platform.operatingSystemVersion}, Dart ${Platform.version}';
 
   static Future<AppVersion> load() async {
     try {

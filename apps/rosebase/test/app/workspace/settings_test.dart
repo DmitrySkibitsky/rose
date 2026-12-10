@@ -331,6 +331,87 @@ void main() {
       expect(find.text('The desktop could not open $issues.'), findsOneWidget);
     });
 
+    testDesktop('About shows the version and copies it with the system', (
+      tester,
+    ) async {
+      String? clipboard;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpApp(
+        tester,
+        overrides: [
+          appVersionProvider.overrideWithValue(
+            const AppVersion('0.3.0-alpha.1', buildNumber: '5'),
+          ),
+        ],
+      );
+      await openSettings(tester);
+      await tester.tap(find.text('About'));
+      await tester.pumpAndSettle();
+      expect(find.text('0.3.0-alpha.1, build 5'), findsOneWidget);
+      await tester.tap(find.byTooltip('Copy the version and the system'));
+      await tester.pumpAndSettle();
+      expect(clipboard, startsWith('Rosebase 0.3.0-alpha.1+5, '));
+      expect(find.text('Copied the version and the system'), findsOneWidget);
+    });
+
+    testDesktop('About opens the changelog and the issues in the browser', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      var works = true;
+      await pumpApp(
+        tester,
+        overrides: [
+          linkOpenerProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return works;
+          }),
+        ],
+      );
+      await openSettings(tester);
+      await tester.tap(find.text('About'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open').first);
+      await tester.tap(find.text('Open').last);
+      await tester.pumpAndSettle();
+      expect(opened, [AppLink.changelog.uri, AppLink.issues.uri]);
+      expect(find.byType(Alert), findsNothing);
+
+      works = false;
+      await tester.tap(find.text('Open').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The desktop could not open ${AppLink.issues.address}.'),
+        findsOneWidget,
+      );
+    });
+
+    testDesktop('About shows the licences of the app and its packages', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      await tester.tap(find.text('About'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LicensePage), findsOneWidget);
+    });
+
     testDesktop('a search keeps the categories and settings that match', (
       tester,
     ) async {

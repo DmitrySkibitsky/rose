@@ -191,6 +191,13 @@ settings in which every word occurs in any of those (or in the category's name),
 interface language or in English, hides the categories left without one and marks the words
 in titles and descriptions; a new setting is an entry there.
 
+Two categories hold no settings but what the app tells of itself, as entries with a button, so
+that the search finds them like any setting and the app needs no Help menu: **Privacy** (the
+policy, [Privacy policy](007-diagnostics.md#privacy-policy)) and **About** (the version and
+build, copied with the system's for a problem report by `AppVersion.describe`; the changelog and
+the issues on GitHub, `AppLink` in `lib/app/branding.dart`; the licences of the app and its
+packages on Flutter's `LicensePage`; the policy again).
+
 The light and the dark theme each have a colour scheme of their own; each picker offers only
 the schemes of its brightness. A scheme (`ColorTheme`, `packages/rose_ui/lib/src/color_themes.dart`) is a
 `Palette` of a few colours from the scheme's published palette: background, panels, text,

@@ -1625,4 +1625,67 @@ class AppLocalizationsUk extends AppLocalizations {
   String cannotOpenLink(String url) {
     return 'Робочий стіл не зміг відкрити $url.';
   }
+
+  @override
+  String get settingsCategoryAbout => 'Про програму';
+
+  @override
+  String get settingVersionTitle => 'Версія';
+
+  @override
+  String get settingVersionDescription =>
+      'Запущена версія Rosebase. Скопіюйте її разом із версією системи для повідомлення про проблему.';
+
+  @override
+  String get settingVersionKeywords => 'версія, збірка, реліз, про програму';
+
+  @override
+  String versionWithBuild(String version, String build) {
+    return '$version, збірка $build';
+  }
+
+  @override
+  String get copyVersionTooltip => 'Скопіювати версію і систему';
+
+  @override
+  String get versionCopied => 'Версію і систему скопійовано';
+
+  @override
+  String get settingChangelogTitle => 'Список змін';
+
+  @override
+  String get settingChangelogDescription =>
+      'Що змінювалося в кожному релізі, на GitHub.';
+
+  @override
+  String get settingChangelogKeywords =>
+      'список змін, зміни, нотатки до випуску, що нового, історія, changelog';
+
+  @override
+  String get settingIssuesTitle => 'Issues';
+
+  @override
+  String get settingIssuesDescription =>
+      'Повідомити про проблему або запропонувати функцію на GitHub.';
+
+  @override
+  String get settingIssuesKeywords =>
+      'issues, баг, помилка, проблема, повідомити, відгук, пропозиція, підтримка';
+
+  @override
+  String get settingLicencesTitle => 'Ліцензії';
+
+  @override
+  String get settingLicencesDescription =>
+      'Rosebase — відкрите ПЗ за ліцензією MIT, зібране з пакетів з відкритим кодом, кожен з яких має власну ліцензію.';
+
+  @override
+  String get settingLicencesKeywords =>
+      'ліцензія, відкритий код, open source, MIT, авторське право, правова інформація, сторонні';
+
+  @override
+  String get showLicences => 'Показати';
+
+  @override
+  String get openLinkButton => 'Відкрити';
 }

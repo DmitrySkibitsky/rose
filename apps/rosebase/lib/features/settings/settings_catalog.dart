@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/settings.dart';
 import '../query/result_panel.dart';
+import 'about.dart';
 import 'font_choice.dart';
 import 'keymap_settings.dart';
 import 'privacy_policy.dart';
@@ -18,7 +19,8 @@ enum SettingsCategory(final IconData icon) {
   dataViews(Icons.grid_on_outlined),
   editor(Icons.code),
   keymap(Icons.keyboard_outlined),
-  privacy(Icons.privacy_tip_outlined);
+  privacy(Icons.privacy_tip_outlined),
+  about(Icons.info_outline);
 
   String label(AppLocalizations l) => switch (this) {
     appearance => l.settingsCategoryAppearance,
@@ -27,6 +29,7 @@ enum SettingsCategory(final IconData icon) {
     editor => l.settingsCategoryEditor,
     keymap => l.settingsCategoryKeymap,
     privacy => l.settingsCategoryPrivacy,
+    about => l.settingsCategoryAbout,
   };
 }
 
@@ -419,15 +422,52 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
         ),
       ),
     ),
+  _privacyPolicy(l, .privacy),
   SettingEntry(
-    category: .privacy,
-    title: l.settingPrivacyPolicyTitle,
-    description: l.settingPrivacyPolicyDescription,
+    category: .about,
+    title: l.settingVersionTitle,
+    description: l.settingVersionDescription,
     options: const [],
-    keywords: _words(l.settingPrivacyPolicyKeywords),
-    control: (_) => const ReadPrivacyPolicyButton(),
+    keywords: _words(l.settingVersionKeywords),
+    control: (_) => const VersionInfo(),
   ),
+  SettingEntry(
+    category: .about,
+    title: l.settingChangelogTitle,
+    description: l.settingChangelogDescription,
+    options: const [],
+    keywords: _words(l.settingChangelogKeywords),
+    control: (_) => const OpenLinkButton(.changelog),
+  ),
+  SettingEntry(
+    category: .about,
+    title: l.settingIssuesTitle,
+    description: l.settingIssuesDescription,
+    options: const [],
+    keywords: _words(l.settingIssuesKeywords),
+    control: (_) => const OpenLinkButton(.issues),
+  ),
+  SettingEntry(
+    category: .about,
+    title: l.settingLicencesTitle,
+    description: l.settingLicencesDescription,
+    options: const [],
+    keywords: _words(l.settingLicencesKeywords),
+    control: (_) => const LicencesButton(),
+  ),
+  _privacyPolicy(l, .about),
 ];
+
+/// The policy has a category of its own, and About links to it too.
+SettingEntry _privacyPolicy(AppLocalizations l, SettingsCategory category) =>
+    SettingEntry(
+      category: category,
+      title: l.settingPrivacyPolicyTitle,
+      description: l.settingPrivacyPolicyDescription,
+      options: const [],
+      keywords: _words(l.settingPrivacyPolicyKeywords),
+      control: (_) => const ReadPrivacyPolicyButton(),
+    );
 
 /// A [FontChoice] that names the family the system's stands for.
 class const _FontSetting({

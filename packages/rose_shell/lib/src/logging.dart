@@ -19,10 +19,7 @@ void startLogging({
 }) {
   final file = LogFile.open(logDirectory(app, supportDir), app);
   file.writeText(
-    '--- ${Log.clock().toUtc().toIso8601String()} $app ${version.version}'
-    '${version.buildNumber.isEmpty ? '' : '+${version.buildNumber}'}, '
-    '${Platform.operatingSystem} ${Platform.operatingSystemVersion}, '
-    'Dart ${Platform.version}\n',
+    '--- ${Log.clock().toUtc().toIso8601String()} ${version.describe(app)}\n',
   );
   Log.sink = file.write;
   Log.listenToIsolates();
