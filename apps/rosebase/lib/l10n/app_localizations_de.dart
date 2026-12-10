@@ -991,6 +991,55 @@ class AppLocalizationsDe extends AppLocalizations {
       'Blendet die Tab-Spalte bis auf ihren Rand aus oder wieder ein.';
 
   @override
+  String get commandNextBlockTitle => 'Nächster Bereich';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Gibt die Tastatur an den nächsten Teil des Fensters: Datenbankbaum, Tabs, Werkzeugleiste, Editor, Tabelle.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Vorheriger Bereich';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Gibt die Tastatur an den vorherigen Teil des Fensters.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Zum Datenbankbaum';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Gibt die Tastatur an den Datenbankbaum und blendet ihn ein, falls er ausgeblendet ist.';
+
+  @override
+  String get commandGoToTabsTitle => 'Zu den Tabs';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Gibt die Tastatur an die Tab-Liste: Pfeiltasten wechseln Tabs, Tippen durchsucht sie, Enter wechselt in den Tab.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Zur Werkzeugleiste';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Gibt die Tastatur an die erste Schaltfläche über dem Inhalt des Tabs; Tab geht weiter durch die Schaltflächen.';
+
+  @override
+  String get commandGoToEditorTitle => 'Zum Editor';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Gibt die Tastatur an den SQL-Editor der Konsole oder an den Filter einer Tabelle.';
+
+  @override
+  String get commandGoToGridTitle => 'Zur Tabelle';
+
+  @override
+  String get commandGoToGridDescription =>
+      'Gibt die Tastatur an die Tabelle der Zeilen.';
+
+  @override
   String get commandZoomInTitle => 'Vergrößern';
 
   @override

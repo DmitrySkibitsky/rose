@@ -28,6 +28,14 @@ class const WorkspacePage({
 
 class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
   late final AppLifecycleListener _lifecycle;
+  final _blocks = FocusBlocksController();
+
+  /// Grows each time the active tab's content should take the keyboard.
+  final _contentFocusRequests = ValueNotifier(0);
+
+  /// Where the keyboard was before a command gave it to a pane that can
+  /// be hidden: it goes back there when the pane hides again.
+  FocusNode? _focusBeforePane;
 
   @override
   void initState() {
@@ -51,7 +59,79 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _contentFocusRequests.dispose();
     super.dispose();
+  }
+
+  /// The block a pane holds, which takes the keyboard when a command
+  /// shows the pane.
+  static WorkspaceBlock? _blockOf(Pane pane) => switch (pane) {
+    .explorer => .explorer,
+    .tabColumn => .tabs,
+    .consoleEditor ||
+    .consoleHistory ||
+    .tablePanel ||
+    .panelResult ||
+    .settingsCategories ||
+    .resultSidePanel ||
+    .structureTree ||
+    .structurePreview => null,
+  };
+
+  /// Gives the keyboard to [block], remembering where it was when the
+  /// block is in a pane that can be hidden.
+  void _goTo(WorkspaceBlock block) {
+    final current = _blocks.current;
+    if (current != block &&
+        (block == .explorer || block == .tabs) &&
+        current != WorkspaceBlock.explorer &&
+        current != WorkspaceBlock.tabs) {
+      _focusBeforePane = FocusManager.instance.primaryFocus;
+    }
+    _blocks.goTo(block);
+  }
+
+  /// A command shows the pane with the keyboard in it, or hides it, the
+  /// keyboard going back to where it was.
+  void _togglePane(Pane pane) {
+    final block = _blockOf(pane);
+    if (block != null && !pane.isShown(context, ref)) {
+      _goTo(block);
+      return;
+    }
+    final hadKeyboard = block != null && _blocks.current == block;
+    final floating = pane.foldsIn(context);
+    pane.toggle(context, ref);
+    // A pane over the tabs gives the keyboard back as it closes.
+    if (hadKeyboard && !floating) _restoreFocus();
+  }
+
+  /// The keyboard goes back to where it was before a pane took it, or to
+  /// the active tab's content when that is gone or hidden.
+  void _restoreFocus() {
+    final before = _focusBeforePane;
+    _focusBeforePane = null;
+    if (before != null && before.context != null && before.canRequestFocus) {
+      before.requestFocus();
+    } else {
+      _contentFocusRequests.value++;
+    }
+  }
+
+  /// A pane over the tabs closed: if the keyboard was in it, or went
+  /// nowhere, it goes back.
+  void _floatingClosed(PaneSpec pane) {
+    // After the frame: a tab the pane opened takes the keyboard first.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The window grew: the pane stands beside the tabs, in sight.
+      if (!mounted || pane is! Pane || pane.isShown(context, ref)) return;
+      final block = _blockOf(pane);
+      final primary = FocusManager.instance.primaryFocus;
+      final lost = primary == null || primary is FocusScopeNode;
+      if (lost || (block != null && _blocks.current == block)) {
+        _restoreFocus();
+      }
+    });
   }
 
   /// Opens a console on a saved data source named [source] (its name or
@@ -119,6 +199,21 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
   @override
   Widget build(BuildContext context) {
     final workspace = ref.read(workspaceProvider.notifier);
+    ref.listen(floatingPaneProvider, (before, now) {
+      if (before != null && now == null) _floatingClosed(before);
+    });
+    final placement = ref.watch(
+      shellSettingsProvider.select((s) => s.tabPlacement),
+    );
+    // Escape closes a pane over the tabs. Given twice: inside the scaffold,
+    // whose own Escape action (for a drawer) would take the key from what
+    // is in it, and above it, for the keyboard in no widget.
+    final dismiss = <Type, Action<Intent>>{
+      if (ref.watch(floatingPaneProvider) != null)
+        DismissIntent: CallbackAction<DismissIntent>(
+          onInvoke: (_) => ref.read(floatingPaneProvider.notifier).close(),
+        ),
+    };
     return Shortcuts(
       shortcuts: ref.watch(keymapProvider).shortcutsOf(ShellScope.workspace),
       child: Actions(
@@ -149,29 +244,53 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
           ),
           ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
           TogglePaneIntent: CallbackAction<TogglePaneIntent>(
-            onInvoke: (intent) => intent.pane.toggle(context, ref),
+            onInvoke: (intent) => _togglePane(intent.pane),
           ),
-          if (ref.watch(floatingPaneProvider) != null)
-            DismissIntent: CallbackAction<DismissIntent>(
-              onInvoke: (_) => ref.read(floatingPaneProvider.notifier).close(),
-            ),
+          NextBlockIntent: CallbackAction<NextBlockIntent>(
+            onInvoke: (_) => _blocks.next(),
+          ),
+          PreviousBlockIntent: CallbackAction<PreviousBlockIntent>(
+            onInvoke: (_) => _blocks.previous(),
+          ),
+          GoToBlockIntent: CallbackAction<GoToBlockIntent>(
+            onInvoke: (intent) => _goTo(intent.block),
+          ),
+          ...dismiss,
         },
         // A scope of its own, inside the shortcuts: when a widget lets the
         // focus go (the editor does on a click elsewhere), it falls back
         // here and commands keep working.
         child: FocusScope(
           autofocus: true,
-          child: Scaffold(
-            body: WindowFrame(
-              child: SplitView(
-                pane: Pane.explorer,
-                axis: .horizontal,
-                initialSize: 280,
-                minSize: 160,
-                minRestSize: 400,
-                first: ExplorerPanel(onOpenFile: _pickFile),
-                hiddenSize: PaneToggle.hiddenWidth,
-                second: const WorkspaceTabs(),
+          child: FocusBlocks(
+            controller: _blocks,
+            // Across the window, then through the tab's content from top
+            // to bottom: the tab column on the right comes last.
+            rank: (kind) => switch (kind as WorkspaceBlock) {
+              .explorer => 0,
+              .tabs => switch (placement) {
+                .top => 1,
+                .right => 3,
+              },
+              .toolbar || .editor || .grid => 2,
+            },
+            child: Scaffold(
+              body: Actions(
+                actions: dismiss,
+                child: WindowFrame(
+                  child: SplitView(
+                    pane: Pane.explorer,
+                    axis: .horizontal,
+                    initialSize: 280,
+                    minSize: 160,
+                    minRestSize: 400,
+                    first: ExplorerPanel(onOpenFile: _pickFile),
+                    hiddenSize: PaneToggle.hiddenWidth,
+                    second: WorkspaceTabs(
+                      contentFocusRequests: _contentFocusRequests,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

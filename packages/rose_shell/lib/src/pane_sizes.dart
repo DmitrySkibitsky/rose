@@ -81,6 +81,11 @@ extension PaneFolding on PaneSpec {
       ? ref.watch(floatingPaneProvider) == this
       : !ref.watch(paneHiddenProvider(this));
 
+  /// [watchShown] without watching: for code that acts on a command.
+  bool isShown(BuildContext context, WidgetRef ref) => foldsIn(context)
+      ? ref.read(floatingPaneProvider) == this
+      : !ref.read(paneHiddenProvider(this));
+
   /// Shows or hides the pane. In a narrow window this leaves the saved
   /// choice for wider ones as it is.
   void toggle(BuildContext context, WidgetRef ref) => foldsIn(context)

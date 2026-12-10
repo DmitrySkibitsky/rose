@@ -951,6 +951,52 @@ class AppLocalizationsKo extends AppLocalizations {
       '탭 열을 가장자리만 남기고 숨기거나 다시 표시합니다.';
 
   @override
+  String get commandNextBlockTitle => '다음 영역';
+
+  @override
+  String get commandNextBlockDescription =>
+      '키보드를 창의 다음 부분으로 옮깁니다: 데이터베이스 트리, 탭, 도구 모음, 편집기, 그리드.';
+
+  @override
+  String get commandPreviousBlockTitle => '이전 영역';
+
+  @override
+  String get commandPreviousBlockDescription => '키보드를 창의 이전 부분으로 옮깁니다.';
+
+  @override
+  String get commandGoToExplorerTitle => '데이터베이스 트리로 이동';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      '키보드를 데이터베이스 트리로 옮기며, 숨겨져 있으면 표시합니다.';
+
+  @override
+  String get commandGoToTabsTitle => '탭으로 이동';
+
+  @override
+  String get commandGoToTabsDescription =>
+      '키보드를 탭 목록으로 옮깁니다. 화살표로 탭을 바꾸고, 입력하면 검색하며, Enter로 탭 안으로 들어갑니다.';
+
+  @override
+  String get commandGoToToolbarTitle => '도구 모음으로 이동';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      '키보드를 탭 내용 위의 첫 번째 버튼으로 옮깁니다. Tab으로 다음 버튼으로 이동합니다.';
+
+  @override
+  String get commandGoToEditorTitle => '편집기로 이동';
+
+  @override
+  String get commandGoToEditorDescription => '키보드를 콘솔의 SQL 편집기나 테이블의 필터로 옮깁니다.';
+
+  @override
+  String get commandGoToGridTitle => '그리드로 이동';
+
+  @override
+  String get commandGoToGridDescription => '키보드를 행 그리드로 옮깁니다.';
+
+  @override
   String get commandZoomInTitle => '확대';
 
   @override

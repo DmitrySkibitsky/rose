@@ -305,6 +305,17 @@ class RenderDataGrid({
     markNeedsPaint();
   }
 
+  /// The grid has the keyboard: the current cell is framed in the accent,
+  /// else in a muted colour.
+  bool get focused => _focused;
+  bool _focused = true;
+  set focused(bool value) {
+    if (value == _focused) return;
+    _focused = value;
+    _updatePaints();
+    markNeedsPaint();
+  }
+
   set selection(ValueListenable<GridSelection?> value) {
     if (value == _selection) return;
     if (attached) _selection.removeListener(markNeedsPaint);
@@ -409,7 +420,9 @@ class RenderDataGrid({
   static void _disposeParagraph(ui.Paragraph p) => p.dispose();
 
   void _updatePaints() {
-    _selectionBorderPaint.color = _style.selectionBorder;
+    _selectionBorderPaint.color = _focused
+        ? _style.selectionBorder
+        : _style.inactiveSelectionBorder;
     _linePaint.color = _style.gridLine;
     _pinnedEdgePaint.color = _style.mutedText.withValues(alpha: 0.5);
   }
@@ -650,6 +663,11 @@ class RenderDataGrid({
       ),
     );
   }
+
+  /// The leftmost column in view: the first pinned one, if any.
+  int get firstVisibleColumn => pinnedCount > 0 || _layout.length == 0
+      ? 0
+      : _layout.columnAt(_horizontalOffset.pixels);
 
   // ---------------------------------------------------------------------------
   // Painting

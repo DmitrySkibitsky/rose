@@ -979,6 +979,54 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sekme sütununu kenarı görünür kalacak şekilde gizler veya yeniden gösterir.';
 
   @override
+  String get commandNextBlockTitle => 'Sonraki bölüm';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Klavyeyi pencerenin sonraki bölümüne verir: veritabanı ağacı, sekmeler, araç çubuğu, düzenleyici, tablo.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Önceki bölüm';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Klavyeyi pencerenin önceki bölümüne verir.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Veritabanı ağacına git';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Klavyeyi veritabanı ağacına verir; gizliyse gösterir.';
+
+  @override
+  String get commandGoToTabsTitle => 'Sekmelere git';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Klavyeyi sekme listesine verir: oklar sekme değiştirir, yazmak arar, Enter sekmenin içine geçer.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Araç çubuğuna git';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Klavyeyi sekme içeriğinin üstündeki ilk düğmeye verir; Tab sonraki düğmelere geçer.';
+
+  @override
+  String get commandGoToEditorTitle => 'Düzenleyiciye git';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Klavyeyi konsolun SQL düzenleyicisine veya bir tablonun filtresine verir.';
+
+  @override
+  String get commandGoToGridTitle => 'Tabloya git';
+
+  @override
+  String get commandGoToGridDescription => 'Klavyeyi satır tablosuna verir.';
+
+  @override
   String get commandZoomInTitle => 'Yakınlaştır';
 
   @override

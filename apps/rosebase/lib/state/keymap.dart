@@ -13,8 +13,10 @@ export 'package:rose_shell/rose_shell.dart'
         KeyCombo,
         KeyModifier,
         Keymap,
+        NextBlockIntent,
         NextTabIntent,
         OpenSettingsIntent,
+        PreviousBlockIntent,
         PreviousTabIntent,
         ReopenClosedTabIntent,
         ShellScope,
@@ -64,6 +66,21 @@ enum DbCommand(
   toggleTabColumn(ShellScope.workspace, [
     KeyCombo(.digit2, alt: true),
   ], TogglePaneIntent(.tabColumn)),
+  goToExplorer(ShellScope.workspace, [
+    KeyCombo(.digit1, control: true, alt: true),
+  ], GoToBlockIntent(.explorer)),
+  goToTabs(ShellScope.workspace, [
+    KeyCombo(.digit2, control: true, alt: true),
+  ], GoToBlockIntent(.tabs)),
+  goToToolbar(ShellScope.workspace, [
+    KeyCombo(.digit3, control: true, alt: true),
+  ], GoToBlockIntent(.toolbar)),
+  goToEditor(ShellScope.workspace, [
+    KeyCombo(.digit4, control: true, alt: true),
+  ], GoToBlockIntent(.editor)),
+  goToGrid(ShellScope.workspace, [
+    KeyCombo(.digit5, control: true, alt: true),
+  ], GoToBlockIntent(.grid)),
   addRow(DbScope.tableEditing, [KeyCombo(.insert, alt: true)], AddRowIntent()),
   deleteRows(DbScope.tableEditing, [
     KeyCombo(.y, control: true),
@@ -101,6 +118,13 @@ const rosebaseCommands = <CommandSpec>[
   CommonCommand.openSettings,
   DbCommand.toggleExplorer,
   DbCommand.toggleTabColumn,
+  CommonCommand.nextBlock,
+  CommonCommand.previousBlock,
+  DbCommand.goToExplorer,
+  DbCommand.goToTabs,
+  DbCommand.goToToolbar,
+  DbCommand.goToEditor,
+  DbCommand.goToGrid,
   CommonCommand.zoomIn,
   CommonCommand.zoomOut,
   CommonCommand.zoomReset,
@@ -150,3 +174,25 @@ class const RefreshSchemaIntent() extends Intent;
 
 /// Hides [pane], or shows it again.
 class const TogglePaneIntent(final Pane pane) extends Intent;
+
+/// The blocks of the workspace that a command gives the keyboard to
+/// (`docs/architecture/004-interface.md#moving-without-a-mouse`).
+enum WorkspaceBlock() {
+  /// The database tree.
+  explorer,
+
+  /// The tab row or column.
+  tabs,
+
+  /// The buttons over a tab's content.
+  toolbar,
+
+  /// A console's SQL editor, or a table's filter.
+  editor,
+
+  /// A grid of rows.
+  grid,
+}
+
+/// Gives the keyboard to [block], showing it first when it is hidden.
+class const GoToBlockIntent(final WorkspaceBlock block) extends Intent;

@@ -918,8 +918,22 @@ class DataGridState()
   // ---------------------------------------------------------------------------
   // Editing
 
-  /// Takes the keyboard.
-  void focus() => _focusNode.requestFocus();
+  /// Takes the keyboard. Without a current cell, the first one in view
+  /// becomes current, so that it shows where the keyboard is.
+  void focus() {
+    _focusNode.requestFocus();
+    final render = _renderGrid;
+    if (_selection.value != null ||
+        render == null ||
+        _rowCount == 0 ||
+        _columnCount == 0) {
+      return;
+    }
+    _selection.value = GridSelection.cell((
+      row: render.visibleRows.first.clamp(0, _rowCount - 1),
+      column: render.firstVisibleColumn.clamp(0, _columnCount - 1),
+    ));
+  }
 
   /// Selects [cell] and scrolls it into view; takes the keyboard unless
   /// [keyboard] is false, when the caller edits the cell elsewhere.
@@ -1181,6 +1195,9 @@ class DataGridState()
           child: Focus(
             focusNode: _focusNode,
             onKeyEvent: _handleKey,
+            // The current cell's frame shows whether the grid has the
+            // keyboard.
+            onFocusChange: (_) => setState(() {}),
             child: ScrollConfiguration(
               // Scrollbars are added explicitly below, one per axis.
               behavior: ScrollConfiguration.of(context)
@@ -1254,6 +1271,7 @@ class DataGridState()
                                     rowHeaders: widget.rowHeaders,
                                     rowHeaderWidth: _gutterWidth(style),
                                     rowSorts: widget.rowSorts,
+                                    focused: _focusNode.hasFocus,
                                   ),
                                 ),
                               );
@@ -1292,28 +1310,31 @@ class const _DataGridViewport({
   final List<ColumnSpec>? rowHeaders,
   final double rowHeaderWidth = 0,
   final List<ColumnSort?>? rowSorts,
+  final bool focused = true,
 }) extends LeafRenderObjectWidget {
   @override
   RenderDataGrid createRenderObject(BuildContext context) {
     return RenderDataGrid(
-      data: data,
-      columnLayout: layout,
-      style: style,
-      verticalOffset: verticalOffset,
-      horizontalOffset: horizontalOffset,
-      selection: selection,
-      columnFlash: columnFlash,
-      devicePixelRatio: devicePixelRatio,
-      textMode: textMode,
-      stats: stats,
-      cellChange: cellChange,
-      firstRowNumber: firstRowNumber,
-      columnSorts: columnSorts,
-      pinnedColumns: pinnedColumns,
-      rowHeaders: rowHeaders,
-      rowHeaderWidth: rowHeaderWidth,
-      rowSorts: rowSorts,
-    )..dataRevision = dataRevision;
+        data: data,
+        columnLayout: layout,
+        style: style,
+        verticalOffset: verticalOffset,
+        horizontalOffset: horizontalOffset,
+        selection: selection,
+        columnFlash: columnFlash,
+        devicePixelRatio: devicePixelRatio,
+        textMode: textMode,
+        stats: stats,
+        cellChange: cellChange,
+        firstRowNumber: firstRowNumber,
+        columnSorts: columnSorts,
+        pinnedColumns: pinnedColumns,
+        rowHeaders: rowHeaders,
+        rowHeaderWidth: rowHeaderWidth,
+        rowSorts: rowSorts,
+      )
+      ..dataRevision = dataRevision
+      ..focused = focused;
   }
 
   @override
@@ -1337,6 +1358,7 @@ class const _DataGridViewport({
       ..pinnedColumns = pinnedColumns
       ..rowHeaders = rowHeaders
       ..rowHeaderWidth = rowHeaderWidth
-      ..rowSorts = rowSorts;
+      ..rowSorts = rowSorts
+      ..focused = focused;
   }
 }

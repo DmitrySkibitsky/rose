@@ -166,105 +166,108 @@ class const RowsToolbar({
     // Another page would drop the pending changes.
     final canPage = idle && !(edits?.state.hasChanges ?? false) && !counting;
 
-    return PanelHeader(
-      padding: EdgeInsets.zero,
-      child: GlidingScroll(
-        builder: (context, scroll) => SingleChildScrollView(
-          controller: scroll,
-          scrollDirection: .horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              _Paging(toolbar: this, canPage: canPage),
-              const _Separator(),
-              _ToolbarButton(
-                switch (reloadCommand) {
-                  final command? => l.withShortcut(
-                    l.reloadTooltip,
-                    keymap.primary(command),
-                  ),
-                  null => l.reloadTooltip,
-                },
-                Icons.refresh,
-                idle ? onReload : null,
-              ),
-              MenuButton<Duration?>(
-                enabled: onAutoRefresh != null,
-                tooltip: refreshEvery == null
-                    ? l.autoRefresh
-                    : l.autoRefreshEvery(_interval(l, refreshEvery!)),
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  Icons.schedule,
-                  color: refreshEvery == null ? null : colors.primary,
-                ),
-                selected: refreshEvery,
-                onSelected: (every) => onAutoRefresh?.call(every),
-                choices: () => [
-                  Choice(null, l.autoRefreshOff),
-                  for (final d in _refreshIntervals)
-                    Choice(d, l.everyInterval(_interval(l, d))),
-                ],
-              ),
-              _ToolbarButton(
-                l.withShortcut(
-                  l.stopTooltip,
-                  keymap.primary(DbCommand.stopQuery),
-                ),
-                Icons.stop,
-                query.isRunning || query.isPaused ? onStop : null,
-              ),
-              if (edits != null)
-                _EditingControls(toolbar: this, editing: edits),
-              if (onHistory case final onHistory?) ...[
+    return FocusBlock(
+      kind: WorkspaceBlock.toolbar,
+      child: PanelHeader(
+        padding: EdgeInsets.zero,
+        child: GlidingScroll(
+          builder: (context, scroll) => SingleChildScrollView(
+            controller: scroll,
+            scrollDirection: .horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                _Paging(toolbar: this, canPage: canPage),
                 const _Separator(),
                 _ToolbarButton(
-                  l.withShortcut(
-                    l.historyTooltip,
-                    keymap.primary(DbCommand.openHistory),
+                  switch (reloadCommand) {
+                    final command? => l.withShortcut(
+                      l.reloadTooltip,
+                      keymap.primary(command),
+                    ),
+                    null => l.reloadTooltip,
+                  },
+                  Icons.refresh,
+                  idle ? onReload : null,
+                ),
+                MenuButton<Duration?>(
+                  enabled: onAutoRefresh != null,
+                  tooltip: refreshEvery == null
+                      ? l.autoRefresh
+                      : l.autoRefreshEvery(_interval(l, refreshEvery!)),
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.schedule,
+                    color: refreshEvery == null ? null : colors.primary,
                   ),
-                  Icons.history,
-                  onHistory,
+                  selected: refreshEvery,
+                  onSelected: (every) => onAutoRefresh?.call(every),
+                  choices: () => [
+                    Choice(null, l.autoRefreshOff),
+                    for (final d in _refreshIntervals)
+                      Choice(d, l.everyInterval(_interval(l, d))),
+                  ],
+                ),
+                _ToolbarButton(
+                  l.withShortcut(
+                    l.stopTooltip,
+                    keymap.primary(DbCommand.stopQuery),
+                  ),
+                  Icons.stop,
+                  query.isRunning || query.isPaused ? onStop : null,
+                ),
+                if (edits != null)
+                  _EditingControls(toolbar: this, editing: edits),
+                if (onHistory case final onHistory?) ...[
+                  const _Separator(),
+                  _ToolbarButton(
+                    l.withShortcut(
+                      l.historyTooltip,
+                      keymap.primary(DbCommand.openHistory),
+                    ),
+                    Icons.history,
+                    onHistory,
+                  ),
+                ],
+                const _Separator(),
+                ExportButton(
+                  enabled: query.table != null && !query.isRunning,
+                  onExport: onExport,
+                ),
+                if (edits != null)
+                  _ToolbarButton(
+                    l.importTooltip,
+                    Icons.upload,
+                    edits.state.canEdit ? edits.onImport : null,
+                  ),
+                const _Separator(),
+                IconButton(
+                  tooltip: l.valuePanelTooltip,
+                  iconSize: 18,
+                  visualDensity: VisualDensity.compact,
+                  isSelected: controls.showValue,
+                  onPressed: controls.toggleValue,
+                  icon: const Icon(Icons.vertical_split_outlined),
+                ),
+                MenuButton<_ViewOption>(
+                  tooltip: l.viewOptionsTooltip,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.visibility_outlined),
+                  selected: controls.transposed ? _ViewOption.transpose : null,
+                  choices: () => [
+                    for (final option in _ViewOption.values)
+                      Choice(
+                        option,
+                        option.label(l),
+                        alsoMatches: option.label(englishStrings),
+                      ),
+                  ],
+                  onSelected: (option) => switch (option) {
+                    _ViewOption.transpose => controls.toggleTransposed(),
+                  },
                 ),
               ],
-              const _Separator(),
-              ExportButton(
-                enabled: query.table != null && !query.isRunning,
-                onExport: onExport,
-              ),
-              if (edits != null)
-                _ToolbarButton(
-                  l.importTooltip,
-                  Icons.upload,
-                  edits.state.canEdit ? edits.onImport : null,
-                ),
-              const _Separator(),
-              IconButton(
-                tooltip: l.valuePanelTooltip,
-                iconSize: 18,
-                visualDensity: VisualDensity.compact,
-                isSelected: controls.showValue,
-                onPressed: controls.toggleValue,
-                icon: const Icon(Icons.vertical_split_outlined),
-              ),
-              MenuButton<_ViewOption>(
-                tooltip: l.viewOptionsTooltip,
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.visibility_outlined),
-                selected: controls.transposed ? _ViewOption.transpose : null,
-                choices: () => [
-                  for (final option in _ViewOption.values)
-                    Choice(
-                      option,
-                      option.label(l),
-                      alsoMatches: option.label(englishStrings),
-                    ),
-                ],
-                onSelected: (option) => switch (option) {
-                  _ViewOption.transpose => controls.toggleTransposed(),
-                },
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -307,16 +310,19 @@ class const FilterBar({
         ),
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-      child: SizedBox(
-        height: UiFont.of(context).scale(32),
-        child: Row(
-          spacing: 8,
-          children: [
-            field(where, 'WHERE', Icons.filter_alt_outlined),
-            field(orderBy, 'ORDER BY', Icons.sort),
-          ],
+    return FocusBlock(
+      kind: WorkspaceBlock.editor,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+        child: SizedBox(
+          height: UiFont.of(context).scale(32),
+          child: Row(
+            spacing: 8,
+            children: [
+              field(where, 'WHERE', Icons.filter_alt_outlined),
+              field(orderBy, 'ORDER BY', Icons.sort),
+            ],
+          ),
         ),
       ),
     );

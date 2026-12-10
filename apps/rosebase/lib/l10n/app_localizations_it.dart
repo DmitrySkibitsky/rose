@@ -988,6 +988,55 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nasconde la colonna delle schede lasciandone visibile il bordo, o la mostra di nuovo.';
 
   @override
+  String get commandNextBlockTitle => 'Blocco successivo';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Passa la tastiera alla parte successiva della finestra: l’albero dei database, le schede, la barra degli strumenti, l’editor, la griglia.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Blocco precedente';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Passa la tastiera alla parte precedente della finestra.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Vai all’albero dei database';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Passa la tastiera all’albero dei database, mostrandolo se è nascosto.';
+
+  @override
+  String get commandGoToTabsTitle => 'Vai alle schede';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Passa la tastiera all’elenco delle schede: le frecce cambiano scheda, digitando si cerca, Invio entra nella scheda.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Vai alla barra degli strumenti';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Passa la tastiera al primo pulsante sopra il contenuto della scheda; Tab passa ai pulsanti successivi.';
+
+  @override
+  String get commandGoToEditorTitle => 'Vai all’editor';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Passa la tastiera all’editor SQL della console, o al filtro di una tabella.';
+
+  @override
+  String get commandGoToGridTitle => 'Vai alla griglia';
+
+  @override
+  String get commandGoToGridDescription =>
+      'Passa la tastiera alla griglia delle righe.';
+
+  @override
   String get commandZoomInTitle => 'Ingrandisci';
 
   @override

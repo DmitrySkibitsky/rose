@@ -12,6 +12,7 @@ import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
+import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
@@ -39,6 +40,10 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
 
   final _tree = GlobalKey<TreeViewState>();
   final _scroll = GlidingScrollController();
+  final _treeFocus = FocusNode(debugLabel: 'tree');
+
+  /// The button that adds the first data source, in place of the tree.
+  final _openFileFocus = FocusNode(debugLabel: 'open database file');
 
   /// Every row of the last build, in order: [TreeNode]s and messages.
   List<TreeLine> _rows = const [];
@@ -73,7 +78,26 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     // The write reads the scroll position, which goes now.
     _session.flush();
     _scroll.dispose();
+    _treeFocus.dispose();
+    _openFileFocus.dispose();
     super.dispose();
+  }
+
+  /// A command gives the tree the keyboard, showing it first.
+  void _enter() {
+    if (!Pane.explorer.isShown(context, ref)) {
+      Pane.explorer.toggle(context, ref);
+    }
+    final profiles = ref.read(profilesProvider);
+    if (profiles.isEmpty) {
+      _openFileFocus.requestFocus();
+      return;
+    }
+    // The selection shows that the tree has the keyboard.
+    if (!_rows.any((r) => r is TreeNode && r.nodeKey == _selected)) {
+      setState(() => _selected = _profileKey(profiles.first));
+    }
+    _treeFocus.requestFocus();
   }
 
   void _saveSession() => _session.schedule(_currentSession);
@@ -478,94 +502,100 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     if (_pendingScroll != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
     }
-    return ColoredBox(
-      color: theme.colorScheme.surfaceContainerLow,
-      child: Panel(
-        header: Row(
-          children: [
-            Image.asset(
-              appIconAsset,
-              height: UiFont.of(context).scale(28),
-              excludeFromSemantics: true,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Tooltip(
-                  message: '$appName ${version.version}',
-                  child: Row(
-                    mainAxisSize: .min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          appName,
-                          style: theme.textTheme.titleSmall,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                        ),
-                      ),
-                      if (version.channel.label case final stage?) ...[
-                        const SizedBox(width: 6),
+    return FocusBlock(
+      kind: WorkspaceBlock.explorer,
+      onEnter: _enter,
+      child: ColoredBox(
+        color: theme.colorScheme.surfaceContainerLow,
+        child: Panel(
+          header: Row(
+            children: [
+              Image.asset(
+                appIconAsset,
+                height: UiFont.of(context).scale(28),
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Tooltip(
+                    message: '$appName ${version.version}',
+                    child: Row(
+                      mainAxisSize: .min,
+                      children: [
                         Flexible(
                           child: Text(
-                            stage,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.outline,
-                            ),
+                            appName,
+                            style: theme.textTheme.titleSmall,
                             maxLines: 1,
                             overflow: .ellipsis,
                           ),
                         ),
+                        if (version.channel.label case final stage?) ...[
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              stage,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.outline,
+                              ),
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            MenuButton<DriverKind>(
-              tooltip: context.l10n.addDataSourceTooltip,
-              icon: const Icon(Icons.add),
-              onSelected: (driver) => driver.isServer
-                  ? showServerSourceDialog(context, driver: driver)
-                  : widget.onOpenFile(),
-              choices: () => [
-                for (final driver in DriverKind.values)
-                  Choice(
-                    driver,
-                    driver.isServer
-                        ? context.l10n.addServerSource(driver.label)
-                        : context.l10n.addFileSource(driver.label),
-                    detail: driver.isServer
-                        ? null
-                        : ref
-                              .read(keymapProvider)
-                              .primary(DbCommand.openFile)
-                              ?.label,
+              MenuButton<DriverKind>(
+                tooltip: context.l10n.addDataSourceTooltip,
+                icon: const Icon(Icons.add),
+                onSelected: (driver) => driver.isServer
+                    ? showServerSourceDialog(context, driver: driver)
+                    : widget.onOpenFile(),
+                choices: () => [
+                  for (final driver in DriverKind.values)
+                    Choice(
+                      driver,
+                      driver.isServer
+                          ? context.l10n.addServerSource(driver.label)
+                          : context.l10n.addFileSource(driver.label),
+                      detail: driver.isServer
+                          ? null
+                          : ref
+                                .read(keymapProvider)
+                                .primary(DbCommand.openFile)
+                                ?.label,
+                    ),
+                ],
+              ),
+              const PaneToggle.explorer(),
+            ],
+          ),
+          body: profiles.isEmpty
+              ? Center(
+                  child: TextButton(
+                    focusNode: _openFileFocus,
+                    onPressed: widget.onOpenFile,
+                    child: Text(context.l10n.openSqliteFile),
                   ),
-              ],
-            ),
-            const PaneToggle.explorer(),
-          ],
+                )
+              : TreeView(
+                  key: _tree,
+                  rows: rows,
+                  selected: _selected,
+                  onSelected: (key) => setState(() => _selected = key),
+                  searchHint: context.l10n.treeSearchHint,
+                  background: theme.colorScheme.surfaceContainerLow,
+                  cards: true,
+                  controller: _scroll,
+                  focusNode: _treeFocus,
+                  onUserMove: () => _pendingScroll = null,
+                ),
         ),
-        body: profiles.isEmpty
-            ? Center(
-                child: TextButton(
-                  onPressed: widget.onOpenFile,
-                  child: Text(context.l10n.openSqliteFile),
-                ),
-              )
-            : TreeView(
-                key: _tree,
-                rows: rows,
-                selected: _selected,
-                onSelected: (key) => setState(() => _selected = key),
-                searchHint: context.l10n.treeSearchHint,
-                background: theme.colorScheme.surfaceContainerLow,
-                cards: true,
-                controller: _scroll,
-                onUserMove: () => _pendingScroll = null,
-              ),
       ),
     );
   }

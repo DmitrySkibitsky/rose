@@ -980,6 +980,55 @@ class AppLocalizationsPt extends AppLocalizations {
       'Oculta a coluna de abas deixando a borda visível, ou a mostra novamente.';
 
   @override
+  String get commandNextBlockTitle => 'Próximo bloco';
+
+  @override
+  String get commandNextBlockDescription =>
+      'Passa o teclado para a próxima parte da janela: a árvore de bancos de dados, as abas, a barra de ferramentas, o editor, a grade.';
+
+  @override
+  String get commandPreviousBlockTitle => 'Bloco anterior';
+
+  @override
+  String get commandPreviousBlockDescription =>
+      'Passa o teclado para a parte anterior da janela.';
+
+  @override
+  String get commandGoToExplorerTitle => 'Ir para a árvore de bancos de dados';
+
+  @override
+  String get commandGoToExplorerDescription =>
+      'Passa o teclado para a árvore de bancos de dados, mostrando-a se estiver oculta.';
+
+  @override
+  String get commandGoToTabsTitle => 'Ir para as abas';
+
+  @override
+  String get commandGoToTabsDescription =>
+      'Passa o teclado para a lista de abas: as setas trocam de aba, digitar as pesquisa e Enter entra na aba.';
+
+  @override
+  String get commandGoToToolbarTitle => 'Ir para a barra de ferramentas';
+
+  @override
+  String get commandGoToToolbarDescription =>
+      'Passa o teclado para o primeiro botão acima do conteúdo da aba; Tab avança pelos botões.';
+
+  @override
+  String get commandGoToEditorTitle => 'Ir para o editor';
+
+  @override
+  String get commandGoToEditorDescription =>
+      'Passa o teclado para o editor SQL do console, ou para o filtro de uma tabela.';
+
+  @override
+  String get commandGoToGridTitle => 'Ir para a grade';
+
+  @override
+  String get commandGoToGridDescription =>
+      'Passa o teclado para a grade de linhas.';
+
+  @override
   String get commandZoomInTitle => 'Aumentar zoom';
 
   @override

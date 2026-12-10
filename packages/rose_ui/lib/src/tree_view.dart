@@ -44,6 +44,10 @@ class const TreeView({
 
   /// The user scrolled, clicked or pressed a key in the tree.
   final VoidCallback? onUserMove,
+
+  /// The rows' focus, for an owner that gives the tree the keyboard; the
+  /// view owns one when it is null.
+  final FocusNode? focusNode,
 }) extends StatefulWidget {
   @override
   State<TreeView> createState() => TreeViewState();
@@ -65,7 +69,9 @@ class TreeViewState() extends State<TreeView> {
   }
 
   /// The tree takes the keyboard when clicked: arrows move through it.
-  final _focus = FocusNode(debugLabel: 'tree');
+  FocusNode get _focus =>
+      widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'tree'));
+  FocusNode? _ownFocus;
   ScrollController? _ownScroll;
   ScrollController get _scroll =>
       widget.controller ?? (_ownScroll ??= GlidingScrollController());
@@ -108,7 +114,7 @@ class TreeViewState() extends State<TreeView> {
 
   @override
   void dispose() {
-    _focus.dispose();
+    _ownFocus?.dispose();
     _searchText.dispose();
     _searchFocus.dispose();
     _ownScroll?.dispose();

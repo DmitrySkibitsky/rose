@@ -515,83 +515,92 @@ class _ResultPanelState()
       ),
       null => null,
     };
-    final grid = DataGrid(
-      shortcuts: ref.watch(keymapProvider).shortcutsOf(DbScope.grid),
-      controller: _grid,
-      data: shown,
-      verticalController: _vertical,
-      cellChange: switch (change) {
-        final change? => (row, column) => change(
-          _unturned((row: row, column: column)),
-        ),
-        null => null,
-      },
-      dataRevision: editing?.revision ?? 0,
-      onEditCell: switch (cells) {
-        final cells? => (cell, value) => cells.setValue(_unturned(cell), value),
-        null => null,
-      },
-      canEditCell: switch (cells) {
-        final cells? => (cell) => cells.canEditCell(_unturned(cell)),
-        null => null,
-      },
-      temporalKind: switch (cells?.temporalKind) {
-        final kind? => (cell) => kind(_unturned(cell)),
-        null => null,
-      },
-      rowHeaders: turned ? table.columns : null,
-      rowSorts: widget.onSort == null || !turned
-          ? null
-          : columnSorts(filter.orderBy, [
-              for (final c in table.columns) c.name,
-            ]),
-      onRowSort: switch (widget.onSort) {
-        final sort? when turned => (row, {required add}) => sort(
-          table.columns[row].name,
-          add: add,
-        ),
-        _ => null,
-      },
-      // Pinning, hiding and sorting act on the result's columns,
-      // which are the rows of a transposed grid.
-      pinnedColumns: turned
-          ? 0
-          : _arrangement.pinnedCount(_arrangedNames?.length ?? 0),
-      onColumnMenu: turned
-          ? (column, at) => _recordMenu(shown, column, at)
-          : (column, at) => _columnMenu(table, column, at),
-      onRowHeaderMenu: turned ? (row, at) => _columnMenu(table, row, at) : null,
-      columnKeys: turned
-          ? [
-              for (var c = 0; c < shown.columns.length; c++)
-                (record: firstRowNumber + c),
-            ]
-          : [
-              for (var c = 0; c < table.columns.length; c++)
-                (_columnsGeneration, _resultColumn(c)),
-            ],
-      firstRowNumber: firstRowNumber,
-      columnSorts: widget.onSort == null || turned
-          ? null
-          : columnSorts(filter.orderBy, [
-              for (final c in table.columns) c.name,
-            ]),
-      onSort: switch (widget.onSort) {
-        final sort? when !turned => (column, {required add}) => sort(
-          table.columns[column].name,
-          add: add,
-        ),
-        _ => null,
-      },
-      emptyMessage: filter.where.trim().isEmpty
-          ? l.noRows
-          : l.noRowsMatchFilter,
-      fontSize: fontSize,
-      fontFamily: AppFonts.of(context).grid,
-      rowHeight: ref.watch(dbSettingsProvider.select((s) => s.rowHeight)),
-      onSelectionChanged: (s) => setState(() => _selection = s),
-      onCopy: _showCopied,
-      onOpenValue: _openValue,
+    final grid = FocusBlock(
+      kind: WorkspaceBlock.grid,
+      onEnter: _grid.focus,
+      child: DataGrid(
+        shortcuts: ref.watch(keymapProvider).shortcutsOf(DbScope.grid),
+        controller: _grid,
+        data: shown,
+        verticalController: _vertical,
+        cellChange: switch (change) {
+          final change? => (row, column) => change(
+            _unturned((row: row, column: column)),
+          ),
+          null => null,
+        },
+        dataRevision: editing?.revision ?? 0,
+        onEditCell: switch (cells) {
+          final cells? => (cell, value) => cells.setValue(
+            _unturned(cell),
+            value,
+          ),
+          null => null,
+        },
+        canEditCell: switch (cells) {
+          final cells? => (cell) => cells.canEditCell(_unturned(cell)),
+          null => null,
+        },
+        temporalKind: switch (cells?.temporalKind) {
+          final kind? => (cell) => kind(_unturned(cell)),
+          null => null,
+        },
+        rowHeaders: turned ? table.columns : null,
+        rowSorts: widget.onSort == null || !turned
+            ? null
+            : columnSorts(filter.orderBy, [
+                for (final c in table.columns) c.name,
+              ]),
+        onRowSort: switch (widget.onSort) {
+          final sort? when turned => (row, {required add}) => sort(
+            table.columns[row].name,
+            add: add,
+          ),
+          _ => null,
+        },
+        // Pinning, hiding and sorting act on the result's columns,
+        // which are the rows of a transposed grid.
+        pinnedColumns: turned
+            ? 0
+            : _arrangement.pinnedCount(_arrangedNames?.length ?? 0),
+        onColumnMenu: turned
+            ? (column, at) => _recordMenu(shown, column, at)
+            : (column, at) => _columnMenu(table, column, at),
+        onRowHeaderMenu: turned
+            ? (row, at) => _columnMenu(table, row, at)
+            : null,
+        columnKeys: turned
+            ? [
+                for (var c = 0; c < shown.columns.length; c++)
+                  (record: firstRowNumber + c),
+              ]
+            : [
+                for (var c = 0; c < table.columns.length; c++)
+                  (_columnsGeneration, _resultColumn(c)),
+              ],
+        firstRowNumber: firstRowNumber,
+        columnSorts: widget.onSort == null || turned
+            ? null
+            : columnSorts(filter.orderBy, [
+                for (final c in table.columns) c.name,
+              ]),
+        onSort: switch (widget.onSort) {
+          final sort? when !turned => (column, {required add}) => sort(
+            table.columns[column].name,
+            add: add,
+          ),
+          _ => null,
+        },
+        emptyMessage: filter.where.trim().isEmpty
+            ? l.noRows
+            : l.noRowsMatchFilter,
+        fontSize: fontSize,
+        fontFamily: AppFonts.of(context).grid,
+        rowHeight: ref.watch(dbSettingsProvider.select((s) => s.rowHeight)),
+        onSelectionChanged: (s) => setState(() => _selection = s),
+        onCopy: _showCopied,
+        onOpenValue: _openValue,
+      ),
     );
     if (!_showValue) return grid;
     // The grid keeps its state across the split through its global key.

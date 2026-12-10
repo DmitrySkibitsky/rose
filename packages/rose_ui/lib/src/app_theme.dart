@@ -75,7 +75,18 @@ ThemeData _build(
   final control = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(Corners.control),
   );
-  final buttons = ButtonStyle(shape: WidgetStatePropertyAll(control));
+  // Material marks a focused button only with a faint overlay; a frame in
+  // the accent shows where the keyboard is
+  // (`docs/architecture/004-interface.md#moving-without-a-mouse`).
+  final focusFrame = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.focused)
+        ? BorderSide(color: colors.primary, width: 1.5)
+        : null,
+  );
+  final buttons = ButtonStyle(
+    shape: WidgetStatePropertyAll(control),
+    side: focusFrame,
+  );
   OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(Corners.control),
@@ -114,6 +125,7 @@ ThemeData _build(
             borderRadius: BorderRadius.circular(Corners.item),
           ),
         ),
+        side: focusFrame,
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
