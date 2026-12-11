@@ -176,7 +176,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - Shortcuts come from the keymap (`packages/rose_shell/lib/src/keymap.dart`,
   `docs/architecture/004-interface.md#commands-and-shortcuts`): a command is a value of an
   enum implementing `CommandSpec` (`CommonCommand`, rosebase's `DbCommand`) with its scope,
-  defaults and intent, matched by physical key and named by its US-layout keys. Never write a command's keys into an interface string or a
+  defaults and intent, matched by physical key and named by its US-layout keys. Defaults are written with Ctrl and become Command on
+  macOS, or the command's `macDefaults`; a widget's own keys ask `isPrimaryPressed`, never
+  `isControlPressed` alone. Never write a command's keys into an interface string or a
   `SingleActivator`; tooltips take them from `keymapProvider`.
 - `main.dart` opens the workspace; the grid lab needs `ROSEBASE_LAB=true` (or a lab start-up
   option such as `ROSEBASE_AUTOBENCH`).

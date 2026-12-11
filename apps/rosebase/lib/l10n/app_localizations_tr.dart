@@ -875,8 +875,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pressShortcut => 'Bir kısayola basın…';
 
   @override
-  String shortcutNeedsModifier(String shortcut) {
-    return '$shortcut için Ctrl, Alt veya Super gerekir';
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  ) {
+    return '$shortcut için $control, $alt veya $meta gerekir';
   }
 
   @override

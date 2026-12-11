@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "{shortcut} を削除",
   "resetShortcutsTooltip": "既定のショートカットに戻す",
   "pressShortcut": "ショートカットを押してください…",
-  "shortcutNeedsModifier": "{shortcut} には Ctrl、Alt、Super のいずれかが必要です",
+  "shortcutNeedsModifier": "{shortcut} には {control}、{alt}、{meta} のいずれかが必要です",
   "shortcutTaken": "{shortcut} はすでに「{command}」に割り当てられています。",
   "reassignShortcut": "割り当て直す",
   "findByShortcutTooltip": "ショートカットからアクションを検索",

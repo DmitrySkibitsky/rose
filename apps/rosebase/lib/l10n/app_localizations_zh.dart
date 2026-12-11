@@ -845,8 +845,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pressShortcut => '请按快捷键…';
 
   @override
-  String shortcutNeedsModifier(String shortcut) {
-    return '$shortcut 需要配合 Ctrl、Alt 或 Super';
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  ) {
+    return '$shortcut 需要配合 $control、$alt 或 $meta';
   }
 
   @override

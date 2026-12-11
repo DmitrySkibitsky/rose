@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "Usuń {shortcut}",
   "resetShortcutsTooltip": "Przywróć domyślne skróty",
   "pressShortcut": "Naciśnij skrót…",
-  "shortcutNeedsModifier": "{shortcut} wymaga Ctrl, Alt lub Super",
+  "shortcutNeedsModifier": "{shortcut} wymaga {control}, {alt} lub {meta}",
   "shortcutTaken": "{shortcut} jest już przypisany do „{command}”.",
   "reassignShortcut": "Przypisz tutaj",
   "findByShortcutTooltip": "Znajdź akcję po skrócie",

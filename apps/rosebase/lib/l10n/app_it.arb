@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "Rimuovi {shortcut}",
   "resetShortcutsTooltip": "Ripristina le scorciatoie predefinite",
   "pressShortcut": "Premi una scorciatoia…",
-  "shortcutNeedsModifier": "{shortcut} richiede Ctrl, Alt o Super",
+  "shortcutNeedsModifier": "{shortcut} richiede {control}, {alt} o {meta}",
   "shortcutTaken": "{shortcut} è già assegnata a «{command}».",
   "reassignShortcut": "Riassegna",
   "findByShortcutTooltip": "Trova un’azione dalla sua scorciatoia",

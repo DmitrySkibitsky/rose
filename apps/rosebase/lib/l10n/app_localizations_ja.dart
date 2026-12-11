@@ -853,8 +853,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pressShortcut => 'ショートカットを押してください…';
 
   @override
-  String shortcutNeedsModifier(String shortcut) {
-    return '$shortcut には Ctrl、Alt、Super のいずれかが必要です';
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  ) {
+    return '$shortcut には $control、$alt、$meta のいずれかが必要です';
   }
 
   @override

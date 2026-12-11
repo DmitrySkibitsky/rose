@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "Retirer {shortcut}",
   "resetShortcutsTooltip": "Rétablir les raccourcis par défaut",
   "pressShortcut": "Appuyez sur un raccourci…",
-  "shortcutNeedsModifier": "{shortcut} demande Ctrl, Alt ou Super",
+  "shortcutNeedsModifier": "{shortcut} demande {control}, {alt} ou {meta}",
   "shortcutTaken": "{shortcut} est déjà attribué à « {command} ».",
   "reassignShortcut": "Réattribuer",
   "findByShortcutTooltip": "Trouver une action par son raccourci",

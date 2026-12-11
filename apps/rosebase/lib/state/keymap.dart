@@ -17,6 +17,7 @@ export 'package:rose_shell/rose_shell.dart'
         NextBlockIntent,
         NextTabIntent,
         OpenSettingsIntent,
+        PlatformDefaults,
         PreviousBlockIntent,
         PreviousTabIntent,
         ReopenClosedTabIntent,
@@ -39,8 +40,9 @@ enum DbScope() implements CommandScope {
 enum DbCommand(
   @override final CommandScope scope,
   @override final List<Shortcut> defaults,
-  @override final Intent intent,
-) implements CommandSpec {
+  @override final Intent intent, {
+  @override final List<Shortcut>? macDefaults,
+}) implements CommandSpec {
   globalSearch(ShellScope.workspace, [
     ModifierTwice(.shift),
   ], GlobalSearchIntent()),
@@ -59,18 +61,30 @@ enum DbCommand(
   stopQuery(ShellScope.workspace, [
     KeyCombo(.f2, control: true),
   ], StopQueryIntent()),
-  openHistory(ShellScope.workspace, [
-    KeyCombo(.h, control: true),
-  ], OpenHistoryIntent()),
-  refreshSchema(ShellScope.workspace, [
-    KeyCombo(.f5, control: true),
-  ], RefreshSchemaIntent()),
-  toggleExplorer(ShellScope.workspace, [
-    KeyCombo(.digit1, alt: true),
-  ], TogglePaneIntent(.explorer)),
-  toggleTabColumn(ShellScope.workspace, [
-    KeyCombo(.digit2, alt: true),
-  ], TogglePaneIntent(.tabColumn)),
+  openHistory(
+    ShellScope.workspace,
+    [KeyCombo(.h, control: true)],
+    OpenHistoryIntent(),
+    macDefaults: [KeyCombo(.h, shift: true, meta: true)],
+  ),
+  refreshSchema(
+    ShellScope.workspace,
+    [KeyCombo(.f5, control: true)],
+    RefreshSchemaIntent(),
+    macDefaults: [KeyCombo(.r, meta: true)],
+  ),
+  toggleExplorer(
+    ShellScope.workspace,
+    [KeyCombo(.digit1, alt: true)],
+    TogglePaneIntent(.explorer),
+    macDefaults: [KeyCombo(.digit1, meta: true)],
+  ),
+  toggleTabColumn(
+    ShellScope.workspace,
+    [KeyCombo(.digit2, alt: true)],
+    TogglePaneIntent(.tabColumn),
+    macDefaults: [KeyCombo(.digit2, meta: true)],
+  ),
   goToExplorer(ShellScope.workspace, [
     KeyCombo(.digit1, control: true, alt: true),
   ], GoToBlockIntent(.explorer)),
@@ -86,7 +100,12 @@ enum DbCommand(
   goToGrid(ShellScope.workspace, [
     KeyCombo(.digit5, control: true, alt: true),
   ], GoToBlockIntent(.grid)),
-  addRow(DbScope.tableEditing, [KeyCombo(.insert, alt: true)], AddRowIntent()),
+  addRow(
+    DbScope.tableEditing,
+    [KeyCombo(.insert, alt: true)],
+    AddRowIntent(),
+    macDefaults: [KeyCombo(.n, meta: true)],
+  ),
   deleteRows(DbScope.tableEditing, [
     KeyCombo(.y, control: true),
   ], DeleteRowsIntent()),
@@ -99,10 +118,12 @@ enum DbCommand(
   selectAllCells(DbScope.grid, [
     KeyCombo(.a, control: true),
   ], SelectAllTextIntent(.keyboard)),
-  copyCells(DbScope.grid, [
-    KeyCombo(.c, control: true),
-    KeyCombo(.insert, control: true),
-  ], CopySelectionTextIntent.copy),
+  copyCells(
+    DbScope.grid,
+    [KeyCombo(.c, control: true), KeyCombo(.insert, control: true)],
+    CopySelectionTextIntent.copy,
+    macDefaults: [KeyCombo(.c, meta: true)],
+  ),
   editCell(DbScope.grid, [KeyCombo(ShortcutKey.f2)], EditCellIntent()),
 }
 
