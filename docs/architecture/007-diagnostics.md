@@ -11,7 +11,7 @@ log as well; `startLogging` in `rose_shell` opens it before `runApp`.
 | Platform      | Directory |
 |---------------|-----------|
 | Linux         | `$XDG_STATE_HOME/<app>/logs`, by default `~/.local/state/<app>/logs` |
-| macOS, Windows | `logs/` in the app's data directory (the platforms' own places come with their packages) |
+| macOS, Windows | `logs/` in the app's data directory |
 
 - **Files.** `<app>.log` is written; past 1 MiB it becomes `<app>.1.log`, the older ones move up,
   and `<app>.5.log` would be deleted: the log never takes much more than 5 MiB. Each start

@@ -373,6 +373,26 @@ publishes it. It is not signed, so Windows may warn of an unknown publisher. The
 - **Data** is in `%APPDATA%\dev.rosebase\rosebase`, named after `CompanyName` and `ProductName` in
   `Runner.rc`: changing them loses the users' data.
 
+## macOS
+
+The runner is `apps/rosebase/macos/`, the shell's side a Swift package in
+`packages/rose_shell/macos/`. CI builds and tests it on every pull request.
+
+- **Build** on a Mac with Xcode: `flutter build macos` in `apps/rosebase`, then
+  `tool/package-macos.sh rosebase`. The app runs on Apple silicon and Intel.
+- **Signature.** There is no paid Apple account, so the app is signed ad hoc and not notarized:
+  the user allows its first start in System Settings. The Keychain knows an app by its signature,
+  and an ad hoc one is new with every build: after an update macOS asks once per saved password
+  whether the app may read it.
+- **No sandbox.** SQLite keeps its journal beside the database, and the SSH agent's socket and
+  `~/.ssh` are outside of what a sandbox opens.
+- **Window.** The runner keeps the window transparent until the plugin has put it in its place: the
+  engine starts only with a window on the screen. `tool/package-macos-test.sh` checks the place
+  and the smallest size on the real window, with screenshots.
+- **Tests** that use the Keychain run with `ROSEBASE_KEYRING=1`.
+- **Data** is in `~/Library/Application Support/dev.rosebase.rosebase`, named after the bundle
+  identifier in `Runner/Configs/AppInfo.xcconfig`.
+
 ## Nix package
 
 `nix/package.nix` builds the release bundle with nixpkgs' `buildFlutterApplication`, on the same
@@ -436,7 +456,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 | `linux`   | `make dist` of every app under `apps/`: their release builds; `make packages package-test` of rosebase |
 | `nix`     | only when the flake, `nix/`, a pubspec or a `linux/` directory changes: checks that the flake's Flutter is `FLUTTER_VERSION`, then `nix build` |
 | `windows` | the release build, its installer (`tool/package-windows.ps1`), the installed app's window (`tool/package-windows-test.ps1`), and every package's tests, with the Credential Manager and OpenSSH's agent; keeps the installer and screenshots a week |
-| `trial`   | a release build of rosebase for macOS: the platform's runner is made for the run with `flutter create`; the build is kept a week as an artifact, published nowhere. It shows early what the platform costs (the password store, the shell's plugin and the keymap's defaults are missing) and holds nothing back: it may fail, and **CI result** does not wait for it |
+| `macos`   | the release build, its disk image (`tool/package-macos.sh`), the installed app's window (`tool/package-macos-test.sh`), and every package's tests, with the Keychain; keeps the disk image and screenshots a week |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 
 - Jobs get a read-only token, and checkouts do not keep it.
