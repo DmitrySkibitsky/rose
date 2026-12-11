@@ -11,6 +11,20 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.4.0-alpha.3] - 2026-12-11
+
+### Added
+
+- Linux packages beside the archive: a deb for Debian and Ubuntu, an AppImage that runs without
+  installing, and a Flatpak. The Flatpak keeps its data apart from the other packages, and a
+  SQLite file in a folder its sandbox does not open, such as `/var/www`, is refused with the
+  command that allows the folder.
+
+### Fixed
+
+- The app starts on Debian 12 and Ubuntu 22.04. Earlier releases ended there at once with
+  `undefined symbol: g_once_init_enter_pointer`.
+
 ## [0.4.0-alpha.2] - 2026-12-11
 
 ### Added
