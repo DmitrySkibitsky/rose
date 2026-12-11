@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rosebase/storage/credential_manager_store.dart';
 import 'package:rosebase/storage/secret_store.dart';
+import 'package:rosebase/storage/system_secret_store.dart';
 
 void main() {
   test('the memory store keeps, replaces and deletes values', () async {
@@ -19,9 +19,7 @@ void main() {
   test(
     'the system keyring keeps, replaces and deletes values',
     () async {
-      final store = Platform.isWindows
-          ? CredentialManagerStore()
-          : SecretServiceStore();
+      final store = systemSecretStore();
       final key = 'test-${Random().nextInt(1 << 30)}';
       addTearDown(() => store.delete(key));
       expect(await store.read(key), isNull);
