@@ -1,0 +1,14 @@
+Package: rosebase
+Version: @VERSION@
+Architecture: amd64
+Section: database
+Priority: optional
+Maintainer: Dmitry Skibitsky <DmitrySkibitsky@users.noreply.github.com>
+Homepage: https://github.com/DmitrySkibitsky/rose
+Installed-Size: @INSTALLED_SIZE@
+Depends: libc6 (>= @GLIBC@), libstdc++6, libgcc-s1, libgtk-3-0t64 | libgtk-3-0, libegl1, libgl1, libgles2
+Suggests: gnome-keyring | kwalletmanager
+Description: Fast desktop database client
+ Rosebase browses, queries and edits SQLite, PostgreSQL and MariaDB databases.
+ Its data grid stays smooth on result sets with hundreds of columns and
+ millions of rows.
