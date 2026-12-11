@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:postgres/postgres.dart' as pg;
 import 'package:rose_log/rose_log.dart';
@@ -11,8 +9,8 @@ import '../drivers/postgres/postgres_connection.dart';
 import '../drivers/sqlite/sqlite_connection.dart';
 import '../drivers/ssh/ssh_agent.dart';
 import '../drivers/ssh/ssh_tunnel.dart';
-import '../storage/credential_manager_store.dart';
 import '../storage/secret_store.dart';
+import '../storage/system_secret_store.dart';
 import 'host_keys.dart';
 import 'profiles.dart';
 
@@ -25,9 +23,7 @@ typedef ConnectionOpener = Future<DatabaseConnection> Function(
 });
 
 /// Where passwords live; tests override it with a [MemorySecretStore].
-final secretStoreProvider = Provider<SecretStore>(
-  (ref) => Platform.isWindows ? CredentialManagerStore() : SecretServiceStore(),
-);
+final secretStoreProvider = Provider<SecretStore>((ref) => systemSecretStore());
 
 /// How connections are opened; tests override it with fakes. An SSH
 /// server's key that is not known yet is put to the user

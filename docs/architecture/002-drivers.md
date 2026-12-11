@@ -173,4 +173,5 @@ the connection as lost.
   needs libsecret as a native library at build and run time, which the Flutter toolchain in
   nixpkgs does not provide, while the D-Bus protocol needs nothing native. On Windows
   the Credential Manager keeps them (`credential_manager_store.dart`, through `package:win32`).
-  macOS will need its own `SecretStore`.
+  On macOS it is the login keychain (`keychain_store.dart`, over FFI), each call in an isolate of
+  its own, since macOS may ask the user first. `systemSecretStore()` picks the platform's.
