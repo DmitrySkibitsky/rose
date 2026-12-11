@@ -32,7 +32,7 @@ test: ## Unit and widget tests of every package; server tests run when ROSEBASE_
 	done
 
 pigeon: ## Regenerate the shell's platform messages (packages/rose_shell/pigeons/messages.dart)
-	cd packages/rose_shell && dart run pigeon --input pigeons/messages.dart
+	cd packages/rose_shell && dart run pigeon --input pigeons/messages.dart && dart format lib/src/messages.g.dart
 
 l10n-check: ## Fail if the generated localizations differ from the ARB files
 	cd apps/rosebase && flutter gen-l10n

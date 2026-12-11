@@ -26,9 +26,11 @@ dev_dependencies:
   pigeon: ^30.0.4
 
 flutter:
-  # The Linux side answers the window's geometry and the desktop's fonts
-  # (linux/rose_shell_plugin.cc).
+  # The platform's side answers the window's geometry and the desktop's fonts
+  # (linux/rose_shell_plugin.cc, windows/rose_shell_plugin.cpp).
   plugin:
     platforms:
       linux:
+        pluginClass: RoseShellPlugin
+      windows:
         pluginClass: RoseShellPlugin
