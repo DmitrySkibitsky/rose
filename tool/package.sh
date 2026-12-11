@@ -45,17 +45,22 @@ readonly DATE
 
 # A bundle linked on NixOS or on a too new distribution packs well and does not start elsewhere.
 check_bundle() {
-  local file headers needed
+  local file headers
   for file in "$BUNDLE/$APP" "$BUNDLE"/lib/*.so; do
     headers=$(readelf -ld "$file")
     if [[ $headers == */nix/store* ]]; then
       die "$file is linked against /nix/store: build the bundle on Ubuntu or Debian"
     fi
-    needed=$(readelf -V "$file" | grep -oE 'GLIBC_[0-9.]+' | sed 's/GLIBC_//' | sort -V | tail -1 || true)
-    if [[ $(printf '%s\n' "$needed" "$GLIBC" | sort -V | tail -1) != "$GLIBC" ]]; then
-      die "$file needs glibc $needed, the packages promise $GLIBC"
-    fi
+    check_glibc "$file"
   done
+}
+
+check_glibc() {
+  local needed
+  needed=$(readelf -V "$1" | grep -oE 'GLIBC_[0-9.]+' | sed 's/GLIBC_//' | sort -V | tail -1 || true)
+  if [[ $(printf '%s\n' "$needed" "$GLIBC" | sort -V | tail -1) != "$GLIBC" ]]; then
+    die "$1 needs glibc $needed, the packages promise $GLIBC"
+  fi
 }
 
 # The files under a prefix, the same in every package.
@@ -90,10 +95,18 @@ pack_deb() {
 }
 
 # GTK and the graphics drivers are the system's, as for the archive: a bundled GTK would miss
-# the desktop's theme and input methods.
+# the desktop's theme and input methods. libepoxy, which Flutter loads itself, is bundled: NixOS'
+# appimage-run has GTK but not what GTK depends on.
 pack_appimage() {
   local root=$WORK/AppDir runtime=build/package/runtime-${RUNTIME_SHA256::12}
   install_tree "$root/usr"
+  local epoxy
+  epoxy=$(ldconfig -p | sed -n 's/.*libepoxy\.so\.0 .*x86-64.* => //p' | head -1)
+  [[ -n $epoxy ]] || die "libepoxy is missing"
+  check_glibc "$epoxy"
+  cp -L "$epoxy" "$root/usr/lib/$APP/lib/libepoxy.so.0"
+  mkdir -p "$root/usr/share/doc/libepoxy0"
+  cp /usr/share/doc/libepoxy0/copyright "$root/usr/share/doc/libepoxy0/"
   # A link, not a script: the app and what it starts get the user's environment unchanged.
   ln -s "usr/bin/$APP" "$root/AppRun"
   ln -s "usr/share/applications/$APP_ID.desktop" "$root/$APP_ID.desktop"

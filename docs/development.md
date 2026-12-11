@@ -317,7 +317,8 @@ archive. The first two start on glibc 2.34 and GLib 2.72 or newer: Debian 12, Ub
   functions the older library lacks. `GLIB_VERSION_MAX_ALLOWED` in `apps/<app>/linux/CMakeLists.txt`
   keeps the runner and the plugins to the API of 2.72.
 - **What is bundled.** Only what the archive has. GTK 3 and the graphics drivers are the system's:
-  the deb depends on them, an AppImage expects them.
+  the deb depends on them, an AppImage expects them. The AppImage also brings libepoxy, which
+  Flutter loads itself: NixOS' `appimage-run` has GTK but not what GTK depends on.
 - **What the app brings.** `apps/<app>/linux/packaging/` holds the deb's `control`, the Flatpak's
   metadata, the AppStream description, whose version and date the script fills in, and the desktop
   entry, which the Nix package installs too. An app needs them before its first release; rosegit
