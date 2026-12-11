@@ -7,8 +7,9 @@ import 'messages.g.dart';
 import 'shell_database.dart';
 
 /// The main window's size, position and maximized state, kept between
-/// sessions in the app's database; the shell's Linux plugin applies and
-/// reports them (`packages/rose_shell/linux/window_geometry.cc`). Sizes and positions are in the
+/// sessions in the app's database; the shell's plugin applies and reports them
+/// (`packages/rose_shell/linux/window_geometry.cc`,
+/// `windows/window_geometry.cpp`). Sizes and positions are in the
 /// desktop's window coordinates, not Flutter's logical pixels.
 abstract final class WindowGeometry() {
   static final _api = WindowApi();

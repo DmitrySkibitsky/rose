@@ -115,41 +115,42 @@ gchar* rose_shell_window_state_to_string(RoseShellWindowState* object);
 /**
  * RoseShellDesktopFonts:
  *
- * The desktop's font families; null where it names none.
+ * The desktop's font families; null where it names none. Not `interface`:
+ * Windows' headers define that word as a macro.
  */
 
 G_DECLARE_FINAL_TYPE(RoseShellDesktopFonts, rose_shell_desktop_fonts, ROSE_SHELL, DESKTOP_FONTS, GObject)
 
 /**
  * rose_shell_desktop_fonts_new:
- * interface: field in this object.
- * monospace: field in this object.
+ * interface_font: field in this object.
+ * monospace_font: field in this object.
  *
  * Creates a new #DesktopFonts object.
  *
  * Returns: a new #RoseShellDesktopFonts
  */
-RoseShellDesktopFonts* rose_shell_desktop_fonts_new(const gchar* interface, const gchar* monospace);
+RoseShellDesktopFonts* rose_shell_desktop_fonts_new(const gchar* interface_font, const gchar* monospace_font);
 
 /**
- * rose_shell_desktop_fonts_get_interface
+ * rose_shell_desktop_fonts_get_interface_font
  * @object: a #RoseShellDesktopFonts.
  *
- * Gets the value of the interface field of @object.
+ * Gets the value of the interfaceFont field of @object.
  *
  * Returns: the field value.
  */
-const gchar* rose_shell_desktop_fonts_get_interface(RoseShellDesktopFonts* object);
+const gchar* rose_shell_desktop_fonts_get_interface_font(RoseShellDesktopFonts* object);
 
 /**
- * rose_shell_desktop_fonts_get_monospace
+ * rose_shell_desktop_fonts_get_monospace_font
  * @object: a #RoseShellDesktopFonts.
  *
- * Gets the value of the monospace field of @object.
+ * Gets the value of the monospaceFont field of @object.
  *
  * Returns: the field value.
  */
-const gchar* rose_shell_desktop_fonts_get_monospace(RoseShellDesktopFonts* object);
+const gchar* rose_shell_desktop_fonts_get_monospace_font(RoseShellDesktopFonts* object);
 
 /**
  * rose_shell_desktop_fonts_equals:

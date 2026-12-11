@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Renders rosebase's icon layers (apps/rosebase/assets/icon/icon.svg) to
 # build/icon/rosebase-<size>.png, and what the app uses: its icon (apps/rosebase/assets/app_icon.png),
-# on its windows and in its header.
+# on its windows and in its header, and the icon of its Windows executable.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -15,4 +15,6 @@ for size in 512 256 128 64 48 32 24 16; do
   magick "$out/rosebase-1024.png" -filter Lanczos -resize "${size}x${size}" "$out/rosebase-$size.png"
 done
 cp "$out/rosebase-256.png" "$assets/app_icon.png"
-echo "written $out/rosebase-{1024,512,256,128,64,48,32,24,16}.png, $assets/app_icon.png"
+ico=apps/rosebase/windows/runner/resources/app_icon.ico
+magick "$out"/rosebase-{256,128,64,48,32,24,16}.png "$ico"
+echo "written $out/rosebase-{1024,512,256,128,64,48,32,24,16}.png, $assets/app_icon.png, $ico"

@@ -26,7 +26,7 @@ void main() {
   });
 
   test("the runner's defaults are the desktop's families", () async {
-    answer('defaults', DesktopFonts(interface: 'Inter'));
+    answer('defaults', DesktopFonts(interfaceFont: 'Inter'));
     final fonts = await SystemFonts.load();
     expect((fonts.interface, fonts.monospace), ('Inter', null));
   });
