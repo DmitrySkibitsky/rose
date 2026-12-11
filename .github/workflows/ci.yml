@@ -266,7 +266,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, check, linux, nix]
+    needs: [changes, check, linux, windows, nix]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

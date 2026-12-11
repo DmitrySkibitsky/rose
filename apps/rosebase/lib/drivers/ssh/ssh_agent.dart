@@ -172,10 +172,12 @@ final class _SocketChannel._(final Socket _socket) implements _Channel {
 /// A Windows named pipe, which opens, writes and reads like a file.
 final class _PipeChannel._(final RandomAccessFile _pipe) implements _Channel {
   static Future<_PipeChannel> connect(String path) async {
+    // Dart takes `\\.\` for a network path; `\\?\` it hands over as it is.
+    final file = File(path.replaceFirst(r'\\.\', r'\\?\'));
     try {
       // `write` alone opens for reading and writing without seeking to the
       // end, which a pipe cannot do.
-      return _PipeChannel._(await File(path).open(mode: .write));
+      return _PipeChannel._(await file.open(mode: .write));
     } on FileSystemException catch (e) {
       throw SqlException(
         'cannot reach the SSH agent: ${e.osError?.message ?? e.message}',
