@@ -22,8 +22,8 @@ final class const SshTarget({
   /// The host key trusted for the server, if any.
   final HostKey? knownKey,
 
-  /// The SSH agent's socket, for [SshAuth.agent]: `SSH_AUTH_SOCK` of the
-  /// app's environment.
+  /// Where the SSH agent listens, for [SshAuth.agent]
+  /// ([SshAgent.defaultPath]).
   final String? agentSocket,
 });
 
@@ -216,10 +216,14 @@ List<SSHKeyPair> _keyFile(String? path, String? passphrase) {
   }
 }
 
-/// [path] with a leading `~/` replaced by the home folder.
+/// [path] with a leading `~/` replaced by the home folder; on Windows `~\`
+/// as well.
 String expandHome(String path, {String? home}) {
-  if (path != '~' && !path.startsWith('~/')) return path;
-  final dir = home ?? Platform.environment['HOME'] ?? '';
+  final hasHome =
+      path.startsWith('~/') || (Platform.isWindows && path.startsWith(r'~\'));
+  if (path != '~' && !hasHome) return path;
+  final variable = Platform.isWindows ? 'USERPROFILE' : 'HOME';
+  final dir = home ?? Platform.environment[variable] ?? '';
   return path == '~' ? dir : p.join(dir, path.substring(2));
 }
 
