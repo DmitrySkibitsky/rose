@@ -216,17 +216,12 @@ jobs:
             build/screenshots/
           retention-days: 7
 
-  # A build for the platform the apps do not support yet, to see early what it will cost
-  # (docs/roadmap.md, 0.2): the runner is made for the run by `flutter create` and thrown away,
-  # the build is kept a week for a look and published nowhere, and a failure is a finding, not
-  # a reason to hold the pull request back (the job is not among CI result's).
-  trial:
-    name: Trial build (macos)
+  macos:
+    name: macOS build and tests
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     timeout-minutes: 40
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -237,17 +232,41 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - name: The platform's runner, for this run only
-        working-directory: apps/rosebase
-        run: flutter create --platforms=macos --org dev.rosebase --project-name rosebase .
       - name: Release build
         working-directory: apps/rosebase
         run: flutter build macos --release
-      - name: The build, for a look
+      - name: Disk image
+        run: tool/package-macos.sh rosebase
+      - name: The installed app keeps its window
+        timeout-minutes: 5
+        run: tool/package-macos-test.sh build/dist/*.dmg build/screenshots
+      # As on Windows: a system call that never returns must not take the log with it.
+      - name: Tests against the system
+        if: always()
+        timeout-minutes: 5
+        working-directory: apps/rosebase
+        env:
+          ROSEBASE_KEYRING: 1
+        run: flutter test --reporter expanded test/storage/secret_store_test.dart
+      - name: Tests
+        if: always()
+        timeout-minutes: 15
+        run: |
+          failed=0
+          for package in apps/* packages/*; do
+            [ -d "$package/test" ] || continue
+            echo "== $package"
+            (cd "$package" && flutter test) || failed=1
+          done
+          exit $failed
+      - name: The disk image and screenshots, for a look
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rosebase-macos-trial
-          path: apps/rosebase/build/macos/Build/Products/Release
+          name: rosebase-macos
+          path: |
+            build/dist/
+            build/screenshots/
           retention-days: 7
 
   # The flake's package lists the workspace's files by name, and its Flutter must be the one
@@ -275,7 +294,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, check, linux, windows, nix]
+    needs: [changes, check, linux, windows, macos, nix]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

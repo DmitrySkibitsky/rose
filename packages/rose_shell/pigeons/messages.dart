@@ -11,6 +11,7 @@ import 'package:pigeon/pigeon.dart';
     cppHeaderOut: 'windows/messages.g.h',
     cppSourceOut: 'windows/messages.g.cpp',
     cppOptions: CppOptions(namespace: 'rose_shell'),
+    swiftOut: 'macos/rose_shell/Sources/rose_shell/messages.g.swift',
     dartPackageName: 'rose_shell',
   ),
 )
