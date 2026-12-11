@@ -9,6 +9,11 @@ String _describe(MarkdownBlock block) => switch (block) {
 };
 
 void main() {
+  test('Windows line endings read the same', () {
+    final blocks = parseMarkdown('# Title\r\n\r\nText\r\n- item\r\n');
+    expect(blocks.map(_describe), ['h1 Title', 'p Text', '- item']);
+  });
+
   test('headings, paragraphs and bullets, lines joined', () {
     final blocks = parseMarkdown('''
 # Title

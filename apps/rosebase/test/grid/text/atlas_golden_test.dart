@@ -1,8 +1,12 @@
 // Goldens of the grid's text as the glyph atlas draws it. Widget tests draw
-// every font with the test font, so they hold on any machine; a change meant
-// to alter the text is checked in the grid lab with real fonts
+// every font with the test font, so they hold on any Linux machine; other
+// platforms smooth the glyphs' edges differently. A change meant to alter
+// the text is checked in the grid lab with real fonts
 // (docs/development.md#grid-lab-and-benchmark), then the goldens updated
 // with --update-goldens.
+@TestOn('linux')
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/core/synthetic_table.dart';

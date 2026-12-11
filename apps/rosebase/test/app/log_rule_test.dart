@@ -2,6 +2,11 @@
 // so that nothing a user typed or a database returned reaches the log
 // (docs/architecture/007-diagnostics.md#privacy). The rule holds for the
 // whole repository, so the test reads the sources of every app and package.
+//
+// The sources are the same on every platform; the test names them by POSIX paths.
+@TestOn('!windows')
+library;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

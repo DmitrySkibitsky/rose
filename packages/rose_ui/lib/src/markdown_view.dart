@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +43,7 @@ List<MarkdownBlock> parseMarkdown(String source) {
 
   final heading = RegExp(r'^(#{1,3}) (.*)$');
   final unsupported = RegExp(r'^(```|~~~|>|\||[*+] |\d+[.)] |#{4,} |\s)');
-  for (final (index, line) in source.split('\n').indexed) {
+  for (final (index, line) in const LineSplitter().convert(source).indexed) {
     if (line.trim().isEmpty) {
       close();
     } else if (heading.firstMatch(line) case final h?) {

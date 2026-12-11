@@ -1,6 +1,11 @@
 // Every scroll view takes a GlidingScrollController, or the wheel jumps
 // (docs/architecture/004-interface.md#scrolling). The rule holds for the
 // whole repository, so the test reads the sources of every app and package.
+//
+// The sources are the same on every platform; the test names them by POSIX paths.
+@TestOn('!windows')
+library;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
