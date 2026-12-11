@@ -48,6 +48,18 @@ void main() {
       expect(container.read(workspaceProvider).activeId, tabs.last.id);
     });
 
+    testDesktop('a database handed over by the Flatpak portal is refused', (
+      tester,
+    ) async {
+      final container = await pumpApp(
+        tester,
+        database: '/run/user/1000/doc/ba967daa/shop.sqlite',
+      );
+      expect(container.read(workspaceProvider).tabs, isEmpty);
+      expect(container.read(profilesProvider), isEmpty);
+      expect(find.textContaining('flatpak override'), findsOneWidget);
+    });
+
     testDesktop('Alt+arrows switch tabs and Ctrl+F4 closes one', (
       tester,
     ) async {

@@ -2,28 +2,36 @@
 # Starts the packages tool/package.sh made on clean distributions, in Docker: each must install
 # with the dependencies it names and show its window (docs/development.md#linux-packages).
 #
-#   tool/package-test.sh <app> <out>    tests <out>.deb and <out>.AppImage
+#   tool/package-test.sh <app> <out>    tests <out>.deb, <out>.AppImage and <out>.flatpak
 set -euo pipefail
 
 # The oldest distributions the packages promise to run on, and a current one.
 readonly IMAGES=(debian:12 ubuntu:22.04 ubuntu:24.04)
+# A Flatpak brings its own system: one distribution is enough.
+readonly FLATPAK_IMAGE=ubuntu:24.04
 
 if [[ ${1:-} != --inside ]]; then
   [[ $# -eq 2 ]] || { echo "usage: tool/package-test.sh <app> <out>" >&2; exit 2; }
   out=$(realpath "$2.deb")
-  for image in "${IMAGES[@]}"; do
-    echo "== $image"
-    docker run --rm \
+  # run_in <image> <system | flatpak> [docker option]...
+  run_in() {
+    echo "== $1"
+    docker run --rm "${@:3}" \
       -v "$(realpath "$0"):/package-test.sh:ro" \
       -v "$(dirname "$out"):/packages:ro" \
-      "$image" /package-test.sh --inside "$1" "/packages/$(basename "$out" .deb)"
-  done
+      "$1" /package-test.sh --inside "$app" "/packages/$(basename "$out" .deb)" "$2"
+  }
+  app=$1
+  for image in "${IMAGES[@]}"; do run_in "$image" system; done
+  # Flatpak makes a sandbox of its own, which a plain container may not.
+  run_in "$FLATPAK_IMAGE" flatpak --privileged
   exit
 fi
 
 # Inside the container, as root.
 app=$2
 packages=$3
+kind=$4
 
 # Only a window already shown counts: the runner shows it with the first frame.
 window_is_shown() {
@@ -58,18 +66,36 @@ shows_window() {
   return 1
 }
 
+# A virtual screen for the windows.
+start_screen() {
+  apt-get install -y -qq --no-install-recommends xvfb xdotool dbus >/dev/null 2>&1
+  Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
+  export DISPLAY=:99
+  until xdotool getdisplaygeometry >/dev/null 2>&1; do sleep 0.1; done
+}
+
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
+
+if [[ $kind == flatpak ]]; then
+  apt-get install -y -qq --no-install-recommends flatpak ca-certificates >/dev/null 2>&1
+  start_screen
+  # Flatpak asks the system bus about the installation.
+  mkdir -p /run/dbus
+  dbus-daemon --system --fork
+  # The bundle names Flathub itself; it brings the runtime.
+  flatpak install -y --noninteractive "$packages.flatpak" >/tmp/install.log 2>&1 ||
+    { cat /tmp/install.log >&2; exit 1; }
+  shows_window Flatpak dbus-run-session -- flatpak run "dev.$app.$app"
+  exit
+fi
+
 # The package first and alone: the tools below must not bring what it fails to name.
 apt-get install -y -qq --no-install-recommends "$packages.deb" >/dev/null 2>&1
 if ldd "/usr/lib/$app/$app" "/usr/lib/$app/lib/libflutter_linux_gtk.so" | grep 'not found'; then
   exit 1
 fi
-apt-get install -y -qq --no-install-recommends xvfb xdotool dbus >/dev/null 2>&1
-
-Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
-export DISPLAY=:99
-until xdotool getdisplaygeometry >/dev/null 2>&1; do sleep 0.1; done
+start_screen
 
 shows_window deb dbus-run-session -- "$app"
 apt-get remove -y -qq "$app" >/dev/null 2>&1

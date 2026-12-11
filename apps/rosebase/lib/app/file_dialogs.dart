@@ -3,6 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/ssh/ssh_tunnel.dart' show expandHome;
 
+/// Whether [path] is a single file that a sandbox's portal handed over. The
+/// files beside it are out of reach there, SQLite's journal among them: a
+/// database in WAL mode does not open, and one written to would lose its
+/// journal in a crash.
+bool isPortalDocument(String path) =>
+    RegExp(r'^/run/(user/\d+|flatpak)/doc/').hasMatch(path);
+
 /// Asks where to save a file; null when the user cancels.
 typedef SaveFileChooser = Future<String?> Function({
   required String suggestedName,

@@ -72,6 +72,7 @@
   "closeTabTooltip": "閉じる",
   "fileTypeAll": "すべてのファイル",
   "fileTypeSqlite": "SQLite データベース",
+  "flatpakFolderNotAllowed": "SQLite にはこのファイルのフォルダーが必要ですが、Flatpak により Rosebase はそれを開けません。ターミナルでフォルダーを許可し、Rosebase を再起動してください: flatpak override --user --filesystem=<フォルダー> dev.rosebase.rosebase",
   "cancel": "キャンセル",
   "close": "閉じる",
   "copy": "コピー",

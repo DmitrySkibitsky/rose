@@ -12,6 +12,7 @@ import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
 import '../state/workspace.dart';
+import 'file_dialogs.dart';
 import 'global_search.dart';
 import 'pane_toggle.dart';
 import 'workspace_tabs.dart';
@@ -146,6 +147,15 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
         .read(profilesProvider)
         .where((p) => p.id == source || p.name == source)
         .firstOrNull;
+    if (saved == null && isPortalDocument(source)) {
+      showAlert(
+        ScaffoldMessenger.of(context),
+        .error,
+        context.l10n.flatpakFolderNotAllowed,
+        duration: const Duration(seconds: 20),
+      );
+      return;
+    }
     final profile = saved ?? profiles.addSqliteFile(source);
     if (saved != null) profiles.markUsed(saved.id);
     final workspace = ref.read(workspaceProvider.notifier);

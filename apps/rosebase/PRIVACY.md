@@ -7,7 +7,8 @@ computer, and it connects only to the databases you set up.
 ## What is stored on your computer
 
 **The app's database**, `rosebase.sqlite` in the app's data directory
-(`~/.local/share/dev.rosebase.rosebase/` on Linux):
+(`~/.local/share/dev.rosebase.rosebase/` on Linux; a Flatpak keeps it, and the log, under
+`~/.var/app/dev.rosebase.rosebase/`):
 
 - your data sources: name, driver, file path, host, port, database, user name, SSL mode,
   search path, whether it is read-only, its colour and the schemas you chose to show; for one reached through an SSH tunnel, the SSH

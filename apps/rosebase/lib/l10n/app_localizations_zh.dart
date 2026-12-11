@@ -241,6 +241,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileTypeSqlite => 'SQLite 数据库';
 
   @override
+  String get flatpakFolderNotAllowed =>
+      'SQLite 需要访问此文件所在的文件夹，但 Flatpak 不允许 Rosebase 打开它。请在终端中允许该文件夹，然后重新启动 Rosebase：flatpak override --user --filesystem=<文件夹> dev.rosebase.rosebase';
+
+  @override
   String get cancel => '取消';
 
   @override
