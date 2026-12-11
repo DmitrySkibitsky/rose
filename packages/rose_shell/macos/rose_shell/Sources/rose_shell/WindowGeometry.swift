@@ -85,6 +85,9 @@ final class WindowGeometry: WindowApi {
       state.width = Int64(window.frame.width)
       state.height = Int64(window.frame.height)
     }
-    events.changed(state: state) { _ in }
+    // No answer is waited for: an app that is closing may give none.
+    let events = events
+    let reported = state
+    Task { @MainActor in try? await events.changed(state: reported) }
   }
 }
