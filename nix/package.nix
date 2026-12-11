@@ -4,8 +4,6 @@
   lib,
   flutter,
   sqlite,
-  makeDesktopItem,
-  copyDesktopItems,
 }:
 
 let
@@ -78,27 +76,10 @@ flutter.buildFlutterApplication {
     --prefix LD_LIBRARY_PATH : ${lib.getLib sqlite}/lib
   '';
 
-  nativeBuildInputs = [ copyDesktopItems ];
-
-  desktopItems = [
-    (makeDesktopItem {
-      name = appId;
-      desktopName = "Rosebase";
-      genericName = "Database client";
-      comment = "Fast desktop database client";
-      exec = "rosebase %f";
-      icon = appId;
-      startupWMClass = appId;
-      categories = [
-        "Development"
-        "Database"
-      ];
-    })
-  ];
-
   # Back at the root at the end: the install hooks that follow save the workspace's
   # package_config.json.
   postInstall = ''
+    install -Dm644 linux/packaging/${appId}.desktop -t $out/share/applications
     install -Dm644 assets/app_icon.png $out/share/icons/hicolor/256x256/apps/${appId}.png
     cd ../..
   '';

@@ -58,6 +58,8 @@ without git (`make run APP=rosegit`).
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 | `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
 | `make dist`         | release build of `APP` packed into `build/dist/<app>-<version>-linux-x64.tar.gz` with its SHA-256 |
+| `make packages`     | that release build packed as a deb and an AppImage ([Linux packages](#linux-packages)) |
+| `make package-test` | installs and starts those packages on clean distributions, in Docker |
 | `make release APP=<app> VERSION=<v>` | cuts a release of the app: see [Releases](#releases) |
 
 The demo databases also suit manual checks: add a source from the + in the database tree with
@@ -299,11 +301,36 @@ The tag starts `.github/workflows/release.yml`:
 
 | Job       | Steps |
 |-----------|-------|
-| `build`   | the tag is `<app>-v` + the version in `apps/<app>/pubspec.yaml`, the app's `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist APP=<app>` |
-| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive and its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+| `build`   | the tag is `<app>-v` + the version in `apps/<app>/pubspec.yaml`, the app's `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist packages package-test APP=<app>` |
+| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb and the AppImage, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
+
+## Linux packages
+
+`tool/package.sh` packs the bundle of `make dist` as a deb and an AppImage, beside the archive.
+Both start on glibc 2.34 and GLib 2.72 or newer: Debian 12, Ubuntu 22.04 and later.
+
+- **GLib.** The app is built on a newer GLib than it must start on, and the newer headers call
+  functions the older library lacks. `GLIB_VERSION_MAX_ALLOWED` in `apps/<app>/linux/CMakeLists.txt`
+  keeps the runner and the plugins to the API of 2.72.
+- **What is bundled.** Only what the archive has. GTK 3 and the graphics drivers are the system's:
+  the deb depends on them, an AppImage expects them.
+- **What the app brings.** `apps/<app>/linux/packaging/` holds the deb's `control` and the desktop
+  entry, which the Nix package installs too. An app needs them before its first release; rosegit
+  has none yet.
+- **The AppImage** is the runtime of AppImage/type2-runtime, pinned by its SHA-256 in the script,
+  followed by a SquashFS image. It mounts itself with the system's `fusermount`; without one,
+  `APPIMAGE_EXTRACT_AND_RUN=1` unpacks it for the run.
+
+A bundle built on NixOS is linked against `/nix/store`, and the script refuses it: pack on Ubuntu
+or Debian, or in a container of one. The tools are `dpkg-deb`, `mksquashfs` (`squashfs-tools`),
+`readelf` and `curl`.
+
+`tool/package-test.sh` installs the deb on clean Debian and Ubuntu images with only the
+dependencies it names, and waits for the window of each package on a virtual screen. CI runs it on
+every pull request that changes code, a release before it is published.
 
 ## Nix package
 
@@ -365,7 +392,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 |-----------|-------|
 | `changes` | decides whether the change is documentation only, and whether it touches what the Nix package is built from |
 | `check`   | `make format-check`, `make analyze`, `make l10n-check`, `make test COVERAGE=1`; uploads each package's `coverage/lcov.info` |
-| `linux`   | `make dist` of every app under `apps/`: their release builds |
+| `linux`   | `make dist` of every app under `apps/`: their release builds; `make packages package-test` of rosebase |
 | `nix`     | only when the flake, `nix/`, a pubspec or a `linux/` directory changes: checks that the flake's Flutter is `FLUTTER_VERSION`, then `nix build` |
 | `trial`   | release builds of rosebase for macOS and Windows, on their runners: the platform's runner is made for the run with `flutter create`; the build is kept a week as an artifact, published nowhere. It shows early what the platforms cost (the password store, the shell's plugin and the keymap's defaults are still Linux's) and holds nothing back: it may fail, and **CI result** does not wait for it |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |

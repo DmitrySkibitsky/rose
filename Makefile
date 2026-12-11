@@ -12,7 +12,7 @@ APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' $(APP_DIR)/pubsp
 DIST_NAME = $(APP)-$(APP_VERSION)-linux-x64
 DEMO_DB := $(CURDIR)/build/demo.sqlite
 
-.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo ssh-start ssh-stop icon icon-leopard release dist sync-alpha
+.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo ssh-start ssh-stop icon icon-leopard release dist packages package-test sync-alpha
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -56,6 +56,12 @@ dist: ## Release build packed into build/dist/<app>-<version>-linux-x64.tar.gz, 
 	rm -rf build/dist && mkdir -p build/dist
 	tar -C $(APP_DIR)/build/linux/x64/release --transform 's,^bundle,$(DIST_NAME),' -czf build/dist/$(DIST_NAME).tar.gz bundle
 	cd build/dist && sha256sum $(DIST_NAME).tar.gz > $(DIST_NAME).tar.gz.sha256
+
+packages: ## Pack the bundle `make dist` built as a deb and an AppImage in build/dist (on Ubuntu or Debian)
+	tool/package.sh "$(APP)" "$(APP_VERSION)" $(APP_DIR)/build/linux/x64/release/bundle build/dist/$(DIST_NAME)
+
+package-test: ## Install and start the packages from build/dist on clean distributions, in Docker
+	tool/package-test.sh "$(APP)" build/dist/$(DIST_NAME)
 
 run: ## Run the app in profile mode (APP=rosebase)
 	cd $(APP_DIR) && flutter run --profile -d linux

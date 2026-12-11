@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Rosebase
+GenericName=Database client
+Comment=Fast desktop database client
+Exec=rosebase %f
+Icon=dev.rosebase.rosebase
+StartupWMClass=dev.rosebase.rosebase
+Terminal=false
+Categories=Development;Database;
