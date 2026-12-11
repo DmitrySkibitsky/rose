@@ -171,16 +171,17 @@ class WindowState {
   }
 }
 
-/// The desktop's font families; null where it names none.
+/// The desktop's font families; null where it names none. Not `interface`:
+/// Windows' headers define that word as a macro.
 class DesktopFonts {
-  DesktopFonts({this.interface, this.monospace});
+  DesktopFonts({this.interfaceFont, this.monospaceFont});
 
-  String? interface;
+  String? interfaceFont;
 
-  String? monospace;
+  String? monospaceFont;
 
   List<Object?> _toList() {
-    return <Object?>[interface, monospace];
+    return <Object?>[interfaceFont, monospaceFont];
   }
 
   Object encode() {
@@ -190,8 +191,8 @@ class DesktopFonts {
   static DesktopFonts decode(Object result) {
     result as List<Object?>;
     return DesktopFonts(
-      interface: result[0] as String?,
-      monospace: result[1] as String?,
+      interfaceFont: result[0] as String?,
+      monospaceFont: result[1] as String?,
     );
   }
 
@@ -204,8 +205,8 @@ class DesktopFonts {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(interface, other.interface) &&
-        _deepEquals(monospace, other.monospace);
+    return _deepEquals(interfaceFont, other.interfaceFont) &&
+        _deepEquals(monospaceFont, other.monospaceFont);
   }
 
   @override
@@ -214,7 +215,7 @@ class DesktopFonts {
 
   @override
   String toString() {
-    return 'DesktopFonts(interface: $interface, monospace: $monospace)';
+    return 'DesktopFonts(interfaceFont: $interfaceFont, monospaceFont: $monospaceFont)';
   }
 }
 

@@ -8,6 +8,9 @@ import 'package:pigeon/pigeon.dart';
     gobjectHeaderOut: 'linux/messages.g.h',
     gobjectSourceOut: 'linux/messages.g.cc',
     gobjectOptions: GObjectOptions(module: 'RoseShell'),
+    cppHeaderOut: 'windows/messages.g.h',
+    cppSourceOut: 'windows/messages.g.cpp',
+    cppOptions: CppOptions(namespace: 'rose_shell'),
     dartPackageName: 'rose_shell',
   ),
 )
@@ -21,10 +24,11 @@ class WindowState {
   bool? maximized;
 }
 
-/// The desktop's font families; null where it names none.
+/// The desktop's font families; null where it names none. Not `interface`:
+/// Windows' headers define that word as a macro.
 class DesktopFonts {
-  String? interface;
-  String? monospace;
+  String? interfaceFont;
+  String? monospaceFont;
 }
 
 class FontFamilyInfo {

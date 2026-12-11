@@ -525,16 +525,16 @@ gchar* rose_shell_window_state_to_string(RoseShellWindowState* self) {
 struct _RoseShellDesktopFonts {
   GObject parent_instance;
 
-  gchar* interface;
-  gchar* monospace;
+  gchar* interface_font;
+  gchar* monospace_font;
 };
 
 G_DEFINE_TYPE(RoseShellDesktopFonts, rose_shell_desktop_fonts, G_TYPE_OBJECT)
 
 static void rose_shell_desktop_fonts_dispose(GObject* object) {
   RoseShellDesktopFonts* self = ROSE_SHELL_DESKTOP_FONTS(object);
-  g_clear_pointer(&self->interface, g_free);
-  g_clear_pointer(&self->monospace, g_free);
+  g_clear_pointer(&self->interface_font, g_free);
+  g_clear_pointer(&self->monospace_font, g_free);
   G_OBJECT_CLASS(rose_shell_desktop_fonts_parent_class)->dispose(object);
 }
 
@@ -545,52 +545,52 @@ static void rose_shell_desktop_fonts_class_init(RoseShellDesktopFontsClass* klas
   G_OBJECT_CLASS(klass)->dispose = rose_shell_desktop_fonts_dispose;
 }
 
-RoseShellDesktopFonts* rose_shell_desktop_fonts_new(const gchar* interface, const gchar* monospace) {
+RoseShellDesktopFonts* rose_shell_desktop_fonts_new(const gchar* interface_font, const gchar* monospace_font) {
   RoseShellDesktopFonts* self = ROSE_SHELL_DESKTOP_FONTS(g_object_new(rose_shell_desktop_fonts_get_type(), nullptr));
-  if (interface != nullptr) {
-    self->interface = g_strdup(interface);
+  if (interface_font != nullptr) {
+    self->interface_font = g_strdup(interface_font);
   }
   else {
-    self->interface = nullptr;
+    self->interface_font = nullptr;
   }
-  if (monospace != nullptr) {
-    self->monospace = g_strdup(monospace);
+  if (monospace_font != nullptr) {
+    self->monospace_font = g_strdup(monospace_font);
   }
   else {
-    self->monospace = nullptr;
+    self->monospace_font = nullptr;
   }
   return self;
 }
 
-const gchar* rose_shell_desktop_fonts_get_interface(RoseShellDesktopFonts* self) {
+const gchar* rose_shell_desktop_fonts_get_interface_font(RoseShellDesktopFonts* self) {
   g_return_val_if_fail(ROSE_SHELL_IS_DESKTOP_FONTS(self), nullptr);
-  return self->interface;
+  return self->interface_font;
 }
 
-const gchar* rose_shell_desktop_fonts_get_monospace(RoseShellDesktopFonts* self) {
+const gchar* rose_shell_desktop_fonts_get_monospace_font(RoseShellDesktopFonts* self) {
   g_return_val_if_fail(ROSE_SHELL_IS_DESKTOP_FONTS(self), nullptr);
-  return self->monospace;
+  return self->monospace_font;
 }
 
 static FlValue* rose_shell_desktop_fonts_to_list(RoseShellDesktopFonts* self) {
   FlValue* values = fl_value_new_list();
-  fl_value_append_take(values, self->interface != nullptr ? fl_value_new_string(self->interface) : fl_value_new_null());
-  fl_value_append_take(values, self->monospace != nullptr ? fl_value_new_string(self->monospace) : fl_value_new_null());
+  fl_value_append_take(values, self->interface_font != nullptr ? fl_value_new_string(self->interface_font) : fl_value_new_null());
+  fl_value_append_take(values, self->monospace_font != nullptr ? fl_value_new_string(self->monospace_font) : fl_value_new_null());
   return values;
 }
 
 static RoseShellDesktopFonts* rose_shell_desktop_fonts_new_from_list(FlValue* values) {
   FlValue* value0 = fl_value_get_list_value(values, 0);
-  const gchar* interface = nullptr;
+  const gchar* interface_font = nullptr;
   if (fl_value_get_type(value0) != FL_VALUE_TYPE_NULL) {
-    interface = fl_value_get_string(value0);
+    interface_font = fl_value_get_string(value0);
   }
   FlValue* value1 = fl_value_get_list_value(values, 1);
-  const gchar* monospace = nullptr;
+  const gchar* monospace_font = nullptr;
   if (fl_value_get_type(value1) != FL_VALUE_TYPE_NULL) {
-    monospace = fl_value_get_string(value1);
+    monospace_font = fl_value_get_string(value1);
   }
-  return rose_shell_desktop_fonts_new(interface, monospace);
+  return rose_shell_desktop_fonts_new(interface_font, monospace_font);
 }
 
 gboolean rose_shell_desktop_fonts_equals(RoseShellDesktopFonts* a, RoseShellDesktopFonts* b) {
@@ -600,10 +600,10 @@ gboolean rose_shell_desktop_fonts_equals(RoseShellDesktopFonts* a, RoseShellDesk
   if (a == nullptr || b == nullptr) {
     return FALSE;
   }
-  if (g_strcmp0(a->interface, b->interface) != 0) {
+  if (g_strcmp0(a->interface_font, b->interface_font) != 0) {
     return FALSE;
   }
-  if (g_strcmp0(a->monospace, b->monospace) != 0) {
+  if (g_strcmp0(a->monospace_font, b->monospace_font) != 0) {
     return FALSE;
   }
   return TRUE;
@@ -612,24 +612,24 @@ gboolean rose_shell_desktop_fonts_equals(RoseShellDesktopFonts* a, RoseShellDesk
 guint rose_shell_desktop_fonts_hash(RoseShellDesktopFonts* self) {
   g_return_val_if_fail(ROSE_SHELL_IS_DESKTOP_FONTS(self), 0);
   guint result = 0;
-  result = result * 31 + (self->interface != nullptr ? g_str_hash(self->interface) : 0);
-  result = result * 31 + (self->monospace != nullptr ? g_str_hash(self->monospace) : 0);
+  result = result * 31 + (self->interface_font != nullptr ? g_str_hash(self->interface_font) : 0);
+  result = result * 31 + (self->monospace_font != nullptr ? g_str_hash(self->monospace_font) : 0);
   return result;
 }
 
 gchar* rose_shell_desktop_fonts_to_string(RoseShellDesktopFonts* self) {
   g_return_val_if_fail(ROSE_SHELL_IS_DESKTOP_FONTS(self), NULL);
   GString* str = g_string_new("DesktopFonts(");
-  g_string_append(str, "interface: ");
-  if (self->interface != nullptr) {
-    g_string_append_printf(str, "\"%s\"", self->interface);
+  g_string_append(str, "interface_font: ");
+  if (self->interface_font != nullptr) {
+    g_string_append_printf(str, "\"%s\"", self->interface_font);
   }
   else {
     g_string_append(str, "null");
   }
-  g_string_append(str, ", monospace: ");
-  if (self->monospace != nullptr) {
-    g_string_append_printf(str, "\"%s\"", self->monospace);
+  g_string_append(str, ", monospace_font: ");
+  if (self->monospace_font != nullptr) {
+    g_string_append_printf(str, "\"%s\"", self->monospace_font);
   }
   else {
     g_string_append(str, "null");
