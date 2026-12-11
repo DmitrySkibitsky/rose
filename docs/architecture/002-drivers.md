@@ -141,7 +141,7 @@ the connection as lost.
 
 - **Signing in**: a password (also asked through keyboard-interactive, which PAM uses), a key
   file with or without a passphrase, or the keys of the user's SSH agent (`SSH_AUTH_SOCK`,
-  `SshAgent`), which signs without the app seeing the key. The password and the passphrase are
+  on Windows the named pipe of OpenSSH's service; `SshAgent`), which signs without the app seeing the key. The password and the passphrase are
   in the keyring under `ConnectionProfile.sshSecretKey`, beside the database's password.
 - **Host keys**: trusted on first use, as `ssh` does, but in the app's database
   (`ssh_host_keys`: host, port, key type and SHA-256 fingerprint), not in `~/.ssh/known_hosts`.
@@ -171,5 +171,6 @@ the connection as lost.
   Secret Service API over D-Bus itself (`package:dbus`, `lib/storage/secret_store.dart`), which
   gnome-keyring and KWallet both provide. `flutter_secure_storage` was the first choice; it
   needs libsecret as a native library at build and run time, which the Flutter toolchain in
-  nixpkgs does not provide, while the D-Bus protocol needs nothing native. Windows and macOS
-  will need their own `SecretStore`.
+  nixpkgs does not provide, while the D-Bus protocol needs nothing native. On Windows
+  the Credential Manager keeps them (`credential_manager_store.dart`, through `package:win32`).
+  macOS will need its own `SecretStore`.
