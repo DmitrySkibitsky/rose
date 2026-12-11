@@ -302,8 +302,9 @@ The tag starts `.github/workflows/release.yml`:
 | Job       | Steps |
 |-----------|-------|
 | `build`   | the tag is `<app>-v` + the version in `apps/<app>/pubspec.yaml`, the app's `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist packages package-test APP=<app>` |
-| `windows` | for an app with `windows/packaging/`: the release build, its installer and the check of the installed app's window |
-| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb, the AppImage, the Flatpak and the Windows installer, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+| `windows` | for an app with `windows/`: the release build, its installer and the check of the installed app's window |
+| `macos`   | for an app with `macos/`: the same with its disk image |
+| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb, the AppImage, the Flatpak, the Windows installer and the macOS disk image, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
@@ -377,7 +378,7 @@ publishes it. It is not signed, so Windows may warn of an unknown publisher. The
 ## macOS
 
 The runner is `apps/rosebase/macos/`, the shell's side a Swift package in
-`packages/rose_shell/macos/`. CI builds and tests it on every pull request.
+`packages/rose_shell/macos/`. CI builds and tests it on every pull request, a release publishes it.
 
 - **Build** on a Mac with Xcode: `flutter build macos` in `apps/rosebase`, then
   `tool/package-macos.sh rosebase`. The app runs on Apple silicon and Intel.

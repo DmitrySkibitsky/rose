@@ -73,8 +73,7 @@ app reaches new platforms, where most unknown errors are. The versions are the p
   sandbox needs the keyring, the SSH agent and files picked by the user to work.
 - **macOS and Windows**: installers, signed on Windows. The macOS build is neither signed with a
   Developer ID nor notarized, which takes a paid Apple account: the download page says how to
-  allow the first start in System Settings. To be written for macOS: the password store, the
-  shell's plugin (window geometry, the desktop's fonts), and the keymap's defaults with Command.
+  allow the first start in System Settings.
 - CI builds and tests every platform, and a release publishes every package.
 
 ### 0.6: updates, settings backup and transfer

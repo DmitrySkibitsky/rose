@@ -26,6 +26,7 @@ jobs:
       app: ${{ steps.version.outputs.app }}
       version: ${{ steps.version.outputs.version }}
       windows: ${{ steps.version.outputs.windows }}
+      macos: ${{ steps.version.outputs.macos }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,9 +40,11 @@ jobs:
             { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
           echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          # Not every app has a Windows installer.
-          [[ -d apps/$app/windows/packaging ]] && windows=true || windows=false
+          # Not every app runs on Windows and macOS.
+          [[ -d apps/$app/windows ]] && windows=true || windows=false
+          [[ -d apps/$app/macos ]] && macos=true || macos=false
           echo "windows=$windows" >> "$GITHUB_OUTPUT"
+          echo "macos=$macos" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
@@ -105,13 +108,45 @@ jobs:
           path: build/dist/
           if-no-files-found: error
 
+  macos:
+    name: macOS disk image
+    needs: build
+    if: needs.build.outputs.macos == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      APP: ${{ needs.build.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: cd "apps/$APP" && flutter build macos --release
+      - name: Disk image
+        run: tool/package-macos.sh "$APP"
+      - name: The installed app keeps its window
+        timeout-minutes: 5
+        run: tool/package-macos-test.sh build/dist/*.dmg build/screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-macos
+          path: build/dist/
+          if-no-files-found: error
+
   publish:
     name: Publish the GitHub release
-    needs: [build, windows]
-    # An app without a Windows installer skips that job; a failed one publishes nothing.
+    needs: [build, windows, macos]
+    # An app that does not run on Windows or macOS skips their jobs; a failed one publishes
+    # nothing.
     if: >-
       !cancelled() && needs.build.result == 'success' &&
-      (needs.windows.result == 'success' || needs.windows.result == 'skipped')
+      (needs.windows.result == 'success' || needs.windows.result == 'skipped') &&
+      (needs.macos.result == 'success' || needs.macos.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -129,12 +164,14 @@ jobs:
           APP: ${{ needs.build.outputs.app }}
           VERSION: ${{ needs.build.outputs.version }}
           WINDOWS: ${{ needs.build.outputs.windows }}
+          MACOS: ${{ needs.build.outputs.macos }}
         run: |
           prerelease=()
           [[ $VERSION == *-* ]] && prerelease=(--prerelease --latest=false)
           # A package that is missing fails the release.
           installers=()
-          [[ $WINDOWS == true ]] && installers=(dist/*.exe)
+          [[ $WINDOWS == true ]] && installers+=(dist/*.exe)
+          [[ $MACOS == true ]] && installers+=(dist/*.dmg)
           gh release create "$GITHUB_REF_NAME" \
             --title "${APP^} $VERSION" \
             --notes-file dist/notes.md \
