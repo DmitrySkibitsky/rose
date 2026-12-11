@@ -31,7 +31,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   intl: any
-  material_ui: ^1.11.1
+  material_ui: ^1.13.0
   path: ^1.9.1
   path_provider: ^2.1.6
   postgres: ^3.7.0
@@ -40,7 +40,7 @@ dependencies:
   rose_log: any
   rose_shell: any
   rose_ui: any
-  sqlite3: ^3.9.2
+  sqlite3: ^3.9.3
 
 
 dev_dependencies:
