@@ -434,7 +434,7 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 | `check`   | `make format-check`, `make analyze`, `make l10n-check`, `make test COVERAGE=1`; uploads each package's `coverage/lcov.info` |
 | `linux`   | `make dist` of every app under `apps/`: their release builds; `make packages package-test` of rosebase |
 | `nix`     | only when the flake, `nix/`, a pubspec or a `linux/` directory changes: checks that the flake's Flutter is `FLUTTER_VERSION`, then `nix build` |
-| `windows` | the release build, its installer (`tool/package-windows.ps1`), the installed app's window (`tool/package-windows-test.ps1`), and every package's tests, with the Credential Manager and OpenSSH's agent; keeps the installer and screenshots a week. **CI result** does not wait for it yet |
+| `windows` | the release build, its installer (`tool/package-windows.ps1`), the installed app's window (`tool/package-windows-test.ps1`), and every package's tests, with the Credential Manager and OpenSSH's agent; keeps the installer and screenshots a week |
 | `trial`   | a release build of rosebase for macOS: the platform's runner is made for the run with `flutter create`; the build is kept a week as an artifact, published nowhere. It shows early what the platform costs (the password store, the shell's plugin and the keymap's defaults are missing) and holds nothing back: it may fail, and **CI result** does not wait for it |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 

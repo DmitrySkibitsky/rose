@@ -2,6 +2,11 @@
 // them (CONTRIBUTING.md#ground-rules, docs/architecture/006-app-family.md):
 // the rules are checked on the sources, so that a new import breaks a test
 // instead of slipping through review.
+//
+// The sources are the same on every platform; the test names them by POSIX paths.
+@TestOn('!windows')
+library;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
