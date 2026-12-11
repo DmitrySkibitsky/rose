@@ -16,74 +16,37 @@ const _signResponse = 14;
 /// Asks for an RSA signature with SHA-256 rather than SHA-1 (RFC 8332).
 const _rsaSha2_256 = 2;
 
+/// Where OpenSSH for Windows' agent listens.
+const _windowsPipe = r'\\.\pipe\openssh-ssh-agent';
+
 /// A connection to the user's SSH agent, which signs with keys this app
 /// never sees. Requests go one at a time, as the protocol requires.
-final class SshAgent._(final Socket _socket) {
-  final _buffer = BytesBuilder();
-  final _replies = <Completer<Uint8List>>[];
+final class SshAgent._(final _Channel _channel) {
   Future<void> _last = Future.value();
 
-  /// Connects to the agent listening at [path], `SSH_AUTH_SOCK`.
+  /// Where the user's agent listens: `SSH_AUTH_SOCK`, or on Windows, where
+  /// it is seldom set, OpenSSH's named pipe. Null when neither names one.
+  static String? defaultPath() =>
+      Platform.environment['SSH_AUTH_SOCK'] ??
+      (Platform.isWindows ? _windowsPipe : null);
+
+  /// Connects to the agent listening at [path], a Unix socket or a Windows
+  /// named pipe.
   static Future<SshAgent> connect(String? path) async {
     if (path == null || path.isEmpty) {
       throw const SqlException(
         'no SSH agent is running: SSH_AUTH_SOCK is not set',
       );
     }
-    final Socket socket;
-    try {
-      socket = await Socket.connect(
-        InternetAddress(path, type: .unix),
-        0,
-        timeout: const Duration(seconds: 5),
-      );
-    } on SocketException catch (e) {
-      throw SqlException('cannot reach the SSH agent: ${e.message}');
-    }
-    return SshAgent._(socket).._listen();
-  }
-
-  void _listen() {
-    _socket.listen(
-      (data) {
-        _buffer.add(data);
-        _deliver();
-      },
-      onError: (Object _) => _failAll(),
-      onDone: _failAll,
+    return SshAgent._(
+      path.startsWith(r'\\.\pipe\')
+          ? await _PipeChannel.connect(path)
+          : await _SocketChannel.connect(path),
     );
   }
 
-  void _deliver() {
-    while (_buffer.length >= 4) {
-      final bytes = _buffer.toBytes();
-      final length = ByteData.sublistView(bytes).getUint32(0);
-      if (bytes.length < 4 + length) return;
-      _buffer
-        ..clear()
-        ..add(bytes.sublist(4 + length));
-      if (_replies.isNotEmpty) {
-        _replies.removeAt(0).complete(bytes.sublist(4, 4 + length));
-      }
-    }
-  }
-
-  void _failAll() {
-    for (final reply in _replies) {
-      reply.completeError(
-        const SqlException('the SSH agent closed the connection'),
-      );
-    }
-    _replies.clear();
-  }
-
   Future<Uint8List> _request(Uint8List message) {
-    final result = _last.then((_) {
-      final reply = Completer<Uint8List>();
-      _replies.add(reply);
-      _socket.add(_string(message));
-      return reply.future;
-    });
+    final result = _last.then((_) => _channel.exchange(_string(message)));
     _last = result.then<void>((_) {}, onError: (Object _) {});
     return result;
   }
@@ -132,7 +95,117 @@ final class SshAgent._(final Socket _socket) {
     };
   }
 
+  void close() => _channel.close();
+}
+
+const _closed = SqlException('the SSH agent closed the connection');
+
+/// Carries one request to the agent at a time.
+abstract interface class _Channel() {
+  /// Sends [request], its length included, and returns the reply without
+  /// its length.
+  Future<Uint8List> exchange(Uint8List request);
+
+  void close();
+}
+
+final class _SocketChannel._(final Socket _socket) implements _Channel {
+  final _buffer = BytesBuilder();
+  Completer<Uint8List>? _reply;
+  var _open = true;
+
+  static Future<_SocketChannel> connect(String path) async {
+    final Socket socket;
+    try {
+      socket = await Socket.connect(
+        InternetAddress(path, type: .unix),
+        0,
+        timeout: const Duration(seconds: 5),
+      );
+    } on SocketException catch (e) {
+      throw SqlException('cannot reach the SSH agent: ${e.message}');
+    }
+    return _SocketChannel._(socket).._listen();
+  }
+
+  void _listen() {
+    _socket.listen(
+      (data) {
+        _buffer.add(data);
+        _deliver();
+      },
+      onError: (Object _) => _fail(),
+      onDone: _fail,
+    );
+  }
+
+  void _deliver() {
+    if (_buffer.length < 4) return;
+    final bytes = _buffer.toBytes();
+    final length = ByteData.sublistView(bytes).getUint32(0);
+    if (bytes.length < 4 + length) return;
+    _buffer
+      ..clear()
+      ..add(bytes.sublist(4 + length));
+    _reply?.complete(bytes.sublist(4, 4 + length));
+    _reply = null;
+  }
+
+  void _fail() {
+    _open = false;
+    _reply?.completeError(_closed);
+    _reply = null;
+  }
+
+  @override
+  Future<Uint8List> exchange(Uint8List request) {
+    if (!_open) return Future.error(_closed);
+    final reply = _reply = Completer<Uint8List>();
+    _socket.add(request);
+    return reply.future;
+  }
+
+  @override
   void close() => _socket.destroy();
+}
+
+/// A Windows named pipe, which opens, writes and reads like a file.
+final class _PipeChannel._(final RandomAccessFile _pipe) implements _Channel {
+  static Future<_PipeChannel> connect(String path) async {
+    try {
+      // `write` alone opens for reading and writing without seeking to the
+      // end, which a pipe cannot do.
+      return _PipeChannel._(await File(path).open(mode: .write));
+    } on FileSystemException catch (e) {
+      throw SqlException(
+        'cannot reach the SSH agent: ${e.osError?.message ?? e.message}',
+      );
+    }
+  }
+
+  @override
+  Future<Uint8List> exchange(Uint8List request) async {
+    try {
+      await _pipe.writeFrom(request);
+      final length = ByteData.sublistView(await _read(4)).getUint32(0);
+      return await _read(length);
+    } on FileSystemException {
+      throw _closed;
+    }
+  }
+
+  Future<Uint8List> _read(int count) async {
+    final bytes = BytesBuilder(copy: false);
+    while (bytes.length < count) {
+      final part = await _pipe.read(count - bytes.length);
+      if (part.isEmpty) throw _closed;
+      bytes.add(part);
+    }
+    return bytes.takeBytes();
+  }
+
+  @override
+  void close() => unawaited(_pipe.close().then((_) {}, onError: (Object _) {}));
 }
 
 Uint8List _uint32(int value) =>

@@ -7,7 +7,7 @@ computer, and it connects only to the databases you set up.
 ## What is stored on your computer
 
 **The app's database**, `rosebase.sqlite` in the app's data directory
-(`~/.local/share/dev.rosebase.rosebase/` on Linux; a Flatpak keeps it, and the log, under
+(`%APPDATA%\dev.rosebase\rosebase\` on Windows, `~/.local/share/dev.rosebase.rosebase/` on Linux; a Flatpak keeps it, and the log, under
 `~/.var/app/dev.rosebase.rosebase/`):
 
 - your data sources: name, driver, file path, host, port, database, user name, SSL mode,
@@ -27,12 +27,12 @@ a data source that uses the server. Deleting the file resets the app; the passwo
 keyring until you remove them there.
 
 **Passwords**, SSH passwords and the passphrases of SSH keys are kept in your system's keyring
-(the Secret Service on Linux), never in the app's database or anywhere else. Removing a data
+(the Secret Service on Linux, the Credential Manager on Windows), never in the app's database or anywhere else. Removing a data
 source removes them. The key files themselves stay where they are; the app reads one when it
 connects.
 
 **The log**, `rosebase.log` and up to four older files of about 1 MiB each, in
-`~/.local/state/rosebase/logs/` on Linux. It records the app's start (version and system),
+`~/.local/state/rosebase/logs/` on Linux and in `logs\` beside the app's database on Windows. It records the app's start (version and system),
 connections opened or refused (the driver, whether through SSH, and the time taken) and errors (their type and where
 in the app's code they happened). It holds no passwords, no SQL, no values, no host names and no
 file paths: the code that writes it has no way to put them there. Old files are deleted as new
