@@ -44,6 +44,11 @@ function(APPLY_STANDARD_SETTINGS TARGET)
   target_compile_options(${TARGET} PRIVATE -Wall -Werror)
   target_compile_options(${TARGET} PRIVATE "$<$<NOT:$<CONFIG:Debug>>:-O3>")
   target_compile_definitions(${TARGET} PRIVATE "$<$<NOT:$<CONFIG:Debug>>:NDEBUG>")
+  # The oldest GLib the app starts on is Ubuntu 22.04's. With newer headers
+  # G_DEFINE_TYPE calls functions that GLib lacks, so the plugins need it too.
+  target_compile_definitions(${TARGET} PRIVATE
+    GLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_72
+    GLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_72)
 endfunction()
 
 # Flutter library and tool build rules.
