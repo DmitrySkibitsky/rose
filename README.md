@@ -66,6 +66,11 @@ Windows x64 (10 or newer): start `rosebase-<version>-windows-x64.exe`.
 It installs for your user only and needs no administrator rights. The installer is not signed yet,
 so Windows may warn of an unknown publisher: **More info**, then **Run anyway**.
 
+macOS 12 or newer, Apple silicon and Intel: open `rosebase-<version>-macos.dmg` and drag Rosebase to
+Applications. The app is not notarized by Apple, so the first start is refused: allow it in
+**System Settings → Privacy & Security** with **Open Anyway**. After an update macOS may ask again
+whether Rosebase may read its saved passwords.
+
 On NixOS the flake provides Rosebase as a package and an overlay:
 [docs/development.md](docs/development.md#nix-package).
 
