@@ -9,7 +9,9 @@ import '../drivers/database_connection.dart';
 import '../drivers/mariadb/mariadb_connection.dart';
 import '../drivers/postgres/postgres_connection.dart';
 import '../drivers/sqlite/sqlite_connection.dart';
+import '../drivers/ssh/ssh_agent.dart';
 import '../drivers/ssh/ssh_tunnel.dart';
+import '../storage/credential_manager_store.dart';
 import '../storage/secret_store.dart';
 import 'host_keys.dart';
 import 'profiles.dart';
@@ -24,7 +26,7 @@ typedef ConnectionOpener = Future<DatabaseConnection> Function(
 
 /// Where passwords live; tests override it with a [MemorySecretStore].
 final secretStoreProvider = Provider<SecretStore>(
-  (ref) => SecretServiceStore(),
+  (ref) => Platform.isWindows ? CredentialManagerStore() : SecretServiceStore(),
 );
 
 /// How connections are opened; tests override it with fakes. An SSH
@@ -77,7 +79,7 @@ Future<DatabaseConnection> openConnection(
             ? null
             : sshSecret ?? await _saved(secrets, profile.sshSecretKey),
         knownKey: knownHostKey,
-        agentSocket: Platform.environment['SSH_AUTH_SOCK'],
+        agentSocket: SshAgent.defaultPath(),
       ),
       null => null,
     };

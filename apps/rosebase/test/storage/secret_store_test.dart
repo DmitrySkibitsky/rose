@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rosebase/storage/credential_manager_store.dart';
 import 'package:rosebase/storage/secret_store.dart';
 
 void main() {
@@ -16,9 +17,11 @@ void main() {
 
   // Writes to the desktop keyring, so it only runs when asked to.
   test(
-    'the Secret Service keeps, replaces and deletes values',
+    'the system keyring keeps, replaces and deletes values',
     () async {
-      final store = SecretServiceStore();
+      final store = Platform.isWindows
+          ? CredentialManagerStore()
+          : SecretServiceStore();
       final key = 'test-${Random().nextInt(1 << 30)}';
       addTearDown(() => store.delete(key));
       expect(await store.read(key), isNull);
@@ -26,8 +29,12 @@ void main() {
       expect(await store.read(key), 'пароль 1');
       await store.write(key, 'пароль 2', label: 'rosebase test');
       expect(await store.read(key), 'пароль 2');
+      // Longer than the keyring may take as a label.
+      await store.write(key, '', label: 'label ' * 100);
+      expect(await store.read(key), '');
       await store.delete(key);
       expect(await store.read(key), isNull);
+      await store.delete(key);
     },
     skip: Platform.environment['ROSEBASE_KEYRING'] == '1'
         ? null
