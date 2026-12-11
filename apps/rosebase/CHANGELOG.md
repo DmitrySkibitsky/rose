@@ -11,6 +11,24 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.5.0-alpha.1] - 2026-12-11
+
+### Added
+
+- Rosebase for Windows 10 and newer, x64: an installer that needs no administrator rights.
+  Passwords are kept in the Credential Manager, and an SSH tunnel takes keys from the OpenSSH
+  agent service of Windows. The installer is not signed yet, so Windows may warn of an unknown
+  publisher.
+- Rosebase for macOS 12 and newer, Apple silicon and Intel: a disk image. Passwords are kept in the
+  Keychain, and shortcuts use Command, such as ⌘T for a new console and ⌘, for the settings. The
+  app is not notarized by Apple: the first start has to be allowed in System Settings → Privacy &
+  Security, and after an update macOS may ask again whether Rosebase may read its passwords.
+
+### Fixed
+
+- The AppImage starts on NixOS with `appimage-run`. It ended there at once with
+  `libepoxy.so.0: cannot open shared object file`.
+
 ## [0.4.0-alpha.3] - 2026-12-11
 
 ### Added
