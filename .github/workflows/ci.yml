@@ -198,14 +198,7 @@ jobs:
       - name: Tests
         if: always()
         timeout-minutes: 15
-        run: |
-          failed=0
-          for package in apps/* packages/*; do
-            [ -d "$package/test" ] || continue
-            echo "== $package"
-            (cd "$package" && flutter test) || failed=1
-          done
-          exit $failed
+        run: tool/test-platform.sh
       - name: The installer and screenshots, for a look
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -251,14 +244,7 @@ jobs:
       - name: Tests
         if: always()
         timeout-minutes: 15
-        run: |
-          failed=0
-          for package in apps/* packages/*; do
-            [ -d "$package/test" ] || continue
-            echo "== $package"
-            (cd "$package" && flutter test) || failed=1
-          done
-          exit $failed
+        run: tool/test-platform.sh
       - name: The disk image and screenshots, for a look
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
