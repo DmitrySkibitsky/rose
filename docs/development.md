@@ -302,7 +302,8 @@ The tag starts `.github/workflows/release.yml`:
 | Job       | Steps |
 |-----------|-------|
 | `build`   | the tag is `<app>-v` + the version in `apps/<app>/pubspec.yaml`, the app's `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist packages package-test APP=<app>` |
-| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb, the AppImage and the Flatpak, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+| `windows` | for an app with `windows/packaging/`: the release build, its installer and the check of the installed app's window |
+| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb, the AppImage, the Flatpak and the Windows installer, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
@@ -358,8 +359,8 @@ packages'. A bundle file is not updated by Flatpak: that takes a repository, suc
 
 ## Windows
 
-Not released yet: CI builds and tests it on every pull request, and keeps the installer as an
-artifact. The runner is `apps/rosebase/windows/`, the shell's side `packages/rose_shell/windows/`.
+CI builds and tests it on every pull request and keeps the installer as an artifact; a release
+publishes it. It is not signed, so Windows may warn of an unknown publisher. The runner is `apps/rosebase/windows/`, the shell's side `packages/rose_shell/windows/`.
 
 - **Build** on Windows with Visual Studio's C++ desktop workload: `flutter build windows` in
   `apps/rosebase`, then `tool/package-windows.ps1 rosebase`, which needs Inno Setup 6. The
