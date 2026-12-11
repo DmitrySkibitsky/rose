@@ -35,11 +35,23 @@ void main() {
       await run('ssh-add', ['-q', key]);
       addTearDown(() => run('ssh-add', ['-q', '-d', '$key.pub']));
 
-      final agent = await SshAgent.connect(SshAgent.defaultPath());
+      // Names the call that never returns: the pipe's calls cannot be
+      // interrupted, so the test process would hang without a word.
+      Future<T> answered<T>(String call, Future<T> result) => result.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () => fail('the agent does not answer: $call'),
+      );
+      final agent = await answered(
+        'connect',
+        SshAgent.connect(SshAgent.defaultPath()),
+      );
       addTearDown(agent.close);
-      final identities = await agent.identities();
+      final identities = await answered('identities', agent.identities());
       final identity = identities.singleWhere((i) => i.type == 'ssh-ed25519');
-      final signature = await identity.sign(Uint8List.fromList([1, 2, 3]));
+      final signature = await answered(
+        'sign',
+        Future.value(identity.sign(Uint8List.fromList([1, 2, 3]))),
+      );
       expect(signature.encode(), isNotEmpty);
     },
     skip: Platform.environment['ROSEBASE_WINDOWS_AGENT'] == '1'
