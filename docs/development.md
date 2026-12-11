@@ -455,8 +455,8 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 | `check`   | `make format-check`, `make analyze`, `make l10n-check`, `make test COVERAGE=1`; uploads each package's `coverage/lcov.info` |
 | `linux`   | `make dist` of every app under `apps/`: their release builds; `make packages package-test` of rosebase |
 | `nix`     | only when the flake, `nix/`, a pubspec or a `linux/` directory changes: checks that the flake's Flutter is `FLUTTER_VERSION`, then `nix build` |
-| `windows` | the release build, its installer (`tool/package-windows.ps1`), the installed app's window (`tool/package-windows-test.ps1`), and every package's tests, with the Credential Manager and OpenSSH's agent; keeps the installer and screenshots a week |
-| `macos`   | the release build, its disk image (`tool/package-macos.sh`), the installed app's window (`tool/package-macos-test.sh`), and every package's tests, with the Keychain; keeps the disk image and screenshots a week |
+| `windows` | the release build, its installer (`tool/package-windows.ps1`), the installed app's window (`tool/package-windows-test.ps1`), and the tests of `tool/test-platform.sh` (all but an app's `test/app`, which builds the whole workspace as on Linux and runs there), with the Credential Manager and OpenSSH's agent; keeps the installer and screenshots a week |
+| `macos`   | the release build, its disk image (`tool/package-macos.sh`), the installed app's window (`tool/package-macos-test.sh`), and the same tests as `windows`, with the Keychain; keeps the disk image and screenshots a week |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 
 - Jobs get a read-only token, and checkouts do not keep it.
