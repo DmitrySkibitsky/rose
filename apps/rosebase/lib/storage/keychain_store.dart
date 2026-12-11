@@ -71,6 +71,8 @@ String? _read(String key) => _Keychain.use((keychain) {
 
 void _write(String key, String value, String label) =>
     _Keychain.use((keychain) {
+      // An update to an empty value succeeds and keeps the old one.
+      if (value.isEmpty) _check(keychain.delete(keychain.item(key).ref));
       void fill(_Dictionary item) => item
         ..set('kSecValueData', keychain.data(value))
         ..set('kSecAttrLabel', keychain.string(label));
