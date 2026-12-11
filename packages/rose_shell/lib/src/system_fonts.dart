@@ -4,9 +4,10 @@ import 'package:rose_ui/rose_ui.dart';
 
 import 'messages.g.dart';
 
-/// The desktop's font families, from the shell's Linux plugin
-/// (`packages/rose_shell/linux/system_fonts.cc`). A family is null where the desktop
-/// does not name one, and on other platforms.
+/// The desktop's font families, from the shell's plugin
+/// (`packages/rose_shell/linux/system_fonts.cc`, `windows/system_fonts.cpp`).
+/// A family is null where the desktop does not name one, and on other
+/// platforms.
 class const SystemFonts({final String? interface, final String? monospace}) {
   static final _api = FontsApi();
 
@@ -15,8 +16,8 @@ class const SystemFonts({final String? interface, final String? monospace}) {
     try {
       final fonts = await _api.defaults();
       return SystemFonts(
-        interface: fonts.interface,
-        monospace: fonts.monospace,
+        interface: fonts.interfaceFont,
+        monospace: fonts.monospaceFont,
       );
     } on PlatformException {
       return const SystemFonts();

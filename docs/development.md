@@ -356,6 +356,22 @@ the command that opens the folder to it:
 The Flatpak keeps its data under `~/.var/app/dev.rosebase.rosebase/`, apart from the other
 packages'. A bundle file is not updated by Flatpak: that takes a repository, such as Flathub.
 
+## Windows
+
+Not released yet: CI builds and tests it on every pull request, and keeps the installer as an
+artifact. The runner is `apps/rosebase/windows/`, the shell's side `packages/rose_shell/windows/`.
+
+- **Build** on Windows with Visual Studio's C++ desktop workload: `flutter build windows` in
+  `apps/rosebase`, then `tool/package-windows.ps1 rosebase`, which needs Inno Setup 6. The
+  installer is for the signed-in user and asks for no administrator rights; the C++ runtime comes
+  beside the executable.
+- **Window.** `tool/package-windows-test.ps1` installs it and checks the place, the maximized state
+  and the smallest size on the real window, with screenshots.
+- **Tests** that use the system run with `ROSEBASE_KEYRING=1` (the Credential Manager) and
+  `ROSEBASE_WINDOWS_AGENT=1` (OpenSSH's agent service, which must be started).
+- **Data** is in `%APPDATA%\dev.rosebase\rosebase`, named after `CompanyName` and `ProductName` in
+  `Runner.rc`: changing them loses the users' data.
+
 ## Nix package
 
 `nix/package.nix` builds the release bundle with nixpkgs' `buildFlutterApplication`, on the same
@@ -418,7 +434,8 @@ pending. A rename counts with both paths, so moving code under `docs/` still run
 | `check`   | `make format-check`, `make analyze`, `make l10n-check`, `make test COVERAGE=1`; uploads each package's `coverage/lcov.info` |
 | `linux`   | `make dist` of every app under `apps/`: their release builds; `make packages package-test` of rosebase |
 | `nix`     | only when the flake, `nix/`, a pubspec or a `linux/` directory changes: checks that the flake's Flutter is `FLUTTER_VERSION`, then `nix build` |
-| `trial`   | release builds of rosebase for macOS and Windows, on their runners: the platform's runner is made for the run with `flutter create`; the build is kept a week as an artifact, published nowhere. It shows early what the platforms cost (the password store, the shell's plugin and the keymap's defaults are still Linux's) and holds nothing back: it may fail, and **CI result** does not wait for it |
+| `windows` | the release build, its installer (`tool/package-windows.ps1`), the installed app's window (`tool/package-windows-test.ps1`), and every package's tests, with the Credential Manager and OpenSSH's agent; keeps the installer and screenshots a week. **CI result** does not wait for it yet |
+| `trial`   | a release build of rosebase for macOS: the platform's runner is made for the run with `flutter create`; the build is kept a week as an artifact, published nowhere. It shows early what the platform costs (the password store, the shell's plugin and the keymap's defaults are missing) and holds nothing back: it may fail, and **CI result** does not wait for it |
 | `result`  | **CI result**, the check to require: every job passed or was skipped |
 
 - Jobs get a read-only token, and checkouts do not keep it.
