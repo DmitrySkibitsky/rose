@@ -184,11 +184,20 @@ jobs:
         run: |
           Set-Service ssh-agent -StartupType Manual
           Start-Service ssh-agent
-      - name: Tests
-        if: always()
+      # Apart from the others, with a limit of their own: a system call that never returns also
+      # keeps the test process from ending, and a job out of time leaves no log.
+      - name: Tests against the system
+        timeout-minutes: 5
+        working-directory: apps/rosebase
         env:
           ROSEBASE_KEYRING: 1
           ROSEBASE_WINDOWS_AGENT: 1
+        run: >-
+          flutter test --reporter expanded test/storage/secret_store_test.dart
+          test/drivers/ssh_agent_windows_test.dart
+      - name: Tests
+        if: always()
+        timeout-minutes: 15
         run: |
           failed=0
           for package in apps/* packages/*; do
