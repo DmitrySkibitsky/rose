@@ -52,14 +52,19 @@ targets take `APP` (`rosebase` by default).
 ## Install
 
 Each app is released on its own, tagged `<app>-v<version>`. Releases are on the
-[releases page](https://github.com/DmitrySkibitsky/rose/releases) for Linux x64 (Debian 12,
-Ubuntu 22.04 or newer):
+[releases page](https://github.com/DmitrySkibitsky/rose/releases).
+
+Linux x64 (Debian 12, Ubuntu 22.04 or newer):
 
 - **deb:** `sudo apt install ./rosebase-<version>-linux-x64.deb`
 - **AppImage:** `chmod +x` the file and start it. It needs GTK 3, which desktops usually have.
 - **Flatpak:** `flatpak install ./rosebase-<version>-linux-x64.flatpak`. It runs on older
   distributions too.
 - **Archive:** unpack it and start `rosebase`. It needs GTK 3 as well.
+
+Windows x64 (10 or newer): start `rosebase-<version>-windows-x64.exe`.
+It installs for your user only and needs no administrator rights. The installer is not signed yet,
+so Windows may warn of an unknown publisher: **More info**, then **Run anyway**.
 
 On NixOS the flake provides Rosebase as a package and an overlay:
 [docs/development.md](docs/development.md#nix-package).

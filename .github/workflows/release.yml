@@ -1,7 +1,7 @@
 name: Release
 
 # A tag <app>-v<version> on main publishes that version of the app (docs/development.md#releases).
-# The build gets a read-only token; only the publish job, which runs no project code, can write.
+# The builds get a read-only token; only the publish job, which runs no project code, can write.
 on:
   push:
     tags: ['*-v*']
@@ -25,6 +25,7 @@ jobs:
     outputs:
       app: ${{ steps.version.outputs.app }}
       version: ${{ steps.version.outputs.version }}
+      windows: ${{ steps.version.outputs.windows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +39,9 @@ jobs:
             { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
           echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          # Not every app has a Windows installer.
+          [[ -d apps/$app/windows/packaging ]] && windows=true || windows=false
+          echo "windows=$windows" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
@@ -60,13 +64,54 @@ jobs:
           > build/dist/notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist
+          name: dist-linux
+          path: build/dist/
+          if-no-files-found: error
+
+  windows:
+    name: Windows installer
+    needs: build
+    if: needs.build.outputs.windows == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      APP: ${{ needs.build.outputs.app }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # As in ci.yml: flutter-action needs it, the image has none.
+      - name: unzip for flutter-action
+        run: choco install unzip --no-progress -y
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: cd "apps/$APP" && flutter build windows --release
+      - name: Installer
+        shell: pwsh
+        run: tool/package-windows.ps1 $env:APP
+      - name: The installed app keeps its window
+        shell: pwsh
+        run: tool/package-windows-test.ps1 $env:APP (Get-Item build/dist/*.exe).FullName build/screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-windows
           path: build/dist/
           if-no-files-found: error
 
   publish:
     name: Publish the GitHub release
-    needs: build
+    needs: [build, windows]
+    # An app without a Windows installer skips that job; a failed one publishes nothing.
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.windows.result == 'success' || needs.windows.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -74,7 +119,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
+          pattern: dist-*
+          merge-multiple: true
           path: dist
       # An alpha or beta is a pre-release: GitHub does not show it as the latest release.
       - env:
@@ -82,12 +128,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
           APP: ${{ needs.build.outputs.app }}
           VERSION: ${{ needs.build.outputs.version }}
+          WINDOWS: ${{ needs.build.outputs.windows }}
         run: |
           prerelease=()
           [[ $VERSION == *-* ]] && prerelease=(--prerelease --latest=false)
+          # A package that is missing fails the release.
+          installers=()
+          [[ $WINDOWS == true ]] && installers=(dist/*.exe)
           gh release create "$GITHUB_REF_NAME" \
             --title "${APP^} $VERSION" \
             --notes-file dist/notes.md \
             --verify-tag \
             "${prerelease[@]}" \
-            dist/*.tar.gz dist/*.deb dist/*.AppImage dist/*.flatpak dist/*.sha256
+            dist/*.tar.gz dist/*.deb dist/*.AppImage dist/*.flatpak "${installers[@]}" dist/*.sha256
