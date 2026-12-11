@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "Remover {shortcut}",
   "resetShortcutsTooltip": "Restaurar os atalhos padrão",
   "pressShortcut": "Pressione um atalho…",
-  "shortcutNeedsModifier": "{shortcut} precisa de Ctrl, Alt ou Super",
+  "shortcutNeedsModifier": "{shortcut} precisa de {control}, {alt} ou {meta}",
   "shortcutTaken": "{shortcut} já está atribuído a “{command}”.",
   "reassignShortcut": "Reatribuir",
   "findByShortcutTooltip": "Encontrar uma ação pelo atalho",

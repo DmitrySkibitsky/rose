@@ -212,6 +212,26 @@ void main() {
     );
   });
 
+  testWidgets('on macOS Command+arrow goes to the edge', (tester) async {
+    final grid = await pumpGrid(tester);
+    await tester.tapAt(cellCenter(tester, 2, 1));
+    await tester.pump();
+
+    Future<void> withCommand(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(key);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pump();
+    }
+
+    await withCommand(LogicalKeyboardKey.arrowDown);
+    expect(grid.selections.last, GridSelection.cell((row: 9999, column: 1)));
+    await withCommand(LogicalKeyboardKey.arrowLeft);
+    expect(grid.selections.last, GridSelection.cell((row: 9999, column: 0)));
+    await withCommand(LogicalKeyboardKey.arrowUp);
+    expect(grid.selections.last, GridSelection.cell((row: 0, column: 0)));
+  }, variant: TargetPlatformVariant.only(.macOS));
+
   testWidgets('a growing table extends the scroll range in place', (
     tester,
   ) async {

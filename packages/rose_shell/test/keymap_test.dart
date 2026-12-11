@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,10 +17,16 @@ class const _Find() extends Intent;
 enum _Command(
   @override final CommandScope scope,
   @override final List<Shortcut> defaults,
-  @override final Intent intent,
-) implements CommandSpec {
+  @override final Intent intent, {
+  @override final List<Shortcut>? macDefaults,
+}) implements CommandSpec {
   run(ShellScope.workspace, [KeyCombo(ShortcutKey.r, control: true)], _Run()),
-  stop(_Scope.panel, [KeyCombo(.s, control: true)], _Stop()),
+  stop(
+    _Scope.panel,
+    [KeyCombo(.s, control: true)],
+    _Stop(),
+    macDefaults: [KeyCombo(.period, meta: true)],
+  ),
   find(_Scope.panel, [ModifierTwice(.shift)], _Find()),
 }
 
@@ -60,6 +67,28 @@ void main() {
     expect(ctrlShiftK.storageName, 'control+shift+k');
     expect(KeyCombo.parse('control+nokey'), isNull);
     expect(KeyCombo.parse('hyper+k'), isNull);
+  });
+
+  group('on macOS', () {
+    setUp(() => debugDefaultTargetPlatformOverride = .macOS);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('a default has Command in place of Ctrl, or keys of its own', () {
+      expect(keymap.of(_Command.run), [const KeyCombo(.r, meta: true)]);
+      expect(keymap.of(_Command.stop), [const KeyCombo(.period, meta: true)]);
+      expect(keymap.of(_Command.find), [const ModifierTwice(.shift)]);
+    });
+
+    test('binding the platform defaults again leaves nothing changed', () {
+      final changed = keymap.bind(_Command.run, const []);
+      expect(changed.isChanged(_Command.run), isTrue);
+      expect(changed.reset(_Command.run), keymap);
+    });
+
+    test('a shortcut is named by the signs of its modifiers', () {
+      expect(const KeyCombo(.k, shift: true, meta: true).label, '⇧⌘K');
+      expect(KeyModifier.describe([KeyModifier.alt]), '⌥');
+    });
   });
 
   test("a scope's shortcuts invoke its commands' intents", () {

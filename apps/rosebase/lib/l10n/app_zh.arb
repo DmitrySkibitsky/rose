@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "移除 {shortcut}",
   "resetShortcutsTooltip": "恢复默认快捷键",
   "pressShortcut": "请按快捷键…",
-  "shortcutNeedsModifier": "{shortcut} 需要配合 Ctrl、Alt 或 Super",
+  "shortcutNeedsModifier": "{shortcut} 需要配合 {control}、{alt} 或 {meta}",
   "shortcutTaken": "{shortcut} 已分配给“{command}”。",
   "reassignShortcut": "重新分配",
   "findByShortcutTooltip": "按快捷键查找操作",

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import '../core/table_data.dart';
 import '../core/temporal.dart';
@@ -246,8 +247,8 @@ class _CellEditorState() extends State<CellEditor> {
         return .handled;
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
         _end(.commit);
-        // Ctrl+Enter also goes on to the app's commands (submit).
-        return keyboard.isControlPressed ? .ignored : .handled;
+        // Ctrl+Enter (Command on macOS) also goes on to the app's commands (submit).
+        return keyboard.isPrimaryPressed ? .ignored : .handled;
       case LogicalKeyboardKey.tab:
         _end(keyboard.isShiftPressed ? .previous : .next);
         return .handled;

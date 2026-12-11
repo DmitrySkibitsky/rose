@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "{shortcut} entfernen",
   "resetShortcutsTooltip": "Standardkürzel wiederherstellen",
   "pressShortcut": "Tastenkürzel drücken…",
-  "shortcutNeedsModifier": "{shortcut} braucht Ctrl, Alt oder Super",
+  "shortcutNeedsModifier": "{shortcut} braucht {control}, {alt} oder {meta}",
   "shortcutTaken": "{shortcut} ist bereits „{command}“ zugewiesen.",
   "reassignShortcut": "Neu zuweisen",
   "findByShortcutTooltip": "Aktion nach Tastenkürzel suchen",

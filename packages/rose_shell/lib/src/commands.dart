@@ -8,26 +8,45 @@ import 'keymap.dart';
 enum CommonCommand(
   @override final CommandScope scope,
   @override final List<Shortcut> defaults,
-  @override final Intent intent,
-) implements CommandSpec {
-  closeTab(ShellScope.workspace, [
-    KeyCombo(.f4, control: true),
-    KeyCombo(.w, control: true),
-  ], CloseTabIntent()),
+  @override final Intent intent, {
+  @override final List<Shortcut>? macDefaults,
+}) implements CommandSpec {
+  closeTab(
+    ShellScope.workspace,
+    [KeyCombo(.f4, control: true), KeyCombo(.w, control: true)],
+    CloseTabIntent(),
+    macDefaults: [KeyCombo(.w, meta: true)],
+  ),
   reopenClosedTab(ShellScope.workspace, [
     KeyCombo(.t, control: true, shift: true),
   ], ReopenClosedTabIntent()),
-  nextTab(ShellScope.workspace, [
-    KeyCombo(.arrowRight, alt: true),
-    KeyCombo(.tab, control: true),
-  ], NextTabIntent()),
-  previousTab(ShellScope.workspace, [
-    KeyCombo(.arrowLeft, alt: true),
-    KeyCombo(.tab, control: true, shift: true),
-  ], PreviousTabIntent()),
-  openSettings(ShellScope.workspace, [
-    KeyCombo(.s, control: true, alt: true),
-  ], OpenSettingsIntent()),
+  nextTab(
+    ShellScope.workspace,
+    [KeyCombo(.arrowRight, alt: true), KeyCombo(.tab, control: true)],
+    NextTabIntent(),
+    macDefaults: [
+      KeyCombo(.bracketRight, shift: true, meta: true),
+      KeyCombo(.tab, control: true),
+    ],
+  ),
+  previousTab(
+    ShellScope.workspace,
+    [
+      KeyCombo(.arrowLeft, alt: true),
+      KeyCombo(.tab, control: true, shift: true),
+    ],
+    PreviousTabIntent(),
+    macDefaults: [
+      KeyCombo(.bracketLeft, shift: true, meta: true),
+      KeyCombo(.tab, control: true, shift: true),
+    ],
+  ),
+  openSettings(
+    ShellScope.workspace,
+    [KeyCombo(.s, control: true, alt: true)],
+    OpenSettingsIntent(),
+    macDefaults: [KeyCombo(.comma, meta: true)],
+  ),
   zoomIn(ShellScope.workspace, [
     KeyCombo(.equal, control: true),
     KeyCombo(.equal, control: true, shift: true),

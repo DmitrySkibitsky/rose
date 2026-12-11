@@ -195,6 +195,12 @@ edits in the settings:
   (`PhysicalKeyboardKey`), not by what it types, and is named by its US-layout label
   (`Ctrl+Alt+S`): a shortcut stays on the same keys and has the same name under a Russian, a
   German or a Dvorak layout, and in every interface language.
+- On macOS a default shortcut has Command where it is written with Ctrl, and is named by the
+  signs of the keys (`⇧⌘Enter`). A command whose keys the system has there (Command+H hides the
+  app) or that edit text (Option+Left) gives its own in `macDefaults`: a workspace shortcut comes
+  before a text field's keys. Widgets with keys of their own ask `isPrimaryPressed`
+  (`packages/rose_ui/lib/src/platform_keys.dart`), never Ctrl; in the grid Command+arrow goes to
+  the edge, as a Mac's keyboard has no Home and End.
 - A modifier pressed twice fires as the second release ends, when both presses were short
   (500 ms at most, as is the pause) and nothing else was pressed or clicked meanwhile: capitals
   typed with Shift, a Shift+click or a modifier held long never fire it. Which presses were

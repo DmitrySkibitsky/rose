@@ -887,8 +887,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pressShortcut => 'Натисніть сполучення…';
 
   @override
-  String shortcutNeedsModifier(String shortcut) {
-    return '$shortcut треба натискати з Ctrl, Alt або Super';
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  ) {
+    return '$shortcut треба натискати з $control, $alt або $meta';
   }
 
   @override

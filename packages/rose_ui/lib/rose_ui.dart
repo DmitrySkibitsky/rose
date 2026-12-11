@@ -15,6 +15,7 @@ export 'src/fuzzy_match.dart';
 export 'src/gliding_scroll.dart';
 export 'src/markdown_view.dart';
 export 'src/panel.dart';
+export 'src/platform_keys.dart';
 export 'src/speed_search.dart';
 export 'src/split_layout.dart';
 export 'src/tab_focus.dart';

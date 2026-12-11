@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "{shortcut} 제거",
   "resetShortcutsTooltip": "기본 단축키로 복원",
   "pressShortcut": "단축키를 누르세요…",
-  "shortcutNeedsModifier": "{shortcut} 키에는 Ctrl, Alt 또는 Super가 필요합니다",
+  "shortcutNeedsModifier": "{shortcut} 키에는 {control}, {alt} 또는 {meta}가 필요합니다",
   "shortcutTaken": "{shortcut} 키는 이미 \"{command}\"에 할당되어 있습니다.",
   "reassignShortcut": "다시 할당",
   "findByShortcutTooltip": "단축키로 작업 찾기",

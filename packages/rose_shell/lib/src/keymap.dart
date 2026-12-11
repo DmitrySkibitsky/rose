@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Intent, ShortcutActivator;
+import 'package:rose_ui/rose_ui.dart' show usesMacKeyboard;
 
 /// A key a shortcut can end with. Shortcuts match the key's position
 /// ([physical]), and every key is named by its US-layout label, whatever
@@ -179,21 +180,34 @@ enum ShortcutKey(
 /// A key held with a shortcut's [ShortcutKey], in the order a shortcut
 /// names them.
 enum KeyModifier(
-  final String label,
+  final String _name,
+
+  /// The sign on a Mac's keyboard.
+  final String _macSign,
 
   /// The keys that are this modifier, on the left and on the right.
   final List<PhysicalKeyboardKey> keys,
 ) {
-  control('Ctrl', [
+  control('Ctrl', '⌃', [
     PhysicalKeyboardKey.controlLeft,
     PhysicalKeyboardKey.controlRight,
   ]),
-  alt('Alt', [PhysicalKeyboardKey.altLeft, PhysicalKeyboardKey.altRight]),
-  shift('Shift', [
+  alt('Alt', '⌥', [PhysicalKeyboardKey.altLeft, PhysicalKeyboardKey.altRight]),
+  shift('Shift', '⇧', [
     PhysicalKeyboardKey.shiftLeft,
     PhysicalKeyboardKey.shiftRight,
   ]),
-  meta('Super', [PhysicalKeyboardKey.metaLeft, PhysicalKeyboardKey.metaRight]);
+  meta('Super', '⌘', [
+    PhysicalKeyboardKey.metaLeft,
+    PhysicalKeyboardKey.metaRight,
+  ]);
+
+  String get label => usesMacKeyboard ? _macSign : _name;
+
+  /// [held] as a shortcut names them, before [key] or, without one, before
+  /// a key still to come: `Ctrl+Shift+Enter`, `⇧⌘Enter` on macOS.
+  static String describe(Iterable<KeyModifier> held, [String key = '']) =>
+      [for (final m in held) m.label, key].join(usesMacKeyboard ? '' : '+');
 
   static KeyModifier? ofPhysical(PhysicalKeyboardKey key) {
     for (final m in values) {
@@ -208,7 +222,7 @@ enum KeyModifier(
 /// keyboard layout and interface language.
 @immutable
 sealed class const Shortcut() implements ShortcutActivator {
-  /// Such as `Ctrl+Shift+Enter` or `Shift, Shift`.
+  /// Such as `Ctrl+Shift+Enter` or `Shift, Shift`; `⇧⌘Enter` on macOS.
   String get label;
 
   /// How the keymap stores the shortcut.
@@ -264,11 +278,12 @@ final class const KeyCombo(
   bool get isValid => control || alt || meta || key.standalone;
 
   @override
-  String get label => [
-    for (final m in KeyModifier.values)
-      if (has(m)) m.label,
-    key.label,
-  ].join('+');
+  String get label =>
+      KeyModifier.describe(KeyModifier.values.where(has), key.label);
+
+  /// The same shortcut with Command in place of Ctrl.
+  KeyCombo get withCommand =>
+      control ? KeyCombo(key, alt: alt, shift: shift, meta: true) : this;
 
   /// Such as `control+shift+enter`.
   @override
@@ -483,11 +498,31 @@ enum ShellScope() implements CommandScope {
 abstract interface class CommandSpec() implements Enum {
   CommandScope get scope;
 
-  /// The keys the command has until the user changes them.
+  /// The keys the command has until the user changes them, written for a
+  /// keyboard with Ctrl: what a platform makes of them is
+  /// [PlatformDefaults.platformDefaults].
   List<Shortcut> get defaults;
+
+  /// The keys on macOS where [defaults] with Command in place of Ctrl do not
+  /// do: the system has them, or they edit text there.
+  List<Shortcut>? get macDefaults;
 
   /// What the command's shortcuts invoke.
   Intent get intent;
+}
+
+extension PlatformDefaults on CommandSpec {
+  /// The command's default keys on this platform.
+  List<Shortcut> get platformDefaults => usesMacKeyboard
+      ? macDefaults ??
+            [
+              for (final shortcut in defaults)
+                switch (shortcut) {
+                  KeyCombo() => shortcut.withCommand,
+                  ModifierTwice() => shortcut,
+                },
+            ]
+      : defaults;
 }
 
 /// The shortcuts of an app's [commands]: each its defaults unless the user
@@ -526,7 +561,7 @@ final class const Keymap(
   }
 
   List<Shortcut> of(CommandSpec command) =>
-      _changed[command] ?? command.defaults;
+      _changed[command] ?? command.platformDefaults;
 
   /// The shortcut tooltips and hints name: the command's first.
   Shortcut? primary(CommandSpec command) => of(command).firstOrNull;
@@ -543,7 +578,7 @@ final class const Keymap(
 
   Keymap bind(CommandSpec command, List<Shortcut> combos) {
     final changed = {..._changed};
-    if (listEquals(combos, command.defaults)) {
+    if (listEquals(combos, command.platformDefaults)) {
       changed.remove(command);
     } else {
       changed[command] = List.unmodifiable(combos);
@@ -569,7 +604,7 @@ final class const Keymap(
     final changed = {..._changed}..remove(command);
     final others = Keymap(commands, changed);
     final free = [
-      for (final combo in command.defaults)
+      for (final combo in command.platformDefaults)
         if (others.commandOf(combo) case final owner
             when owner == null || owner == command)
           combo,

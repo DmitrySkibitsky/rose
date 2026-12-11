@@ -886,8 +886,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pressShortcut => 'Pulse un atajo…';
 
   @override
-  String shortcutNeedsModifier(String shortcut) {
-    return '$shortcut necesita Ctrl, Alt o Super';
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  ) {
+    return '$shortcut necesita $control, $alt o $meta';
   }
 
   @override
