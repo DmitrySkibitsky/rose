@@ -57,7 +57,7 @@ dist: ## Release build packed into build/dist/<app>-<version>-linux-x64.tar.gz, 
 	tar -C $(APP_DIR)/build/linux/x64/release --transform 's,^bundle,$(DIST_NAME),' -czf build/dist/$(DIST_NAME).tar.gz bundle
 	cd build/dist && sha256sum $(DIST_NAME).tar.gz > $(DIST_NAME).tar.gz.sha256
 
-packages: ## Pack the bundle `make dist` built as a deb and an AppImage in build/dist (on Ubuntu or Debian)
+packages: ## Pack the bundle `make dist` built as a deb, an AppImage and a Flatpak in build/dist (on Ubuntu or Debian)
 	tool/package.sh "$(APP)" "$(APP_VERSION)" $(APP_DIR)/build/linux/x64/release/bundle build/dist/$(DIST_NAME)
 
 package-test: ## Install and start the packages from build/dist on clean distributions, in Docker

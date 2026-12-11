@@ -57,6 +57,8 @@ Ubuntu 22.04 or newer):
 
 - **deb:** `sudo apt install ./rosebase-<version>-linux-x64.deb`
 - **AppImage:** `chmod +x` the file and start it. It needs GTK 3, which desktops usually have.
+- **Flatpak:** `flatpak install ./rosebase-<version>-linux-x64.flatpak`. It runs on older
+  distributions too.
 - **Archive:** unpack it and start `rosebase`. It needs GTK 3 as well.
 
 On NixOS the flake provides Rosebase as a package and an overlay:

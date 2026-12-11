@@ -164,6 +164,7 @@
   "closeTabTooltip": "Close",
   "fileTypeAll": "All files",
   "fileTypeSqlite": "SQLite databases",
+  "flatpakFolderNotAllowed": "SQLite needs the folder of this file, and Flatpak does not let Rosebase open it. Allow the folder in a terminal and start Rosebase again: flatpak override --user --filesystem=<folder> dev.rosebase.rosebase",
   "cancel": "Cancel",
   "close": "Close",
   "copy": "Copy",

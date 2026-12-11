@@ -58,7 +58,7 @@ without git (`make run APP=rosegit`).
 | `make bench`        | scripted scroll benchmark; `PRESET=<n>` picks the dataset       |
 | `make bench-editor` | SQL editor benchmark: scroll and type in a 10,000-line script  |
 | `make dist`         | release build of `APP` packed into `build/dist/<app>-<version>-linux-x64.tar.gz` with its SHA-256 |
-| `make packages`     | that release build packed as a deb and an AppImage ([Linux packages](#linux-packages)) |
+| `make packages`     | that release build packed as a deb, an AppImage and a Flatpak ([Linux packages](#linux-packages)) |
 | `make package-test` | installs and starts those packages on clean distributions, in Docker |
 | `make release APP=<app> VERSION=<v>` | cuts a release of the app: see [Releases](#releases) |
 
@@ -302,22 +302,23 @@ The tag starts `.github/workflows/release.yml`:
 | Job       | Steps |
 |-----------|-------|
 | `build`   | the tag is `<app>-v` + the version in `apps/<app>/pubspec.yaml`, the app's `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist packages package-test APP=<app>` |
-| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb and the AppImage, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb, the AppImage and the Flatpak, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
 
 ## Linux packages
 
-`tool/package.sh` packs the bundle of `make dist` as a deb and an AppImage, beside the archive.
-Both start on glibc 2.34 and GLib 2.72 or newer: Debian 12, Ubuntu 22.04 and later.
+`tool/package.sh` packs the bundle of `make dist` as a deb, an AppImage and a Flatpak, beside the
+archive. The first two start on glibc 2.34 and GLib 2.72 or newer: Debian 12, Ubuntu 22.04 and later.
 
 - **GLib.** The app is built on a newer GLib than it must start on, and the newer headers call
   functions the older library lacks. `GLIB_VERSION_MAX_ALLOWED` in `apps/<app>/linux/CMakeLists.txt`
   keeps the runner and the plugins to the API of 2.72.
 - **What is bundled.** Only what the archive has. GTK 3 and the graphics drivers are the system's:
   the deb depends on them, an AppImage expects them.
-- **What the app brings.** `apps/<app>/linux/packaging/` holds the deb's `control` and the desktop
+- **What the app brings.** `apps/<app>/linux/packaging/` holds the deb's `control`, the Flatpak's
+  metadata, the AppStream description, whose version and date the script fills in, and the desktop
   entry, which the Nix package installs too. An app needs them before its first release; rosegit
   has none yet.
 - **The AppImage** is the runtime of AppImage/type2-runtime, pinned by its SHA-256 in the script,
@@ -326,11 +327,34 @@ Both start on glibc 2.34 and GLib 2.72 or newer: Debian 12, Ubuntu 22.04 and lat
 
 A bundle built on NixOS is linked against `/nix/store`, and the script refuses it: pack on Ubuntu
 or Debian, or in a container of one. The tools are `dpkg-deb`, `mksquashfs` (`squashfs-tools`),
-`readelf` and `curl`.
+`readelf`, `curl` and `flatpak`.
 
 `tool/package-test.sh` installs the deb on clean Debian and Ubuntu images with only the
-dependencies it names, and waits for the window of each package on a virtual screen. CI runs it on
+dependencies it names, and waits for the window of each package on a virtual screen; the Flatpak
+gets its runtime from Flathub. CI runs it on
 every pull request that changes code, a release before it is published.
+
+### Flatpak
+
+The bundle runs on `org.freedesktop.Platform`, which has GTK 3; its version is in
+`packaging/flatpak.ini` and is supported for two years. The same file says what the sandbox lets
+through:
+
+| Permission | Why |
+|------------|-----|
+| the host's files | SQLite keeps `-journal`, `-wal` and `-shm` beside the database, so access to the one file the user picked is not enough |
+| `org.freedesktop.secrets` | passwords are in the desktop's keyring |
+| the SSH agent's socket | signing in to a tunnel's SSH server |
+| network, X11, the graphics card | servers, the window |
+
+`host` leaves out the system's own directories, `/var` and `/tmp` among them. A file there still
+opens in the file dialog, but as a single file under `/run/user/<uid>/doc/`, where a database in
+WAL mode does not open and a crash would lose a journal. Rosebase refuses such a path and names
+the command that opens the folder to it:
+`flatpak override --user --filesystem=<folder> dev.rosebase.rosebase`.
+
+The Flatpak keeps its data under `~/.var/app/dev.rosebase.rosebase/`, apart from the other
+packages'. A bundle file is not updated by Flatpak: that takes a repository, such as Flathub.
 
 ## Nix package
 

@@ -556,6 +556,12 @@ abstract class AppLocalizations {
   /// **'SQLite databases'**
   String get fileTypeSqlite;
 
+  /// No description provided for @flatpakFolderNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'SQLite needs the folder of this file, and Flatpak does not let Rosebase open it. Allow the folder in a terminal and start Rosebase again: flatpak override --user --filesystem=<folder> dev.rosebase.rosebase'**
+  String get flatpakFolderNotAllowed;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

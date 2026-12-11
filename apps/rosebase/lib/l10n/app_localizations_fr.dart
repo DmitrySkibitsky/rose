@@ -261,6 +261,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fileTypeSqlite => 'Bases de données SQLite';
 
   @override
+  String get flatpakFolderNotAllowed =>
+      'SQLite a besoin du dossier de ce fichier et Flatpak ne permet pas à Rosebase de l’ouvrir. Autorisez le dossier dans un terminal et redémarrez Rosebase : flatpak override --user --filesystem=<dossier> dev.rosebase.rosebase';
+
+  @override
   String get cancel => 'Annuler';
 
   @override

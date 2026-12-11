@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Packs an app's release bundle as a deb and an AppImage (docs/development.md#linux-packages).
+# Packs an app's release bundle as a deb, an AppImage and a Flatpak
+# (docs/development.md#linux-packages).
 #
-#   tool/package.sh <app> <version> <bundle> <out>    writes <out>.deb and <out>.AppImage
+#   tool/package.sh <app> <version> <bundle> <out>    writes <out>.deb, .AppImage and .flatpak
 #
-# What differs between the apps is in apps/<app>/linux/packaging/: the deb's control file and
-# the desktop entry, named after the runner's APPLICATION_ID, which ties the window to its icon.
+# What differs between the apps is in apps/<app>/linux/packaging/: the deb's control file, the
+# Flatpak's metadata, and the desktop entry and AppStream description, named after the runner's
+# APPLICATION_ID, which ties the window to its icon.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -28,7 +30,7 @@ readonly WORK=build/package/$APP
 
 [[ -d $PACKAGING ]] || die "$APP has no $PACKAGING"
 [[ -x $BUNDLE/$APP ]] || die "no release bundle in $BUNDLE: run make dist first"
-for tool in readelf dpkg-deb mksquashfs curl; do
+for tool in readelf dpkg-deb mksquashfs curl flatpak; do
   command -v "$tool" >/dev/null || die "$tool is missing"
 done
 
@@ -36,6 +38,10 @@ entries=("$PACKAGING"/*.desktop)
 [[ ${#entries[@]} -eq 1 && -f ${entries[0]} ]] || die "$PACKAGING must hold one desktop entry"
 APP_ID=$(basename "${entries[0]}" .desktop)
 readonly APP_ID
+
+DATE=$(sed -n "s/^## \[$VERSION\] - //p" "apps/$APP/CHANGELOG.md")
+readonly DATE
+[[ -n $DATE ]] || die "apps/$APP/CHANGELOG.md has no release $VERSION"
 
 # A bundle linked on NixOS or on a too new distribution packs well and does not start elsewhere.
 check_bundle() {
@@ -52,15 +58,20 @@ check_bundle() {
   done
 }
 
-# The files under a prefix, the same in both packages.
+# The files under a prefix, the same in every package.
 install_tree() {
   local prefix=$1
-  mkdir -p "$prefix/bin" "$prefix/lib" "$prefix/share/applications" \
+  local stage=stable
+  [[ $VERSION == *-* ]] && stage=development
+  mkdir -p "$prefix/bin" "$prefix/lib" "$prefix/share/applications" "$prefix/share/metainfo" \
     "$prefix/share/icons/hicolor/256x256/apps"
   cp -r "$BUNDLE" "$prefix/lib/$APP"
   # The runner finds its data beside the file the link leads to.
   ln -s "../lib/$APP/$APP" "$prefix/bin/$APP"
   cp "$PACKAGING/$APP_ID.desktop" "$prefix/share/applications/"
+  # Alphas and betas sort before the release with `~`, as in a deb.
+  sed -e "s/@VERSION@/${VERSION/-/\~}/" -e "s/@DATE@/$DATE/" -e "s/@STAGE@/$stage/" \
+    "$PACKAGING/$APP_ID.metainfo.xml" >"$prefix/share/metainfo/$APP_ID.metainfo.xml"
   cp "apps/$APP/assets/app_icon.png" "$prefix/share/icons/hicolor/256x256/apps/$APP_ID.png"
 }
 
@@ -100,11 +111,24 @@ pack_appimage() {
   chmod 755 "$OUT.AppImage"
 }
 
+# A bundle file: it names Flathub, where Flatpak gets the runtime from when installing it.
+pack_flatpak() {
+  local root=$WORK/flatpak repo=$WORK/repo
+  install_tree "$root/files"
+  chmod -R u=rwX,go=rX "$root/files"
+  cp "$PACKAGING/flatpak.ini" "$root/metadata"
+  flatpak build-finish "$root" >/dev/null
+  flatpak build-export "$repo" "$root" stable >/dev/null
+  flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+    "$repo" "$OUT.flatpak" "$APP_ID" stable
+}
+
 check_bundle
 rm -rf "$WORK"
 mkdir -p "$WORK" "$(dirname "$OUT")"
 pack_deb
 pack_appimage
-for file in "$OUT.deb" "$OUT.AppImage"; do
+pack_flatpak
+for file in "$OUT.deb" "$OUT.AppImage" "$OUT.flatpak"; do
   (cd "$(dirname "$file")" && sha256sum "$(basename "$file")" >"$(basename "$file").sha256")
 done

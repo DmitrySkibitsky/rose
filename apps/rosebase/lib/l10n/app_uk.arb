@@ -72,6 +72,7 @@
   "closeTabTooltip": "Закрити",
   "fileTypeAll": "Усі файли",
   "fileTypeSqlite": "Бази даних SQLite",
+  "flatpakFolderNotAllowed": "SQLite потрібна папка цього файлу, а Flatpak не дає Rosebase її відкрити. Дозвольте папку в терміналі й запустіть Rosebase знову: flatpak override --user --filesystem=<папка> dev.rosebase.rosebase",
   "cancel": "Скасувати",
   "close": "Закрити",
   "copy": "Копіювати",

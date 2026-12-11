@@ -117,10 +117,14 @@ class const Alert({
 void showAlert(
   ScaffoldMessengerState messenger,
   AlertKind kind,
-  String message,
-) {
+  String message, {
+
+  /// How long it stays: longer for a message with something to do in it.
+  Duration duration = const Duration(seconds: 4),
+}) {
   messenger.showSnackBar(
     SnackBar(
+      duration: duration,
       behavior: .floating,
       backgroundColor: Colors.transparent,
       elevation: 0,

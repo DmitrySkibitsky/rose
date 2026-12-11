@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.rosebase.rosebase</id>
+  <name>Rosebase</name>
+  <summary>Fast desktop database client</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="dev.rosebase">
+    <name>Dmitry Skibitsky</name>
+  </developer>
+  <description>
+    <p>
+      Rosebase browses, queries and edits databases. Its data grid stays smooth on result sets
+      with hundreds of columns and millions of rows.
+    </p>
+    <ul>
+      <li>SQLite, PostgreSQL and MariaDB, also through an SSH tunnel</li>
+      <li>Query consoles with completion and a history</li>
+      <li>Filtering, sorting and editing rows, with changes written on Submit</li>
+      <li>Export to CSV, TSV, JSON or SQL, and import of CSV and TSV</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">dev.rosebase.rosebase.desktop</launchable>
+  <icon type="stock">dev.rosebase.rosebase</icon>
+  <categories>
+    <category>Development</category>
+    <category>Database</category>
+  </categories>
+  <url type="homepage">https://github.com/DmitrySkibitsky/rose</url>
+  <url type="bugtracker">https://github.com/DmitrySkibitsky/rose/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@" type="@STAGE@"/>
+  </releases>
+</component>

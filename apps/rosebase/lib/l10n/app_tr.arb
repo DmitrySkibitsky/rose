@@ -72,6 +72,7 @@
   "closeTabTooltip": "Kapat",
   "fileTypeAll": "Tüm dosyalar",
   "fileTypeSqlite": "SQLite veritabanları",
+  "flatpakFolderNotAllowed": "SQLite bu dosyanın klasörüne ihtiyaç duyuyor, ancak Flatpak Rosebase’in onu açmasına izin vermiyor. Klasöre terminalde izin verip Rosebase’i yeniden başlatın: flatpak override --user --filesystem=<klasör> dev.rosebase.rosebase",
   "cancel": "İptal",
   "close": "Kapat",
   "copy": "Kopyala",
