@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,38 @@ void main() {
     final all = [for (final c in rosebaseCommands) ...c.defaults];
     expect(all.toSet(), hasLength(all.length));
     expect(all.every((c) => c.isValid), isTrue);
+  });
+
+  test('macOS defaults are free of each other and of the system', () {
+    debugDefaultTargetPlatformOverride = .macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final all = [for (final c in rosebaseCommands) ...c.platformDefaults];
+    expect(all.toSet(), hasLength(all.length));
+    expect(all.every((c) => c.isValid), isTrue);
+    // Hide, quit, minimize, the app switcher, its windows, Spotlight and
+    // VoiceOver.
+    for (final key in <ShortcutKey>[
+      .h,
+      .q,
+      .m,
+      .tab,
+      .backquote,
+      .space,
+      .f5,
+    ]) {
+      expect(all, isNot(contains(KeyCombo(key, meta: true))));
+    }
+    // What edits text in a field: the commands would take it from there.
+    for (final key in <ShortcutKey>[
+      .arrowLeft,
+      .arrowRight,
+      .arrowUp,
+      .arrowDown,
+      .backspace,
+    ]) {
+      expect(all, isNot(contains(KeyCombo(key, alt: true))));
+      expect(all, isNot(contains(KeyCombo(key, meta: true))));
+    }
   });
 
   test('a command keeps its defaults until it is changed', () {

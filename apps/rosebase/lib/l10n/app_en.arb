@@ -738,11 +738,20 @@
   "@pressShortcut": {
     "description": "While the keymap listens for the keys of a new shortcut."
   },
-  "shortcutNeedsModifier": "{shortcut} needs Ctrl, Alt or Super",
+  "shortcutNeedsModifier": "{shortcut} needs {control}, {alt} or {meta}",
   "@shortcutNeedsModifier": {
-    "description": "A key pressed alone that would type text, such as A.",
+    "description": "A key pressed alone that would type text, such as A; the modifiers are Ctrl, Alt and Super, or their signs on a Mac's keyboard.",
     "placeholders": {
       "shortcut": {
+        "type": "String"
+      },
+      "control": {
+        "type": "String"
+      },
+      "alt": {
+        "type": "String"
+      },
+      "meta": {
         "type": "String"
       }
     }

@@ -853,8 +853,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pressShortcut => '단축키를 누르세요…';
 
   @override
-  String shortcutNeedsModifier(String shortcut) {
-    return '$shortcut 키에는 Ctrl, Alt 또는 Super가 필요합니다';
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  ) {
+    return '$shortcut 키에는 $control, $alt 또는 $meta가 필요합니다';
   }
 
   @override

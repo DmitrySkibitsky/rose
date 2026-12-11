@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "Удалить {shortcut}",
   "resetShortcutsTooltip": "Вернуть сочетания по умолчанию",
   "pressShortcut": "Нажмите сочетание…",
-  "shortcutNeedsModifier": "{shortcut} нужно нажимать с Ctrl, Alt или Super",
+  "shortcutNeedsModifier": "{shortcut} нужно нажимать с {control}, {alt} или {meta}",
   "shortcutTaken": "{shortcut} уже назначено на «{command}».",
   "reassignShortcut": "Переназначить",
   "findByShortcutTooltip": "Найти действие по сочетанию клавиш",

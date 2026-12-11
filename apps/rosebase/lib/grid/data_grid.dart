@@ -881,7 +881,7 @@ class DataGridState()
     if (rows == 0 || columns == 0) return .ignored;
 
     final keyboard = HardwareKeyboard.instance;
-    final ctrl = keyboard.isControlPressed;
+    final primary = keyboard.isPrimaryPressed;
     final shift = keyboard.isShiftPressed;
     final key = event.logicalKey;
 
@@ -895,7 +895,10 @@ class DataGridState()
       widget.onOpenValue!();
       return .handled;
     }
-    if (widget.onEditCell != null && !ctrl && !keyboard.isAltPressed) {
+    if (widget.onEditCell != null &&
+        !keyboard.isControlPressed &&
+        !primary &&
+        !keyboard.isAltPressed) {
       final cell = _selection.value?.focus;
       final character = event.character;
       if (cell != null && !shift && key == LogicalKeyboardKey.enter) {
@@ -913,6 +916,7 @@ class DataGridState()
       }
     }
 
+    final mac = usesMacKeyboard && primary;
     final current = _selection.value;
     final focus = current?.focus ?? (row: 0, column: 0);
     final page = _vertical.hasClients
@@ -925,15 +929,20 @@ class DataGridState()
         : 20;
 
     final (int row, int column)? next = switch (key) {
+      // A Mac's keyboard has no Home and End: Command+arrow goes there.
+      LogicalKeyboardKey.arrowDown when mac => (rows - 1, focus.column),
+      LogicalKeyboardKey.arrowUp when mac => (0, focus.column),
+      LogicalKeyboardKey.arrowRight when mac => (focus.row, columns - 1),
+      LogicalKeyboardKey.arrowLeft when mac => (focus.row, 0),
       LogicalKeyboardKey.arrowDown => (focus.row + 1, focus.column),
       LogicalKeyboardKey.arrowUp => (focus.row - 1, focus.column),
       LogicalKeyboardKey.arrowRight => (focus.row, focus.column + 1),
       LogicalKeyboardKey.arrowLeft => (focus.row, focus.column - 1),
       LogicalKeyboardKey.pageDown => (focus.row + page, focus.column),
       LogicalKeyboardKey.pageUp => (focus.row - page, focus.column),
-      LogicalKeyboardKey.home => ctrl ? (0, focus.column) : (focus.row, 0),
+      LogicalKeyboardKey.home => primary ? (0, focus.column) : (focus.row, 0),
       LogicalKeyboardKey.end =>
-        ctrl ? (rows - 1, focus.column) : (focus.row, columns - 1),
+        primary ? (rows - 1, focus.column) : (focus.row, columns - 1),
       _ => null,
     };
     if (next == null) return .ignored;

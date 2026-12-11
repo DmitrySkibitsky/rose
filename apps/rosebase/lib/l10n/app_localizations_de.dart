@@ -888,8 +888,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pressShortcut => 'Tastenkürzel drücken…';
 
   @override
-  String shortcutNeedsModifier(String shortcut) {
-    return '$shortcut braucht Ctrl, Alt oder Super';
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  ) {
+    return '$shortcut braucht $control, $alt oder $meta';
   }
 
   @override

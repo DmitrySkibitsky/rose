@@ -1552,11 +1552,16 @@ abstract class AppLocalizations {
   /// **'Press a shortcut…'**
   String get pressShortcut;
 
-  /// A key pressed alone that would type text, such as A.
+  /// A key pressed alone that would type text, such as A; the modifiers are Ctrl, Alt and Super, or their signs on a Mac's keyboard.
   ///
   /// In en, this message translates to:
-  /// **'{shortcut} needs Ctrl, Alt or Super'**
-  String shortcutNeedsModifier(String shortcut);
+  /// **'{shortcut} needs {control}, {alt} or {meta}'**
+  String shortcutNeedsModifier(
+    String shortcut,
+    String control,
+    String alt,
+    String meta,
+  );
 
   /// The shortcut pressed belongs to another command; command is its title.
   ///

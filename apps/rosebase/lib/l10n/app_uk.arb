@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "Видалити {shortcut}",
   "resetShortcutsTooltip": "Повернути типові сполучення",
   "pressShortcut": "Натисніть сполучення…",
-  "shortcutNeedsModifier": "{shortcut} треба натискати з Ctrl, Alt або Super",
+  "shortcutNeedsModifier": "{shortcut} треба натискати з {control}, {alt} або {meta}",
   "shortcutTaken": "{shortcut} вже призначено на «{command}».",
   "reassignShortcut": "Перепризначити",
   "findByShortcutTooltip": "Знайти дію за сполученням клавіш",

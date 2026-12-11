@@ -125,12 +125,12 @@ class _ShortcutCaptureState() extends State<ShortcutCapture> {
   KeyEventResult _key(FocusNode _, KeyEvent event) {
     final keyboard = HardwareKeyboard.instance;
     final held = [
-      if (keyboard.isControlPressed) KeyModifier.control.label,
-      if (keyboard.isAltPressed) KeyModifier.alt.label,
-      if (keyboard.isShiftPressed) KeyModifier.shift.label,
-      if (keyboard.isMetaPressed) KeyModifier.meta.label,
+      if (keyboard.isControlPressed) KeyModifier.control,
+      if (keyboard.isAltPressed) KeyModifier.alt,
+      if (keyboard.isShiftPressed) KeyModifier.shift,
+      if (keyboard.isMetaPressed) KeyModifier.meta,
     ];
-    final shown = held.isEmpty ? null : '${held.join('+')}+';
+    final shown = held.isEmpty ? null : KeyModifier.describe(held);
     if (shown != _held) setState(() => _held = shown);
     if (ModifierTwice.completedBy(event) case final twice?) {
       widget.onCombo(twice);
@@ -294,6 +294,9 @@ class _CommandShortcutsState() extends State<CommandShortcuts> {
               message: switch (refused) {
                 _NeedsModifier(:final combo) => l.shortcutNeedsModifier(
                   combo.label,
+                  KeyModifier.control.label,
+                  KeyModifier.alt.label,
+                  KeyModifier.meta.label,
                 ),
                 _Taken(:final combo, :final owner) => l.shortcutTaken(
                   combo.label,

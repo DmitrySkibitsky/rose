@@ -238,7 +238,7 @@
   "removeShortcutTooltip": "{shortcut} kısayolunu kaldır",
   "resetShortcutsTooltip": "Varsayılan kısayolları geri yükle",
   "pressShortcut": "Bir kısayola basın…",
-  "shortcutNeedsModifier": "{shortcut} için Ctrl, Alt veya Super gerekir",
+  "shortcutNeedsModifier": "{shortcut} için {control}, {alt} veya {meta} gerekir",
   "shortcutTaken": "{shortcut} zaten “{command}” eylemine atanmış.",
   "reassignShortcut": "Yeniden ata",
   "findByShortcutTooltip": "Kısayoluyla bir eylem bul",
