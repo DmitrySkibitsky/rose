@@ -22,8 +22,12 @@ final class const ReleaseFeed({
 
   /// The Ed25519 key that signs the checksums of the releases: the base64
   /// body of `tool/release-signing.pub.pem` (docs/development.md#signatures).
+  /// Empty in a build made without it, which installs nothing itself.
   required final String signingKey,
 }) {
+  /// Whether a download can be checked, and so installed by the app.
+  bool get verifiesDownloads => signingKey.isNotEmpty;
+
   /// GitHub's list of the repository's releases, newest first. Fifty reach
   /// back past the last stable release of every app the repository holds.
   Uri get releasesApi => Uri.https(

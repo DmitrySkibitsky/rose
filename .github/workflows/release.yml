@@ -95,7 +95,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - run: cd "apps/$APP" && flutter build windows --release
+      - run: cd "apps/$APP" && flutter build windows --release --dart-define-from-file=config/build.json
       - name: Installer
         shell: pwsh
         run: tool/package-windows.ps1 $env:APP
@@ -126,7 +126,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - run: cd "apps/$APP" && flutter build macos --release
+      - run: cd "apps/$APP" && flutter build macos --release --dart-define-from-file=config/build.json
       - name: Disk image
         run: tool/package-macos.sh "$APP"
       - name: The installed app keeps its window

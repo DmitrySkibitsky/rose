@@ -91,6 +91,21 @@ build.
 running window and `R` restarts it. It writes its process id to `build/flutter.pid`, so a script
 or an agent can reload it too: `kill -USR1 $(cat build/flutter.pid)` (`-USR2` restarts).
 
+### Build values
+
+Values an app is built with but that are not code live in `apps/<app>/config/build.json`, read
+with `String.fromEnvironment`. They are public by nature and committed, so that every build has
+them, the Nix package and a build from source included; secrets never go there.
+
+| Value | What it is |
+|-------|------------|
+| `ROSEBASE_SIGNING_KEY` | the public key that checks the release downloads ([Signatures](#signatures)) |
+
+Every `make` target, CI, the release and the Nix package pass the file with
+`--dart-define-from-file=config/build.json`; so must a build or run started some other way, such
+as from an IDE (add it to the run configuration's additional arguments). A build without it
+works, but does not install updates itself.
+
 ## Workspace
 
 The database tree is on the left, tabs on the right of it (their row can move to a column at
@@ -320,11 +335,12 @@ the one the release job built: altered on the way or on GitHub, it no longer mat
   job reads it; it checks every signature against the public key before it publishes anything, so
   a missing or wrong secret fails the release. The owner keeps a copy offline: a lost key can only
   be replaced.
-- **The public key** is `tool/release-signing.pub.pem`. The apps carry it as
-  `ReleaseFeed.signingKey` and install no download whose checksum it did not sign
-  ([updates](architecture/006-app-family.md#updates)); a test keeps the two the same.
-- **A new key** reaches the apps in a release signed with the old one: commit the new public key,
-  release, and only then replace the secret.
+- **The public key** is `tool/release-signing.pub.pem`. The apps are built with it as
+  `ROSEBASE_SIGNING_KEY` ([build values](#build-values)) and install no download whose checksum
+  it did not sign ([updates](architecture/006-app-family.md#updates)); a test keeps the two the
+  same.
+- **A new key** reaches the apps in a release signed with the old one: commit the new public key
+  to both places, release, and only then replace the secret.
 
 A key is made with OpenSSL, and the secret set from the file:
 

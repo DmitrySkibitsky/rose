@@ -171,7 +171,7 @@ jobs:
       - run: flutter pub get
       - name: Release build
         working-directory: apps/rosebase
-        run: flutter build windows --release
+        run: flutter build windows --release --dart-define-from-file=config/build.json
       - name: Installer
         shell: pwsh
         run: tool/package-windows.ps1 rosebase
@@ -227,7 +227,7 @@ jobs:
       - run: flutter pub get
       - name: Release build
         working-directory: apps/rosebase
-        run: flutter build macos --release
+        run: flutter build macos --release --dart-define-from-file=config/build.json
       - name: Disk image
         run: tool/package-macos.sh rosebase
       - name: The installed app keeps its window

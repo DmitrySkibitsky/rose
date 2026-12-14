@@ -18,6 +18,8 @@ for package in apps/* packages/*; do
       tests+=("${entry#"$package/"}")
     done
   fi
+  # The values the app is built with (docs/development.md#build-values).
+  [[ -f $package/config/build.json ]] && tests+=(--dart-define-from-file=config/build.json)
   echo "== $package: ${tests[*]}"
   (cd "$package" && flutter test "${tests[@]}") || failed=1
 done

@@ -14,9 +14,8 @@ const rosebaseSpec = AppSpec(
   releases: ReleaseFeed(
     repository: 'DmitrySkibitsky/rose',
     tagPrefix: 'rosebase-v',
-    // tool/release-signing.pub.pem; test/state/app_spec_test.dart keeps
-    // them the same.
-    signingKey: 'MCowBQYDK2VwAyEAJDT+b6aX7V66LOYj1T79t6EPCNbKpLTBkrU4YRoivOU=',
+    // config/build.json (docs/development.md#build-values).
+    signingKey: String.fromEnvironment('ROSEBASE_SIGNING_KEY'),
   ),
   settings: DbPortableSettings(),
 );

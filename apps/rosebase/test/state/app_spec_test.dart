@@ -12,6 +12,7 @@ void main() {
     expect(
       rosebaseSpec.releases!.signingKey,
       pem.sublist(1, pem.length - 1).join(),
+      reason: 'config/build.json, passed by make test',
     );
   });
 }
