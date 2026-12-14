@@ -11,6 +11,24 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.6.0-alpha.1] - 2026-12-14
+
+### Added
+
+- Updates. Rosebase checks for a newer version when it starts and once a day, and shows
+  "Update to …" in the header of the workspace; it opens the notes of every version since yours.
+  An alpha or beta is offered only to those who run one, and the check can be turned off in
+  Settings → About → Updates.
+- The AppImage, the Windows app and the macOS app install a newer version themselves and restart:
+  the download is checked against the release's signature first. The deb, the Flatpak, the
+  archive and the Nix package say how to update them. Updating by the app itself works from this
+  version on: to reach it, install it by hand once.
+- Settings → Backup → Settings file: export the settings and the keyboard shortcuts to a file and
+  import them, such as on another computer. Data sources, passwords, history and open tabs are
+  not in it. An import shows which settings change and can be undone.
+- Settings → Backup → GitHub Gist: save the same file to a secret gist of your GitHub account and
+  restore it from there. Signing in asks only for access to your gists.
+
 ## [0.5.0-alpha.1] - 2026-12-11
 
 ### Added
