@@ -304,10 +304,41 @@ The tag starts `.github/workflows/release.yml`:
 | `build`   | the tag is `<app>-v` + the version in `apps/<app>/pubspec.yaml`, the app's `CHANGELOG.md` has notes for it, the commit is on `main`; `make check`; `make dist packages package-test APP=<app>` |
 | `windows` | for an app with `windows/`: the release build, its installer and the check of the installed app's window |
 | `macos`   | for an app with `macos/`: the same with its disk image |
-| `publish` | creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb, the AppImage, the Flatpak, the Windows installer and the macOS disk image, each with its SHA-256; a version with `-alpha` or `-beta` is a pre-release |
+| `publish` | signs the checksums ([Signatures](#signatures)) and creates the GitHub release, titled with the app's name and version, with the notes, the archive, the deb, the AppImage, the Flatpak, the Windows installer and the macOS disk image, each with its SHA-256 and the checksum's signature; a version with `-alpha` or `-beta` is a pre-release |
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
+
+### Signatures
+
+Every package's checksum file, `<package>.sha256`, is signed with an Ed25519 key; the signature
+lies beside it as `<package>.sha256.sig`, 64 bytes. The checksum names the file, so the signature
+covers both the package's content and its name. A download checked against a signed checksum is
+the one the release job built: altered on the way or on GitHub, it no longer matches.
+
+- **The private key** is the repository secret `RELEASE_SIGNING_KEY`, in PEM. Only the `publish`
+  job reads it; it checks every signature against the public key before it publishes anything, so
+  a missing or wrong secret fails the release. The owner keeps a copy offline: a lost key can only
+  be replaced.
+- **The public key** is `tool/release-signing.pub.pem`.
+- **A new key** reaches the apps in a release signed with the old one: commit the new public key,
+  release, and only then replace the secret.
+
+A key is made with OpenSSL, and the secret set from the file:
+
+```bash
+openssl genpkey -algorithm ed25519 -out release-signing.pem
+openssl pkey -in release-signing.pem -pubout -out tool/release-signing.pub.pem
+gh secret set RELEASE_SIGNING_KEY < release-signing.pem
+```
+
+A download is checked by hand in the folder it was saved to:
+
+```bash
+openssl pkeyutl -verify -rawin -pubin -inkey tool/release-signing.pub.pem \
+  -in rosebase-0.6.0-linux-x64.AppImage.sha256 -sigfile rosebase-0.6.0-linux-x64.AppImage.sha256.sig
+sha256sum -c rosebase-0.6.0-linux-x64.AppImage.sha256
+```
 
 ## Linux packages
 
