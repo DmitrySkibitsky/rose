@@ -190,7 +190,8 @@ How a newer release is installed depends on how the running app was (`InstallKin
 | Nix | the program under `/nix/store/` | the flake that provides it is updated |
 | deb | the program under `/usr/` | the package is downloaded and installed with `apt` |
 | archive | anything else on Linux | the archive is downloaded and unpacked |
-| macOS, Windows | the platform: each has one package | the disk image or the installer is downloaded |
+| Windows | the platform: it has one package | by the app: the installer, run silent, waits for the app to exit |
+| macOS | the platform: it has one package | the disk image is downloaded |
 | debug or profile build | `kReleaseMode` | none: it does not check |
 
 The app shows "Update to 0.6.0" in its workspace's header while a release is offered; it opens
@@ -202,12 +203,14 @@ release has signed the checksum of its file (`PublishedRelease.signedAssetFor`).
 `updateInstallProvider` downloads the checksum and its signature first and checks the signature
 with `ReleaseFeed.signingKey` ([signatures](../development.md#signatures)); only then the file,
 which must match the checksum (`downloadSigned`). A download that fails either check is deleted
-and never run. The file is written beside the one it replaces and renamed over it, so an update
-is either whole or absent, and the running app keeps its open file. The app then starts a
-process that waits for it to exit and starts the new version, and closes as the window's close
-button would, so that the session is saved first. A failure leaves the old version and says why;
-the user can still download the release in the browser. Self-update of macOS and Windows is
-planned ([roadmap](../roadmap.md#06-updates-settings-backup-and-transfer)).
+and never run. An AppImage is written beside the one it replaces and renamed over it, so an update is either
+whole or absent, and the running app keeps its open file; the app then starts a process that
+waits for it to exit and starts the new version. The Windows installer cannot replace the files
+of a running app: the app starts it with its process id, and the installer waits for the app to
+exit before it installs and starts it again ([Windows](../development.md#windows)). Either way
+the app closes as the window's close button would, so that the session is saved first. A failure
+leaves the old version and says why; the user can still download the release in the browser.
+Self-update on macOS is planned ([roadmap](../roadmap.md#06-updates-settings-backup-and-transfer)).
 
 ## Migration
 

@@ -43,3 +43,41 @@ Name: "{autodesktop}\Rosebase"; Filename: "{app}\rosebase.exe"; Tasks: desktopic
 
 [Run]
 Filename: "{app}\rosebase.exe"; Description: "{cm:LaunchProgram,Rosebase}"; Flags: nowait postinstall skipifsilent
+; The app that updates itself is started again, silent as the installer is.
+Filename: "{app}\rosebase.exe"; Flags: nowait; Check: IsUpdate
+
+[Code]
+const
+  SYNCHRONIZE = $00100000;
+
+function OpenProcess(DesiredAccess: DWORD; InheritHandle: BOOL; ProcessId: DWORD): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function WaitForSingleObject(Handle: THandle; Milliseconds: DWORD): DWORD;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+{ /WAITPID=<id>: the app that started the installer to update itself
+  (docs/architecture/006-app-family.md#updates). }
+function IsUpdate(): Boolean;
+begin
+  Result := StrToIntDef(ExpandConstant('{param:waitpid|0}'), 0) <> 0;
+end;
+
+{ The app's files can be replaced only once it has exited; it closes as soon
+  as it has started the installer. }
+function InitializeSetup(): Boolean;
+var
+  Process: THandle;
+begin
+  if IsUpdate() then
+  begin
+    Process := OpenProcess(SYNCHRONIZE, False, StrToIntDef(ExpandConstant('{param:waitpid|0}'), 0));
+    if Process <> 0 then
+    begin
+      WaitForSingleObject(Process, 60000);
+      CloseHandle(Process);
+    end;
+  end;
+  Result := True;
+end;
