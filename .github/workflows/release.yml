@@ -112,7 +112,7 @@ jobs:
     name: macOS disk image
     needs: build
     if: needs.build.outputs.macos == 'true'
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     env:
       APP: ${{ needs.build.outputs.app }}
