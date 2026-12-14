@@ -17,6 +17,9 @@ DEMO_DB := $(CURDIR)/build/demo.sqlite
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
 
+# The values an app is built with, when it has any (docs/development.md#build-values).
+DEFINES = $(if $(wildcard $(APP_DIR)/config/build.json),--dart-define-from-file=config/build.json)
+
 format: ## Format Dart code
 	dart format $(PACKAGES)
 
@@ -28,7 +31,7 @@ analyze: ## Static analysis, infos included
 
 test: ## Unit and widget tests of every package; server tests run when ROSEBASE_PG / ROSEBASE_MARIADB / ROSEBASE_SSH are set; COVERAGE=1 writes <package>/coverage/lcov.info
 	@set -e; for package in $(PACKAGES); do \
-	  if [ -d $$package/test ]; then echo "== $$package"; (cd $$package && flutter test $(if $(COVERAGE),--coverage)); fi; \
+	  if [ -d $$package/test ]; then echo "== $$package"; (cd $$package && flutter test $(if $(COVERAGE),--coverage) $$(test -f config/build.json && echo --dart-define-from-file=config/build.json)); fi; \
 	done
 
 pigeon: ## Regenerate the shell's platform messages (packages/rose_shell/pigeons/messages.dart)
@@ -42,7 +45,7 @@ l10n-check: ## Fail if the generated localizations differ from the ARB files
 check: format-check analyze l10n-check test ## Everything CI checks, except the Linux and Nix builds
 
 build: ## Profile build of the Linux app (APP=rosebase)
-	cd $(APP_DIR) && flutter build linux --profile
+	cd $(APP_DIR) && flutter build linux --profile $(DEFINES)
 
 sync-alpha: ## After alpha's pull request is merged: reset alpha to main and force-push it (CONTRIBUTING.md#workflow)
 	tool/sync-alpha.sh
@@ -52,7 +55,7 @@ release: ## Cut a release of APP: make release APP=rosebase VERSION=0.2.0-alpha.
 	tool/release.sh prepare "$(APP)" "$(VERSION)"
 
 dist: ## Release build packed into build/dist/<app>-<version>-linux-x64.tar.gz, with its SHA-256
-	cd $(APP_DIR) && flutter build linux --release
+	cd $(APP_DIR) && flutter build linux --release $(DEFINES)
 	rm -rf build/dist && mkdir -p build/dist
 	tar -C $(APP_DIR)/build/linux/x64/release --transform 's,^bundle,$(DIST_NAME),' -czf build/dist/$(DIST_NAME).tar.gz bundle
 	cd build/dist && sha256sum $(DIST_NAME).tar.gz > $(DIST_NAME).tar.gz.sha256
@@ -64,24 +67,24 @@ package-test: ## Install and start the packages from build/dist on clean distrib
 	tool/package-test.sh "$(APP)" build/dist/$(DIST_NAME)
 
 run: ## Run the app in profile mode (APP=rosebase)
-	cd $(APP_DIR) && flutter run --profile -d linux
+	cd $(APP_DIR) && flutter run --profile -d linux $(DEFINES)
 
 dev: ## Run the app in debug mode with hot reload (r in the terminal, or kill -USR1 $$(cat build/flutter.pid))
 	@mkdir -p build
-	cd $(APP_DIR) && flutter run -d linux --pid-file $(CURDIR)/build/flutter.pid
+	cd $(APP_DIR) && flutter run -d linux --pid-file $(CURDIR)/build/flutter.pid $(DEFINES)
 
 run-demo: build/demo.sqlite ## Run rosebase on the demo database
-	cd apps/rosebase && flutter run --profile -d linux --dart-entrypoint-args $(DEMO_DB)
+	cd apps/rosebase && flutter run --profile -d linux --dart-define-from-file=config/build.json --dart-entrypoint-args $(DEMO_DB)
 
 lab: ## Run rosebase's grid lab (synthetic data, statistics, benchmark button)
-	cd apps/rosebase && flutter run --profile -d linux --dart-define=ROSEBASE_LAB=true
+	cd apps/rosebase && flutter run --profile -d linux --dart-define-from-file=config/build.json --dart-define=ROSEBASE_LAB=true
 
 bench: ## Scripted scroll benchmark in rosebase (opens a window, prints a report)
-	cd apps/rosebase && flutter build linux --profile --dart-define=ROSEBASE_AUTOBENCH=true --dart-define=ROSEBASE_PRESET=$(PRESET)
+	cd apps/rosebase && flutter build linux --profile --dart-define-from-file=config/build.json --dart-define=ROSEBASE_AUTOBENCH=true --dart-define=ROSEBASE_PRESET=$(PRESET)
 	apps/rosebase/build/linux/x64/profile/bundle/rosebase
 
 bench-editor: ## SQL editor benchmark on a 10,000-line script (opens a window)
-	cd apps/rosebase && flutter build linux --profile --dart-define=ROSEBASE_EDITOR_BENCH=true
+	cd apps/rosebase && flutter build linux --profile --dart-define-from-file=config/build.json --dart-define=ROSEBASE_EDITOR_BENCH=true
 	apps/rosebase/build/linux/x64/profile/bundle/rosebase
 
 demo-db: ## Generate the demo SQLite database (build/demo.sqlite)

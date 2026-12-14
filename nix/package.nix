@@ -28,6 +28,7 @@ flutter.buildFlutterApplication {
       ../analysis_options.yaml
       ../apps/rosebase/pubspec.yaml
       ../apps/rosebase/l10n.yaml
+      ../apps/rosebase/config/build.json
       ../apps/rosebase/lib
       ../apps/rosebase/linux
       ../apps/rosebase/assets/app_icon.png
@@ -44,6 +45,10 @@ flutter.buildFlutterApplication {
   };
 
   autoPubspecLock = ../pubspec.lock;
+
+  # The values the app is built with (docs/development.md#build-values); the build runs in
+  # apps/rosebase (preBuild).
+  flutterBuildFlags = [ "--dart-define-from-file=config/build.json" ];
 
   # nixpkgs' builder for package:sqlite3 also fetches SQLCipher, known only for some versions of
   # the package; the user define below already makes it load the system SQLite.

@@ -58,7 +58,12 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
     final kind = ref.watch(installKindProvider);
     final latest = offered.firstOrNull;
     final asset = latest?.assetFor(kind);
-    final signed = kind.installsItself ? latest?.signedAssetFor(kind) : null;
+    final verifies = ref.watch(
+      appSpecProvider.select((s) => s.releases?.verifiesDownloads ?? false),
+    );
+    final signed = kind.installsItself && verifies
+        ? latest?.signedAssetFor(kind)
+        : null;
     final install = ref.watch(updateInstallProvider);
     final busy = install is InstallDownloading || install is InstallRestarting;
     final howTo = signed != null
