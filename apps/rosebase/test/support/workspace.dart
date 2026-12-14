@@ -193,3 +193,14 @@ Future<void> doubleClick(WidgetTester tester, Finder target) async {
   await tester.tap(target);
   await tester.pumpAndSettle();
 }
+
+/// Lets file reads and writes started by the app finish: they complete
+/// outside the test's fake time, one step per pump.
+Future<void> realIo(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+}
