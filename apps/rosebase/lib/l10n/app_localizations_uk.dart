@@ -1719,6 +1719,35 @@ class AppLocalizationsUk extends AppLocalizations {
   String get checkForUpdatesNow => 'Перевірити зараз';
 
   @override
+  String get updateInstall => 'Встановити й перезапустити';
+
+  @override
+  String get updateHowToSelf =>
+      'Rosebase завантажує нову версію, перевіряє, що це файл релізу, ставить його на місце цієї версії й перезапускається.';
+
+  @override
+  String get updateDownloading => 'Завантажується нова версія…';
+
+  @override
+  String get updateRestarting => 'Перезапуск…';
+
+  @override
+  String get updateFailedNetwork =>
+      'Не вдалося завантажити нову версію. Спробуйте ще раз або завантажте її самостійно.';
+
+  @override
+  String get updateFailedRejected =>
+      'Завантажений файл не збігається з підписом релізу, тому його не встановлено. Завантажте нову версію зі сторінки релізу.';
+
+  @override
+  String get updateFailedUnwritable =>
+      'Rosebase не може записувати в теку, де його встановлено. Завантажте нову версію самостійно.';
+
+  @override
+  String get updateFailedRestart =>
+      'Нову версію встановлено: запустіть Rosebase знову, щоб нею користуватися.';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, збірка $build';
   }

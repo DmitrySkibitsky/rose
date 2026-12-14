@@ -320,7 +320,9 @@ the one the release job built: altered on the way or on GitHub, it no longer mat
   job reads it; it checks every signature against the public key before it publishes anything, so
   a missing or wrong secret fails the release. The owner keeps a copy offline: a lost key can only
   be replaced.
-- **The public key** is `tool/release-signing.pub.pem`.
+- **The public key** is `tool/release-signing.pub.pem`. The apps carry it as
+  `ReleaseFeed.signingKey` and install no download whose checksum it did not sign
+  ([updates](architecture/006-app-family.md#updates)); a test keeps the two the same.
 - **A new key** reaches the apps in a release signed with the old one: commit the new public key,
   release, and only then replace the secret.
 

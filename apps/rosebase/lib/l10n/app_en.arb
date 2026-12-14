@@ -1562,6 +1562,38 @@
   "@checkForUpdatesNow": {
     "description": "Button that checks for updates at once."
   },
+  "updateInstall": "Install and restart",
+  "@updateInstall": {
+    "description": "Button that downloads the newer release, installs it in place of the running app and restarts the app."
+  },
+  "updateHowToSelf": "Rosebase downloads the new version, checks that it is the release's, puts it in place of this one and restarts.",
+  "@updateHowToSelf": {
+    "description": "Under the notes of a newer release, when the app installs it itself."
+  },
+  "updateDownloading": "Downloading the new version…",
+  "@updateDownloading": {
+    "description": "Under a progress bar while the newer release downloads."
+  },
+  "updateRestarting": "Restarting…",
+  "@updateRestarting": {
+    "description": "The newer release is installed and the app is closing to start it."
+  },
+  "updateFailedNetwork": "The new version could not be downloaded. Try again, or download it yourself.",
+  "@updateFailedNetwork": {
+    "description": "The newer release could not be downloaded."
+  },
+  "updateFailedRejected": "The download does not match the release's signature, so it was not installed. Download the new version from the release page.",
+  "@updateFailedRejected": {
+    "description": "The download failed the signature or checksum check and was not installed."
+  },
+  "updateFailedUnwritable": "Rosebase cannot write to the folder it is installed in. Download the new version yourself.",
+  "@updateFailedUnwritable": {
+    "description": "The app may not write where it is installed, so it cannot replace itself."
+  },
+  "updateFailedRestart": "The new version is installed: start Rosebase again to run it.",
+  "@updateFailedRestart": {
+    "description": "The newer release is in place but the app could not start it."
+  },
   "versionWithBuild": "{version}, build {build}",
   "@versionWithBuild": {
     "description": "The running version and its build number.",

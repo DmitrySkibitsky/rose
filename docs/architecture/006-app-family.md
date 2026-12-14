@@ -185,7 +185,7 @@ How a newer release is installed depends on how the running app was (`InstallKin
 
 | Installation | Recognised by | Update |
 |--------------|---------------|--------|
-| AppImage | `APPIMAGE` in the environment | the AppImage is downloaded and started in place of the old one |
+| AppImage | `APPIMAGE` in the environment | by the app: the AppImage replaces the file `APPIMAGE` names |
 | Flatpak | `FLATPAK_ID` | the bundle is downloaded and installed with `flatpak install` |
 | Nix | the program under `/nix/store/` | the flake that provides it is updated |
 | deb | the program under `/usr/` | the package is downloaded and installed with `apt` |
@@ -195,9 +195,19 @@ How a newer release is installed depends on how the running app was (`InstallKin
 
 The app shows "Update to 0.6.0" in its workspace's header while a release is offered; it opens
 the notes of every release since the running one, says how this installation is updated, and
-downloads its file in the browser. Updating the AppImage, macOS and Windows by the app itself,
-after checking the download's signature, is planned
-([roadmap](../roadmap.md#06-updates-settings-backup-and-transfer)).
+downloads its file in the browser.
+
+An installation whose `InstallKind.installsItself` is set installs a release itself, when the
+release has signed the checksum of its file (`PublishedRelease.signedAssetFor`).
+`updateInstallProvider` downloads the checksum and its signature first and checks the signature
+with `ReleaseFeed.signingKey` ([signatures](../development.md#signatures)); only then the file,
+which must match the checksum (`downloadSigned`). A download that fails either check is deleted
+and never run. The file is written beside the one it replaces and renamed over it, so an update
+is either whole or absent, and the running app keeps its open file. The app then starts a
+process that waits for it to exit and starts the new version, and closes as the window's close
+button would, so that the session is saved first. A failure leaves the old version and says why;
+the user can still download the release in the browser. Self-update of macOS and Windows is
+planned ([roadmap](../roadmap.md#06-updates-settings-backup-and-transfer)).
 
 ## Migration
 

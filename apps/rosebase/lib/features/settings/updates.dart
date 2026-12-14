@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
@@ -56,7 +58,12 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
     final kind = ref.watch(installKindProvider);
     final latest = offered.firstOrNull;
     final asset = latest?.assetFor(kind);
-    final howTo = _howTo(l, kind, asset?.name ?? '*${kind.assetSuffix}');
+    final signed = kind.installsItself ? latest?.signedAssetFor(kind) : null;
+    final install = ref.watch(updateInstallProvider);
+    final busy = install is InstallDownloading || install is InstallRestarting;
+    final howTo = signed != null
+        ? l.updateHowToSelf
+        : _howTo(l, kind, asset?.name ?? '*${kind.assetSuffix}');
     return AlertDialog(
       title: Text(
         latest == null ? l.updateUpToDate : l.updateButton('${latest.version}'),
@@ -86,6 +93,7 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
                 ),
               ),
             ),
+            if (signed != null) _InstallProgress(install),
             MarkdownView(
               blocks: [
                 MarkdownParagraph(
@@ -108,11 +116,27 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(l.close),
         ),
-        if (asset != null)
+        if (signed == null && asset != null)
           FilledButton(
             autofocus: true,
             onPressed: () => _open(asset.download),
             child: Text(l.updateDownload),
+          ),
+        // When the app could not install the release, the user still can.
+        if (signed != null && install is InstallFailed && asset != null)
+          TextButton(
+            onPressed: () => _open(asset.download),
+            child: Text(l.updateDownload),
+          ),
+        if (signed != null)
+          FilledButton(
+            autofocus: true,
+            onPressed: busy
+                ? null
+                : () => unawaited(
+                    ref.read(updateInstallProvider.notifier).install(signed),
+                  ),
+            child: Text(l.updateInstall),
           ),
       ],
     );
@@ -141,6 +165,44 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
         .windowsInstaller => l.updateHowToWindows,
         .development => null,
       };
+}
+
+/// How far the app is in installing a release, or why it did not.
+class const _InstallProgress(final UpdateInstallState state)
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget working(double? done, String text) => Column(
+      crossAxisAlignment: .stretch,
+      spacing: 4,
+      children: [
+        LinearProgressIndicator(value: done),
+        Text(text),
+      ],
+    );
+    return switch (state) {
+      InstallIdle() => const SizedBox.shrink(),
+      InstallDownloading(:final received, :final total) => working(
+        total == null || total == 0 ? null : received / total,
+        l.updateDownloading,
+      ),
+      InstallRestarting() => working(null, l.updateRestarting),
+      InstallFailed(:final failure) => Alert(
+        kind: switch (failure) {
+          // The release is in place: only the restart is left to the user.
+          .restart => .warning,
+          .network || .rejected || .unwritable => .error,
+        },
+        message: switch (failure) {
+          .network => l.updateFailedNetwork,
+          .rejected => l.updateFailedRejected,
+          .unwritable => l.updateFailedUnwritable,
+          .restart => l.updateFailedRestart,
+        },
+      ),
+    };
+  }
 }
 
 /// The switch of the checks, what the last one found, and a button that

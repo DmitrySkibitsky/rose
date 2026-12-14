@@ -19,6 +19,10 @@ final class const ReleaseFeed({
 
   /// `rosebase-v`: version `0.6.0` is tagged `rosebase-v0.6.0`.
   required final String tagPrefix,
+
+  /// The Ed25519 key that signs the checksums of the releases: the base64
+  /// body of `tool/release-signing.pub.pem` (docs/development.md#signatures).
+  required final String signingKey,
 }) {
   /// GitHub's list of the repository's releases, newest first. Fifty reach
   /// back past the last stable release of every app the repository holds.
@@ -115,7 +119,36 @@ final class const PublishedRelease({
     final suffix? => assets.where((a) => a.name.endsWith(suffix)).firstOrNull,
     null => null,
   };
+
+  /// The file for [kind] with its signed checksum, or null when the
+  /// release has no file for [kind] or did not sign it.
+  SignedAsset? signedAssetFor(InstallKind kind) {
+    final package = assetFor(kind);
+    if (package == null) return null;
+    ReleaseAsset? named(String name) =>
+        assets.where((a) => a.name == name).firstOrNull;
+    return switch ((
+      named('${package.name}.sha256'),
+      named('${package.name}.sha256.sig'),
+    )) {
+      (final sums?, final signature?) => SignedAsset(
+        package: package,
+        sums: sums,
+        signature: signature,
+      ),
+      _ => null,
+    };
+  }
 }
+
+/// A release's file with what proves it is the release's: its SHA-256
+/// checksum, as `sha256sum` writes it, and the checksum's Ed25519
+/// signature (docs/development.md#signatures).
+final class const SignedAsset({
+  required final ReleaseAsset package,
+  required final ReleaseAsset sums,
+  required final ReleaseAsset signature,
+});
 
 /// The releases of [feed] in [json], GitHub's answer to
 /// [ReleaseFeed.releasesApi]. Drafts, the tags of other apps and tags that
@@ -175,8 +208,12 @@ enum InstallKind({
 
   /// Whether the app checks for updates.
   final bool checks = true,
+
+  /// Whether the app installs a release itself
+  /// (`updateInstallProvider`); otherwise it says how.
+  final bool installsItself = false,
 }) {
-  appImage(assetSuffix: '.AppImage'),
+  appImage(assetSuffix: '.AppImage', installsItself: true),
   deb(assetSuffix: '.deb'),
   flatpak(assetSuffix: '.flatpak'),
 

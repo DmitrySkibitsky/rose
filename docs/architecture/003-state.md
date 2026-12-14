@@ -43,6 +43,7 @@ As built in M3 (`lib/state/`):
 | `privacyPolicyProvider` | the bundled privacy policy, parsed ([Privacy policy](007-diagnostics.md#privacy-policy)) |
 | `linkOpenerProvider`, `folderOpenerProvider` (shell) | how a link opens in the desktop's browser and a folder in its file manager (faked in tests) |
 | `updatesProvider`, `installKindProvider`, `releaseFetcherProvider` (shell) | what the checks for updates found, how the app was installed, and how the releases are read (faked in tests) ([Updates](006-app-family.md#updates)) |
+| `updateInstallProvider`, `updateInstallerProvider` (shell) | where the installation of a release is, and how a release is put in place of the running app (faked in tests) ([Updates](006-app-family.md#updates)) |
 | `appLogProvider`, `systemDescriptionProvider` (shell), `logTextProvider` | the log `main` opened, the system as a problem report names it, and the log's text ([Report a problem](007-diagnostics.md#report-a-problem)) |
 
 What a tab owns (its query tabs, its table editor, the edits and requests waiting for it) lives

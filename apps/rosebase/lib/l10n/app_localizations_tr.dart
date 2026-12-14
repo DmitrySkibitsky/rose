@@ -1698,6 +1698,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get checkForUpdatesNow => 'Şimdi denetle';
 
   @override
+  String get updateInstall => 'Yükle ve yeniden başlat';
+
+  @override
+  String get updateHowToSelf =>
+      'Rosebase yeni sürümü indirir, sürümün kendi dosyası olduğunu denetler, bu sürümün yerine koyar ve yeniden başlar.';
+
+  @override
+  String get updateDownloading => 'Yeni sürüm indiriliyor…';
+
+  @override
+  String get updateRestarting => 'Yeniden başlatılıyor…';
+
+  @override
+  String get updateFailedNetwork =>
+      'Yeni sürüm indirilemedi. Yeniden deneyin ya da kendiniz indirin.';
+
+  @override
+  String get updateFailedRejected =>
+      'İndirilen dosya sürümün imzasıyla eşleşmiyor, bu yüzden yüklenmedi. Yeni sürümü sürüm sayfasından indirin.';
+
+  @override
+  String get updateFailedUnwritable =>
+      'Rosebase yüklü olduğu klasöre yazamıyor. Yeni sürümü kendiniz indirin.';
+
+  @override
+  String get updateFailedRestart =>
+      'Yeni sürüm yüklendi: çalıştırmak için Rosebase\'i yeniden başlatın.';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, derleme $build';
   }
