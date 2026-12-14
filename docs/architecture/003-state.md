@@ -230,6 +230,24 @@ one (`packages/rose_shell/lib/src/settings_transfer.dart`, `lib/features/setting
   settings' notifiers watch to read the table again. **Undo the import** writes the kept file
   back; the next import replaces it.
 
+### Settings backup to a gist
+
+**Backup, GitHub Gist** saves the same settings file to a secret gist of the user's GitHub
+account and restores it, such as on another computer (`lib/state/gist_backup.dart`,
+`lib/storage/github.dart`).
+
+- **Signing in** is GitHub's device flow with the OAuth app of `ROSEBASE_GITHUB_CLIENT_ID`
+  ([build values](../development.md#build-values)): the app shows a code, the user enters it on
+  GitHub, the app asks every few seconds until it is let in. It asks for the `gist` scope only,
+  and needs no client secret, which a desktop app could not keep.
+- **The token** goes to the keyring; the settings table keeps only the account's name and the
+  gist's id. A token GitHub refuses signs the app out. Signing out forgets both; the gist stays.
+- **The gist** is found by its file, `rosebase-settings.json`: another computer finds the one
+  this one created. A secret gist is not listed or searched but readable by anyone with its
+  link, which the file's contents allow: no data source, password or history.
+- **Restoring** goes through the import of a settings file: the changes are shown, and the
+  settings it replaces are kept to go back to.
+
 The light and the dark theme each have a colour scheme of their own; each picker offers only
 the schemes of its brightness. A scheme (`ColorTheme`, `packages/rose_ui/lib/src/color_themes.dart`) is a
 `Palette` of a few colours from the scheme's published palette: background, panels, text,

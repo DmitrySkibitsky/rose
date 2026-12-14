@@ -1781,6 +1781,83 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsImported => 'Paramètres importés.';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      'Enregistre le fichier de paramètres dans un gist secret de votre compte GitHub et le restaure depuis celui-ci, par exemple sur un autre ordinateur. Un gist secret n’est ni listé ni trouvable par une recherche, mais quiconque a son lien peut le lire ; il ne contient ni source de données ni mot de passe.';
+
+  @override
+  String get settingGistKeywords =>
+      'github, gist, sauvegarde, cloud, synchroniser, restaurer, connexion';
+
+  @override
+  String get gistSignIn => 'Se connecter à GitHub…';
+
+  @override
+  String gistSignedIn(String login) {
+    return 'Connecté à GitHub en tant que $login';
+  }
+
+  @override
+  String get gistSave => 'Enregistrer dans le gist';
+
+  @override
+  String get gistRestore => 'Restaurer depuis le gist…';
+
+  @override
+  String get gistSignOut => 'Se déconnecter';
+
+  @override
+  String get gistSaved => 'Paramètres enregistrés dans votre gist secret.';
+
+  @override
+  String get gistEmpty =>
+      'Ce compte GitHub n’a pas encore de gist de paramètres : enregistrez-y d’abord.';
+
+  @override
+  String gistNotRead(String reason) {
+    return 'Le gist ne peut pas être lu : $reason';
+  }
+
+  @override
+  String get gistFailed => 'Impossible de joindre GitHub. Réessayez plus tard.';
+
+  @override
+  String get gistSignInAgain =>
+      'GitHub n’accepte plus cette connexion : reconnectez-vous.';
+
+  @override
+  String get gistSignedOut =>
+      'Déconnecté de GitHub. Le gist reste dans votre compte.';
+
+  @override
+  String get gitHubSignInTitle => 'Se connecter à GitHub';
+
+  @override
+  String get gitHubSignInSteps =>
+      'Ouvrez GitHub et saisissez-y ce code. Rosebase demande seulement à lire et écrire vos gists.';
+
+  @override
+  String get gitHubCopyCode => 'Copier le code';
+
+  @override
+  String get gitHubOpen => 'Ouvrir GitHub';
+
+  @override
+  String get gitHubConnecting => 'Demande d’un code à GitHub…';
+
+  @override
+  String get gitHubWaiting => 'En attente de la saisie du code sur GitHub…';
+
+  @override
+  String get gitHubDenied => 'La connexion a été refusée sur GitHub.';
+
+  @override
+  String get gitHubExpired =>
+      'Le code a expiré avant d’être saisi : annulez et reconnectez-vous.';
+
+  @override
   String get updateInstall => 'Installer et redémarrer';
 
   @override

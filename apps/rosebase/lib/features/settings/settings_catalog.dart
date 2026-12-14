@@ -4,11 +4,13 @@ import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/gist_backup.dart';
 import '../../state/keymap.dart';
 import '../../state/settings.dart';
 import '../query/result_panel.dart';
 import 'about.dart';
 import 'font_choice.dart';
+import 'gist_backup.dart';
 import 'keymap_settings.dart';
 import 'privacy_policy.dart';
 import 'report_problem.dart';
@@ -436,6 +438,15 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     keywords: _words(l.settingSettingsFileKeywords),
     control: (_) => const SettingsFileSetting(),
   ),
+  if (gitHubClientId.isNotEmpty)
+    SettingEntry(
+      category: .backup,
+      title: l.settingGistTitle,
+      description: l.settingGistDescription,
+      options: const [],
+      keywords: _words(l.settingGistKeywords),
+      control: (_) => const GistBackupSetting(),
+    ),
   SettingEntry(
     category: .about,
     title: l.settingVersionTitle,

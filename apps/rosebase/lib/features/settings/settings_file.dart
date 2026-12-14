@@ -81,7 +81,6 @@ Future<void> importSettings(BuildContext context, WidgetRef ref) async {
     allFilesLabel: l.fileTypeAll,
   );
   if (path == null || !context.mounted) return;
-  final transfer = ref.read(settingsTransferProvider.notifier);
   final SettingsFile file;
   try {
     file = SettingsFile.decode(await File(path).readAsString(), app: appName);
@@ -91,20 +90,33 @@ Future<void> importSettings(BuildContext context, WidgetRef ref) async {
     // Not text.
     return fail(l.cannotRead(path, l.settingsNotSettingsFile));
   } on SettingsFileRefused catch (e) {
-    return fail(
-      l.cannotRead(path, switch (e) {
-        NotSettingsFile() => l.settingsNotSettingsFile,
-        OtherAppsSettings(:final app) => l.settingsOtherApp(app),
-        NewerSettingsFile(:final appVersion) => l.settingsNewer(appVersion),
-      }),
-    );
+    return fail(l.cannotRead(path, settingsRefusal(l, e)));
   }
+  if (context.mounted) await confirmImport(context, ref, file);
+}
+
+/// Why a settings file is not read, to follow "Cannot read …:".
+String settingsRefusal(AppLocalizations l, SettingsFileRefused refusal) =>
+    switch (refusal) {
+      NotSettingsFile() => l.settingsNotSettingsFile,
+      OtherAppsSettings(:final app) => l.settingsOtherApp(app),
+      NewerSettingsFile(:final appVersion) => l.settingsNewer(appVersion),
+    };
+
+/// Shows what [file] changes and takes it once the user confirms.
+Future<void> confirmImport(
+  BuildContext context,
+  WidgetRef ref,
+  SettingsFile file,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l = context.l10n;
+  final transfer = ref.read(settingsTransferProvider.notifier);
   final changes = transfer.changesOf(file);
   if (changes.isEmpty) {
     showAlert(messenger, .info, l.settingsSame);
     return;
   }
-  if (!context.mounted) return;
   await showDialog<void>(
     context: context,
     builder: (context) => ConfirmDialog(

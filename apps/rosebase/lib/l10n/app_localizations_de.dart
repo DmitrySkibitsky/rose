@@ -1783,6 +1783,84 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsImported => 'Einstellungen importiert.';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      'Speichert die Einstellungsdatei in einem geheimen Gist Ihres GitHub-Kontos und stellt sie von dort wieder her, etwa auf einem anderen Computer. Ein geheimer Gist ist weder aufgelistet noch durchsuchbar, aber jeder mit seinem Link kann ihn lesen; er enthält keine Datenquelle und kein Passwort.';
+
+  @override
+  String get settingGistKeywords =>
+      'github, gist, sicherung, backup, cloud, synchronisieren, wiederherstellen, anmelden';
+
+  @override
+  String get gistSignIn => 'Bei GitHub anmelden…';
+
+  @override
+  String gistSignedIn(String login) {
+    return 'Bei GitHub angemeldet als $login';
+  }
+
+  @override
+  String get gistSave => 'Im Gist speichern';
+
+  @override
+  String get gistRestore => 'Aus dem Gist wiederherstellen…';
+
+  @override
+  String get gistSignOut => 'Abmelden';
+
+  @override
+  String get gistSaved => 'Einstellungen in Ihrem geheimen Gist gespeichert.';
+
+  @override
+  String get gistEmpty =>
+      'Dieses GitHub-Konto hat noch keinen Einstellungs-Gist: Speichern Sie zuerst dorthin.';
+
+  @override
+  String gistNotRead(String reason) {
+    return 'Der Gist kann nicht gelesen werden: $reason';
+  }
+
+  @override
+  String get gistFailed =>
+      'GitHub war nicht erreichbar. Versuchen Sie es später erneut.';
+
+  @override
+  String get gistSignInAgain =>
+      'GitHub akzeptiert diese Anmeldung nicht mehr: Melden Sie sich erneut an.';
+
+  @override
+  String get gistSignedOut =>
+      'Von GitHub abgemeldet. Der Gist bleibt in Ihrem Konto.';
+
+  @override
+  String get gitHubSignInTitle => 'Bei GitHub anmelden';
+
+  @override
+  String get gitHubSignInSteps =>
+      'Öffnen Sie GitHub und geben Sie dort diesen Code ein. Rosebase verlangt nur, Ihre Gists zu lesen und zu schreiben.';
+
+  @override
+  String get gitHubCopyCode => 'Code kopieren';
+
+  @override
+  String get gitHubOpen => 'GitHub öffnen';
+
+  @override
+  String get gitHubConnecting => 'Code wird bei GitHub angefordert…';
+
+  @override
+  String get gitHubWaiting => 'Warten auf die Eingabe des Codes bei GitHub…';
+
+  @override
+  String get gitHubDenied => 'Die Anmeldung wurde bei GitHub abgelehnt.';
+
+  @override
+  String get gitHubExpired =>
+      'Der Code ist abgelaufen, bevor er eingegeben wurde: Brechen Sie ab und melden Sie sich erneut an.';
+
+  @override
   String get updateInstall => 'Installieren und neu starten';
 
   @override

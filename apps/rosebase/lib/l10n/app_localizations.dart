@@ -3099,6 +3099,138 @@ abstract class AppLocalizations {
   /// **'Settings imported.'**
   String get settingsImported;
 
+  /// Title of the setting that backs up the settings file to a GitHub gist; Gist is GitHub's product name.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Gist'**
+  String get settingGistTitle;
+
+  /// Description of the gist backup; says who can read a secret gist.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the settings file to a secret gist of your GitHub account and restores it from there, such as on another computer. A secret gist is not listed or searchable, but anyone who has its link can read it; it holds no data source or password.'**
+  String get settingGistDescription;
+
+  /// Comma-separated words that find the gist backup in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'github, gist, backup, cloud, sync, restore, sign in'**
+  String get settingGistKeywords;
+
+  /// Button that starts signing in to GitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to GitHub…'**
+  String get gistSignIn;
+
+  /// The GitHub account the app is signed in to.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to GitHub as {login}'**
+  String gistSignedIn(String login);
+
+  /// Button that saves the settings to the gist.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to the gist'**
+  String get gistSave;
+
+  /// Button that reads the settings from the gist and shows what they change.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from the gist…'**
+  String get gistRestore;
+
+  /// Button that signs the app out of GitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get gistSignOut;
+
+  /// The settings were saved to the gist.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved to your secret gist.'**
+  String get gistSaved;
+
+  /// The GitHub account has no gist with the settings to restore.
+  ///
+  /// In en, this message translates to:
+  /// **'This GitHub account has no settings gist yet: save to it first.'**
+  String get gistEmpty;
+
+  /// The gist holds no settings this app reads; reason says why.
+  ///
+  /// In en, this message translates to:
+  /// **'The gist cannot be read: {reason}'**
+  String gistNotRead(String reason);
+
+  /// A call to GitHub failed.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub could not be reached. Try again later.'**
+  String get gistFailed;
+
+  /// GitHub refused the saved sign-in; the app signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub no longer accepts this sign-in: sign in again.'**
+  String get gistSignInAgain;
+
+  /// The app signed out of GitHub; the gist is not deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of GitHub. The gist stays in your account.'**
+  String get gistSignedOut;
+
+  /// Title of the dialog that signs in to GitHub with a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to GitHub'**
+  String get gitHubSignInTitle;
+
+  /// How to sign in: open GitHub and enter the code shown under this text.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitHub and enter this code there. Rosebase asks only to read and write your gists.'**
+  String get gitHubSignInSteps;
+
+  /// Button that copies the sign-in code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get gitHubCopyCode;
+
+  /// Button that opens GitHub's page for entering the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitHub'**
+  String get gitHubOpen;
+
+  /// The app asks GitHub for a sign-in code.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking GitHub for a code…'**
+  String get gitHubConnecting;
+
+  /// The app waits until the user has entered the code on GitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the code to be entered on GitHub…'**
+  String get gitHubWaiting;
+
+  /// The user refused the app on GitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in was refused on GitHub.'**
+  String get gitHubDenied;
+
+  /// The sign-in code expired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code expired before it was entered: cancel and sign in again.'**
+  String get gitHubExpired;
+
   /// Button that downloads the newer release, installs it in place of the running app and restarts the app.
   ///
   /// In en, this message translates to:
