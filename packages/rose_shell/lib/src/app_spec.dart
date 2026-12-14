@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'keymap.dart';
+import 'settings_transfer.dart';
 import 'updates.dart';
 
 /// What an app gives the shell; the shell never asks which app it is in
@@ -16,6 +17,10 @@ final class const AppSpec({
   /// Where the app's releases are published; null for an app that is not
   /// released yet, which does not check for updates.
   final ReleaseFeed? releases,
+
+  /// The app's own settings that a settings file carries, beside the
+  /// shell's ([ShellSetting]).
+  final PortableSettings? settings,
 }) {}
 
 /// The running app's [AppSpec]; its `main` overrides this provider.

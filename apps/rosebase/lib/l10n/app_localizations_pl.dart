@@ -1716,6 +1716,72 @@ class AppLocalizationsPl extends AppLocalizations {
   String get checkForUpdatesNow => 'Sprawdź teraz';
 
   @override
+  String get settingsCategoryBackup => 'Kopia zapasowa';
+
+  @override
+  String get settingSettingsFileTitle => 'Plik ustawień';
+
+  @override
+  String get settingSettingsFileDescription =>
+      'Zapisuje ustawienia i skróty klawiszowe do pliku albo wczytuje je z pliku, np. zapisanego na innym komputerze. Nie ma w nim źródeł danych, haseł, historii zapytań ani otwartych kart.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'eksport, import, przeniesienie, przenieś, kopiuj, kopia zapasowa, plik, skróty';
+
+  @override
+  String get settingsExport => 'Eksportuj…';
+
+  @override
+  String get settingsImport => 'Importuj…';
+
+  @override
+  String get settingsRestore => 'Cofnij import';
+
+  @override
+  String get settingsRestored => 'Przywrócono ustawienia sprzed importu.';
+
+  @override
+  String get settingsFileType => 'Ustawienia Rosebase';
+
+  @override
+  String settingsExported(String path) {
+    return 'Zapisano ustawienia w $path';
+  }
+
+  @override
+  String get settingsNotSettingsFile => 'to nie jest plik ustawień Rosebase';
+
+  @override
+  String settingsOtherApp(String app) {
+    return 'zawiera ustawienia $app';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'zapisała go nowsza wersja Rosebase $version: zaktualizuj Rosebase, aby go zaimportować';
+  }
+
+  @override
+  String get settingsSame => 'Plik zawiera ustawienia, które już masz.';
+
+  @override
+  String get settingsImportTitle => 'Zaimportować ustawienia?';
+
+  @override
+  String get settingsImportWarning =>
+      'Obecne ustawienia są zachowane do następnego importu: „Cofnij import” je przywraca.';
+
+  @override
+  String get settingsImportConfirm => 'Importuj';
+
+  @override
+  String get settingsImportChanges => 'Zmienią się te ustawienia:';
+
+  @override
+  String get settingsImported => 'Zaimportowano ustawienia.';
+
+  @override
   String get updateInstall => 'Zainstaluj i uruchom ponownie';
 
   @override

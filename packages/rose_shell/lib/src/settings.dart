@@ -4,6 +4,7 @@ import 'package:rose_ui/rose_ui.dart';
 
 import 'app_spec.dart';
 import 'keymap.dart';
+import 'settings_transfer.dart';
 import 'shell_database.dart';
 
 /// Where the workspace's tabs are.
@@ -103,6 +104,47 @@ final class const ShellSettings({
     keymap: keymap ?? this.keymap,
   );
 
+  /// The settings [stored] gives by [ShellSetting.storageKey]; one it
+  /// lacks, or holds as nothing it can be, has its default.
+  factory read(
+    String? Function(String key) stored,
+    List<CommandSpec> commands,
+  ) {
+    String? of(ShellSetting setting) => stored(setting.storageKey);
+    return ShellSettings(
+      language: AppLanguage.values.asNameMap()[of(.language)] ?? .system,
+      themeMode: ThemeMode.values.asNameMap()[of(.theme)] ?? .system,
+      lightColorTheme: ColorTheme.parse(of(.lightColorTheme), .light),
+      darkColorTheme: ColorTheme.parse(of(.darkColorTheme), .dark),
+      highContrast: of(.highContrast) != 'false',
+      interfaceFont: parseFamily(of(.interfaceFont)),
+      uiFontSize: parseFontSize(of(.uiFontSize), defaultUiFontSize),
+      uiScale: double.tryParse(of(.uiScale) ?? '') ?? 1,
+      tabPlacement:
+          TabPlacement.values.asNameMap()[of(.tabPlacement)] ?? .right,
+      checkForUpdates: of(.checkForUpdates) != 'false',
+      keymap: Keymap.parse(commands, of(.keymap)),
+    );
+  }
+
+  /// Every setting as it is stored, which [ShellSettings.read] reads back.
+  Map<ShellSetting, String> toStored() => {
+    for (final setting in ShellSetting.values)
+      setting: switch (setting) {
+        .language => language.name,
+        .theme => themeMode.name,
+        .lightColorTheme => lightColorTheme.name,
+        .darkColorTheme => darkColorTheme.name,
+        .highContrast => '$highContrast',
+        .interfaceFont => interfaceFont ?? '',
+        .uiFontSize => '$uiFontSize',
+        .uiScale => '$uiScale',
+        .tabPlacement => tabPlacement.name,
+        .checkForUpdates => '$checkForUpdates',
+        .keymap => keymap.encode(),
+      },
+  };
+
   /// A stored font size, moved into the range the settings accept.
   static double parseFontSize(String? stored, double fallback) =>
       (double.tryParse(stored ?? '') ?? fallback).clamp(
@@ -130,44 +172,15 @@ class ShellSettingsNotifier() extends Notifier<ShellSettings> {
   @override
   ShellSettings build() {
     final db = ref.watch(shellDatabaseProvider);
-    final commands = ref.watch(appSpecProvider).commands;
-    return ShellSettings(
-      language:
-          AppLanguage.values.asNameMap()[db.setting('language')] ?? .system,
-      themeMode: ThemeMode.values.asNameMap()[db.setting('theme')] ?? .system,
-      lightColorTheme: ColorTheme.parse(
-        db.setting('light_color_theme'),
-        .light,
-      ),
-      darkColorTheme: ColorTheme.parse(db.setting('dark_color_theme'), .dark),
-      highContrast: db.setting('high_contrast') != 'false',
-      interfaceFont: ShellSettings.parseFamily(db.setting('interface_font')),
-      uiFontSize: ShellSettings.parseFontSize(
-        db.setting('ui_font_size'),
-        ShellSettings.defaultUiFontSize,
-      ),
-      uiScale: double.tryParse(db.setting('ui_scale') ?? '') ?? 1,
-      tabPlacement:
-          TabPlacement.values.asNameMap()[db.setting('tab_placement')] ??
-          .right,
-      checkForUpdates: db.setting('check_for_updates') != 'false',
-      keymap: Keymap.parse(commands, db.setting('keymap')),
-    );
+    ref.watch(settingsImportsProvider);
+    return ShellSettings.read(db.setting, ref.watch(appSpecProvider).commands);
   }
 
   void update(ShellSettings settings) {
-    ref.read(shellDatabaseProvider)
-      ..setSetting('language', settings.language.name)
-      ..setSetting('theme', settings.themeMode.name)
-      ..setSetting('light_color_theme', settings.lightColorTheme.name)
-      ..setSetting('dark_color_theme', settings.darkColorTheme.name)
-      ..setSetting('high_contrast', '${settings.highContrast}')
-      ..setSetting('interface_font', settings.interfaceFont ?? '')
-      ..setSetting('ui_font_size', '${settings.uiFontSize}')
-      ..setSetting('ui_scale', '${settings.uiScale}')
-      ..setSetting('tab_placement', settings.tabPlacement.name)
-      ..setSetting('check_for_updates', '${settings.checkForUpdates}')
-      ..setSetting('keymap', settings.keymap.encode());
+    final db = ref.read(shellDatabaseProvider);
+    for (final MapEntry(:key, :value) in settings.toStored().entries) {
+      db.setSetting(key.storageKey, value);
+    }
     state = settings;
   }
 

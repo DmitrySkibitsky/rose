@@ -1697,6 +1697,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkForUpdatesNow => 'Check now';
 
   @override
+  String get settingsCategoryBackup => 'Backup';
+
+  @override
+  String get settingSettingsFileTitle => 'Settings file';
+
+  @override
+  String get settingSettingsFileDescription =>
+      'Saves the settings and the keyboard shortcuts to a file, or takes them from one, such as a file saved on another computer. Data sources, passwords, query history and open tabs are not in it.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'export, import, transfer, move, copy, backup, file, shortcuts';
+
+  @override
+  String get settingsExport => 'Export…';
+
+  @override
+  String get settingsImport => 'Import…';
+
+  @override
+  String get settingsRestore => 'Undo the import';
+
+  @override
+  String get settingsRestored =>
+      'The settings from before the import are back.';
+
+  @override
+  String get settingsFileType => 'Rosebase settings';
+
+  @override
+  String settingsExported(String path) {
+    return 'Settings saved to $path';
+  }
+
+  @override
+  String get settingsNotSettingsFile => 'it is not a Rosebase settings file';
+
+  @override
+  String settingsOtherApp(String app) {
+    return 'it holds the settings of $app';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'it was saved by Rosebase $version, which is newer than this one: update Rosebase to import it';
+  }
+
+  @override
+  String get settingsSame => 'The file holds the settings you have now.';
+
+  @override
+  String get settingsImportTitle => 'Import settings?';
+
+  @override
+  String get settingsImportWarning =>
+      'The settings you have now are kept until the next import: Undo the import brings them back.';
+
+  @override
+  String get settingsImportConfirm => 'Import';
+
+  @override
+  String get settingsImportChanges => 'These settings change:';
+
+  @override
+  String get settingsImported => 'Settings imported.';
+
+  @override
   String get updateInstall => 'Install and restart';
 
   @override

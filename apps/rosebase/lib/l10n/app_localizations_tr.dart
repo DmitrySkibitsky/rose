@@ -1698,6 +1698,72 @@ class AppLocalizationsTr extends AppLocalizations {
   String get checkForUpdatesNow => 'Şimdi denetle';
 
   @override
+  String get settingsCategoryBackup => 'Yedek';
+
+  @override
+  String get settingSettingsFileTitle => 'Ayar dosyası';
+
+  @override
+  String get settingSettingsFileDescription =>
+      'Ayarları ve klavye kısayollarını bir dosyaya kaydeder ya da başka bir bilgisayarda kaydedilmiş gibi bir dosyadan alır. Veri kaynakları, parolalar, sorgu geçmişi ve açık sekmeler içinde yoktur.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'dışa aktar, içe aktar, aktar, taşı, kopyala, yedek, dosya, kısayollar';
+
+  @override
+  String get settingsExport => 'Dışa aktar…';
+
+  @override
+  String get settingsImport => 'İçe aktar…';
+
+  @override
+  String get settingsRestore => 'İçe aktarmayı geri al';
+
+  @override
+  String get settingsRestored => 'İçe aktarmadan önceki ayarlar geri geldi.';
+
+  @override
+  String get settingsFileType => 'Rosebase ayarları';
+
+  @override
+  String settingsExported(String path) {
+    return 'Ayarlar $path konumuna kaydedildi';
+  }
+
+  @override
+  String get settingsNotSettingsFile => 'bir Rosebase ayar dosyası değil';
+
+  @override
+  String settingsOtherApp(String app) {
+    return '$app ayarlarını içeriyor';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'daha yeni olan Rosebase $version ile kaydedilmiş: içe aktarmak için Rosebase\'i güncelleyin';
+  }
+
+  @override
+  String get settingsSame => 'Dosyadaki ayarlar şu anki ayarlarınızla aynı.';
+
+  @override
+  String get settingsImportTitle => 'Ayarlar içe aktarılsın mı?';
+
+  @override
+  String get settingsImportWarning =>
+      'Şu anki ayarlarınız bir sonraki içe aktarmaya kadar saklanır: “İçe aktarmayı geri al” onları geri getirir.';
+
+  @override
+  String get settingsImportConfirm => 'İçe aktar';
+
+  @override
+  String get settingsImportChanges => 'Şu ayarlar değişecek:';
+
+  @override
+  String get settingsImported => 'Ayarlar içe aktarıldı.';
+
+  @override
   String get updateInstall => 'Yükle ve yeniden başlat';
 
   @override

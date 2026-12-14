@@ -12,6 +12,7 @@ import 'font_choice.dart';
 import 'keymap_settings.dart';
 import 'privacy_policy.dart';
 import 'report_problem.dart';
+import 'settings_file.dart';
 import 'updates.dart';
 
 /// The groups the settings page lists on its left.
@@ -21,6 +22,7 @@ enum SettingsCategory(final IconData icon) {
   dataViews(Icons.grid_on_outlined),
   editor(Icons.code),
   keymap(Icons.keyboard_outlined),
+  backup(Icons.settings_backup_restore),
   privacy(Icons.privacy_tip_outlined),
   about(Icons.info_outline);
 
@@ -30,6 +32,7 @@ enum SettingsCategory(final IconData icon) {
     dataViews => l.settingsCategoryDataViews,
     editor => l.settingsCategoryEditor,
     keymap => l.settingsCategoryKeymap,
+    backup => l.settingsCategoryBackup,
     privacy => l.settingsCategoryPrivacy,
     about => l.settingsCategoryAbout,
   };
@@ -425,6 +428,14 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ),
     ),
   _privacyPolicy(l, .privacy),
+  SettingEntry(
+    category: .backup,
+    title: l.settingSettingsFileTitle,
+    description: l.settingSettingsFileDescription,
+    options: const [],
+    keywords: _words(l.settingSettingsFileKeywords),
+    control: (_) => const SettingsFileSetting(),
+  ),
   SettingEntry(
     category: .about,
     title: l.settingVersionTitle,

@@ -1647,6 +1647,72 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkForUpdatesNow => '지금 확인';
 
   @override
+  String get settingsCategoryBackup => '백업';
+
+  @override
+  String get settingSettingsFileTitle => '설정 파일';
+
+  @override
+  String get settingSettingsFileDescription =>
+      '설정과 키보드 단축키를 파일로 저장하거나, 다른 컴퓨터에서 저장한 파일 등에서 가져옵니다. 데이터 소스, 비밀번호, 쿼리 기록, 열린 탭은 들어 있지 않습니다.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      '내보내기, 가져오기, 이전, 옮기기, 복사, 백업, 파일, 단축키';
+
+  @override
+  String get settingsExport => '내보내기…';
+
+  @override
+  String get settingsImport => '가져오기…';
+
+  @override
+  String get settingsRestore => '가져오기 취소';
+
+  @override
+  String get settingsRestored => '가져오기 전의 설정으로 되돌렸습니다.';
+
+  @override
+  String get settingsFileType => 'Rosebase 설정';
+
+  @override
+  String settingsExported(String path) {
+    return '설정을 $path에 저장했습니다';
+  }
+
+  @override
+  String get settingsNotSettingsFile => 'Rosebase 설정 파일이 아닙니다';
+
+  @override
+  String settingsOtherApp(String app) {
+    return '$app의 설정이 들어 있습니다';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return '더 새로운 Rosebase $version에서 저장되었습니다. 가져오려면 Rosebase를 업데이트하세요';
+  }
+
+  @override
+  String get settingsSame => '파일의 설정이 지금 설정과 같습니다.';
+
+  @override
+  String get settingsImportTitle => '설정을 가져올까요?';
+
+  @override
+  String get settingsImportWarning =>
+      '지금 설정은 다음 가져오기 전까지 보관되며, ‘가져오기 취소’로 되돌릴 수 있습니다.';
+
+  @override
+  String get settingsImportConfirm => '가져오기';
+
+  @override
+  String get settingsImportChanges => '다음 설정이 바뀝니다:';
+
+  @override
+  String get settingsImported => '설정을 가져왔습니다.';
+
+  @override
   String get updateInstall => '설치 후 다시 시작';
 
   @override

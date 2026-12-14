@@ -1714,6 +1714,75 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checkForUpdatesNow => 'Jetzt prüfen';
 
   @override
+  String get settingsCategoryBackup => 'Sicherung';
+
+  @override
+  String get settingSettingsFileTitle => 'Einstellungsdatei';
+
+  @override
+  String get settingSettingsFileDescription =>
+      'Speichert die Einstellungen und Tastenkürzel in einer Datei oder übernimmt sie aus einer, etwa einer auf einem anderen Computer gespeicherten. Datenquellen, Passwörter, Abfrageverlauf und offene Tabs sind nicht enthalten.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'exportieren, importieren, übertragen, umziehen, kopieren, sicherung, backup, datei, tastenkürzel';
+
+  @override
+  String get settingsExport => 'Exportieren…';
+
+  @override
+  String get settingsImport => 'Importieren…';
+
+  @override
+  String get settingsRestore => 'Import rückgängig machen';
+
+  @override
+  String get settingsRestored =>
+      'Die Einstellungen von vor dem Import sind wiederhergestellt.';
+
+  @override
+  String get settingsFileType => 'Rosebase-Einstellungen';
+
+  @override
+  String settingsExported(String path) {
+    return 'Einstellungen gespeichert unter $path';
+  }
+
+  @override
+  String get settingsNotSettingsFile =>
+      'es ist keine Einstellungsdatei von Rosebase';
+
+  @override
+  String settingsOtherApp(String app) {
+    return 'sie enthält die Einstellungen von $app';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'sie wurde von Rosebase $version gespeichert, einer neueren Version: Aktualisieren Sie Rosebase, um sie zu importieren';
+  }
+
+  @override
+  String get settingsSame =>
+      'Die Datei enthält die Einstellungen, die Sie bereits haben.';
+
+  @override
+  String get settingsImportTitle => 'Einstellungen importieren?';
+
+  @override
+  String get settingsImportWarning =>
+      'Ihre aktuellen Einstellungen bleiben bis zum nächsten Import erhalten: „Import rückgängig machen“ stellt sie wieder her.';
+
+  @override
+  String get settingsImportConfirm => 'Importieren';
+
+  @override
+  String get settingsImportChanges => 'Diese Einstellungen ändern sich:';
+
+  @override
+  String get settingsImported => 'Einstellungen importiert.';
+
+  @override
   String get updateInstall => 'Installieren und neu starten';
 
   @override

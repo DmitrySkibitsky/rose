@@ -1712,6 +1712,75 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checkForUpdatesNow => 'Vérifier maintenant';
 
   @override
+  String get settingsCategoryBackup => 'Sauvegarde';
+
+  @override
+  String get settingSettingsFileTitle => 'Fichier de paramètres';
+
+  @override
+  String get settingSettingsFileDescription =>
+      'Enregistre les paramètres et les raccourcis clavier dans un fichier, ou les reprend d’un fichier, par exemple enregistré sur un autre ordinateur. Les sources de données, mots de passe, historique des requêtes et onglets ouverts n’y figurent pas.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'exporter, importer, transférer, déplacer, copier, sauvegarde, fichier, raccourcis';
+
+  @override
+  String get settingsExport => 'Exporter…';
+
+  @override
+  String get settingsImport => 'Importer…';
+
+  @override
+  String get settingsRestore => 'Annuler l’import';
+
+  @override
+  String get settingsRestored =>
+      'Les paramètres d’avant l’import sont rétablis.';
+
+  @override
+  String get settingsFileType => 'Paramètres Rosebase';
+
+  @override
+  String settingsExported(String path) {
+    return 'Paramètres enregistrés dans $path';
+  }
+
+  @override
+  String get settingsNotSettingsFile =>
+      'ce n’est pas un fichier de paramètres de Rosebase';
+
+  @override
+  String settingsOtherApp(String app) {
+    return 'il contient les paramètres de $app';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'il a été enregistré par Rosebase $version, plus récent que celui-ci : mettez Rosebase à jour pour l’importer';
+  }
+
+  @override
+  String get settingsSame =>
+      'Le fichier contient les paramètres que vous avez déjà.';
+
+  @override
+  String get settingsImportTitle => 'Importer les paramètres ?';
+
+  @override
+  String get settingsImportWarning =>
+      'Vos paramètres actuels sont conservés jusqu’au prochain import : « Annuler l’import » les rétablit.';
+
+  @override
+  String get settingsImportConfirm => 'Importer';
+
+  @override
+  String get settingsImportChanges => 'Ces paramètres changent :';
+
+  @override
+  String get settingsImported => 'Paramètres importés.';
+
+  @override
   String get updateInstall => 'Installer et redémarrer';
 
   @override

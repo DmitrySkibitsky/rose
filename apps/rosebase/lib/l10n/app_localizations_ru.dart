@@ -1721,6 +1721,72 @@ class AppLocalizationsRu extends AppLocalizations {
   String get checkForUpdatesNow => 'Проверить сейчас';
 
   @override
+  String get settingsCategoryBackup => 'Резервная копия';
+
+  @override
+  String get settingSettingsFileTitle => 'Файл настроек';
+
+  @override
+  String get settingSettingsFileDescription =>
+      'Сохраняет настройки и сочетания клавиш в файл или берёт их из файла, например сохранённого на другом компьютере. Источников данных, паролей, истории запросов и открытых вкладок в нём нет.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'экспорт, импорт, перенос, перенести, копировать, резервная копия, файл, сочетания клавиш';
+
+  @override
+  String get settingsExport => 'Экспорт…';
+
+  @override
+  String get settingsImport => 'Импорт…';
+
+  @override
+  String get settingsRestore => 'Отменить импорт';
+
+  @override
+  String get settingsRestored => 'Настройки до импорта возвращены.';
+
+  @override
+  String get settingsFileType => 'Настройки Rosebase';
+
+  @override
+  String settingsExported(String path) {
+    return 'Настройки сохранены в $path';
+  }
+
+  @override
+  String get settingsNotSettingsFile => 'это не файл настроек Rosebase';
+
+  @override
+  String settingsOtherApp(String app) {
+    return 'в нём настройки $app';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'он сохранён в Rosebase $version, более новой версии: обновите Rosebase, чтобы импортировать его';
+  }
+
+  @override
+  String get settingsSame => 'В файле те же настройки, что у вас сейчас.';
+
+  @override
+  String get settingsImportTitle => 'Импортировать настройки?';
+
+  @override
+  String get settingsImportWarning =>
+      'Текущие настройки сохраняются до следующего импорта: «Отменить импорт» вернёт их.';
+
+  @override
+  String get settingsImportConfirm => 'Импортировать';
+
+  @override
+  String get settingsImportChanges => 'Изменятся эти настройки:';
+
+  @override
+  String get settingsImported => 'Настройки импортированы.';
+
+  @override
   String get updateInstall => 'Установить и перезапустить';
 
   @override

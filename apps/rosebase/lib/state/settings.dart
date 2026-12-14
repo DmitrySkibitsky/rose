@@ -37,6 +37,37 @@ class const DbSettings({
   /// every row.
   static const pageSizes = <int?>[100, 500, 1000, 10000, 100000, null];
 
+  /// How [pageSize] stores every row.
+  static const _everyRow = 'all';
+
+  /// The settings [stored] gives by [DbSetting.storageKey]; one it lacks,
+  /// or holds as nothing it can be, has its default.
+  factory read(String? Function(String key) stored) {
+    String? of(DbSetting setting) => stored(setting.storageKey);
+    return DbSettings(
+      gridFont: ShellSettings.parseFamily(of(.gridFont)),
+      editorFont: ShellSettings.parseFamily(of(.editorFont)),
+      fontSize: ShellSettings.parseFontSize(of(.fontSize), defaultFontSize),
+      rowHeight: double.tryParse(of(.rowHeight) ?? '') ?? defaultRowHeight,
+      pageSize: switch (of(.pageSize)) {
+        _everyRow => null,
+        final rows => int.tryParse(rows ?? '') ?? defaultPageSize,
+      },
+    );
+  }
+
+  /// Every setting as it is stored, which [DbSettings.read] reads back.
+  Map<DbSetting, String> toStored() => {
+    for (final setting in DbSetting.values)
+      setting: switch (setting) {
+        .gridFont => gridFont ?? '',
+        .editorFont => editorFont ?? '',
+        .fontSize => '$fontSize',
+        .rowHeight => '$rowHeight',
+        .pageSize => '${pageSize ?? _everyRow}',
+      },
+  };
+
   DbSettings copyWith({
     String? Function()? gridFont,
     String? Function()? editorFont,
@@ -52,41 +83,48 @@ class const DbSettings({
   );
 }
 
+/// Rosebase's settings as [DbSettings] stores them, which a settings file
+/// carries (`docs/architecture/003-state.md#settings-files`).
+enum DbSetting(@override final String storageKey) implements PortableSetting {
+  gridFont('grid_font'),
+  editorFont('editor_font'),
+  fontSize('font_size'),
+  rowHeight('row_height'),
+  pageSize('page_size');
+
+  @override
+  bool get isJson => false;
+}
+
+/// [DbSettings] for a settings file.
+final class const DbPortableSettings() implements PortableSettings {
+  @override
+  List<PortableSetting> get settings => DbSetting.values;
+
+  @override
+  Map<PortableSetting, String> normalize(
+    String? Function(String key) stored,
+    AppSpec spec,
+  ) => DbSettings.read(stored).toStored();
+}
+
 final dbSettingsProvider = NotifierProvider<DbSettingsNotifier, DbSettings>(
   DbSettingsNotifier.new,
 );
 
 class DbSettingsNotifier() extends Notifier<DbSettings> {
-  /// How the setting stores a page size of every row.
-  static const _everyRow = 'all';
-
   @override
   DbSettings build() {
     final db = ref.watch(appDatabaseProvider);
-    return DbSettings(
-      gridFont: ShellSettings.parseFamily(db.setting('grid_font')),
-      editorFont: ShellSettings.parseFamily(db.setting('editor_font')),
-      fontSize: ShellSettings.parseFontSize(
-        db.setting('font_size'),
-        DbSettings.defaultFontSize,
-      ),
-      rowHeight:
-          double.tryParse(db.setting('row_height') ?? '') ??
-          DbSettings.defaultRowHeight,
-      pageSize: switch (db.setting('page_size')) {
-        _everyRow => null,
-        final rows => int.tryParse(rows ?? '') ?? DbSettings.defaultPageSize,
-      },
-    );
+    ref.watch(settingsImportsProvider);
+    return DbSettings.read(db.setting);
   }
 
   void update(DbSettings settings) {
-    ref.read(appDatabaseProvider)
-      ..setSetting('grid_font', settings.gridFont ?? '')
-      ..setSetting('editor_font', settings.editorFont ?? '')
-      ..setSetting('font_size', '${settings.fontSize}')
-      ..setSetting('row_height', '${settings.rowHeight}')
-      ..setSetting('page_size', '${settings.pageSize ?? _everyRow}');
+    final db = ref.read(appDatabaseProvider);
+    for (final MapEntry(:key, :value) in settings.toStored().entries) {
+      db.setSetting(key.storageKey, value);
+    }
     state = settings;
   }
 }

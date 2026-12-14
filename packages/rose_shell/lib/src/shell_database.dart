@@ -96,6 +96,9 @@ class ShellDatabase(
     [key, value],
   );
 
+  void removeSetting(String key) =>
+      database.execute('DELETE FROM settings WHERE key = ?', [key]);
+
   void close() => database.close();
 }
 

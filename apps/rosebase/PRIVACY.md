@@ -19,12 +19,18 @@ computer, and it connects only to the databases you set up.
   the error, if there was one; the last 1000 queries of each data source;
 - the session: the open tabs, the text of each console, the filters of table tabs and the
   open nodes of the database tree;
-- your settings and keymap, the window's size and position and the sizes of its panes.
+- your settings and keymap, the window's size and position and the sizes of its panes; after
+  you import settings from a file, the settings and keymap you had before, until the next
+  import or until you undo it.
 
 It is kept until you change or delete it: removing a data source removes its query history,
 closing a tab forgets its text. A trusted host key stays until you forget it in the settings of
 a data source that uses the server. Deleting the file resets the app; the passwords stay in the
 keyring until you remove them there.
+
+**Settings files** (Settings, Backup) hold your settings and keymap only: no data source,
+password, query, history or tab. The app writes one only where you tell it to, and reads one
+only when you pick it.
 
 **Passwords**, SSH passwords and the passphrases of SSH keys are kept in your system's keyring
 (the Secret Service on Linux, the Credential Manager on Windows, the Keychain on macOS), never in the app's database or anywhere else. Removing a data
