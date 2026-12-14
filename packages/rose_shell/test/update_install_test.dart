@@ -10,6 +10,10 @@ import 'package:rose_shell/rose_shell.dart';
 
 const _name = 'rosebase-0.6.0-linux-x64.AppImage';
 
+/// The AppImage and the macOS bundle are replaced on Linux and macOS only:
+/// Windows has no `chmod` and renames nothing over an open file.
+const _posix = '!windows';
+
 /// A key pair as the release job's, made from a fixed seed.
 final _signer = SigningKey(seed: Uint8List.fromList(List.filled(32, 7)));
 
@@ -241,7 +245,7 @@ void main() {
     expect(appImage.readAsStringSync(), 'new');
     expect(appImage.statSync().mode & 0x1ff, 0x1ed); // 0755
     expect(dir.listSync(), hasLength(1));
-  });
+  }, testOn: _posix);
 
   test('a Windows installer is downloaded into a folder of its own', () async {
     final temporary = Directory.systemTemp.createTempSync('rose_update_');
@@ -304,6 +308,7 @@ void main() {
       );
       expect(File('${target.path}/version').readAsStringSync(), 'new');
     },
+    testOn: _posix,
   );
 
   test('replaceFile keeps the permissions and the open file', () async {
@@ -322,7 +327,7 @@ void main() {
     expect(target.statSync().mode & 0x1ff, 0x1e8); // 0750
     expect(update.existsSync(), isFalse);
     expect(utf8.decode(running.readSync(3)), 'old');
-  });
+  }, testOn: _posix);
 
   test('signedAssetFor needs the checksum and its signature', () {
     final base = Uri.parse('https://dl.example/');
