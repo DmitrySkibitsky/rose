@@ -11,6 +11,7 @@ export 'src/logging.dart';
 export 'src/pane_sizes.dart';
 export 'src/session.dart';
 export 'src/settings.dart';
+export 'src/settings_transfer.dart';
 export 'src/shell_app.dart';
 export 'src/shell_database.dart';
 export 'src/split_view.dart';

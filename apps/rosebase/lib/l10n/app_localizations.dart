@@ -2985,6 +2985,120 @@ abstract class AppLocalizations {
   /// **'Check now'**
   String get checkForUpdatesNow;
 
+  /// Settings category with the settings file and, later, the backup to GitHub Gist.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settingsCategoryBackup;
+
+  /// Title of the setting that exports and imports the settings as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings file'**
+  String get settingSettingsFileTitle;
+
+  /// Description of the settings file setting; says what the file does not hold.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the settings and the keyboard shortcuts to a file, or takes them from one, such as a file saved on another computer. Data sources, passwords, query history and open tabs are not in it.'**
+  String get settingSettingsFileDescription;
+
+  /// Comma-separated words that find the settings file in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'export, import, transfer, move, copy, backup, file, shortcuts'**
+  String get settingSettingsFileKeywords;
+
+  /// Button that saves the settings to a file the user picks.
+  ///
+  /// In en, this message translates to:
+  /// **'Export…'**
+  String get settingsExport;
+
+  /// Button that reads the settings from a file the user picks.
+  ///
+  /// In en, this message translates to:
+  /// **'Import…'**
+  String get settingsImport;
+
+  /// Button that goes back to the settings an import replaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the import'**
+  String get settingsRestore;
+
+  /// The settings an import replaced are back.
+  ///
+  /// In en, this message translates to:
+  /// **'The settings from before the import are back.'**
+  String get settingsRestored;
+
+  /// Name of the settings file type in the file dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase settings'**
+  String get settingsFileType;
+
+  /// The settings were saved to a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved to {path}'**
+  String settingsExported(String path);
+
+  /// Why a file cannot be read: it is not a settings file. Ends 'Cannot read {path}: …'.
+  ///
+  /// In en, this message translates to:
+  /// **'it is not a Rosebase settings file'**
+  String get settingsNotSettingsFile;
+
+  /// Why a file cannot be read: it holds another app's settings. Ends 'Cannot read {path}: …'.
+  ///
+  /// In en, this message translates to:
+  /// **'it holds the settings of {app}'**
+  String settingsOtherApp(String app);
+
+  /// Why a file cannot be read: a newer version wrote it. Ends 'Cannot read {path}: …'.
+  ///
+  /// In en, this message translates to:
+  /// **'it was saved by Rosebase {version}, which is newer than this one: update Rosebase to import it'**
+  String settingsNewer(String version);
+
+  /// An imported file holds the settings the app has already.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds the settings you have now.'**
+  String get settingsSame;
+
+  /// Title of the dialog that confirms an import of settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Import settings?'**
+  String get settingsImportTitle;
+
+  /// What an import of settings costs: the settings it replaces are kept only until the next import.
+  ///
+  /// In en, this message translates to:
+  /// **'The settings you have now are kept until the next import: Undo the import brings them back.'**
+  String get settingsImportWarning;
+
+  /// Button that imports the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get settingsImportConfirm;
+
+  /// Above the list of the settings an import changes.
+  ///
+  /// In en, this message translates to:
+  /// **'These settings change:'**
+  String get settingsImportChanges;
+
+  /// The settings of a file were imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings imported.'**
+  String get settingsImported;
+
   /// Button that downloads the newer release, installs it in place of the running app and restarts the app.
   ///
   /// In en, this message translates to:

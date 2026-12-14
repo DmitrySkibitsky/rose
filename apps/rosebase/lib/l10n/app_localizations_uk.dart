@@ -1719,6 +1719,72 @@ class AppLocalizationsUk extends AppLocalizations {
   String get checkForUpdatesNow => 'Перевірити зараз';
 
   @override
+  String get settingsCategoryBackup => 'Резервна копія';
+
+  @override
+  String get settingSettingsFileTitle => 'Файл налаштувань';
+
+  @override
+  String get settingSettingsFileDescription =>
+      'Зберігає налаштування й сполучення клавіш у файл або бере їх із файлу, наприклад збереженого на іншому комп\'ютері. Джерел даних, паролів, історії запитів і відкритих вкладок у ньому немає.';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'експорт, імпорт, перенесення, перенести, копіювати, резервна копія, файл, сполучення клавіш';
+
+  @override
+  String get settingsExport => 'Експорт…';
+
+  @override
+  String get settingsImport => 'Імпорт…';
+
+  @override
+  String get settingsRestore => 'Скасувати імпорт';
+
+  @override
+  String get settingsRestored => 'Налаштування до імпорту повернуто.';
+
+  @override
+  String get settingsFileType => 'Налаштування Rosebase';
+
+  @override
+  String settingsExported(String path) {
+    return 'Налаштування збережено в $path';
+  }
+
+  @override
+  String get settingsNotSettingsFile => 'це не файл налаштувань Rosebase';
+
+  @override
+  String settingsOtherApp(String app) {
+    return 'у ньому налаштування $app';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'його збережено в Rosebase $version, новішій версії: оновіть Rosebase, щоб імпортувати його';
+  }
+
+  @override
+  String get settingsSame => 'У файлі ті самі налаштування, що у вас зараз.';
+
+  @override
+  String get settingsImportTitle => 'Імпортувати налаштування?';
+
+  @override
+  String get settingsImportWarning =>
+      'Поточні налаштування зберігаються до наступного імпорту: «Скасувати імпорт» поверне їх.';
+
+  @override
+  String get settingsImportConfirm => 'Імпортувати';
+
+  @override
+  String get settingsImportChanges => 'Зміняться ці налаштування:';
+
+  @override
+  String get settingsImported => 'Налаштування імпортовано.';
+
+  @override
   String get updateInstall => 'Встановити й перезапустити';
 
   @override

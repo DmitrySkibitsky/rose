@@ -1648,6 +1648,71 @@ class AppLocalizationsJa extends AppLocalizations {
   String get checkForUpdatesNow => '今すぐ確認';
 
   @override
+  String get settingsCategoryBackup => 'バックアップ';
+
+  @override
+  String get settingSettingsFileTitle => '設定ファイル';
+
+  @override
+  String get settingSettingsFileDescription =>
+      '設定とキーボードショートカットをファイルに保存するか、別のコンピューターで保存したファイルなどから読み込みます。データソース、パスワード、クエリ履歴、開いているタブは含まれません。';
+
+  @override
+  String get settingSettingsFileKeywords =>
+      'エクスポート, インポート, 移行, 移動, コピー, バックアップ, ファイル, ショートカット';
+
+  @override
+  String get settingsExport => 'エクスポート…';
+
+  @override
+  String get settingsImport => 'インポート…';
+
+  @override
+  String get settingsRestore => 'インポートを取り消す';
+
+  @override
+  String get settingsRestored => 'インポート前の設定に戻しました。';
+
+  @override
+  String get settingsFileType => 'Rosebase の設定';
+
+  @override
+  String settingsExported(String path) {
+    return '設定を $path に保存しました';
+  }
+
+  @override
+  String get settingsNotSettingsFile => 'Rosebase の設定ファイルではありません';
+
+  @override
+  String settingsOtherApp(String app) {
+    return '$app の設定が入っています';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return 'より新しい Rosebase $version で保存されています。インポートするには Rosebase を更新してください';
+  }
+
+  @override
+  String get settingsSame => 'このファイルの設定は現在の設定と同じです。';
+
+  @override
+  String get settingsImportTitle => '設定をインポートしますか？';
+
+  @override
+  String get settingsImportWarning => '現在の設定は次のインポートまで保持され、「インポートを取り消す」で戻せます。';
+
+  @override
+  String get settingsImportConfirm => 'インポート';
+
+  @override
+  String get settingsImportChanges => '次の設定が変わります：';
+
+  @override
+  String get settingsImported => '設定をインポートしました。';
+
+  @override
   String get updateInstall => 'インストールして再起動';
 
   @override

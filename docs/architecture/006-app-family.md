@@ -99,10 +99,11 @@ package declares what it needs, and each app gives it:
 ```dart
 // rose_shell (packages/rose_shell/lib/src/app_spec.dart)
 class AppSpec {
-  const AppSpec({required this.name, required this.commands, this.releases});
+  const AppSpec({required this.name, required this.commands, this.releases, this.settings});
   final String name;                 // the product name, not translated
   final List<CommandSpec> commands;  // CommonCommand and the app's own, in keymap order
   final ReleaseFeed? releases;       // where its releases are published (Updates below)
+  final PortableSettings? settings;  // its own settings a settings file carries
 }
 
 final appSpecProvider = Provider<AppSpec>((ref) => throw StateError(...));

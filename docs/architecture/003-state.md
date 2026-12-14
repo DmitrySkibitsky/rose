@@ -43,6 +43,7 @@ As built in M3 (`lib/state/`):
 | `privacyPolicyProvider` | the bundled privacy policy, parsed ([Privacy policy](007-diagnostics.md#privacy-policy)) |
 | `linkOpenerProvider`, `folderOpenerProvider` (shell) | how a link opens in the desktop's browser and a folder in its file manager (faked in tests) |
 | `updatesProvider`, `installKindProvider`, `releaseFetcherProvider` (shell) | what the checks for updates found, how the app was installed, and how the releases are read (faked in tests) ([Updates](006-app-family.md#updates)) |
+| `settingsTransferProvider`, `settingsImportsProvider` (shell) | the settings as a file and their import, which keeps what it replaced; a count of imports that the settings' notifiers watch to read the database again ([Settings files](#settings-files)) |
 | `updateInstallProvider`, `updateInstallerProvider` (shell) | where the installation of a release is, and how a release is put in place of the running app (faked in tests) ([Updates](006-app-family.md#updates)) |
 | `appLogProvider`, `systemDescriptionProvider` (shell), `logTextProvider` | the log `main` opened, the system as a problem report names it, and the log's text ([Report a problem](007-diagnostics.md#report-a-problem)) |
 
@@ -201,6 +202,33 @@ policy, [Privacy policy](007-diagnostics.md#privacy-policy)) and **About** (the 
 build, copied with the system's for a problem report by `AppVersion.describe`; the changelog and
 the issues on GitHub, `AppLink` in `lib/app/branding.dart`; a problem report, [Report a problem](007-diagnostics.md#report-a-problem); the licences of the app and its
 packages on Flutter's `LicensePage`; the policy again).
+
+### Settings files
+
+**Backup, Settings file** saves the settings and the keymap to a JSON file and takes them from
+one (`packages/rose_shell/lib/src/settings_transfer.dart`, `lib/features/settings/settings_file.dart`):
+
+```json
+{"format": 1, "app": "Rosebase", "appVersion": "0.6.0", "settings": {"theme": "dark", "keymap": {}, ...}}
+```
+
+- **What travels is listed**, never the whole settings table: it also holds the window's place,
+  the pane sizes, the session and the tree's open nodes, which name schemas and tables. Each
+  setting is a value of an enum implementing `PortableSetting` (the shell's `ShellSetting`,
+  rosebase's `DbSetting`), with its key in the table; the app names its own in
+  `AppSpec.settings`. The file carries every listed setting, JSON ones (the keymap) as JSON.
+- **Settings are compared as the app reads them.** Each group of settings (`PortableSettings`)
+  normalizes what it is given: it reads the settings as its notifier does (`ShellSettings.read`,
+  `DbSettings.read`) and writes them back as it stores them (`toStored`). A missing value, a
+  default written as text or a value of the wrong type all become what the app would use, so an
+  import lists only the settings it really changes, and writes only values the app reads.
+- **Versions.** `format` is raised by a change an older app would read wrong, with a step that
+  lifts the older format. A file of a newer format is refused, naming the version that wrote
+  it; a file of another app is refused too.
+- **An import** shows the settings it changes in a `ConfirmDialog`, keeps the settings it
+  replaces in the table as a settings file, and bumps `settingsImportsProvider`, which the
+  settings' notifiers watch to read the table again. **Undo the import** writes the kept file
+  back; the next import replaces it.
 
 The light and the dark theme each have a colour scheme of their own; each picker offers only
 the schemes of its brightness. A scheme (`ColorTheme`, `packages/rose_ui/lib/src/color_themes.dart`) is a

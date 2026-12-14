@@ -1631,6 +1631,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkForUpdatesNow => '立即检查';
 
   @override
+  String get settingsCategoryBackup => '备份';
+
+  @override
+  String get settingSettingsFileTitle => '设置文件';
+
+  @override
+  String get settingSettingsFileDescription =>
+      '将设置和键盘快捷键保存到文件，或从文件（例如在另一台电脑上保存的文件）中读取。数据源、密码、查询历史和打开的标签页不在其中。';
+
+  @override
+  String get settingSettingsFileKeywords => '导出, 导入, 迁移, 移动, 复制, 备份, 文件, 快捷键';
+
+  @override
+  String get settingsExport => '导出…';
+
+  @override
+  String get settingsImport => '导入…';
+
+  @override
+  String get settingsRestore => '撤销导入';
+
+  @override
+  String get settingsRestored => '已恢复导入前的设置。';
+
+  @override
+  String get settingsFileType => 'Rosebase 设置';
+
+  @override
+  String settingsExported(String path) {
+    return '设置已保存到 $path';
+  }
+
+  @override
+  String get settingsNotSettingsFile => '这不是 Rosebase 设置文件';
+
+  @override
+  String settingsOtherApp(String app) {
+    return '其中是 $app 的设置';
+  }
+
+  @override
+  String settingsNewer(String version) {
+    return '它由更新的 Rosebase $version 保存：请更新 Rosebase 后再导入';
+  }
+
+  @override
+  String get settingsSame => '文件中的设置与当前设置相同。';
+
+  @override
+  String get settingsImportTitle => '导入设置？';
+
+  @override
+  String get settingsImportWarning => '当前设置会保留到下一次导入：“撤销导入”可将其恢复。';
+
+  @override
+  String get settingsImportConfirm => '导入';
+
+  @override
+  String get settingsImportChanges => '以下设置将会改变：';
+
+  @override
+  String get settingsImported => '设置已导入。';
+
+  @override
   String get updateInstall => '安装并重启';
 
   @override
