@@ -1647,6 +1647,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkForUpdatesNow => '지금 확인';
 
   @override
+  String get updateInstall => '설치 후 다시 시작';
+
+  @override
+  String get updateHowToSelf =>
+      'Rosebase가 새 버전을 내려받아 릴리스의 파일인지 확인한 뒤 이 버전과 바꾸고 다시 시작합니다.';
+
+  @override
+  String get updateDownloading => '새 버전을 내려받는 중…';
+
+  @override
+  String get updateRestarting => '다시 시작하는 중…';
+
+  @override
+  String get updateFailedNetwork => '새 버전을 내려받지 못했습니다. 다시 시도하거나 직접 내려받으세요.';
+
+  @override
+  String get updateFailedRejected =>
+      '내려받은 파일이 릴리스의 서명과 맞지 않아 설치하지 않았습니다. 릴리스 페이지에서 새 버전을 내려받으세요.';
+
+  @override
+  String get updateFailedUnwritable =>
+      'Rosebase가 설치된 폴더에 쓸 수 없습니다. 새 버전을 직접 내려받으세요.';
+
+  @override
+  String get updateFailedRestart => '새 버전이 설치되었습니다. Rosebase를 다시 시작하면 실행됩니다.';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, 빌드 $build';
   }

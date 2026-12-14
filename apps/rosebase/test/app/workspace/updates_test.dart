@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,18 +10,47 @@ import 'package:rosebase/state/workspace.dart';
 
 import '../../support/workspace.dart';
 
-PublishedRelease _release(String version, String notes) => PublishedRelease(
-  version: ReleaseVersion.tryParse(version)!,
-  notes: notes,
-  page: Uri.parse('https://example.com/releases/$version'),
-  assets: [
-    for (final suffix in ['linux-x64.deb', 'linux-x64.AppImage'])
-      ReleaseAsset(
-        'rosebase-$version-$suffix',
-        Uri.parse('https://example.com/rosebase-$version-$suffix'),
-      ),
-  ],
-);
+PublishedRelease _release(String version, String notes, {bool signed = true}) =>
+    PublishedRelease(
+      version: ReleaseVersion.tryParse(version)!,
+      notes: notes,
+      page: Uri.parse('https://example.com/releases/$version'),
+      assets: [
+        for (final suffix in [
+          'linux-x64.deb',
+          'linux-x64.AppImage',
+          if (signed) ...[
+            'linux-x64.AppImage.sha256',
+            'linux-x64.AppImage.sha256.sig',
+          ],
+        ])
+          ReleaseAsset(
+            'rosebase-$version-$suffix',
+            Uri.parse('https://example.com/rosebase-$version-$suffix'),
+          ),
+      ],
+    );
+
+class _FakeInstaller() implements UpdateInstaller {
+  final installs = <SignedAsset>[];
+  DownloadProgress? progress;
+  var restarts = 0;
+  final installed = Completer<void>();
+
+  @override
+  Future<void> install(
+    SignedAsset asset, {
+    required String signingKey,
+    required DownloadProgress onProgress,
+  }) {
+    installs.add(asset);
+    progress = onProgress;
+    return installed.future;
+  }
+
+  @override
+  Future<void> restart() async => restarts++;
+}
 
 final _releases = [
   _release('0.6.0-alpha.2', '### Fixed\n\n- The chip fits a narrow tree.'),
@@ -36,9 +68,12 @@ void main() {
     InstallKind kind = .deb,
     List<PublishedRelease>? releases,
     List<Uri>? opened,
+    UpdateInstaller? installer,
   }) => pumpApp(
     tester,
     overrides: [
+      if (installer != null)
+        updateInstallerProvider.overrideWithValue(installer),
       appVersionProvider.overrideWithValue(const AppVersion('0.5.0-alpha.1')),
       installKindProvider.overrideWithValue(kind),
       releaseFetcherProvider.overrideWithValue(
@@ -102,6 +137,109 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Download'), findsNothing);
+  });
+
+  testWidgets('an AppImage installs a signed release itself and restarts', (
+    tester,
+  ) async {
+    final installer = _FakeInstaller();
+    await pumpReleased(tester, kind: .appImage, installer: installer);
+    await tester.tap(updateButton());
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('checks that it is the release', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Download'), findsNothing);
+
+    await tester.tap(find.text('Install and restart'));
+    await tester.pump();
+    expect(
+      installer.installs.single.package.name,
+      'rosebase-0.6.0-alpha.2-linux-x64.AppImage',
+    );
+    expect(
+      installer.installs.single.signature.name,
+      'rosebase-0.6.0-alpha.2-linux-x64.AppImage.sha256.sig',
+    );
+    installer.progress!(25, 100);
+    await tester.pump();
+    expect(find.text('Downloading the new version…'), findsOneWidget);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      0.25,
+    );
+    // A second press while it downloads does nothing.
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Install and restart'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    installer.installed.complete();
+    await tester.pump();
+    expect(installer.restarts, 1);
+    expect(find.text('Restarting…'), findsOneWidget);
+  });
+
+  testWidgets('an install that fails says why and leaves the download', (
+    tester,
+  ) async {
+    final installer = _FakeInstaller();
+    final opened = <Uri>[];
+    await pumpReleased(
+      tester,
+      kind: .appImage,
+      installer: installer,
+      opened: opened,
+    );
+    await tester.tap(updateButton());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install and restart'));
+    await tester.pump();
+    installer.installed.completeError(
+      const FileSystemException('denied', '/opt/Rosebase.AppImage'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Rosebase cannot write to the folder it is installed in. '
+        'Download the new version yourself.',
+      ),
+      findsOneWidget,
+    );
+    expect(installer.restarts, 0);
+    await tester.tap(find.text('Download'));
+    await tester.pumpAndSettle();
+    expect(opened, [
+      Uri.parse(
+        'https://example.com/rosebase-0.6.0-alpha.2-linux-x64.AppImage',
+      ),
+    ]);
+  });
+
+  testWidgets('a release without signatures is only downloaded', (
+    tester,
+  ) async {
+    await pumpReleased(
+      tester,
+      kind: .appImage,
+      releases: [_release('0.6.0-alpha.2', '', signed: false), _releases.last],
+    );
+    await tester.tap(updateButton());
+    await tester.pumpAndSettle();
+    expect(find.text('Install and restart'), findsNothing);
+    expect(find.text('Download'), findsOneWidget);
+    expect(
+      find.textContaining('start it in place of this one', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an app that is up to date shows nothing in the header', (

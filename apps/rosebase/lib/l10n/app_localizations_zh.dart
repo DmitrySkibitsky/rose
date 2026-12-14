@@ -1631,6 +1631,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkForUpdatesNow => '立即检查';
 
   @override
+  String get updateInstall => '安装并重启';
+
+  @override
+  String get updateHowToSelf => 'Rosebase 会下载新版本，确认它是发布的文件，用它替换当前版本并重启。';
+
+  @override
+  String get updateDownloading => '正在下载新版本…';
+
+  @override
+  String get updateRestarting => '正在重启…';
+
+  @override
+  String get updateFailedNetwork => '无法下载新版本。请重试，或自行下载。';
+
+  @override
+  String get updateFailedRejected => '下载的文件与发布的签名不符，因此未安装。请从发布页面下载新版本。';
+
+  @override
+  String get updateFailedUnwritable => 'Rosebase 无法写入其安装所在的文件夹。请自行下载新版本。';
+
+  @override
+  String get updateFailedRestart => '新版本已安装：重新启动 Rosebase 即可使用。';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version，构建 $build';
   }

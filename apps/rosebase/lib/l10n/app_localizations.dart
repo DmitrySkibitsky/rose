@@ -2985,6 +2985,54 @@ abstract class AppLocalizations {
   /// **'Check now'**
   String get checkForUpdatesNow;
 
+  /// Button that downloads the newer release, installs it in place of the running app and restarts the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Install and restart'**
+  String get updateInstall;
+
+  /// Under the notes of a newer release, when the app installs it itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase downloads the new version, checks that it is the release\'s, puts it in place of this one and restarts.'**
+  String get updateHowToSelf;
+
+  /// Under a progress bar while the newer release downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the new version…'**
+  String get updateDownloading;
+
+  /// The newer release is installed and the app is closing to start it.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarting…'**
+  String get updateRestarting;
+
+  /// The newer release could not be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The new version could not be downloaded. Try again, or download it yourself.'**
+  String get updateFailedNetwork;
+
+  /// The download failed the signature or checksum check and was not installed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download does not match the release\'s signature, so it was not installed. Download the new version from the release page.'**
+  String get updateFailedRejected;
+
+  /// The app may not write where it is installed, so it cannot replace itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase cannot write to the folder it is installed in. Download the new version yourself.'**
+  String get updateFailedUnwritable;
+
+  /// The newer release is in place but the app could not start it.
+  ///
+  /// In en, this message translates to:
+  /// **'The new version is installed: start Rosebase again to run it.'**
+  String get updateFailedRestart;
+
   /// The running version and its build number.
   ///
   /// In en, this message translates to:
