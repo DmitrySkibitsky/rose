@@ -65,6 +65,9 @@ final class const ShellSettings({
   /// Zoom of the whole interface, 1 = 100%.
   final double uiScale = 1,
   final TabPlacement tabPlacement = .right,
+
+  /// Whether the app asks for new releases (`updatesProvider`).
+  final bool checkForUpdates = true,
 }) {
   /// The size of the interface's body text; other text keeps its
   /// proportion to it.
@@ -84,6 +87,7 @@ final class const ShellSettings({
     double? uiFontSize,
     double? uiScale,
     TabPlacement? tabPlacement,
+    bool? checkForUpdates,
     Keymap? keymap,
   }) => ShellSettings(
     language: language ?? this.language,
@@ -95,6 +99,7 @@ final class const ShellSettings({
     uiFontSize: uiFontSize ?? this.uiFontSize,
     uiScale: uiScale ?? this.uiScale,
     tabPlacement: tabPlacement ?? this.tabPlacement,
+    checkForUpdates: checkForUpdates ?? this.checkForUpdates,
     keymap: keymap ?? this.keymap,
   );
 
@@ -145,6 +150,7 @@ class ShellSettingsNotifier() extends Notifier<ShellSettings> {
       tabPlacement:
           TabPlacement.values.asNameMap()[db.setting('tab_placement')] ??
           .right,
+      checkForUpdates: db.setting('check_for_updates') != 'false',
       keymap: Keymap.parse(commands, db.setting('keymap')),
     );
   }
@@ -160,6 +166,7 @@ class ShellSettingsNotifier() extends Notifier<ShellSettings> {
       ..setSetting('ui_font_size', '${settings.uiFontSize}')
       ..setSetting('ui_scale', '${settings.uiScale}')
       ..setSetting('tab_placement', settings.tabPlacement.name)
+      ..setSetting('check_for_updates', '${settings.checkForUpdates}')
       ..setSetting('keymap', settings.keymap.encode());
     state = settings;
   }

@@ -1640,6 +1640,76 @@ class AppLocalizationsIt extends AppLocalizations {
       'versione, build, rilascio, informazioni';
 
   @override
+  String updateButton(String version) {
+    return 'Aggiorna a $version';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return 'Hai la versione $version.';
+  }
+
+  @override
+  String get updateDownload => 'Scarica';
+
+  @override
+  String get updateReleasePage => 'Pagina della versione';
+
+  @override
+  String get updateHowToAppImage =>
+      'Scarica la nuova AppImage e avviala al posto di questa.';
+
+  @override
+  String updateHowToDeb(String file) {
+    return 'Scarica il pacchetto e installalo sopra questo: `sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return 'Scarica il bundle e installalo sopra questo: `flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase proviene da un flake Nix: aggiorna il suo input (`nix flake update`) e ricompila.';
+
+  @override
+  String get updateHowToArchive =>
+      'Scarica l’archivio ed estrailo al posto di questo.';
+
+  @override
+  String get updateHowToMac =>
+      'Scarica l’immagine disco e trascina Rosebase in Applicazioni, sostituendo questa.';
+
+  @override
+  String get updateHowToWindows =>
+      'Scarica il programma di installazione ed eseguilo: sostituisce questa versione.';
+
+  @override
+  String get settingUpdatesTitle => 'Aggiornamenti';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase chiede a GitHub se ci sono nuove versioni all’avvio e una volta al giorno, e ne mostra una più recente nell’intestazione. Una alpha o beta viene proposta solo a chi ne usa una.';
+
+  @override
+  String get settingUpdatesKeywords =>
+      'aggiornamento, nuova versione, versione, controlla, scarica';
+
+  @override
+  String get updateUpToDate => 'Questa è l’ultima versione.';
+
+  @override
+  String get updateCheckFailed =>
+      'Impossibile raggiungere GitHub per cercare aggiornamenti.';
+
+  @override
+  String get updateChecking => 'Ricerca di aggiornamenti…';
+
+  @override
+  String get checkForUpdatesNow => 'Controlla ora';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, build $build';
   }

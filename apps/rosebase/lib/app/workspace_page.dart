@@ -52,11 +52,13 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
     );
     final path = widget.initialDatabase;
     // Providers cannot change while the tree builds: open after the frame.
-    if (path != null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _openPath(path, reuse: true),
-      );
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (path != null) _openPath(path, reuse: true);
+      // The checks for updates start with the app, whether or not a pane
+      // that shows what they find is open.
+      ref.read(updatesProvider);
+    });
   }
 
   @override

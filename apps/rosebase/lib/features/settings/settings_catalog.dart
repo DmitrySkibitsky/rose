@@ -12,6 +12,7 @@ import 'font_choice.dart';
 import 'keymap_settings.dart';
 import 'privacy_policy.dart';
 import 'report_problem.dart';
+import 'updates.dart';
 
 /// The groups the settings page lists on its left.
 enum SettingsCategory(final IconData icon) {
@@ -431,6 +432,19 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     options: const [],
     keywords: _words(l.settingVersionKeywords),
     control: (_) => const VersionInfo(),
+  ),
+  SettingEntry(
+    category: .about,
+    title: l.settingUpdatesTitle,
+    description: l.settingUpdatesDescription,
+    options: const [],
+    keywords: _words(l.settingUpdatesKeywords),
+    control: _shell(
+      (settings, update) => UpdateSetting(
+        enabled: settings.checkForUpdates,
+        onChanged: (v) => update(settings.copyWith(checkForUpdates: v)),
+      ),
+    ),
   ),
   SettingEntry(
     category: .about,

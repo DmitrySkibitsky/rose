@@ -1651,6 +1651,76 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingVersionKeywords => 'версия, сборка, релиз, о программе';
 
   @override
+  String updateButton(String version) {
+    return 'Обновить до $version';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return 'У вас версия $version.';
+  }
+
+  @override
+  String get updateDownload => 'Скачать';
+
+  @override
+  String get updateReleasePage => 'Страница релиза';
+
+  @override
+  String get updateHowToAppImage =>
+      'Скачайте новый AppImage и запускайте его вместо этого.';
+
+  @override
+  String updateHowToDeb(String file) {
+    return 'Скачайте пакет и установите его поверх этого: `sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return 'Скачайте пакет и установите его поверх этого: `flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase установлен из Nix flake: обновите его input (`nix flake update`) и пересоберите.';
+
+  @override
+  String get updateHowToArchive =>
+      'Скачайте архив и распакуйте его вместо этого.';
+
+  @override
+  String get updateHowToMac =>
+      'Скачайте образ диска и перетащите Rosebase в «Программы», заменив этот.';
+
+  @override
+  String get updateHowToWindows =>
+      'Скачайте установщик и запустите его: он заменит эту версию.';
+
+  @override
+  String get settingUpdatesTitle => 'Обновления';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase спрашивает GitHub о новых релизах при запуске и раз в день и показывает более новую версию в шапке. Альфа или бета предлагается только тем, кто ею пользуется.';
+
+  @override
+  String get settingUpdatesKeywords =>
+      'обновление, новая версия, релиз, проверить, скачать';
+
+  @override
+  String get updateUpToDate => 'Это последняя версия.';
+
+  @override
+  String get updateCheckFailed =>
+      'Не удалось связаться с GitHub, чтобы проверить обновления.';
+
+  @override
+  String get updateChecking => 'Проверка обновлений…';
+
+  @override
+  String get checkForUpdatesNow => 'Проверить сейчас';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, сборка $build';
   }

@@ -2877,6 +2877,114 @@ abstract class AppLocalizations {
   /// **'version, build, release, about'**
   String get settingVersionKeywords;
 
+  /// Button in the workspace's header while a newer release is out; it opens the release's notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to {version}'**
+  String updateButton(String version);
+
+  /// Under the notes of a newer release: the version that is running.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {version}.'**
+  String updateRunningVersion(String version);
+
+  /// Button that downloads the newer release's file in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateDownload;
+
+  /// Button that opens the newer release's page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Release page'**
+  String get updateReleasePage;
+
+  /// How to update an AppImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the new AppImage and start it in place of this one.'**
+  String get updateHowToAppImage;
+
+  /// How to update the deb package; the command is code.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the package and install it over this one: `sudo apt install ./{file}`'**
+  String updateHowToDeb(String file);
+
+  /// How to update the Flatpak bundle; the command is code.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the bundle and install it over this one: `flatpak install ./{file}`'**
+  String updateHowToFlatpak(String file);
+
+  /// How to update the Nix package; the command is code.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase comes from a Nix flake: update its input (`nix flake update`) and rebuild.'**
+  String get updateHowToNix;
+
+  /// How to update the unpacked .tar.gz archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the archive and unpack it in place of this one.'**
+  String get updateHowToArchive;
+
+  /// How to update from the macOS disk image; Applications is the Finder's folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the disk image and drag Rosebase to Applications, replacing this one.'**
+  String get updateHowToMac;
+
+  /// How to update with the Windows installer.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the installer and run it: it replaces this version.'**
+  String get updateHowToWindows;
+
+  /// Title of the setting that turns the check for updates on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get settingUpdatesTitle;
+
+  /// Description of the update check setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase asks GitHub for new releases when it starts and once a day, and shows a newer one in its header. An alpha or beta is offered only to those who run one.'**
+  String get settingUpdatesDescription;
+
+  /// Comma-separated words that find the update check in the settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'update, new version, release, check, download'**
+  String get settingUpdatesKeywords;
+
+  /// The last check for updates found no newer release.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the latest version.'**
+  String get updateUpToDate;
+
+  /// The last check for updates could not read the releases.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach GitHub to check for updates.'**
+  String get updateCheckFailed;
+
+  /// A check for updates is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updateChecking;
+
+  /// Button that checks for updates at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get checkForUpdatesNow;
+
   /// The running version and its build number.
   ///
   /// In en, this message translates to:

@@ -1582,6 +1582,71 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingVersionKeywords => '버전, 빌드, 릴리스, 정보';
 
   @override
+  String updateButton(String version) {
+    return '$version(으)로 업데이트';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return '현재 버전은 $version입니다.';
+  }
+
+  @override
+  String get updateDownload => '다운로드';
+
+  @override
+  String get updateReleasePage => '릴리스 페이지';
+
+  @override
+  String get updateHowToAppImage => '새 AppImage를 다운로드하여 이것 대신 실행하세요.';
+
+  @override
+  String updateHowToDeb(String file) {
+    return '패키지를 다운로드하여 이것 위에 설치하세요: `sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return '번들을 다운로드하여 이것 위에 설치하세요: `flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase는 Nix flake에서 설치되었습니다: 해당 입력을 업데이트하고(`nix flake update`) 다시 빌드하세요.';
+
+  @override
+  String get updateHowToArchive => '압축 파일을 다운로드하여 이것 대신 풀어 놓으세요.';
+
+  @override
+  String get updateHowToMac =>
+      '디스크 이미지를 다운로드하고 Rosebase를 응용 프로그램으로 끌어 이것을 대체하세요.';
+
+  @override
+  String get updateHowToWindows => '설치 프로그램을 다운로드하여 실행하세요. 이 버전을 대체합니다.';
+
+  @override
+  String get settingUpdatesTitle => '업데이트';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase는 시작할 때와 하루에 한 번 GitHub에 새 릴리스를 확인하고, 더 새로운 버전이 있으면 헤더에 표시합니다. 알파 또는 베타는 그것을 사용하는 사람에게만 제공됩니다.';
+
+  @override
+  String get settingUpdatesKeywords => '업데이트, 새 버전, 릴리스, 확인, 다운로드';
+
+  @override
+  String get updateUpToDate => '최신 버전입니다.';
+
+  @override
+  String get updateCheckFailed => '업데이트를 확인하기 위해 GitHub에 연결할 수 없습니다.';
+
+  @override
+  String get updateChecking => '업데이트 확인 중…';
+
+  @override
+  String get checkForUpdatesNow => '지금 확인';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, 빌드 $build';
   }

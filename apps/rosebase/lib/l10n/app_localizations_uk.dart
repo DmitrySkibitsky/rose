@@ -1649,6 +1649,76 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingVersionKeywords => 'версія, збірка, реліз, про програму';
 
   @override
+  String updateButton(String version) {
+    return 'Оновити до $version';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return 'У вас версія $version.';
+  }
+
+  @override
+  String get updateDownload => 'Завантажити';
+
+  @override
+  String get updateReleasePage => 'Сторінка релізу';
+
+  @override
+  String get updateHowToAppImage =>
+      'Завантажте новий AppImage і запускайте його замість цього.';
+
+  @override
+  String updateHowToDeb(String file) {
+    return 'Завантажте пакет і встановіть його поверх цього: `sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return 'Завантажте пакет і встановіть його поверх цього: `flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase встановлено з Nix flake: оновіть його input (`nix flake update`) і перезберіть.';
+
+  @override
+  String get updateHowToArchive =>
+      'Завантажте архів і розпакуйте його замість цього.';
+
+  @override
+  String get updateHowToMac =>
+      'Завантажте образ диска й перетягніть Rosebase у «Програми», замінивши цей.';
+
+  @override
+  String get updateHowToWindows =>
+      'Завантажте інсталятор і запустіть його: він замінить цю версію.';
+
+  @override
+  String get settingUpdatesTitle => 'Оновлення';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase питає GitHub про нові релізи під час запуску й раз на день і показує новішу версію в шапці. Альфу чи бету пропонують лише тим, хто нею користується.';
+
+  @override
+  String get settingUpdatesKeywords =>
+      'оновлення, нова версія, реліз, перевірити, завантажити';
+
+  @override
+  String get updateUpToDate => 'Це остання версія.';
+
+  @override
+  String get updateCheckFailed =>
+      'Не вдалося зв’язатися з GitHub, щоб перевірити оновлення.';
+
+  @override
+  String get updateChecking => 'Перевірка оновлень…';
+
+  @override
+  String get checkForUpdatesNow => 'Перевірити зараз';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, збірка $build';
   }

@@ -75,7 +75,7 @@ Dart side (`lib/src/messages.g.dart`) and the GObject side the Linux plugin impl
 | Package | Contents | May import |
 |---------|----------|------------|
 | `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `MarkdownView`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
-| `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec`, `startLogging`, `openLink` | `rose_ui`, `rose_log`, Riverpod, `sqlite3`, `url_launcher` |
+| `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the checks for updates, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec`, `startLogging`, `openLink` | `rose_ui`, `rose_log`, Riverpod, `sqlite3`, `url_launcher` |
 | `rose_log` | `Log`, `LogValue`, the rotated `LogFile`, records sent between isolates ([Diagnostics](007-diagnostics.md)) | Dart only |
 | `rose_table` | `TableData`, the column vectors, chunks and their codec, sorting, TSV | Dart only |
 | `rose_grid` | `RenderDataGrid` and its text atlas | `rose_table`, `rose_ui`, Flutter |
@@ -99,9 +99,10 @@ package declares what it needs, and each app gives it:
 ```dart
 // rose_shell (packages/rose_shell/lib/src/app_spec.dart)
 class AppSpec {
-  const AppSpec({required this.name, required this.commands});
+  const AppSpec({required this.name, required this.commands, this.releases});
   final String name;                 // the product name, not translated
   final List<CommandSpec> commands;  // CommonCommand and the app's own, in keymap order
+  final ReleaseFeed? releases;       // where its releases are published (Updates below)
 }
 
 final appSpecProvider = Provider<AppSpec>((ref) => throw StateError(...));
@@ -167,6 +168,36 @@ enum DbCommand implements CommandSpec { runQuery, stopQuery, addRow, setNull, ..
 - Strings follow the code: `rose_ui` and `rose_shell` have their own ARB files and
   localizations delegates, which every app lists before its own. A shared string never names a
   product. A language is offered when every package has its translation.
+
+## Updates
+
+The shell checks for new releases of every app whose `AppSpec` names a `ReleaseFeed`: the GitHub
+releases of its repository whose tags carry its prefix (`rosebase-v`, as
+[releases](../development.md#releases) are tagged). `updatesProvider` reads the list when the app
+starts and once a day after, and keeps the releases newer than the running one that it is
+offered, newest first. A release is offered when it is at least as stable as the running one
+(`ReleaseVersion.isOfferedTo`): an alpha reaches only those who run an alpha, a beta those who
+run an alpha or a beta. The request carries nothing but the app's name as its user agent
+([privacy policy](../../apps/rosebase/PRIVACY.md)), and the check can be turned off in the
+settings (`ShellSettings.checkForUpdates`).
+
+How a newer release is installed depends on how the running app was (`InstallKind`):
+
+| Installation | Recognised by | Update |
+|--------------|---------------|--------|
+| AppImage | `APPIMAGE` in the environment | the AppImage is downloaded and started in place of the old one |
+| Flatpak | `FLATPAK_ID` | the bundle is downloaded and installed with `flatpak install` |
+| Nix | the program under `/nix/store/` | the flake that provides it is updated |
+| deb | the program under `/usr/` | the package is downloaded and installed with `apt` |
+| archive | anything else on Linux | the archive is downloaded and unpacked |
+| macOS, Windows | the platform: each has one package | the disk image or the installer is downloaded |
+| debug or profile build | `kReleaseMode` | none: it does not check |
+
+The app shows "Update to 0.6.0" in its workspace's header while a release is offered; it opens
+the notes of every release since the running one, says how this installation is updated, and
+downloads its file in the browser. Updating the AppImage, macOS and Windows by the app itself,
+after checking the download's signature, is planned
+([roadmap](../roadmap.md#06-updates-settings-backup-and-transfer)).
 
 ## Migration
 
