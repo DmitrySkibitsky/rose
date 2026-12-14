@@ -1567,6 +1567,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingVersionKeywords => '版本, 构建, 发布, 关于';
 
   @override
+  String updateButton(String version) {
+    return '更新到 $version';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return '当前版本为 $version。';
+  }
+
+  @override
+  String get updateDownload => '下载';
+
+  @override
+  String get updateReleasePage => '发布页面';
+
+  @override
+  String get updateHowToAppImage => '下载新的 AppImage，并用它代替当前这个启动。';
+
+  @override
+  String updateHowToDeb(String file) {
+    return '下载软件包并覆盖安装当前版本：`sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return '下载软件包并覆盖安装当前版本：`flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase 来自 Nix flake：请更新其输入（`nix flake update`）并重新构建。';
+
+  @override
+  String get updateHowToArchive => '下载压缩包，并解压以替换当前这个。';
+
+  @override
+  String get updateHowToMac => '下载磁盘映像，将 Rosebase 拖到“应用程序”中以替换当前版本。';
+
+  @override
+  String get updateHowToWindows => '下载安装程序并运行：它会替换当前版本。';
+
+  @override
+  String get settingUpdatesTitle => '更新';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase 会在启动时以及每天一次向 GitHub 查询新版本，并在标题栏中显示更新的版本。只有正在使用 Alpha 或 Beta 版的用户才会收到 Alpha 或 Beta 版。';
+
+  @override
+  String get settingUpdatesKeywords => '更新, 新版本, 发布, 检查, 下载';
+
+  @override
+  String get updateUpToDate => '这是最新版本。';
+
+  @override
+  String get updateCheckFailed => '无法连接 GitHub 检查更新。';
+
+  @override
+  String get updateChecking => '正在检查更新…';
+
+  @override
+  String get checkForUpdatesNow => '立即检查';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version，构建 $build';
   }

@@ -44,6 +44,7 @@ void main() {
     expect(first.language, AppLanguage.system);
     expect(first.highContrast, isTrue);
     expect(first.interfaceFont, isNull);
+    expect(first.checkForUpdates, isTrue);
     save(
       const ShellSettings(
         keymap: keymap,
@@ -56,6 +57,7 @@ void main() {
         uiFontSize: 18,
         uiScale: 1.25,
         tabPlacement: .top,
+        checkForUpdates: false,
       ),
     );
     final second = start();
@@ -70,6 +72,7 @@ void main() {
         second.uiFontSize,
         second.uiScale,
         second.tabPlacement,
+        second.checkForUpdates,
       ),
       (
         AppLanguage.japanese,
@@ -81,6 +84,7 @@ void main() {
         18.0,
         1.25,
         TabPlacement.top,
+        false,
       ),
     );
   });

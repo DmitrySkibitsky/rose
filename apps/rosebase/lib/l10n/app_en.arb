@@ -1470,6 +1470,98 @@
   "@settingVersionKeywords": {
     "description": "Comma-separated words that find the version in the settings search."
   },
+  "updateButton": "Update to {version}",
+  "@updateButton": {
+    "description": "Button in the workspace's header while a newer release is out; it opens the release's notes.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRunningVersion": "You have {version}.",
+  "@updateRunningVersion": {
+    "description": "Under the notes of a newer release: the version that is running.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Download",
+  "@updateDownload": {
+    "description": "Button that downloads the newer release's file in the browser."
+  },
+  "updateReleasePage": "Release page",
+  "@updateReleasePage": {
+    "description": "Button that opens the newer release's page in the browser."
+  },
+  "updateHowToAppImage": "Download the new AppImage and start it in place of this one.",
+  "@updateHowToAppImage": {
+    "description": "How to update an AppImage."
+  },
+  "updateHowToDeb": "Download the package and install it over this one: `sudo apt install ./{file}`",
+  "@updateHowToDeb": {
+    "description": "How to update the deb package; the command is code.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "updateHowToFlatpak": "Download the bundle and install it over this one: `flatpak install ./{file}`",
+  "@updateHowToFlatpak": {
+    "description": "How to update the Flatpak bundle; the command is code.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "updateHowToNix": "Rosebase comes from a Nix flake: update its input (`nix flake update`) and rebuild.",
+  "@updateHowToNix": {
+    "description": "How to update the Nix package; the command is code."
+  },
+  "updateHowToArchive": "Download the archive and unpack it in place of this one.",
+  "@updateHowToArchive": {
+    "description": "How to update the unpacked .tar.gz archive."
+  },
+  "updateHowToMac": "Download the disk image and drag Rosebase to Applications, replacing this one.",
+  "@updateHowToMac": {
+    "description": "How to update from the macOS disk image; Applications is the Finder's folder."
+  },
+  "updateHowToWindows": "Download the installer and run it: it replaces this version.",
+  "@updateHowToWindows": {
+    "description": "How to update with the Windows installer."
+  },
+  "settingUpdatesTitle": "Updates",
+  "@settingUpdatesTitle": {
+    "description": "Title of the setting that turns the check for updates on and off."
+  },
+  "settingUpdatesDescription": "Rosebase asks GitHub for new releases when it starts and once a day, and shows a newer one in its header. An alpha or beta is offered only to those who run one.",
+  "@settingUpdatesDescription": {
+    "description": "Description of the update check setting."
+  },
+  "settingUpdatesKeywords": "update, new version, release, check, download",
+  "@settingUpdatesKeywords": {
+    "description": "Comma-separated words that find the update check in the settings search."
+  },
+  "updateUpToDate": "This is the latest version.",
+  "@updateUpToDate": {
+    "description": "The last check for updates found no newer release."
+  },
+  "updateCheckFailed": "Could not reach GitHub to check for updates.",
+  "@updateCheckFailed": {
+    "description": "The last check for updates could not read the releases."
+  },
+  "updateChecking": "Checking for updates…",
+  "@updateChecking": {
+    "description": "A check for updates is running."
+  },
+  "checkForUpdatesNow": "Check now",
+  "@checkForUpdatesNow": {
+    "description": "Button that checks for updates at once."
+  },
   "versionWithBuild": "{version}, build {build}",
   "@versionWithBuild": {
     "description": "The running version and its build number.",

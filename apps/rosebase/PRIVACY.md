@@ -59,11 +59,17 @@ the end of the log if you tick it after seeing it. The browser sends all of it t
 page opens; the report is published only when you submit it there, and GitHub's issues are
 public. GitHub's own privacy statement applies to what it receives.
 
+**Checking for updates**: when the app starts and once a day while it runs, it asks GitHub
+(`api.github.com`) for the list of Rosebase's releases, to tell you of a newer one. The request
+carries what every request on the web does, your IP address, and the app's name as its user agent;
+nothing about you, your data sources or this computer. GitHub's own privacy statement applies to
+what it receives. Turn the check off in Settings, About, Updates. A newer release is downloaded
+only when you ask, in your browser.
+
 **Links** in the app, such as the changelog and the issues, open in your browser like any other
 page.
 
-Nothing else is sent, to us or to anyone: the app does not check for updates and does not
-report errors by itself.
+Nothing else is sent, to us or to anyone: the app does not report errors by itself.
 
 ## Changes
 

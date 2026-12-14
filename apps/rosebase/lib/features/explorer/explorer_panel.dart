@@ -17,6 +17,7 @@ import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
 import '../../state/workspace.dart';
+import '../settings/updates.dart';
 import '../structure/structure_view.dart';
 import 'object_change_dialog.dart';
 import 'schema_picker.dart';
@@ -805,6 +806,8 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                   ),
                 ),
               ),
+              if (ref.watch(updatesProvider.select((s) => s.latest != null)))
+                const Flexible(child: UpdateButton()),
               MenuButton<DriverKind>(
                 tooltip: context.l10n.addDataSourceTooltip,
                 icon: const Icon(Icons.add),

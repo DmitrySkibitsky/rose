@@ -1629,6 +1629,75 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingVersionKeywords => 'sürüm, derleme, yayın, hakkında';
 
   @override
+  String updateButton(String version) {
+    return '$version sürümüne güncelle';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return 'Sizdeki sürüm: $version.';
+  }
+
+  @override
+  String get updateDownload => 'İndir';
+
+  @override
+  String get updateReleasePage => 'Sürüm sayfası';
+
+  @override
+  String get updateHowToAppImage =>
+      'Yeni AppImage’ı indirin ve bunun yerine onu başlatın.';
+
+  @override
+  String updateHowToDeb(String file) {
+    return 'Paketi indirin ve bunun üzerine kurun: `sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return 'Paketi indirin ve bunun üzerine kurun: `flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase bir Nix flake’inden geliyor: girdisini güncelleyin (`nix flake update`) ve yeniden derleyin.';
+
+  @override
+  String get updateHowToArchive => 'Arşivi indirin ve bunun yerine açın.';
+
+  @override
+  String get updateHowToMac =>
+      'Disk görüntüsünü indirin ve Rosebase’i Uygulamalar’a sürükleyerek bunu değiştirin.';
+
+  @override
+  String get updateHowToWindows =>
+      'Yükleyiciyi indirip çalıştırın: bu sürümün yerini alır.';
+
+  @override
+  String get settingUpdatesTitle => 'Güncellemeler';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase başlarken ve günde bir kez GitHub’a yeni sürümleri sorar ve daha yeni bir sürümü başlığında gösterir. Alfa veya beta yalnızca bunları kullananlara önerilir.';
+
+  @override
+  String get settingUpdatesKeywords =>
+      'güncelleme, yeni sürüm, sürüm, denetle, indir';
+
+  @override
+  String get updateUpToDate => 'Bu en son sürüm.';
+
+  @override
+  String get updateCheckFailed =>
+      'Güncellemeleri denetlemek için GitHub’a ulaşılamadı.';
+
+  @override
+  String get updateChecking => 'Güncellemeler denetleniyor…';
+
+  @override
+  String get checkForUpdatesNow => 'Şimdi denetle';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, derleme $build';
   }

@@ -84,10 +84,11 @@ app reaches new platforms, where most unknown errors are. The versions are the p
   | Package                  | Update |
   |--------------------------|--------|
   | AppImage, macOS, Windows | by the app; the download's signature is checked first |
-  | deb                      | the app tells of the version; the package manager installs it |
-  | Flatpak, Nix             | by their own tools; the app does not check |
+  | deb, Flatpak, archive    | the app tells of the version and how to install it; the package manager or the user installs it |
+  | Nix                      | the app tells of the version; the flake that provides it updates it |
 
-  An alpha or beta is offered only to those who run one. The check can be turned off.
+  A newer version shows in the app's header ("Update to 0.6.0"), which opens its notes. An alpha
+  or beta is offered only to those who run one. The check can be turned off.
 - **Settings export and import** as a file, without an account. The file and the gist below
   have the same format.
   - Contents: the app's settings and keymap only. No data sources, passwords, query history,

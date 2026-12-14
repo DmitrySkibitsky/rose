@@ -1642,6 +1642,76 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingVersionKeywords => 'version, build, publication, à propos';
 
   @override
+  String updateButton(String version) {
+    return 'Mettre à jour vers $version';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return 'Vous avez la version $version.';
+  }
+
+  @override
+  String get updateDownload => 'Télécharger';
+
+  @override
+  String get updateReleasePage => 'Page de la version';
+
+  @override
+  String get updateHowToAppImage =>
+      'Téléchargez la nouvelle AppImage et lancez-la à la place de celle-ci.';
+
+  @override
+  String updateHowToDeb(String file) {
+    return 'Téléchargez le paquet et installez-le par-dessus celui-ci : `sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return 'Téléchargez le bundle et installez-le par-dessus celui-ci : `flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase provient d’un flake Nix : mettez à jour son entrée (`nix flake update`) et reconstruisez.';
+
+  @override
+  String get updateHowToArchive =>
+      'Téléchargez l’archive et décompressez-la à la place de celle-ci.';
+
+  @override
+  String get updateHowToMac =>
+      'Téléchargez l’image disque et glissez Rosebase dans Applications pour remplacer celle-ci.';
+
+  @override
+  String get updateHowToWindows =>
+      'Téléchargez le programme d’installation et lancez-le : il remplace cette version.';
+
+  @override
+  String get settingUpdatesTitle => 'Mises à jour';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase demande à GitHub s’il existe de nouvelles versions au démarrage et une fois par jour, et affiche la plus récente dans son en-tête. Une alpha ou une bêta n’est proposée qu’à ceux qui en utilisent une.';
+
+  @override
+  String get settingUpdatesKeywords =>
+      'mise à jour, nouvelle version, version, vérifier, télécharger';
+
+  @override
+  String get updateUpToDate => 'Ceci est la dernière version.';
+
+  @override
+  String get updateCheckFailed =>
+      'Impossible de joindre GitHub pour rechercher des mises à jour.';
+
+  @override
+  String get updateChecking => 'Recherche de mises à jour…';
+
+  @override
+  String get checkForUpdatesNow => 'Vérifier maintenant';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version, build $build';
   }

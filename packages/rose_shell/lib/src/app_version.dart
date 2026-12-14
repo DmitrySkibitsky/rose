@@ -8,10 +8,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 enum ReleaseChannel({
   /// The stage shown beside the product name; null for a stable release.
   required final String? label,
+
+  /// Higher is more stable; it orders the versions of one number.
+  required final int stability,
 }) {
-  alpha(label: 'Alpha'),
-  beta(label: 'Beta'),
-  stable(label: null);
+  alpha(label: 'Alpha', stability: 0),
+  beta(label: 'Beta', stability: 1),
+  stable(label: null, stability: 2);
 
   /// `0.3.0-beta.2` is [beta], `1.0.0` is [stable]; an unknown suffix
   /// counts as [alpha], the least stable.

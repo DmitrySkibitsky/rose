@@ -1583,6 +1583,71 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingVersionKeywords => 'バージョン, ビルド, リリース, このアプリについて';
 
   @override
+  String updateButton(String version) {
+    return '$version に更新';
+  }
+
+  @override
+  String updateRunningVersion(String version) {
+    return '現在のバージョンは $version です。';
+  }
+
+  @override
+  String get updateDownload => 'ダウンロード';
+
+  @override
+  String get updateReleasePage => 'リリースページ';
+
+  @override
+  String get updateHowToAppImage => '新しい AppImage をダウンロードし、これの代わりに起動してください。';
+
+  @override
+  String updateHowToDeb(String file) {
+    return 'パッケージをダウンロードし、これに上書きしてインストールしてください: `sudo apt install ./$file`';
+  }
+
+  @override
+  String updateHowToFlatpak(String file) {
+    return 'バンドルをダウンロードし、これに上書きしてインストールしてください: `flatpak install ./$file`';
+  }
+
+  @override
+  String get updateHowToNix =>
+      'Rosebase は Nix flake から入っています: その入力を更新し (`nix flake update`)、再ビルドしてください。';
+
+  @override
+  String get updateHowToArchive => 'アーカイブをダウンロードし、これの代わりに展開してください。';
+
+  @override
+  String get updateHowToMac =>
+      'ディスクイメージをダウンロードし、Rosebase をアプリケーションにドラッグして置き換えてください。';
+
+  @override
+  String get updateHowToWindows => 'インストーラーをダウンロードして実行してください。このバージョンが置き換えられます。';
+
+  @override
+  String get settingUpdatesTitle => 'アップデート';
+
+  @override
+  String get settingUpdatesDescription =>
+      'Rosebase は起動時と 1 日 1 回 GitHub に新しいリリースを問い合わせ、新しいバージョンがあればヘッダーに表示します。アルファ版とベータ版は、それらを使っている人にだけ提示されます。';
+
+  @override
+  String get settingUpdatesKeywords => 'アップデート, 更新, 新しいバージョン, リリース, 確認, ダウンロード';
+
+  @override
+  String get updateUpToDate => '最新のバージョンです。';
+
+  @override
+  String get updateCheckFailed => 'GitHub に接続できず、アップデートを確認できませんでした。';
+
+  @override
+  String get updateChecking => 'アップデートを確認しています…';
+
+  @override
+  String get checkForUpdatesNow => '今すぐ確認';
+
+  @override
   String versionWithBuild(String version, String build) {
     return '$version、ビルド $build';
   }
