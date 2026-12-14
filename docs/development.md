@@ -307,7 +307,8 @@ To release an app (`rosebase` and `0.2.0-alpha.1` here):
 3. `make release APP=rosebase VERSION=0.2.0-alpha.1` again (the tree may differ from `HEAD`
    only in the app's changelog). It checks the version, moves **Unreleased** to
    `## [0.2.0-alpha.1] - <date>`, sets `version: 0.2.0-alpha.1+<build + 1>` in the app's
-   `pubspec.yaml` and commits `chore(release): rosebase 0.2.0-alpha.1`.
+   `pubspec.yaml`, writes the release's database ([below](#release-databases)) and commits
+   `chore(release): rosebase 0.2.0-alpha.1`.
 4. Push `alpha` and merge it into `main` through a pull request, as usual, then
    `make sync-alpha`.
 5. Tag the merged commit and push the tag:
@@ -324,6 +325,25 @@ The tag starts `.github/workflows/release.yml`:
 
 Only `publish` gets a token that can write, and it runs no project code. A failed release is
 fixed with a new commit and a new version: a pushed tag is not moved.
+
+### Release databases
+
+The app database of every release opens in the current version without loss: a beta condition
+([roadmap](roadmap.md#stages)), checked by `apps/rosebase/test/storage/release_databases_test.dart`.
+`test/storage/release_databases/` holds, for each release, `<version>.sqlite`, written by that
+release's own code, and `<version>.json`, what it wrote. The test opens a copy of each with the
+current code, twice, and finds everything listed: the data sources in their order, the query
+history, the open tabs with a console's text and a table's filter, the trusted host keys, every
+setting and the keymap, the tree's open nodes, a pane's size and the window's place. A migration
+that drops or garbles any of it fails the test for every release that had it.
+
+- `test/storage/release_database_writer_test.dart` writes them: the same data each time, as far
+  as the release keeps it. `tool/release.sh` runs it when it cuts a release (it is skipped
+  otherwise) and commits the two files.
+- **Something new that is stored**, a column or a setting, is added to the writer and to the
+  test's reading in the same change, so that the next release's database holds it.
+- The files of the releases before this test were written by the writer at each tag, in a
+  worktree, with what that release did not have yet taken out.
 
 ### Signatures
 

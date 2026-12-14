@@ -127,6 +127,7 @@ prepare() {
   ' "$CHANGELOG" >"$CHANGELOG.tmp"
   mv "$CHANGELOG.tmp" "$CHANGELOG"
   sed -i "s/^version: .*/version: $version+$build/" "$PUBSPEC"
+  release_database
 
   git add "$CHANGELOG" "$PUBSPEC"
   git commit -q -m "chore(release): $APP $version"
@@ -139,6 +140,20 @@ Next:
        git fetch origin && git tag $tag origin/main && git push origin $tag
      The tag starts .github/workflows/release.yml.
 EOF
+}
+
+# Where an app keeps the database of each of its releases, which its tests open
+# (docs/development.md#release-databases).
+readonly RELEASE_DATABASES=test/storage/release_databases
+
+# Writes this release's app database with the app's own code, for an app that keeps them.
+release_database() {
+  local writer=test/storage/release_database_writer_test.dart
+  [[ -f apps/$APP/$writer ]] || return 0
+  (cd "apps/$APP" && ROSEBASE_RELEASE_DB=$PWD/$RELEASE_DATABASES \
+    flutter test --dart-define-from-file=config/build.json "$writer" >/dev/null) ||
+    die "writing the release database failed: run apps/$APP/$writer"
+  git add "apps/$APP/$RELEASE_DATABASES"
 }
 
 # Fills the empty Unreleased section from the app's commits since its last tag: those that
