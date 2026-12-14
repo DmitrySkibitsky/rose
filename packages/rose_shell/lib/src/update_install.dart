@@ -177,6 +177,24 @@ Future<void> replaceFile(File update, File target) async {
   await update.rename(target.path);
 }
 
+/// Puts the folder [update] in place of [target], such as a macOS app
+/// bundle: [target] is moved aside, [update] renamed in its place, and
+/// [target] deleted. A program that runs from [target] runs on.
+Future<void> replaceDirectory(Directory update, Directory target) async {
+  final old = Directory(
+    p.join(target.parent.path, '.${p.basename(target.path)}.old'),
+  );
+  if (await old.exists()) await old.delete(recursive: true);
+  await target.rename(old.path);
+  try {
+    await update.rename(target.path);
+  } on FileSystemException {
+    await old.rename(target.path);
+    rethrow;
+  }
+  await old.delete(recursive: true);
+}
+
 /// Installs a release in place of the running app and starts it.
 abstract interface class UpdateInstaller() {
   /// Downloads [asset], checks it with [signingKey] and puts it in place
@@ -201,6 +219,9 @@ final class SystemUpdateInstaller({
 
   /// Where a download that is not written beside the app goes.
   required final String temporary,
+
+  /// The running program's resolved path.
+  required final String executable,
 }) implements UpdateInstaller {
   /// The installer [install] downloaded, which [restart] runs.
   File? _installer;
@@ -229,13 +250,67 @@ final class SystemUpdateInstaller({
       case .windowsInstaller:
         // It cannot replace the files of a running app: restart runs it.
         _installer = await _download(asset, signingKey, onProgress);
-      case .deb ||
-          .flatpak ||
-          .nix ||
-          .archive ||
-          .macDiskImage ||
-          .development:
+      case .macDiskImage:
+        final image = await _download(asset, signingKey, onProgress);
+        await _installFromDiskImage(image);
+      case .deb || .flatpak || .nix || .archive || .development:
         throw UnsupportedError('${kind.name} does not install itself');
+    }
+  }
+
+  /// The app bundle the app runs from: `<bundle>/Contents/MacOS/<name>`.
+  Directory get _bundle =>
+      Directory(p.dirname(p.dirname(p.dirname(executable))));
+
+  /// Copies the app in [image] beside the running bundle, then puts it in
+  /// the bundle's place.
+  Future<void> _installFromDiskImage(File image) async {
+    final bundle = _bundle;
+    final mount = p.join(image.parent.path, 'image');
+    await _run('hdiutil', [
+      'attach',
+      '-quiet',
+      '-nobrowse',
+      '-readonly',
+      '-noautoopen',
+      '-mountpoint',
+      mount,
+      image.path,
+    ]);
+    final update = Directory(
+      p.join(bundle.parent.path, '.${p.basename(bundle.path)}.update'),
+    );
+    try {
+      // The image holds the app and a link to Applications.
+      final apps = [
+        await for (final e in Directory(mount).list())
+          if (e is Directory && e.path.endsWith('.app')) e,
+      ];
+      if (apps.length != 1) {
+        throw ProcessException('hdiutil', [image.path], 'not one app');
+      }
+      if (await update.exists()) await update.delete(recursive: true);
+      // ditto keeps the bundle's links, attributes and signature; it fails
+      // where the user may not write, as cp would.
+      final copy = await Process.run('ditto', [apps.single.path, update.path]);
+      if (copy.exitCode != 0) {
+        throw FileSystemException('cannot copy the app', update.path);
+      }
+    } finally {
+      await _run('hdiutil', ['detach', '-quiet', '-force', mount]);
+    }
+    await replaceDirectory(update, bundle);
+  }
+
+  static Future<void> _run(String program, List<String> arguments) async {
+    final result = await Process.run(program, arguments);
+    if (result.exitCode != 0) {
+      throw ProcessException(
+        program,
+        arguments,
+        '${result.stderr}',
+        result.exitCode,
+      );
     }
   }
 
@@ -264,7 +339,9 @@ final class SystemUpdateInstaller({
   Future<void> restart() async {
     switch (kind) {
       case .appImage:
-        await _startAfterExit(_appImage.path);
+        await _startAfterExit([_appImage.path]);
+      case .macDiskImage:
+        await _startAfterExit(['/usr/bin/open', _bundle.path]);
       case .windowsInstaller:
         // The app's installer takes /WAITPID: it waits for this process to
         // exit, then installs and starts the app (rosebase.iss). Its
@@ -274,12 +351,7 @@ final class SystemUpdateInstaller({
           ['/SILENT', '/NORESTART', '/WAITPID=$pid'],
           mode: .detached,
         );
-      case .deb ||
-          .flatpak ||
-          .nix ||
-          .archive ||
-          .macDiskImage ||
-          .development:
+      case .deb || .flatpak || .nix || .archive || .development:
         throw UnsupportedError('${kind.name} does not install itself');
     }
     // Asks as the window's close button does, so that the app saves its
@@ -290,14 +362,14 @@ final class SystemUpdateInstaller({
   /// The AppImage file the app runs from, as its runtime tells.
   File get _appImage => File(environment['APPIMAGE']!);
 
-  /// Starts [program] once this process has exited: the next instance
-  /// reads the session this one saves on exit.
-  static Future<void> _startAfterExit(String program) =>
+  /// Runs [command] once this process has exited: the next instance reads
+  /// the session this one saves on exit.
+  static Future<void> _startAfterExit(List<String> command) =>
       Process.start('/bin/sh', [
         '-c',
         r'while kill -0 "$0" 2>/dev/null; do sleep 0.2; done; exec "$@"',
         '$pid',
-        program,
+        ...command,
       ], mode: .detached);
 }
 
@@ -308,6 +380,7 @@ final updateInstallerProvider = Provider<UpdateInstaller>(
     appName: ref.watch(appSpecProvider.select((s) => s.name)),
     environment: Platform.environment,
     temporary: Directory.systemTemp.path,
+    executable: Platform.resolvedExecutable,
   ),
 );
 
@@ -336,6 +409,9 @@ enum InstallFailure() {
 
   /// The app cannot write where it is installed.
   unwritable,
+
+  /// Installing the download failed otherwise.
+  install,
 
   /// The release is installed, but the app could not start it.
   restart,
@@ -385,9 +461,22 @@ class UpdateInstallNotifier() extends Notifier<UpdateInstallState> {
       Log.warning('update not written', error: e, stack: stack);
       if (ref.mounted) state = const InstallFailed(.unwritable);
       return;
-    } on Exception catch (e, stack) {
+    } on ProcessException catch (e, stack) {
+      // An IOException too, but none of the network's.
+      Log.warning('update not installed', error: e, stack: stack);
+      if (ref.mounted) state = const InstallFailed(.install);
+      return;
+    } on IOException catch (e, stack) {
       Log.warning('update download failed', error: e, stack: stack);
       if (ref.mounted) state = const InstallFailed(.network);
+      return;
+    } on TimeoutException catch (e, stack) {
+      Log.warning('update download failed', error: e, stack: stack);
+      if (ref.mounted) state = const InstallFailed(.network);
+      return;
+    } on Exception catch (e, stack) {
+      Log.warning('update not installed', error: e, stack: stack);
+      if (ref.mounted) state = const InstallFailed(.install);
       return;
     }
     Log.info('update installed');

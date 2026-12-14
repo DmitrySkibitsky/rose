@@ -231,6 +231,7 @@ void main() {
       appName: 'Test',
       environment: {'APPIMAGE': appImage.path},
       temporary: '/nonexistent',
+      executable: '/nonexistent',
     ).install(
       _signedAsset(base),
       signingKey: _publicKey,
@@ -261,6 +262,7 @@ void main() {
       appName: 'Test',
       environment: const {},
       temporary: temporary.path,
+      executable: '/nonexistent',
     ).install(
       SignedAsset(
         package: _asset(name, base),
@@ -277,6 +279,32 @@ void main() {
       package,
     );
   });
+
+  test(
+    'replaceDirectory swaps a bundle, or leaves it when it cannot',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('rose_update_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      Directory bundle(String name, String version) =>
+          Directory('${dir.path}/$name')..createSync();
+      final target = bundle('Rosebase.app', 'old');
+      File('${target.path}/version').writeAsStringSync('old');
+      final update = bundle('.Rosebase.app.update', 'new');
+      File('${update.path}/version').writeAsStringSync('new');
+
+      await replaceDirectory(update, target);
+      expect(File('${target.path}/version').readAsStringSync(), 'new');
+      expect(dir.listSync().map((e) => e.path.split('/').last), [
+        'Rosebase.app',
+      ]);
+
+      await expectLater(
+        replaceDirectory(Directory('${dir.path}/missing'), target),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(File('${target.path}/version').readAsStringSync(), 'new');
+    },
+  );
 
   test('replaceFile keeps the permissions and the open file', () async {
     final dir = Directory.systemTemp.createTempSync('rose_update_');
@@ -366,6 +394,8 @@ void main() {
           InstallFailure.unwritable,
         ),
         (const SocketException('offline'), InstallFailure.network),
+        (TimeoutException('stalled'), InstallFailure.network),
+        (const ProcessException('hdiutil', []), InstallFailure.install),
       ]) {
         installer.installing = Completer()..completeError(error);
         await c.read(updateInstallProvider.notifier).install(asset);
@@ -375,7 +405,7 @@ void main() {
         );
       }
       expect(installer.restarts, 0);
-      expect(installer.installs, hasLength(3));
+      expect(installer.installs, hasLength(5));
     });
 
     test('says when the release is in place but did not start', () async {

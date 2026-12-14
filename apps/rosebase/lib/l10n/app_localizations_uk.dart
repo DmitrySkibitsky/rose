@@ -1744,6 +1744,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Rosebase не може записувати в теку, де його встановлено. Завантажте нову версію самостійно.';
 
   @override
+  String get updateFailedInstall =>
+      'Не вдалося встановити нову версію. Завантажте її самостійно.';
+
+  @override
   String get updateFailedRestart =>
       'Нову версію встановлено: запустіть Rosebase знову, щоб нею користуватися.';
 

@@ -1673,6 +1673,9 @@ class AppLocalizationsJa extends AppLocalizations {
       'Rosebase はインストール先のフォルダーに書き込めません。新しいバージョンを手動でダウンロードしてください。';
 
   @override
+  String get updateFailedInstall => '新しいバージョンをインストールできませんでした。手動でダウンロードしてください。';
+
+  @override
   String get updateFailedRestart =>
       '新しいバージョンをインストールしました。Rosebase をもう一度起動すると使えます。';
 

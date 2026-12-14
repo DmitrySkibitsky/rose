@@ -424,7 +424,10 @@ The runner is `apps/rosebase/macos/`, the shell's side a Swift package in
   and an ad hoc one is new with every build: after an update macOS asks once per saved password
   whether the app may read it.
 - **No sandbox.** SQLite keeps its journal beside the database, and the SSH agent's socket and
-  `~/.ssh` are outside of what a sandbox opens.
+  `~/.ssh` are outside of what a sandbox opens. The app also replaces its own bundle when it
+  updates itself ([updates](architecture/006-app-family.md#updates)): a bundle the user may not
+  write, in a shared `/Applications`, is updated by hand. What the app downloads itself carries
+  no quarantine, so macOS asks nothing on the new version's first start.
 - **Window.** The runner keeps the window transparent until the plugin has put it in its place: the
   engine starts only with a window on the screen. `tool/package-macos-test.sh` checks the place
   and the smallest size on the real window, with screenshots.

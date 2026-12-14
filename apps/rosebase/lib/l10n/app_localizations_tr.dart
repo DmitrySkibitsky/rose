@@ -1723,6 +1723,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Rosebase yüklü olduğu klasöre yazamıyor. Yeni sürümü kendiniz indirin.';
 
   @override
+  String get updateFailedInstall => 'Yeni sürüm yüklenemedi. Kendiniz indirin.';
+
+  @override
   String get updateFailedRestart =>
       'Yeni sürüm yüklendi: çalıştırmak için Rosebase\'i yeniden başlatın.';
 

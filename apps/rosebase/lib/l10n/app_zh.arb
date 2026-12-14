@@ -483,6 +483,7 @@
   "updateFailedNetwork": "无法下载新版本。请重试，或自行下载。",
   "updateFailedRejected": "下载的文件与发布的签名不符，因此未安装。请从发布页面下载新版本。",
   "updateFailedUnwritable": "Rosebase 无法写入其安装所在的文件夹。请自行下载新版本。",
+  "updateFailedInstall": "无法安装新版本。请自行下载。",
   "updateFailedRestart": "新版本已安装：重新启动 Rosebase 即可使用。",
   "versionWithBuild": "{version}，构建 {build}",
   "copyVersionTooltip": "复制版本和系统信息",

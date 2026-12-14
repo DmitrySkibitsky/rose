@@ -191,7 +191,7 @@ How a newer release is installed depends on how the running app was (`InstallKin
 | deb | the program under `/usr/` | the package is downloaded and installed with `apt` |
 | archive | anything else on Linux | the archive is downloaded and unpacked |
 | Windows | the platform: it has one package | by the app: the installer, run silent, waits for the app to exit |
-| macOS | the platform: it has one package | the disk image is downloaded |
+| macOS | the platform: it has one package | by the app: the bundle from the disk image replaces the running one |
 | debug or profile build | `kReleaseMode` | none: it does not check |
 
 The app shows "Update to 0.6.0" in its workspace's header while a release is offered; it opens
@@ -207,10 +207,11 @@ and never run. An AppImage is written beside the one it replaces and renamed ove
 whole or absent, and the running app keeps its open file; the app then starts a process that
 waits for it to exit and starts the new version. The Windows installer cannot replace the files
 of a running app: the app starts it with its process id, and the installer waits for the app to
-exit before it installs and starts it again ([Windows](../development.md#windows)). Either way
+exit before it installs and starts it again ([Windows](../development.md#windows)). On macOS the
+app mounts the disk image, copies the bundle beside its own with `ditto` and swaps the two by
+renaming; the old bundle is deleted, and the new one opened once the app has exited. Every way,
 the app closes as the window's close button would, so that the session is saved first. A failure
 leaves the old version and says why; the user can still download the release in the browser.
-Self-update on macOS is planned ([roadmap](../roadmap.md#06-updates-settings-backup-and-transfer)).
 
 ## Migration
 

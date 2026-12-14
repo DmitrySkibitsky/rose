@@ -1727,6 +1727,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Rosebase não consegue gravar na pasta em que está instalado. Baixe a nova versão você mesmo.';
 
   @override
+  String get updateFailedInstall =>
+      'Não foi possível instalar a nova versão. Baixe-a você mesmo.';
+
+  @override
   String get updateFailedRestart =>
       'A nova versão está instalada: inicie o Rosebase de novo para usá-la.';
 

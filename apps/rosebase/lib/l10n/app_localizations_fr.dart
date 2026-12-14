@@ -1737,6 +1737,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rosebase ne peut pas écrire dans le dossier où il est installé. Téléchargez la nouvelle version vous-même.';
 
   @override
+  String get updateFailedInstall =>
+      'La nouvelle version n’a pas pu être installée. Téléchargez-la vous-même.';
+
+  @override
   String get updateFailedRestart =>
       'La nouvelle version est installée : relancez Rosebase pour l’utiliser.';
 

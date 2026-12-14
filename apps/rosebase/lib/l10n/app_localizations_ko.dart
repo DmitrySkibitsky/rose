@@ -1671,6 +1671,9 @@ class AppLocalizationsKo extends AppLocalizations {
       'Rosebase가 설치된 폴더에 쓸 수 없습니다. 새 버전을 직접 내려받으세요.';
 
   @override
+  String get updateFailedInstall => '새 버전을 설치하지 못했습니다. 직접 내려받으세요.';
+
+  @override
   String get updateFailedRestart => '새 버전이 설치되었습니다. Rosebase를 다시 시작하면 실행됩니다.';
 
   @override
