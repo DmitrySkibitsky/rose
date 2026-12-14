@@ -402,7 +402,11 @@ publishes it. It is not signed, so Windows may warn of an unknown publisher. The
   installer is for the signed-in user and asks for no administrator rights; the C++ runtime comes
   beside the executable.
 - **Window.** `tool/package-windows-test.ps1` installs it and checks the place, the maximized state
-  and the smallest size on the real window, with screenshots.
+  and the smallest size on the real window, with screenshots; then updates the running app as
+  the app does itself.
+- **Update.** The app runs the installer with `/SILENT /NORESTART /WAITPID=<its process id>` and
+  closes; the installer's `[Code]` waits for that process to exit, and its `[Run]` starts the app
+  again ([updates](architecture/006-app-family.md#updates)).
 - **Tests** that use the system run with `ROSEBASE_KEYRING=1` (the Credential Manager) and
   `ROSEBASE_WINDOWS_AGENT=1` (OpenSSH's agent service, which must be started).
 - **Data** is in `%APPDATA%\dev.rosebase\rosebase`, named after `CompanyName` and `ProductName` in

@@ -228,8 +228,9 @@ void main() {
 
     await SystemUpdateInstaller(
       kind: .appImage,
-      userAgent: 'Test',
+      appName: 'Test',
       environment: {'APPIMAGE': appImage.path},
+      temporary: '/nonexistent',
     ).install(
       _signedAsset(base),
       signingKey: _publicKey,
@@ -239,6 +240,42 @@ void main() {
     expect(appImage.readAsStringSync(), 'new');
     expect(appImage.statSync().mode & 0x1ff, 0x1ed); // 0755
     expect(dir.listSync(), hasLength(1));
+  });
+
+  test('a Windows installer is downloaded into a folder of its own', () async {
+    final temporary = Directory.systemTemp.createTempSync('rose_update_');
+    addTearDown(() => temporary.deleteSync(recursive: true));
+    final left = File('${temporary.path}/Test update/rosebase-0.5.0.exe')
+      ..createSync(recursive: true);
+    const name = 'rosebase-0.6.0-windows-x64.exe';
+    final package = utf8.encode('installer');
+    final sums = _sumsOf(package, name: name);
+    final base = await _serve({
+      name: package,
+      '$name.sha256': sums,
+      '$name.sha256.sig': _sign(sums),
+    });
+
+    await SystemUpdateInstaller(
+      kind: .windowsInstaller,
+      appName: 'Test',
+      environment: const {},
+      temporary: temporary.path,
+    ).install(
+      SignedAsset(
+        package: _asset(name, base),
+        sums: _asset('$name.sha256', base),
+        signature: _asset('$name.sha256.sig', base),
+      ),
+      signingKey: _publicKey,
+      onProgress: (_, _) {},
+    );
+
+    expect(left.existsSync(), isFalse);
+    expect(
+      File('${temporary.path}/Test update/$name').readAsBytesSync(),
+      package,
+    );
   });
 
   test('replaceFile keeps the permissions and the open file', () async {

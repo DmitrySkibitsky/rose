@@ -68,9 +68,9 @@ what it receives. Turn the check off in Settings, About, Updates.
 **Installing an update**: a newer release is downloaded only when you ask. When you press
 Install and restart, the app downloads the release's file for your installation, with its
 checksum and signature, from GitHub (`github.com` and the servers it sends the download to), with
-the same user agent and nothing else. It checks the signature and the checksum, puts the file in
-place of the one it runs from, and deletes a download that does not match. Download asks your
-browser instead.
+the same user agent and nothing else. It checks the signature and the checksum, then installs
+the file in place of the running version, and deletes a download that does not match.
+Download asks your browser instead.
 
 **Links** in the app, such as the changelog and the issues, open in your browser like any other
 page.

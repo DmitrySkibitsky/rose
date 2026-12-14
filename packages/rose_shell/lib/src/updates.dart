@@ -223,7 +223,7 @@ enum InstallKind({
   /// The `.tar.gz` unpacked anywhere.
   archive(assetSuffix: '.tar.gz'),
   macDiskImage(assetSuffix: '.dmg'),
-  windowsInstaller(assetSuffix: '.exe'),
+  windowsInstaller(assetSuffix: '.exe', installsItself: true),
 
   /// A debug or profile build: nothing to update.
   development(assetSuffix: null, checks: false);

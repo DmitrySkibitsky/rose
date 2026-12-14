@@ -194,9 +194,17 @@ abstract interface class UpdateInstaller() {
 /// [UpdateInstaller] for an app installed as [kind].
 final class SystemUpdateInstaller({
   required final InstallKind kind,
-  required final String userAgent,
+
+  /// The user agent of the downloads, and the name of their folder.
+  required final String appName,
   required final Map<String, String> environment,
+
+  /// Where a download that is not written beside the app goes.
+  required final String temporary,
 }) implements UpdateInstaller {
+  /// The installer [install] downloaded, which [restart] runs.
+  File? _installer;
+
   @override
   Future<void> install(
     SignedAsset asset, {
@@ -214,19 +222,42 @@ final class SystemUpdateInstaller({
           asset,
           signingKey: signingKey,
           to: update,
-          userAgent: userAgent,
+          userAgent: appName,
           onProgress: onProgress,
         );
         await replaceFile(update, target);
+      case .windowsInstaller:
+        // It cannot replace the files of a running app: restart runs it.
+        _installer = await _download(asset, signingKey, onProgress);
       case .deb ||
           .flatpak ||
           .nix ||
           .archive ||
           .macDiskImage ||
-          .windowsInstaller ||
           .development:
         throw UnsupportedError('${kind.name} does not install itself');
     }
+  }
+
+  /// Downloads [asset] into a folder of its own under [temporary], emptied
+  /// of what an earlier update left.
+  Future<File> _download(
+    SignedAsset asset,
+    String signingKey,
+    DownloadProgress onProgress,
+  ) async {
+    final folder = Directory(p.join(temporary, '$appName update'));
+    if (await folder.exists()) await folder.delete(recursive: true);
+    await folder.create(recursive: true);
+    final file = File(p.join(folder.path, asset.package.name));
+    await downloadSigned(
+      asset,
+      signingKey: signingKey,
+      to: file,
+      userAgent: appName,
+      onProgress: onProgress,
+    );
+    return file;
   }
 
   @override
@@ -234,12 +265,20 @@ final class SystemUpdateInstaller({
     switch (kind) {
       case .appImage:
         await _startAfterExit(_appImage.path);
+      case .windowsInstaller:
+        // The app's installer takes /WAITPID: it waits for this process to
+        // exit, then installs and starts the app (rosebase.iss). Its
+        // progress shows; a failure asks the user.
+        await Process.start(
+          (_installer ?? (throw StateError('no installer downloaded'))).path,
+          ['/SILENT', '/NORESTART', '/WAITPID=$pid'],
+          mode: .detached,
+        );
       case .deb ||
           .flatpak ||
           .nix ||
           .archive ||
           .macDiskImage ||
-          .windowsInstaller ||
           .development:
         throw UnsupportedError('${kind.name} does not install itself');
     }
@@ -266,8 +305,9 @@ final class SystemUpdateInstaller({
 final updateInstallerProvider = Provider<UpdateInstaller>(
   (ref) => SystemUpdateInstaller(
     kind: ref.watch(installKindProvider),
-    userAgent: ref.watch(appSpecProvider.select((s) => s.name)),
+    appName: ref.watch(appSpecProvider.select((s) => s.name)),
     environment: Platform.environment,
+    temporary: Directory.systemTemp.path,
   ),
 );
 

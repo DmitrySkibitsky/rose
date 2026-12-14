@@ -1,6 +1,7 @@
 # Installs the installer of tool/package-windows.ps1, then checks on the real window what
 # rose_shell's Windows plugin does (docs/development.md#windows): the window is shown, keeps its
-# place and maximized state between starts, and has a smallest size.
+# place and maximized state between starts, and has a smallest size. Then updates the running
+# app as the app updates itself (docs/architecture/006-app-family.md#updates).
 #
 #   tool/package-windows-test.ps1 <app> <installer> <screenshot directory>
 param(
@@ -92,6 +93,33 @@ Start-Sleep 1
 $seen = Get-Place $process
 Check 'restored, it has the size it had before' ($seen -eq $place) $seen
 Stop-App $process
+
+# The app starts the installer with its process id and closes: the installer waits for it, puts
+# the files in the folder it was installed in, and starts it again.
+$process = Start-App
+$marker = "$target\data\update-marker"
+Set-Content $marker 'old'
+$setup = Start-Process $Installer "/SILENT /SUPPRESSMSGBOXES /NORESTART /WAITPID=$($process.Id)" -PassThru
+# Without it, PowerShell forgets the exit code of a process it did not wait for.
+$null = $setup.Handle
+# Longer than the installation takes, so that an installer that did not wait would have ended.
+Start-Sleep 20
+Check 'the update waits for the app' (-not $setup.HasExited -and (Test-Path $marker)) $setup.HasExited
+Stop-App $process
+if (-not $setup.WaitForExit(180000)) { $setup.Kill(); throw 'the update does not end' }
+Check 'the update succeeds' ($setup.ExitCode -eq 0) $setup.ExitCode
+Check 'the update replaced the installed files' (-not (Test-Path $marker)) $marker
+$restarted = $null
+foreach ($i in 1..120) {
+  $restarted = Get-Process $App -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -eq "$target\$App.exe" -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+  if ($restarted) { break }
+  Start-Sleep -Milliseconds 500
+}
+Check 'the update starts the app again' ($null -ne $restarted) $target
+Start-Sleep 2
+Save-Screen 'updated'
+Stop-App $restarted
 
 $uninstall = Start-Process "$target\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
 Check 'the uninstaller succeeds' ($uninstall.ExitCode -eq 0) $uninstall.ExitCode
