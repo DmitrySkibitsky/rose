@@ -1764,6 +1764,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsImported => 'Settings imported.';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      'Saves the settings file to a secret gist of your GitHub account and restores it from there, such as on another computer. A secret gist is not listed or searchable, but anyone who has its link can read it; it holds no data source or password.';
+
+  @override
+  String get settingGistKeywords =>
+      'github, gist, backup, cloud, sync, restore, sign in';
+
+  @override
+  String get gistSignIn => 'Sign in to GitHub…';
+
+  @override
+  String gistSignedIn(String login) {
+    return 'Signed in to GitHub as $login';
+  }
+
+  @override
+  String get gistSave => 'Save to the gist';
+
+  @override
+  String get gistRestore => 'Restore from the gist…';
+
+  @override
+  String get gistSignOut => 'Sign out';
+
+  @override
+  String get gistSaved => 'Settings saved to your secret gist.';
+
+  @override
+  String get gistEmpty =>
+      'This GitHub account has no settings gist yet: save to it first.';
+
+  @override
+  String gistNotRead(String reason) {
+    return 'The gist cannot be read: $reason';
+  }
+
+  @override
+  String get gistFailed => 'GitHub could not be reached. Try again later.';
+
+  @override
+  String get gistSignInAgain =>
+      'GitHub no longer accepts this sign-in: sign in again.';
+
+  @override
+  String get gistSignedOut =>
+      'Signed out of GitHub. The gist stays in your account.';
+
+  @override
+  String get gitHubSignInTitle => 'Sign in to GitHub';
+
+  @override
+  String get gitHubSignInSteps =>
+      'Open GitHub and enter this code there. Rosebase asks only to read and write your gists.';
+
+  @override
+  String get gitHubCopyCode => 'Copy code';
+
+  @override
+  String get gitHubOpen => 'Open GitHub';
+
+  @override
+  String get gitHubConnecting => 'Asking GitHub for a code…';
+
+  @override
+  String get gitHubWaiting => 'Waiting for the code to be entered on GitHub…';
+
+  @override
+  String get gitHubDenied => 'The sign-in was refused on GitHub.';
+
+  @override
+  String get gitHubExpired =>
+      'The code expired before it was entered: cancel and sign in again.';
+
+  @override
   String get updateInstall => 'Install and restart';
 
   @override

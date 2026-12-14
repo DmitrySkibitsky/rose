@@ -100,11 +100,12 @@ them, the Nix package and a build from source included; secrets never go there.
 | Value | What it is |
 |-------|------------|
 | `ROSEBASE_SIGNING_KEY` | the public key that checks the release downloads ([Signatures](#signatures)) |
+| `ROSEBASE_GITHUB_CLIENT_ID` | the OAuth app the user signs in to for the settings backup to a gist; its client ID is public, and it has no secret ([gist](architecture/003-state.md#settings-backup-to-a-gist)) |
 
 Every `make` target, CI, the release and the Nix package pass the file with
 `--dart-define-from-file=config/build.json`; so must a build or run started some other way, such
 as from an IDE (add it to the run configuration's additional arguments). A build without it
-works, but does not install updates itself.
+works, but does not install updates itself, and has no backup to a gist.
 
 ## Workspace
 

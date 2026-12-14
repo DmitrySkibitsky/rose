@@ -1783,6 +1783,85 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsImported => 'Ajustes importados.';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      'Guarda el archivo de ajustes en un gist secreto de su cuenta de GitHub y lo restaura desde allí, por ejemplo en otro equipo. Un gist secreto no aparece en listas ni búsquedas, pero cualquiera con su enlace puede leerlo; no contiene orígenes de datos ni contraseñas.';
+
+  @override
+  String get settingGistKeywords =>
+      'github, gist, copia de seguridad, nube, sincronizar, restaurar, iniciar sesión';
+
+  @override
+  String get gistSignIn => 'Iniciar sesión en GitHub…';
+
+  @override
+  String gistSignedIn(String login) {
+    return 'Sesión iniciada en GitHub como $login';
+  }
+
+  @override
+  String get gistSave => 'Guardar en el gist';
+
+  @override
+  String get gistRestore => 'Restaurar desde el gist…';
+
+  @override
+  String get gistSignOut => 'Cerrar sesión';
+
+  @override
+  String get gistSaved => 'Ajustes guardados en su gist secreto.';
+
+  @override
+  String get gistEmpty =>
+      'Esta cuenta de GitHub aún no tiene un gist de ajustes: guarde en él primero.';
+
+  @override
+  String gistNotRead(String reason) {
+    return 'No se puede leer el gist: $reason';
+  }
+
+  @override
+  String get gistFailed =>
+      'No se pudo conectar con GitHub. Inténtelo más tarde.';
+
+  @override
+  String get gistSignInAgain =>
+      'GitHub ya no acepta esta sesión: vuelva a iniciar sesión.';
+
+  @override
+  String get gistSignedOut =>
+      'Sesión de GitHub cerrada. El gist sigue en su cuenta.';
+
+  @override
+  String get gitHubSignInTitle => 'Iniciar sesión en GitHub';
+
+  @override
+  String get gitHubSignInSteps =>
+      'Abra GitHub e introduzca allí este código. Rosebase solo pide leer y escribir sus gists.';
+
+  @override
+  String get gitHubCopyCode => 'Copiar código';
+
+  @override
+  String get gitHubOpen => 'Abrir GitHub';
+
+  @override
+  String get gitHubConnecting => 'Pidiendo un código a GitHub…';
+
+  @override
+  String get gitHubWaiting =>
+      'Esperando a que se introduzca el código en GitHub…';
+
+  @override
+  String get gitHubDenied => 'El inicio de sesión se rechazó en GitHub.';
+
+  @override
+  String get gitHubExpired =>
+      'El código caducó antes de introducirse: cancele y vuelva a iniciar sesión.';
+
+  @override
   String get updateInstall => 'Instalar y reiniciar';
 
   @override

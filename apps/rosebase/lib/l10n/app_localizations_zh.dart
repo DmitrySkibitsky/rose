@@ -1695,6 +1695,77 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsImported => '设置已导入。';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      '将设置文件保存到你 GitHub 账号的私密 gist，并可从那里恢复，例如在另一台电脑上。私密 gist 不会出现在列表或搜索中，但任何拥有其链接的人都能读取；其中不含数据源或密码。';
+
+  @override
+  String get settingGistKeywords => 'github, gist, 备份, 云, 同步, 恢复, 登录';
+
+  @override
+  String get gistSignIn => '登录 GitHub…';
+
+  @override
+  String gistSignedIn(String login) {
+    return '已以 $login 身份登录 GitHub';
+  }
+
+  @override
+  String get gistSave => '保存到 gist';
+
+  @override
+  String get gistRestore => '从 gist 恢复…';
+
+  @override
+  String get gistSignOut => '退出登录';
+
+  @override
+  String get gistSaved => '设置已保存到你的私密 gist。';
+
+  @override
+  String get gistEmpty => '此 GitHub 账号还没有设置 gist：请先保存。';
+
+  @override
+  String gistNotRead(String reason) {
+    return '无法读取 gist：$reason';
+  }
+
+  @override
+  String get gistFailed => '无法连接 GitHub。请稍后再试。';
+
+  @override
+  String get gistSignInAgain => 'GitHub 不再接受此次登录：请重新登录。';
+
+  @override
+  String get gistSignedOut => '已退出 GitHub。gist 仍保留在你的账号中。';
+
+  @override
+  String get gitHubSignInTitle => '登录 GitHub';
+
+  @override
+  String get gitHubSignInSteps => '打开 GitHub 并在那里输入此代码。Rosebase 只请求读写你的 gist。';
+
+  @override
+  String get gitHubCopyCode => '复制代码';
+
+  @override
+  String get gitHubOpen => '打开 GitHub';
+
+  @override
+  String get gitHubConnecting => '正在向 GitHub 请求代码…';
+
+  @override
+  String get gitHubWaiting => '正在等待在 GitHub 上输入代码…';
+
+  @override
+  String get gitHubDenied => '登录在 GitHub 上被拒绝。';
+
+  @override
+  String get gitHubExpired => '代码在输入前已过期：请取消并重新登录。';
+
+  @override
   String get updateInstall => '安装并重启';
 
   @override

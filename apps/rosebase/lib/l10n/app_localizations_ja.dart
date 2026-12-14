@@ -1713,6 +1713,78 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsImported => '設定をインポートしました。';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      '設定ファイルを GitHub アカウントのシークレット gist に保存し、別のコンピューターなどでそこから復元します。シークレット gist は一覧や検索には出ませんが、リンクを知っている人は誰でも読めます。データソースやパスワードは含まれません。';
+
+  @override
+  String get settingGistKeywords => 'github, gist, バックアップ, クラウド, 同期, 復元, サインイン';
+
+  @override
+  String get gistSignIn => 'GitHub にサインイン…';
+
+  @override
+  String gistSignedIn(String login) {
+    return '$login として GitHub にサインイン中';
+  }
+
+  @override
+  String get gistSave => 'gist に保存';
+
+  @override
+  String get gistRestore => 'gist から復元…';
+
+  @override
+  String get gistSignOut => 'サインアウト';
+
+  @override
+  String get gistSaved => '設定をシークレット gist に保存しました。';
+
+  @override
+  String get gistEmpty => 'この GitHub アカウントにはまだ設定の gist がありません。先に保存してください。';
+
+  @override
+  String gistNotRead(String reason) {
+    return 'gist を読み取れません：$reason';
+  }
+
+  @override
+  String get gistFailed => 'GitHub に接続できませんでした。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get gistSignInAgain => 'GitHub はこのサインインを受け付けなくなりました。もう一度サインインしてください。';
+
+  @override
+  String get gistSignedOut => 'GitHub からサインアウトしました。gist はアカウントに残ります。';
+
+  @override
+  String get gitHubSignInTitle => 'GitHub にサインイン';
+
+  @override
+  String get gitHubSignInSteps =>
+      'GitHub を開いてこのコードを入力してください。Rosebase が求めるのは gist の読み書きだけです。';
+
+  @override
+  String get gitHubCopyCode => 'コードをコピー';
+
+  @override
+  String get gitHubOpen => 'GitHub を開く';
+
+  @override
+  String get gitHubConnecting => 'GitHub にコードを要求しています…';
+
+  @override
+  String get gitHubWaiting => 'GitHub でコードが入力されるのを待っています…';
+
+  @override
+  String get gitHubDenied => 'GitHub でサインインが拒否されました。';
+
+  @override
+  String get gitHubExpired => 'コードが入力される前に期限切れになりました。キャンセルしてもう一度サインインしてください。';
+
+  @override
   String get updateInstall => 'インストールして再起動';
 
   @override

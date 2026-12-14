@@ -1764,6 +1764,83 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsImported => 'Ayarlar içe aktarıldı.';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      'Ayar dosyasını GitHub hesabınızın gizli bir gist\'ine kaydeder ve örneğin başka bir bilgisayarda oradan geri yükler. Gizli bir gist listelenmez ve aranamaz, ancak bağlantısına sahip herkes onu okuyabilir; içinde veri kaynağı ya da parola yoktur.';
+
+  @override
+  String get settingGistKeywords =>
+      'github, gist, yedek, bulut, eşitle, geri yükle, oturum aç';
+
+  @override
+  String get gistSignIn => 'GitHub\'da oturum aç…';
+
+  @override
+  String gistSignedIn(String login) {
+    return 'GitHub\'da $login olarak oturum açıldı';
+  }
+
+  @override
+  String get gistSave => 'Gist\'e kaydet';
+
+  @override
+  String get gistRestore => 'Gist\'ten geri yükle…';
+
+  @override
+  String get gistSignOut => 'Oturumu kapat';
+
+  @override
+  String get gistSaved => 'Ayarlar gizli gist\'inize kaydedildi.';
+
+  @override
+  String get gistEmpty =>
+      'Bu GitHub hesabında henüz ayar gist\'i yok: önce ona kaydedin.';
+
+  @override
+  String gistNotRead(String reason) {
+    return 'Gist okunamıyor: $reason';
+  }
+
+  @override
+  String get gistFailed => 'GitHub\'a ulaşılamadı. Daha sonra yeniden deneyin.';
+
+  @override
+  String get gistSignInAgain =>
+      'GitHub bu oturumu artık kabul etmiyor: yeniden oturum açın.';
+
+  @override
+  String get gistSignedOut =>
+      'GitHub oturumu kapatıldı. Gist hesabınızda kalır.';
+
+  @override
+  String get gitHubSignInTitle => 'GitHub\'da oturum aç';
+
+  @override
+  String get gitHubSignInSteps =>
+      'GitHub\'ı açın ve bu kodu orada girin. Rosebase yalnızca gist\'lerinizi okuma ve yazma izni ister.';
+
+  @override
+  String get gitHubCopyCode => 'Kodu kopyala';
+
+  @override
+  String get gitHubOpen => 'GitHub\'ı aç';
+
+  @override
+  String get gitHubConnecting => 'GitHub\'dan kod isteniyor…';
+
+  @override
+  String get gitHubWaiting => 'Kodun GitHub\'da girilmesi bekleniyor…';
+
+  @override
+  String get gitHubDenied => 'Oturum açma GitHub\'da reddedildi.';
+
+  @override
+  String get gitHubExpired =>
+      'Kod girilmeden süresi doldu: iptal edin ve yeniden oturum açın.';
+
+  @override
   String get updateInstall => 'Yükle ve yeniden başlat';
 
   @override

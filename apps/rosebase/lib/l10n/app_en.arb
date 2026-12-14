@@ -1653,6 +1653,104 @@
   "@settingsImported": {
     "description": "The settings of a file were imported."
   },
+  "settingGistTitle": "GitHub Gist",
+  "@settingGistTitle": {
+    "description": "Title of the setting that backs up the settings file to a GitHub gist; Gist is GitHub's product name."
+  },
+  "settingGistDescription": "Saves the settings file to a secret gist of your GitHub account and restores it from there, such as on another computer. A secret gist is not listed or searchable, but anyone who has its link can read it; it holds no data source or password.",
+  "@settingGistDescription": {
+    "description": "Description of the gist backup; says who can read a secret gist."
+  },
+  "settingGistKeywords": "github, gist, backup, cloud, sync, restore, sign in",
+  "@settingGistKeywords": {
+    "description": "Comma-separated words that find the gist backup in the settings search."
+  },
+  "gistSignIn": "Sign in to GitHub…",
+  "@gistSignIn": {
+    "description": "Button that starts signing in to GitHub."
+  },
+  "gistSignedIn": "Signed in to GitHub as {login}",
+  "@gistSignedIn": {
+    "description": "The GitHub account the app is signed in to.",
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "gistSave": "Save to the gist",
+  "@gistSave": {
+    "description": "Button that saves the settings to the gist."
+  },
+  "gistRestore": "Restore from the gist…",
+  "@gistRestore": {
+    "description": "Button that reads the settings from the gist and shows what they change."
+  },
+  "gistSignOut": "Sign out",
+  "@gistSignOut": {
+    "description": "Button that signs the app out of GitHub."
+  },
+  "gistSaved": "Settings saved to your secret gist.",
+  "@gistSaved": {
+    "description": "The settings were saved to the gist."
+  },
+  "gistEmpty": "This GitHub account has no settings gist yet: save to it first.",
+  "@gistEmpty": {
+    "description": "The GitHub account has no gist with the settings to restore."
+  },
+  "gistNotRead": "The gist cannot be read: {reason}",
+  "@gistNotRead": {
+    "description": "The gist holds no settings this app reads; reason says why.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "gistFailed": "GitHub could not be reached. Try again later.",
+  "@gistFailed": {
+    "description": "A call to GitHub failed."
+  },
+  "gistSignInAgain": "GitHub no longer accepts this sign-in: sign in again.",
+  "@gistSignInAgain": {
+    "description": "GitHub refused the saved sign-in; the app signed out."
+  },
+  "gistSignedOut": "Signed out of GitHub. The gist stays in your account.",
+  "@gistSignedOut": {
+    "description": "The app signed out of GitHub; the gist is not deleted."
+  },
+  "gitHubSignInTitle": "Sign in to GitHub",
+  "@gitHubSignInTitle": {
+    "description": "Title of the dialog that signs in to GitHub with a code."
+  },
+  "gitHubSignInSteps": "Open GitHub and enter this code there. Rosebase asks only to read and write your gists.",
+  "@gitHubSignInSteps": {
+    "description": "How to sign in: open GitHub and enter the code shown under this text."
+  },
+  "gitHubCopyCode": "Copy code",
+  "@gitHubCopyCode": {
+    "description": "Button that copies the sign-in code."
+  },
+  "gitHubOpen": "Open GitHub",
+  "@gitHubOpen": {
+    "description": "Button that opens GitHub's page for entering the code."
+  },
+  "gitHubConnecting": "Asking GitHub for a code…",
+  "@gitHubConnecting": {
+    "description": "The app asks GitHub for a sign-in code."
+  },
+  "gitHubWaiting": "Waiting for the code to be entered on GitHub…",
+  "@gitHubWaiting": {
+    "description": "The app waits until the user has entered the code on GitHub."
+  },
+  "gitHubDenied": "The sign-in was refused on GitHub.",
+  "@gitHubDenied": {
+    "description": "The user refused the app on GitHub."
+  },
+  "gitHubExpired": "The code expired before it was entered: cancel and sign in again.",
+  "@gitHubExpired": {
+    "description": "The sign-in code expired."
+  },
   "updateInstall": "Install and restart",
   "@updateInstall": {
     "description": "Button that downloads the newer release, installs it in place of the running app and restarts the app."

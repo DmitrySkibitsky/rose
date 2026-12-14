@@ -1778,6 +1778,84 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsImported => 'Impostazioni importate.';
 
   @override
+  String get settingGistTitle => 'GitHub Gist';
+
+  @override
+  String get settingGistDescription =>
+      'Salva il file delle impostazioni in un gist segreto del tuo account GitHub e lo ripristina da lì, ad esempio su un altro computer. Un gist segreto non è elencato né cercabile, ma chiunque abbia il suo link può leggerlo; non contiene origini dati né password.';
+
+  @override
+  String get settingGistKeywords =>
+      'github, gist, backup, cloud, sincronizza, ripristina, accedi';
+
+  @override
+  String get gistSignIn => 'Accedi a GitHub…';
+
+  @override
+  String gistSignedIn(String login) {
+    return 'Accesso a GitHub come $login';
+  }
+
+  @override
+  String get gistSave => 'Salva nel gist';
+
+  @override
+  String get gistRestore => 'Ripristina dal gist…';
+
+  @override
+  String get gistSignOut => 'Esci';
+
+  @override
+  String get gistSaved => 'Impostazioni salvate nel tuo gist segreto.';
+
+  @override
+  String get gistEmpty =>
+      'Questo account GitHub non ha ancora un gist delle impostazioni: salvaci prima.';
+
+  @override
+  String gistNotRead(String reason) {
+    return 'Impossibile leggere il gist: $reason';
+  }
+
+  @override
+  String get gistFailed => 'Impossibile raggiungere GitHub. Riprova più tardi.';
+
+  @override
+  String get gistSignInAgain =>
+      'GitHub non accetta più questo accesso: accedi di nuovo.';
+
+  @override
+  String get gistSignedOut =>
+      'Uscito da GitHub. Il gist resta nel tuo account.';
+
+  @override
+  String get gitHubSignInTitle => 'Accedi a GitHub';
+
+  @override
+  String get gitHubSignInSteps =>
+      'Apri GitHub e inserisci lì questo codice. Rosebase chiede solo di leggere e scrivere i tuoi gist.';
+
+  @override
+  String get gitHubCopyCode => 'Copia codice';
+
+  @override
+  String get gitHubOpen => 'Apri GitHub';
+
+  @override
+  String get gitHubConnecting => 'Richiesta di un codice a GitHub…';
+
+  @override
+  String get gitHubWaiting =>
+      'In attesa che il codice venga inserito su GitHub…';
+
+  @override
+  String get gitHubDenied => 'L’accesso è stato rifiutato su GitHub.';
+
+  @override
+  String get gitHubExpired =>
+      'Il codice è scaduto prima di essere inserito: annulla e accedi di nuovo.';
+
+  @override
   String get updateInstall => 'Installa e riavvia';
 
   @override
