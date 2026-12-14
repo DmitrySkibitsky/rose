@@ -483,6 +483,7 @@
   "updateFailedNetwork": "No se pudo descargar la nueva versión. Inténtelo de nuevo o descárguela usted mismo.",
   "updateFailedRejected": "La descarga no coincide con la firma de la versión, así que no se instaló. Descargue la nueva versión desde la página de la versión.",
   "updateFailedUnwritable": "Rosebase no puede escribir en la carpeta donde está instalado. Descargue la nueva versión usted mismo.",
+  "updateFailedInstall": "No se pudo instalar la nueva versión. Descárguela usted mismo.",
   "updateFailedRestart": "La nueva versión está instalada: vuelva a iniciar Rosebase para usarla.",
   "versionWithBuild": "{version}, compilación {build}",
   "copyVersionTooltip": "Copiar la versión y el sistema",

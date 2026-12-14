@@ -1652,6 +1652,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateFailedUnwritable => 'Rosebase 无法写入其安装所在的文件夹。请自行下载新版本。';
 
   @override
+  String get updateFailedInstall => '无法安装新版本。请自行下载。';
+
+  @override
   String get updateFailedRestart => '新版本已安装：重新启动 Rosebase 即可使用。';
 
   @override

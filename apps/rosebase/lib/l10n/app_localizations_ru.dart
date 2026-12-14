@@ -1746,6 +1746,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Rosebase не может писать в папку, где он установлен. Скачайте новую версию сами.';
 
   @override
+  String get updateFailedInstall =>
+      'Не удалось установить новую версию. Скачайте её сами.';
+
+  @override
   String get updateFailedRestart =>
       'Новая версия установлена: запустите Rosebase снова, чтобы начать с ней работать.';
 

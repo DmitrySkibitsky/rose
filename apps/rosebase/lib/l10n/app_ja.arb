@@ -483,6 +483,7 @@
   "updateFailedNetwork": "新しいバージョンをダウンロードできませんでした。もう一度試すか、手動でダウンロードしてください。",
   "updateFailedRejected": "ダウンロードしたファイルがリリースの署名と一致しないため、インストールしませんでした。リリースページから新しいバージョンをダウンロードしてください。",
   "updateFailedUnwritable": "Rosebase はインストール先のフォルダーに書き込めません。新しいバージョンを手動でダウンロードしてください。",
+  "updateFailedInstall": "新しいバージョンをインストールできませんでした。手動でダウンロードしてください。",
   "updateFailedRestart": "新しいバージョンをインストールしました。Rosebase をもう一度起動すると使えます。",
   "versionWithBuild": "{version}、ビルド {build}",
   "copyVersionTooltip": "バージョンとシステムをコピー",

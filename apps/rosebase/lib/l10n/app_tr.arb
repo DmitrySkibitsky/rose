@@ -483,6 +483,7 @@
   "updateFailedNetwork": "Yeni sürüm indirilemedi. Yeniden deneyin ya da kendiniz indirin.",
   "updateFailedRejected": "İndirilen dosya sürümün imzasıyla eşleşmiyor, bu yüzden yüklenmedi. Yeni sürümü sürüm sayfasından indirin.",
   "updateFailedUnwritable": "Rosebase yüklü olduğu klasöre yazamıyor. Yeni sürümü kendiniz indirin.",
+  "updateFailedInstall": "Yeni sürüm yüklenemedi. Kendiniz indirin.",
   "updateFailedRestart": "Yeni sürüm yüklendi: çalıştırmak için Rosebase'i yeniden başlatın.",
   "versionWithBuild": "{version}, derleme {build}",
   "copyVersionTooltip": "Sürümü ve sistemi kopyala",

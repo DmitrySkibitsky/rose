@@ -192,12 +192,13 @@ class const _InstallProgress(final UpdateInstallState state)
         kind: switch (failure) {
           // The release is in place: only the restart is left to the user.
           .restart => .warning,
-          .network || .rejected || .unwritable => .error,
+          .network || .rejected || .unwritable || .install => .error,
         },
         message: switch (failure) {
           .network => l.updateFailedNetwork,
           .rejected => l.updateFailedRejected,
           .unwritable => l.updateFailedUnwritable,
+          .install => l.updateFailedInstall,
           .restart => l.updateFailedRestart,
         },
       ),

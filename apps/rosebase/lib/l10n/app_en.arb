@@ -1590,6 +1590,10 @@
   "@updateFailedUnwritable": {
     "description": "The app may not write where it is installed, so it cannot replace itself."
   },
+  "updateFailedInstall": "The new version could not be installed. Download it yourself.",
+  "@updateFailedInstall": {
+    "description": "Installing the downloaded release failed for a reason other than the network, the signature or the permissions."
+  },
   "updateFailedRestart": "The new version is installed: start Rosebase again to run it.",
   "@updateFailedRestart": {
     "description": "The newer release is in place but the app could not start it."

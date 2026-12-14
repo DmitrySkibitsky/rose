@@ -3027,6 +3027,12 @@ abstract class AppLocalizations {
   /// **'Rosebase cannot write to the folder it is installed in. Download the new version yourself.'**
   String get updateFailedUnwritable;
 
+  /// Installing the downloaded release failed for a reason other than the network, the signature or the permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'The new version could not be installed. Download it yourself.'**
+  String get updateFailedInstall;
+
   /// The newer release is in place but the app could not start it.
   ///
   /// In en, this message translates to:

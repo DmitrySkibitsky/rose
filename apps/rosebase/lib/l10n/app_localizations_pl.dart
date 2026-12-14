@@ -1741,6 +1741,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Rosebase nie może zapisywać w folderze, w którym jest zainstalowany. Pobierz nową wersję samodzielnie.';
 
   @override
+  String get updateFailedInstall =>
+      'Nie udało się zainstalować nowej wersji. Pobierz ją samodzielnie.';
+
+  @override
   String get updateFailedRestart =>
       'Nowa wersja jest zainstalowana: uruchom Rosebase ponownie, aby z niej korzystać.';
 
