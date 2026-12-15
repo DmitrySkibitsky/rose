@@ -2150,7 +2150,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'descendingDecimal': '此表的 Decimal 列位于降序索引中，此处不写入。',
       'longKey': '此表的某个索引键过长，无法在此处写入。',
       'textWeights': '此表索引中的文本无法按 Access 的排序方式在此处写入。',
-      'relationships': '此表涉及 Access 强制实施的关系；此处不运行其检查，因此不更改此表。',
       'calculatedColumns': '此表有计算列，此处不写入。',
       'complexColumns': '此表有附件、多值或历史记录列，此处不写入。',
       'oldFormat': '此处不更改 Access 97 文件。',

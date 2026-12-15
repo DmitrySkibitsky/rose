@@ -20,7 +20,6 @@ typedef JetRowId = ({int page, int row});
 /// Why a table's rows cannot be written, before any change is tried; null
 /// when they can.
 TableWriteBlock? jetTableWriteSupport(JetTable table, JetVersion version) {
-  if (table.hasForeignKeys) return .relationships;
   for (final c in table.columns) {
     if (c.calculated) return .calculatedColumns;
     if (c.type == .complex || c.type == .bigBinary) return .complexColumns;

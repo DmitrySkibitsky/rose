@@ -2256,7 +2256,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'descendingDecimal': 'Uma coluna Decimal desta tabela está num índice descendente, o que não é gravado aqui.',
       'longKey': 'Uma chave de índice desta tabela é longa demais para ser gravada aqui.',
       'textWeights': 'O texto de um índice desta tabela não pode ser gravado aqui como o Access o ordenaria.',
-      'relationships': 'Uma relação imposta pelo Access envolve esta tabela; as suas verificações não correm aqui, por isso ela não é alterada.',
       'calculatedColumns':
           'Esta tabela tem colunas calculadas, que não são gravadas aqui.',
       'complexColumns': 'Esta tabela tem colunas de anexos, de vários valores ou de histórico, que não são gravadas aqui.',

@@ -2265,7 +2265,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'descendingDecimal': 'Kolumna Decimal tej tabeli jest w indeksie malejącym, czego tu się nie zapisuje.',
       'longKey': 'Klucz indeksu tej tabeli jest zbyt długi, by go tu zapisać.',
       'textWeights': 'Tekstu w indeksie tej tabeli nie da się tu zapisać tak, jak posortowałby go Access.',
-      'relationships': 'Tabela należy do relacji wymuszanej przez Access; jej sprawdzenia nie są tu wykonywane, więc tabela nie jest zmieniana.',
       'calculatedColumns':
           'Ta tabela ma kolumny obliczeniowe, których tu się nie zapisuje.',
       'complexColumns': 'Ta tabela ma kolumny załączników, wielowartościowe lub historii, których tu się nie zapisuje.',

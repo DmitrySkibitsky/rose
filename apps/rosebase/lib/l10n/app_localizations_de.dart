@@ -2269,7 +2269,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'descendingDecimal': 'Eine Decimal-Spalte dieser Tabelle steht in einem absteigenden Index, der hier nicht geschrieben wird.',
       'longKey': 'Ein Indexschlüssel dieser Tabelle ist zu lang, um hier geschrieben zu werden.',
       'textWeights': 'Text in einem Index dieser Tabelle kann hier nicht so geschrieben werden, wie Access ihn sortieren würde.',
-      'relationships': 'Eine von Access erzwungene Beziehung betrifft diese Tabelle; ihre Prüfungen laufen hier nicht, daher wird sie nicht geändert.',
       'calculatedColumns': 'Diese Tabelle hat berechnete Spalten, die hier nicht geschrieben werden.',
       'complexColumns': 'Diese Tabelle hat Anlage-, mehrwertige oder Verlaufsspalten, die hier nicht geschrieben werden.',
       'oldFormat': 'Access-97-Dateien werden hier nicht geändert.',

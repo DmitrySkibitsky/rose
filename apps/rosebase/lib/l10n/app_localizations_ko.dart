@@ -2176,8 +2176,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'descendingDecimal': '이 테이블의 Decimal 열이 내림차순 인덱스에 있어 여기서는 쓰지 않습니다.',
       'longKey': '이 테이블의 인덱스 키가 너무 길어 여기서 쓸 수 없습니다.',
       'textWeights': '이 테이블 인덱스의 텍스트를 Access가 정렬하는 방식대로 여기서 쓸 수 없습니다.',
-      'relationships':
-          'Access가 강제하는 관계에 이 테이블이 포함됩니다. 여기서는 그 검사를 하지 않으므로 변경하지 않습니다.',
       'calculatedColumns': '이 테이블에는 여기서 쓰지 않는 계산 열이 있습니다.',
       'complexColumns': '이 테이블에는 여기서 쓰지 않는 첨부 파일, 다중 값 또는 기록 열이 있습니다.',
       'oldFormat': 'Access 97 파일은 여기서 변경하지 않습니다.',

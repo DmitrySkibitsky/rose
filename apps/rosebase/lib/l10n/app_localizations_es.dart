@@ -2270,7 +2270,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'descendingDecimal': 'Una columna Decimal de esta tabla está en un índice descendente, que aquí no se escribe.',
       'longKey': 'Una clave de índice de esta tabla es demasiado larga para escribirla aquí.',
       'textWeights': 'El texto de un índice de esta tabla no se puede escribir aquí como lo ordenaría Access.',
-      'relationships': 'Una relación que Access exige afecta a esta tabla; aquí no se comprueba, así que no se modifica.',
       'calculatedColumns':
           'Esta tabla tiene columnas calculadas, que aquí no se escriben.',
       'complexColumns': 'Esta tabla tiene columnas de datos adjuntos, multivalor o de historial, que aquí no se escriben.',

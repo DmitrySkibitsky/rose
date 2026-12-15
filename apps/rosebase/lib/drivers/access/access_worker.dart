@@ -104,10 +104,12 @@ class _Copy(
   final TableWriteBlock? fileBlock,
 }) {
   late final writes = switch (path) {
-    final path? => AccessWrites(
-      path,
-      jet,
+    _? => AccessWrites(
       db,
+      sourceOf: (name) {
+        final source = _source(name);
+        return (jet: source.jet, path: source.jet.file.path, name: source.name);
+      },
       reload: _reload,
       changedElsewhere: _changedElsewhere,
       written: _noteFile,
@@ -115,19 +117,22 @@ class _Copy(
     null => null,
   };
 
-  /// The file as this connection last read or wrote it: when it differs,
-  /// another connection or program wrote it, and the copy is stale.
+  /// The files as this connection last read or wrote them, its own and
+  /// those of its linked tables: when one differs, another connection or
+  /// program wrote it, and the copy is stale.
   late var _stamp = _stampOf();
 
-  ({DateTime modified, int size})? _stampOf() {
-    final file = jet.file.path;
-    try {
-      final stat = File(file).statSync();
-      return (modified: stat.modified, size: stat.size);
-    } on FileSystemException {
-      return null;
-    }
-  }
+  String _stampOf() => [
+    for (final file in [jet.file.path, ..._linkedFiles.keys])
+      () {
+        try {
+          final stat = File(file).statSync();
+          return '$file:${stat.modified.microsecondsSinceEpoch}:${stat.size}';
+        } on FileSystemException {
+          return '$file:-';
+        }
+      }(),
+  ].join('|');
 
   bool _changedElsewhere() => _stampOf() != _stamp;
 
@@ -148,6 +153,9 @@ class _Copy(
     _ready.clear();
     writes?.forgetAll();
     jet.forgetAll();
+    for (final linked in _linkedFiles.values) {
+      linked.forgetAll();
+    }
     _noteFile();
   }
 
@@ -167,15 +175,26 @@ class _Copy(
     for (final t in jet.linkedTables) t.name.toLowerCase(): t,
   };
 
-  /// The files linked tables come from, open for reading, by path.
+  /// The files linked tables come from, by path: open for writing when
+  /// this file is.
   final _linkedFiles = <String, JetDatabase>{};
 
-  /// Table [name]: the file's own, or the one a link names in another file.
-  /// Throws a [SqlException] for a link whose file is not found.
-  ({JetTable table, JetFile file, bool local}) _source(String name) {
+  /// Table [name]: the file's own, or the one a link names in another
+  /// file, with its name there and why its rows cannot be written. Throws
+  /// a [SqlException] for a link whose file is not found.
+  ({JetTable table, JetDatabase jet, String name, TableWriteBlock? block})
+  _source(String name) {
     final link = _links[name.toLowerCase()];
     if (link == null) {
-      return (table: jet.table(name)!, file: jet.file, local: true);
+      final table = jet.table(name)!;
+      return (
+        table: table,
+        jet: jet,
+        name: name,
+        block: path == null && fileBlock == null
+            ? null
+            : accessTableWriteBlock(table, jet, fileBlock),
+      );
     }
     final found = resolveLinkedFile(jet.file.path, link.linkedFile!);
     if (found == null) {
@@ -184,12 +203,27 @@ class _Copy(
         'which is not found beside this file',
       );
     }
-    final linked = _linkedFiles[found] ??= JetDatabase.open(found);
-    final table = linked.table(link.foreignName ?? name);
+    final linked = _linkedFiles[found] ??= JetDatabase.open(
+      found,
+      writable: path != null,
+    );
+    final foreign = link.foreignName ?? name;
+    final table = linked.table(foreign);
     if (table == null) {
       throw SqlException('Table $name is not in $found any longer');
     }
-    return (table: table, file: linked.file, local: false);
+    return (
+      table: table,
+      jet: linked,
+      name: foreign,
+      block: path == null
+          ? null
+          : accessTableWriteBlock(
+              table,
+              linked,
+              accessFileWriteBlock(found, linked),
+            ),
+    );
   }
 
   void close() {
@@ -247,22 +281,16 @@ class _Copy(
     try {
       for (final name in _tables) {
         final JetTable definition;
-        final bool local;
+        final TableWriteBlock? block;
         try {
-          (table: definition, file: _, :local) = _source(name);
+          (table: definition, jet: _, name: _, :block) = _source(name);
         } on Exception {
-          // Listed; reading it says why it cannot be.
+          // A link whose file is not found: listed, and reading it says
+          // why it cannot be.
           table.execute([name, TableWriteBlock.linkedTable.name]);
           continue;
         }
-        table.execute([
-          name,
-          !local
-              ? TableWriteBlock.linkedTable.name
-              : path == null && fileBlock == null
-              ? null
-              : accessTableWriteBlock(definition, jet, fileBlock)?.name,
-        ]);
+        table.execute([name, block?.name]);
         for (final (i, c) in definition.columns.indexed) {
           column.execute([
             name,
@@ -388,9 +416,9 @@ class _Copy(
         final source = _source(name);
         await _copyTable(
           source.table,
-          source.file,
+          source.jet.file,
           name,
-          local: source.local,
+          writable: source.block == null,
           cancelled,
         );
       } on JetFormatException catch (e) {
@@ -434,14 +462,14 @@ class _Copy(
     }
   }
 
-  /// Copies [table] of [file] as [name]; a table of another file is not
-  /// written, so its changes are not tracked.
+  /// Copies [table] of [file] as [name]; the changes to a [writable] one
+  /// are tracked to be written.
   Future<void> _copyTable(
     JetTable table,
     JetFile file,
     String name,
     bool Function() cancelled, {
-    required bool local,
+    required bool writable,
   }) async {
     final columns = table.columns;
     final q = _quote;
@@ -464,9 +492,7 @@ class _Copy(
         var rowid = 0;
         for (final row in table.storedRows(file)) {
           insert.execute([++rowid, ...row.values]);
-          if (local) {
-            writes?.placed(name, rowid, (page: row.page, row: row.row));
-          }
+          writes?.placed(name, rowid, (page: row.page, row: row.row));
           if (rowid % _rowsPerStep == 0) {
             // Lets a cancel in.
             await Future<void>.delayed(Duration.zero);
@@ -482,8 +508,7 @@ class _Copy(
         writes?.forgetTable(name);
         return;
       }
-      if (writes case final writes?
-          when local && accessTableWriteBlock(table, jet, fileBlock) == null) {
+      if (writes case final writes? when writable) {
         writes.track(name, q(name));
       }
       db.execute('RELEASE access_copy');
