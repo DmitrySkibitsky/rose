@@ -155,6 +155,12 @@ abstract class UiLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No matches} =1{1 match} other{{count} matches}}'**
   String matchCount(int count);
+
+  /// Tooltip of the button that lists a toolbar's actions it has no room for.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreActions;
 }
 
 class _UiLocalizationsDelegate extends LocalizationsDelegate<UiLocalizations> {

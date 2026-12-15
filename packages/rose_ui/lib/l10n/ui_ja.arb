@@ -5,5 +5,6 @@
   "nothingFound": "見つかりません",
   "numberSmaller": "小さく",
   "numberLarger": "大きく",
-  "matchCount": "{count, plural, =0{一致なし} other{{count} 件一致}}"
+  "matchCount": "{count, plural, =0{一致なし} other{{count} 件一致}}",
+  "moreActions": "その他"
 }

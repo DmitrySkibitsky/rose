@@ -80,6 +80,10 @@ final class Choice<T> {
 /// or Right; Left or Escape closes it. The search finds its items too and
 /// lists them in its place.
 ///
+/// With [alignEnd] the list ends at the right edge of the widget instead of
+/// starting at its left edge: for a button at the end of a toolbar, whose
+/// list must not cover what lies past it.
+///
 /// Returns the picked choice, or null when the list was closed.
 Future<Choice<T>?> showChoiceMenu<T>(
   BuildContext context, {
@@ -88,6 +92,7 @@ Future<Choice<T>?> showChoiceMenu<T>(
   Offset? position,
   String? searchHint,
   String? emptyMessage,
+  bool alignEnd = false,
 }) {
   assert(choices.every((c) => c.children.every((child) => !child.isSubmenu)));
   final navigator = Navigator.of(context);
@@ -104,6 +109,7 @@ Future<Choice<T>?> showChoiceMenu<T>(
   return navigator.push(
     _ChoiceRoute<T>(
       anchor: anchor,
+      alignEnd: alignEnd,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       builder: (context, room) => _ChoiceList<T>(
         choices: choices,
@@ -292,6 +298,7 @@ class const ChoiceRow({
 
 class _ChoiceRoute<T>({
   required final Rect anchor,
+  required final bool alignEnd,
   @override required final String barrierLabel,
   required final Widget Function(BuildContext context, double room) builder,
 }) extends PopupRoute<Choice<T>> {
@@ -317,19 +324,25 @@ class _ChoiceRoute<T>({
       final max = UiFont.of(context).scale(ChoiceMetrics.maxHeight);
       final downwards = below >= max || below >= above;
       return CustomSingleChildLayout(
-        delegate: _Placement(anchor, gap: gap, downwards: downwards),
+        delegate: _Placement(
+          anchor,
+          gap: gap,
+          downwards: downwards,
+          alignEnd: alignEnd,
+        ),
         child: builder(context, math.min(max, downwards ? below : above)),
       );
     },
   );
 }
 
-/// Under [anchor] or over it, starting at its left edge, moved left as far
-/// as the list would leave the screen.
+/// Under [anchor] or over it, starting at its left edge (ending at its right
+/// edge with [alignEnd]), moved as far as the list would leave the screen.
 class _Placement(
   final Rect anchor, {
   required final double gap,
   required final bool downwards,
+  required final bool alignEnd,
 }) extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -339,7 +352,10 @@ class _Placement(
   Offset getPositionForChild(Size size, Size child) {
     final left = math.max(
       0.0,
-      math.min(anchor.left, size.width - child.width - gap),
+      math.min(
+        alignEnd ? anchor.right - child.width : anchor.left,
+        size.width - child.width - gap,
+      ),
     );
     final top = downwards
         ? anchor.bottom + gap
@@ -349,7 +365,10 @@ class _Placement(
 
   @override
   bool shouldRelayout(_Placement old) =>
-      old.anchor != anchor || old.gap != gap || old.downwards != downwards;
+      old.anchor != anchor ||
+      old.gap != gap ||
+      old.downwards != downwards ||
+      old.alignEnd != alignEnd;
 }
 
 /// Beside the [row] that opens it, its first item level with the row: on

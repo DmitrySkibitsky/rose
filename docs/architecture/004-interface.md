@@ -74,6 +74,12 @@ title and search, the tab column) have their lines and their first items level. 
 band or a body is `Panel.fieldHeight` high; a search field is a `SearchField`. A new pane is
 built from these rather than with its own heights and paddings.
 
+A toolbar of actions is a `ToolbarRow` (`packages/rose_ui/lib/src/toolbar_row.dart`), never a row
+that scrolls sideways: it shows as many actions as its width has room for and lists the rest in
+a More menu at its end, each an item with its icon and name, its shortcut after it, a line where
+the toolbar has one, and a control that is a menu itself as a submenu. A narrow window or the tab
+column beside the content so never hides an action.
+
 Every tree is a `TreeView` (`packages/rose_ui/lib/src/tree_view.dart`): the caller builds its rows flat, each with
 its level, and the view adds what every tree shares. The open nodes stick over the top of the
 list while their rows scroll away, a search field over it shows only the matching rows with the

@@ -37,4 +37,7 @@ class UiLocalizationsRu extends UiLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moreActions => 'Ещё';
 }

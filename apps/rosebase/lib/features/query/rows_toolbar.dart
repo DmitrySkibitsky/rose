@@ -178,134 +178,497 @@ class const RowsToolbar({
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     final keymap = ref.watch(keymapProvider);
     final idle = query.connected && !query.isRunning;
     final edits = editing;
     final l = context.l10n;
+    String? keys(CommandSpec command) => keymap.primary(command)?.label;
     // Another page would drop the pending changes.
     final canPage = idle && !(edits?.state.hasChanges ?? false) && !counting;
+    final canExport = query.table != null && !query.isRunning;
+    final listed = columns;
 
     return FocusBlock(
       kind: WorkspaceBlock.toolbar,
       child: PanelHeader(
         padding: EdgeInsets.zero,
-        child: GlidingScroll(
-          builder: (context, scroll) => SingleChildScrollView(
-            controller: scroll,
-            scrollDirection: .horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: ToolbarRow(
+          actions: [
+            ..._pagingActions(context, canPage: canPage),
+            ToolbarAction(
+              label: l.reloadTooltip,
+              icon: Icons.refresh,
+              detail: switch (reloadCommand) {
+                final command? => keys(command),
+                null => null,
+              },
+              onPressed: idle ? onReload : null,
+              startsGroup: true,
+              child: _ToolbarButton(
+                switch (reloadCommand) {
+                  final command? => l.withShortcut(
+                    l.reloadTooltip,
+                    keymap.primary(command),
+                  ),
+                  null => l.reloadTooltip,
+                },
+                Icons.refresh,
+                idle ? onReload : null,
+              ),
+            ),
+            ToolbarAction(
+              label: l.autoRefresh,
+              icon: Icons.schedule,
+              detail: switch (refreshEvery) {
+                final every? => _interval(l, every),
+                null => l.autoRefreshOff,
+              },
+              choices: switch (onAutoRefresh) {
+                final onAutoRefresh? => () => [
+                  Choice(() => onAutoRefresh(null), l.autoRefreshOff),
+                  for (final d in _refreshIntervals)
+                    Choice(
+                      () => onAutoRefresh(d),
+                      l.everyInterval(_interval(l, d)),
+                    ),
+                ],
+                null => null,
+              },
+              child: MenuButton<Duration?>(
+                enabled: onAutoRefresh != null,
+                tooltip: refreshEvery == null
+                    ? l.autoRefresh
+                    : l.autoRefreshEvery(_interval(l, refreshEvery!)),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.schedule,
+                  color: refreshEvery == null ? null : colors.primary,
+                ),
+                selected: refreshEvery,
+                onSelected: (every) => onAutoRefresh?.call(every),
+                choices: () => [
+                  Choice(null, l.autoRefreshOff),
+                  for (final d in _refreshIntervals)
+                    Choice(d, l.everyInterval(_interval(l, d))),
+                ],
+              ),
+            ),
+            ToolbarAction(
+              label: l.stopTooltip,
+              icon: Icons.stop,
+              detail: keys(DbCommand.stopQuery),
+              onPressed: query.isRunning || query.isPaused ? onStop : null,
+              child: _ToolbarButton(
+                l.withShortcut(
+                  l.stopTooltip,
+                  keymap.primary(DbCommand.stopQuery),
+                ),
+                Icons.stop,
+                query.isRunning || query.isPaused ? onStop : null,
+              ),
+            ),
+            if (edits != null) ..._editingActions(context, keymap, edits),
+            if (onHistory case final onHistory?)
+              ToolbarAction(
+                label: l.historyTooltip,
+                icon: Icons.history,
+                detail: keys(DbCommand.openHistory),
+                onPressed: onHistory,
+                startsGroup: true,
+                child: _ToolbarButton(
+                  l.withShortcut(
+                    l.historyTooltip,
+                    keymap.primary(DbCommand.openHistory),
+                  ),
+                  Icons.history,
+                  onHistory,
+                ),
+              ),
+            ToolbarAction(
+              label: l.export,
+              icon: Icons.download,
+              choices: canExport
+                  ? () => [
+                      for (final f in ExportFormat.values)
+                        Choice(() => onExport(f), exportFormatLabel(l, f)),
+                    ]
+                  : null,
+              startsGroup: true,
+              child: ExportButton(enabled: canExport, onExport: onExport),
+            ),
+            if (edits != null)
+              ToolbarAction(
+                label: l.importTooltip,
+                icon: Icons.upload,
+                onPressed: edits.state.canEdit ? edits.onImport : null,
+                child: _ToolbarButton(
+                  l.importTooltip,
+                  Icons.upload,
+                  edits.state.canEdit ? edits.onImport : null,
+                ),
+              ),
+            ToolbarAction(
+              label: l.valuePanelTooltip,
+              icon: Icons.vertical_split_outlined,
+              onPressed: controls.toggleValue,
+              startsGroup: true,
+              child: IconButton(
+                tooltip: l.valuePanelTooltip,
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                isSelected: controls.showValue,
+                onPressed: controls.toggleValue,
+                icon: const Icon(Icons.vertical_split_outlined),
+              ),
+            ),
+            if (listed != null)
+              ToolbarAction(
+                label: l.columnListTooltip,
+                icon: Icons.view_column_outlined,
+                choices: query.table != null && listed.isNotEmpty
+                    ? () => [
+                        for (final column in listed)
+                          Choice(
+                            () => controls.goToColumn(column.name),
+                            column.name,
+                            detail: column.detail,
+                          ),
+                      ]
+                    : null,
+                child: MenuButton<String>(
+                  tooltip: l.columnListTooltip,
+                  searchHint: l.columnListSearchHint,
+                  visualDensity: VisualDensity.compact,
+                  enabled: query.table != null,
+                  icon: const Icon(Icons.view_column_outlined),
+                  choices: () => [
+                    for (final column in listed)
+                      Choice(column.name, column.name, detail: column.detail),
+                  ],
+                  onSelected: controls.goToColumn,
+                ),
+              ),
+            ToolbarAction(
+              label: l.viewOptionsTooltip,
+              icon: Icons.visibility_outlined,
+              choices: () => [
+                for (final option in _ViewOption.values)
+                  Choice(
+                    () => _apply(option),
+                    option.label(l),
+                    alsoMatches: option.label(englishStrings),
+                  ),
+              ],
+              child: MenuButton<_ViewOption>(
+                tooltip: l.viewOptionsTooltip,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.visibility_outlined),
+                selected: controls.transposed ? _ViewOption.transpose : null,
+                choices: () => [
+                  for (final option in _ViewOption.values)
+                    Choice(
+                      option,
+                      option.label(l),
+                      alsoMatches: option.label(englishStrings),
+                    ),
+                ],
+                onSelected: _apply,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _apply(_ViewOption option) => switch (option) {
+    _ViewOption.transpose => controls.toggleTransposed(),
+  };
+
+  /// The pages: first, previous, the range shown with the page size, the
+  /// count, next and last.
+  List<ToolbarAction> _pagingActions(
+    BuildContext context, {
+    required bool canPage,
+  }) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final size = page.size;
+    final first = canPage && _offset > 0 ? () => onPage(0) : null;
+    final previous = canPage && _offset > 0 && size != null
+        ? () => onPage(_offset - size)
+        : null;
+    final next = canPage && page.hasNext && size != null
+        ? () => onPage(_offset + size)
+        : null;
+    final last =
+        canPage &&
+            size != null &&
+            (page.hasNext || (total != null && _offset + size < total!))
+        ? onLastPage
+        : null;
+    final count = query.connected && !counting ? onCount : null;
+    return [
+      ToolbarAction(
+        label: l.firstPage,
+        icon: Icons.first_page,
+        onPressed: first,
+        child: _ToolbarButton(l.firstPage, Icons.first_page, first),
+      ),
+      ToolbarAction(
+        label: l.previousPage,
+        icon: Icons.chevron_left,
+        onPressed: previous,
+        child: _ToolbarButton(l.previousPage, Icons.chevron_left, previous),
+      ),
+      ToolbarAction(
+        label: l.pageSize,
+        icon: Icons.format_list_numbered,
+        detail: _range(l),
+        choices: () => [
+          for (final rows in DbSettings.pageSizes)
+            Choice(
+              () => onPageSize(rows),
+              rows == null ? l.pageSizeAll : groupDigits(rows),
+            ),
+        ],
+        child: MenuButton<int?>(
+          tooltip: l.pageSize,
+          selected: query.pageSize,
+          onSelected: onPageSize,
+          choices: () => [
+            for (final rows in DbSettings.pageSizes)
+              Choice(rows, rows == null ? l.pageSizeAll : groupDigits(rows)),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
             child: Row(
               children: [
-                _Paging(toolbar: this, canPage: canPage),
-                const _Separator(),
-                _ToolbarButton(
-                  switch (reloadCommand) {
-                    final command? => l.withShortcut(
-                      l.reloadTooltip,
-                      keymap.primary(command),
-                    ),
-                    null => l.reloadTooltip,
-                  },
-                  Icons.refresh,
-                  idle ? onReload : null,
-                ),
-                MenuButton<Duration?>(
-                  enabled: onAutoRefresh != null,
-                  tooltip: refreshEvery == null
-                      ? l.autoRefresh
-                      : l.autoRefreshEvery(_interval(l, refreshEvery!)),
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    Icons.schedule,
-                    color: refreshEvery == null ? null : colors.primary,
-                  ),
-                  selected: refreshEvery,
-                  onSelected: (every) => onAutoRefresh?.call(every),
-                  choices: () => [
-                    Choice(null, l.autoRefreshOff),
-                    for (final d in _refreshIntervals)
-                      Choice(d, l.everyInterval(_interval(l, d))),
-                  ],
-                ),
-                _ToolbarButton(
-                  l.withShortcut(
-                    l.stopTooltip,
-                    keymap.primary(DbCommand.stopQuery),
-                  ),
-                  Icons.stop,
-                  query.isRunning || query.isPaused ? onStop : null,
-                ),
-                if (edits != null)
-                  _EditingControls(toolbar: this, editing: edits),
-                if (onHistory case final onHistory?) ...[
-                  const _Separator(),
-                  _ToolbarButton(
-                    l.withShortcut(
-                      l.historyTooltip,
-                      keymap.primary(DbCommand.openHistory),
-                    ),
-                    Icons.history,
-                    onHistory,
-                  ),
-                ],
-                const _Separator(),
-                ExportButton(
-                  enabled: query.table != null && !query.isRunning,
-                  onExport: onExport,
-                ),
-                if (edits != null)
-                  _ToolbarButton(
-                    l.importTooltip,
-                    Icons.upload,
-                    edits.state.canEdit ? edits.onImport : null,
-                  ),
-                const _Separator(),
-                IconButton(
-                  tooltip: l.valuePanelTooltip,
-                  iconSize: 18,
-                  visualDensity: VisualDensity.compact,
-                  isSelected: controls.showValue,
-                  onPressed: controls.toggleValue,
-                  icon: const Icon(Icons.vertical_split_outlined),
-                ),
-                if (columns case final columns?)
-                  MenuButton<String>(
-                    tooltip: l.columnListTooltip,
-                    searchHint: l.columnListSearchHint,
-                    visualDensity: VisualDensity.compact,
-                    enabled: query.table != null,
-                    icon: const Icon(Icons.view_column_outlined),
-                    choices: () => [
-                      for (final column in columns)
-                        Choice(column.name, column.name, detail: column.detail),
-                    ],
-                    onSelected: controls.goToColumn,
-                  ),
-                MenuButton<_ViewOption>(
-                  tooltip: l.viewOptionsTooltip,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.visibility_outlined),
-                  selected: controls.transposed ? _ViewOption.transpose : null,
-                  choices: () => [
-                    for (final option in _ViewOption.values)
-                      Choice(
-                        option,
-                        option.label(l),
-                        alsoMatches: option.label(englishStrings),
-                      ),
-                  ],
-                  onSelected: (option) => switch (option) {
-                    _ViewOption.transpose => controls.toggleTransposed(),
-                  },
-                ),
+                Text(_range(l), style: theme.textTheme.bodySmall),
+                const Icon(Icons.arrow_drop_down, size: 18),
               ],
             ),
           ),
         ),
       ),
-    );
+      if (_of(l) case final of?)
+        ToolbarAction(
+          label: l.countRows,
+          icon: Icons.numbers,
+          detail: of,
+          onPressed: count,
+          child: Tooltip(
+            message: l.countRows,
+            child: InkWell(
+              onTap: count,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                child: Text(of, style: theme.textTheme.bodySmall),
+              ),
+            ),
+          ),
+        ),
+      ToolbarAction(
+        label: l.nextPage,
+        icon: Icons.chevron_right,
+        onPressed: next,
+        child: _ToolbarButton(l.nextPage, Icons.chevron_right, next),
+      ),
+      ToolbarAction(
+        label: l.lastPage,
+        icon: Icons.last_page,
+        onPressed: last,
+        child: _ToolbarButton(l.lastPage, Icons.last_page, last),
+      ),
+    ];
+  }
+
+  /// The table tab's actions: the edit state, add, delete, revert,
+  /// preview, submit, the transaction mode, the DDL.
+  List<ToolbarAction> _editingActions(
+    BuildContext context,
+    Keymap keymap,
+    RowsEditing e,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final l = context.l10n;
+    String? keys(CommandSpec command) => keymap.primary(command)?.label;
+    final state = e.state;
+    final edit = state.canEdit;
+    final pending = state.hasChanges && !state.busy;
+    final count = state.table?.edits.count ?? 0;
+    final canChooseMode = !state.inTransaction && !state.busy;
+    final finishing = state.busy ? null : e.onFinish;
+    final status = _EditStatus.of(l, state);
+    final addRow = edit ? controls.addRow : null;
+    final deleteRows = edit ? controls.deleteSelectedRows : null;
+    return [
+      if (status != null)
+        ToolbarAction(
+          label: status.message,
+          icon: status.icon,
+          onPressed: switch (state.error) {
+            final error? => () => _showError(context, error),
+            null => null,
+          },
+          startsGroup: true,
+          child: _EditStatus(state),
+        ),
+      ToolbarAction(
+        label: l.addRowTooltip,
+        icon: Icons.add,
+        detail: keys(DbCommand.addRow),
+        onPressed: addRow,
+        startsGroup: status == null,
+        child: _ToolbarButton(
+          l.withShortcut(l.addRowTooltip, keymap.primary(DbCommand.addRow)),
+          Icons.add,
+          addRow,
+        ),
+      ),
+      ToolbarAction(
+        label: l.deleteRowsTooltip,
+        icon: Icons.remove,
+        detail: keys(DbCommand.deleteRows),
+        onPressed: deleteRows,
+        child: _ToolbarButton(
+          l.withShortcut(
+            l.deleteRowsTooltip,
+            keymap.primary(DbCommand.deleteRows),
+          ),
+          Icons.remove,
+          deleteRows,
+        ),
+      ),
+      ToolbarAction(
+        label: l.revertTooltip,
+        icon: Icons.undo,
+        detail: keys(DbCommand.revertChanges),
+        onPressed: pending ? e.onRevert : null,
+        child: _ToolbarButton(
+          l.withShortcut(
+            l.revertTooltip,
+            keymap.primary(DbCommand.revertChanges),
+          ),
+          Icons.undo,
+          pending ? e.onRevert : null,
+        ),
+      ),
+      ToolbarAction(
+        label: l.previewChangesTooltip,
+        icon: Icons.preview_outlined,
+        onPressed: pending ? e.onPreview : null,
+        child: _ToolbarButton(
+          l.previewChangesTooltip,
+          Icons.preview_outlined,
+          pending ? e.onPreview : null,
+        ),
+      ),
+      ToolbarAction(
+        label: l.submitTooltip,
+        icon: Icons.arrow_upward,
+        detail: count > 0 ? '$count' : null,
+        onPressed: pending ? e.onSubmit : null,
+        child: IconButton(
+          tooltip: l.withShortcut(
+            l.submitTooltip,
+            keymap.primary(DbCommand.runQuery),
+          ),
+          iconSize: 18,
+          visualDensity: VisualDensity.compact,
+          onPressed: pending ? e.onSubmit : null,
+          // Small and past the icon's top right corner: the default
+          // badge covers most of an 18-pixel icon.
+          icon: Badge(
+            isLabelVisible: count > 0,
+            largeSize: 11,
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            textStyle: const TextStyle(fontSize: 8, height: 1),
+            offset: const Offset(6, -13),
+            label: Text('$count'),
+            child: const Icon(Icons.arrow_upward),
+          ),
+        ),
+      ),
+      ToolbarAction(
+        label: _modeLabel(l, state.mode),
+        icon: Icons.swap_horiz,
+        choices: canChooseMode
+            ? () => [
+                for (final mode in TransactionMode.values)
+                  Choice(() => e.onMode(mode), _modeLabel(l, mode)),
+              ]
+            : null,
+        startsGroup: true,
+        child: MenuButton<TransactionMode>(
+          selected: state.mode,
+          enabled: canChooseMode,
+          onSelected: e.onMode,
+          choices: () => [
+            for (final mode in TransactionMode.values)
+              Choice(mode, _modeLabel(l, mode)),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
+            child: Row(
+              children: [
+                Text(
+                  _modeLabel(l, state.mode),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: canChooseMode ? null : theme.disabledColor,
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down, size: 18),
+              ],
+            ),
+          ),
+        ),
+      ),
+      if (state.inTransaction) ...[
+        ToolbarAction(
+          label: l.commit,
+          icon: Icons.check,
+          onPressed: finishing == null ? null : () => finishing(commit: true),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: TextButton(
+              onPressed: finishing == null
+                  ? null
+                  : () => finishing(commit: true),
+              child: Text(l.commit),
+            ),
+          ),
+        ),
+        ToolbarAction(
+          label: l.rollback,
+          icon: Icons.close,
+          onPressed: finishing == null ? null : () => finishing(commit: false),
+          child: TextButton(
+            onPressed: finishing == null
+                ? null
+                : () => finishing(commit: false),
+            child: Text(l.rollback),
+          ),
+        ),
+      ],
+      ToolbarAction(
+        label: 'DDL',
+        icon: Icons.code,
+        onPressed: e.onDdl,
+        startsGroup: true,
+        child: TextButton(
+          onPressed: e.onDdl,
+          // The colour of the toolbar's icons, not the accent.
+          style: TextButton.styleFrom(
+            visualDensity: VisualDensity.compact,
+            foregroundColor: colors.onSurfaceVariant,
+          ),
+          child: const Text('DDL'),
+        ),
+      ),
+    ];
   }
 }
 
@@ -377,179 +740,6 @@ enum _ViewOption() {
   };
 }
 
-/// The table tab's controls: the edit state, add, delete, revert,
-/// preview, submit, the transaction mode, the DDL.
-class const _EditingControls({
-  required final RowsToolbar toolbar,
-  required final RowsEditing editing,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final e = editing;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final keymap = ref.watch(keymapProvider);
-    final l = context.l10n;
-    final state = e.state;
-    final edit = state.canEdit;
-    final pending = state.hasChanges && !state.busy;
-    final count = state.table?.edits.count ?? 0;
-    final RowsEditing(
-      :onRevert,
-      :onPreview,
-      :onSubmit,
-      :onMode,
-      :onFinish,
-      :onDdl,
-    ) = e;
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        const _Separator(),
-        _EditStatus(state),
-        _ToolbarButton(
-          l.withShortcut(l.addRowTooltip, keymap.primary(DbCommand.addRow)),
-          Icons.add,
-          edit ? toolbar.controls.addRow : null,
-        ),
-        _ToolbarButton(
-          l.withShortcut(
-            l.deleteRowsTooltip,
-            keymap.primary(DbCommand.deleteRows),
-          ),
-          Icons.remove,
-          edit ? toolbar.controls.deleteSelectedRows : null,
-        ),
-        _ToolbarButton(
-          l.withShortcut(
-            l.revertTooltip,
-            keymap.primary(DbCommand.revertChanges),
-          ),
-          Icons.undo,
-          pending ? onRevert : null,
-        ),
-        _ToolbarButton(
-          l.previewChangesTooltip,
-          Icons.preview_outlined,
-          pending ? onPreview : null,
-        ),
-        IconButton(
-          tooltip: l.withShortcut(
-            l.submitTooltip,
-            keymap.primary(DbCommand.runQuery),
-          ),
-          iconSize: 18,
-          visualDensity: VisualDensity.compact,
-          onPressed: pending ? onSubmit : null,
-          // Small and past the icon's top right corner: the default
-          // badge covers most of an 18-pixel icon.
-          icon: Badge(
-            isLabelVisible: count > 0,
-            largeSize: 11,
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            textStyle: const TextStyle(fontSize: 8, height: 1),
-            offset: const Offset(6, -13),
-            label: Text('$count'),
-            child: const Icon(Icons.arrow_upward),
-          ),
-        ),
-        const _Separator(),
-        _TransactionControls(state: state, onMode: onMode, onFinish: onFinish),
-        const _Separator(),
-        TextButton(
-          onPressed: onDdl,
-          // The colour of the toolbar's icons, not the accent.
-          style: TextButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            foregroundColor: colors.onSurfaceVariant,
-          ),
-          child: const Text('DDL'),
-        ),
-      ],
-    );
-  }
-}
-
-/// The pages: first, previous, the range shown with the page size, the
-/// count, next and last.
-class const _Paging({
-  required final RowsToolbar toolbar,
-  required final bool canPage,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    final size = toolbar.page.size;
-    final total = toolbar.total;
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        _ToolbarButton(
-          l.firstPage,
-          Icons.first_page,
-          canPage && toolbar._offset > 0 ? () => toolbar.onPage(0) : null,
-        ),
-        _ToolbarButton(
-          l.previousPage,
-          Icons.chevron_left,
-          canPage && toolbar._offset > 0 && size != null
-              ? () => toolbar.onPage(toolbar._offset - size)
-              : null,
-        ),
-        MenuButton<int?>(
-          tooltip: l.pageSize,
-          selected: toolbar.query.pageSize,
-          onSelected: toolbar.onPageSize,
-          choices: () => [
-            for (final rows in DbSettings.pageSizes)
-              Choice(rows, rows == null ? l.pageSizeAll : groupDigits(rows)),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
-            child: Row(
-              children: [
-                Text(toolbar._range(l), style: theme.textTheme.bodySmall),
-                const Icon(Icons.arrow_drop_down, size: 18),
-              ],
-            ),
-          ),
-        ),
-        if (toolbar._of(l) case final of?)
-          Tooltip(
-            message: l.countRows,
-            child: InkWell(
-              onTap: toolbar.query.connected && !toolbar.counting
-                  ? toolbar.onCount
-                  : null,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                child: Text(of, style: theme.textTheme.bodySmall),
-              ),
-            ),
-          ),
-        _ToolbarButton(
-          l.nextPage,
-          Icons.chevron_right,
-          canPage && toolbar.page.hasNext && size != null
-              ? () => toolbar.onPage(toolbar._offset + size)
-              : null,
-        ),
-        _ToolbarButton(
-          l.lastPage,
-          Icons.last_page,
-          canPage &&
-                  size != null &&
-                  (toolbar.page.hasNext ||
-                      (total != null && toolbar._offset + size < total))
-              ? toolbar.onLastPage
-              : null,
-        ),
-      ],
-    );
-  }
-}
-
 class const _ToolbarButton(
   final String tooltip,
   final IconData icon,
@@ -565,111 +755,57 @@ class const _ToolbarButton(
   );
 }
 
-class const _Separator() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) =>
-      const SizedBox(height: 20, child: VerticalDivider(width: 12));
-}
-
 /// Why the rows cannot be edited, or how they are found: an icon, since the
 /// toolbar has no room for a sentence.
 class const _EditStatus(final TableEditorState state) extends StatelessWidget {
+  /// What the status says and its icon; null when there is nothing to say.
+  static ({String message, IconData icon})? of(
+    AppLocalizations l,
+    TableEditorState state,
+  ) {
+    if (state.error case final error?) {
+      return (
+        message: RowsToolbar._failure(l, error),
+        icon: Icons.error_outline,
+      );
+    }
+    if (state.blocked case final blocked?) {
+      return (
+        message: RowsToolbar._blocked(l, blocked),
+        icon: blocked is ReadOnlySource
+            ? Icons.lock_outline
+            : Icons.edit_off_outlined,
+      );
+    }
+    if (RowsToolbar._keyNotice(l, state.key) case final notice?) {
+      return (message: notice, icon: Icons.info_outline);
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final l = context.l10n;
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        // An icon: the toolbar has no room for a sentence, which would
-        // be cut off on a narrow window.
-        if (state.error case final error?)
-          IconButton(
-            tooltip: RowsToolbar._failure(l, error),
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            color: colors.error,
-            onPressed: () => RowsToolbar._showError(context, error),
-            icon: const Icon(Icons.error_outline),
-          )
-        else if (state.blocked case final blocked?)
-          Tooltip(
-            message: RowsToolbar._blocked(l, blocked),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Icon(
-                blocked is ReadOnlySource
-                    ? Icons.lock_outline
-                    : Icons.edit_off_outlined,
-                size: 18,
-                color: colors.outline,
-              ),
-            ),
-          )
-        else if (RowsToolbar._keyNotice(l, state.key) case final notice?)
-          Tooltip(
-            message: notice,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Icon(Icons.info_outline, size: 18, color: colors.outline),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// The transaction mode, and in a transaction its commit and rollback.
-class const _TransactionControls({
-  required final TableEditorState state,
-  required final ValueChanged<TransactionMode> onMode,
-  required final void Function({required bool commit}) onFinish,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    const gap = SizedBox(width: 4);
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        MenuButton<TransactionMode>(
-          selected: state.mode,
-          enabled: !state.inTransaction && !state.busy,
-          onSelected: onMode,
-          choices: () => [
-            for (final mode in TransactionMode.values)
-              Choice(mode, RowsToolbar._modeLabel(l, mode)),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
-            child: Row(
-              children: [
-                Text(
-                  RowsToolbar._modeLabel(l, state.mode),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: state.inTransaction || state.busy
-                        ? theme.disabledColor
-                        : null,
-                  ),
-                ),
-                const Icon(Icons.arrow_drop_down, size: 18),
-              ],
-            ),
-          ),
-        ),
-        if (state.inTransaction) ...[
-          gap,
-          TextButton(
-            onPressed: state.busy ? null : () => onFinish(commit: true),
-            child: Text(l.commit),
-          ),
-          TextButton(
-            onPressed: state.busy ? null : () => onFinish(commit: false),
-            child: Text(l.rollback),
-          ),
-        ],
-      ],
+    final status = of(context.l10n, state);
+    if (status == null) return const SizedBox.shrink();
+    // An icon: the toolbar has no room for a sentence, which would be cut
+    // off on a narrow window.
+    if (state.error case final error?) {
+      return IconButton(
+        tooltip: status.message,
+        iconSize: 18,
+        visualDensity: VisualDensity.compact,
+        color: colors.error,
+        onPressed: () => RowsToolbar._showError(context, error),
+        icon: Icon(status.icon),
+      );
+    }
+    return Tooltip(
+      message: status.message,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Icon(status.icon, size: 18, color: colors.outline),
+      ),
     );
   }
 }

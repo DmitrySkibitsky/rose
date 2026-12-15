@@ -194,62 +194,79 @@ class const _TreePane({
     final editor = ref.read(structureEditorProvider(tab.id).notifier);
     final enabled = !state.applying;
     final item = state.selectedItem;
-    Widget button(IconData icon, String tooltip, VoidCallback? onPressed) =>
-        IconButton(
-          tooltip: tooltip,
+    ToolbarAction button(IconData icon, String label, VoidCallback? onPressed) {
+      final action = enabled ? onPressed : null;
+      return ToolbarAction(
+        label: label,
+        icon: icon,
+        onPressed: action,
+        child: IconButton(
+          tooltip: label,
           iconSize: 18,
           visualDensity: VisualDensity.compact,
-          onPressed: enabled ? onPressed : null,
+          onPressed: action,
           icon: Icon(icon),
-        );
+        ),
+      );
+    }
+
     return Panel(
       headerPadding: const EdgeInsets.symmetric(horizontal: 4),
       header: FocusBlock(
         kind: WorkspaceBlock.toolbar,
-        child: GlidingScroll(
-          builder: (context, scroll) => SingleChildScrollView(
-            controller: scroll,
-            scrollDirection: .horizontal,
-            child: Row(
-              children: [
-                MenuButton<StructureKind>(
-                  tooltip: l.structureAdd,
-                  enabled: enabled,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.add),
-                  choices: () => [
-                    for (final kind in StructureKind.values)
-                      Choice(
-                        kind,
-                        structureKindLabel(l, kind),
-                        alsoMatches: structureKindLabel(englishStrings, kind),
-                      ),
-                  ],
-                  onSelected: editor.add,
-                ),
-                button(
-                  Icons.remove,
-                  l.structureRemove,
-                  item == null ? null : editor.removeSelected,
-                ),
-                button(
-                  Icons.copy_outlined,
-                  l.structureDuplicate,
-                  item == null ? null : editor.duplicateSelected,
-                ),
-                button(
-                  Icons.arrow_upward,
-                  l.structureMoveUp,
-                  _canMove(state, -1) ? () => editor.moveSelected(-1) : null,
-                ),
-                button(
-                  Icons.arrow_downward,
-                  l.structureMoveDown,
-                  _canMove(state, 1) ? () => editor.moveSelected(1) : null,
-                ),
-              ],
+        child: ToolbarRow(
+          padding: EdgeInsets.zero,
+          actions: [
+            ToolbarAction(
+              label: l.structureAdd,
+              icon: Icons.add,
+              choices: enabled
+                  ? () => [
+                      for (final kind in StructureKind.values)
+                        Choice(
+                          () => editor.add(kind),
+                          structureKindLabel(l, kind),
+                          alsoMatches: structureKindLabel(englishStrings, kind),
+                        ),
+                    ]
+                  : null,
+              child: MenuButton<StructureKind>(
+                tooltip: l.structureAdd,
+                enabled: enabled,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.add),
+                choices: () => [
+                  for (final kind in StructureKind.values)
+                    Choice(
+                      kind,
+                      structureKindLabel(l, kind),
+                      alsoMatches: structureKindLabel(englishStrings, kind),
+                    ),
+                ],
+                onSelected: editor.add,
+              ),
             ),
-          ),
+            button(
+              Icons.remove,
+              l.structureRemove,
+              item == null ? null : editor.removeSelected,
+            ),
+            button(
+              Icons.copy_outlined,
+              l.structureDuplicate,
+              item == null ? null : editor.duplicateSelected,
+            ),
+            button(
+              Icons.arrow_upward,
+              l.structureMoveUp,
+              _canMove(state, -1) ? () => editor.moveSelected(-1) : null,
+            ),
+            button(
+              Icons.arrow_downward,
+              l.structureMoveDown,
+              _canMove(state, 1) ? () => editor.moveSelected(1) : null,
+            ),
+          ],
         ),
       ),
       body: _InCard(
