@@ -22,9 +22,14 @@ final schemaConnectionProvider = FutureProvider.autoDispose
           .read(profilesProvider)
           .firstWhere((p) => p.id == profileId);
       final watch = Stopwatch()..start();
-      final connection = await ref.read(connectionOpenerProvider)(profile);
+      final opening = ref.read(connectionOpenerProvider)(profile);
+      // Registered before the wait: the provider may be released while the
+      // connection opens, and the connection must still be closed.
+      ref.onDispose(
+        () => unawaited(opening.then((c) => c.close(), onError: (Object _) {})),
+      );
+      final connection = await opening;
       _logSlow('${profile.name}: connect', watch);
-      ref.onDispose(connection.close);
       // The tree's next read connects again instead of failing for good.
       unawaited(
         connection.lost.then((_) {
