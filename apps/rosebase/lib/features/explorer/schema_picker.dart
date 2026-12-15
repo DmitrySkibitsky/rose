@@ -65,9 +65,9 @@ class _SchemaPickerState() extends ConsumerState<SchemaPicker> {
     super.dispose();
   }
 
-  void _set(ConnectionProfile profile, String schema, bool shown) {
+  void _set(ConnectionProfile profile, Iterable<String> schemas, bool shown) {
     final visible = profile.visibleSchemas(widget.choices).toSet();
-    shown ? visible.add(schema) : visible.remove(schema);
+    shown ? visible.addAll(schemas) : visible.removeAll(schemas);
     ref.read(profilesProvider.notifier).showSchemas(profile.id, [
       for (final s in widget.choices)
         if (visible.contains(s) && s != profile.defaultSchema) s,
@@ -95,7 +95,7 @@ class _SchemaPickerState() extends ConsumerState<SchemaPicker> {
       name: s,
       checked: visible.contains(s),
       isDefault: s == profile.defaultSchema,
-      onChanged: (on) => _set(profile, s, on),
+      onChanged: (on) => _set(profile, [s], on),
     );
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
@@ -136,6 +136,37 @@ class _SchemaPickerState() extends ConsumerState<SchemaPicker> {
                   vertical: 6,
                 ),
               ),
+            ),
+          ),
+          // On the schemas found, all of them without a search; the default
+          // one stays shown.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              children: [
+                Flexible(
+                  child: TextButton.icon(
+                    onPressed: all.every(visible.contains)
+                        ? null
+                        : () => _set(profile, all, true),
+                    icon: const Icon(Icons.done_all, size: 16),
+                    label: Text(l.selectAllChoices, overflow: .ellipsis),
+                  ),
+                ),
+                Flexible(
+                  child: TextButton.icon(
+                    onPressed:
+                        all.any(
+                          (s) =>
+                              visible.contains(s) && s != profile.defaultSchema,
+                        )
+                        ? () => _set(profile, all, false)
+                        : null,
+                    icon: const Icon(Icons.remove_done, size: 16),
+                    label: Text(l.deselectAllChoices, overflow: .ellipsis),
+                  ),
+                ),
+              ],
             ),
           ),
           const Divider(height: 1),

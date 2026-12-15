@@ -641,5 +641,7 @@
   "formCancelRecord": "Yeni kaydı at",
   "formDeleteRecord": "Kaydı sil",
   "formDeleteRecordTitle": "Bu kayıt {table} tablosundan silinsin mi?",
-  "formDeleteRecordWarning": "Satır dosyadan hemen silinir ve geri getirilemez."
+  "formDeleteRecordWarning": "Satır dosyadan hemen silinir ve geri getirilemez.",
+  "selectAllChoices": "Tümünü seç",
+  "deselectAllChoices": "Tüm seçimi kaldır"
 }

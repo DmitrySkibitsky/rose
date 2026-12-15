@@ -2351,4 +2351,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get formDeleteRecordWarning =>
       'La riga viene eliminata subito dal file e non può essere ripristinata.';
+
+  @override
+  String get selectAllChoices => 'Seleziona tutto';
+
+  @override
+  String get deselectAllChoices => 'Deseleziona tutto';
 }

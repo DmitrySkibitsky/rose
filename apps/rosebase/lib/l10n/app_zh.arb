@@ -641,5 +641,7 @@
   "formCancelRecord": "放弃新记录",
   "formDeleteRecord": "删除记录",
   "formDeleteRecordTitle": "从 {table} 删除此记录？",
-  "formDeleteRecordWarning": "该行会立即从文件中删除，且无法恢复。"
+  "formDeleteRecordWarning": "该行会立即从文件中删除，且无法恢复。",
+  "selectAllChoices": "全选",
+  "deselectAllChoices": "全部取消"
 }

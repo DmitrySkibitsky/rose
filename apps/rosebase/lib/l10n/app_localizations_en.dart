@@ -2334,4 +2334,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get formDeleteRecordWarning =>
       'The row is deleted from the file at once and cannot be restored.';
+
+  @override
+  String get selectAllChoices => 'Select all';
+
+  @override
+  String get deselectAllChoices => 'Deselect all';
 }

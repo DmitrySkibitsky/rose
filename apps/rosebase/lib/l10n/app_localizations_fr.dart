@@ -2353,4 +2353,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get formDeleteRecordWarning =>
       'La ligne est supprimée du fichier immédiatement et ne peut pas être restaurée.';
+
+  @override
+  String get selectAllChoices => 'Tout sélectionner';
+
+  @override
+  String get deselectAllChoices => 'Tout désélectionner';
 }

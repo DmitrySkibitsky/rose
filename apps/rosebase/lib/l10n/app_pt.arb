@@ -641,5 +641,7 @@
   "formCancelRecord": "Descartar o novo registro",
   "formDeleteRecord": "Excluir registro",
   "formDeleteRecordTitle": "Excluir este registro de {table}?",
-  "formDeleteRecordWarning": "A linha é excluída do arquivo na hora e não pode ser restaurada."
+  "formDeleteRecordWarning": "A linha é excluída do arquivo na hora e não pode ser restaurada.",
+  "selectAllChoices": "Selecionar tudo",
+  "deselectAllChoices": "Desmarcar tudo"
 }

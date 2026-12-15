@@ -641,5 +641,7 @@
   "formCancelRecord": "Скасувати новий запис",
   "formDeleteRecord": "Видалити запис",
   "formDeleteRecordTitle": "Видалити цей запис із {table}?",
-  "formDeleteRecordWarning": "Рядок одразу видаляється з файлу, і його не можна відновити."
+  "formDeleteRecordWarning": "Рядок одразу видаляється з файлу, і його не можна відновити.",
+  "selectAllChoices": "Вибрати всі",
+  "deselectAllChoices": "Зняти всі"
 }

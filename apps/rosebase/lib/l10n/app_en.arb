@@ -2304,5 +2304,10 @@
         "type": "String"
       }
     }
+  },
+  "selectAllChoices": "Select all",
+  "deselectAllChoices": "Deselect all",
+  "@selectAllChoices": {
+    "description": "Ticks every choice found in a list with check boxes."
   }
 }

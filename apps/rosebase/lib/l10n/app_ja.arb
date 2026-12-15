@@ -641,5 +641,7 @@
   "formCancelRecord": "新しいレコードを破棄",
   "formDeleteRecord": "レコードを削除",
   "formDeleteRecordTitle": "このレコードを {table} から削除しますか?",
-  "formDeleteRecordWarning": "行はすぐにファイルから削除され、元に戻せません。"
+  "formDeleteRecordWarning": "行はすぐにファイルから削除され、元に戻せません。",
+  "selectAllChoices": "すべて選択",
+  "deselectAllChoices": "すべて選択解除"
 }

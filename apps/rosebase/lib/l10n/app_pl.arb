@@ -641,5 +641,7 @@
   "formCancelRecord": "Odrzuć nowy rekord",
   "formDeleteRecord": "Usuń rekord",
   "formDeleteRecordTitle": "Usunąć ten rekord z {table}?",
-  "formDeleteRecordWarning": "Wiersz zostanie od razu usunięty z pliku i nie da się go przywrócić."
+  "formDeleteRecordWarning": "Wiersz zostanie od razu usunięty z pliku i nie da się go przywrócić.",
+  "selectAllChoices": "Zaznacz wszystko",
+  "deselectAllChoices": "Odznacz wszystko"
 }
