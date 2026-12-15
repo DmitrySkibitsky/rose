@@ -146,6 +146,45 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
+  testWidgets('a subform is built at its place with its record', (
+    tester,
+  ) async {
+    const withSubform = FormDesign(
+      name: 'Main',
+      sections: [
+        FormSection(
+          kind: .detail,
+          height: 3000,
+          controls: [
+            FormControl(
+              type: .subform,
+              name: 'Lines',
+              left: 300,
+              top: 600,
+              width: 3000,
+              height: 1500,
+              sourceObject: 'Form.Lines',
+            ),
+          ],
+        ),
+      ],
+    );
+    await pump(
+      tester,
+      FormCanvas(
+        design: withSubform,
+        values: const {'id': '7'},
+        subform: (control, values) =>
+            Text('${control.sourceObject} of ${values['id']}'),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.text('Form.Lines of 7')) -
+          tester.getTopLeft(find.byType(FormCanvas)),
+      const Offset(20, 40),
+    );
+  });
+
   test('Access colours: 0x00BBGGRR, and system colours', () {
     expect(accessColor(0x0000FF), const Color(0xFFFF0000));
     expect(accessColor(-2147483633), const Color(0xFFF0F0F0));

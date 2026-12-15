@@ -86,6 +86,11 @@ final formRecordsProvider = NotifierProvider.autoDispose
 class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
   DatabaseConnection? _connection;
   String? _query;
+  FormDesign? _design;
+
+  /// Queries run one after another: a connection runs one at a time, and
+  /// subforms ask while the form reads.
+  Future<void> _last = Future.value();
 
   FormTab get _tab => ref
       .read(workspaceProvider)
@@ -109,6 +114,7 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
         formDesignProvider((profileId: tab.profile.id, form: tab.form)).future,
       );
       if (!ref.mounted) return;
+      _design = design;
       final sql = recordSourceQuery(design);
       if (sql == null) {
         state = const FormRecords(loading: false);
@@ -231,6 +237,27 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
     }
   }
 
+  /// Rows of [sql], an Access SQL query, over the form's connection: a
+  /// subform's records.
+  Future<TableData> read(String sql) {
+    final result = _last.then((_) async {
+      final connection = _connection ??= await ref.read(
+        connectionOpenerProvider,
+      )(_tab.profile);
+      return queryAll(connection, sql);
+    });
+    _last = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  /// The values of the current record's controls by their names in lower
+  /// case, as `[Forms]![Form]![Control]` refers to them.
+  Map<String, String?> controlValues() {
+    final design = _design;
+    if (design == null) return const {};
+    return formControlValues(design, state.values);
+  }
+
   void first() => _go(0);
 
   void previous() => _go(state.current - 1);
@@ -282,3 +309,84 @@ String? singleTableOf(String sql) {
   final table = match[1]!;
   return table.startsWith('[') ? table.substring(1, table.length - 1) : table;
 }
+
+/// The values [values] (by field, lower case) give the controls of
+/// [design], by control name in lower case: a bound control's field, and
+/// a field of the record by its own name.
+Map<String, String?> formControlValues(
+  FormDesign design,
+  Map<String, String?> values,
+) {
+  final out = <String, String?>{...values};
+  void add(FormControl c) {
+    if (c.field case final field?) {
+      out[c.name.toLowerCase()] = values[field.toLowerCase()];
+    }
+    c.children.forEach(add);
+  }
+
+  for (final s in design.sections) {
+    s.controls.forEach(add);
+  }
+  return out;
+}
+
+/// [sql] with each reference to a control of an open form,
+/// `[Forms]![Form]![Control]` or `Forms!Form!Control`, put as a literal of
+/// its value from [forms] (by form name, then control name, both in lower
+/// case). A reference to a form that is not open stays.
+String withFormReferences(
+  String sql,
+  Map<String, Map<String, String?>> forms,
+) => sql.replaceAllMapped(
+  RegExp(
+    r'\[?Forms\]?\s*!\s*(\[[^\]]+\]|\w+)\s*[!.]\s*(\[[^\]]+\]|\w+)',
+    caseSensitive: false,
+  ),
+  (m) {
+    String name(String part) =>
+        (part.startsWith('[') ? part.substring(1, part.length - 1) : part)
+            .toLowerCase();
+    final form = forms[name(m[1]!)];
+    final control = name(m[2]!);
+    if (form == null || !form.containsKey(control)) return m[0]!;
+    final value = form[control];
+    return value == null ? 'NULL' : "'${value.replaceAll("'", "''")}'";
+  },
+);
+
+/// The query of a subform's records: [child]'s record source, with the
+/// references to open forms put in, of the rows whose [childFields] equal
+/// [masterValues] (both `;`-separated lists, as Access keeps them).
+String? subformQuery(
+  FormDesign child, {
+  required String childFields,
+  required List<String?> masterValues,
+  required Map<String, Map<String, String?>> forms,
+}) {
+  final source = recordSourceQuery(child);
+  if (source == null) return null;
+  final fields = [
+    for (final f in childFields.split(';'))
+      if (f.trim().isNotEmpty) f.trim(),
+  ];
+  final query = withFormReferences(source, forms);
+  if (fields.isEmpty) return query;
+  final where = [
+    for (final (i, f) in fields.indexed)
+      switch (i < masterValues.length ? masterValues[i] : null) {
+        null => '${_bracketed(f)} IS NULL',
+        final v => "${_bracketed(f)} = '${v.replaceAll("'", "''")}'",
+      },
+  ].join(' AND ');
+  return 'SELECT * FROM ($query) AS [subform] WHERE $where';
+}
+
+String _bracketed(String name) => name.startsWith('[') ? name : '[$name]';
+
+/// The rows of a subform's query, read over the form tab's connection.
+final subformRowsProvider = FutureProvider.autoDispose
+    .family<TableData, ({String tabId, String sql})>(
+      (ref, key) =>
+          ref.read(formRecordsProvider(key.tabId).notifier).read(key.sql),
+    );

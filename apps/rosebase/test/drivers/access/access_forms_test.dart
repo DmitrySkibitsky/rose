@@ -79,6 +79,47 @@ void main() {
     expect(resolveLinkedFile(front, r'C:\Elsewhere\missing.accdb'), isNull);
   });
 
+  test('a reference to an open form puts in its control\'s value', () {
+    expect(
+      withFormReferences(
+        "SELECT * FROM t WHERE a = [Forms]![Main]![Code] AND b = Forms!Main!Name "
+        'AND c = [Forms]![Other]![X]',
+        {
+          'main': {'code': "O'Neil", 'name': null},
+        },
+      ),
+      "SELECT * FROM t WHERE a = 'O''Neil' AND b = NULL "
+      'AND c = [Forms]![Other]![X]',
+    );
+  });
+
+  test('a subform reads the rows its child fields link', () {
+    expect(
+      subformQuery(
+        const FormDesign(name: 'child', recordSource: 'Heats'),
+        childFields: 'E_Code;[F_Lev]',
+        masterValues: ['7', null],
+        forms: const {},
+      ),
+      "SELECT * FROM (SELECT * FROM [Heats]) AS [subform] "
+      "WHERE [E_Code] = '7' AND [F_Lev] IS NULL",
+    );
+  });
+
+  test('a subform that refers to its parent reads in it', () async {
+    final connection = await AccessConnection.open(_sports, readOnly: true);
+    addTearDown(connection.close);
+    final parent = await connection.formDesign('EventType');
+    final child = await connection.formDesign('Final_lev');
+    final parentRows = await queryAll(connection, recordSourceQuery(parent)!);
+    final values = FormRecords(rows: parentRows, loading: false).values;
+    final sql = withFormReferences(recordSourceQuery(child)!, {
+      'eventtype': formControlValues(parent, values),
+    });
+    final rows = await queryAll(connection, sql);
+    expect(rows.rowCount, 1);
+  });
+
   test('a record source is a table, a query or a SELECT', () {
     expect(recordSourceQuery(const FormDesign(name: 'f')), isNull);
     expect(
