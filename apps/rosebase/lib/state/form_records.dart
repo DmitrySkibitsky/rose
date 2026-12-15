@@ -27,6 +27,9 @@ enum FormReadOnlyReason() {
   table,
 }
 
+/// The form tab was closed while its connection opened.
+final class const FormClosed() implements Exception;
+
 /// The table a form's records are rows of, the fields that find a row, and
 /// its fields the form shows, in lower case.
 typedef FormTable = ({String name, List<String> key, Set<String> fields});
@@ -127,22 +130,18 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
         state = const FormRecords(loading: false);
         return;
       }
-      final connection = _connection ??= await ref.read(
-        connectionOpenerProvider,
-      )(tab.profile);
-      if (!ref.mounted) {
-        await connection.close();
-        return;
-      }
       _source = sql;
       _filter ??= tab.filter;
-      _query = _filtered(sql, _filter);
-      final rows = await queryAll(connection, _query!);
-      final (table, reason) = tab.profile.readOnly
-          ? (null, FormReadOnlyReason.table)
-          : design.allowEdits
-          ? await _tableOf(connection, design, rows)
-          : (null, FormReadOnlyReason.form);
+      final query = _query = _filtered(sql, _filter);
+      final (rows, table, reason) = await use((connection) async {
+        final rows = await queryAll(connection, query);
+        final (table, reason) = tab.profile.readOnly
+            ? (null, FormReadOnlyReason.table)
+            : design.allowEdits
+            ? await formTableOf(connection, design, rows)
+            : (null, FormReadOnlyReason.form);
+        return (rows, table, reason);
+      });
       if (!ref.mounted) return;
       state = FormRecords(
         rows: rows,
@@ -155,109 +154,54 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
     }
   }
 
-  /// The one table [design]'s records are rows of, with its key among
-  /// [rows]' fields.
-  Future<(FormTable?, FormReadOnlyReason?)> _tableOf(
-    DatabaseConnection connection,
-    FormDesign design,
-    TableData rows,
-  ) async {
-    final objects = await connection.listObjects();
-    var table = singleTableOf(design.recordSource);
-    if (table == null) {
-      final source = design.recordSource.trim();
-      final name = source.startsWith('[')
-          ? source.substring(1, source.length - 1)
-          : source;
-      final object = objects
-          .where((o) => o.name.toLowerCase() == name.toLowerCase())
-          .firstOrNull;
-      switch (object?.kind) {
-        case .table:
-          table = object!.name;
-        case .view:
-          // A saved query: editable when it selects from one table.
-          table = singleTableOf(await connection.tableDdl(object!.name));
-        default:
-          break;
-      }
-    }
-    final found = table;
-    if (found == null ||
-        !objects.any(
-          (o) =>
-              o.kind == .table && o.name.toLowerCase() == found.toLowerCase(),
-        )) {
-      return (null, FormReadOnlyReason.source);
-    }
-    final details = await connection.describeTable(found);
-    if (details.writeBlock != null) return (null, FormReadOnlyReason.table);
-    final columns = {for (final c in rows.columns) c.name.toLowerCase()};
-    final key = [
-      for (final c in details.columns)
-        if (c.isPrimaryKey) c.name,
-    ];
-    if (key.isEmpty || !key.every((k) => columns.contains(k.toLowerCase()))) {
-      return (null, FormReadOnlyReason.noKey);
-    }
-    final FormTable result = (
-      name: found,
-      key: key,
-      fields: {
-        for (final c in details.columns)
-          if (columns.contains(c.name.toLowerCase())) c.name.toLowerCase(),
-      },
-    );
-    return (result, null);
-  }
-
-  /// Writes [value] (text as typed, null for Null) into [field] of the
-  /// current record, then reads the records again.
-  Future<void> setValue(String field, String? value) async {
+  /// Writes [value] (text as typed, null for Null) into [field] of record
+  /// [record], the current one by default, then reads the records again.
+  Future<void> setValue(String field, String? value, {int? record}) async {
     final table = state.table;
-    final connection = _connection;
     final query = _query;
-    if (table == null || connection == null || query == null) return;
-    if (!state.canEdit(field)) return;
-    final current = state.values;
-    if (current[field.toLowerCase()] == value) return;
-    final dialect = connection.dialect;
-    String literal(String? v) => v == null ? 'NULL' : dialect.quoteLiteral(v);
-    final where = [
-      for (final k in table.key)
-        switch (current[k.toLowerCase()]) {
-          null => '${dialect.quoteIdentifier(k)} IS NULL',
-          final v => '${dialect.quoteIdentifier(k)} = ${literal(v)}',
-        },
-    ].join(' AND ');
+    if (table == null || query == null || !state.canEdit(field)) return;
+    final at = record ?? state.current;
+    if (record != null && record != state.current) _go(record);
     try {
-      await queryAll(
-        connection,
-        'UPDATE ${dialect.quoteIdentifier(table.name)} '
-        'SET ${dialect.quoteIdentifier(field)} = ${literal(value)} '
-        'WHERE $where',
+      final written = await use(
+        (connection) =>
+            writeFormValue(connection, table, state.valuesAt(at), field, value),
       );
-      final rows = await queryAll(connection, query);
+      if (!written) return;
+      final rows = await read(query);
       if (ref.mounted) {
         state = state.copyWith(rows: rows, error: () => null);
       }
+    } on FormClosed {
+      return;
     } on SqlException catch (e) {
       if (ref.mounted) state = state.copyWith(error: () => e);
     }
   }
 
-  /// Rows of [sql], an Access SQL query, over the form's connection: a
-  /// subform's records.
-  Future<TableData> read(String sql) {
+  /// Runs [work] over the form's connection, after what it runs already:
+  /// subforms read and write through it.
+  Future<T> use<T>(Future<T> Function(DatabaseConnection connection) work) {
     final result = _last.then((_) async {
-      final connection = _connection ??= await ref.read(
-        connectionOpenerProvider,
-      )(_tab.profile);
-      return queryAll(connection, sql);
+      var connection = _connection;
+      if (connection == null) {
+        connection = await ref.read(connectionOpenerProvider)(_tab.profile);
+        if (!ref.mounted) {
+          await connection.close();
+          throw const FormClosed();
+        }
+        _connection = connection;
+      }
+      return work(connection);
     });
     _last = result.then<void>((_) {}, onError: (Object _) {});
     return result;
   }
+
+  /// Rows of [sql], an Access SQL query, over the form's connection: a
+  /// subform's records.
+  Future<TableData> read(String sql) =>
+      use((connection) => queryAll(connection, sql));
 
   /// The values of the current record's controls by their names in lower
   /// case, as `[Forms]![Form]![Control]` refers to them.
@@ -294,6 +238,8 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
             : state.current.clamp(0, rows.rowCount - 1),
         error: () => null,
       );
+    } on FormClosed {
+      return;
     } on SqlException catch (e) {
       if (ref.mounted) state = state.copyWith(error: () => e);
     }
@@ -427,6 +373,91 @@ String? subformQuery(
 
 String _bracketed(String name) => name.startsWith('[') ? name : '[$name]';
 
+/// Which records a subform shows: in a form tab, by its id, the records of
+/// the subform's form that its query picks for the parent's record.
+typedef SubformKey = ({String tabId, FormDesign form, String sql});
+
+/// The records of a subform, read and written over its form tab's
+/// connection; a subform is on its first record until one is chosen.
+final subformRecordsProvider = NotifierProvider.autoDispose
+    .family<SubformRecordsNotifier, FormRecords, SubformKey>(
+      SubformRecordsNotifier.new,
+    );
+
+class SubformRecordsNotifier(final SubformKey key)
+    extends Notifier<FormRecords> {
+  FormRecordsNotifier get _parent =>
+      ref.read(formRecordsProvider(key.tabId).notifier);
+
+  @override
+  FormRecords build() {
+    unawaited(Future.microtask(_read));
+    return const FormRecords();
+  }
+
+  Future<void> _read() async {
+    try {
+      final parent = _parent;
+      final profile = ref
+          .read(workspaceProvider)
+          .tabs
+          .whereType<FormTab>()
+          .firstWhere((t) => t.id == key.tabId)
+          .profile;
+      final rows = await parent.read(key.sql);
+      final design = key.form;
+      final (table, reason) = profile.readOnly
+          ? (null, FormReadOnlyReason.table)
+          : design.allowEdits
+          ? await parent.use(
+              (connection) => formTableOf(connection, design, rows),
+            )
+          : (null, FormReadOnlyReason.form);
+      if (!ref.mounted) return;
+      state = FormRecords(
+        rows: rows,
+        loading: false,
+        table: table,
+        readOnly: reason,
+      );
+    } on Exception catch (e) {
+      if (ref.mounted) state = FormRecords(loading: false, error: e);
+    }
+  }
+
+  /// Makes [record] the subform's current one.
+  void select(int record) {
+    if (record != state.current && record < state.count) {
+      state = state.copyWith(current: record);
+    }
+  }
+
+  /// Writes [value] into [field] of [record], then reads the records again.
+  Future<void> setValue(int record, String field, String? value) async {
+    final table = state.table;
+    if (table == null || !state.canEdit(field)) return;
+    select(record);
+    try {
+      final written = await _parent.use(
+        (connection) => writeFormValue(
+          connection,
+          table,
+          state.valuesAt(record),
+          field,
+          value,
+        ),
+      );
+      if (!written) return;
+      final rows = await _parent.read(key.sql);
+      if (ref.mounted) state = state.copyWith(rows: rows, error: () => null);
+    } on FormClosed {
+      return;
+    } on SqlException catch (e) {
+      if (ref.mounted) state = state.copyWith(error: () => e);
+    }
+  }
+}
+
 /// The rows of a subform's query, read over the form tab's connection.
 final subformRowsProvider = FutureProvider.autoDispose
     .family<TableData, ({String tabId, String sql})>(
@@ -541,4 +572,88 @@ String _literal(String? value) {
   if (value == null) return 'NULL';
   if (RegExp(r'^-?(0|[1-9]\d*)(\.\d+)?$').hasMatch(value)) return value;
   return "'${value.replaceAll("'", "''")}'";
+}
+
+/// The one table [design]'s records are rows of, with its key among
+/// [rows]' fields.
+Future<(FormTable?, FormReadOnlyReason?)> formTableOf(
+  DatabaseConnection connection,
+  FormDesign design,
+  TableData rows,
+) async {
+  final objects = await connection.listObjects();
+  var table = singleTableOf(design.recordSource);
+  if (table == null) {
+    final source = design.recordSource.trim();
+    final name = source.startsWith('[')
+        ? source.substring(1, source.length - 1)
+        : source;
+    final object = objects
+        .where((o) => o.name.toLowerCase() == name.toLowerCase())
+        .firstOrNull;
+    switch (object?.kind) {
+      case .table:
+        table = object!.name;
+      case .view:
+        // A saved query: editable when it selects from one table.
+        table = singleTableOf(await connection.tableDdl(object!.name));
+      default:
+        break;
+    }
+  }
+  final found = table;
+  if (found == null ||
+      !objects.any(
+        (o) => o.kind == .table && o.name.toLowerCase() == found.toLowerCase(),
+      )) {
+    return (null, FormReadOnlyReason.source);
+  }
+  final details = await connection.describeTable(found);
+  if (details.writeBlock != null) return (null, FormReadOnlyReason.table);
+  final columns = {for (final c in rows.columns) c.name.toLowerCase()};
+  final key = [
+    for (final c in details.columns)
+      if (c.isPrimaryKey) c.name,
+  ];
+  if (key.isEmpty || !key.every((k) => columns.contains(k.toLowerCase()))) {
+    return (null, FormReadOnlyReason.noKey);
+  }
+  final FormTable result = (
+    name: found,
+    key: key,
+    fields: {
+      for (final c in details.columns)
+        if (columns.contains(c.name.toLowerCase())) c.name.toLowerCase(),
+    },
+  );
+  return (result, null);
+}
+
+/// Writes [value] (text as typed, null for Null) into [field] of the row
+/// of [table] whose key [record] has; false when it has that value
+/// already.
+Future<bool> writeFormValue(
+  DatabaseConnection connection,
+  FormTable table,
+  Map<String, String?> record,
+  String field,
+  String? value,
+) async {
+  if (record[field.toLowerCase()] == value) return false;
+  final dialect = connection.dialect;
+  String literal(String? v) => v == null ? 'NULL' : dialect.quoteLiteral(v);
+  final where = [
+    for (final k in table.key)
+      switch (record[k.toLowerCase()]) {
+        null => '${dialect.quoteIdentifier(k)} IS NULL',
+        final v => '${dialect.quoteIdentifier(k)} = ${literal(v)}',
+      },
+  ].join(' AND ');
+  await queryAll(
+    connection,
+    'UPDATE ${dialect.quoteIdentifier(table.name)} '
+    'SET ${dialect.quoteIdentifier(field)} = ${literal(value)} '
+    'WHERE $where',
+  );
+  return true;
 }

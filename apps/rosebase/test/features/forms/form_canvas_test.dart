@@ -105,16 +105,101 @@ void main() {
   ) async {
     await pump(
       tester,
-      const FormCanvas(
+      FormCanvas(
         design: design,
-        records: [
+        records: FormRecordList.of(const [
           {'surname': 'Smith'},
           {'surname': 'Jones'},
-        ],
+        ]),
       ),
     );
     expect(find.text('Smith'), findsOneWidget);
     expect(find.text('Jones'), findsOneWidget);
+  });
+
+  testWidgets('a continuous form builds only the records in view, and a '
+      'click or an edit is for its own record', (tester) async {
+    final edits = <(int, String, String?)>[];
+    final selected = <int>[];
+    await pump(
+      tester,
+      FormCanvas(
+        design: design,
+        records: FormRecordList(
+          count: 1000,
+          valuesAt: (r) => {'surname': 'Name $r', 'active': '0'},
+          current: 1,
+        ),
+        canEdit: (field) => true,
+        onRecordEdit: (r, field, value) => edits.add((r, field, value)),
+        onSelect: selected.add,
+      ),
+    );
+    expect(find.text('Name 0'), findsOneWidget);
+    expect(find.text('Name 999'), findsNothing);
+    expect(tester.widgetList(find.byType(TextField)).length, lessThan(20));
+    // The selector marks the current record.
+    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.check_box_outline_blank).at(2));
+    expect(edits, [(2, 'Active', '1')]);
+    expect(selected, [2]);
+  });
+
+  testWidgets("a datasheet shows the detail's fields as columns titled by "
+      'their labels, and edits a cell', (tester) async {
+    final edits = <(int, String, String?)>[];
+    const sheet = FormDesign(
+      name: 'Sheet',
+      view: .datasheet,
+      sections: [
+        FormSection(
+          kind: .detail,
+          height: 900,
+          controls: [
+            FormControl(
+              type: .checkBox,
+              name: 'Active',
+              left: 1500,
+              top: 600,
+              controlSource: 'Active',
+            ),
+            FormControl(
+              type: .textBox,
+              name: 'Surname',
+              left: 1500,
+              top: 150,
+              width: 2250,
+              controlSource: 'Surname',
+              children: [
+                FormControl(type: .label, name: 'L', caption: '&Family name:'),
+              ],
+            ),
+            FormControl(type: .label, name: 'Free', caption: 'Not a column'),
+          ],
+        ),
+      ],
+    );
+    expect(
+      [for (final c in datasheetColumns(sheet)) datasheetTitle(c)],
+      ['Family name', 'Active'],
+    );
+    await pump(
+      tester,
+      FormCanvas(
+        design: sheet,
+        records: FormRecordList.of(const [
+          {'surname': 'Smith', 'active': '1'},
+          {'surname': 'Jones', 'active': '0'},
+        ]),
+        canEdit: (field) => true,
+        onRecordEdit: (r, field, value) => edits.add((r, field, value)),
+      ),
+    );
+    expect(find.text('Family name'), findsOneWidget);
+    expect(find.text('Not a column'), findsNothing);
+    await tester.enterText(find.byType(TextField).at(1), 'Brown');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(edits, [(1, 'Surname', 'Brown')]);
   });
 
   testWidgets('a field that can be changed takes typing and writes it on '

@@ -265,8 +265,15 @@ The tree lists a file's forms under Forms; one opens in a tab of its own (`FormT
   does, with the reason in its tooltip.
 - Every form of SportsAdmin opens in a test with its records, subforms, lists and expressions,
   and draws without an error (`sports_admin_forms_test.dart`).
-- Not yet: datasheet view (shown as a continuous form), and editing in subforms and
-  continuous forms. Events run as macros ([Running macros](#running-macros)).
+- A continuous form keeps its header and footer in place and scrolls its records between them;
+  a datasheet shows the detail's controls that hold a value as columns, top to bottom and left
+  to right (the order Access gives them when no tab order is set), titled by their attached
+  labels. Both build only the records in view. A click in a record makes it the current one,
+  marked in the record selector, and a field is written into its own record.
+- A subform's records are its own (`subformRecordsProvider`): read and written over the form
+  tab's connection, in the same queue as the form's, and editable by the same rules.
+- Not yet: adding and deleting records, a subform's own navigation, and a subform's combo boxes,
+  expressions and events. Events run as macros ([Running macros](#running-macros)).
 
 ### Pictures
 
