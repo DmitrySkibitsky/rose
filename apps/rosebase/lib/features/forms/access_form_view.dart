@@ -108,10 +108,7 @@ class _AccessFormViewState()
               onEdit: notifier.setValue,
               onRecordEdit: (record, field, value) =>
                   notifier.setValue(field, value, record: record),
-              onSelect: (record) {
-                // The new record's row is not a record to go to.
-                if (record < records.count) notifier.goTo(record);
-              },
+              onSelect: (record) => selectRecord(notifier, records, record),
               controlBuilder: (control, section, values, onEdit) =>
                   _hostControl(
                     tab: tab,
@@ -122,22 +119,11 @@ class _AccessFormViewState()
                     onEdit: onEdit,
                     runner: _runner,
                   ),
-              records: value.view == .single || records.rows == null
-                  ? null
-                  : FormRecordList(
-                      // A form that takes new records ends in an empty one.
-                      count: records.count + (records.canAdd ? 1 : 0),
-                      valuesAt: (r) => r < records.count
-                          ? records.valuesAt(r)
-                          : records.newRecord ?? const {},
-                      current: records.newRecord != null
-                          ? records.count
-                          : records.current,
-                    ),
+              records: formRecordList(value, records),
             ),
           ),
           if (value.navigationButtons && value.recordSource.isNotEmpty)
-            _NavigationBar(tabId: tab.id, records: records),
+            FormNavigationBar(records: records, notifier: notifier),
         ],
       ),
       AsyncError(:final error) => Padding(
@@ -831,8 +817,13 @@ Widget? _hostControl({
   required Map<String, String?> values,
   required ValueChanged<String?>? onEdit,
   required MacroRunner runner,
+
+  /// The forms around a subform, by name in lower case: what its
+  /// references to them read.
+  Map<String, Map<String, String?>> outerForms = const {},
 }) {
-  final forms = {form.name.toLowerCase(): formControlValues(form, values)};
+  final own = formControlValues(form, values);
+  final forms = {...outerForms, form.name.toLowerCase(): own};
   if (control.events['OnClick'] case final handler?
       when control.type != .subform) {
     return Semantics(
@@ -846,9 +837,10 @@ Widget? _hostControl({
   if (control.type == .subform) {
     return _Subform(
       tab: tab,
-      parent: form,
       control: control,
-      parentValues: values,
+      forms: forms,
+      parentName: form.name,
+      runner: runner,
     );
   }
   if (control.controlSource.startsWith('=')) {
@@ -858,7 +850,7 @@ Widget? _hostControl({
       sql: expressionQuery(
         control.controlSource.substring(1),
         form: form,
-        values: forms.values.single,
+        values: own,
         overRecords: section != .detail,
         forms: forms,
       ),
@@ -953,12 +945,16 @@ class const _ComboBox({
 }
 
 /// A subform: the form its source object names, with the records whose
-/// child fields equal the parent record's master fields.
+/// child fields equal the parent record's master fields; its controls,
+/// events and navigation work as the form's do, on its own records.
 class const _Subform({
   required final FormTab tab,
-  required final FormDesign parent,
   required final FormControl control,
-  required final Map<String, String?> parentValues,
+
+  /// The forms it is inside, its parent included, by name in lower case.
+  required final Map<String, Map<String, String?>> forms,
+  required final String parentName,
+  required final MacroRunner runner,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -975,45 +971,79 @@ class const _Subform({
     final Widget body;
     switch (design) {
       case AsyncData(value: final child):
-        final parentControls = formControlValues(parent, parentValues);
+        final parentControls = forms[parentName.toLowerCase()] ?? const {};
+        String unbracketed(String f) =>
+            f.trim().replaceAll(RegExp(r'^\[|\]$'), '');
+        final childFields = [
+          for (final f in control.linkChildFields.split(';'))
+            if (f.trim().isNotEmpty) unbracketed(f),
+        ];
+        final masterValues = [
+          for (final f in control.linkMasterFields.split(';'))
+            if (f.trim().isNotEmpty)
+              parentControls[unbracketed(f).toLowerCase()],
+        ];
         final sql = subformQuery(
           child,
           childFields: control.linkChildFields,
-          masterValues: [
-            for (final f in control.linkMasterFields.split(';'))
-              if (f.trim().isNotEmpty)
-                parentControls[f
-                    .trim()
-                    .replaceAll(RegExp(r'^\[|\]$'), '')
-                    .toLowerCase()],
-          ],
-          forms: {parent.name.toLowerCase(): parentControls},
+          masterValues: masterValues,
+          forms: forms,
         );
         if (sql == null) {
           body = FormCanvas(design: child);
           break;
         }
-        final key = (tabId: tab.id, form: child, sql: sql);
+        final key = (
+          tabId: tab.id,
+          form: child,
+          sql: sql,
+          links: FormLinks({
+            for (final (i, f) in childFields.indexed)
+              f.toLowerCase(): i < masterValues.length ? masterValues[i] : null,
+          }),
+        );
         final records = ref.watch(subformRecordsProvider(key));
         final notifier = ref.read(subformRecordsProvider(key).notifier);
+        final ownRunner = runner.subform(
+          () => ref.read(subformRecordsProvider(key).notifier),
+          () => forms,
+        );
         body = switch (records) {
-          FormRecords(:final error?) => _SubformError('$error'),
+          FormRecords(rows: null, :final error?) => _SubformError('$error'),
           FormRecords(rows: null) => const SizedBox.shrink(),
-          _ => FormCanvas(
-            design: child,
-            values: records.values,
-            canEdit: records.canEdit,
-            onEdit: (field, value) =>
-                notifier.setValue(records.current, field, value),
-            onRecordEdit: notifier.setValue,
-            onSelect: notifier.select,
-            records: child.view == .single
-                ? null
-                : FormRecordList(
-                    count: records.count,
-                    valuesAt: records.valuesAt,
-                    current: records.current,
+          _ => Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              if (records.error case final error?) _SubformError('$error'),
+              Expanded(
+                child: FormCanvas(
+                  design: child,
+                  values: records.values,
+                  canEdit: records.canEdit,
+                  onEdit: notifier.setValue,
+                  onRecordEdit: (record, field, value) =>
+                      notifier.setValue(field, value, record: record),
+                  onSelect: (record) => selectRecord(notifier, records, record),
+                  controlBuilder: (c, section, values, onEdit) => _hostControl(
+                    tab: tab,
+                    form: child,
+                    control: c,
+                    section: section,
+                    values: values,
+                    onEdit: onEdit,
+                    runner: ownRunner,
+                    outerForms: forms,
                   ),
+                  records: formRecordList(child, records),
+                ),
+              ),
+              if (child.navigationButtons)
+                FormNavigationBar(
+                  records: records,
+                  notifier: notifier,
+                  dense: true,
+                ),
+            ],
           ),
         };
       case AsyncError(:final error):
@@ -1028,6 +1058,26 @@ class const _Subform({
   }
 }
 
+/// The records a continuous form or a datasheet shows; null for a form of
+/// one record at a time. A form that takes new records ends in an empty
+/// one, which typing into starts a new record.
+FormRecordList? formRecordList(FormDesign design, FormRecords records) =>
+    design.view == .single || records.rows == null
+    ? null
+    : FormRecordList(
+        count: records.count + (records.canAdd ? 1 : 0),
+        valuesAt: (r) => r < records.count
+            ? records.valuesAt(r)
+            : records.newRecord ?? const {},
+        current: records.newRecord != null ? records.count : records.current,
+      );
+
+/// Makes [record] the current one on a click in it; the empty record at
+/// the end is not one to go to.
+void selectRecord(FormRecordsEditor notifier, FormRecords records, int record) {
+  if (record < records.count) notifier.goTo(record);
+}
+
 class const _SubformError(final String message) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
@@ -1037,96 +1087,118 @@ class const _SubformError(final String message) extends StatelessWidget {
 }
 
 /// Access' record navigation: first, previous, the record's number and
-/// count, next, last.
-class const _NavigationBar({
-  required final String tabId,
+/// count, next, last, and new, save and delete where the form allows them.
+/// A subform's is [dense].
+class const FormNavigationBar({
+  super.key,
   required final FormRecords records,
-}) extends ConsumerWidget {
+  required final FormRecordsEditor notifier,
+  final bool dense = false,
+}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final notifier = ref.read(formRecordsProvider(tabId).notifier);
     final count = records.count;
     final adding = records.newRecord != null;
     final at = adding ? count : records.current;
+    final iconSize = dense ? 14.0 : 18.0;
     Widget button(String tooltip, IconData icon, VoidCallback? onPressed) =>
         IconButton(
           tooltip: tooltip,
-          iconSize: 18,
+          iconSize: iconSize,
           visualDensity: VisualDensity.compact,
+          padding: dense ? EdgeInsets.zero : null,
+          constraints: dense
+              ? BoxConstraints.tightFor(
+                  width: UiFont.of(context).scale(22),
+                  height: UiFont.of(context).scale(20),
+                )
+              : null,
           onPressed: onPressed,
           icon: Icon(icon),
         );
-    return PanelHeader(
-      child: Row(
-        children: [
+    final row = Row(
+      children: [
+        button(
+          l.formFirstRecord,
+          Icons.first_page,
+          at > 0 ? notifier.first : null,
+        ),
+        button(
+          l.formPreviousRecord,
+          Icons.chevron_left,
+          at > 0 ? notifier.previous : null,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+            records.loading
+                ? '…'
+                : adding
+                ? l.formNewRecordShown
+                : l.formRecordOf(count == 0 ? 0 : at + 1, count),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        button(
+          l.formNextRecord,
+          Icons.chevron_right,
+          at + 1 < count ? notifier.next : null,
+        ),
+        button(
+          l.formLastRecord,
+          Icons.last_page,
+          at + 1 < count ? notifier.last : null,
+        ),
+        if (records.canAdd) ...[
           button(
-            l.formFirstRecord,
-            Icons.first_page,
-            at > 0 ? notifier.first : null,
+            l.formNewRecord,
+            Icons.add,
+            adding && records.newRecord!.isEmpty
+                ? null
+                : () => unawaited(notifier.newRecord()),
           ),
-          button(
-            l.formPreviousRecord,
-            Icons.chevron_left,
-            at > 0 ? notifier.previous : null,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              records.loading
-                  ? '…'
-                  : adding
-                  ? l.formNewRecordShown
-                  : l.formRecordOf(count == 0 ? 0 : at + 1, count),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          button(
-            l.formNextRecord,
-            Icons.chevron_right,
-            at + 1 < count ? notifier.next : null,
-          ),
-          button(
-            l.formLastRecord,
-            Icons.last_page,
-            at + 1 < count ? notifier.last : null,
-          ),
-          if (records.canAdd) ...[
+          if (adding) ...[
             button(
-              l.formNewRecord,
-              Icons.add,
-              adding && records.newRecord!.isEmpty
-                  ? null
-                  : () => unawaited(notifier.newRecord()),
+              l.formSaveRecord,
+              Icons.check,
+              () => unawaited(notifier.saveRecord()),
             ),
-            if (adding) ...[
-              button(
-                l.formSaveRecord,
-                Icons.check,
-                () => unawaited(notifier.saveRecord()),
-              ),
-              button(l.formCancelRecord, Icons.close, notifier.cancelNewRecord),
-            ],
+            button(l.formCancelRecord, Icons.close, notifier.cancelNewRecord),
           ],
-          if (records.canDelete && !adding && count > 0)
-            button(
-              l.formDeleteRecord,
-              Icons.delete_outline,
-              () => _confirmDelete(context, notifier, records.table!.name),
-            ),
-          if (records.readOnly case final reason?)
-            Tooltip(
-              message: l.formReadOnly(reason.name),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Icon(
-                  Icons.lock_outline,
-                  size: 18,
-                  color: Theme.of(context).colorScheme.outline,
-                ),
+        ],
+        if (records.canDelete && !adding && count > 0)
+          button(
+            l.formDeleteRecord,
+            Icons.delete_outline,
+            () => _confirmDelete(context, notifier, records.table!.name),
+          ),
+        if (records.readOnly case final reason?)
+          Tooltip(
+            message: l.formReadOnly(reason.name),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Icon(
+                Icons.lock_outline,
+                size: iconSize,
+                color: Theme.of(context).colorScheme.outline,
               ),
             ),
-        ],
+          ),
+      ],
+    );
+    if (!dense) return PanelHeader(child: row);
+    // A subform's, inside its frame, as Access draws it.
+    return Container(
+      height: UiFont.of(context).scale(22),
+      color: accessColor(-2147483633),
+      // A narrow subform cuts what does not fit, as Access does.
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.centerLeft,
+          maxWidth: double.infinity,
+          child: row,
+        ),
       ),
     );
   }
@@ -1134,7 +1206,7 @@ class const _NavigationBar({
 
 Future<void> _confirmDelete(
   BuildContext context,
-  FormRecordsNotifier notifier,
+  FormRecordsEditor notifier,
   String table,
 ) {
   final l = context.l10n;

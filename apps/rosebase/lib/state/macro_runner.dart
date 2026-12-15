@@ -40,12 +40,26 @@ final class const MacroFailed(final String message) extends MacroNotRun;
 /// ref.
 typedef ProviderReader = T Function<T>(ProviderListenable<T> provider);
 
-/// Runs the events of form tab [tabId].
+/// Runs the events of form tab [tabId], or of one of its subforms.
 class MacroRunner(
   final ProviderReader read,
   final String tabId,
-  final MacroHost host,
-) {
+  final MacroHost host, {
+
+  /// The records of the subform whose events it runs; null for the form's.
+  final FormRecordsEditor Function()? records,
+
+  /// Values of the controls of the forms around a subform, by form name and
+  /// then control name, in lower case.
+  final Map<String, Map<String, String?>> Function()? outerForms,
+}) {
+  /// A runner of the events of a subform of this runner's form, with
+  /// [records], inside [outerForms].
+  MacroRunner subform(
+    FormRecordsEditor Function() records,
+    Map<String, Map<String, String?>> Function() outerForms,
+  ) => MacroRunner(read, tabId, host, records: records, outerForms: outerForms);
+
   var _stopped = false;
   var _depth = 0;
 
@@ -54,7 +68,8 @@ class MacroRunner(
           .whereType<FormTab>()
           .firstWhere((t) => t.id == tabId);
 
-  FormRecordsNotifier get _records => read(formRecordsProvider(tabId).notifier);
+  FormRecordsEditor get _records =>
+      records?.call() ?? read(formRecordsProvider(tabId).notifier);
 
   /// Runs [handler], the value of event [event] of [control] (null for the
   /// form itself) of [design]: a macro's name, `[Embedded Macro]`,
@@ -142,9 +157,10 @@ class MacroRunner(
     }
   }
 
-  /// The forms a condition or filter may refer to: this one, by its
-  /// current record.
+  /// The forms a condition or filter may refer to: this one by its current
+  /// record, and those around a subform.
   Map<String, Map<String, String?>> _forms(FormDesign design) => {
+    ...?outerForms?.call(),
     design.name.toLowerCase(): _records.controlValues(),
   };
 

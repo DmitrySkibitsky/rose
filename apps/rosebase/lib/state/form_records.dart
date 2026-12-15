@@ -100,16 +100,10 @@ final class const FormRecords({
 final formRecordsProvider = NotifierProvider.autoDispose
     .family<FormRecordsNotifier, FormRecords, String>(FormRecordsNotifier.new);
 
-class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
+class FormRecordsNotifier(final String tabId)
+    extends Notifier<FormRecords>
+    with FormRecordsEditor {
   DatabaseConnection? _connection;
-  String? _query;
-  FormDesign? _design;
-
-  /// The record source's query, before any filter.
-  String? _source;
-
-  /// The condition the records are filtered by; null for none.
-  String? _filter;
 
   /// Queries run one after another: a connection runs one at a time, and
   /// subforms ask while the form reads.
@@ -148,26 +142,93 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
       final query = _query = _filtered(sql, _filter);
       final (rows, table, reason) = await use((connection) async {
         final rows = await queryAll(connection, query);
-        final (table, reason) = tab.profile.readOnly
-            ? (null, FormReadOnlyReason.table)
-            : design.allowEdits
-            ? await formTableOf(connection, design, rows)
-            : (null, FormReadOnlyReason.form);
+        final (table, reason) = await _tableFor(
+          connection,
+          design,
+          rows,
+          readOnly: tab.profile.readOnly,
+        );
         return (rows, table, reason);
       });
       if (!ref.mounted) return;
-      state = FormRecords(
-        rows: rows,
-        loading: false,
-        table: table,
-        readOnly: reason,
-        canAdd: table != null && design.allowAdditions,
-        canDelete: table != null && design.allowDeletions,
-      );
+      state = _loaded(design, rows, table, reason);
     } on Exception catch (e) {
       if (ref.mounted) state = FormRecords(loading: false, error: e);
     }
   }
+
+  /// Runs [work] over the form's connection, after what it runs already:
+  /// subforms read and write through it.
+  @override
+  Future<T> use<T>(Future<T> Function(DatabaseConnection connection) work) {
+    final result = _last.then((_) async {
+      var connection = _connection;
+      if (connection == null) {
+        connection = await ref.read(connectionOpenerProvider)(_tab.profile);
+        if (!ref.mounted) {
+          await connection.close();
+          throw const FormClosed();
+        }
+        _connection = connection;
+      }
+      return work(connection);
+    });
+    _last = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+}
+
+/// What a form and a subform do with their records: move through them,
+/// change, add and delete them, filter and read them again, over a
+/// connection [use] gives.
+mixin FormRecordsEditor on Notifier<FormRecords> {
+  /// The form's design, once read.
+  FormDesign? _design;
+
+  /// The record source's query, before any filter.
+  String? _source;
+
+  /// The condition the records are filtered by; null for none.
+  String? _filter;
+
+  /// The query of the records shown.
+  String? _query;
+
+  /// Values a new record takes besides those typed: a subform's link to
+  /// its parent's record.
+  Map<String, String?> get newRecordDefaults => const {};
+
+  /// Runs [work] over the form's connection, after what it runs already.
+  Future<T> use<T>(Future<T> Function(DatabaseConnection connection) work);
+
+  /// Rows of [sql], an Access SQL query, over the form's connection.
+  Future<TableData> read(String sql) =>
+      use((connection) => queryAll(connection, sql));
+
+  Future<(FormTable?, FormReadOnlyReason?)> _tableFor(
+    DatabaseConnection connection,
+    FormDesign design,
+    TableData rows, {
+    required bool readOnly,
+  }) async => readOnly
+      ? (null, FormReadOnlyReason.table)
+      : design.allowEdits
+      ? await formTableOf(connection, design, rows)
+      : (null, FormReadOnlyReason.form);
+
+  FormRecords _loaded(
+    FormDesign design,
+    TableData rows,
+    FormTable? table,
+    FormReadOnlyReason? reason,
+  ) => FormRecords(
+    rows: rows,
+    loading: false,
+    table: table,
+    readOnly: reason,
+    canAdd: table != null && design.allowAdditions,
+    canDelete: table != null && design.allowDeletions,
+  );
 
   /// Goes to a new, empty record, as Access' New Record does: what is typed
   /// into it is kept until [saveRecord], or moving to another record, adds
@@ -188,15 +249,16 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
   /// Adds the new record, if one is being typed, and goes to it; false
   /// when it could not be added, and the form stays on it with the error.
   Future<bool> saveRecord() async {
-    final values = state.newRecord;
+    final typed = state.newRecord;
     final table = state.table;
     final query = _query;
-    if (values == null) return true;
+    if (typed == null) return true;
     if (table == null || query == null) return false;
-    if (values.isEmpty) {
+    if (typed.isEmpty) {
       cancelNewRecord();
       return true;
     }
+    final values = {...newRecordDefaults, ...typed};
     try {
       await use(
         (connection) => insertFormRecord(connection, table.name, values),
@@ -279,30 +341,6 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
       if (ref.mounted) state = state.copyWith(error: () => e);
     }
   }
-
-  /// Runs [work] over the form's connection, after what it runs already:
-  /// subforms read and write through it.
-  Future<T> use<T>(Future<T> Function(DatabaseConnection connection) work) {
-    final result = _last.then((_) async {
-      var connection = _connection;
-      if (connection == null) {
-        connection = await ref.read(connectionOpenerProvider)(_tab.profile);
-        if (!ref.mounted) {
-          await connection.close();
-          throw const FormClosed();
-        }
-        _connection = connection;
-      }
-      return work(connection);
-    });
-    _last = result.then<void>((_) {}, onError: (Object _) {});
-    return result;
-  }
-
-  /// Rows of [sql], an Access SQL query, over the form's connection: a
-  /// subform's records.
-  Future<TableData> read(String sql) =>
-      use((connection) => queryAll(connection, sql));
 
   /// The values of the current record's controls by their names in lower
   /// case, as `[Forms]![Form]![Control]` refers to them.
@@ -483,9 +521,33 @@ String? subformQuery(
 
 String _bracketed(String name) => name.startsWith('[') ? name : '[$name]';
 
+/// A subform's link to its parent's record: the values of its child
+/// fields, by field name in lower case, which its new records take.
+final class const FormLinks(final Map<String, String?> values) {
+  @override
+  bool operator ==(Object other) =>
+      other is FormLinks &&
+      other.values.length == values.length &&
+      values.entries.every(
+        (e) =>
+            other.values.containsKey(e.key) && other.values[e.key] == e.value,
+      );
+
+  @override
+  int get hashCode => Object.hashAllUnordered([
+    for (final e in values.entries) Object.hash(e.key, e.value),
+  ]);
+}
+
 /// Which records a subform shows: in a form tab, by its id, the records of
-/// the subform's form that its query picks for the parent's record.
-typedef SubformKey = ({String tabId, FormDesign form, String sql});
+/// the subform's form that its query picks for the parent's record, which
+/// its links name.
+typedef SubformKey = ({
+  String tabId,
+  FormDesign form,
+  String sql,
+  FormLinks links,
+});
 
 /// The records of a subform, read and written over its form tab's
 /// connection; a subform is on its first record until one is chosen.
@@ -495,75 +557,49 @@ final subformRecordsProvider = NotifierProvider.autoDispose
     );
 
 class SubformRecordsNotifier(final SubformKey key)
-    extends Notifier<FormRecords> {
+    extends Notifier<FormRecords>
+    with FormRecordsEditor {
   FormRecordsNotifier get _parent =>
       ref.read(formRecordsProvider(key.tabId).notifier);
 
   @override
+  Map<String, String?> get newRecordDefaults => key.links.values;
+
+  @override
+  Future<T> use<T>(Future<T> Function(DatabaseConnection connection) work) =>
+      _parent.use(work);
+
+  @override
   FormRecords build() {
+    _design = key.form;
+    _source = _query = key.sql;
     unawaited(Future.microtask(_read));
     return const FormRecords();
   }
 
   Future<void> _read() async {
     try {
-      final parent = _parent;
       final profile = ref
           .read(workspaceProvider)
           .tabs
           .whereType<FormTab>()
           .firstWhere((t) => t.id == key.tabId)
           .profile;
-      final rows = await parent.read(key.sql);
       final design = key.form;
-      final (table, reason) = profile.readOnly
-          ? (null, FormReadOnlyReason.table)
-          : design.allowEdits
-          ? await parent.use(
-              (connection) => formTableOf(connection, design, rows),
-            )
-          : (null, FormReadOnlyReason.form);
+      final (rows, table, reason) = await use((connection) async {
+        final rows = await queryAll(connection, key.sql);
+        final (table, reason) = await _tableFor(
+          connection,
+          design,
+          rows,
+          readOnly: profile.readOnly,
+        );
+        return (rows, table, reason);
+      });
       if (!ref.mounted) return;
-      state = FormRecords(
-        rows: rows,
-        loading: false,
-        table: table,
-        readOnly: reason,
-      );
+      state = _loaded(design, rows, table, reason);
     } on Exception catch (e) {
       if (ref.mounted) state = FormRecords(loading: false, error: e);
-    }
-  }
-
-  /// Makes [record] the subform's current one.
-  void select(int record) {
-    if (record != state.current && record < state.count) {
-      state = state.copyWith(current: record);
-    }
-  }
-
-  /// Writes [value] into [field] of [record], then reads the records again.
-  Future<void> setValue(int record, String field, String? value) async {
-    final table = state.table;
-    if (table == null || !state.canEdit(field)) return;
-    select(record);
-    try {
-      final written = await _parent.use(
-        (connection) => writeFormValue(
-          connection,
-          table,
-          state.valuesAt(record),
-          field,
-          value,
-        ),
-      );
-      if (!written) return;
-      final rows = await _parent.read(key.sql);
-      if (ref.mounted) state = state.copyWith(rows: rows, error: () => null);
-    } on FormClosed {
-      return;
-    } on SqlException catch (e) {
-      if (ref.mounted) state = state.copyWith(error: () => e);
     }
   }
 }

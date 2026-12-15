@@ -272,16 +272,12 @@ The tree lists a file's forms under Forms; one opens in a tab of its own (`FormT
   labels. Both build only the records in view. A click in a record makes it the current one,
   marked in the record selector, and a field is written into its own record.
 - A subform's records are its own (`subformRecordsProvider`): read and written over the form
-  tab's connection, in the same queue as the form's, and editable by the same rules.
-- A form whose AllowAdditions and table allow it takes new records: New Record in the navigation
-  bar, or typing into the empty record a continuous form or a datasheet ends in. What is typed
-  stays in the form, nothing written, until the record is saved, by Save or by leaving it as
-  Access does; the fields not typed take their defaults. A record that cannot be added (a key
-  the table has, a field that needs a value) stays, with the error, until it is changed or
-  discarded. Then the form is on the record added. Delete Record, where AllowDeletions allows
-  it, asks first: the row leaves the file at once.
-- Not yet: adding and deleting records in subforms, a subform's own navigation, and a subform's
-  combo boxes, expressions and events. Events run as macros ([Running macros](#running-macros)).
+  tab's connection, in the same queue as the form's. A form and a subform share what they do with
+  their records (`FormRecordsEditor`): moving, editing, adding and deleting by the same rules, and
+  filtering and reading again. A subform's new record takes its child fields from the parent's
+  record, as Access fills them. Its combo boxes, expressions and events work as the form's do,
+  its references to the forms around it put in, and its macros act on its own records; where
+  its design has them it has its own navigation buttons, in its frame.
 
 ### Pictures
 

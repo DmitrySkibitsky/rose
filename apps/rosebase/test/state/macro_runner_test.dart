@@ -167,4 +167,26 @@ void main() {
       isEmpty,
     );
   });
+
+  test("a subform's macro acts on the subform's records", () async {
+    final key = (
+      tabId: tabId,
+      form: design,
+      sql: 'SELECT * FROM [Table1]',
+      links: const FormLinks({}),
+    );
+    container.listen(subformRecordsProvider(key), (_, _) {});
+    await until(container, [
+      subformRecordsProvider(key),
+    ], () => !container.read(subformRecordsProvider(key)).loading);
+    final inner = runner.subform(
+      () => container.read(subformRecordsProvider(key).notifier),
+      () => {
+        'outer': const {'x': 'y'},
+      },
+    );
+    await inner.runEvent(design, 'Filter', 'OnClick', '[Embedded Macro]');
+    expect(container.read(subformRecordsProvider(key)).count, 1);
+    expect(records().count, 2, reason: "the form's own records stay");
+  });
 }
