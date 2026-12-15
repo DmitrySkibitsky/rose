@@ -239,7 +239,7 @@ void main() {
     tester,
   ) async {
     for (final name in ['a', 'b', 'c']) {
-      db.saveProfile(ConnectionProfile.sqliteFile('/data/$name.sqlite'));
+      db.saveProfile(ConnectionProfile.file('/data/$name.sqlite'));
     }
     final container = await pumpApp(tester, database: null);
     final a = db.profiles().first.id;

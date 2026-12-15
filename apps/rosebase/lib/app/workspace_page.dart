@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
+import '../drivers/connection_profile.dart';
 import '../features/explorer/explorer_panel.dart';
 import '../features/explorer/host_key_dialog.dart';
 import '../l10n/l10n.dart';
@@ -158,7 +159,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
       );
       return;
     }
-    final profile = saved ?? profiles.addSqliteFile(source);
+    final profile = saved ?? profiles.addFile(source);
     if (saved != null) profiles.markUsed(saved.id);
     final workspace = ref.read(workspaceProvider.notifier);
     final open = ref
@@ -178,10 +179,16 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
     final l = context.l10n;
     final file = await openFile(
       acceptedTypeGroups: [
-        XTypeGroup(
-          label: l.fileTypeSqlite,
-          extensions: const ['sqlite', 'sqlite3', 'db', 'db3'],
-        ),
+        for (final driver in DriverKind.values)
+          if (driver.fileExtensions.isNotEmpty)
+            XTypeGroup(
+              label: switch (driver) {
+                .access => l.fileTypeAccess,
+                .sqlite => l.fileTypeSqlite,
+                .postgres || .mariadb => driver.label,
+              },
+              extensions: driver.fileExtensions,
+            ),
         XTypeGroup(label: l.fileTypeAll),
       ],
     );

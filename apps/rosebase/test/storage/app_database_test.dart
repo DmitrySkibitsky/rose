@@ -10,10 +10,10 @@ void main() {
   test('profiles are saved, updated and kept in the order given', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
-    final a = ConnectionProfile.sqliteFile('/data/a.sqlite');
-    final b = ConnectionProfile.sqliteFile('/data/b.sqlite')
+    final a = ConnectionProfile.file('/data/a.sqlite');
+    final b = ConnectionProfile.file('/data/b.sqlite')
         .copyWith(lastUsed: DateTime(2026, 1, 2));
-    final c = ConnectionProfile.sqliteFile('/data/c.sqlite')
+    final c = ConnectionProfile.file('/data/c.sqlite')
         .copyWith(lastUsed: DateTime(2026, 1, 3));
     db
       ..saveProfile(a)
@@ -61,7 +61,7 @@ void main() {
     final db = AppDatabase.open(path);
     addTearDown(db.close);
     expect(db.profiles().map((p) => p.name), ['b', 'd', 'a', 'c']);
-    db.saveProfile(ConnectionProfile.sqliteFile('/e.sqlite'));
+    db.saveProfile(ConnectionProfile.file('/e.sqlite'));
     expect(db.profiles().last.name, 'e.sqlite');
   });
 
@@ -100,7 +100,7 @@ void main() {
     addTearDown(() => dir.delete(recursive: true));
     final path = '${dir.path}/app.sqlite';
     AppDatabase.open(path)
-      ..saveProfile(ConnectionProfile.sqliteFile('/data/a.sqlite'))
+      ..saveProfile(ConnectionProfile.file('/data/a.sqlite'))
       ..close();
     final again = AppDatabase.open(path);
     addTearDown(again.close);

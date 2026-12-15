@@ -57,6 +57,9 @@ in-memory SQLite database inside the connection's worker:
 - A statement that names a table not read yet reads it first: its rows are copied from the
   file into a SQLite table of the same name. A table is read once per connection; refreshing the
   schema reconnects and reads it again.
+- The tables, columns and indexes of the file are written at connection time into the attached
+  schema `jet` of the copy (`jet.tables`, `jet.columns`, `jet.indexes`): the tree and the
+  structure view read them there, and a console can query them.
 - The SQLite statement runner is the SQLite driver's own, so streaming, pausing, cancelling
   (`sqlite3_interrupt` on a borrowed handle) and per-statement outcomes behave the same.
 - The copy is in memory, not in a temporary file: the user's data never lands anywhere on disk

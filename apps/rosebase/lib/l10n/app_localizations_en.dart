@@ -258,6 +258,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileTypeSqlite => 'SQLite databases';
 
   @override
+  String get fileTypeAccess => 'Microsoft Access databases';
+
+  @override
   String get flatpakFolderNotAllowed =>
       'SQLite needs the folder of this file, and Flatpak does not let Rosebase open it. Allow the folder in a terminal and start Rosebase again: flatpak override --user --filesystem=<folder> dev.rosebase.rosebase';
 
@@ -296,7 +299,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get openSqliteFile => 'Open a SQLite file…';
+  String get openSqliteFile => 'Open a database file…';
 
   @override
   String get treeSearchHint => 'Search database';
@@ -2106,6 +2109,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readOnlySourceTooltip => 'Read-only: the database refuses changes';
+
+  @override
+  String readOnlyDriverTooltip(String driver) {
+    return 'Read-only: $driver files are read, not changed, for now';
+  }
 
   @override
   String get readOnlyDetail => 'read-only';

@@ -30,7 +30,7 @@ final profileReadOnlyProvider = Provider.family<bool, ProfileId>(
   (ref, id) => ref.watch(
     profilesProvider.select(
       (profiles) =>
-          profiles.where((p) => p.id == id).firstOrNull?.readOnly ?? false,
+          profiles.where((p) => p.id == id).firstOrNull?.isReadOnly ?? false,
     ),
   ),
 );
@@ -63,10 +63,10 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
     state = _db.profiles();
   }
 
-  /// The profile for a SQLite file, saved if it is new, marked as used.
-  ConnectionProfile addSqliteFile(String path) {
+  /// The profile for a database file, saved if it is new, marked as used.
+  ConnectionProfile addFile(String path) {
     final existing = state.where((p) => p.path == path).firstOrNull;
-    final profile = (existing ?? ConnectionProfile.sqliteFile(path)).copyWith(
+    final profile = (existing ?? ConnectionProfile.file(path)).copyWith(
       lastUsed: ref.read(clockProvider)(),
     );
     _db.saveProfile(profile);

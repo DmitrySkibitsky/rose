@@ -15,7 +15,7 @@ void main() {
   late AppDatabase db;
   late ProviderContainer container;
   late FakeConnection connection;
-  final shop = ConnectionProfile.sqliteFile('/data/shop.sqlite');
+  final shop = ConnectionProfile.file('/data/shop.sqlite');
 
   const orders = TableStructure(
     name: 'orders',

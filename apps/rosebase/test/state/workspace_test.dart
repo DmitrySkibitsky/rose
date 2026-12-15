@@ -20,8 +20,8 @@ extension on WorkspaceTab {
 void main() {
   late AppDatabase db;
   late ProviderContainer container;
-  final shop = ConnectionProfile.sqliteFile('/data/shop.sqlite');
-  final crm = ConnectionProfile.sqliteFile('/data/crm.sqlite');
+  final shop = ConnectionProfile.file('/data/shop.sqlite');
+  final crm = ConnectionProfile.file('/data/crm.sqlite');
 
   ProviderContainer newContainer() =>
       ProviderContainer(overrides: [...appOverrides(db)]);

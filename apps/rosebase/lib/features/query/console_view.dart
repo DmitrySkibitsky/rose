@@ -265,6 +265,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         _editor.text.isEmpty) {
       _editor.text = switch (widget.tab.profile.driver) {
         .sqlite => 'SELECT name, type FROM sqlite_master ORDER BY type, name;',
+        .access => 'SELECT name FROM jet.tables ORDER BY name;',
         .postgres =>
           'SELECT table_schema, table_name, table_type\n'
               'FROM information_schema.tables\n'

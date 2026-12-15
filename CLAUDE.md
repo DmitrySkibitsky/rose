@@ -104,6 +104,11 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
 - An SSH tunnel belongs to its connection's worker: `SshTunnel` forwards a loopback port the
   driver connects to. Host keys are trusted on first use in the app database, never accepted
   unchecked (`docs/architecture/002-drivers.md#ssh-tunnels`).
+- Access files are read by our own reader (`lib/drivers/access/`, pure Dart): a statement copies
+  the tables it names into an in-memory SQLite database in the worker and runs there, through the
+  SQLite driver's `SqliteRunner`; the file's catalog is in the copy's `jet` schema. Access sources
+  are read-only by `DriverKind.writes` until rows are written back
+  (`docs/architecture/008-access.md`).
 - Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
   statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
   errors) are in `docs/architecture/002-drivers.md#drivers`.

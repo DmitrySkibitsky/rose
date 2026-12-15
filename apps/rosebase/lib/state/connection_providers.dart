@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:postgres/postgres.dart' as pg;
 import 'package:rose_log/rose_log.dart';
 
+import '../drivers/access/access_connection.dart';
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/mariadb/mariadb_connection.dart';
@@ -110,6 +111,8 @@ Future<DatabaseConnection> _open(
   switch (profile.driver) {
     case .sqlite:
       return SqliteConnection.open(profile.path!, readOnly: profile.readOnly);
+    case .access:
+      return AccessConnection.open(profile.path!);
     case .postgres:
       return PostgresConnection.open(
         PgTarget(

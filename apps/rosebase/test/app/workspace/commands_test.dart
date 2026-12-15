@@ -110,7 +110,7 @@ void main() {
       tester.view.physicalSize = const Size(1600, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      db.saveProfile(ConnectionProfile.sqliteFile('/data/crm.sqlite'));
+      db.saveProfile(ConnectionProfile.file('/data/crm.sqlite'));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -151,7 +151,7 @@ void main() {
     testDesktop('commands work with no tab open', (tester) async {
       final container = await pumpApp(tester, database: null);
       ProfilesNotifier profiles() => container.read(profilesProvider.notifier);
-      profiles().addSqliteFile('/data/crm.sqlite');
+      profiles().addFile('/data/crm.sqlite');
       await tester.pumpAndSettle();
       await press(tester, LogicalKeyboardKey.keyT, control: true);
       expect(container.read(workspaceProvider).active!.title, 'crm.sqlite');

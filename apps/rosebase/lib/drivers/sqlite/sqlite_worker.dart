@@ -46,7 +46,7 @@ void sqliteWorkerMain((SendPort, (String, bool)) message) {
   replies.send(
     OpenedReply(commands.sendPort, handleAddress: db.handle.address),
   );
-  final worker = _Worker(db, replies);
+  final worker = SqliteRunner(db, replies);
   commands.listen((command) {
     switch (command as WorkerCommand) {
       case ExecuteCommand(:final id, :final sql, :final fetchLimit):
@@ -64,7 +64,17 @@ void sqliteWorkerMain((SendPort, (String, bool)) message) {
   });
 }
 
-class _Worker(final Database db, final SendPort replies) {
+/// Runs scripts on [db] for one worker, one at a time, and streams their
+/// results to [replies]: the SQLite driver's, and the Access driver's on its
+/// copy of the file's tables.
+class SqliteRunner(
+  final Database db,
+  final SendPort replies, {
+
+  /// Runs before a script, with a check whether it was cancelled since:
+  /// the Access driver reads the tables the script names here.
+  final Future<void> Function(String sql, bool Function() cancelled)? prepare,
+}) {
   int current = -1;
   bool _cancelled = false;
 
@@ -91,6 +101,20 @@ class _Worker(final Database db, final SendPort replies) {
     current = id;
     _cancelled = false;
     try {
+      await prepare?.call(sql, () => _cancelled);
+      if (_cancelled) {
+        replies.send(
+          FinishedReply(
+            id,
+            rows: 0,
+            affectedRows: 0,
+            statements: 0,
+            elapsedMicros: 0,
+            cancelled: true,
+          ),
+        );
+        return;
+      }
       await _execute(id, sql, fetchLimit);
     } on Object catch (e, stack) {
       replies.send(FailedReply.unexpected(id, e, stack));

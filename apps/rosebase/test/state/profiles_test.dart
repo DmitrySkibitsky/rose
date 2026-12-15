@@ -37,17 +37,17 @@ void main() {
   ProfilesNotifier profiles() => container.read(profilesProvider.notifier);
 
   test('opening a file twice reuses its profile', () {
-    final first = profiles().addSqliteFile('/data/shop.sqlite');
-    final second = profiles().addSqliteFile('/data/shop.sqlite');
+    final first = profiles().addFile('/data/shop.sqlite');
+    final second = profiles().addFile('/data/shop.sqlite');
     expect(second.id, first.id);
     expect(container.read(profilesProvider), hasLength(1));
     expect(db.profiles().single.name, 'shop.sqlite');
   });
 
   test('a new file comes last, and opening one again keeps its place', () {
-    profiles().addSqliteFile('/data/a.sqlite');
-    profiles().addSqliteFile('/data/b.sqlite');
-    profiles().addSqliteFile('/data/a.sqlite');
+    profiles().addFile('/data/a.sqlite');
+    profiles().addFile('/data/b.sqlite');
+    profiles().addFile('/data/a.sqlite');
     expect(container.read(profilesProvider).map((p) => p.name), [
       'a.sqlite',
       'b.sqlite',
@@ -55,9 +55,9 @@ void main() {
   });
 
   test('a data source moves where the user puts it', () {
-    final a = profiles().addSqliteFile('/data/a.sqlite');
-    profiles().addSqliteFile('/data/b.sqlite');
-    profiles().addSqliteFile('/data/c.sqlite');
+    final a = profiles().addFile('/data/a.sqlite');
+    profiles().addFile('/data/b.sqlite');
+    profiles().addFile('/data/c.sqlite');
     profiles().move(a.id, 2);
     expect(container.read(profilesProvider).map((p) => p.name), [
       'b.sqlite',
@@ -68,7 +68,7 @@ void main() {
   });
 
   test('rename and remove are saved', () {
-    final p = profiles().addSqliteFile('/data/a.sqlite');
+    final p = profiles().addFile('/data/a.sqlite');
     profiles().rename(p.id, '  Shop  ');
     expect(db.profiles().single.name, 'Shop');
     profiles().remove(p.id);

@@ -27,7 +27,7 @@ import '../../support/workspace.dart';
 void main() {
   setUpWorkspace();
 
-  final shop = ConnectionProfile.sqliteFile('/data/shop.sqlite');
+  final shop = ConnectionProfile.file('/data/shop.sqlite');
   const tabId = 't';
   final peopleEditor = (
     tabId: tabId,

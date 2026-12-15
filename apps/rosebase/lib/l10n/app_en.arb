@@ -164,6 +164,10 @@
   "closeTabTooltip": "Close",
   "fileTypeAll": "All files",
   "fileTypeSqlite": "SQLite databases",
+  "fileTypeAccess": "Microsoft Access databases",
+  "@fileTypeAccess": {
+    "description": "File type in the open dialog for .accdb and .mdb files."
+  },
   "flatpakFolderNotAllowed": "SQLite needs the folder of this file, and Flatpak does not let Rosebase open it. Allow the folder in a terminal and start Rosebase again: flatpak override --user --filesystem=<folder> dev.rosebase.rosebase",
   "cancel": "Cancel",
   "close": "Close",
@@ -191,7 +195,7 @@
       }
     }
   },
-  "openSqliteFile": "Open a SQLite file…",
+  "openSqliteFile": "Open a database file…",
   "treeSearchHint": "Search database",
   "treeNoTables": "No tables",
   "treeTables": "tables",
@@ -2065,6 +2069,15 @@
   "readOnlySourceTooltip": "Read-only: the database refuses changes",
   "@readOnlySourceTooltip": {
     "description": "Tooltip of the lock beside a read-only data source in the tree."
+  },
+  "readOnlyDriverTooltip": "Read-only: {driver} files are read, not changed, for now",
+  "@readOnlyDriverTooltip": {
+    "description": "Tooltip of the lock beside a data source whose driver cannot change its files yet; driver is a product name such as Microsoft Access.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
   },
   "readOnlyDetail": "read-only",
   "@readOnlyDetail": {
