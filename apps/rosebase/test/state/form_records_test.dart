@@ -134,4 +134,56 @@ void _formTests() {
     setUpWith(table1, readOnly: true);
     expect((await open(table1)).readOnly, FormReadOnlyReason.table);
   });
+
+  test('a field of another record of a continuous form is written to it, '
+      'which becomes the current one', () async {
+    setUpWith(table1);
+    await open(table1);
+    final tabId = container
+        .read(workspaceProvider)
+        .tabs
+        .whereType<FormTab>()
+        .single
+        .id;
+    await container
+        .read(formRecordsProvider(tabId).notifier)
+        .setValue('B', 'second', record: 1);
+    final records = container.read(formRecordsProvider(tabId));
+    expect(records.current, 1);
+    expect(records.valuesAt(1)['b'], 'second');
+    expect(records.valuesAt(0)['b'], 'b');
+  });
+
+  test("a subform's records are written over its form's connection", () async {
+    setUpWith(table1);
+    await open(table1);
+    final tabId = container
+        .read(workspaceProvider)
+        .tabs
+        .whereType<FormTab>()
+        .single
+        .id;
+    final key = (
+      tabId: tabId,
+      form: table1,
+      sql: "SELECT * FROM [Table1] WHERE [A] = 'a'",
+    );
+    container.listen(subformRecordsProvider(key), (_, _) {});
+    await until(container, [
+      subformRecordsProvider(key),
+    ], () => !container.read(subformRecordsProvider(key)).loading);
+    expect(container.read(subformRecordsProvider(key)).count, 1);
+    await container
+        .read(subformRecordsProvider(key).notifier)
+        .setValue(0, 'B', 'from subform');
+    expect(
+      container.read(subformRecordsProvider(key)).values['b'],
+      'from subform',
+    );
+    await container.read(formRecordsProvider(tabId).notifier).requery();
+    expect(
+      container.read(formRecordsProvider(tabId)).values['b'],
+      'from subform',
+    );
+  });
 }

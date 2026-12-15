@@ -74,6 +74,7 @@ class _AccessFormViewState()
       formDesignProvider((profileId: tab.profile.id, form: tab.form)),
     );
     final records = ref.watch(formRecordsProvider(tab.id));
+    final notifier = ref.read(formRecordsProvider(tab.id).notifier);
     if (design case AsyncData(:final value) when !records.loading) {
       _open(value);
     }
@@ -90,8 +91,11 @@ class _AccessFormViewState()
             child: FormCanvas(
               design: value,
               values: records.values,
-              canEdit: value.view == .single ? records.canEdit : null,
-              onEdit: ref.read(formRecordsProvider(tab.id).notifier).setValue,
+              canEdit: records.canEdit,
+              onEdit: notifier.setValue,
+              onRecordEdit: (record, field, value) =>
+                  notifier.setValue(field, value, record: record),
+              onSelect: notifier.goTo,
               controlBuilder: (control, section, values, onEdit) =>
                   _hostControl(
                     tab: tab,
@@ -104,10 +108,11 @@ class _AccessFormViewState()
                   ),
               records: value.view == .single || records.rows == null
                   ? null
-                  : [
-                      for (var r = 0; r < records.count; r++)
-                        records.copyWith(current: r).values,
-                    ],
+                  : FormRecordList(
+                      count: records.count,
+                      valuesAt: records.valuesAt,
+                      current: records.current,
+                    ),
             ),
           ),
           if (value.navigationButtons && value.recordSource.isNotEmpty)
@@ -138,21 +143,41 @@ typedef FormControlBuilder = Widget? Function(
 /// Logical pixels of [twips]: 1440 twips an inch, 96 pixels an inch.
 double twips(int twips) => twips / 15;
 
+/// The records a continuous form or a datasheet shows, built as they come
+/// into view.
+final class const FormRecordList({
+  required final int count,
+
+  /// A record's values by field name in lower case.
+  required final Map<String, String?> Function(int record) valuesAt,
+  final int current = 0,
+}) {
+  static FormRecordList of(List<Map<String, String?>> records) =>
+      FormRecordList(count: records.length, valuesAt: (r) => records[r]);
+}
+
 /// The sections of [design] one under another, at the size the design
 /// gives them, with [values] (by field name in lower case) in the controls
-/// bound to fields. A continuous form gives [records]: its detail section
-/// is repeated for each.
+/// bound to fields. A continuous form or a datasheet gives [records]: the
+/// detail section is repeated for each, or each is a row of a grid of its
+/// fields, between a header and a footer that stay in place.
 class const FormCanvas({
   super.key,
   required final FormDesign design,
   final Map<String, String?> values = const {},
-  final List<Map<String, String?>>? records,
+  final FormRecordList? records,
 
   /// Whether a field can be changed; null for a form that only shows.
   final bool Function(String field)? canEdit,
 
   /// Writes a field's new value, text as typed or null for Null.
   final void Function(String field, String? value)? onEdit,
+
+  /// Writes a field of one of [records].
+  final void Function(int record, String field, String? value)? onRecordEdit,
+
+  /// Makes one of [records] the current one: a click in it.
+  final ValueChanged<int>? onSelect,
 
   /// Draws the controls the canvas does not: subforms, combo boxes' lists,
   /// values of expressions.
@@ -173,51 +198,136 @@ class _FormCanvasState() extends State<FormCanvas> {
       for (final kind in FormSectionKind.values)
         if (design.section(kind) case final s? when s.visible) s,
     ];
-    final width = math.max(
-      twips(design.width),
-      [
-        for (final s in sections)
-          for (final c in s.controls) twips(c.left + c.width),
-      ].fold(0.0, math.max),
+    final datasheet = records != null && design.view == .datasheet;
+    final columns = datasheet
+        ? datasheetColumns(design)
+        : const <FormControl>[];
+    final selector = records != null && design.recordSelectors
+        ? _selectorWidth
+        : 0.0;
+    final width = datasheet
+        ? selector + columns.map(_columnWidth).fold(0.0, (a, b) => a + b)
+        : selector +
+              math.max(
+                twips(design.width),
+                [
+                  for (final s in sections)
+                    for (final c in s.controls) twips(c.left + c.width),
+                ].fold(0.0, math.max),
+              );
+
+    Widget section(
+      FormSection s, {
+      Map<String, String?>? record,
+      void Function(String field, String? value)? edit,
+    }) => _Section(
+      section: s,
+      width: width - selector,
+      values: record ?? values,
+      canEdit: canEdit,
+      onEdit: edit,
+      pages: _pages,
+      onPage: _showPage,
+      controlBuilder: widget.controlBuilder,
     );
+
+    final Widget body;
+    if (records == null) {
+      body = GlidingScroll(
+        builder: (context, vertical) => SingleChildScrollView(
+          controller: vertical,
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [for (final s in sections) section(s, edit: onEdit)],
+          ),
+        ),
+      );
+    } else {
+      final detail = design.section(.detail);
+      final rowHeight = datasheet
+          ? UiFont.of(context).scale(22)
+          : twips(detail?.height ?? 0);
+      Widget recordAt(int r) {
+        final record = records.valuesAt(r);
+        void edit(String field, String? value) =>
+            widget.onRecordEdit?.call(r, field, value);
+        return Listener(
+          behavior: .translucent,
+          onPointerDown: (_) => widget.onSelect?.call(r),
+          child: Row(
+            crossAxisAlignment: .start,
+            children: [
+              if (selector > 0)
+                _RecordSelector(
+                  current: r == records.current,
+                  height: rowHeight,
+                ),
+              if (datasheet)
+                for (final c in columns)
+                  _DatasheetCell(
+                    control: c,
+                    width: _columnWidth(c),
+                    height: rowHeight,
+                    values: record,
+                    onEdit: _editOf(c, canEdit, edit),
+                    controlBuilder: widget.controlBuilder,
+                  )
+              else if (detail != null)
+                section(detail, record: record, edit: edit),
+            ],
+          ),
+        );
+      }
+
+      body = Column(
+        crossAxisAlignment: .start,
+        children: [
+          if (datasheet)
+            _DatasheetHeader(columns: columns, selector: selector)
+          else if (design.section(.header) case final s? when s.visible)
+            Padding(
+              padding: EdgeInsets.only(left: selector),
+              child: section(s),
+            ),
+          Expanded(
+            child: SizedBox(
+              width: width,
+              child: rowHeight <= 0
+                  ? const SizedBox.shrink()
+                  : GlidingScroll(
+                      builder: (context, vertical) => ListView.builder(
+                        controller: vertical,
+                        itemExtent: rowHeight,
+                        itemCount: records.count,
+                        itemBuilder: (context, r) => recordAt(r),
+                      ),
+                    ),
+            ),
+          ),
+          if (!datasheet)
+            if (design.section(.footer) case final s? when s.visible)
+              Padding(
+                padding: EdgeInsets.only(left: selector),
+                child: section(s),
+              ),
+        ],
+      );
+    }
     return ColoredBox(
       color: accessColor(-2147483636),
       child: GlidingScroll(
-        builder: (context, vertical) => SingleChildScrollView(
-          controller: vertical,
-          child: GlidingScroll(
-            builder: (context, horizontal) => SingleChildScrollView(
-              controller: horizontal,
-              scrollDirection: .horizontal,
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  for (final s in sections)
-                    if (s.kind == .detail && records != null)
-                      for (final record in records)
-                        _Section(
-                          section: s,
-                          width: width,
-                          values: record,
-                          pages: _pages,
-                          onPage: _showPage,
-                          controlBuilder: widget.controlBuilder,
-                        )
-                    else
-                      _Section(
-                        section: s,
-                        width: width,
-                        values: values,
-                        canEdit: canEdit,
-                        onEdit: onEdit,
-                        pages: _pages,
-                        onPage: _showPage,
-                        controlBuilder: widget.controlBuilder,
-                      ),
-                ],
-              ),
-            ),
-          ),
+        builder: (context, horizontal) => SingleChildScrollView(
+          controller: horizontal,
+          scrollDirection: .horizontal,
+          child: records == null
+              ? body
+              : LayoutBuilder(
+                  builder: (context, constraints) => SizedBox(
+                    width: width,
+                    height: constraints.maxHeight,
+                    child: body,
+                  ),
+                ),
         ),
       ),
     );
@@ -226,6 +336,169 @@ class _FormCanvasState() extends State<FormCanvas> {
   void _showPage(String tabControl, int page) =>
       setState(() => _pages[tabControl] = page);
 }
+
+/// Logical pixels of the strip that marks the current record.
+const _selectorWidth = 14.0;
+
+/// A datasheet column's width: its control's, within what a column needs.
+double _columnWidth(FormControl c) => twips(c.width).clamp(48, 400);
+
+/// The controls a datasheet shows as its columns: the detail's controls
+/// that hold a value, top to bottom and left to right, as Access orders
+/// them when no tab order is set.
+List<FormControl> datasheetColumns(FormDesign design) {
+  final found = <FormControl>[];
+  void visit(FormControl c) {
+    if (!c.visible) return;
+    switch (c.type) {
+      case .textBox || .comboBox || .listBox || .checkBox || .optionGroup:
+        found.add(c);
+      case .tabControl || .page:
+        c.children.forEach(visit);
+      default:
+        break;
+    }
+  }
+
+  design.section(.detail)?.controls.forEach(visit);
+  return found..sort(
+    (a, b) =>
+        a.top != b.top ? a.top.compareTo(b.top) : a.left.compareTo(b.left),
+  );
+}
+
+/// A datasheet column's title: its attached label's caption, else the
+/// control's name.
+String datasheetTitle(FormControl c) {
+  final label = c.children.where((l) => l.type == .label).firstOrNull;
+  return label == null || label.caption.isEmpty
+      ? c.name
+      : _withoutAccessKey(label.caption).replaceFirst(RegExp(r':\s*$'), '');
+}
+
+/// How [c] takes a new value of its field: null when it cannot.
+ValueChanged<String?>? _editOf(
+  FormControl c,
+  bool Function(String field)? canEdit,
+  void Function(String field, String? value)? onEdit,
+) => switch (c.field) {
+  final field? when c.enabled && !c.locked && (canEdit?.call(field) ?? false) =>
+    (value) => onEdit?.call(field, value),
+  _ => null,
+};
+
+/// [c] drawn with its record's [values]: by [controlBuilder] when it draws
+/// it, else as the canvas does.
+Widget _controlOf(
+  FormControl c,
+  FormSectionKind section,
+  Map<String, String?> values,
+  ValueChanged<String?>? edit,
+  FormControlBuilder? controlBuilder,
+) =>
+    controlBuilder?.call(c, section, values, edit) ??
+    FormControlView(
+      control: c,
+      value: switch (c.field) {
+        final field? => values[field.toLowerCase()],
+        null => null,
+      },
+      onEdit: edit,
+    );
+
+class const _RecordSelector({
+  required final bool current,
+  required final double height,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Container(
+    width: _selectorWidth,
+    height: height,
+    decoration: BoxDecoration(
+      color: accessColor(-2147483633),
+      border: Border(
+        right: BorderSide(color: accessColor(-2147483632)),
+        bottom: BorderSide(color: accessColor(-2147483632)),
+      ),
+    ),
+    child: current
+        ? Icon(Icons.play_arrow, size: 12, color: accessColor(-2147483630))
+        : null,
+  );
+}
+
+class const _DatasheetHeader({
+  required final List<FormControl> columns,
+  required final double selector,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final line = BorderSide(color: accessColor(-2147483632));
+    return Container(
+      height: UiFont.of(context).scale(22),
+      color: accessColor(-2147483633),
+      child: Row(
+        children: [
+          SizedBox(width: selector),
+          for (final c in columns)
+            Container(
+              width: _columnWidth(c),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              alignment: Alignment.centerLeft,
+              decoration: BoxDecoration(
+                border: Border(right: line, bottom: line),
+              ),
+              child: Text(
+                datasheetTitle(c),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A datasheet cell: its control without the border and place the form
+/// gives it, between the grid's lines.
+class const _DatasheetCell({
+  required final FormControl control,
+  required final double width,
+  required final double height,
+  required final Map<String, String?> values,
+  required final ValueChanged<String?>? onEdit,
+  required final FormControlBuilder? controlBuilder,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final line = BorderSide(color: accessColor(-2147483632));
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        border: Border(right: line, bottom: line),
+      ),
+      child: _controlOf(
+        _cellControls[control] ??= FormControl.fromJson({
+          ...control.toJson(),
+          'borderStyle': 0,
+          'backStyle': 0,
+          'children': const <Object?>[],
+        }),
+        .detail,
+        values,
+        onEdit,
+        controlBuilder,
+      ),
+    );
+  }
+}
+
+/// Each datasheet column's control as its cells draw it, made once.
+final _cellControls = Expando<FormControl>('datasheet cell');
 
 class const _Section({
   required final FormSection section,
@@ -273,32 +546,19 @@ class const _Section({
               top: twips(c.top),
               width: math.max(1, twips(c.width)),
               height: math.max(1, twips(c.height)),
-              child: () {
-                final value = switch (c.field) {
-                  final field? => values[field.toLowerCase()],
-                  null => null,
-                };
-                final ValueChanged<String?>? edit = switch (c.field) {
-                  final field?
-                      when c.enabled &&
-                          !c.locked &&
-                          (canEdit?.call(field) ?? false) =>
-                    (value) => onEdit?.call(field, value),
-                  _ => null,
-                };
-                return controlBuilder?.call(c, section.kind, values, edit) ??
-                    (c.type == .tabControl
-                        ? _TabStrip(
-                            control: c,
-                            chosen: pages[c.name] ?? 0,
-                            onPage: (page) => onPage(c.name, page),
-                          )
-                        : FormControlView(
-                            control: c,
-                            value: value,
-                            onEdit: edit,
-                          ));
-              }(),
+              child: c.type == .tabControl
+                  ? _TabStrip(
+                      control: c,
+                      chosen: pages[c.name] ?? 0,
+                      onPage: (page) => onPage(c.name, page),
+                    )
+                  : _controlOf(
+                      c,
+                      section.kind,
+                      values,
+                      _editOf(c, canEdit, onEdit),
+                      controlBuilder,
+                    ),
             ),
         ],
       ),
@@ -638,23 +898,28 @@ class const _Subform({
           body = FormCanvas(design: child);
           break;
         }
-        final rows = ref.watch(subformRowsProvider((tabId: tab.id, sql: sql)));
-        body = switch (rows) {
-          AsyncData(value: final rows) => () {
-            final records = FormRecords(rows: rows, loading: false);
-            return FormCanvas(
-              design: child,
-              values: records.values,
-              records: child.view == .single
-                  ? null
-                  : [
-                      for (var r = 0; r < records.count; r++)
-                        records.valuesAt(r),
-                    ],
-            );
-          }(),
-          AsyncError(:final error) => _SubformError('$error'),
-          _ => const SizedBox.shrink(),
+        final key = (tabId: tab.id, form: child, sql: sql);
+        final records = ref.watch(subformRecordsProvider(key));
+        final notifier = ref.read(subformRecordsProvider(key).notifier);
+        body = switch (records) {
+          FormRecords(:final error?) => _SubformError('$error'),
+          FormRecords(rows: null) => const SizedBox.shrink(),
+          _ => FormCanvas(
+            design: child,
+            values: records.values,
+            canEdit: records.canEdit,
+            onEdit: (field, value) =>
+                notifier.setValue(records.current, field, value),
+            onRecordEdit: notifier.setValue,
+            onSelect: notifier.select,
+            records: child.view == .single
+                ? null
+                : FormRecordList(
+                    count: records.count,
+                    valuesAt: records.valuesAt,
+                    current: records.current,
+                  ),
+          ),
         };
       case AsyncError(:final error):
         body = _SubformError('$error');
