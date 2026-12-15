@@ -38,6 +38,17 @@ enum JetUnsupportedReason() {
   /// Text whose key would depend on how Access weighs letters such as ß
   /// and Æ before accented or unprintable characters.
   textWeights,
+
+  /// A relationship Access enforces involves the table: its checks and
+  /// cascades are not run.
+  relationships,
+
+  /// A calculated column, whose value Access computes.
+  calculatedColumns,
+
+  /// Attachments, multi-valued or version-history columns, whose values
+  /// live in hidden tables.
+  complexColumns,
 }
 
 /// An entry of an index page: the key and the row it points to; a node's
@@ -487,8 +498,12 @@ void _writeText(
       key.add(inline);
       charOffset++;
     }
-    if (expansions.contains(c)) expanded = true;
-    if (h.simple) continue;
+    // An expansion shifts the offsets of the characters after it only.
+    final expandsNext = expansions.contains(c);
+    if (h.simple) {
+      if (expandsNext) expanded = true;
+      continue;
+    }
     final special =
         h.extra != null ||
         h.modifier != 0 ||
@@ -531,6 +546,7 @@ void _writeText(
         ..add(bytes);
     }
     if (h.crazy != 0) crazy.add(h.crazy);
+    if (expandsNext) expanded = true;
   }
 
   key.addByte(0x01);
