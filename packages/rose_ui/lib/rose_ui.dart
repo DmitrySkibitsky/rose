@@ -19,6 +19,7 @@ export 'src/platform_keys.dart';
 export 'src/speed_search.dart';
 export 'src/split_layout.dart';
 export 'src/tab_focus.dart';
+export 'src/toolbar_row.dart';
 export 'src/tree_view.dart';
 export 'src/ui_scale.dart';
 export 'src/ui_strings.dart';

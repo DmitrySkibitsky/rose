@@ -34,4 +34,7 @@ class UiLocalizationsKo extends UiLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moreActions => '더 보기';
 }

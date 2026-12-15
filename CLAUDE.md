@@ -158,6 +158,10 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   `Panel.inset`. Build new panes and toolbars from it instead of setting heights and paddings
   by hand, so that lines and first items of neighbouring panes stay level
   (`docs/architecture/004-interface.md#visual-style`).
+- Every toolbar of actions is a `ToolbarRow` (`packages/rose_ui/lib/src/toolbar_row.dart`), never
+  a row in a horizontal scroll view: the actions it has no room for go into its More menu, so each
+  `ToolbarAction` gives its menu item (icon, name, shortcut, or a submenu for a control that is a
+  menu) (`docs/architecture/004-interface.md#visual-style`).
 - Every tree is a `TreeView` (`packages/rose_ui/lib/src/tree_view.dart`): rows built flat with their
   level; the view gives sticky open nodes, the search field and the keyboard
   (`docs/architecture/004-interface.md#visual-style`).

@@ -35,4 +35,7 @@ class UiLocalizationsPt extends UiLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moreActions => 'Mais';
 }

@@ -18,5 +18,9 @@
         "type": "int"
       }
     }
+  },
+  "moreActions": "More",
+  "@moreActions": {
+    "description": "Tooltip of the button that lists a toolbar's actions it has no room for."
   }
 }
