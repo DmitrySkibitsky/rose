@@ -5,6 +5,7 @@ import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/global_search.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/grid/render_data_grid.dart';
 import 'package:rosebase/state/workspace.dart';
 
@@ -81,6 +82,30 @@ void main() {
       final active = container.read(workspaceProvider).active;
       expect(active, isA<TableTab>());
       expect((active! as TableTab).table, 'people');
+    });
+
+    testDesktop('a form found opens as a form, with its own icon', (
+      tester,
+    ) async {
+      fake.objects = const [
+        SchemaObject('people', .table),
+        SchemaObject('People form', .form),
+      ];
+      final container = await pumpApp(tester);
+      await shiftTwice(tester);
+      await search(tester, 'people form');
+      expect(
+        find.descendant(
+          of: found('People form'),
+          matching: find.byIcon(Icons.dynamic_form_outlined),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(found('People form'));
+      await tester.pumpAndSettle();
+      final active = container.read(workspaceProvider).active;
+      expect(active, isA<FormTab>());
+      expect((active! as FormTab).form, 'People form');
     });
 
     testDesktop('a column found opens its table and goes to it', (
