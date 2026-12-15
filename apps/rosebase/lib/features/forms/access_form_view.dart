@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -417,17 +418,27 @@ class const FormControlView({
           borderRadius: BorderRadius.circular(2),
         ),
         alignment: Alignment.center,
-        child: Text(
-          _withoutAccessKey(c.caption),
-          style: text,
-          maxLines: 1,
-          overflow: TextOverflow.clip,
-        ),
+        // A button with a picture shows it instead of its caption.
+        child: switch (c.picture) {
+          final picture? => _Picture(control: c, picture: picture),
+          null => Text(
+            _withoutAccessKey(c.caption),
+            style: text,
+            maxLines: 1,
+            overflow: TextOverflow.clip,
+          ),
+        },
+      ),
+      .image => Container(
+        decoration: box,
+        child: switch (c.picture) {
+          final picture? => _Picture(control: c, picture: picture),
+          null => null,
+        },
       ),
       .rectangle ||
       .optionGroup ||
       .subform ||
-      .image ||
       .page => Container(decoration: box),
       .tabControl => DecoratedBox(
         decoration: BoxDecoration(
@@ -849,6 +860,42 @@ class const _TabStrip({
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A control's picture, sized as its SizeMode says and placed as its
+/// PictureAlignment says; a button's is never stretched.
+class const _Picture({
+  required final FormControl control,
+  required final Uint8List picture,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final c = control;
+    final button = c.type != .image;
+    return ClipRect(
+      child: Image.memory(
+        picture,
+        gaplessPlayback: true,
+        fit: button
+            ? BoxFit.scaleDown
+            : switch (c.sizeMode) {
+                1 => BoxFit.fill,
+                3 => BoxFit.contain,
+                _ => BoxFit.none,
+              },
+        alignment: button
+            ? Alignment.center
+            : switch (c.pictureAlignment) {
+                0 => Alignment.topLeft,
+                1 => Alignment.topRight,
+                3 => Alignment.bottomLeft,
+                4 => Alignment.bottomRight,
+                _ => Alignment.center,
+              },
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
     );
   }

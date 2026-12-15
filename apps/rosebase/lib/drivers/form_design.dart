@@ -3,6 +3,9 @@
 // (docs/architecture/008-access.md#forms). Lengths are in twips, 1/1440 of
 // an inch; colours are Access' (0x00BBGGRR, negative for a system colour).
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'macro.dart';
 
 /// A data source whose files hold forms and macros.
@@ -224,6 +227,17 @@ final class const FormControl({
 
   /// A line from top right to bottom left.
   final bool lineSlant = false,
+
+  /// The picture of an image or a button, as an image file (BMP, PNG,
+  /// JPEG, GIF); null for none.
+  final Uint8List? picture,
+
+  /// How a picture fills its control: clip (0), stretch (1) or zoom (3).
+  final int sizeMode = 0,
+
+  /// Where a picture sits: top left (0), top right, centre (2), bottom
+  /// left, bottom right.
+  final int pictureAlignment = 2,
   final List<FormControl> children = const [],
   final Map<String, String> events = const {},
 }) {
@@ -265,6 +279,12 @@ final class const FormControl({
     linkMasterFields: json['linkMasterFields'] as String? ?? '',
     optionValue: json['optionValue'] as int? ?? 0,
     lineSlant: json['lineSlant'] as bool? ?? false,
+    picture: switch (json['picture']) {
+      final String data => base64Decode(data),
+      _ => null,
+    },
+    sizeMode: json['sizeMode'] as int? ?? 0,
+    pictureAlignment: json['pictureAlignment'] as int? ?? 2,
     children: [
       for (final c in json['children'] as List<Object?>? ?? const [])
         FormControl.fromJson(c! as Map<String, Object?>),
@@ -308,6 +328,12 @@ final class const FormControl({
     'linkMasterFields': linkMasterFields,
     'optionValue': optionValue,
     'lineSlant': lineSlant,
+    'picture': switch (picture) {
+      final bytes? => base64Encode(bytes),
+      null => null,
+    },
+    'sizeMode': sizeMode,
+    'pictureAlignment': pictureAlignment,
     'children': [for (final c in children) c.toJson()],
     'events': events,
   };

@@ -265,8 +265,23 @@ The tree lists a file's forms under Forms; one opens in a tab of its own (`FormT
   does, with the reason in its tooltip.
 - Every form of SportsAdmin opens in a test with its records, subforms, lists and expressions,
   and draws without an error (`sports_admin_forms_test.dart`).
-- Not yet: images, datasheet view (shown as a continuous form), editing in subforms and
-  continuous forms, and events, which stage 5 runs as macros.
+- Not yet: datasheet view (shown as a continuous form), and editing in subforms and
+  continuous forms. Events run as macros ([Running macros](#running-macros)).
+
+### Pictures
+
+An image or a button keeps its picture in the design (`PictureData`), which the reader turns
+into an image file (`jet_pictures.dart`):
+
+- a device-independent bitmap (a button's, with its mask after the rows, which is dropped) gets
+  a BMP file header;
+- a GIF, JPEG or PNG put into a form is kept as a metafile after 8 bytes of Access' own (the
+  first is 0x0E); its `EMR_STRETCHDIBITS` or `EMR_SETDIBITSTODEVICE` record holds the bitmap it
+  draws, which is used. A metafile of other drawing is not drawn.
+
+An image fits its picture as `SizeMode` says (clip, stretch, zoom) where `PictureAlignment`
+puts it; a button shows its picture instead of its caption. Pictures shared through
+`MSysResources` and linked files are not read.
 
 ### Linked tables
 
