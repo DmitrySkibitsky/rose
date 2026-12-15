@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{폼 자체가 편집을 허용하지 않습니다.} source{폼의 레코드가 이 파일의 한 테이블 행이 아니어서 표시만 합니다.} noKey{폼 테이블의 기본 키가 필드에 없어 변경할 행을 찾을 수 없습니다.} other{폼의 테이블을 여기서 변경할 수 없거나 데이터 원본이 읽기 전용입니다.}}",
   "formVbaNotRun": "이 동작은 VBA 코드({handler})를 실행하지만 여기서는 실행하지 않습니다.",
   "formActionNotRun": "매크로 동작 {action}은(는) 여기서 실행하지 않습니다.",
-  "formMacroFailed": "매크로를 실행하지 못했습니다: {message}"
+  "formMacroFailed": "매크로를 실행하지 못했습니다: {message}",
+  "formNewRecord": "새 레코드",
+  "formNewRecordShown": "새 레코드",
+  "formSaveRecord": "레코드 저장",
+  "formCancelRecord": "새 레코드 취소",
+  "formDeleteRecord": "레코드 삭제",
+  "formDeleteRecordTitle": "{table}에서 이 레코드를 삭제할까요?",
+  "formDeleteRecordWarning": "행이 파일에서 즉시 삭제되며 복원할 수 없습니다."
 }

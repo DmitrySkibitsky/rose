@@ -2241,4 +2241,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String formMacroFailed(String message) {
     return 'マクロを実行できませんでした: $message';
   }
+
+  @override
+  String get formNewRecord => '新しいレコード';
+
+  @override
+  String get formNewRecordShown => '新しいレコード';
+
+  @override
+  String get formSaveRecord => 'レコードを保存';
+
+  @override
+  String get formCancelRecord => '新しいレコードを破棄';
+
+  @override
+  String get formDeleteRecord => 'レコードを削除';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return 'このレコードを $table から削除しますか?';
+  }
+
+  @override
+  String get formDeleteRecordWarning => '行はすぐにファイルから削除され、元に戻せません。';
 }

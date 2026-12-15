@@ -46,12 +46,21 @@ final class const FormRecords({
   /// [readOnly] saying why.
   final FormTable? table,
   final FormReadOnlyReason? readOnly,
+
+  /// Whether records can be added and deleted: the form allows it and its
+  /// table can be written.
+  final bool canAdd = false,
+  final bool canDelete = false,
+
+  /// The values typed into a new record not yet saved, by field name in
+  /// lower case; null when the form is on a saved record.
+  final Map<String, String?>? newRecord,
 }) {
   int get count => rows?.rowCount ?? 0;
 
   /// The current record's values by field name in lower case, as the grid
-  /// writes them; null for a null.
-  Map<String, String?> get values => valuesAt(current);
+  /// writes them; null for a null. A new record's are those typed into it.
+  Map<String, String?> get values => newRecord ?? valuesAt(current);
 
   Map<String, String?> valuesAt(int record) {
     final rows = this.rows;
@@ -72,6 +81,7 @@ final class const FormRecords({
     TableData? rows,
     int? current,
     Object? Function()? error,
+    Map<String, String?>? Function()? newRecord,
   }) => FormRecords(
     rows: rows ?? this.rows,
     current: current ?? this.current,
@@ -79,6 +89,9 @@ final class const FormRecords({
     error: error == null ? this.error : error(),
     table: table,
     readOnly: readOnly,
+    canAdd: canAdd,
+    canDelete: canDelete,
+    newRecord: newRecord == null ? this.newRecord : newRecord(),
   );
 }
 
@@ -148,9 +161,85 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
         loading: false,
         table: table,
         readOnly: reason,
+        canAdd: table != null && design.allowAdditions,
+        canDelete: table != null && design.allowDeletions,
       );
     } on Exception catch (e) {
       if (ref.mounted) state = FormRecords(loading: false, error: e);
+    }
+  }
+
+  /// Goes to a new, empty record, as Access' New Record does: what is typed
+  /// into it is kept until [saveRecord], or moving to another record, adds
+  /// it.
+  Future<void> newRecord() async {
+    if (!state.canAdd) return;
+    if (state.newRecord != null && !await saveRecord()) return;
+    state = state.copyWith(newRecord: () => const {}, error: () => null);
+  }
+
+  /// Leaves the new record without adding it.
+  void cancelNewRecord() {
+    if (state.newRecord != null) {
+      state = state.copyWith(newRecord: () => null, error: () => null);
+    }
+  }
+
+  /// Adds the new record, if one is being typed, and goes to it; false
+  /// when it could not be added, and the form stays on it with the error.
+  Future<bool> saveRecord() async {
+    final values = state.newRecord;
+    final table = state.table;
+    final query = _query;
+    if (values == null) return true;
+    if (table == null || query == null) return false;
+    if (values.isEmpty) {
+      cancelNewRecord();
+      return true;
+    }
+    try {
+      await use(
+        (connection) => insertFormRecord(connection, table.name, values),
+      );
+      final rows = await read(query);
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        rows: rows,
+        current: _rowOf(rows, values) ?? math.max(0, rows.rowCount - 1),
+        newRecord: () => null,
+        error: () => null,
+      );
+      return true;
+    } on FormClosed {
+      return false;
+    } on SqlException catch (e) {
+      if (ref.mounted) state = state.copyWith(error: () => e);
+      return false;
+    }
+  }
+
+  /// Deletes the current record from its table.
+  Future<void> deleteRecord() async {
+    final table = state.table;
+    final query = _query;
+    if (!state.canDelete || table == null || query == null) return;
+    if (state.newRecord != null) return cancelNewRecord();
+    final record = state.values;
+    try {
+      await use((connection) => deleteFormRecord(connection, table, record));
+      final rows = await read(query);
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        rows: rows,
+        current: rows.rowCount == 0
+            ? 0
+            : state.current.clamp(0, rows.rowCount - 1),
+        error: () => null,
+      );
+    } on FormClosed {
+      return;
+    } on SqlException catch (e) {
+      if (ref.mounted) state = state.copyWith(error: () => e);
     }
   }
 
@@ -160,6 +249,18 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
     final table = state.table;
     final query = _query;
     if (table == null || query == null || !state.canEdit(field)) return;
+    // The new record: the one being typed, or the empty one after the last
+    // that a continuous form shows, which typing starts.
+    final typed = state.newRecord;
+    if ((typed != null && (record == null || record >= state.count)) ||
+        (record != null && record >= state.count && state.canAdd)) {
+      state = state.copyWith(
+        newRecord: () => {...?typed, field.toLowerCase(): value},
+        error: () => null,
+      );
+      return;
+    }
+    if (!await saveRecord()) return;
     final at = record ?? state.current;
     if (record != null && record != state.current) _go(record);
     try {
@@ -256,6 +357,15 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
   void last() => _go(state.count - 1);
 
   void _go(int index) {
+    if (state.newRecord != null) {
+      // Access saves a new record when it is left.
+      unawaited(
+        saveRecord().then((saved) {
+          if (saved && ref.mounted) _go(index);
+        }),
+      );
+      return;
+    }
     if (state.count == 0) return;
     state = state.copyWith(current: index.clamp(0, state.count - 1));
   }
@@ -642,13 +752,7 @@ Future<bool> writeFormValue(
   if (record[field.toLowerCase()] == value) return false;
   final dialect = connection.dialect;
   String literal(String? v) => v == null ? 'NULL' : dialect.quoteLiteral(v);
-  final where = [
-    for (final k in table.key)
-      switch (record[k.toLowerCase()]) {
-        null => '${dialect.quoteIdentifier(k)} IS NULL',
-        final v => '${dialect.quoteIdentifier(k)} = ${literal(v)}',
-      },
-  ].join(' AND ');
+  final where = _keyCondition(connection, table, record);
   await queryAll(
     connection,
     'UPDATE ${dialect.quoteIdentifier(table.name)} '
@@ -656,4 +760,67 @@ Future<bool> writeFormValue(
     'WHERE $where',
   );
   return true;
+}
+
+/// The row of [rows] that has every one of [values], by field name in lower
+/// case: the record just added.
+int? _rowOf(TableData rows, Map<String, String?> values) {
+  final columns = {
+    for (final (i, c) in rows.columns.indexed) c.name.toLowerCase(): i,
+  };
+  for (var r = rows.rowCount - 1; r >= 0; r--) {
+    final matches = values.entries.every((e) {
+      final c = columns[e.key];
+      if (c == null) return true;
+      final value = rows.isNull(r, c) ? null : rows.format(r, c);
+      return value == e.value;
+    });
+    if (matches) return r;
+  }
+  return null;
+}
+
+/// Adds a row with [values] (by field name, text as typed, null for Null)
+/// to [table]; the fields not given take their defaults.
+Future<void> insertFormRecord(
+  DatabaseConnection connection,
+  String table,
+  Map<String, String?> values,
+) {
+  final dialect = connection.dialect;
+  final fields = values.keys.map(dialect.quoteIdentifier).join(', ');
+  final literals = values.values
+      .map((v) => v == null ? 'NULL' : dialect.quoteLiteral(v))
+      .join(', ');
+  return queryAll(
+    connection,
+    'INSERT INTO ${dialect.quoteIdentifier(table)} ($fields) '
+    'VALUES ($literals)',
+  );
+}
+
+/// Deletes the row of [table] whose key [record] has.
+Future<void> deleteFormRecord(
+  DatabaseConnection connection,
+  FormTable table,
+  Map<String, String?> record,
+) => queryAll(
+  connection,
+  'DELETE FROM ${connection.dialect.quoteIdentifier(table.name)} '
+  'WHERE ${_keyCondition(connection, table, record)}',
+);
+
+String _keyCondition(
+  DatabaseConnection connection,
+  FormTable table,
+  Map<String, String?> record,
+) {
+  final dialect = connection.dialect;
+  return [
+    for (final k in table.key)
+      switch (record[k.toLowerCase()]) {
+        null => '${dialect.quoteIdentifier(k)} IS NULL',
+        final v => '${dialect.quoteIdentifier(k)} = ${dialect.quoteLiteral(v)}',
+      },
+  ].join(' AND ');
 }

@@ -2330,4 +2330,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String formMacroFailed(String message) {
     return 'Das Makro konnte nicht ausgeführt werden: $message';
   }
+
+  @override
+  String get formNewRecord => 'Neuer Datensatz';
+
+  @override
+  String get formNewRecordShown => 'Neuer Datensatz';
+
+  @override
+  String get formSaveRecord => 'Datensatz speichern';
+
+  @override
+  String get formCancelRecord => 'Neuen Datensatz verwerfen';
+
+  @override
+  String get formDeleteRecord => 'Datensatz löschen';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return 'Diesen Datensatz aus $table löschen?';
+  }
+
+  @override
+  String get formDeleteRecordWarning =>
+      'Die Zeile wird sofort aus der Datei gelöscht und kann nicht wiederhergestellt werden.';
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -95,7 +96,10 @@ class _AccessFormViewState()
               onEdit: notifier.setValue,
               onRecordEdit: (record, field, value) =>
                   notifier.setValue(field, value, record: record),
-              onSelect: notifier.goTo,
+              onSelect: (record) {
+                // The new record's row is not a record to go to.
+                if (record < records.count) notifier.goTo(record);
+              },
               controlBuilder: (control, section, values, onEdit) =>
                   _hostControl(
                     tab: tab,
@@ -109,9 +113,14 @@ class _AccessFormViewState()
               records: value.view == .single || records.rows == null
                   ? null
                   : FormRecordList(
-                      count: records.count,
-                      valuesAt: records.valuesAt,
-                      current: records.current,
+                      // A form that takes new records ends in an empty one.
+                      count: records.count + (records.canAdd ? 1 : 0),
+                      valuesAt: (r) => r < records.count
+                          ? records.valuesAt(r)
+                          : records.newRecord ?? const {},
+                      current: records.newRecord != null
+                          ? records.count
+                          : records.current,
                     ),
             ),
           ),
@@ -952,7 +961,8 @@ class const _NavigationBar({
     final l = context.l10n;
     final notifier = ref.read(formRecordsProvider(tabId).notifier);
     final count = records.count;
-    final at = records.current;
+    final adding = records.newRecord != null;
+    final at = adding ? count : records.current;
     Widget button(String tooltip, IconData icon, VoidCallback? onPressed) =>
         IconButton(
           tooltip: tooltip,
@@ -979,6 +989,8 @@ class const _NavigationBar({
             child: Text(
               records.loading
                   ? '…'
+                  : adding
+                  ? l.formNewRecordShown
                   : l.formRecordOf(count == 0 ? 0 : at + 1, count),
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -993,6 +1005,29 @@ class const _NavigationBar({
             Icons.last_page,
             at + 1 < count ? notifier.last : null,
           ),
+          if (records.canAdd) ...[
+            button(
+              l.formNewRecord,
+              Icons.add,
+              adding && records.newRecord!.isEmpty
+                  ? null
+                  : () => unawaited(notifier.newRecord()),
+            ),
+            if (adding) ...[
+              button(
+                l.formSaveRecord,
+                Icons.check,
+                () => unawaited(notifier.saveRecord()),
+              ),
+              button(l.formCancelRecord, Icons.close, notifier.cancelNewRecord),
+            ],
+          ],
+          if (records.canDelete && !adding && count > 0)
+            button(
+              l.formDeleteRecord,
+              Icons.delete_outline,
+              () => _confirmDelete(context, notifier, records.table!.name),
+            ),
           if (records.readOnly case final reason?)
             Tooltip(
               message: l.formReadOnly(reason.name),
@@ -1009,6 +1044,26 @@ class const _NavigationBar({
       ),
     );
   }
+}
+
+Future<void> _confirmDelete(
+  BuildContext context,
+  FormRecordsNotifier notifier,
+  String table,
+) {
+  final l = context.l10n;
+  return showDialog<void>(
+    context: context,
+    builder: (context) => ConfirmDialog(
+      title: l.formDeleteRecordTitle(table),
+      warning: l.formDeleteRecordWarning,
+      confirmLabel: l.formDeleteRecord,
+      onConfirm: () async {
+        Navigator.of(context).pop();
+        await notifier.deleteRecord();
+      },
+    ),
+  );
 }
 
 /// A bound text box the user types into: the value is written when Enter

@@ -2328,4 +2328,28 @@ class AppLocalizationsPl extends AppLocalizations {
   String formMacroFailed(String message) {
     return 'Nie udało się uruchomić makra: $message';
   }
+
+  @override
+  String get formNewRecord => 'Nowy rekord';
+
+  @override
+  String get formNewRecordShown => 'Nowy rekord';
+
+  @override
+  String get formSaveRecord => 'Zapisz rekord';
+
+  @override
+  String get formCancelRecord => 'Odrzuć nowy rekord';
+
+  @override
+  String get formDeleteRecord => 'Usuń rekord';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return 'Usunąć ten rekord z $table?';
+  }
+
+  @override
+  String get formDeleteRecordWarning =>
+      'Wiersz zostanie od razu usunięty z pliku i nie da się go przywrócić.';
 }

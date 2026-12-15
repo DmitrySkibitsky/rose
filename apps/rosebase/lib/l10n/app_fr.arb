@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{Le formulaire lui-même n'autorise pas les modifications.} source{Les enregistrements du formulaire ne sont pas les lignes d'une table de ce fichier : ils sont seulement affichés.} noKey{La clé primaire de la table du formulaire n'est pas parmi ses champs : ses lignes ne peuvent pas être retrouvées pour les modifier.} other{La table du formulaire ne peut pas être modifiée ici, ou la source de données est en lecture seule.}}",
   "formVbaNotRun": "Ceci exécute du code VBA ({handler}), qui n'est pas exécuté ici.",
   "formActionNotRun": "L'action de macro {action} n'est pas exécutée ici.",
-  "formMacroFailed": "La macro n'a pas pu s'exécuter : {message}"
+  "formMacroFailed": "La macro n'a pas pu s'exécuter : {message}",
+  "formNewRecord": "Nouvel enregistrement",
+  "formNewRecordShown": "Nouvel enregistrement",
+  "formSaveRecord": "Enregistrer",
+  "formCancelRecord": "Abandonner le nouvel enregistrement",
+  "formDeleteRecord": "Supprimer l'enregistrement",
+  "formDeleteRecordTitle": "Supprimer cet enregistrement de {table} ?",
+  "formDeleteRecordWarning": "La ligne est supprimée du fichier immédiatement et ne peut pas être restaurée."
 }

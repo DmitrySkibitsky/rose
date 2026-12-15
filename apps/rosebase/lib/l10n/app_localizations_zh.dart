@@ -2211,4 +2211,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String formMacroFailed(String message) {
     return '无法运行宏：$message';
   }
+
+  @override
+  String get formNewRecord => '新记录';
+
+  @override
+  String get formNewRecordShown => '新记录';
+
+  @override
+  String get formSaveRecord => '保存记录';
+
+  @override
+  String get formCancelRecord => '放弃新记录';
+
+  @override
+  String get formDeleteRecord => '删除记录';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return '从 $table 删除此记录？';
+  }
+
+  @override
+  String get formDeleteRecordWarning => '该行会立即从文件中删除，且无法恢复。';
 }

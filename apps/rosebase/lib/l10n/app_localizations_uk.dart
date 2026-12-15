@@ -2334,4 +2334,28 @@ class AppLocalizationsUk extends AppLocalizations {
   String formMacroFailed(String message) {
     return 'Макрос не вдалося виконати: $message';
   }
+
+  @override
+  String get formNewRecord => 'Новий запис';
+
+  @override
+  String get formNewRecordShown => 'Новий запис';
+
+  @override
+  String get formSaveRecord => 'Зберегти запис';
+
+  @override
+  String get formCancelRecord => 'Скасувати новий запис';
+
+  @override
+  String get formDeleteRecord => 'Видалити запис';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return 'Видалити цей запис із $table?';
+  }
+
+  @override
+  String get formDeleteRecordWarning =>
+      'Рядок одразу видаляється з файлу, і його не можна відновити.';
 }

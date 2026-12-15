@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{La maschera stessa non consente modifiche.} source{I record della maschera non sono righe di una tabella di questo file, quindi vengono solo mostrati.} noKey{La chiave primaria della tabella della maschera non è tra i suoi campi, quindi le righe non si possono trovare per modificarle.} other{La tabella della maschera non si può modificare qui, oppure l'origine dati è di sola lettura.}}",
   "formVbaNotRun": "Questo esegue codice VBA ({handler}), che qui non viene eseguito.",
   "formActionNotRun": "L'azione macro {action} qui non viene eseguita.",
-  "formMacroFailed": "Impossibile eseguire la macro: {message}"
+  "formMacroFailed": "Impossibile eseguire la macro: {message}",
+  "formNewRecord": "Nuovo record",
+  "formNewRecordShown": "Nuovo record",
+  "formSaveRecord": "Salva record",
+  "formCancelRecord": "Annulla il nuovo record",
+  "formDeleteRecord": "Elimina record",
+  "formDeleteRecordTitle": "Eliminare questo record da {table}?",
+  "formDeleteRecordWarning": "La riga viene eliminata subito dal file e non può essere ripristinata."
 }
