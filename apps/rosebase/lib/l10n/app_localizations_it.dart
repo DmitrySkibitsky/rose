@@ -2302,4 +2302,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Record $current di $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'La maschera stessa non consente modifiche.',
+      'source': 'I record della maschera non sono righe di una tabella di questo file, quindi vengono solo mostrati.',
+      'noKey': 'La chiave primaria della tabella della maschera non è tra i suoi campi, quindi le righe non si possono trovare per modificarle.',
+      'other': 'La tabella della maschera non si può modificare qui, oppure l\'origine dati è di sola lettura.',
+    });
+    return '$_temp0';
+  }
 }

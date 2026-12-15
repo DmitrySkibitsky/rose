@@ -2305,4 +2305,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Datensatz $current von $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'Das Formular selbst erlaubt keine Bearbeitung.',
+      'source': 'Die Datensätze des Formulars sind keine Zeilen einer Tabelle dieser Datei und werden daher nur angezeigt.',
+      'noKey': 'Der Primärschlüssel der Tabelle des Formulars ist nicht unter seinen Feldern, daher lassen sich Zeilen nicht zum Ändern finden.',
+      'other': 'Die Tabelle des Formulars kann hier nicht geändert werden, oder die Datenquelle ist schreibgeschützt.',
+    });
+    return '$_temp0';
+  }
 }

@@ -2308,4 +2308,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Запись $current из $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'Сама форма запрещает правку.',
+      'source': 'Записи формы — не строки одной таблицы этого файла, поэтому они только показываются.',
+      'noKey': 'Первичного ключа таблицы формы нет среди её полей, поэтому строки нельзя найти для правки.',
+      'other':
+          'Таблицу формы здесь нельзя менять, или источник только для чтения.',
+    });
+    return '$_temp0';
+  }
 }

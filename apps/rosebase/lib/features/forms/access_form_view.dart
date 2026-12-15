@@ -33,6 +33,8 @@ class const AccessFormView({super.key, required final FormTab tab})
             child: FormCanvas(
               design: value,
               values: records.values,
+              canEdit: value.view == .single ? records.canEdit : null,
+              onEdit: ref.read(formRecordsProvider(tab.id).notifier).setValue,
               records: value.view == .single || records.rows == null
                   ? null
                   : [
@@ -69,6 +71,12 @@ class const FormCanvas({
   required final FormDesign design,
   final Map<String, String?> values = const {},
   final List<Map<String, String?>>? records,
+
+  /// Whether a field can be changed; null for a form that only shows.
+  final bool Function(String field)? canEdit,
+
+  /// Writes a field's new value, text as typed or null for Null.
+  final void Function(String field, String? value)? onEdit,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -100,7 +108,13 @@ class const FormCanvas({
                       for (final record in records!)
                         _Section(section: s, width: width, values: record)
                     else
-                      _Section(section: s, width: width, values: values),
+                      _Section(
+                        section: s,
+                        width: width,
+                        values: values,
+                        canEdit: canEdit,
+                        onEdit: onEdit,
+                      ),
                 ],
               ),
             ),
@@ -115,6 +129,8 @@ class const _Section({
   required final FormSection section,
   required final double width,
   required final Map<String, String?> values,
+  final bool Function(String field)? canEdit,
+  final void Function(String field, String? value)? onEdit,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -155,6 +171,14 @@ class const _Section({
                   final field? => values[field.toLowerCase()],
                   null => null,
                 },
+                onEdit: switch (c.field) {
+                  final field?
+                      when c.enabled &&
+                          !c.locked &&
+                          (canEdit?.call(field) ?? false) =>
+                    (value) => onEdit?.call(field, value),
+                  _ => null,
+                },
               ),
             ),
         ],
@@ -168,6 +192,10 @@ class const FormControlView({
   super.key,
   required final FormControl control,
   final String? value,
+
+  /// Takes a new value of the field it is bound to; null when it cannot be
+  /// changed.
+  final ValueChanged<String?>? onEdit,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -198,6 +226,12 @@ class const FormControlView({
           textAlign: _textAlign(c.textAlign),
           overflow: TextOverflow.clip,
         ),
+      ),
+      .textBox when onEdit != null => Container(
+        decoration: box,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        alignment: Alignment.centerLeft,
+        child: _FieldEditor(value: value, style: text, onEdit: onEdit!),
       ),
       .textBox || .listBox => Container(
         decoration: box,
@@ -232,16 +266,31 @@ class const FormControlView({
       ),
       .checkBox || .optionButton => Align(
         alignment: Alignment.centerLeft,
-        child: Icon(
-          switch ((c.type, _isOn(value))) {
-            (.checkBox, true) => Icons.check_box_outlined,
-            (.checkBox, false) => Icons.check_box_outline_blank,
-            (_, true) => Icons.radio_button_checked,
-            (_, false) => Icons.radio_button_unchecked,
-          },
-          size: math.min(16, twips(c.height)),
-          color: text.color,
-        ),
+        child: switch (onEdit) {
+          final onEdit? when c.type == .checkBox => Semantics(
+            checked: _isOn(value),
+            child: InkWell(
+              onTap: () => onEdit(_isOn(value) ? '0' : '1'),
+              child: Icon(
+                _isOn(value)
+                    ? Icons.check_box_outlined
+                    : Icons.check_box_outline_blank,
+                size: math.min(16, twips(c.height)),
+                color: text.color,
+              ),
+            ),
+          ),
+          _ => Icon(
+            switch ((c.type, _isOn(value))) {
+              (.checkBox, true) => Icons.check_box_outlined,
+              (.checkBox, false) => Icons.check_box_outline_blank,
+              (_, true) => Icons.radio_button_checked,
+              (_, false) => Icons.radio_button_unchecked,
+            },
+            size: math.min(16, twips(c.height)),
+            color: text.color,
+          ),
+        },
       ),
       .commandButton || .toggleButton => Container(
         decoration: BoxDecoration(
@@ -336,10 +385,84 @@ class const _NavigationBar({
             Icons.last_page,
             at + 1 < count ? notifier.last : null,
           ),
+          if (records.readOnly case final reason?)
+            Tooltip(
+              message: l.formReadOnly(reason.name),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+/// A bound text box the user types into: the value is written when Enter
+/// is pressed or the keyboard leaves it, as Access saves a field.
+class const _FieldEditor({
+  required final String? value,
+  required final TextStyle style,
+  required final ValueChanged<String?> onEdit,
+}) extends StatefulWidget {
+  @override
+  State<_FieldEditor> createState() => _FieldEditorState();
+}
+
+class _FieldEditorState() extends State<_FieldEditor> {
+  late final _controller = TextEditingController(text: widget.value ?? '');
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!_focus.hasFocus) _commit();
+    });
+  }
+
+  @override
+  void didUpdateWidget(_FieldEditor old) {
+    super.didUpdateWidget(old);
+    // Another record, or the value as written: not while typing.
+    if (widget.value != old.value) {
+      _sent = null;
+      if (!_focus.hasFocus) _controller.text = widget.value ?? '';
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// The value last sent, until the field shows it: Enter and then the
+  /// keyboard leaving send it once.
+  String? _sent;
+
+  void _commit() {
+    final text = _controller.text;
+    final value = text.isEmpty ? null : text;
+    if (value == widget.value || value == _sent) return;
+    _sent = value;
+    widget.onEdit(value);
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _controller,
+    focusNode: _focus,
+    style: widget.style,
+    decoration: const InputDecoration.collapsed(hintText: ''),
+    onSubmitted: (_) => _commit(),
+  );
 }
 
 class const _TabStrip({

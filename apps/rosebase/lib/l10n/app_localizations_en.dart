@@ -2285,4 +2285,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Record $current of $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'The form itself does not allow edits.',
+      'source': 'The form\'s records are not rows of one table of this file, so they are only shown.',
+      'noKey': 'The form\'s table has no primary key among its fields, so its rows cannot be found to change them.',
+      'other': 'The form\'s table cannot be changed here, or the data source is read-only.',
+    });
+    return '$_temp0';
+  }
 }

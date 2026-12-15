@@ -630,5 +630,6 @@
   "formPreviousRecord": "Poprzedni rekord",
   "formNextRecord": "Następny rekord",
   "formLastRecord": "Ostatni rekord",
-  "formRecordOf": "Rekord {current} z {count}"
+  "formRecordOf": "Rekord {current} z {count}",
+  "formReadOnly": "{reason, select, form{Sam formularz nie pozwala na edycję.} source{Rekordy formularza nie są wierszami jednej tabeli tego pliku, więc są tylko wyświetlane.} noKey{Klucza głównego tabeli formularza nie ma wśród jego pól, więc wierszy nie da się odnaleźć, by je zmienić.} other{Tabeli formularza nie można tu zmieniać albo źródło danych jest tylko do odczytu.}}"
 }

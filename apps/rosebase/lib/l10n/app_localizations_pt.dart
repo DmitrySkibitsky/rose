@@ -2294,4 +2294,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Registo $current de $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'O próprio formulário não permite edições.',
+      'source': 'Os registos do formulário não são linhas de uma tabela deste ficheiro, por isso só são mostrados.',
+      'noKey': 'A chave primária da tabela do formulário não está entre os seus campos, por isso as linhas não podem ser encontradas para as alterar.',
+      'other': 'A tabela do formulário não pode ser alterada aqui, ou a origem de dados é só de leitura.',
+    });
+    return '$_temp0';
+  }
 }
