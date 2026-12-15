@@ -112,7 +112,7 @@ Future<DatabaseConnection> _open(
     case .sqlite:
       return SqliteConnection.open(profile.path!, readOnly: profile.readOnly);
     case .access:
-      return AccessConnection.open(profile.path!);
+      return AccessConnection.open(profile.path!, readOnly: profile.readOnly);
     case .postgres:
       return PostgresConnection.open(
         PgTarget(

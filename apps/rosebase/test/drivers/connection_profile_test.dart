@@ -88,11 +88,4 @@ void main() {
       ProfileId('access:/data/old.mdb'),
     );
   });
-
-  test('a driver that cannot write makes its sources read-only', () {
-    final access = ConnectionProfile.file('/data/old.mdb');
-    expect(access.readOnly, isFalse);
-    expect(access.isReadOnly, isTrue);
-    expect(ConnectionProfile.file('/data/shop.sqlite').isReadOnly, isFalse);
-  });
 }

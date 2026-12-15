@@ -98,6 +98,14 @@ void main() {
       );
     });
 
+    test('an UPDATE assigns its columns without their table', () {
+      expect(
+        t('UPDATE [My T] SET [My T].[A] = "x" & B, C = C + 1 WHERE D = 2'),
+        'UPDATE "My T" SET "A" = acc_op_concat(\'x\', B), '
+        'C = acc_op_add(C, 1) WHERE (D = 2)',
+      );
+    });
+
     test('an alias is quoted, a keyword such as join too', () {
       expect(
         t('SELECT a AS join, b AS [My B] FROM t AS x'),

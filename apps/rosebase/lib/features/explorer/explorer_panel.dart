@@ -571,11 +571,15 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     table,
     (kind: .column, name: column),
     [
-      _newSubmenu(locked: _readOnly(profile)),
+      _newSubmenu(locked: _structureLocked(profile)),
       _choice(_ItemAction.modifyColumn),
-      _choice(_ItemAction.rename, locked: _readOnly(profile)),
+      _choice(_ItemAction.rename, locked: _structureLocked(profile)),
       _copySubmenu(const [_CopyAction.name, _CopyAction.qualifiedName]),
-      _choice(_ItemAction.drop, startsGroup: true, locked: _readOnly(profile)),
+      _choice(
+        _ItemAction.drop,
+        startsGroup: true,
+        locked: _structureLocked(profile),
+      ),
     ],
   );
 
@@ -700,6 +704,9 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
 
   bool _readOnly(ConnectionProfile profile) =>
       ref.read(profileReadOnlyProvider(profile.id));
+
+  bool _structureLocked(ConnectionProfile profile) =>
+      ref.read(profileStructureLockedProvider(profile.id));
 
   Choice<_CopyAction> _copySubmenu(
     List<_CopyAction> actions, {
@@ -891,11 +898,9 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             shown: visible!.length,
             choices: choices,
           );
-    final lock = profile.isReadOnly
+    final lock = profile.readOnly
         ? Tooltip(
-            message: profile.driver.writes
-                ? context.l10n.readOnlySourceTooltip
-                : context.l10n.readOnlyDriverTooltip(profile.driver.label),
+            message: context.l10n.readOnlySourceTooltip,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: _menuIcon(Icons.lock_outline),
@@ -1287,8 +1292,8 @@ enum _ProfileAction() implements _ProfileMenuAction {
   /// Whether the menu of [profile] lists it.
   bool shownFor(ConnectionProfile profile) => switch (this) {
     edit => profile.driver.isServer,
-    makeReadOnly => profile.driver.writes && !profile.readOnly,
-    allowChanges => profile.driver.writes && profile.readOnly,
+    makeReadOnly => !profile.readOnly,
+    allowChanges => profile.readOnly,
     console || refresh || rename || remove => true,
   };
 }

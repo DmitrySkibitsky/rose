@@ -96,6 +96,12 @@ class JetDatabase._(
   /// moved its counters.
   void forget(String name) => _tables.remove(name.toLowerCase());
 
+  /// Reads the file afresh: another connection or program changed it.
+  void forgetAll() {
+    file.forgetPages();
+    _tables.clear();
+  }
+
   void close() => file.close();
 }
 

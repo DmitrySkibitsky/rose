@@ -2133,11 +2133,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schreibgeschützt: Die Datenbank lehnt Änderungen ab';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Schreibgeschützt: $driver-Dateien werden vorerst nur gelesen, nicht geändert';
-  }
-
-  @override
   String get readOnlyDetail => 'schreibgeschützt';
 
   @override
@@ -2264,5 +2259,29 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Erledigt: $done von $total. Hier stehen die verbleibenden Anweisungen.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Ein Index dieser Tabelle sortiert Text in der Reihenfolge einer anderen Sprache, die hier nicht geschrieben wird.',
+      'indexType': 'Ein Index dieser Tabelle umfasst eine Spalte, deren Schlüssel hier nicht geschrieben werden.',
+      'descendingDecimal': 'Eine Decimal-Spalte dieser Tabelle steht in einem absteigenden Index, der hier nicht geschrieben wird.',
+      'longKey': 'Ein Indexschlüssel dieser Tabelle ist zu lang, um hier geschrieben zu werden.',
+      'textWeights': 'Text in einem Index dieser Tabelle kann hier nicht so geschrieben werden, wie Access ihn sortieren würde.',
+      'relationships': 'Eine von Access erzwungene Beziehung betrifft diese Tabelle; ihre Prüfungen laufen hier nicht, daher wird sie nicht geändert.',
+      'calculatedColumns': 'Diese Tabelle hat berechnete Spalten, die hier nicht geschrieben werden.',
+      'complexColumns': 'Diese Tabelle hat Anlage-, mehrwertige oder Verlaufsspalten, die hier nicht geschrieben werden.',
+      'oldFormat': 'Access-97-Dateien werden hier nicht geändert.',
+      'encrypted': 'Verschlüsselte Access-Dateien werden hier nicht geändert.',
+      'openInAccess': 'Access hat diese Datei geöffnet; schließen Sie sie dort, um sie hier zu ändern.',
+      'other': 'Access-97-Dateien werden hier nicht geändert.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'Tabellendefinitionen von $driver-Dateien werden hier nicht geändert: Die Änderungen lassen sich vorbereiten und in einer Konsole öffnen.';
   }
 }

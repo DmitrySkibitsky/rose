@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../schema.dart';
 import 'jet_file.dart';
 import 'jet_format.dart';
 import 'jet_index_codes.g.dart';
@@ -12,43 +13,10 @@ import 'jet_table.dart';
 
 /// An index key cannot be written as Access would write it: the table
 /// stays read-only, or the change is refused, with [reason].
-final class const JetUnsupported(final JetUnsupportedReason reason)
+final class const JetUnsupported(final TableWriteBlock reason)
     implements Exception {
   @override
   String toString() => 'JetUnsupported(${reason.name})';
-}
-
-/// Why rows of a table, or a change to them, cannot be written.
-enum JetUnsupportedReason() {
-  /// An index over text sorted in an order other than General.
-  sortOrder,
-
-  /// An index over a type whose keys are not known (OLE, binary over 255
-  /// bytes and such).
-  indexType,
-
-  /// A Decimal in a descending index of an ACCDB file, whose encoding
-  /// sources disagree on.
-  descendingDecimal,
-
-  /// A key over 510 bytes, which Access shortens with a checksum whose
-  /// exact form is not known.
-  longKey,
-
-  /// Text whose key would depend on how Access weighs letters such as ß
-  /// and Æ before accented or unprintable characters.
-  textWeights,
-
-  /// A relationship Access enforces involves the table: its checks and
-  /// cascades are not run.
-  relationships,
-
-  /// A calculated column, whose value Access computes.
-  calculatedColumns,
-
-  /// Attachments, multi-valued or version-history columns, whose values
-  /// live in hidden tables.
-  complexColumns,
 }
 
 /// An entry of an index page: the key and the row it points to; a node's
@@ -188,10 +156,7 @@ Uint8List jetIndexKey(
 
 /// Whether every column of [index] can be encoded in a file of [version];
 /// the reason when one cannot.
-JetUnsupportedReason? jetIndexSupport(
-  JetPhysicalIndex index,
-  JetVersion version,
-) {
+TableWriteBlock? jetIndexSupport(JetPhysicalIndex index, JetVersion version) {
   for (final c in index.columns) {
     final column = c.column;
     switch (column.type) {

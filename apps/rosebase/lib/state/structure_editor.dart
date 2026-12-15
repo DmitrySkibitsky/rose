@@ -426,7 +426,7 @@ class StructureEditorNotifier(final String tabId)
     if (state.applying) return;
     final tab = _tab;
     // The database would refuse it too; the view says why it is off.
-    if (ref.read(profileReadOnlyProvider(tab.profile.id))) return;
+    if (ref.read(profileStructureLockedProvider(tab.profile.id))) return;
     state = state.copyWith(applying: true, applyError: () => null);
     final query = ref.read(queryTabProvider(tabId).notifier);
     if (!ref.read(queryTabProvider(tabId)).connected) {

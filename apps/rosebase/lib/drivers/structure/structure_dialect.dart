@@ -92,6 +92,10 @@ abstract class const StructureDialect() {
 
   Set<StructureFeature> get features;
 
+  /// The driver changes table definitions; one that does not keeps them
+  /// read-only even where it writes rows.
+  bool get altersTables => true;
+
   /// Types offered for a column, most used first; any other may be typed.
   List<String> get dataTypes;
 

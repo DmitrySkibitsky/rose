@@ -5,10 +5,12 @@ import 'dart:isolate';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../database_connection.dart';
+import '../schema.dart';
 import '../sqlite/sqlite_worker.dart';
 import '../worker/worker_protocol.dart';
 import 'access_functions.dart';
 import 'access_sql.dart';
+import 'access_writes.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
 import 'jet_queries.dart';
@@ -23,12 +25,13 @@ const accessCatalogSchema = 'jet';
 const _rowsPerStep = 2000;
 
 /// Entry point of the isolate that owns one Access file and the in-memory
-/// SQLite database its queries run in.
-void accessWorkerMain((SendPort, String) message) {
-  final (replies, path) = message;
+/// SQLite database its queries run in; the file is written unless the data
+/// source is read-only or the file cannot be.
+void accessWorkerMain((SendPort, (String, bool)) message) {
+  final (replies, (path, readOnly)) = message;
   final JetDatabase jet;
   try {
-    jet = JetDatabase.open(path);
+    jet = JetDatabase.open(path, writable: !readOnly);
   } on JetFormatException catch (e) {
     replies.send(OpenFailedReply(SqlException(e.message)));
     return;
@@ -38,7 +41,13 @@ void accessWorkerMain((SendPort, String) message) {
   }
   final db = sqlite3.openInMemory();
   registerAccessFunctions(db);
-  final copy = _Copy(jet, db);
+  final fileBlock = readOnly ? null : accessFileWriteBlock(path, jet);
+  final copy = _Copy(
+    jet,
+    db,
+    path: readOnly || fileBlock != null ? null : path,
+    fileBlock: fileBlock,
+  );
   try {
     copy.writeCatalog();
   } on JetFormatException catch (e) {
@@ -56,6 +65,7 @@ void accessWorkerMain((SendPort, String) message) {
     replies,
     prepare: copy.readTablesOf,
     translate: translateAccessSql,
+    guardWrite: copy.guard,
   );
   commands.listen((command) {
     switch (command as WorkerCommand) {
@@ -78,7 +88,64 @@ void accessWorkerMain((SendPort, String) message) {
 /// The file's tables and queries as SQLite sees them: a table is copied,
 /// a query that selects becomes a view, when a statement first names it,
 /// and stays for the connection's life.
-class _Copy(final JetDatabase jet, final Database db) {
+class _Copy(
+  final JetDatabase jet,
+  final Database db, {
+
+  /// The file's path when its rows are written; null for a read-only copy.
+  final String? path,
+
+  /// Why the whole file cannot be written, which every table then tells.
+  final TableWriteBlock? fileBlock,
+}) {
+  late final writes = switch (path) {
+    final path? => AccessWrites(
+      path,
+      jet,
+      db,
+      reload: _reload,
+      changedElsewhere: _changedElsewhere,
+      written: _noteFile,
+    ),
+    null => null,
+  };
+
+  /// The file as this connection last read or wrote it: when it differs,
+  /// another connection or program wrote it, and the copy is stale.
+  late var _stamp = _stampOf();
+
+  ({DateTime modified, int size})? _stampOf() {
+    final file = jet.file.path;
+    try {
+      final stat = File(file).statSync();
+      return (modified: stat.modified, size: stat.size);
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  bool _changedElsewhere() => _stampOf() != _stamp;
+
+  void _noteFile() => _stamp = _stampOf();
+
+  /// Drops every copied table and view and forgets the pages read, so that
+  /// the next statements read the file as it is now.
+  void _refresh() {
+    for (final row in db.select(
+      "SELECT type, name FROM main.sqlite_master WHERE type IN ('view', 'table') "
+      "ORDER BY type = 'table'",
+    )) {
+      db.execute(
+        'DROP ${row['type'] == 'view' ? 'VIEW' : 'TABLE'} IF EXISTS '
+        'main.${_quote(row['name'] as String)}',
+      );
+    }
+    _ready.clear();
+    writes?.forgetAll();
+    jet.forgetAll();
+    _noteFile();
+  }
+
   /// Tables and views made, by lower-case name.
   final _ready = <String>{};
 
@@ -97,7 +164,7 @@ class _Copy(final JetDatabase jet, final Database db) {
     db.execute("ATTACH DATABASE ':memory:' AS $accessCatalogSchema");
     db.execute('''
       CREATE TABLE $accessCatalogSchema.tables (
-        name TEXT NOT NULL COLLATE NOCASE);
+        name TEXT NOT NULL COLLATE NOCASE, write_block TEXT);
       CREATE TABLE $accessCatalogSchema.columns (
         table_name TEXT NOT NULL COLLATE NOCASE, position INTEGER NOT NULL,
         name TEXT NOT NULL COLLATE NOCASE, type TEXT NOT NULL,
@@ -111,7 +178,7 @@ class _Copy(final JetDatabase jet, final Database db) {
         sql TEXT NOT NULL);
     ''');
     final table = db.prepare(
-      'INSERT INTO $accessCatalogSchema.tables VALUES (?)',
+      'INSERT INTO $accessCatalogSchema.tables VALUES (?, ?)',
     );
     final column = db.prepare(
       'INSERT INTO $accessCatalogSchema.columns VALUES (?, ?, ?, ?, ?, ?)',
@@ -126,7 +193,12 @@ class _Copy(final JetDatabase jet, final Database db) {
     try {
       for (final name in _tables) {
         final definition = jet.table(name)!;
-        table.execute([name]);
+        table.execute([
+          name,
+          path == null && fileBlock == null
+              ? null
+              : accessTableWriteBlock(definition, jet, fileBlock)?.name,
+        ]);
         for (final (i, c) in definition.columns.indexed) {
           column.execute([
             name,
@@ -163,13 +235,63 @@ class _Copy(final JetDatabase jet, final Database db) {
       index.close();
       query.close();
     }
-    // The copy only reads: a write would change it and not the file.
-    db.execute('PRAGMA query_only = ON');
+    if (writes case final writes?) {
+      writes.start();
+      // The catalog describes the file: it changes only with it.
+      for (final name in const ['tables', 'columns', 'indexes', 'queries']) {
+        for (final event in const ['INSERT', 'UPDATE', 'DELETE']) {
+          db.execute(
+            'CREATE TRIGGER $accessCatalogSchema.no_${event.toLowerCase()}_$name '
+            'BEFORE $event ON $name '
+            "BEGIN SELECT RAISE(ABORT, 'The catalog cannot be changed'); END",
+          );
+        }
+      }
+    } else {
+      // The copy only reads: a write would change it and not the file.
+      db.execute('PRAGMA query_only = ON');
+    }
+  }
+
+  /// Runs a statement that returns no rows: through the writes when the
+  /// file is written. A rollback can take tables and views copied in its
+  /// transaction with it: those are read again when next named.
+  void guard(String statement, void Function() run) {
+    switch (writes) {
+      case final writes?:
+        writes.guard(statement, run);
+      case null:
+        run();
+    }
+    if (RegExp(r'^\s*ROLLBACK\b', caseSensitive: false).hasMatch(statement)) {
+      final present = {
+        for (final row in db.select(
+          "SELECT name FROM main.sqlite_master WHERE type IN ('table', 'view')",
+        ))
+          (row['name'] as String).toLowerCase(),
+      };
+      for (final name in _ready.toList()) {
+        if (present.contains(name)) continue;
+        _ready.remove(name);
+        writes?.forgetTable(name);
+      }
+    }
+  }
+
+  /// Drops the copy of [table], which the next statement naming it reads
+  /// again from the file.
+  void _reload(String table) {
+    db.execute('DROP TABLE IF EXISTS main.${_quote(table)}');
+    _ready.remove(table.toLowerCase());
+    writes?.forgetTable(table);
   }
 
   /// Copies the tables [sql] names and makes the views of the queries it
   /// names, those not there yet.
   Future<void> readTablesOf(String sql, bool Function() cancelled) async {
+    // Another connection or program wrote the file: read it again, unless
+    // a transaction holds the copy.
+    if (db.autocommit && _changedElsewhere()) _refresh();
     for (final name in _tables) {
       if (_ready.contains(name.toLowerCase()) || !_names(sql, name)) {
         continue;
@@ -205,36 +327,42 @@ class _Copy(final JetDatabase jet, final Database db) {
     } on SqlException catch (e) {
       throw SqlException('Query ${query.name}: ${e.message}');
     }
-    db.execute('PRAGMA query_only = OFF');
+    final readOnly = writes == null;
+    if (readOnly) db.execute('PRAGMA query_only = OFF');
     try {
       db.execute('CREATE VIEW ${_quote(query.name)} AS $select');
       _ready.add(query.name.toLowerCase());
     } on SqliteException catch (e) {
       throw SqlException('Query ${query.name}: ${e.message}');
     } finally {
-      db.execute('PRAGMA query_only = ON');
+      if (readOnly) db.execute('PRAGMA query_only = ON');
     }
   }
 
   Future<void> _copyTable(JetTable table, bool Function() cancelled) async {
     final columns = table.columns;
     final q = _quote;
-    db.execute('PRAGMA query_only = OFF');
+    final readOnly = writes == null;
+    if (readOnly) db.execute('PRAGMA query_only = OFF');
+    // A savepoint, not BEGIN: the statement may run in the user's
+    // transaction.
+    db.execute('SAVEPOINT access_copy');
     try {
-      db.execute('BEGIN');
       db.execute(
         'CREATE TABLE ${q(table.name)} '
         '(${[for (final c in columns) '${q(c.name)} ${_columnType(c)}'].join(', ')})',
       );
       final insert = db.prepare(
-        'INSERT INTO ${q(table.name)} VALUES '
-        '(${List.filled(columns.length, '?').join(', ')})',
+        'INSERT INTO ${q(table.name)} (rowid, '
+        '${[for (final c in columns) q(c.name)].join(', ')}) VALUES '
+        '(${List.filled(columns.length + 1, '?').join(', ')})',
       );
       try {
-        var rows = 0;
-        for (final row in table.rows(jet.file)) {
-          insert.execute(row);
-          if (++rows % _rowsPerStep == 0) {
+        var rowid = 0;
+        for (final row in table.storedRows(jet.file)) {
+          insert.execute([++rowid, ...row.values]);
+          writes?.placed(table.name, rowid, (page: row.page, row: row.row));
+          if (rowid % _rowsPerStep == 0) {
             // Lets a cancel in.
             await Future<void>.delayed(Duration.zero);
             if (cancelled()) break;
@@ -244,16 +372,24 @@ class _Copy(final JetDatabase jet, final Database db) {
         insert.close();
       }
       if (cancelled()) {
-        db.execute('ROLLBACK');
+        db.execute('ROLLBACK TO access_copy');
+        db.execute('RELEASE access_copy');
+        writes?.forgetTable(table.name);
         return;
       }
-      db.execute('COMMIT');
+      if (writes case final writes?
+          when accessTableWriteBlock(table, jet, fileBlock) == null) {
+        writes.track(table.name, q(table.name));
+      }
+      db.execute('RELEASE access_copy');
       _ready.add(table.name.toLowerCase());
     } on Object {
-      if (!db.autocommit) db.execute('ROLLBACK');
+      db.execute('ROLLBACK TO access_copy');
+      db.execute('RELEASE access_copy');
+      writes?.forgetTable(table.name);
       rethrow;
     } finally {
-      db.execute('PRAGMA query_only = ON');
+      if (readOnly) db.execute('PRAGMA query_only = ON');
     }
   }
 

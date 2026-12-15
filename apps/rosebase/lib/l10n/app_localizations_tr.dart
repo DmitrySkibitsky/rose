@@ -2111,11 +2111,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Salt okunur: veritabanı değişiklikleri reddeder';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Salt okunur: $driver dosyaları şimdilik okunur, değiştirilmez';
-  }
-
-  @override
   String get readOnlyDetail => 'salt okunur';
 
   @override
@@ -2242,5 +2237,32 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Tamamlanan: $done / $total. Kalan ifadeler burada gösteriliyor.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Bu tablonun bir dizini metni başka bir dilin sırasına göre sıralıyor; bu burada yazılmaz.',
+      'indexType': 'Bu tablonun bir dizini, anahtarları burada yazılmayan bir sütunu kapsıyor.',
+      'descendingDecimal': 'Bu tablonun bir Decimal sütunu azalan bir dizinde; bu burada yazılmaz.',
+      'longKey':
+          'Bu tablonun bir dizin anahtarı burada yazılamayacak kadar uzun.',
+      'textWeights': 'Bu tablonun bir dizinindeki metin, Access\'in sıralayacağı gibi burada yazılamaz.',
+      'relationships': 'Access\'in zorladığı bir ilişki bu tabloyu içeriyor; denetimleri burada yapılmadığından tablo değiştirilmez.',
+      'calculatedColumns':
+          'Bu tabloda burada yazılmayan hesaplanan sütunlar var.',
+      'complexColumns': 'Bu tabloda burada yazılmayan ek, çok değerli veya geçmiş sütunları var.',
+      'oldFormat': 'Access 97 dosyaları burada değiştirilmez.',
+      'encrypted': 'Şifreli Access dosyaları burada değiştirilmez.',
+      'openInAccess':
+          'Bu dosya Access\'te açık; burada değiştirmek için orada kapatın.',
+      'other': 'Access 97 dosyaları burada değiştirilmez.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return '$driver dosyalarının tablo tanımları burada değiştirilmez: değişiklikler hazırlanıp bir konsolda açılabilir.';
   }
 }

@@ -2129,11 +2129,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get readOnlySourceTooltip => 'Tylko do odczytu: baza odrzuca zmiany';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Tylko do odczytu: pliki $driver są na razie odczytywane, nie zmieniane';
-  }
-
-  @override
   String get readOnlyDetail => 'tylko do odczytu';
 
   @override
@@ -2260,5 +2255,31 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Wykonano: $done z $total. Tutaj są pozostałe instrukcje.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Indeks tej tabeli sortuje tekst według innego języka, czego tu się nie zapisuje.',
+      'indexType': 'Indeks tej tabeli obejmuje kolumnę, której klucze nie są tu zapisywane.',
+      'descendingDecimal': 'Kolumna Decimal tej tabeli jest w indeksie malejącym, czego tu się nie zapisuje.',
+      'longKey': 'Klucz indeksu tej tabeli jest zbyt długi, by go tu zapisać.',
+      'textWeights': 'Tekstu w indeksie tej tabeli nie da się tu zapisać tak, jak posortowałby go Access.',
+      'relationships': 'Tabela należy do relacji wymuszanej przez Access; jej sprawdzenia nie są tu wykonywane, więc tabela nie jest zmieniana.',
+      'calculatedColumns':
+          'Ta tabela ma kolumny obliczeniowe, których tu się nie zapisuje.',
+      'complexColumns': 'Ta tabela ma kolumny załączników, wielowartościowe lub historii, których tu się nie zapisuje.',
+      'oldFormat': 'Pliki Access 97 nie są tu zmieniane.',
+      'encrypted': 'Zaszyfrowane pliki Access nie są tu zmieniane.',
+      'openInAccess':
+          'Access ma ten plik otwarty; zamknij go tam, aby zmieniać go tutaj.',
+      'other': 'Pliki Access 97 nie są tu zmieniane.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'Definicje tabel w plikach $driver nie są tu zmieniane: zmiany można przygotować i otworzyć w konsoli.';
   }
 }

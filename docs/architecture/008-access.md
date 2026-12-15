@@ -114,43 +114,64 @@ Jackcess does (`jet_queries.dart`); the result matches Jackcess' tests character
   names one makes it a SQLite view of its translated SQL, after the tables and queries it names
   in turn, so opening one shows its rows and the grid filters and sorts them as a table's.
 - The view's DDL is the query's Access SQL.
-- Action queries (append, update, delete, make-table) are only in `jet.queries` until rows are
-  written (stage 3). Hidden queries (`~sq_…`, the record sources of forms and combo boxes)
-  come with the forms.
+- Action queries (append, update, delete, make-table) are only in `jet.queries`. Hidden queries
+  (`~sq_…`, the record sources of forms and combo boxes) come with the forms.
 
 ## Writing rows
 
 Rows are changed as in any other data source: the grid's edits become `DELETE`, `UPDATE` and
 `INSERT` statements (`docs/architecture/005-editing.md#editing-data`), and so do statements
-typed into a console. The copy in SQLite runs them, and what they changed is then written into
-the file. SQLite does what it already does well (finding the rows a `WHERE` names, types,
-`NOT NULL`, unique keys, transactions); the writer only puts finished rows into pages.
+typed into a console. The copy in SQLite runs them; what they changed is written into the file
+before the copy keeps it. SQLite finds the rows a `WHERE` names and keeps transactions; the
+writer puts finished rows into pages (`access_writes.dart`, `jet_table_writer.dart`).
 
-- **What changed.** Each copied table gets temporary triggers that record the rowid of every row
-  inserted, updated or deleted in a table of changes, inside the statement's transaction: a
-  rollback forgets them with the rows. When the copy is back in autocommit mode (after a
-  statement outside a transaction, or after `COMMIT`), the worker writes the recorded rows into
-  the file and empties the table.
+- **What changed.** Each copied table of a writable file gets temporary triggers that record the
+  rowid of every row inserted, updated or deleted, inside the statement's transaction: a
+  rollback forgets them with the rows.
+- **When it is written.** A statement outside a transaction runs inside a savepoint; the worker
+  then writes the recorded rows into the file and releases the savepoint, or rolls it back if
+  the file refused the change, so the copy and the file never differ. Inside a transaction the
+  changes are written at `COMMIT`, before SQLite commits: a refused change leaves the
+  transaction open, to be fixed or rolled back. A transaction a `RELEASE` ends is written after
+  it, and on failure its tables are read again from the file.
+- **All or nothing.** The file's pages are changed in memory (`JetFile.edit`, `allocate`) and
+  written together by `commit` with a flush; a change refused half-way is discarded without a
+  byte written. A failure of the disk itself between two pages is what the backup is for.
+- **Other connections.** Each connection has its own copy: a table tab, a form and a console
+  on one file each read it. A connection notes the file's size and time of change when it reads
+  and writes it; when another connection or program changed it, the next statement outside a
+  transaction drops the copied tables and reads them again, and a write in a transaction that
+  began before refuses at `COMMIT`. A row is thus never written from a stale copy, which would
+  undo the other's change.
 - **Where a row is.** A copied row's rowid is its place in the order it was read; the worker
-  keeps the file location (page and row) of each, and records the location of a row it writes.
-- **Constraints first.** The copy's tables have the file's `NOT NULL` (required) columns, its
-  primary key and unique indexes, so a statement that would break them fails in SQLite before
-  anything reaches the file. Each value is converted to the column's type before the first
-  byte is written; a value that does not convert fails the whole change.
-- **Auto numbers.** A new row's AutoNumber comes from the table definition's counter, as Access
-  gives it, and is written back into the copy.
-- **Indexes** are updated with the rows: every index of the table gets its entry removed and
-  added, with Access' key encoding (General sort order for text). A table whose index the
-  writer cannot encode is read-only, and says why.
-- **When writing fails** half-way, the file may hold part of the change: the worker reads the
-  table again from the file, so that the copy shows what the file holds, and reports the error.
+  keeps the file location (page and row) of each, and records where it writes a new one.
+- **Rows** are written as Jackcess writes them: into the last page with room, or a new one; a row
+  that grows past its place moves and leaves a pointer; a deleted row is flagged, its space not
+  reused (Access' Compact & Repair reclaims it); memo and OLE values inline up to 64 bytes, then
+  on LVAL pages, one row or a chain; the row count and the AutoNumber counter in the definition.
+- **Checks.** Each value is converted to its column's type exactly (a Currency with five decimals,
+  a Byte of 300 or a date that is not one is refused, not rounded); a `Required` column needs a
+  value; a unique index refuses a key it already holds. These run before anything is written.
+- **Auto numbers.** A new row's AutoNumber comes from the definition's counter, as Access gives
+  it, a GUID AutoNumber is a new random one; both are written back into the copy.
+- **Not written**, and so the table read-only with a `TableWriteBlock` the grid's lock tells:
+  relationships Access enforces (their checks and cascades are not run), calculated columns,
+  attachment, multi-valued and history columns, and indexes the key encoder refuses (below).
+  Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused); action queries are
+  only in `jet.queries`.
 
 ### Indexes
 
 Jet 4 and ACE keep each physical index as a B-tree of keys: leaf pages hold `key | page | row`
 entries in key order, node pages the last entry of each child, with a shared prefix and a bitmap
-of where entries end (`jet_index.dart`). How a key is made and how pages split follows Jackcess,
-written down from its source before any code.
+of where entries end (`jet_index.dart`). How a key is made follows Jackcess, written down from
+its source before any code.
+
+- A changed index is rebuilt whole (`jet_index_writer.dart`): its entries are read, the changed
+  rows' taken out and put in again, and the tree is laid out afresh on its own pages, the root
+  on its page, new pages at the end of the file, pages left over freed. That is a valid tree as
+  Access reads it, without the page splits and parent updates of an insert in place, at the cost
+  of writing the whole index: hundreds of pages for the tables Access holds.
 
 - A key is each column's value in an order-preserving form: integers and dates big-endian with
   the sign bit turned, text through the sort order's weights, a descending column with its bits
@@ -175,9 +196,11 @@ No Access is at hand to check what is written, so:
 - A file with a lock file beside it (`.laccdb`, `.ldb`) is open in Access, which would not see
   our changes in its cache: it stays read-only while the lock file is there.
 - Access 97 files (Jet 3) and files encrypted with a password stay read-only.
-- The tests write into copies of the test files and read them back with the reader and, where
-  installed, mdbtools. During development the results are also opened with Jackcess, which
-  checks the indexes against the rows.
+- The tests write into copies of the test files and read them back: every row, the row count,
+  and every index holding each row once with the key Access would give it, in order. During
+  development files written so (3,000 inserts, updates that move rows, deletes, memo chains,
+  decimals) were opened with Jackcess, which found every row through every index, and read with
+  mdbtools.
 
 The copy runs with `PRAGMA query_only` while a source is read-only, and the `jet` schema stays
 read-only always.

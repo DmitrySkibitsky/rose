@@ -154,6 +154,8 @@ class TableEditorNotifier(final TableEditorKey key)
     final blocked = switch (details) {
       _ when _readOnly => const ReadOnlySource(),
       AsyncError(:final error) => DefinitionUnreadable(error),
+      AsyncData(value: TableDetails(writeBlock: final reason?)) =>
+        TableNotWritable(reason),
       AsyncLoading() => const DefinitionLoading(),
       _ when key == null => null,
       _ => editingBlockedReason(key: key, columns: base!.columns),

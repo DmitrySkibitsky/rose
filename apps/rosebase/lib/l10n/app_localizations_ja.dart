@@ -2048,11 +2048,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get readOnlySourceTooltip => '読み取り専用: データベースは変更を拒否します';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return '読み取り専用: $driver ファイルは現在、読み取りのみで変更されません';
-  }
-
-  @override
   String get readOnlyDetail => '読み取り専用';
 
   @override
@@ -2175,5 +2170,30 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return '$total 件中 $done 件が完了しました。残りの文をここに表示しています。';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'このテーブルのインデックスは別の言語の順序でテキストを並べ替えるため、ここでは書き込みません。',
+      'indexType': 'このテーブルのインデックスには、ここではキーを書き込まない列が含まれています。',
+      'descendingDecimal': 'このテーブルの Decimal 列が降順インデックスに含まれているため、ここでは書き込みません。',
+      'longKey': 'このテーブルのインデックス キーが長すぎるため、ここでは書き込めません。',
+      'textWeights': 'このテーブルのインデックス内のテキストは、Access と同じ並べ替えでここに書き込めません。',
+      'relationships':
+          'Access が整合性を強制するリレーションシップにこのテーブルが含まれます。ここではその検査を行わないため、変更しません。',
+      'calculatedColumns': 'このテーブルには集計列があり、ここでは書き込みません。',
+      'complexColumns': 'このテーブルには添付ファイル、複数値、または履歴の列があり、ここでは書き込みません。',
+      'oldFormat': 'Access 97 のファイルはここでは変更しません。',
+      'encrypted': '暗号化された Access ファイルはここでは変更しません。',
+      'openInAccess': 'このファイルは Access で開かれています。ここで変更するには、Access で閉じてください。',
+      'other': 'Access 97 のファイルはここでは変更しません。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return '$driver ファイルのテーブル定義はここでは変更しません。変更を準備してコンソールで開くことはできます。';
   }
 }

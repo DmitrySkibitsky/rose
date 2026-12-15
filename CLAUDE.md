@@ -106,9 +106,14 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   unchecked (`docs/architecture/002-drivers.md#ssh-tunnels`).
 - Access files are read by our own reader (`lib/drivers/access/`, pure Dart): a statement copies
   the tables it names into an in-memory SQLite database in the worker and runs there, through the
-  SQLite driver's `SqliteRunner`; the file's catalog is in the copy's `jet` schema. Access sources
-  are read-only by `DriverKind.writes` until rows are written back
+  SQLite driver's `SqliteRunner`; the file's catalog is in the copy's `jet` schema
   (`docs/architecture/008-access.md`).
+- Rows are written into an Access file by the copy's changes: temporary triggers record them, and
+  `AccessWrites` writes them into the file before the copy keeps them (a savepoint around a
+  statement, or before `COMMIT`). Every index is rebuilt from its entries; what the writer does
+  not handle makes a table read-only with a `TableWriteBlock`, never a guess. Tests write only
+  into copies of the test files: `AccessConnection.open` takes `readOnly` explicitly
+  (`docs/architecture/008-access.md#writing-rows`).
 - Every statement on an Access source is Access SQL, the app's own included: the runner's
   `translate` hook rewrites it for SQLite, operators that differ become `acc_op_` functions and
   Access' functions `acc_` ones, registered in Dart. Saved queries are rebuilt from

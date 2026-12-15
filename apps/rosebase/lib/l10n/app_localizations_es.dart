@@ -2134,11 +2134,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo lectura: la base de datos rechaza los cambios';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Solo lectura: por ahora los archivos de $driver se leen, no se modifican';
-  }
-
-  @override
   String get readOnlyDetail => 'solo lectura';
 
   @override
@@ -2265,5 +2260,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Hecho: $done de $total. Aquí se muestran las sentencias pendientes.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Un índice de esta tabla ordena el texto según otro idioma, que aquí no se escribe.',
+      'indexType': 'Un índice de esta tabla incluye una columna cuyas claves aquí no se escriben.',
+      'descendingDecimal': 'Una columna Decimal de esta tabla está en un índice descendente, que aquí no se escribe.',
+      'longKey': 'Una clave de índice de esta tabla es demasiado larga para escribirla aquí.',
+      'textWeights': 'El texto de un índice de esta tabla no se puede escribir aquí como lo ordenaría Access.',
+      'relationships': 'Una relación que Access exige afecta a esta tabla; aquí no se comprueba, así que no se modifica.',
+      'calculatedColumns':
+          'Esta tabla tiene columnas calculadas, que aquí no se escriben.',
+      'complexColumns': 'Esta tabla tiene columnas de datos adjuntos, multivalor o de historial, que aquí no se escriben.',
+      'oldFormat': 'Los archivos de Access 97 no se modifican aquí.',
+      'encrypted': 'Los archivos de Access cifrados no se modifican aquí.',
+      'openInAccess': 'Access tiene este archivo abierto; ciérrelo allí para modificarlo aquí.',
+      'other': 'Los archivos de Access 97 no se modifican aquí.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'Las definiciones de tablas de los archivos de $driver no se modifican aquí: los cambios se pueden preparar y abrir en una consola.';
   }
 }

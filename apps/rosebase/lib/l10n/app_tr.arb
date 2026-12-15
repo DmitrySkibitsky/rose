@@ -590,7 +590,6 @@
   "readOnlySource": "Salt okunur",
   "readOnlySourceHint": "Hiçbir şey yanlışlıkla değişmesin diye veritabanı değişiklikleri reddeder. Bir konsol bunu SQL ile kapatabilir; bunu yalnızca kullanıcının yetkileri engeller.",
   "readOnlySourceTooltip": "Salt okunur: veritabanı değişiklikleri reddeder",
-  "readOnlyDriverTooltip": "Salt okunur: {driver} dosyaları şimdilik okunur, değiştirilmez",
   "readOnlyDetail": "salt okunur",
   "readOnlySourceBlocked": "Veri kaynağı salt okunur: satırları burada değiştirilemez veya içe aktarılamaz.",
   "readOnlyStructure": "Veri kaynağı salt okunur: değişiklikler hazırlanıp bir konsolda açılabilir, ancak burada çalıştırılamaz.",
@@ -623,5 +622,7 @@
   "dropSeveralWarning": "Tüm içerikleriyle birlikte silinir ve sekmeleri kapatılır. Bu işlem geri alınamaz.",
   "truncateSeveralWarning": "Tablolar kalır, tüm satırları silinir. Bu işlem geri alınamaz.",
   "removeSourcesWarning": "Veri kaynakları, bağlantı ayarları ve kayıtlı parolalarıyla birlikte listeden kaldırılır. Veritabanlarının kendisi değişmez.",
-  "changePartlyMade": "Tamamlanan: {done} / {total}. Kalan ifadeler burada gösteriliyor."
+  "changePartlyMade": "Tamamlanan: {done} / {total}. Kalan ifadeler burada gösteriliyor.",
+  "tableNotWritable": "{reason, select, sortOrder{Bu tablonun bir dizini metni başka bir dilin sırasına göre sıralıyor; bu burada yazılmaz.} indexType{Bu tablonun bir dizini, anahtarları burada yazılmayan bir sütunu kapsıyor.} descendingDecimal{Bu tablonun bir Decimal sütunu azalan bir dizinde; bu burada yazılmaz.} longKey{Bu tablonun bir dizin anahtarı burada yazılamayacak kadar uzun.} textWeights{Bu tablonun bir dizinindeki metin, Access'in sıralayacağı gibi burada yazılamaz.} relationships{Access'in zorladığı bir ilişki bu tabloyu içeriyor; denetimleri burada yapılmadığından tablo değiştirilmez.} calculatedColumns{Bu tabloda burada yazılmayan hesaplanan sütunlar var.} complexColumns{Bu tabloda burada yazılmayan ek, çok değerli veya geçmiş sütunları var.} oldFormat{Access 97 dosyaları burada değiştirilmez.} encrypted{Şifreli Access dosyaları burada değiştirilmez.} openInAccess{Bu dosya Access'te açık; burada değiştirmek için orada kapatın.} other{Access 97 dosyaları burada değiştirilmez.}}",
+  "structureNotAltered": "{driver} dosyalarının tablo tanımları burada değiştirilmez: değişiklikler hazırlanıp bir konsolda açılabilir."
 }

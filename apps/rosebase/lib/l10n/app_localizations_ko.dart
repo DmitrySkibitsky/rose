@@ -2043,11 +2043,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readOnlySourceTooltip => '읽기 전용: 데이터베이스가 변경을 거부합니다';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return '읽기 전용: $driver 파일은 현재 읽기만 하고 변경하지 않습니다';
-  }
-
-  @override
   String get readOnlyDetail => '읽기 전용';
 
   @override
@@ -2171,5 +2166,30 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return '$total개 중 $done개 완료. 남은 명령문이 여기에 표시됩니다.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': '이 테이블의 인덱스가 다른 언어 순서로 텍스트를 정렬하므로 여기서는 쓰지 않습니다.',
+      'indexType': '이 테이블의 인덱스에 여기서 키를 쓰지 않는 열이 포함되어 있습니다.',
+      'descendingDecimal': '이 테이블의 Decimal 열이 내림차순 인덱스에 있어 여기서는 쓰지 않습니다.',
+      'longKey': '이 테이블의 인덱스 키가 너무 길어 여기서 쓸 수 없습니다.',
+      'textWeights': '이 테이블 인덱스의 텍스트를 Access가 정렬하는 방식대로 여기서 쓸 수 없습니다.',
+      'relationships':
+          'Access가 강제하는 관계에 이 테이블이 포함됩니다. 여기서는 그 검사를 하지 않으므로 변경하지 않습니다.',
+      'calculatedColumns': '이 테이블에는 여기서 쓰지 않는 계산 열이 있습니다.',
+      'complexColumns': '이 테이블에는 여기서 쓰지 않는 첨부 파일, 다중 값 또는 기록 열이 있습니다.',
+      'oldFormat': 'Access 97 파일은 여기서 변경하지 않습니다.',
+      'encrypted': '암호화된 Access 파일은 여기서 변경하지 않습니다.',
+      'openInAccess': '이 파일이 Access에서 열려 있습니다. 여기서 변경하려면 Access에서 닫으세요.',
+      'other': 'Access 97 파일은 여기서 변경하지 않습니다.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return '$driver 파일의 테이블 정의는 여기서 변경하지 않습니다. 변경 내용을 준비해 콘솔에서 열 수 있습니다.';
   }
 }

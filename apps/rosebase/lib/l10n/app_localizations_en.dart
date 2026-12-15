@@ -2111,11 +2111,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readOnlySourceTooltip => 'Read-only: the database refuses changes';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Read-only: $driver files are read, not changed, for now';
-  }
-
-  @override
   String get readOnlyDetail => 'read-only';
 
   @override
@@ -2242,5 +2237,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Done: $done of $total. The statements left are shown here.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'An index of this table sorts its text in another language\'s order, which is not written here.',
+      'indexType': 'An index of this table covers a column whose keys are not written here.',
+      'descendingDecimal': 'A Decimal column of this table is in a descending index, which is not written here.',
+      'longKey': 'An index key of this table is too long to be written here.',
+      'textWeights': 'Text in an index of this table cannot be written here as Access would sort it.',
+      'relationships': 'A relationship Access enforces involves this table; its checks are not run here, so it is not changed.',
+      'calculatedColumns':
+          'This table has calculated columns, which are not written here.',
+      'complexColumns': 'This table has attachment, multi-valued or history columns, which are not written here.',
+      'oldFormat': 'Access 97 files are not changed here.',
+      'encrypted': 'Encrypted Access files are not changed here.',
+      'openInAccess':
+          'Access has this file open; close it there to change it here.',
+      'other': 'Access 97 files are not changed here.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'Table definitions of $driver files are not changed here: the changes can be prepared and opened in a console.';
   }
 }

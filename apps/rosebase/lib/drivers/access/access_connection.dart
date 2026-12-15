@@ -25,13 +25,16 @@ class AccessConnection._(
     attach();
   }
 
-  /// Opens the file at [path] for reading.
-  static Future<AccessConnection> open(String path) async {
-    final worker = await WorkerConnection.spawn(
-      accessWorkerMain,
+  /// Opens the file at [path]; its rows are written back unless
+  /// [readOnly] (`docs/architecture/008-access.md#writing-rows`).
+  static Future<AccessConnection> open(
+    String path, {
+    required bool readOnly,
+  }) async {
+    final worker = await WorkerConnection.spawn(accessWorkerMain, (
       path,
-      debugName: 'access ${p.basename(path)}',
-    );
+      readOnly,
+    ), debugName: 'access ${p.basename(path)}');
     return AccessConnection._(
       worker,
       p.basename(path),
@@ -103,6 +106,10 @@ class AccessConnection._(
       'WHERE c.table_name = $table ORDER BY c.position',
     );
     if (columns.rowCount == 0) throw SqlException('No table named $name');
+    final block = await queryAll(
+      this,
+      'SELECT write_block FROM $accessCatalogSchema.tables WHERE name = $table',
+    );
     final indexes = await queryAll(
       this,
       'SELECT name, is_unique, column_name, is_primary '
@@ -146,6 +153,9 @@ class AccessConnection._(
             automatic: value.primary,
           ),
       ],
+      writeBlock: block.rowCount == 0 || block.isNull(0, 0)
+          ? null
+          : TableWriteBlock.values.asNameMap()[block.format(0, 0)],
     );
   }
 

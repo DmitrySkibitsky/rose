@@ -23,6 +23,7 @@ const _cachedPages = 256;
 
 /// A Jet or ACE database file, read page by page.
 class JetFile._(
+  final String path,
   final RandomAccessFile _file,
   final JetVersion version,
 
@@ -84,6 +85,7 @@ class JetFile._(
       // Jet 3 or Jet 4 file is what encrypts its pages.
       final key = version.isAce ? 0 : data.getUint32(0x3E, .little);
       final jet = JetFile._(
+        path,
         file,
         version,
         codePage,
@@ -206,6 +208,13 @@ class JetFile._(
     if (!writable || _databaseKey != 0) {
       throw StateError('The file is not open for writing');
     }
+  }
+
+  /// Forgets the pages read: another program changed the file.
+  void forgetPages() {
+    assert(_changed.isEmpty, 'Changes not written are lost');
+    _cache.clear();
+    pageCount = _file.lengthSync() ~/ pageSize;
   }
 
   void close() => _file.closeSync();
