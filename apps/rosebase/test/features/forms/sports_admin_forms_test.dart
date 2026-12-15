@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rose_ui/rose_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/drivers/access/jet_database.dart';
 import 'package:rosebase/drivers/access/jet_forms.dart';
@@ -71,6 +72,10 @@ void main() {
       if (records.error case final e?) problems[name] = '$e';
       if (find.text('#Error').evaluate().isNotEmpty) {
         problems[name] = '#Error';
+      }
+      // A subform's own error is shown in its frame.
+      for (final alert in tester.widgetList<Alert>(find.byType(Alert))) {
+        if (alert.kind == AlertKind.error) problems[name] = alert.message;
       }
     }
     // Final_lev is a subform that reads its parent: alone, the parent is

@@ -167,6 +167,7 @@ void _formTests() {
       tabId: tabId,
       form: table1,
       sql: "SELECT * FROM [Table1] WHERE [A] = 'a'",
+      links: const FormLinks({}),
     );
     container.listen(subformRecordsProvider(key), (_, _) {});
     await until(container, [
@@ -175,7 +176,7 @@ void _formTests() {
     expect(container.read(subformRecordsProvider(key)).count, 1);
     await container
         .read(subformRecordsProvider(key).notifier)
-        .setValue(0, 'B', 'from subform');
+        .setValue('B', 'from subform', record: 0);
     expect(
       container.read(subformRecordsProvider(key)).values['b'],
       'from subform',
@@ -252,4 +253,39 @@ void _formTests() {
     expect(records().count, 3);
     expect(records().current, 0);
   });
+
+  test(
+    "a subform's new record takes its link to the parent's record",
+    () async {
+      setUpWith(table1);
+      await open(table1);
+      final tabId = container
+          .read(workspaceProvider)
+          .tabs
+          .whereType<FormTab>()
+          .single
+          .id;
+      final key = (
+        tabId: tabId,
+        form: table1,
+        sql: 'SELECT * FROM [Table1] WHERE [C] = 7',
+        links: const FormLinks({'c': '7'}),
+      );
+      container.listen(subformRecordsProvider(key), (_, _) {});
+      await until(container, [
+        subformRecordsProvider(key),
+      ], () => !container.read(subformRecordsProvider(key)).loading);
+      FormRecords records() => container.read(subformRecordsProvider(key));
+      final notifier = container.read(subformRecordsProvider(key).notifier);
+      expect(records().count, 0);
+      expect(records().canAdd, isTrue);
+      await notifier.setValue('A', 'child', record: 0);
+      expect(await notifier.saveRecord(), isTrue);
+      expect(records().count, 1);
+      expect(records().values['c'], '7');
+      expect(records().values['a'], 'child');
+      await notifier.deleteRecord();
+      expect(records().count, 0);
+    },
+  );
 }
