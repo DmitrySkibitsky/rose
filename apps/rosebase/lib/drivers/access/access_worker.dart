@@ -16,6 +16,7 @@ import 'access_writes.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
 import 'jet_forms.dart';
+import 'jet_macros.dart';
 import 'jet_queries.dart';
 import 'jet_table.dart';
 
@@ -221,6 +222,8 @@ class _Copy(
         sql TEXT NOT NULL);
       CREATE TABLE $accessCatalogSchema.forms (
         name TEXT NOT NULL COLLATE NOCASE, design TEXT, error TEXT);
+      CREATE TABLE $accessCatalogSchema.macros (
+        name TEXT NOT NULL COLLATE NOCASE, definition TEXT NOT NULL);
     ''');
     final table = db.prepare(
       'INSERT INTO $accessCatalogSchema.tables VALUES (?, ?)',
@@ -236,6 +239,9 @@ class _Copy(
     );
     final form = db.prepare(
       'INSERT INTO $accessCatalogSchema.forms VALUES (?, ?, ?)',
+    );
+    final macro = db.prepare(
+      'INSERT INTO $accessCatalogSchema.macros VALUES (?, ?)',
     );
     db.execute('BEGIN');
     try {
@@ -284,6 +290,9 @@ class _Copy(
         query.execute([q.name, q.type.name, q.sql]);
       }
       if (JetStorage.read(jet) case final storage?) {
+        for (final MapEntry(:key, :value) in readMacros(storage).entries) {
+          macro.execute([key, jsonEncode(value.toJson())]);
+        }
         for (final name in jetFormStorages(storage).keys) {
           try {
             final design = formDesignOf(readFormDesign(storage, name));
@@ -305,6 +314,7 @@ class _Copy(
       index.close();
       query.close();
       form.close();
+      macro.close();
     }
     if (writes case final writes?) {
       writes.start();
@@ -315,6 +325,7 @@ class _Copy(
         'indexes',
         'queries',
         'forms',
+        'macros',
       ]) {
         for (final event in const ['INSERT', 'UPDATE', 'DELETE']) {
           db.execute(

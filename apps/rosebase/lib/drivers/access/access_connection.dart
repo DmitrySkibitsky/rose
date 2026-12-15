@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../database_connection.dart';
 import '../form_design.dart';
+import '../macro.dart';
 import '../query_all.dart';
 import '../schema.dart';
 import '../sql_dialect.dart';
@@ -83,6 +84,19 @@ class AccessConnection._(
       for (var r = 0; r < forms.rowCount; r++)
         SchemaObject(forms.format(r, 0), .form),
     ];
+  }
+
+  @override
+  Future<Macro?> macro(String name) async {
+    final rows = await queryAll(
+      this,
+      'SELECT definition FROM $accessCatalogSchema.macros '
+      'WHERE name = ${dialect.quoteLiteral(name)}',
+    );
+    if (rows.rowCount == 0) return null;
+    return Macro.fromJson(
+      jsonDecode(rows.format(0, 0)) as Map<String, Object?>,
+    );
   }
 
   @override

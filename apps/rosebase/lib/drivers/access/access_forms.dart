@@ -4,6 +4,7 @@
 
 import '../form_design.dart';
 import 'jet_forms.dart';
+import 'jet_macros.dart';
 
 /// [design] in terms the app draws.
 FormDesign formDesignOf(JetFormDesign design) {
@@ -41,6 +42,7 @@ FormDesign formDesignOf(JetFormDesign design) {
           ),
     ],
     events: _events(p),
+    macros: embeddedMacros(design),
   );
 }
 
