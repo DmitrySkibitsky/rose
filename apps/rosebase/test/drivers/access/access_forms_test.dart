@@ -6,6 +6,7 @@ import 'package:rosebase/drivers/access/access_connection.dart';
 import 'package:rosebase/drivers/access/access_writes.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/form_design.dart';
+import 'package:rosebase/drivers/macro.dart';
 import 'package:rosebase/drivers/query_all.dart';
 import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/state/form_records.dart';
@@ -21,6 +22,16 @@ void main() {
     });
 
     tearDownAll(() => connection.close());
+
+    test('give their named macros', () async {
+      final help = await connection.macro('Open Help');
+      expect(help?.statements, [
+        const MacroAction('RunCode', {
+          'FunctionName': 'ShowHelp(Form.HelpContextId)',
+        }),
+      ]);
+      expect(await connection.macro('No such macro'), isNull);
+    });
 
     test('are listed in the tree', () async {
       final forms = [

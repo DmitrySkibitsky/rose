@@ -42,6 +42,7 @@ dependencies:
   rose_shell: any
   rose_ui: any
   sqlite3: ^3.9.3
+  xml: ^7.1.0
   win32: ^6.4.0
 
 

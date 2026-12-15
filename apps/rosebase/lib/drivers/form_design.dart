@@ -3,10 +3,15 @@
 // (docs/architecture/008-access.md#forms). Lengths are in twips, 1/1440 of
 // an inch; colours are Access' (0x00BBGGRR, negative for a system colour).
 
-/// A data source whose files hold forms.
+import 'macro.dart';
+
+/// A data source whose files hold forms and macros.
 abstract interface class FormSource() {
   /// The design of form [name].
   Future<FormDesign> formDesign(String name);
+
+  /// Named macro [name]; null when there is none.
+  Future<Macro?> macro(String name);
 }
 
 /// What a control is.
@@ -73,6 +78,10 @@ final class const FormDesign({
 
   /// Event properties of the form, such as `OnOpen`, by name.
   final Map<String, String> events = const {},
+
+  /// The macros embedded in events, by `control.event` in lower case
+  /// (`.onopen` for the form's own).
+  final Map<String, Macro> macros = const {},
 }) {
   static FormDesign fromJson(Map<String, Object?> json) => FormDesign(
     name: json['name']! as String,
@@ -92,6 +101,11 @@ final class const FormDesign({
         FormSection.fromJson(s! as Map<String, Object?>),
     ],
     events: _strings(json['events']),
+    macros: {
+      for (final MapEntry(:key, :value)
+          in (json['macros'] as Map<String, Object?>? ?? const {}).entries)
+        key: Macro.fromJson(value! as Map<String, Object?>),
+    },
   );
 
   Map<String, Object?> toJson() => {
@@ -109,6 +123,9 @@ final class const FormDesign({
     'allowDeletions': allowDeletions,
     'sections': [for (final s in sections) s.toJson()],
     'events': events,
+    'macros': {
+      for (final MapEntry(:key, :value) in macros.entries) key: value.toJson(),
+    },
   };
 
   FormSection? section(FormSectionKind kind) =>

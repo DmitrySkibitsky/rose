@@ -283,6 +283,28 @@ its 74 forms. Every control of every form is there with its type, and its place,
 captions, colours, links and events equal the export's (over 6,000 values). SaveAsText writes
 an attached label into its control's block in a few places; those blocks are not compared.
 
+## Macros
+
+A macro is stored as a grid, the classic macro sheet: a row per action with its number, an
+optional submacro name, condition and comment, and ten arguments by position
+(`jet_macros.dart`, as jetdb reads it). Named macros are in `MSysAccessStorage` under
+`Scripts`, mapped by name in `Scripts/DirData` as forms are; a macro embedded in an event of a
+form or control is a bytes property of it holding such a grid.
+
+- Since Access 2010 the grid also holds the macro as a `UserInterfaceMacro` XML document, cut
+  into `_AXL:` comment rows. The reader takes the XML when there is one: it names every argument,
+  keeps `If … ElseIf … Else`, comments and submacros, and an embedded macro's `For` and `Event`
+  say which control and event it handles. A macro without XML (saved before 2010) is read from
+  its rows: a macro name starts a submacro, a condition (`...` for the one above) guards its
+  row's action.
+- Action numbers and argument names (`jet_macro_actions.g.dart`) come from jetdb's table (MIT),
+  read from macros Access made one per action; a number names its argument's value (`Next` of
+  `GoToRecord`'s `Record`).
+- The app's `Macro` (`drivers/macro.dart`) is the statements; the catalog's `jet.macros` holds
+  each named macro as JSON, and a form's design its embedded ones by `control.event`.
+- The rows of all 24 macros of SportsAdmin equal those of their SaveAsText output: submacro
+  names, conditions, actions, comments (the `_AXL:` rows too) and arguments.
+
 ## Test files
 
 The reader is tested on the test databases of Jackcess (Apache License 2.0), which were made
