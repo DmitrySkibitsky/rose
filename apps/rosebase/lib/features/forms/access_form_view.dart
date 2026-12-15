@@ -35,6 +35,12 @@ class const AccessFormView({super.key, required final FormTab tab})
               values: records.values,
               canEdit: value.view == .single ? records.canEdit : null,
               onEdit: ref.read(formRecordsProvider(tab.id).notifier).setValue,
+              subform: (control, values) => _Subform(
+                tab: tab,
+                parent: value,
+                control: control,
+                parentValues: values,
+              ),
               records: value.view == .single || records.rows == null
                   ? null
                   : [
@@ -77,6 +83,11 @@ class const FormCanvas({
 
   /// Writes a field's new value, text as typed or null for Null.
   final void Function(String field, String? value)? onEdit,
+
+  /// Builds a subform control from its record's [values]; null draws its
+  /// frame only.
+  final Widget Function(FormControl control, Map<String, String?> values)?
+  subform,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -106,7 +117,12 @@ class const FormCanvas({
                   for (final s in sections)
                     if (s.kind == .detail && records != null)
                       for (final record in records!)
-                        _Section(section: s, width: width, values: record)
+                        _Section(
+                          section: s,
+                          width: width,
+                          values: record,
+                          subform: subform,
+                        )
                     else
                       _Section(
                         section: s,
@@ -114,6 +130,7 @@ class const FormCanvas({
                         values: values,
                         canEdit: canEdit,
                         onEdit: onEdit,
+                        subform: subform,
                       ),
                 ],
               ),
@@ -131,6 +148,8 @@ class const _Section({
   required final Map<String, String?> values,
   final bool Function(String field)? canEdit,
   final void Function(String field, String? value)? onEdit,
+  final Widget Function(FormControl control, Map<String, String?> values)?
+  subform,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -165,21 +184,23 @@ class const _Section({
               top: twips(c.top),
               width: math.max(1, twips(c.width)),
               height: math.max(1, twips(c.height)),
-              child: FormControlView(
-                control: c,
-                value: switch (c.field) {
-                  final field? => values[field.toLowerCase()],
-                  null => null,
-                },
-                onEdit: switch (c.field) {
-                  final field?
-                      when c.enabled &&
-                          !c.locked &&
-                          (canEdit?.call(field) ?? false) =>
-                    (value) => onEdit?.call(field, value),
-                  _ => null,
-                },
-              ),
+              child: c.type == .subform && subform != null
+                  ? subform!(c, values)
+                  : FormControlView(
+                      control: c,
+                      value: switch (c.field) {
+                        final field? => values[field.toLowerCase()],
+                        null => null,
+                      },
+                      onEdit: switch (c.field) {
+                        final field?
+                            when c.enabled &&
+                                !c.locked &&
+                                (canEdit?.call(field) ?? false) =>
+                          (value) => onEdit?.call(field, value),
+                        _ => null,
+                      },
+                    ),
             ),
         ],
       ),
@@ -331,6 +352,85 @@ class const FormControlView({
       ),
     };
   }
+}
+
+/// A subform: the form its source object names, with the records whose
+/// child fields equal the parent record's master fields.
+class const _Subform({
+  required final FormTab tab,
+  required final FormDesign parent,
+  required final FormControl control,
+  required final Map<String, String?> parentValues,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final source = control.sourceObject;
+    final name = source.toLowerCase().startsWith('form.')
+        ? source.substring(5)
+        : source;
+    final frame = BoxDecoration(
+      border: Border.all(color: accessColor(-2147483632)),
+    );
+    final design = ref.watch(
+      formDesignProvider((profileId: tab.profile.id, form: name)),
+    );
+    final Widget body;
+    switch (design) {
+      case AsyncData(value: final child):
+        final parentControls = formControlValues(parent, parentValues);
+        final sql = subformQuery(
+          child,
+          childFields: control.linkChildFields,
+          masterValues: [
+            for (final f in control.linkMasterFields.split(';'))
+              if (f.trim().isNotEmpty)
+                parentControls[f
+                    .trim()
+                    .replaceAll(RegExp(r'^\[|\]$'), '')
+                    .toLowerCase()],
+          ],
+          forms: {parent.name.toLowerCase(): parentControls},
+        );
+        if (sql == null) {
+          body = FormCanvas(design: child);
+          break;
+        }
+        final rows = ref.watch(subformRowsProvider((tabId: tab.id, sql: sql)));
+        body = switch (rows) {
+          AsyncData(value: final rows) => () {
+            final records = FormRecords(rows: rows, loading: false);
+            return FormCanvas(
+              design: child,
+              values: records.values,
+              records: child.view == .single
+                  ? null
+                  : [
+                      for (var r = 0; r < records.count; r++)
+                        records.valuesAt(r),
+                    ],
+            );
+          }(),
+          AsyncError(:final error) => _SubformError('$error'),
+          _ => const SizedBox.shrink(),
+        };
+      case AsyncError(:final error):
+        body = _SubformError('$error');
+      default:
+        body = const SizedBox.shrink();
+    }
+    return DecoratedBox(
+      decoration: frame,
+      child: ClipRect(child: body),
+    );
+  }
+}
+
+class const _SubformError(final String message) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(4),
+    child: Alert(kind: .error, message: message, dense: true),
+  );
 }
 
 /// Access' record navigation: first, previous, the record's number and

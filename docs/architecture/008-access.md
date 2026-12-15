@@ -249,8 +249,13 @@ The tree lists a file's forms under Forms; one opens in a tab of its own (`FormT
   grouping or DISTINCT) whose primary key is among the form's fields, the form allows edits
   and the data source is writable; otherwise a lock in the navigation bar says which of these
   it lacks. A continuous form only shows its records yet.
-- Not yet: subforms, combo boxes' lists, tab pages beyond the first,
-  expressions in control sources, references to other open forms (`[Forms]![F]![C]`), images,
+- A subform shows the form its source object names, with the records whose child fields equal
+  the master fields of the parent's current record; it follows the parent from record to
+  record. A record source that refers to a control of an open form (`[Forms]![F]![C]`,
+  `Forms!F!C`) gets that control's value as a literal, which is how a subform often follows its
+  parent; a reference to a form that is not open stays and fails as an unknown column. Subforms
+  only show their records yet.
+- Not yet: combo boxes' lists, tab pages beyond the first, expressions in control sources, images,
   datasheet view (shown as a continuous form), and events, which stage 5 runs as macros.
 
 ### Linked tables
