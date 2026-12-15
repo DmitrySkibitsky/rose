@@ -19,5 +19,8 @@ for Access files, made for testing; they are distributed under the Apache Licens
 | `complexDataV2010.accdb` | `V2010` | attachments, multi-valued fields, version history |
 | `calcFieldV2010.accdb` | `V2010` | calculated columns |
 | `extDateV2019.accdb` | `V2019` | Date/Time Extended |
+| `queryV1997.mdb` | `V1997` | every type of saved query, Jet 3 |
+| `queryV2010.accdb` | `V2010` | every type of saved query, ACE 14 |
 
-The expected values in the tests were read with mdbtools and checked against Jackcess' own tests.
+The expected values in the tests were read with mdbtools and checked against Jackcess' own tests;
+the SQL of the saved queries is what Jackcess' `QueryTest` expects.

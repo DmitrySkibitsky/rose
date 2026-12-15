@@ -74,6 +74,11 @@ class SqliteRunner(
   /// Runs before a script, with a check whether it was cancelled since:
   /// the Access driver reads the tables the script names here.
   final Future<void> Function(String sql, bool Function() cancelled)? prepare,
+
+  /// Rewrites each statement before SQLite prepares it: the Access driver
+  /// translates Access SQL. A [SqlException] it throws has its offset in
+  /// the statement.
+  final String Function(String statement)? translate,
 }) {
   int current = -1;
   bool _cancelled = false;
@@ -133,7 +138,15 @@ class SqliteRunner(
     for (var i = 0; i < ranges.length && !_cancelled; i++) {
       final range = ranges[i];
       _statements.start(id, range.start, range.end);
-      final text = sql.substring(range.start, range.end);
+      var text = sql.substring(range.start, range.end);
+      if (translate case final translate?) {
+        try {
+          text = translate(text);
+        } on SqlException catch (e) {
+          replies.send(FailedReply(id, _translationError(e, range)));
+          return;
+        }
+      }
       final PreparedStatement statement;
       try {
         statement = db.prepare(text);
@@ -245,6 +258,34 @@ class SqliteRunner(
       out.addNull();
     }
   }
+
+  /// Converts [e] into a [SqlException] positioned in the whole script.
+  /// SQLite reports the offset in UTF-8 bytes from the start of the
+  /// statement; in a translated statement it points nowhere in the script.
+  SqlException _error(SqliteException e, String sql, StatementRange range) {
+    int? offset;
+    final byteOffset = e.offset;
+    if (translate == null && byteOffset != null && byteOffset >= 0) {
+      final bytes = utf8.encode(sql.substring(range.start, range.end));
+      final prefix = bytes.sublist(0, math.min(byteOffset, bytes.length));
+      offset = range.start + utf8.decode(prefix, allowMalformed: true).length;
+    }
+    return SqlException(
+      e.message,
+      offset: offset,
+      statementStart: range.start,
+      statementEnd: range.end,
+      code: e.extendedResultCode,
+    );
+  }
+
+  SqlException _translationError(SqlException e, StatementRange range) =>
+      SqlException(
+        e.message,
+        offset: e.offset == null ? null : range.start + e.offset!,
+        statementStart: range.start,
+        statementEnd: range.end,
+      );
 }
 
 /// Whether [statement] changes rows, so `sqlite3_changes` is meaningful
@@ -259,23 +300,4 @@ bool _changesRows(PreparedStatement statement, String text) {
     'REPLACE',
     'WITH',
   }.contains(first);
-}
-
-/// Converts [e] into a [SqlException] positioned in the whole script. SQLite
-/// reports the offset in UTF-8 bytes from the start of the statement.
-SqlException _error(SqliteException e, String sql, StatementRange range) {
-  int? offset;
-  final byteOffset = e.offset;
-  if (byteOffset != null && byteOffset >= 0) {
-    final bytes = utf8.encode(sql.substring(range.start, range.end));
-    final prefix = bytes.sublist(0, math.min(byteOffset, bytes.length));
-    offset = range.start + utf8.decode(prefix, allowMalformed: true).length;
-  }
-  return SqlException(
-    e.message,
-    offset: offset,
-    statementStart: range.start,
-    statementEnd: range.end,
-    code: e.extendedResultCode,
-  );
 }

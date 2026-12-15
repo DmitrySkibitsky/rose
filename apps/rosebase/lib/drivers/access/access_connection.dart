@@ -10,6 +10,7 @@ import '../sql_dialect.dart';
 import '../structure/table_structure.dart';
 import '../worker/worker_connection.dart';
 import 'access_worker.dart';
+import 'jet_queries.dart';
 
 /// A Microsoft Access file, read in a background isolate into an in-memory
 /// SQLite database that its queries run in
@@ -55,18 +56,42 @@ class AccessConnection._(
 
   @override
   Future<List<SchemaObject>> listObjects({String? schema}) async {
-    final rows = await queryAll(
+    final tables = await queryAll(
       this,
-      'SELECT name FROM $accessCatalogSchema.tables ORDER BY name COLLATE NOCASE',
+      'SELECT name FROM $accessCatalogSchema.tables ORDER BY name',
+    );
+    final queries = await queryAll(
+      this,
+      'SELECT name FROM $accessCatalogSchema.queries '
+      'WHERE type IN (${_selecting.map(dialect.quoteLiteral).join(', ')}) '
+      'ORDER BY name',
     );
     return [
-      for (var r = 0; r < rows.rowCount; r++)
-        SchemaObject(rows.format(r, 0), .table),
+      for (var r = 0; r < tables.rowCount; r++)
+        SchemaObject(tables.format(r, 0), .table),
+      for (var r = 0; r < queries.rowCount; r++)
+        SchemaObject(queries.format(r, 0), .view),
     ];
+  }
+
+  static final _selecting = [
+    for (final t in JetQueryType.values)
+      if (t.selects) t.name,
+  ];
+
+  /// The Access SQL of saved query [name]; null if there is none.
+  Future<String?> _querySql(String name) async {
+    final rows = await queryAll(
+      this,
+      'SELECT sql FROM $accessCatalogSchema.queries '
+      'WHERE name = ${dialect.quoteLiteral(name)}',
+    );
+    return rows.rowCount == 0 ? null : rows.format(0, 0);
   }
 
   @override
   Future<TableDetails> describeTable(String name, {String? schema}) async {
+    if (await _querySql(name) != null) return _describeQuery(name);
     final table = dialect.quoteLiteral(name);
     final columns = await queryAll(
       this,
@@ -75,14 +100,14 @@ class AccessConnection._(
       'WHERE i.table_name = c.table_name AND i.column_name = c.name '
       'AND i.is_primary) '
       'FROM $accessCatalogSchema.columns c '
-      'WHERE c.table_name = $table COLLATE NOCASE ORDER BY c.position',
+      'WHERE c.table_name = $table ORDER BY c.position',
     );
     if (columns.rowCount == 0) throw SqlException('No table named $name');
     final indexes = await queryAll(
       this,
       'SELECT name, is_unique, column_name, is_primary '
       'FROM $accessCatalogSchema.indexes '
-      'WHERE table_name = $table COLLATE NOCASE ORDER BY name, position',
+      'WHERE table_name = $table ORDER BY name, position',
     );
     final byIndex =
         <String, ({bool unique, bool primary, List<String> columns})>{};
@@ -124,9 +149,37 @@ class AccessConnection._(
     );
   }
 
+  /// A saved query's columns, from its view in the copy, which naming it
+  /// makes.
+  Future<TableDetails> _describeQuery(String name) async {
+    // Names the query, which makes its view.
+    await queryAll(
+      this,
+      'SELECT * FROM ${dialect.quoteIdentifier(name)} WHERE 1 = 0',
+    );
+    final columns = await queryAll(
+      this,
+      'SELECT name, type FROM pragma_table_info(${dialect.quoteLiteral(name)})',
+    );
+    return TableDetails(
+      name: name,
+      columns: [
+        for (var r = 0; r < columns.rowCount; r++)
+          ColumnInfo(
+            name: columns.format(r, 0),
+            declaredType: columns.format(r, 1),
+            notNull: false,
+            primaryKeyPosition: 0,
+          ),
+      ],
+      indexes: const [],
+    );
+  }
+
+  /// A table's definition in Access SQL's DDL, a saved query's SQL.
   @override
   Future<String> tableDdl(String name, {String? schema}) async =>
-      _ddl(await tableStructure(name));
+      await _querySql(name) ?? _ddl(await tableStructure(name));
 
   @override
   Future<TableStructure> tableStructure(String name, {String? schema}) async {
@@ -173,9 +226,9 @@ class AccessConnection._(
   }
 }
 
-/// Access SQL quotes names in brackets, and SQLite reads them too; a name
-/// in Access cannot hold a bracket. Until Access SQL is translated, the
-/// console speaks SQLite's SQL.
+/// Access SQL quotes names in brackets; a name in Access cannot hold a
+/// bracket. What the app writes in it is translated as the console's text
+/// is (`access_sql.dart`).
 class const AccessDialect() extends SqliteDialect {
   @override
   String quoteIdentifier(String name) => '[$name]';

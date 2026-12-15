@@ -7,8 +7,11 @@ import 'package:sqlite3/sqlite3.dart';
 import '../database_connection.dart';
 import '../sqlite/sqlite_worker.dart';
 import '../worker/worker_protocol.dart';
+import 'access_functions.dart';
+import 'access_sql.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
+import 'jet_queries.dart';
 import 'jet_table.dart';
 
 /// The schema of the copy that describes the file's tables: what the
@@ -34,6 +37,7 @@ void accessWorkerMain((SendPort, String) message) {
     return;
   }
   final db = sqlite3.openInMemory();
+  registerAccessFunctions(db);
   final copy = _Copy(jet, db);
   try {
     copy.writeCatalog();
@@ -47,7 +51,12 @@ void accessWorkerMain((SendPort, String) message) {
   replies.send(
     OpenedReply(commands.sendPort, handleAddress: db.handle.address),
   );
-  final runner = SqliteRunner(db, replies, prepare: copy.readTablesOf);
+  final runner = SqliteRunner(
+    db,
+    replies,
+    prepare: copy.readTablesOf,
+    translate: translateAccessSql,
+  );
   commands.listen((command) {
     switch (command as WorkerCommand) {
       case ExecuteCommand(:final id, :final sql, :final fetchLimit):
@@ -66,25 +75,40 @@ void accessWorkerMain((SendPort, String) message) {
   });
 }
 
-/// The file's tables as SQLite sees them: each is copied when a statement
-/// first names it, and stays for the connection's life.
+/// The file's tables and queries as SQLite sees them: a table is copied,
+/// a query that selects becomes a view, when a statement first names it,
+/// and stays for the connection's life.
 class _Copy(final JetDatabase jet, final Database db) {
-  final _copied = <String>{};
+  /// Tables and views made, by lower-case name.
+  final _ready = <String>{};
+
+  /// Queries whose view is being made: one that names itself through
+  /// others fails in SQLite instead of looping here.
+  final _making = <String>{};
 
   late final _tables = [for (final t in jet.userTables) t.name];
+  late final _queries = readQueries(jet);
+  late final _views = {
+    for (final q in _queries)
+      if (q.type.selects) q.name.toLowerCase(): q,
+  };
 
   void writeCatalog() {
     db.execute("ATTACH DATABASE ':memory:' AS $accessCatalogSchema");
     db.execute('''
-      CREATE TABLE $accessCatalogSchema.tables (name TEXT NOT NULL);
+      CREATE TABLE $accessCatalogSchema.tables (
+        name TEXT NOT NULL COLLATE NOCASE);
       CREATE TABLE $accessCatalogSchema.columns (
-        table_name TEXT NOT NULL, position INTEGER NOT NULL,
-        name TEXT NOT NULL, type TEXT NOT NULL,
+        table_name TEXT NOT NULL COLLATE NOCASE, position INTEGER NOT NULL,
+        name TEXT NOT NULL COLLATE NOCASE, type TEXT NOT NULL,
         required INTEGER NOT NULL, auto_number INTEGER NOT NULL);
       CREATE TABLE $accessCatalogSchema.indexes (
-        table_name TEXT NOT NULL, name TEXT NOT NULL,
+        table_name TEXT NOT NULL COLLATE NOCASE, name TEXT NOT NULL,
         position INTEGER NOT NULL, column_name TEXT NOT NULL,
         is_primary INTEGER NOT NULL, is_unique INTEGER NOT NULL);
+      CREATE TABLE $accessCatalogSchema.queries (
+        name TEXT NOT NULL COLLATE NOCASE, type TEXT NOT NULL,
+        sql TEXT NOT NULL);
     ''');
     final table = db.prepare(
       'INSERT INTO $accessCatalogSchema.tables VALUES (?)',
@@ -94,6 +118,9 @@ class _Copy(final JetDatabase jet, final Database db) {
     );
     final index = db.prepare(
       'INSERT INTO $accessCatalogSchema.indexes VALUES (?, ?, ?, ?, ?, ?)',
+    );
+    final query = db.prepare(
+      'INSERT INTO $accessCatalogSchema.queries VALUES (?, ?, ?)',
     );
     db.execute('BEGIN');
     try {
@@ -123,6 +150,9 @@ class _Copy(final JetDatabase jet, final Database db) {
           }
         }
       }
+      for (final q in _queries) {
+        query.execute([q.name, q.type.name, q.sql]);
+      }
       db.execute('COMMIT');
     } on Object {
       db.execute('ROLLBACK');
@@ -131,15 +161,17 @@ class _Copy(final JetDatabase jet, final Database db) {
       table.close();
       column.close();
       index.close();
+      query.close();
     }
     // The copy only reads: a write would change it and not the file.
     db.execute('PRAGMA query_only = ON');
   }
 
-  /// Copies the tables [sql] names that are not copied yet.
+  /// Copies the tables [sql] names and makes the views of the queries it
+  /// names, those not there yet.
   Future<void> readTablesOf(String sql, bool Function() cancelled) async {
     for (final name in _tables) {
-      if (_copied.contains(name.toLowerCase()) || !_names(sql, name)) {
+      if (_ready.contains(name.toLowerCase()) || !_names(sql, name)) {
         continue;
       }
       try {
@@ -148,6 +180,39 @@ class _Copy(final JetDatabase jet, final Database db) {
         throw SqlException(e.message);
       }
       if (cancelled()) return;
+    }
+    for (final MapEntry(key: key, value: query) in _views.entries) {
+      if (_ready.contains(key) ||
+          _making.contains(key) ||
+          !_names(sql, query.name)) {
+        continue;
+      }
+      _making.add(key);
+      try {
+        await readTablesOf(query.sql, cancelled);
+        if (cancelled()) return;
+        _createView(query);
+      } finally {
+        _making.remove(key);
+      }
+    }
+  }
+
+  void _createView(JetQuery query) {
+    final String select;
+    try {
+      select = translateAccessSql(query.sql);
+    } on SqlException catch (e) {
+      throw SqlException('Query ${query.name}: ${e.message}');
+    }
+    db.execute('PRAGMA query_only = OFF');
+    try {
+      db.execute('CREATE VIEW ${_quote(query.name)} AS $select');
+      _ready.add(query.name.toLowerCase());
+    } on SqliteException catch (e) {
+      throw SqlException('Query ${query.name}: ${e.message}');
+    } finally {
+      db.execute('PRAGMA query_only = ON');
     }
   }
 
@@ -159,7 +224,7 @@ class _Copy(final JetDatabase jet, final Database db) {
       db.execute('BEGIN');
       db.execute(
         'CREATE TABLE ${q(table.name)} '
-        '(${[for (final c in columns) '${q(c.name)} ${c.sqlType(jet.version)}'].join(', ')})',
+        '(${[for (final c in columns) '${q(c.name)} ${_columnType(c)}'].join(', ')})',
       );
       final insert = db.prepare(
         'INSERT INTO ${q(table.name)} VALUES '
@@ -183,7 +248,7 @@ class _Copy(final JetDatabase jet, final Database db) {
         return;
       }
       db.execute('COMMIT');
-      _copied.add(table.name.toLowerCase());
+      _ready.add(table.name.toLowerCase());
     } on Object {
       if (!db.autocommit) db.execute('ROLLBACK');
       rethrow;
@@ -191,14 +256,24 @@ class _Copy(final JetDatabase jet, final Database db) {
       db.execute('PRAGMA query_only = ON');
     }
   }
+
+  /// Text compares without regard to case, as in Access; SQLite's NOCASE
+  /// folds only ASCII letters.
+  String _columnType(JetColumn c) => switch (c.type) {
+    .text || .memo => '${c.sqlType(jet.version)} COLLATE NOCASE',
+    _ => c.sqlType(jet.version),
+  };
 }
 
 String _quote(String name) => '"${name.replaceAll('"', '""')}"';
 
-/// Whether [sql] may name table [name]: SQLite, like Access, matches names
-/// without regard to case. A false match only copies a table early.
+/// Whether [sql] may name table [name], outside its strings: SQLite, like
+/// Access, matches names without regard to case. A false match only copies
+/// a table early.
 bool _names(String sql, String name) {
-  final lower = sql.toLowerCase();
+  final lower = sql
+      .replaceAll(RegExp(r"'(?:[^']|'')*'|" r'"(?:[^"]|"")*"'), "''")
+      .toLowerCase();
   final target = name.toLowerCase();
   for (
     var at = lower.indexOf(target);
