@@ -256,17 +256,26 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
     for (final MapEntry(key: schema, value: objects)
         in source.objects.entries) {
       for (final object in objects) {
-        if (object.kind == .routine) continue;
+        final IconData icon;
+        void open(WorkspaceNotifier w) => object.kind == .form
+            ? w.openForm(profile, object.name)
+            : w.openTable(profile, object.name, schema: schema);
+        switch (object.kind) {
+          case .routine:
+            continue;
+          case .form:
+            icon = Icons.dynamic_form_outlined;
+          case .view:
+            icon = Icons.visibility_outlined;
+          case .table:
+            icon = Icons.table_chart_outlined;
+        }
         add(
           .tables,
           object.name,
           [?schema, profile.name].join(' · '),
-          object.kind == .view
-              ? Icons.visibility_outlined
-              : Icons.table_chart_outlined,
-          (ref) => ref
-              .read(workspaceProvider.notifier)
-              .openTable(profile, object.name, schema: schema),
+          icon,
+          (ref) => open(ref.read(workspaceProvider.notifier)),
         );
       }
     }
