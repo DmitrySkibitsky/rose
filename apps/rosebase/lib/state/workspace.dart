@@ -72,6 +72,16 @@ final class const TableTab({
   String get title => schema == null ? table : '$schema.$table';
 }
 
+/// A form of a data source's file, shown with its records.
+final class const FormTab({
+  required super.id,
+  required super.profile,
+  required final String form,
+}) extends ConnectionTab {
+  @override
+  String get title => form;
+}
+
 /// The item of a table a structure tab was opened for.
 typedef StructureTarget = ({StructureKind kind, String name});
 
@@ -354,8 +364,13 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         schema: saved.schema,
         target: decodeStructureTarget(saved.target),
       ),
+      .form when profile != null && saved.table != null => FormTab(
+        id: saved.id,
+        profile: profile,
+        form: saved.table!,
+      ),
       .settings => SettingsTab(id: saved.id),
-      .console || .table || .queryConsole || .structure => null,
+      .console || .table || .queryConsole || .structure || .form => null,
     };
   }
 
@@ -409,6 +424,13 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
           target: encodeStructureTarget(tab.target),
           pinned: pinned,
         ),
+        FormTab(:final profile, :final form) => SessionTab(
+          id: tab.id,
+          kind: .form,
+          profileId: profile.id,
+          table: form,
+          pinned: pinned,
+        ),
         SettingsTab() => SessionTab(
           id: tab.id,
           kind: .settings,
@@ -434,6 +456,21 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       _db.saveConsoleSchema(tab.id, schema);
     }
     state = workspace;
+    return tab;
+  }
+
+  /// Shows form [form] of [profile]'s file, reusing its tab if it is open.
+  FormTab openForm(ConnectionProfile profile, String form) {
+    final existing = state.tabs
+        .whereType<FormTab>()
+        .where((t) => t.profile.id == profile.id && t.form == form)
+        .firstOrNull;
+    if (existing != null) {
+      activate(existing.id);
+      return existing;
+    }
+    final tab = FormTab(id: _nextId(), profile: profile, form: form);
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
 
@@ -681,7 +718,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         table: final name,
         :final schema,
       ) => gone((profileId: profile.id, schema: schema, table: name)),
-      ConsoleTab() || SettingsTab() => false,
+      ConsoleTab() || FormTab() || SettingsTab() => false,
     };
     _close({
       for (final t in state.tabs)

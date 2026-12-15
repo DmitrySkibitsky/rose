@@ -2255,6 +2255,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'encrypted': 'Encrypted Access files are not changed here.',
       'openInAccess':
           'Access has this file open; close it there to change it here.',
+      'linkedTable': 'This table is linked from another file, which is read here, not changed.',
       'other': 'Access 97 files are not changed here.',
     });
     return '$_temp0';
@@ -2263,5 +2264,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return 'Table definitions of $driver files are not changed here: the changes can be prepared and opened in a console.';
+  }
+
+  @override
+  String get treeForms => 'Forms';
+
+  @override
+  String get formFirstRecord => 'First record';
+
+  @override
+  String get formPreviousRecord => 'Previous record';
+
+  @override
+  String get formNextRecord => 'Next record';
+
+  @override
+  String get formLastRecord => 'Last record';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'Record $current of $count';
   }
 }

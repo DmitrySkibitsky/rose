@@ -2264,6 +2264,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'encrypted': 'Os ficheiros do Access encriptados não são alterados aqui.',
       'openInAccess':
           'O Access tem este ficheiro aberto; feche-o lá para o alterar aqui.',
+      'linkedTable': 'Esta tabela está ligada a partir de outro ficheiro, que aqui é lido mas não alterado.',
       'other': 'Os ficheiros do Access 97 não são alterados aqui.',
     });
     return '$_temp0';
@@ -2272,5 +2273,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return 'As definições de tabelas dos ficheiros $driver não são alteradas aqui: as alterações podem ser preparadas e abertas numa consola.';
+  }
+
+  @override
+  String get treeForms => 'Formulários';
+
+  @override
+  String get formFirstRecord => 'Primeiro registo';
+
+  @override
+  String get formPreviousRecord => 'Registo anterior';
+
+  @override
+  String get formNextRecord => 'Registo seguinte';
+
+  @override
+  String get formLastRecord => 'Último registo';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'Registo $current de $count';
   }
 }

@@ -2275,6 +2275,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'oldFormat': 'Access-97-Dateien werden hier nicht geändert.',
       'encrypted': 'Verschlüsselte Access-Dateien werden hier nicht geändert.',
       'openInAccess': 'Access hat diese Datei geöffnet; schließen Sie sie dort, um sie hier zu ändern.',
+      'linkedTable': 'Diese Tabelle ist aus einer anderen Datei verknüpft, die hier gelesen, aber nicht geändert wird.',
       'other': 'Access-97-Dateien werden hier nicht geändert.',
     });
     return '$_temp0';
@@ -2283,5 +2284,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return 'Tabellendefinitionen von $driver-Dateien werden hier nicht geändert: Die Änderungen lassen sich vorbereiten und in einer Konsole öffnen.';
+  }
+
+  @override
+  String get treeForms => 'Formulare';
+
+  @override
+  String get formFirstRecord => 'Erster Datensatz';
+
+  @override
+  String get formPreviousRecord => 'Vorheriger Datensatz';
+
+  @override
+  String get formNextRecord => 'Nächster Datensatz';
+
+  @override
+  String get formLastRecord => 'Letzter Datensatz';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'Datensatz $current von $count';
   }
 }

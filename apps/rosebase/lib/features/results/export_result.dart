@@ -72,11 +72,10 @@ Future<void> exportTabResult(
       table,
       dialect?.qualifiedName(table, schema: schema) ?? table,
     ),
-    // A structure tab has no rows; its menu offers no export.
-    ConsoleTab() || StructureTab() => (
-      'result',
-      dialect?.quoteIdentifier('result') ?? 'result',
-    ),
+    // A structure or form tab has no rows; its menu offers no export.
+    ConsoleTab() ||
+    StructureTab() ||
+    FormTab() => ('result', dialect?.quoteIdentifier('result') ?? 'result'),
   };
   return exportResult(
     context,

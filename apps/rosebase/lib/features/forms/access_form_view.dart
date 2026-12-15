@@ -1,0 +1,470 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rose_ui/rose_ui.dart';
+
+import '../../drivers/form_design.dart';
+import '../../l10n/l10n.dart';
+import '../../state/form_records.dart';
+import '../../state/schema_providers.dart';
+import '../../state/workspace.dart';
+
+/// A form of an Access file, drawn as its design lays it out
+/// (docs/architecture/008-access.md#forms).
+class const AccessFormView({super.key, required final FormTab tab})
+    extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final design = ref.watch(
+      formDesignProvider((profileId: tab.profile.id, form: tab.form)),
+    );
+    final records = ref.watch(formRecordsProvider(tab.id));
+    return switch (design) {
+      AsyncData(:final value) => Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          if (records.error case final error?)
+            Padding(
+              padding: const EdgeInsets.all(Panel.inset),
+              child: Alert(kind: .error, message: '$error'),
+            ),
+          Expanded(
+            child: FormCanvas(
+              design: value,
+              values: records.values,
+              records: value.view == .single || records.rows == null
+                  ? null
+                  : [
+                      for (var r = 0; r < records.count; r++)
+                        records.copyWith(current: r).values,
+                    ],
+            ),
+          ),
+          if (value.navigationButtons && value.recordSource.isNotEmpty)
+            _NavigationBar(tabId: tab.id, records: records),
+        ],
+      ),
+      AsyncError(:final error) => Padding(
+        padding: const EdgeInsets.all(Panel.inset),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Alert(kind: .error, message: '$error'),
+        ),
+      ),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+}
+
+/// Logical pixels of [twips]: 1440 twips an inch, 96 pixels an inch.
+double twips(int twips) => twips / 15;
+
+/// The sections of [design] one under another, at the size the design
+/// gives them, with [values] (by field name in lower case) in the controls
+/// bound to fields. A continuous form gives [records]: its detail section
+/// is repeated for each.
+class const FormCanvas({
+  super.key,
+  required final FormDesign design,
+  final Map<String, String?> values = const {},
+  final List<Map<String, String?>>? records,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final sections = [
+      for (final kind in FormSectionKind.values)
+        if (design.section(kind) case final s? when s.visible) s,
+    ];
+    final width = math.max(
+      twips(design.width),
+      [
+        for (final s in sections)
+          for (final c in s.controls) twips(c.left + c.width),
+      ].fold(0.0, math.max),
+    );
+    return ColoredBox(
+      color: accessColor(-2147483636),
+      child: GlidingScroll(
+        builder: (context, vertical) => SingleChildScrollView(
+          controller: vertical,
+          child: GlidingScroll(
+            builder: (context, horizontal) => SingleChildScrollView(
+              controller: horizontal,
+              scrollDirection: .horizontal,
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  for (final s in sections)
+                    if (s.kind == .detail && records != null)
+                      for (final record in records!)
+                        _Section(section: s, width: width, values: record)
+                    else
+                      _Section(section: s, width: width, values: values),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class const _Section({
+  required final FormSection section,
+  required final double width,
+  required final Map<String, String?> values,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // Tab pages and option groups hold their controls, which are placed on
+    // the section like the others; only a tab control's first page shows.
+    final placed = <FormControl>[];
+    void place(FormControl c) {
+      if (!c.visible) return;
+      placed.add(c);
+      switch (c.type) {
+        case .tabControl:
+          if (c.children.firstOrNull case final page?) {
+            page.children.forEach(place);
+          }
+        case .page:
+          break;
+        default:
+          c.children.forEach(place);
+      }
+    }
+
+    section.controls.forEach(place);
+    return Container(
+      width: width,
+      height: twips(section.height),
+      color: accessColor(section.backColor),
+      child: Stack(
+        children: [
+          for (final c in placed)
+            Positioned(
+              left: twips(c.left),
+              top: twips(c.top),
+              width: math.max(1, twips(c.width)),
+              height: math.max(1, twips(c.height)),
+              child: FormControlView(
+                control: c,
+                value: switch (c.field) {
+                  final field? => values[field.toLowerCase()],
+                  null => null,
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One control, drawn as Access draws it, with [value] when it is bound.
+class const FormControlView({
+  super.key,
+  required final FormControl control,
+  final String? value,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final c = control;
+    final text = TextStyle(
+      fontFamily: c.fontName.isEmpty ? null : c.fontName,
+      fontSize: c.fontSize * 4 / 3,
+      fontWeight: _weight(c.fontWeight),
+      fontStyle: c.fontItalic ? FontStyle.italic : null,
+      decoration: c.fontUnderline ? TextDecoration.underline : null,
+      color: c.enabled ? accessColor(c.foreColor) : const Color(0xFF6D6D6D),
+      height: 1.15,
+    );
+    final box = BoxDecoration(
+      color: c.backStyle == 0 ? null : accessColor(c.backColor),
+      border: c.borderStyle == 0
+          ? null
+          : Border.all(color: accessColor(c.borderColor)),
+    );
+    final valueText = value == null ? '' : '$value';
+    return switch (c.type) {
+      .label => Container(
+        decoration: box,
+        alignment: _alignment(c.textAlign, number: false),
+        child: Text(
+          _withoutAccessKey(c.caption),
+          style: text,
+          textAlign: _textAlign(c.textAlign),
+          overflow: TextOverflow.clip,
+        ),
+      ),
+      .textBox || .listBox => Container(
+        decoration: box,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        alignment: _alignment(
+          c.textAlign,
+          number: value != null && num.tryParse(value!) != null,
+        ),
+        child: Text(
+          valueText,
+          style: text,
+          maxLines: c.type == .listBox ? null : 1,
+          overflow: TextOverflow.clip,
+        ),
+      ),
+      .comboBox => Container(
+        decoration: box,
+        padding: const EdgeInsets.only(left: 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                valueText,
+                style: text,
+                maxLines: 1,
+                overflow: TextOverflow.clip,
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, size: text.fontSize, color: text.color),
+          ],
+        ),
+      ),
+      .checkBox || .optionButton => Align(
+        alignment: Alignment.centerLeft,
+        child: Icon(
+          switch ((c.type, _isOn(value))) {
+            (.checkBox, true) => Icons.check_box_outlined,
+            (.checkBox, false) => Icons.check_box_outline_blank,
+            (_, true) => Icons.radio_button_checked,
+            (_, false) => Icons.radio_button_unchecked,
+          },
+          size: math.min(16, twips(c.height)),
+          color: text.color,
+        ),
+      ),
+      .commandButton || .toggleButton => Container(
+        decoration: BoxDecoration(
+          color: accessColor(-2147483633),
+          border: Border.all(color: accessColor(-2147483632)),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          _withoutAccessKey(c.caption),
+          style: text,
+          maxLines: 1,
+          overflow: TextOverflow.clip,
+        ),
+      ),
+      .rectangle ||
+      .optionGroup ||
+      .subform ||
+      .image ||
+      .page => Container(decoration: box),
+      .tabControl => _TabStrip(control: c, style: text),
+      .line => CustomPaint(
+        painter: _LinePainter(
+          color: accessColor(c.borderColor),
+          slant: c.lineSlant,
+        ),
+      ),
+      .other => DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFFA0A0A0)),
+        ),
+        child: Center(
+          child: Text(
+            c.name,
+            style: text.copyWith(color: const Color(0xFF6D6D6D)),
+          ),
+        ),
+      ),
+    };
+  }
+}
+
+/// Access' record navigation: first, previous, the record's number and
+/// count, next, last.
+class const _NavigationBar({
+  required final String tabId,
+  required final FormRecords records,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final notifier = ref.read(formRecordsProvider(tabId).notifier);
+    final count = records.count;
+    final at = records.current;
+    Widget button(String tooltip, IconData icon, VoidCallback? onPressed) =>
+        IconButton(
+          tooltip: tooltip,
+          iconSize: 18,
+          visualDensity: VisualDensity.compact,
+          onPressed: onPressed,
+          icon: Icon(icon),
+        );
+    return PanelHeader(
+      child: Row(
+        children: [
+          button(
+            l.formFirstRecord,
+            Icons.first_page,
+            at > 0 ? notifier.first : null,
+          ),
+          button(
+            l.formPreviousRecord,
+            Icons.chevron_left,
+            at > 0 ? notifier.previous : null,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              records.loading
+                  ? '…'
+                  : l.formRecordOf(count == 0 ? 0 : at + 1, count),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          button(
+            l.formNextRecord,
+            Icons.chevron_right,
+            at + 1 < count ? notifier.next : null,
+          ),
+          button(
+            l.formLastRecord,
+            Icons.last_page,
+            at + 1 < count ? notifier.last : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class const _TabStrip({
+  required final FormControl control,
+  required final TextStyle style,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      for (final p in control.children)
+        if (p.type == .page) p,
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: accessColor(-2147483632)),
+      ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            for (final (i, p) in pages.indexed)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                color: i == 0
+                    ? accessColor(-2147483643)
+                    : accessColor(-2147483633),
+                child: Text(
+                  _withoutAccessKey(p.caption.isEmpty ? p.name : p.caption),
+                  style: style,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _LinePainter({
+  required final Color color,
+  required final bool slant,
+}) extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    if (slant) {
+      canvas.drawLine(Offset(size.width, 0), Offset(0, size.height), paint);
+    } else {
+      canvas.drawLine(Offset.zero, Offset(size.width, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter old) =>
+      old.color != color || old.slant != slant;
+}
+
+/// An Access colour: 0x00BBGGRR, or a Windows system colour by its index,
+/// negative; system colours as Windows 10 shows them.
+Color accessColor(int value) {
+  if (value < 0) {
+    return Color(0xFF000000 | (_systemColors[value & 0xFF] ?? 0xF0F0F0));
+  }
+  final r = value & 0xFF;
+  final g = (value >> 8) & 0xFF;
+  final b = (value >> 16) & 0xFF;
+  return Color.fromARGB(0xFF, r, g, b);
+}
+
+/// Windows 10's colours of the system colour indexes, as 0xRRGGBB.
+const _systemColors = {
+  0: 0xC8C8C8, // scroll bar
+  1: 0x000000, // desktop
+  2: 0x99B4D1, // active caption
+  3: 0xBFCDDB, // inactive caption
+  4: 0xF0F0F0, // menu
+  5: 0xFFFFFF, // window
+  6: 0x646464, // window frame
+  7: 0x000000, // menu text
+  8: 0x000000, // window text
+  9: 0x000000, // caption text
+  10: 0xB4B4B4, // active border
+  11: 0xF4F7FC, // inactive border
+  12: 0xABABAB, // application workspace
+  13: 0x0078D7, // highlight
+  14: 0xFFFFFF, // highlight text
+  15: 0xF0F0F0, // button face
+  16: 0xA0A0A0, // button shadow
+  17: 0x6D6D6D, // grey text
+  18: 0x000000, // button text
+  19: 0x000000, // inactive caption text
+  20: 0xFFFFFF, // button highlight
+  21: 0x696969, // 3D dark shadow
+  22: 0xE3E3E3, // 3D light
+  23: 0x000000, // tooltip text
+  24: 0xFFFFE1, // tooltip background
+};
+
+FontWeight _weight(int weight) =>
+    FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)];
+
+TextAlign _textAlign(int align) => switch (align) {
+  2 => TextAlign.center,
+  3 => TextAlign.right,
+  _ => TextAlign.left,
+};
+
+/// General alignment (0) puts numbers on the right and the rest on the
+/// left.
+Alignment _alignment(int align, {required bool number}) => switch (align) {
+  1 => Alignment.centerLeft,
+  2 => Alignment.center,
+  3 => Alignment.centerRight,
+  _ => number ? Alignment.centerRight : Alignment.centerLeft,
+};
+
+bool _isOn(Object? value) => switch (value) {
+  num n => n != 0,
+  String s => s != '0' && s.isNotEmpty,
+  _ => false,
+};
+
+/// A caption without the `&` that marks its access key; `&&` is an `&`.
+String _withoutAccessKey(String caption) =>
+    caption.replaceAllMapped(RegExp('&(&?)'), (m) => m[1]!.isEmpty ? '' : '&');

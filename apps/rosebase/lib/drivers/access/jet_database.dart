@@ -34,6 +34,11 @@ final class const JetObject({
 
   /// The `LvProp` value of its catalog row; null for none.
   final Uint8List? properties,
+
+  /// A linked table's file, as the computer that linked it named it, and
+  /// its name there.
+  final String? linkedFile,
+  final String? foreignName,
 }) {}
 
 /// The catalog's definition is always on page 2.
@@ -70,6 +75,12 @@ class JetDatabase._(
   List<JetObject> get userTables => [
     for (final o in objects)
       if (o.type == .table && !o.system) o,
+  ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+  /// Tables linked from other Access files, sorted by name.
+  List<JetObject> get linkedTables => [
+    for (final o in objects)
+      if (o.type == .linkedTable && !o.system && o.linkedFile != null) o,
   ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
   /// The definition of table [name], found without regard to case as Access
@@ -120,6 +131,8 @@ List<JetObject> _readCatalog(JetFile file) {
   final type = column('Type');
   final flags = column('Flags');
   final properties = column('LvProp');
+  final database = column('Database');
+  final foreign = column('ForeignName');
   return [
     for (final row in catalog.rows(file))
       if (JetObjectType.fromCode((row[type] as int?) ?? 0)
@@ -134,6 +147,12 @@ List<JetObject> _readCatalog(JetFile file) {
                 objectName.startsWith('MSys'),
             properties: objectType == .table
                 ? row[properties] as Uint8List?
+                : null,
+            linkedFile: objectType == .linkedTable
+                ? row[database] as String?
+                : null,
+            foreignName: objectType == .linkedTable
+                ? row[foreign] as String?
                 : null,
           ),
   ];

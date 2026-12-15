@@ -2278,6 +2278,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'encrypted': 'Зашифрованные файлы Access здесь не меняются.',
       'openInAccess':
           'Файл открыт в Access; закройте его там, чтобы менять здесь.',
+      'linkedTable': 'Эта таблица связана из другого файла: здесь она читается, но не меняется.',
       'other': 'Файлы Access 97 здесь не меняются.',
     });
     return '$_temp0';
@@ -2286,5 +2287,25 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return 'Определения таблиц в файлах $driver здесь не меняются: изменения можно подготовить и открыть в консоли.';
+  }
+
+  @override
+  String get treeForms => 'Формы';
+
+  @override
+  String get formFirstRecord => 'Первая запись';
+
+  @override
+  String get formPreviousRecord => 'Предыдущая запись';
+
+  @override
+  String get formNextRecord => 'Следующая запись';
+
+  @override
+  String get formLastRecord => 'Последняя запись';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'Запись $current из $count';
   }
 }

@@ -986,6 +986,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
           (SchemaObjectKind.table, 'tables', l.treeTables),
           (SchemaObjectKind.view, 'views', l.treeViews),
           (SchemaObjectKind.routine, 'routines', l.treeRoutines),
+          (SchemaObjectKind.form, 'forms', l.treeForms),
         ]) {
           final group = [
             for (final o in value)
@@ -1029,10 +1030,21 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     );
     if (!expanded) return;
     for (final object in objects) {
-      if (object.kind == .routine) {
-        _addRoutine(rows, key, object, level + 1);
-      } else {
-        _addObject(rows, key, profile, object, level + 1);
+      switch (object.kind) {
+        case .routine:
+          _addRoutine(rows, key, object, level + 1);
+        case .form:
+          rows.add(
+            TreeNode(
+              level: level + 1,
+              icon: Icons.dynamic_form_outlined,
+              label: object.name,
+              nodeKey: '$key/f:${_segment(object.name)}',
+              onOpen: () => _goTo((w) => w.openForm(profile, object.name)),
+            ),
+          );
+        case .table || .view:
+          _addObject(rows, key, profile, object, level + 1);
       }
     }
   }

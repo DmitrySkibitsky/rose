@@ -200,6 +200,7 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
           ConsoleTab() => Icons.terminal,
           TableTab() => Icons.table_chart_outlined,
           StructureTab() => Icons.edit_note,
+          FormTab() => Icons.dynamic_form_outlined,
           SettingsTab() => Icons.settings_outlined,
         },
         (ref) => ref.read(workspaceProvider.notifier).activate(tab.id),

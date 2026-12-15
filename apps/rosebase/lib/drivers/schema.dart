@@ -3,6 +3,9 @@ enum SchemaObjectKind() {
   table,
   view,
   routine,
+
+  /// A form stored in the database file (Access), which opens as a form.
+  form,
 }
 
 /// Tables and views that are listed with the others but have statements of
@@ -124,4 +127,7 @@ enum TableWriteBlock() {
 
   /// Access has the file open: its lock file is beside it.
   openInAccess,
+
+  /// A table linked from another file, which is read, not written.
+  linkedTable,
 }

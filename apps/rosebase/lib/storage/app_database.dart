@@ -37,6 +37,9 @@ enum SessionTabKind() {
 
   /// The structure of [SessionTab.table].
   structure,
+
+  /// The form named [SessionTab.table].
+  form,
 }
 
 /// A tab left open, to open again in the next session. A console's text is

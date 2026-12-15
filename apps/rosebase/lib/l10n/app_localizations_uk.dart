@@ -2278,6 +2278,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'encrypted': 'Зашифровані файли Access тут не змінюються.',
       'openInAccess':
           'Файл відкрито в Access; закрийте його там, щоб змінювати тут.',
+      'linkedTable': 'Ця таблиця пов\'язана з іншого файлу: тут вона читається, але не змінюється.',
       'other': 'Файли Access 97 тут не змінюються.',
     });
     return '$_temp0';
@@ -2286,5 +2287,25 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return 'Визначення таблиць у файлах $driver тут не змінюються: зміни можна підготувати й відкрити в консолі.';
+  }
+
+  @override
+  String get treeForms => 'Форми';
+
+  @override
+  String get formFirstRecord => 'Перший запис';
+
+  @override
+  String get formPreviousRecord => 'Попередній запис';
+
+  @override
+  String get formNextRecord => 'Наступний запис';
+
+  @override
+  String get formLastRecord => 'Останній запис';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'Запис $current з $count';
   }
 }

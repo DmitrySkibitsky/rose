@@ -291,3 +291,42 @@ TableWriteBlock? accessTableWriteBlock(
   JetDatabase jet,
   TableWriteBlock? fileBlock,
 ) => fileBlock ?? jetTableWriteSupport(table, jet.version);
+
+/// The file a linked table names, [linked], as the computer that linked it
+/// wrote it (often a Windows path), found from the file at [linkingFile]:
+/// the path as it is, else its last parts under the linking file's folder,
+/// without regard to case. Null when there is no such file.
+String? resolveLinkedFile(String linkingFile, String linked) {
+  if (File(linked).existsSync()) return linked;
+  final parts = linked.split(RegExp(r'[\\/]+')).where((p) => p.isNotEmpty);
+  final names = parts.toList();
+  final base = p.dirname(linkingFile);
+  for (var k = 1; k <= names.length; k++) {
+    var at = base;
+    for (final part in names.sublist(names.length - k)) {
+      final match = _entryIgnoringCase(at, part);
+      if (match == null) {
+        at = '';
+        break;
+      }
+      at = match;
+    }
+    if (at.isNotEmpty && File(at).existsSync()) return at;
+  }
+  return null;
+}
+
+String? _entryIgnoringCase(String directory, String name) {
+  final exact = p.join(directory, name);
+  if (FileSystemEntity.typeSync(exact) != FileSystemEntityType.notFound) {
+    return exact;
+  }
+  final dir = Directory(directory);
+  if (!dir.existsSync()) return null;
+  for (final entry in dir.listSync()) {
+    if (p.basename(entry.path).toLowerCase() == name.toLowerCase()) {
+      return entry.path;
+    }
+  }
+  return null;
+}

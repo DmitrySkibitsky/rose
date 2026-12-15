@@ -224,6 +224,36 @@ maps each form's name to its folder; the folder's `Blob` holds the design (`jet_
 - Access 2000's format (a Blob starting with 0x13) and Access 97's `MSysAccessObjects` are not
   read yet; reports, kept the same way under `Reports`, come later.
 
+### The form tab
+
+The tree lists a file's forms under Forms; one opens in a tab of its own (`FormTab`,
+`features/forms/access_form_view.dart`), which the session keeps.
+
+- The worker reads every design when it opens the file and turns it into the app's
+  `FormDesign` (`drivers/form_design.dart`, `access_forms.dart`): each property from the control,
+  else from the form's default control of its type, else Access' own default, a `NotDefault`
+  Yes/No turning that default round. The catalog's `jet.forms` holds it as JSON, or why it could
+  not be read; the connection gives it as a `FormSource`.
+- The sections stand one under another and the controls at their places: 15 twips to a logical
+  pixel, fonts in points, colours as the design has them, Windows' system colours as Windows 10
+  shows them. A form looks as its author drew it, whatever the app's theme.
+- Its records come from its record source (a table, a query or a SELECT, in Access SQL) over a
+  connection of the tab's own (`state/form_records.dart`); the bound controls show the current
+  record, a continuous form repeats its detail for each, and Access' navigation bar moves
+  between them.
+- Not yet: editing in the form, subforms, combo boxes' lists, tab pages beyond the first,
+  expressions in control sources, references to other open forms (`[Forms]![F]![C]`), images,
+  datasheet view (shown as a continuous form), and events, which stage 5 runs as macros.
+
+### Linked tables
+
+A database is often split: forms, reports and queries in one file, the tables in another that it
+links (`MSysObjects` type 6, with the other file's path and the table's name there). A linked
+table is read from that file, which is found by its path as the computer that linked it wrote it
+(often `C:\…`): as it is, else by its last parts under the linking file's folder, without regard
+to case. It is read-only (`TableWriteBlock.linkedTable`); a link whose file is not found is
+listed, and reading it says which path it names.
+
 The reader is checked against Access itself: `test/drivers/access/data/SportsAdmin` holds
 `Sports.accdb` of the SportsAdmin project (MIT) and the SaveAsText output Access wrote of each of
 its 74 forms. Every control of every form is there with its type, and its place, size, sources,

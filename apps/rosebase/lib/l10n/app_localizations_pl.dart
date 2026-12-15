@@ -2273,6 +2273,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'encrypted': 'Zaszyfrowane pliki Access nie są tu zmieniane.',
       'openInAccess':
           'Access ma ten plik otwarty; zamknij go tam, aby zmieniać go tutaj.',
+      'linkedTable': 'Ta tabela jest połączona z innego pliku, który jest tu czytany, ale nie zmieniany.',
       'other': 'Pliki Access 97 nie są tu zmieniane.',
     });
     return '$_temp0';
@@ -2281,5 +2282,25 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return 'Definicje tabel w plikach $driver nie są tu zmieniane: zmiany można przygotować i otworzyć w konsoli.';
+  }
+
+  @override
+  String get treeForms => 'Formularze';
+
+  @override
+  String get formFirstRecord => 'Pierwszy rekord';
+
+  @override
+  String get formPreviousRecord => 'Poprzedni rekord';
+
+  @override
+  String get formNextRecord => 'Następny rekord';
+
+  @override
+  String get formLastRecord => 'Ostatni rekord';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'Rekord $current z $count';
   }
 }

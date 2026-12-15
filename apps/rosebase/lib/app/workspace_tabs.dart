@@ -10,6 +10,7 @@ import 'package:rose_ui/rose_ui.dart';
 
 import '../core/table_export.dart';
 import '../features/explorer/source_color.dart';
+import '../features/forms/access_form_view.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../features/results/export_result.dart';
@@ -47,6 +48,7 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
     StructureTab(table: final name, :final schema) => l.structureTabTitle(
       table(tab, name, schema),
     ),
+    FormTab(:final form) => form,
     SettingsTab() => l.settingsTabTitle,
   };
 }
@@ -306,6 +308,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
             ConsoleTab() => ConsoleView(tab: tab),
             TableTab() => TableDataView(tab: tab),
             StructureTab() => StructureView(tab: tab),
+            FormTab() => AccessFormView(tab: tab),
             SettingsTab() => SettingsPage(tab: tab),
           },
         );
@@ -1242,6 +1245,7 @@ class const _TabTile({
                         ConsoleTab() => Icons.terminal,
                         TableTab() => Icons.table_chart_outlined,
                         StructureTab() => Icons.edit_note,
+                        FormTab() => Icons.dynamic_form_outlined,
                         SettingsTab() => Icons.settings_outlined,
                       },
                       size: 15,
