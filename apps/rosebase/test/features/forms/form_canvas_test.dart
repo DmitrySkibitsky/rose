@@ -174,8 +174,10 @@ void main() {
       FormCanvas(
         design: withSubform,
         values: const {'id': '7'},
-        subform: (control, values) =>
-            Text('${control.sourceObject} of ${values['id']}'),
+        controlBuilder: (control, section, values, onEdit) =>
+            control.type == .subform
+            ? Text('${control.sourceObject} of ${values['id']}')
+            : null,
       ),
     );
     expect(
@@ -183,6 +185,50 @@ void main() {
           tester.getTopLeft(find.byType(FormCanvas)),
       const Offset(20, 40),
     );
+  });
+
+  testWidgets("a tab control shows its chosen page's controls", (tester) async {
+    FormControl page(String name, String label) => FormControl(
+      type: .page,
+      name: name,
+      caption: name,
+      children: [
+        FormControl(
+          type: .label,
+          name: '$name label',
+          left: 300,
+          top: 600,
+          width: 1500,
+          height: 300,
+          caption: label,
+        ),
+      ],
+    );
+    final tabs = FormDesign(
+      name: 'Tabs',
+      sections: [
+        FormSection(
+          kind: .detail,
+          height: 2000,
+          controls: [
+            FormControl(
+              type: .tabControl,
+              name: 'Pages',
+              width: 4000,
+              height: 1800,
+              children: [page('One', 'first page'), page('Two', 'second page')],
+            ),
+          ],
+        ),
+      ],
+    );
+    await pump(tester, FormCanvas(design: tabs));
+    expect(find.text('first page'), findsOneWidget);
+    expect(find.text('second page'), findsNothing);
+    await tester.tap(find.text('Two'));
+    await tester.pumpAndSettle();
+    expect(find.text('first page'), findsNothing);
+    expect(find.text('second page'), findsOneWidget);
   });
 
   test('Access colours: 0x00BBGGRR, and system colours', () {
