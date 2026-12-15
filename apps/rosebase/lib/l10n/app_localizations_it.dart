@@ -2312,4 +2312,19 @@ class AppLocalizationsIt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String formVbaNotRun(String handler) {
+    return 'Questo esegue codice VBA ($handler), che qui non viene eseguito.';
+  }
+
+  @override
+  String formActionNotRun(String action) {
+    return 'L\'azione macro $action qui non viene eseguita.';
+  }
+
+  @override
+  String formMacroFailed(String message) {
+    return 'Impossibile eseguire la macro: $message';
+  }
 }

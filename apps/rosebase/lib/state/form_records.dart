@@ -89,6 +89,12 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
   String? _query;
   FormDesign? _design;
 
+  /// The record source's query, before any filter.
+  String? _source;
+
+  /// The condition the records are filtered by; null for none.
+  String? _filter;
+
   /// Queries run one after another: a connection runs one at a time, and
   /// subforms ask while the form reads.
   Future<void> _last = Future.value();
@@ -128,8 +134,10 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
         await connection.close();
         return;
       }
-      _query = sql;
-      final rows = await queryAll(connection, sql);
+      _source = sql;
+      _filter ??= tab.filter;
+      _query = _filtered(sql, _filter);
+      final rows = await queryAll(connection, _query!);
       final (table, reason) = tab.profile.readOnly
           ? (null, FormReadOnlyReason.table)
           : design.allowEdits
@@ -258,6 +266,40 @@ class FormRecordsNotifier(final String tabId) extends Notifier<FormRecords> {
     if (design == null) return const {};
     return formControlValues(design, state.values);
   }
+
+  /// Shows the records [where] picks, all of them for null (ApplyFilter,
+  /// ShowAllRecords); [forms] gives references to open forms in it.
+  Future<void> applyFilter(
+    String? where, {
+    Map<String, Map<String, String?>> forms = const {},
+  }) async {
+    final source = _source;
+    if (source == null) return;
+    _filter = where == null ? null : withFormReferences(where, forms);
+    _query = _filtered(source, _filter);
+    await requery(first: true);
+  }
+
+  /// Reads the records again (Requery), on the same one unless [first].
+  Future<void> requery({bool first = false}) async {
+    final query = _query;
+    if (query == null) return;
+    try {
+      final rows = await read(query);
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        rows: rows,
+        current: first || rows.rowCount == 0
+            ? 0
+            : state.current.clamp(0, rows.rowCount - 1),
+        error: () => null,
+      );
+    } on SqlException catch (e) {
+      if (ref.mounted) state = state.copyWith(error: () => e);
+    }
+  }
+
+  void goTo(int index) => _go(index);
 
   void first() => _go(0);
 
@@ -475,8 +517,7 @@ String expressionQuery(
   } else {
     final fields = [
       for (final MapEntry(:key, :value) in values.entries)
-        "${value == null ? 'NULL' : "'${value.replaceAll("'", "''")}'"} "
-            'AS [${key.replaceAll(']', '')}]',
+        '${_literal(value)} AS [${key.replaceAll(']', '')}]',
     ];
     from = fields.isEmpty
         ? '(SELECT 1 AS [none]) AS [record]'
@@ -486,4 +527,18 @@ String expressionQuery(
     'SELECT ($expression) AS [value] FROM $from',
     forms,
   );
+}
+
+String _filtered(String source, String? where) =>
+    where == null || where.trim().isEmpty
+    ? source
+    : 'SELECT * FROM ($source) AS [records] WHERE ($where)';
+
+/// A record's value as a literal: a number as a number, as the record
+/// holds it, so that `[Age] = 7` compares as Access does; text that only
+/// looks like a number, `007`, stays text.
+String _literal(String? value) {
+  if (value == null) return 'NULL';
+  if (RegExp(r'^-?(0|[1-9]\d*)(\.\d+)?$').hasMatch(value)) return value;
+  return "'${value.replaceAll("'", "''")}'";
 }

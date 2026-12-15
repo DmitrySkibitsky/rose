@@ -2222,4 +2222,19 @@ class AppLocalizationsKo extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String formVbaNotRun(String handler) {
+    return '이 동작은 VBA 코드($handler)를 실행하지만 여기서는 실행하지 않습니다.';
+  }
+
+  @override
+  String formActionNotRun(String action) {
+    return '매크로 동작 $action은(는) 여기서 실행하지 않습니다.';
+  }
+
+  @override
+  String formMacroFailed(String message) {
+    return '매크로를 실행하지 못했습니다: $message';
+  }
 }

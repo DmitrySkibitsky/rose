@@ -7,19 +7,75 @@ import 'package:rose_ui/rose_ui.dart';
 import '../../drivers/form_design.dart';
 import '../../l10n/l10n.dart';
 import '../../state/form_records.dart';
+import '../../state/macro_runner.dart';
 import '../../state/schema_providers.dart';
 import '../../state/workspace.dart';
 
 /// A form of an Access file, drawn as its design lays it out
 /// (docs/architecture/008-access.md#forms).
 class const AccessFormView({super.key, required final FormTab tab})
-    extends ConsumerWidget {
+    extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AccessFormView> createState() => _AccessFormViewState();
+}
+
+class _AccessFormViewState()
+    extends ConsumerState<AccessFormView>
+    implements MacroHost {
+  late final _runner = MacroRunner(ref.read, widget.tab.id, this);
+  var _opened = false;
+
+  @override
+  Future<void> messageBox(String message, {String title = ''}) =>
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: title.isEmpty ? null : Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(context.l10n.close),
+            ),
+          ],
+        ),
+      );
+
+  @override
+  void notRun(MacroNotRun what) {
+    if (!mounted) return;
+    final l = context.l10n;
+    showAlert(ScaffoldMessenger.of(context), .info, switch (what) {
+      VbaNotRun(:final handler) => l.formVbaNotRun(handler),
+      ActionNotRun(:final action) => l.formActionNotRun(action),
+      MacroFailed(:final message) => l.formMacroFailed(message),
+    });
+  }
+
+  /// Runs the form's opening events once its records are read: macros
+  /// only, without a word about VBA.
+  void _open(FormDesign design) {
+    if (_opened) return;
+    _opened = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      for (final event in const ['OnOpen', 'OnLoad']) {
+        if (design.events[event] case final handler?) {
+          await _runner.runEvent(design, null, event, handler, quiet: true);
+        }
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = widget.tab;
     final design = ref.watch(
       formDesignProvider((profileId: tab.profile.id, form: tab.form)),
     );
     final records = ref.watch(formRecordsProvider(tab.id));
+    if (design case AsyncData(:final value) when !records.loading) {
+      _open(value);
+    }
     return switch (design) {
       AsyncData(:final value) => Column(
         crossAxisAlignment: .stretch,
@@ -43,6 +99,7 @@ class const AccessFormView({super.key, required final FormTab tab})
                     section: section,
                     values: values,
                     onEdit: onEdit,
+                    runner: _runner,
                   ),
               records: value.view == .single || records.rows == null
                   ? null
@@ -407,8 +464,19 @@ Widget? _hostControl({
   required FormSectionKind section,
   required Map<String, String?> values,
   required ValueChanged<String?>? onEdit,
+  required MacroRunner runner,
 }) {
   final forms = {form.name.toLowerCase(): formControlValues(form, values)};
+  if (control.events['OnClick'] case final handler?
+      when control.type != .subform) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => runner.runEvent(form, control.name, 'OnClick', handler),
+        child: FormControlView(control: control),
+      ),
+    );
+  }
   if (control.type == .subform) {
     return _Subform(
       tab: tab,

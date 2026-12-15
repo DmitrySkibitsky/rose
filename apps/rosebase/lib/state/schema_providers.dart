@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/form_design.dart';
+import '../drivers/macro.dart';
 import '../drivers/schema.dart';
 import '../drivers/structure/table_structure.dart';
 import 'connection_providers.dart';
@@ -82,6 +83,15 @@ class SchemaReader(final DatabaseConnection _connection) {
   Future<String> tableDdl(String name, {String? schema}) => _serial(
     'DDL of $schema.$name',
     () => _connection.tableDdl(name, schema: schema),
+  );
+
+  /// Named macro [name]; null when there is none or no macros at all.
+  Future<Macro?> macro(String name) => _serial(
+    'macro $name',
+    () async => switch (_connection) {
+      final FormSource forms => forms.macro(name),
+      _ => null,
+    },
   );
 
   /// The design of form [name]; only a [FormSource] has forms.

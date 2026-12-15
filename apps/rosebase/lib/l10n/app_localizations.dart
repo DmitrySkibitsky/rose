@@ -3920,6 +3920,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{reason, select, form{The form itself does not allow edits.} source{The form\'s records are not rows of one table of this file, so they are only shown.} noKey{The form\'s table has no primary key among its fields, so its rows cannot be found to change them.} other{The form\'s table cannot be changed here, or the data source is read-only.}}'**
   String formReadOnly(String reason);
+
+  /// Shown when a form's event is VBA code, which the app does not run.
+  ///
+  /// In en, this message translates to:
+  /// **'This runs VBA code ({handler}), which is not run here.'**
+  String formVbaNotRun(String handler);
+
+  /// No description provided for @formActionNotRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Macro action {action} is not run here.'**
+  String formActionNotRun(String action);
+
+  /// No description provided for @formMacroFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The macro could not run: {message}'**
+  String formMacroFailed(String message);
 }
 
 class _AppLocalizationsDelegate

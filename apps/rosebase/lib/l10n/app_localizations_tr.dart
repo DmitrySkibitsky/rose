@@ -2297,4 +2297,19 @@ class AppLocalizationsTr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String formVbaNotRun(String handler) {
+    return 'Bu, burada çalıştırılmayan VBA kodunu ($handler) çalıştırır.';
+  }
+
+  @override
+  String formActionNotRun(String action) {
+    return '$action makro eylemi burada çalıştırılmaz.';
+  }
+
+  @override
+  String formMacroFailed(String message) {
+    return 'Makro çalıştırılamadı: $message';
+  }
 }
