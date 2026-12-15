@@ -2319,4 +2319,19 @@ class AppLocalizationsRu extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String formVbaNotRun(String handler) {
+    return 'Здесь выполняется код VBA ($handler), а он здесь не запускается.';
+  }
+
+  @override
+  String formActionNotRun(String action) {
+    return 'Действие макроса $action здесь не выполняется.';
+  }
+
+  @override
+  String formMacroFailed(String message) {
+    return 'Макрос не удалось выполнить: $message';
+  }
 }

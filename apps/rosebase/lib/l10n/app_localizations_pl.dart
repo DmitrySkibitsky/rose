@@ -2313,4 +2313,19 @@ class AppLocalizationsPl extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String formVbaNotRun(String handler) {
+    return 'To uruchamia kod VBA ($handler), który nie jest tu wykonywany.';
+  }
+
+  @override
+  String formActionNotRun(String action) {
+    return 'Akcja makra $action nie jest tu wykonywana.';
+  }
+
+  @override
+  String formMacroFailed(String message) {
+    return 'Nie udało się uruchomić makra: $message';
+  }
 }

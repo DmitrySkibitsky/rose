@@ -631,5 +631,8 @@
   "formNextRecord": "Record successivo",
   "formLastRecord": "Ultimo record",
   "formRecordOf": "Record {current} di {count}",
-  "formReadOnly": "{reason, select, form{La maschera stessa non consente modifiche.} source{I record della maschera non sono righe di una tabella di questo file, quindi vengono solo mostrati.} noKey{La chiave primaria della tabella della maschera non è tra i suoi campi, quindi le righe non si possono trovare per modificarle.} other{La tabella della maschera non si può modificare qui, oppure l'origine dati è di sola lettura.}}"
+  "formReadOnly": "{reason, select, form{La maschera stessa non consente modifiche.} source{I record della maschera non sono righe di una tabella di questo file, quindi vengono solo mostrati.} noKey{La chiave primaria della tabella della maschera non è tra i suoi campi, quindi le righe non si possono trovare per modificarle.} other{La tabella della maschera non si può modificare qui, oppure l'origine dati è di sola lettura.}}",
+  "formVbaNotRun": "Questo esegue codice VBA ({handler}), che qui non viene eseguito.",
+  "formActionNotRun": "L'azione macro {action} qui non viene eseguita.",
+  "formMacroFailed": "Impossibile eseguire la macro: {message}"
 }

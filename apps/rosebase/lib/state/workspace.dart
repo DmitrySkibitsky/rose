@@ -77,6 +77,10 @@ final class const FormTab({
   required super.id,
   required super.profile,
   required final String form,
+
+  /// A condition its records were opened with, in Access SQL (OpenForm's
+  /// WhereCondition); null for all of them.
+  final String? filter,
 }) extends ConnectionTab {
   @override
   String get title => form;
@@ -368,6 +372,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         id: saved.id,
         profile: profile,
         form: saved.table!,
+        filter: saved.target,
       ),
       .settings => SettingsTab(id: saved.id),
       .console || .table || .queryConsole || .structure || .form => null,
@@ -424,11 +429,12 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
           target: encodeStructureTarget(tab.target),
           pinned: pinned,
         ),
-        FormTab(:final profile, :final form) => SessionTab(
+        FormTab(:final profile, :final form, :final filter) => SessionTab(
           id: tab.id,
           kind: .form,
           profileId: profile.id,
           table: form,
+          target: filter,
           pinned: pinned,
         ),
         SettingsTab() => SessionTab(
@@ -459,8 +465,9 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     return tab;
   }
 
-  /// Shows form [form] of [profile]'s file, reusing its tab if it is open.
-  FormTab openForm(ConnectionProfile profile, String form) {
+  /// Shows form [form] of [profile]'s file, reusing its tab if it is open;
+  /// a new tab shows the records [filter] picks.
+  FormTab openForm(ConnectionProfile profile, String form, {String? filter}) {
     final existing = state.tabs
         .whereType<FormTab>()
         .where((t) => t.profile.id == profile.id && t.form == form)
@@ -469,7 +476,12 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       activate(existing.id);
       return existing;
     }
-    final tab = FormTab(id: _nextId(), profile: profile, form: form);
+    final tab = FormTab(
+      id: _nextId(),
+      profile: profile,
+      form: form,
+      filter: filter,
+    );
     state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }

@@ -2196,4 +2196,19 @@ class AppLocalizationsZh extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String formVbaNotRun(String handler) {
+    return '这会运行 VBA 代码（$handler），此处不运行。';
+  }
+
+  @override
+  String formActionNotRun(String action) {
+    return '此处不执行宏操作 $action。';
+  }
+
+  @override
+  String formMacroFailed(String message) {
+    return '无法运行宏：$message';
+  }
 }

@@ -326,6 +326,25 @@ form or control is a bytes property of it holding such a grid.
 - The rows of all 24 macros of SportsAdmin equal those of their SaveAsText output: submacro
   names, conditions, actions, comments (the `_AXL:` rows too) and arguments.
 
+### Running macros
+
+A form tab runs its events (`state/macro_runner.dart`): a click on a control with an `OnClick`
+handler, and the form's `OnOpen` and `OnLoad` once its records are read.
+
+- A handler names a macro (`Macro` or `Macro.Submacro`, read from the file), says
+  `[Embedded Macro]` (the design's macro of that control and event), or is VBA:
+  `[Event Procedure]` or `=Function()`. VBA is not run; a click says so, an opening event says
+  nothing.
+- `If … ElseIf … Else` conditions are Access expressions, computed as Access SQL over the current
+  record, as the values of controls are; a record's numbers go in as numbers.
+- Actions done: `OpenForm` (with its `WhereCondition`, references to the form put in; a form
+  already open takes the new condition), `CloseWindow`, `GoToRecord`, `ApplyFilter`/`SetFilter`,
+  `ShowAllRecords`/`RemoveFilterSort`, `Requery`/`Refresh`, `MessageBox` (an expression message
+  computed), `RunMacro`, `StopMacro`, `OpenTable`, `OpenQuery`. Actions of the screen or of
+  warnings (`Echo`, `Hourglass`, `SetWarnings`, `GoToControl`…) do nothing; any other is told as
+  not run, and the macro goes on, as Access goes on after an error it shows.
+- A form's filter is kept with its tab in the session.
+
 ## Test files
 
 The reader is tested on the test databases of Jackcess (Apache License 2.0), which were made

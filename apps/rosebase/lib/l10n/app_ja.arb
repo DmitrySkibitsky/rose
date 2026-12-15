@@ -631,5 +631,8 @@
   "formNextRecord": "次のレコード",
   "formLastRecord": "最後のレコード",
   "formRecordOf": "レコード {current}/{count}",
-  "formReadOnly": "{reason, select, form{フォーム自体が編集を許可していません。} source{フォームのレコードはこのファイルの 1 つのテーブルの行ではないため、表示のみです。} noKey{フォームのテーブルの主キーがフィールドに含まれていないため、変更する行を特定できません。} other{フォームのテーブルはここでは変更できないか、データ ソースが読み取り専用です。}}"
+  "formReadOnly": "{reason, select, form{フォーム自体が編集を許可していません。} source{フォームのレコードはこのファイルの 1 つのテーブルの行ではないため、表示のみです。} noKey{フォームのテーブルの主キーがフィールドに含まれていないため、変更する行を特定できません。} other{フォームのテーブルはここでは変更できないか、データ ソースが読み取り専用です。}}",
+  "formVbaNotRun": "これは VBA コード ({handler}) を実行しますが、ここでは実行しません。",
+  "formActionNotRun": "マクロ アクション {action} はここでは実行しません。",
+  "formMacroFailed": "マクロを実行できませんでした: {message}"
 }

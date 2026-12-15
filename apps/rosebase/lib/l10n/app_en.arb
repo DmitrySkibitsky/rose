@@ -2260,5 +2260,32 @@
         "type": "String"
       }
     }
+  },
+  "formVbaNotRun": "This runs VBA code ({handler}), which is not run here.",
+  "formActionNotRun": "Macro action {action} is not run here.",
+  "formMacroFailed": "The macro could not run: {message}",
+  "@formVbaNotRun": {
+    "description": "Shown when a form's event is VBA code, which the app does not run.",
+    "placeholders": {
+      "handler": {
+        "type": "String",
+        "example": "[Event Procedure]"
+      }
+    }
+  },
+  "@formActionNotRun": {
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "RunCode"
+      }
+    }
+  },
+  "@formMacroFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
   }
 }
