@@ -65,9 +65,58 @@ in-memory SQLite database inside the connection's worker:
 - The copy is in memory, not in a temporary file: the user's data never lands anywhere on disk
   it did not come from, so the privacy policy does not change. A table larger than memory is the
   limit of this design; Access files stop at 2 GiB.
-- Stage 1 speaks SQLite's SQL; stage 2 translates Access SQL (`[names]`, `#dates#`, `&`,
-  `IIf`, `Nz`, `TOP`, `Like '*'`) into it, and the saved queries' SQL is rebuilt from
-  `MSysQueries`.
+- Text and memo columns of the copy compare with `COLLATE NOCASE`, as Access compares text
+  without regard to case. NOCASE folds only ASCII letters: `'ж' = 'Ж'` is false in the copy.
+  A collation of our own would fold every letter, at the price of a call into Dart per
+  comparison, which sorting a large table cannot afford.
+
+## Access SQL
+
+Everything that runs on an Access source is Access SQL: the console, the grid's filter and
+sort, the saved queries, and what the app writes itself through `AccessDialect`. Each statement
+is translated into SQLite's before it is prepared (`access_sql.dart`, the `translate` hook of
+`SqliteRunner`):
+
+- A tokenizer knows Access' literals: `[names]` (quoted for SQLite), `"strings"` (strings, not
+  names), `#dates#` (in the US order whatever the locale, written as the text the copy holds
+  dates in, so they compare as dates).
+- Expressions are parsed with Access' operator precedence and written back fully
+  parenthesized, so that SQLite's different precedence cannot regroup them. `&` sits below
+  `+` and above the comparisons in Access, and above `*` in SQLite.
+- Operators whose meaning differs become functions: `&` (Null joins as empty text), `+`
+  (joins text, adds days to a date), `-` (a date minus a date is days), `/` (always real),
+  `\`, `Mod`, `^`, `Xor`, `Eqv`, `Imp`.
+- Access' own functions (about 90: text, conversions, numbers, dates, `IIf`, `Nz`, `Switch`,
+  `Format`, and the aggregates `First`, `Last`, `StDev`, `Var`) are SQLite functions written in
+  Dart and registered on the copy under an `acc_` prefix (`access_functions.dart`); a call to
+  any other name goes to SQLite as written, so SQLite's functions still work. `Like` replaces
+  SQLite's `like()`: `*`, `?`, `#`, `[a-z]`, `[!a-z]`, without regard to case.
+- `TOP n` becomes `LIMIT n` at the end of its query; `DISTINCTROW` and `WITH OWNERACCESS
+  OPTION` are dropped. `TOP` keeps no ties, unlike Access.
+- `True` is 1, as Yes/No columns are in the copy; Access' True is -1.
+- What has no counterpart is refused with a message at its place in the script: crosstab
+  queries (`TRANSFORM … PIVOT`), parameters, `TOP … PERCENT`, `TOP` in a union, tables in other
+  databases (`IN 'file'`). Domain functions (`DLookup`, `DCount`) and references to forms
+  (`Forms!f!c`) are not translated: SQLite reports an unknown function or column.
+- A function given arguments that make no sense returns Null, where Access stops with an error:
+  package:sqlite3 reports an exception thrown in a function without its message.
+- An error SQLite finds in a translated statement marks the statement, not a place in it: its
+  offset is in the translation.
+
+## Saved queries
+
+Access stores no SQL text for a saved query: `MSysQueries` holds its parts, one row each (type,
+flags, tables, columns, joins, conditions, ordering), and the text is rebuilt from them as
+Jackcess does (`jet_queries.dart`); the result matches Jackcess' tests character for character.
+
+- Every query is in `jet.queries` with its type and SQL.
+- The tree lists the queries that select (select, union, crosstab) as views. A statement that
+  names one makes it a SQLite view of its translated SQL, after the tables and queries it names
+  in turn, so opening one shows its rows and the grid filters and sorts them as a table's.
+- The view's DDL is the query's Access SQL.
+- Action queries (append, update, delete, make-table) are only in `jet.queries` until rows are
+  written (stage 3). Hidden queries (`~sq_…`, the record sources of forms and combo boxes)
+  come with the forms.
 
 ## Read-only until stage 3
 
@@ -93,4 +142,8 @@ differ in one property, which needs files made in Access for the purpose.
 The reader is tested on the test databases of Jackcess (Apache License 2.0), which were made
 for testing, in `test/drivers/access/data/` with their licence and origin beside them. They
 cover Jet 3, Jet 4 and ACE 12 to 17, overflow rows, compressed text, decimals, old dates,
-complex columns and Date/Time Extended. Expected values were read with mdbtools.
+complex columns, Date/Time Extended and every type of saved query. Expected values were read
+with mdbtools; the saved queries' SQL is what Jackcess' tests expect.
+
+The translation and the functions are tested on SQL and values whose results Access documents;
+none was checked against Access itself, which needs Windows.

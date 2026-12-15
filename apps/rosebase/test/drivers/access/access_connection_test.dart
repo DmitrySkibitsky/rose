@@ -69,6 +69,88 @@ void main() {
     );
   });
 
+  test('a console speaks Access SQL', () async {
+    final rows = await queryAll(
+      connection,
+      'SELECT TOP 1 [A] & "/" & UCase(B) AS ab, Year([G]) '
+      'FROM Table1 WHERE A Like "ABC*" AND G < #1/1/2000# ORDER BY [E] DESC;',
+    );
+    expect(rows.rowCount, 1);
+    expect(rows.format(0, 0), 'abcdefg/HIJKLMNOP');
+    expect(rows.format(0, 1), '1974');
+  });
+
+  test('an Access SQL error points into the script', () async {
+    await expectLater(
+      queryAll(connection, 'SELECT 1;\nSELECT #2/30/2024#;'),
+      throwsA(
+        isA<SqlException>()
+            .having((e) => e.message, 'message', 'Not a date: #2/30/2024#')
+            .having((e) => e.offset, 'offset', 17)
+            .having((e) => e.statementStart, 'statementStart', 10),
+      ),
+    );
+  });
+
+  group('saved queries', () {
+    late AccessConnection queries;
+
+    setUp(() async {
+      queries = await AccessConnection.open('$_data/queryV2010.accdb');
+    });
+
+    tearDown(() => queries.close());
+
+    test('are listed as views, those that select', () async {
+      expect(await queries.listObjects(), [
+        const SchemaObject('Table1', .table),
+        const SchemaObject('Table2', .table),
+        const SchemaObject('Table3', .table),
+        const SchemaObject('CrosstabQuery', .view),
+        const SchemaObject('SelectQuery', .view),
+        const SchemaObject('UnionQuery', .view),
+      ]);
+    });
+
+    test('show their Access SQL and open as their rows', () async {
+      expect(
+        await queries.tableDdl('SelectQuery'),
+        startsWith('SELECT DISTINCT Table1.*, Table2.col1'),
+      );
+      final details = await queries.describeTable('SelectQuery');
+      expect(
+        [for (final c in details.columns) c.name],
+        ['col1', 'col2', 'col3', 'col1:1', 'col2:1', 'col3:1'],
+      );
+      final rows = await queryAll(
+        queries,
+        queries.dialect.selectAll(const TableSource('SelectQuery'), limit: 10),
+      );
+      expect(rows.rowCount, 0);
+    });
+
+    test('every query is in the catalog with its SQL', () async {
+      final rows = await queryAll(
+        queries,
+        "SELECT type FROM jet.queries WHERE name = 'updatequery'",
+      );
+      expect(rows.format(0, 0), 'update');
+    });
+
+    test('one Access SQL cannot run here says so', () async {
+      await expectLater(
+        queryAll(queries, 'SELECT * FROM CrosstabQuery'),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            'Query CrosstabQuery: Crosstab queries are not supported',
+          ),
+        ),
+      );
+    });
+  });
+
   test('a file that is not an Access database does not open', () async {
     await expectLater(
       AccessConnection.open('$_data/README.md'),

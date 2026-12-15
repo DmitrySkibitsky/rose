@@ -109,6 +109,11 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   SQLite driver's `SqliteRunner`; the file's catalog is in the copy's `jet` schema. Access sources
   are read-only by `DriverKind.writes` until rows are written back
   (`docs/architecture/008-access.md`).
+- Every statement on an Access source is Access SQL, the app's own included: the runner's
+  `translate` hook rewrites it for SQLite, operators that differ become `acc_op_` functions and
+  Access' functions `acc_` ones, registered in Dart. Saved queries are rebuilt from
+  `MSysQueries` and become views when a statement names them
+  (`docs/architecture/008-access.md#access-sql`).
 - Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
   statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
   errors) are in `docs/architecture/002-drivers.md#drivers`.
