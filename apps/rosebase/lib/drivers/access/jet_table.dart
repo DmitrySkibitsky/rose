@@ -74,6 +74,14 @@ final class const JetColumn({
 
   /// Access refuses a row without a value (the `Required` property).
   required final bool required,
+
+  /// Text may be stored one byte per character (`FF FE`).
+  final bool compressed = false,
+
+  /// The text sort order: Windows locale ID, 0 for the file's default,
+  /// and its version (Jet 4 and ACE).
+  final int sortLocale = 0,
+  final int sortVersion = 0,
 }) {
   /// The column's type as Access SQL writes it, with its size.
   String sqlType(JetVersion version) => switch (type) {
@@ -94,6 +102,44 @@ final class const JetIndex({
   required final bool unique,
 }) {}
 
+/// A column of a physical index, in key order.
+final class const JetIndexColumn(final JetColumn column, final bool ascending);
+
+/// An index as the file keeps it: a B-tree of keys from its columns. Several
+/// logical indexes (a primary key and a relationship's, say) may share one
+/// (docs/architecture/008-access.md#indexes).
+final class const JetPhysicalIndex({
+  /// Its place among the table's physical indexes, which places its unique
+  /// entry count in the definition.
+  required final int number,
+  required final List<JetIndexColumn> columns,
+  required final int rootPage,
+
+  /// The map of the pages it owns.
+  required final ({int row, int page}) usageMap,
+  required final int flags,
+
+  /// A primary key uses it.
+  required final bool primary,
+}) {
+  bool get unique => primary || flags & 0x01 != 0;
+  bool get ignoresNulls => flags & 0x02 != 0;
+  bool get required => primary || flags & 0x08 != 0;
+}
+
+/// A row where the file keeps it: [page] and [row] name its first place,
+/// which index entries point to, also when it moved.
+final class const JetStoredRow({
+  required final int page,
+  required final int row,
+
+  /// As [JetTable.rows] gives them.
+  required final List<Object?> values,
+
+  /// Each column's bytes in the row; null for a null and for Yes/No.
+  required final List<Uint8List?> raw,
+});
+
 /// A table definition, read from its TDEF pages.
 final class JetTable._(
   final String name,
@@ -106,8 +152,15 @@ final class JetTable._(
   final int _varColumnCount,
 
   /// The row count the definition records.
-  final int rowCount,
-) {
+  final int rowCount, {
+
+  /// Jet 4 and ACE only: Jet 3's are not read.
+  final List<JetPhysicalIndex> physicalIndexes = const [],
+
+  /// A relationship that Access enforces involves the table, on either
+  /// side.
+  final bool hasForeignKeys = false,
+}) {
   /// Reads the definition that starts on page [definitionPage];
   /// [properties] are the table's from its catalog row.
   static JetTable read(
@@ -162,6 +215,7 @@ final class JetTable._(
       final b = block.at;
       final flags = u8(b + layout.columnFlagsOffset);
       final extFlags = layout == .jet4 ? u8(b + 16) : 0;
+      final textual = type == .text || type == .memo;
       final calculated = extFlags & 0xC0 == 0xC0;
       final own = properties?.columns[name] ?? const {};
       columns.add(
@@ -182,27 +236,53 @@ final class JetTable._(
           autoNumber: flags & 0x04 != 0 || flags & 0x40 != 0,
           calculated: calculated,
           required: own['Required'] == 1,
+          compressed: extFlags & 0x01 != 0,
+          sortLocale: textual && layout == .jet4 ? u16(b + 11) : 0,
+          sortVersion: textual && layout == .jet4 ? u8(b + 14) : 0,
         ),
       );
     }
 
-    final realIndexes = <({List<int> columns, bool unique})>[];
+    final realIndexes =
+        <
+          ({
+            List<(int, bool)> columns,
+            bool unique,
+            int flags,
+            int root,
+            ({int row, int page}) map,
+          })
+        >[];
     for (var i = 0; i < realCount; i++) {
       final block = at;
-      final indexColumns = <int>[];
+      final indexColumns = <(int, bool)>[];
       for (var c = 0; c < 10; c++) {
-        final number = u16(block + layout.realIndexColumnsOffset + c * 3);
-        if (number != 0xFFFF) indexColumns.add(number);
+        final column = block + layout.realIndexColumnsOffset + c * 3;
+        final number = u16(column);
+        if (number != 0xFFFF) {
+          indexColumns.add((number, u8(column + 2) & 0x01 != 0));
+        }
       }
       final flags = u8(block + layout.realIndexFlagsOffset);
-      realIndexes.add((columns: indexColumns, unique: flags & 0x01 != 0));
+      realIndexes.add((
+        columns: indexColumns,
+        unique: flags & 0x01 != 0,
+        flags: flags,
+        // Jet 4: the map reference at 34, the root page at 38.
+        root: layout == .jet4 ? u32(block + 38) : 0,
+        map: layout == .jet4
+            ? (row: u8(block + 34), page: u32(block + 34) >> 8)
+            : (row: 0, page: 0),
+      ));
       at += layout.realIndexBlockSize;
     }
-    final logical = <({int real, int type})>[];
+    final logical = <({int real, int type, bool related})>[];
     for (var i = 0; i < logicalCount; i++) {
       logical.add((
         real: u32(at + layout.logicalIndexRealOffset),
         type: u8(at + layout.logicalIndexTypeOffset),
+        // Jet 4: the related index at 13, -1 for none.
+        related: layout == .jet4 && u32(at + 13) != 0xFFFFFFFF,
       ));
       at += layout.logicalIndexBlockSize;
     }
@@ -216,13 +296,31 @@ final class JetTable._(
       indexes.add(
         JetIndex(
           name: name,
-          columns: [for (final n in real.columns) byNumber[n] ?? '#$n'],
+          columns: [for (final (n, _) in real.columns) byNumber[n] ?? '#$n'],
           primary: index.type == 1,
           unique: index.type == 1 || real.unique,
         ),
       );
     }
 
+    final columnByNumber = {for (final c in columns) c.number: c};
+    final physical = layout == .jet3
+        ? const <JetPhysicalIndex>[]
+        : [
+            for (final (i, real) in realIndexes.indexed)
+              JetPhysicalIndex(
+                number: i,
+                columns: [
+                  for (final (n, ascending) in real.columns)
+                    if (columnByNumber[n] case final column?)
+                      JetIndexColumn(column, ascending),
+                ],
+                rootPage: real.root,
+                usageMap: real.map,
+                flags: real.flags,
+                primary: logical.any((l) => l.real == i && l.type == 1),
+              ),
+          ];
     return JetTable._(
       name,
       definitionPage,
@@ -231,6 +329,8 @@ final class JetTable._(
       usageMap,
       u16(layout.tableVarColumnsOffset),
       u32(layout.tableRowsOffset),
+      physicalIndexes: physical,
+      hasForeignKeys: logical.any((l) => l.related),
     );
   }
 
@@ -245,7 +345,11 @@ final class JetTable._(
 
   /// Every row of the table, as values in the order of [columns]:
   /// null, int, double, String or Uint8List.
-  Iterable<List<Object?>> rows(JetFile file) sync* {
+  Iterable<List<Object?>> rows(JetFile file) =>
+      storedRows(file).map((r) => r.values);
+
+  /// Every row of the table with where it is and its columns' bytes.
+  Iterable<JetStoredRow> storedRows(JetFile file) sync* {
     final layout = file.layout;
     for (final number in dataPages(file)) {
       final page = file.page(number);
@@ -267,12 +371,42 @@ final class JetTable._(
           if (target == null) continue;
           row = target;
         }
-        yield _decodeRow(file, row.page, row.start, row.end);
+        final slices = _slices(file, row.page, row.start, row.end);
+        yield JetStoredRow(
+          page: number,
+          row: r,
+          values: [
+            for (final (i, slice) in slices.indexed)
+              switch (slice) {
+                bool present => present ? 1 : 0,
+                (int from, int to) => decodeValue(
+                  file,
+                  columns[i],
+                  row.page,
+                  from,
+                  to,
+                ),
+                _ => null,
+              },
+          ],
+          raw: [
+            for (final slice in slices)
+              switch (slice) {
+                (int from, int to) => Uint8List.fromList(
+                  row.page.sublist(from, to),
+                ),
+                _ => null,
+              },
+          ],
+        );
       }
     }
   }
 
-  List<Object?> _decodeRow(JetFile file, Uint8List page, int start, int end) {
+  /// Where each column's value is in the row `[start, end)` of [page]: a
+  /// bool for a Yes/No column (the null mask holds it), `(from, to)` for a
+  /// value, null for a null.
+  List<Object?> _slices(JetFile file, Uint8List page, int start, int end) {
     final layout = file.layout;
     final data = ByteData.sublistView(page);
     final jet3 = layout == .jet3;
@@ -292,11 +426,11 @@ final class JetTable._(
           : _jet4VarOffsets(data, end, maskSize);
     }
 
-    final values = List<Object?>.filled(columns.length, null);
+    final slices = List<Object?>.filled(columns.length, null);
     for (var i = 0; i < columns.length; i++) {
       final column = columns[i];
       if (column.type == .boolean && !column.calculated) {
-        values[i] = present(column) ? 1 : 0;
+        slices[i] = present(column);
         continue;
       }
       if (!present(column)) continue;
@@ -324,9 +458,9 @@ final class JetTable._(
         if (inner == null) continue;
         (from, to) = inner;
       }
-      values[i] = decodeValue(file, column, page, from, to);
+      slices[i] = (from, to);
     }
-    return values;
+    return slices;
   }
 
   /// Jet 4 keeps a two-byte offset for each variable-length value, in

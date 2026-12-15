@@ -71,6 +71,9 @@ flutter:
     - assets/app_icon.png
     # The privacy policy as the repository has it, shown in the settings.
     - PRIVACY.md
+    # Of the Access sort order tables taken from Jackcess
+    # (lib/drivers/access/jet_index_codes.g.dart), shown with the licenses.
+    - assets/licenses/jackcess.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:
