@@ -3,10 +3,13 @@ import '../sql_dialect.dart';
 import 'structure_dialect.dart';
 import 'table_structure.dart';
 
-/// Access tables are read, not changed, until the driver writes the file
-/// (docs/architecture/008-access.md#read-only-until-stage-3): its data
-/// sources are read-only, so the structure editor never asks for changes.
+/// Access tables' rows are written, their definitions are not
+/// (docs/architecture/008-access.md#writing-rows): the structure editor shows
+/// them and asks for no changes.
 class const AccessStructure() extends StructureDialect {
+  @override
+  bool get altersTables => false;
+
   @override
   SqlDialect get sql => const AccessDialect();
 

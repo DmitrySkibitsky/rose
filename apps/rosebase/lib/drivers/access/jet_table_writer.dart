@@ -5,6 +5,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../schema.dart';
 import 'jet_file.dart';
 import 'jet_format.dart';
 import 'jet_index.dart';
@@ -18,7 +19,7 @@ typedef JetRowId = ({int page, int row});
 
 /// Why a table's rows cannot be written, before any change is tried; null
 /// when they can.
-JetUnsupportedReason? jetTableWriteSupport(JetTable table, JetVersion version) {
+TableWriteBlock? jetTableWriteSupport(JetTable table, JetVersion version) {
   if (table.hasForeignKeys) return .relationships;
   for (final c in table.columns) {
     if (c.calculated) return .calculatedColumns;

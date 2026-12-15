@@ -2128,11 +2128,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sola lettura: il database rifiuta le modifiche';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Sola lettura: per ora i file di $driver vengono letti, non modificati';
-  }
-
-  @override
   String get readOnlyDetail => 'sola lettura';
 
   @override
@@ -2259,5 +2254,31 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Completati: $done di $total. Qui sono mostrate le istruzioni rimanenti.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Un indice di questa tabella ordina il testo secondo un\'altra lingua, che qui non viene scritta.',
+      'indexType': 'Un indice di questa tabella comprende una colonna le cui chiavi qui non vengono scritte.',
+      'descendingDecimal': 'Una colonna Decimal di questa tabella è in un indice decrescente, che qui non viene scritto.',
+      'longKey': 'Una chiave di indice di questa tabella è troppo lunga per essere scritta qui.',
+      'textWeights': 'Il testo in un indice di questa tabella non può essere scritto qui come lo ordinerebbe Access.',
+      'relationships': 'Una relazione imposta da Access coinvolge questa tabella; qui i suoi controlli non vengono eseguiti, quindi non viene modificata.',
+      'calculatedColumns':
+          'Questa tabella ha colonne calcolate, che qui non vengono scritte.',
+      'complexColumns': 'Questa tabella ha colonne di allegati, multivalore o di cronologia, che qui non vengono scritte.',
+      'oldFormat': 'I file di Access 97 non vengono modificati qui.',
+      'encrypted': 'I file di Access crittografati non vengono modificati qui.',
+      'openInAccess':
+          'Access ha questo file aperto; chiudilo lì per modificarlo qui.',
+      'other': 'I file di Access 97 non vengono modificati qui.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'Le definizioni delle tabelle dei file $driver non vengono modificate qui: le modifiche si possono preparare e aprire in una console.';
   }
 }

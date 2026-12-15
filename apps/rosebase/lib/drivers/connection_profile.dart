@@ -57,10 +57,6 @@ enum DriverKind({
   /// The extensions of its files, for a database in a file; the first is
   /// what a file dialog names it by.
   final List<String> fileExtensions = const [],
-
-  /// The driver can change the database. One that cannot makes every data
-  /// source of its kind read-only, whatever the source's switch says.
-  final bool writes = true,
 }) {
   sqlite(
     label: 'SQLite',
@@ -69,15 +65,12 @@ enum DriverKind({
     structure: SqliteStructure(),
     fileExtensions: ['sqlite', 'sqlite3', 'db', 'db3'],
   ),
-  // Read-only until rows are written into the file
-  // (docs/architecture/008-access.md#read-only-until-stage-3).
   access(
     label: 'Microsoft Access',
     idPrefix: 'access',
     schemaNoun: .schemas,
     structure: AccessStructure(),
     fileExtensions: ['accdb', 'mdb'],
-    writes: false,
   ),
   postgres(
     label: 'PostgreSQL',
@@ -200,10 +193,6 @@ class const ConnectionProfile({
       path: path,
     );
   }
-
-  /// The database refuses changes: the user's switch, or a driver that
-  /// cannot write.
-  bool get isReadOnly => readOnly || !driver.writes;
 
   /// The keyring entry holding this profile's password.
   String get passwordKey => 'password:$id';

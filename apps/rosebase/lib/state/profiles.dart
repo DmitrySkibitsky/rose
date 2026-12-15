@@ -30,8 +30,20 @@ final profileReadOnlyProvider = Provider.family<bool, ProfileId>(
   (ref, id) => ref.watch(
     profilesProvider.select(
       (profiles) =>
-          profiles.where((p) => p.id == id).firstOrNull?.isReadOnly ?? false,
+          profiles.where((p) => p.id == id).firstOrNull?.readOnly ?? false,
     ),
+  ),
+);
+
+/// Whether the definitions of a data source's tables are kept as they
+/// are: a read-only source, or a driver that does not change them.
+final profileStructureLockedProvider = Provider.family<bool, ProfileId>(
+  (ref, id) => ref.watch(
+    profilesProvider.select((profiles) {
+      final profile = profiles.where((p) => p.id == id).firstOrNull;
+      return profile != null &&
+          (profile.readOnly || !profile.driver.structure.altersTables);
+    }),
   ),
 );
 

@@ -79,6 +79,11 @@ class SqliteRunner(
   /// translates Access SQL. A [SqlException] it throws has its offset in
   /// the statement.
   final String Function(String statement)? translate,
+
+  /// Runs a statement that returns no rows, by calling `run`: the Access
+  /// driver writes the copy's changes into its file around it. A
+  /// [SqlException] it throws fails the statement.
+  final void Function(String statement, void Function() run)? guardWrite,
 }) {
   int current = -1;
   bool _cancelled = false;
@@ -160,8 +165,21 @@ class SqliteRunner(
           final shown = i == ranges.length - 1;
           rows = await _readRows(id, statement, shown ? fetchLimit : -1, shown);
         } else {
-          statement.execute();
-          if (_changesRows(statement, text)) affected += db.updatedRows;
+          var changed = 0;
+          // Counted right after the statement: a guard runs statements of
+          // its own.
+          void run() {
+            statement.execute();
+            changed = _changesRows(statement, text) ? db.updatedRows : 0;
+          }
+
+          final guard = guardWrite;
+          if (guard != null) {
+            guard(text, run);
+          } else {
+            run();
+          }
+          affected += changed;
         }
         statements++;
         if (!_cancelled) _statements.report();
@@ -172,6 +190,9 @@ class SqliteRunner(
           replies.send(FailedReply(id, _error(e, sql, range)));
           return;
         }
+      } on SqlException catch (e) {
+        replies.send(FailedReply(id, _translationError(e, range)));
+        return;
       } finally {
         statement.close();
       }
@@ -279,6 +300,7 @@ class SqliteRunner(
     );
   }
 
+  /// [e], found in the statement of [range], placed in the whole script.
   SqlException _translationError(SqlException e, StatementRange range) =>
       SqlException(
         e.message,

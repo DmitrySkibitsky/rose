@@ -2134,11 +2134,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get readOnlySourceTooltip => 'Только чтение: база отклоняет изменения';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Только чтение: файлы $driver пока только читаются, но не изменяются';
-  }
-
-  @override
   String get readOnlyDetail => 'только чтение';
 
   @override
@@ -2265,5 +2260,31 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Выполнено: $done из $total. Здесь показаны оставшиеся запросы.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Индекс этой таблицы сортирует текст в порядке другого языка, такая запись здесь не поддерживается.',
+      'indexType': 'Индекс этой таблицы включает колонку, ключи которой здесь не записываются.',
+      'descendingDecimal': 'Колонка Decimal этой таблицы входит в убывающий индекс, такая запись здесь не поддерживается.',
+      'longKey': 'Ключ индекса этой таблицы слишком длинный для записи здесь.',
+      'textWeights': 'Текст в индексе этой таблицы нельзя записать здесь так, как его отсортировал бы Access.',
+      'relationships': 'Таблица участвует в связи с проверкой целостности; здесь эти проверки не выполняются, поэтому она не меняется.',
+      'calculatedColumns':
+          'В таблице есть вычисляемые колонки, они здесь не записываются.',
+      'complexColumns': 'В таблице есть колонки вложений, многозначные или с историей, они здесь не записываются.',
+      'oldFormat': 'Файлы Access 97 здесь не меняются.',
+      'encrypted': 'Зашифрованные файлы Access здесь не меняются.',
+      'openInAccess':
+          'Файл открыт в Access; закройте его там, чтобы менять здесь.',
+      'other': 'Файлы Access 97 здесь не меняются.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'Определения таблиц в файлах $driver здесь не меняются: изменения можно подготовить и открыть в консоли.';
   }
 }

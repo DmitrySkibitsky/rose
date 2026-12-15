@@ -2120,11 +2120,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Somente leitura: o banco recusa alterações';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Somente leitura: por enquanto, os arquivos do $driver são lidos, não alterados';
-  }
-
-  @override
   String get readOnlyDetail => 'somente leitura';
 
   @override
@@ -2251,5 +2246,31 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Concluído: $done de $total. As instruções restantes são mostradas aqui.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Um índice desta tabela ordena o texto segundo outro idioma, o que não é gravado aqui.',
+      'indexType': 'Um índice desta tabela inclui uma coluna cujas chaves não são gravadas aqui.',
+      'descendingDecimal': 'Uma coluna Decimal desta tabela está num índice descendente, o que não é gravado aqui.',
+      'longKey': 'Uma chave de índice desta tabela é longa demais para ser gravada aqui.',
+      'textWeights': 'O texto de um índice desta tabela não pode ser gravado aqui como o Access o ordenaria.',
+      'relationships': 'Uma relação imposta pelo Access envolve esta tabela; as suas verificações não correm aqui, por isso ela não é alterada.',
+      'calculatedColumns':
+          'Esta tabela tem colunas calculadas, que não são gravadas aqui.',
+      'complexColumns': 'Esta tabela tem colunas de anexos, de vários valores ou de histórico, que não são gravadas aqui.',
+      'oldFormat': 'Os ficheiros do Access 97 não são alterados aqui.',
+      'encrypted': 'Os ficheiros do Access encriptados não são alterados aqui.',
+      'openInAccess':
+          'O Access tem este ficheiro aberto; feche-o lá para o alterar aqui.',
+      'other': 'Os ficheiros do Access 97 não são alterados aqui.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'As definições de tabelas dos ficheiros $driver não são alteradas aqui: as alterações podem ser preparadas e abertas numa consola.';
   }
 }

@@ -590,7 +590,6 @@
   "readOnlySource": "Lecture seule",
   "readOnlySourceHint": "La base refuse les modifications, pour que rien ne soit changé par accident. Une console peut le désactiver en SQL ; seuls les droits de l’utilisateur l’en empêchent.",
   "readOnlySourceTooltip": "Lecture seule : la base refuse les modifications",
-  "readOnlyDriverTooltip": "Lecture seule : pour l’instant, les fichiers {driver} sont lus, pas modifiés",
   "readOnlyDetail": "lecture seule",
   "readOnlySourceBlocked": "La source de données est en lecture seule : ses lignes ne peuvent pas être modifiées ni importées ici.",
   "readOnlyStructure": "La source de données est en lecture seule : les modifications peuvent être préparées et ouvertes dans une console, mais pas exécutées ici.",
@@ -623,5 +622,7 @@
   "dropSeveralWarning": "Tout est supprimé avec son contenu et les onglets correspondants sont fermés. Cette action est irréversible.",
   "truncateSeveralWarning": "Les tables sont conservées, toutes leurs lignes sont supprimées. Cette action est irréversible.",
   "removeSourcesWarning": "Les sources de données sont retirées de la liste avec leurs paramètres de connexion et leurs mots de passe enregistrés. Les bases de données elles-mêmes ne sont pas modifiées.",
-  "changePartlyMade": "Terminé : {done} sur {total}. Les instructions restantes sont affichées ici."
+  "changePartlyMade": "Terminé : {done} sur {total}. Les instructions restantes sont affichées ici.",
+  "tableNotWritable": "{reason, select, sortOrder{Un index de cette table trie le texte selon une autre langue, ce qui n'est pas écrit ici.} indexType{Un index de cette table porte sur une colonne dont les clés ne sont pas écrites ici.} descendingDecimal{Une colonne Decimal de cette table est dans un index décroissant, ce qui n'est pas écrit ici.} longKey{Une clé d'index de cette table est trop longue pour être écrite ici.} textWeights{Le texte d'un index de cette table ne peut pas être écrit ici comme Access le trierait.} relationships{Une relation imposée par Access concerne cette table ; ses contrôles ne sont pas faits ici, elle n'est donc pas modifiée.} calculatedColumns{Cette table a des colonnes calculées, qui ne sont pas écrites ici.} complexColumns{Cette table a des colonnes de pièces jointes, à valeurs multiples ou d'historique, qui ne sont pas écrites ici.} oldFormat{Les fichiers Access 97 ne sont pas modifiés ici.} encrypted{Les fichiers Access chiffrés ne sont pas modifiés ici.} openInAccess{Access a ce fichier ouvert ; fermez-le là-bas pour le modifier ici.} other{Les fichiers Access 97 ne sont pas modifiés ici.}}",
+  "structureNotAltered": "Les définitions de tables des fichiers {driver} ne sont pas modifiées ici : les changements peuvent être préparés et ouverts dans une console."
 }

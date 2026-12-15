@@ -491,7 +491,8 @@ class const _PreviewPane({
     final l = context.l10n;
     final editor = ref.read(structureEditorProvider(tab.id).notifier);
     final ready = state.hasChanges && !state.applying;
-    final readOnly = ref.watch(profileReadOnlyProvider(tab.profile.id));
+    final readOnly = ref.watch(profileStructureLockedProvider(tab.profile.id));
+    final sourceReadOnly = ref.watch(profileReadOnlyProvider(tab.profile.id));
     final fontSize =
         ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1;
     final code = TextStyle(
@@ -578,7 +579,12 @@ class const _PreviewPane({
           padding: const EdgeInsets.all(Panel.inset + 4),
           children: [
             if (readOnly) ...[
-              Alert(kind: .info, message: l.readOnlyStructure),
+              Alert(
+                kind: .info,
+                message: sourceReadOnly
+                    ? l.readOnlyStructure
+                    : l.structureNotAltered(tab.profile.driver.label),
+              ),
               const SizedBox(height: Panel.inset),
             ],
             if (error != null) ...[

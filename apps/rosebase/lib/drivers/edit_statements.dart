@@ -9,6 +9,11 @@ sealed class const EditingBlocked();
 /// The data source is read-only (`ConnectionProfile.readOnly`).
 final class const ReadOnlySource() extends EditingBlocked;
 
+/// The source can be changed, this table cannot (an Access table with a
+/// feature the writer does not handle).
+final class const TableNotWritable(final TableWriteBlock reason)
+    extends EditingBlocked;
+
 /// The table's definition, with its primary key, is still being read.
 final class const DefinitionLoading() extends EditingBlocked;
 

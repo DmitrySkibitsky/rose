@@ -259,6 +259,8 @@ class _Translator(final String sql, final List<_Token> tokens) {
           if (limit != null) _unsupported(t, 'TOP in a UNION');
           compound = true;
           parts.add(t.upper);
+        case 'SET':
+          parts.add('SET ${_assignments()}');
         case 'AS':
           // An alias may be any word in Access, `join` too: always quoted.
           final alias = _peek;
@@ -301,6 +303,22 @@ class _Translator(final String sql, final List<_Token> tokens) {
     }
     if (limit != null) parts.add('LIMIT $limit');
     return parts.join(' ');
+  }
+
+  /// `SET a = 1, t.b = 2` of an UPDATE: SQLite takes the column without its
+  /// table.
+  String _assignments() {
+    final out = <String>[];
+    do {
+      final target = _next();
+      if (target.kind != .word && target.kind != .bracketed) {
+        _unexpected(target);
+      }
+      final name = _name(target).split('.').last;
+      _expectSymbol('=');
+      out.add('$name = ${_expression()}');
+    } while (_acceptSymbol(','));
+    return out.join(', ');
   }
 
   // Access' operator precedence, loosest first.

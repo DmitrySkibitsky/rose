@@ -52,6 +52,12 @@ file paths: the code that writes it has no way to put them there. Old files are 
 ones fill.
 
 **Query results** are kept in memory only, and are written to a file only when you export them.
+The tables of a Microsoft Access file are read into memory as well, not into another file.
+
+**Backups of Access files.** The first change you make to a Microsoft Access file after opening
+it copies the file beside itself first, as `<name> (backup <date> <time>).<extension>`, so that
+a change the app writes wrongly can be undone. The copy holds what the file held; the app never
+reads, sends or deletes it.
 
 ## What is sent over the network
 

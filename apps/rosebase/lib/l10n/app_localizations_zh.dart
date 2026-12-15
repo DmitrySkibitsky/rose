@@ -2022,11 +2022,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readOnlySourceTooltip => '只读：数据库会拒绝更改';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return '只读：$driver 文件目前只读取，不更改';
-  }
-
-  @override
   String get readOnlyDetail => '只读';
 
   @override
@@ -2145,5 +2140,29 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return '已完成 $done/$total。此处显示剩余的语句。';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': '此表的某个索引按其他语言的顺序排序文本，此处不写入。',
+      'indexType': '此表的某个索引包含一列，其键此处不写入。',
+      'descendingDecimal': '此表的 Decimal 列位于降序索引中，此处不写入。',
+      'longKey': '此表的某个索引键过长，无法在此处写入。',
+      'textWeights': '此表索引中的文本无法按 Access 的排序方式在此处写入。',
+      'relationships': '此表涉及 Access 强制实施的关系；此处不运行其检查，因此不更改此表。',
+      'calculatedColumns': '此表有计算列，此处不写入。',
+      'complexColumns': '此表有附件、多值或历史记录列，此处不写入。',
+      'oldFormat': '此处不更改 Access 97 文件。',
+      'encrypted': '此处不更改加密的 Access 文件。',
+      'openInAccess': 'Access 已打开此文件；请在那里关闭它后再在此处更改。',
+      'other': '此处不更改 Access 97 文件。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return '此处不更改 $driver 文件的表定义：可以准备更改并在控制台中打开。';
   }
 }

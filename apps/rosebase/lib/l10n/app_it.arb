@@ -590,7 +590,6 @@
   "readOnlySource": "Sola lettura",
   "readOnlySourceHint": "Il database rifiuta le modifiche, così nulla cambia per sbaglio. Una console può disattivarlo con SQL; lo impediscono solo i permessi dell’utente.",
   "readOnlySourceTooltip": "Sola lettura: il database rifiuta le modifiche",
-  "readOnlyDriverTooltip": "Sola lettura: per ora i file di {driver} vengono letti, non modificati",
   "readOnlyDetail": "sola lettura",
   "readOnlySourceBlocked": "L’origine dati è in sola lettura: qui le sue righe non possono essere modificate né importate.",
   "readOnlyStructure": "L’origine dati è in sola lettura: le modifiche si possono preparare e aprire in una console, ma non eseguire qui.",
@@ -623,5 +622,7 @@
   "dropSeveralWarning": "Vengono eliminati con tutto il contenuto e le relative schede vengono chiuse. L’operazione è irreversibile.",
   "truncateSeveralWarning": "Le tabelle rimangono, tutte le loro righe vengono eliminate. L’operazione è irreversibile.",
   "removeSourcesWarning": "Le origini dati vengono rimosse dall’elenco con le impostazioni di connessione e le password salvate. I database non vengono modificati.",
-  "changePartlyMade": "Completati: {done} di {total}. Qui sono mostrate le istruzioni rimanenti."
+  "changePartlyMade": "Completati: {done} di {total}. Qui sono mostrate le istruzioni rimanenti.",
+  "tableNotWritable": "{reason, select, sortOrder{Un indice di questa tabella ordina il testo secondo un'altra lingua, che qui non viene scritta.} indexType{Un indice di questa tabella comprende una colonna le cui chiavi qui non vengono scritte.} descendingDecimal{Una colonna Decimal di questa tabella è in un indice decrescente, che qui non viene scritto.} longKey{Una chiave di indice di questa tabella è troppo lunga per essere scritta qui.} textWeights{Il testo in un indice di questa tabella non può essere scritto qui come lo ordinerebbe Access.} relationships{Una relazione imposta da Access coinvolge questa tabella; qui i suoi controlli non vengono eseguiti, quindi non viene modificata.} calculatedColumns{Questa tabella ha colonne calcolate, che qui non vengono scritte.} complexColumns{Questa tabella ha colonne di allegati, multivalore o di cronologia, che qui non vengono scritte.} oldFormat{I file di Access 97 non vengono modificati qui.} encrypted{I file di Access crittografati non vengono modificati qui.} openInAccess{Access ha questo file aperto; chiudilo lì per modificarlo qui.} other{I file di Access 97 non vengono modificati qui.}}",
+  "structureNotAltered": "Le definizioni delle tabelle dei file {driver} non vengono modificate qui: le modifiche si possono preparare e aprire in una console."
 }

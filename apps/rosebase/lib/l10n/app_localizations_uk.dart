@@ -2133,11 +2133,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get readOnlySourceTooltip => 'Лише читання: база відхиляє зміни';
 
   @override
-  String readOnlyDriverTooltip(String driver) {
-    return 'Лише читання: файли $driver поки що лише читаються, але не змінюються';
-  }
-
-  @override
   String get readOnlyDetail => 'лише читання';
 
   @override
@@ -2264,5 +2259,32 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String changePartlyMade(int done, int total) {
     return 'Виконано: $done з $total. Тут показано решту запитів.';
+  }
+
+  @override
+  String tableNotWritable(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'sortOrder': 'Індекс цієї таблиці сортує текст у порядку іншої мови, такий запис тут не підтримується.',
+      'indexType':
+          'Індекс цієї таблиці містить колонку, ключі якої тут не записуються.',
+      'descendingDecimal': 'Колонка Decimal цієї таблиці входить у спадний індекс, такий запис тут не підтримується.',
+      'longKey': 'Ключ індексу цієї таблиці задовгий для запису тут.',
+      'textWeights': 'Текст в індексі цієї таблиці не можна записати тут так, як його відсортував би Access.',
+      'relationships': 'Таблиця бере участь у зв\'язку з перевіркою цілісності; тут ці перевірки не виконуються, тож вона не змінюється.',
+      'calculatedColumns':
+          'У таблиці є обчислювані колонки, вони тут не записуються.',
+      'complexColumns': 'У таблиці є колонки вкладень, багатозначні або з історією, вони тут не записуються.',
+      'oldFormat': 'Файли Access 97 тут не змінюються.',
+      'encrypted': 'Зашифровані файли Access тут не змінюються.',
+      'openInAccess':
+          'Файл відкрито в Access; закрийте його там, щоб змінювати тут.',
+      'other': 'Файли Access 97 тут не змінюються.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String structureNotAltered(String driver) {
+    return 'Визначення таблиць у файлах $driver тут не змінюються: зміни можна підготувати й відкрити в консолі.';
   }
 }

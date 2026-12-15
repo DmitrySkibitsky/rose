@@ -590,7 +590,6 @@
   "readOnlySource": "Tylko do odczytu",
   "readOnlySourceHint": "Baza odrzuca zmiany, by nic nie zmieniło się przypadkiem. Konsola może to wyłączyć poleceniem SQL; powstrzymają to tylko uprawnienia użytkownika.",
   "readOnlySourceTooltip": "Tylko do odczytu: baza odrzuca zmiany",
-  "readOnlyDriverTooltip": "Tylko do odczytu: pliki {driver} są na razie odczytywane, nie zmieniane",
   "readOnlyDetail": "tylko do odczytu",
   "readOnlySourceBlocked": "Źródło danych jest tylko do odczytu: nie można tu zmieniać ani importować jego wierszy.",
   "readOnlyStructure": "Źródło danych jest tylko do odczytu: zmiany można przygotować i otworzyć w konsoli, ale nie wykonać tutaj.",
@@ -623,5 +622,7 @@
   "dropSeveralWarning": "Zostaną usunięte z całą zawartością, a ich karty zamknięte. Tego nie można cofnąć.",
   "truncateSeveralWarning": "Tabele pozostaną, wszystkie ich wiersze zostaną usunięte. Tego nie można cofnąć.",
   "removeSourcesWarning": "Źródła danych zostaną usunięte z listy wraz z ustawieniami połączeń i zapisanymi hasłami. Same bazy danych się nie zmienią.",
-  "changePartlyMade": "Wykonano: {done} z {total}. Tutaj są pozostałe instrukcje."
+  "changePartlyMade": "Wykonano: {done} z {total}. Tutaj są pozostałe instrukcje.",
+  "tableNotWritable": "{reason, select, sortOrder{Indeks tej tabeli sortuje tekst według innego języka, czego tu się nie zapisuje.} indexType{Indeks tej tabeli obejmuje kolumnę, której klucze nie są tu zapisywane.} descendingDecimal{Kolumna Decimal tej tabeli jest w indeksie malejącym, czego tu się nie zapisuje.} longKey{Klucz indeksu tej tabeli jest zbyt długi, by go tu zapisać.} textWeights{Tekstu w indeksie tej tabeli nie da się tu zapisać tak, jak posortowałby go Access.} relationships{Tabela należy do relacji wymuszanej przez Access; jej sprawdzenia nie są tu wykonywane, więc tabela nie jest zmieniana.} calculatedColumns{Ta tabela ma kolumny obliczeniowe, których tu się nie zapisuje.} complexColumns{Ta tabela ma kolumny załączników, wielowartościowe lub historii, których tu się nie zapisuje.} oldFormat{Pliki Access 97 nie są tu zmieniane.} encrypted{Zaszyfrowane pliki Access nie są tu zmieniane.} openInAccess{Access ma ten plik otwarty; zamknij go tam, aby zmieniać go tutaj.} other{Pliki Access 97 nie są tu zmieniane.}}",
+  "structureNotAltered": "Definicje tabel w plikach {driver} nie są tu zmieniane: zmiany można przygotować i otworzyć w konsoli."
 }

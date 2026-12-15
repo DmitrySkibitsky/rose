@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/access/access_connection.dart';
 import 'package:rosebase/drivers/database_connection.dart';
@@ -11,7 +13,10 @@ void main() {
   late AccessConnection connection;
 
   setUp(() async {
-    connection = await AccessConnection.open('$_data/common1V2010.accdb');
+    connection = await AccessConnection.open(
+      '$_data/common1V2010.accdb',
+      readOnly: true,
+    );
   });
 
   tearDown(() => connection.close());
@@ -96,7 +101,10 @@ void main() {
     late AccessConnection queries;
 
     setUp(() async {
-      queries = await AccessConnection.open('$_data/queryV2010.accdb');
+      queries = await AccessConnection.open(
+        '$_data/queryV2010.accdb',
+        readOnly: true,
+      );
     });
 
     tearDown(() => queries.close());
@@ -151,9 +159,155 @@ void main() {
     });
   });
 
+  group('writing', () {
+    late Directory dir;
+    late String path;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('rosebase_access_');
+      path = File('$_data/common1V2010.accdb')
+          .copySync('${dir.path}/db.accdb')
+          .path;
+    });
+
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    Future<List<List<String>>> rowsOf(String sql) async {
+      final reader = await AccessConnection.open(path, readOnly: true);
+      try {
+        final rows = await queryAll(reader, sql);
+        return [
+          for (var r = 0; r < rows.rowCount; r++)
+            [for (var c = 0; c < rows.columns.length; c++) rows.format(r, c)],
+        ];
+      } finally {
+        await reader.close();
+      }
+    }
+
+    test('a change reaches the file, after a backup of it', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(writer, "UPDATE Table1 SET B = 'changed' WHERE A = 'a'");
+      await queryAll(
+        writer,
+        "INSERT INTO Table1 (A, B, C) VALUES ('new', 'row', 3)",
+      );
+      await writer.close();
+      expect(await rowsOf('SELECT A, B, C FROM Table1 ORDER BY A'), [
+        ['a', 'changed', '0'],
+        ['abcdefg', 'hijklmnop', '2'],
+        ['new', 'row', '3'],
+      ]);
+      final files = [for (final f in dir.listSync()) f.uri.pathSegments.last];
+      expect(files.where((f) => f.startsWith('db (backup ')), hasLength(1));
+    });
+
+    test(
+      'a transaction reaches the file at COMMIT, never after ROLLBACK',
+      () async {
+        final writer = await AccessConnection.open(path, readOnly: false);
+        await queryAll(writer, 'BEGIN');
+        await queryAll(writer, "UPDATE Table1 SET B = 'gone' WHERE A = 'a'");
+        await queryAll(writer, 'ROLLBACK');
+        await queryAll(writer, 'BEGIN');
+        await queryAll(writer, "DELETE FROM Table1 WHERE A = 'a'");
+        await queryAll(writer, "UPDATE Table1 SET C = 9 WHERE A = 'abcdefg'");
+        await queryAll(writer, 'COMMIT');
+        await writer.close();
+        expect(await rowsOf('SELECT A, B, C FROM Table1'), [
+          ['abcdefg', 'hijklmnop', '9'],
+        ]);
+      },
+    );
+
+    test('a new row gets the next AutoNumber', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(writer, "INSERT INTO Table3 (b) VALUES ('x')");
+      await queryAll(writer, "INSERT INTO Table3 (b) VALUES ('y')");
+      expect(
+        (await queryAll(
+          writer,
+          'SELECT a FROM Table3 ORDER BY a',
+        )).format(1, 0),
+        '2',
+      );
+      await writer.close();
+      expect(await rowsOf('SELECT a, b FROM Table3 ORDER BY a'), [
+        ['1', 'x'],
+        ['2', 'y'],
+      ]);
+    });
+
+    test('a refused change leaves the copy as the file is', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await expectLater(
+        queryAll(writer, "INSERT INTO Table1 (A, B) VALUES ('A', 'twice')"),
+        throwsA(isA<SqlException>()),
+      );
+      final rows = await queryAll(writer, 'SELECT COUNT(*) FROM Table1');
+      expect(rows.format(0, 0), '2');
+      await writer.close();
+    });
+
+    test('a change made by another connection is read, never undone', () async {
+      final a = await AccessConnection.open(path, readOnly: false);
+      final b = await AccessConnection.open(path, readOnly: false);
+      // Both copy the table.
+      await queryAll(a, 'SELECT * FROM Table1');
+      await queryAll(b, 'SELECT * FROM Table1');
+      await queryAll(a, "UPDATE Table1 SET B = 'from a' WHERE A = 'a'");
+      expect(
+        (await queryAll(b, "SELECT B FROM Table1 WHERE A = 'a'")).format(0, 0),
+        'from a',
+      );
+      await queryAll(b, "UPDATE Table1 SET C = 7 WHERE A = 'a'");
+      await queryAll(b, 'BEGIN');
+      await queryAll(b, "UPDATE Table1 SET C = 8 WHERE A = 'a'");
+      await queryAll(a, "UPDATE Table1 SET D = 5 WHERE A = 'a'");
+      await expectLater(
+        queryAll(b, 'COMMIT'),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains('changed elsewhere'),
+          ),
+        ),
+      );
+      await queryAll(b, 'ROLLBACK');
+      await a.close();
+      await b.close();
+      expect(await rowsOf("SELECT B, C, D FROM Table1 WHERE A = 'a'"), [
+        ['from a', '7', '5'],
+      ]);
+    });
+
+    test('a file Access has open stays read-only', () async {
+      File('${dir.path}/db.laccdb').writeAsStringSync('');
+      final writer = await AccessConnection.open(path, readOnly: false);
+      expect(
+        (await writer.describeTable('Table1')).writeBlock,
+        TableWriteBlock.openInAccess,
+      );
+      await writer.close();
+    });
+
+    test('a table with a feature the writer lacks says which', () async {
+      path = File('$_data/complexDataV2010.accdb')
+          .copySync('${dir.path}/complex.accdb')
+          .path;
+      final writer = await AccessConnection.open(path, readOnly: false);
+      expect(
+        (await writer.describeTable('Table1')).writeBlock,
+        TableWriteBlock.complexColumns,
+      );
+      await writer.close();
+    });
+  });
+
   test('a file that is not an Access database does not open', () async {
     await expectLater(
-      AccessConnection.open('$_data/README.md'),
+      AccessConnection.open('$_data/README.md', readOnly: true),
       throwsA(isA<SqlException>()),
     );
   });
