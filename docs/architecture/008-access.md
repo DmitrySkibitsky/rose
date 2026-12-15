@@ -241,7 +241,15 @@ The tree lists a file's forms under Forms; one opens in a tab of its own (`FormT
   connection of the tab's own (`state/form_records.dart`); the bound controls show the current
   record, a continuous form repeats its detail for each, and Access' navigation bar moves
   between them.
-- Not yet: editing in the form, subforms, combo boxes' lists, tab pages beyond the first,
+- A field is changed in the form as in Access: what is typed is written when Enter is pressed
+  or the keyboard leaves it, a check box when it is clicked. The write is an `UPDATE` of the
+  record's table by its primary key, over the form's connection, so it goes through the writer
+  of [Writing rows](#writing-rows). A form's records are changed when they are rows of one table
+  of the file (the table itself, or a query or SELECT that reads only it, without joins,
+  grouping or DISTINCT) whose primary key is among the form's fields, the form allows edits
+  and the data source is writable; otherwise a lock in the navigation bar says which of these
+  it lacks. A continuous form only shows its records yet.
+- Not yet: subforms, combo boxes' lists, tab pages beyond the first,
   expressions in control sources, references to other open forms (`[Forms]![F]![C]`), images,
   datasheet view (shown as a continuous form), and events, which stage 5 runs as macros.
 

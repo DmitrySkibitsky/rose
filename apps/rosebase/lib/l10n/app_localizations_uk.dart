@@ -2308,4 +2308,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Запис $current з $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'Сама форма забороняє редагування.',
+      'source': 'Записи форми — не рядки однієї таблиці цього файлу, тому вони лише показуються.',
+      'noKey': 'Первинного ключа таблиці форми немає серед її полів, тому рядки не можна знайти для редагування.',
+      'other':
+          'Таблицю форми тут не можна змінювати, або джерело лише для читання.',
+    });
+    return '$_temp0';
+  }
 }

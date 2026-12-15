@@ -2213,4 +2213,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return '레코드 $current/$count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': '폼 자체가 편집을 허용하지 않습니다.',
+      'source': '폼의 레코드가 이 파일의 한 테이블 행이 아니어서 표시만 합니다.',
+      'noKey': '폼 테이블의 기본 키가 필드에 없어 변경할 행을 찾을 수 없습니다.',
+      'other': '폼의 테이블을 여기서 변경할 수 없거나 데이터 원본이 읽기 전용입니다.',
+    });
+    return '$_temp0';
+  }
 }

@@ -630,5 +630,6 @@
   "formPreviousRecord": "Önceki kayıt",
   "formNextRecord": "Sonraki kayıt",
   "formLastRecord": "Son kayıt",
-  "formRecordOf": "Kayıt {current} / {count}"
+  "formRecordOf": "Kayıt {current} / {count}",
+  "formReadOnly": "{reason, select, form{Formun kendisi düzenlemeye izin vermiyor.} source{Formun kayıtları bu dosyanın tek bir tablosunun satırları değil, bu yüzden yalnızca gösterilir.} noKey{Formun tablosunun birincil anahtarı alanları arasında yok, bu yüzden satırlar değiştirmek için bulunamaz.} other{Formun tablosu burada değiştirilemez ya da veri kaynağı salt okunur.}}"
 }

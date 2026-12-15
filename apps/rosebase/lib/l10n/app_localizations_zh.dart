@@ -2186,4 +2186,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return '第 $current 条记录，共 $count 条';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': '窗体本身不允许编辑。',
+      'source': '窗体的记录不是此文件中某一个表的行，因此只显示。',
+      'noKey': '窗体所用表的主键不在其字段中，因此无法找到要更改的行。',
+      'other': '此处无法更改窗体所用的表，或者数据源为只读。',
+    });
+    return '$_temp0';
+  }
 }

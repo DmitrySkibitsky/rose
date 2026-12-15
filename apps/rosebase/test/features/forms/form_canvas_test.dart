@@ -115,6 +115,37 @@ void main() {
     expect(find.text('Jones'), findsOneWidget);
   });
 
+  testWidgets('a field that can be changed takes typing and writes it on '
+      'Enter; a check box switches on a click', (tester) async {
+    final edits = <(String, String?)>[];
+    await pump(
+      tester,
+      FormCanvas(
+        design: design,
+        values: const {'surname': 'Smith', 'active': '0'},
+        canEdit: (field) => true,
+        onEdit: (field, value) => edits.add((field, value)),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Jones');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.tap(find.byIcon(Icons.check_box_outline_blank));
+    expect(edits, [('Surname', 'Jones'), ('Active', '1')]);
+  });
+
+  testWidgets('a field that cannot be changed takes no typing', (tester) async {
+    await pump(
+      tester,
+      FormCanvas(
+        design: design,
+        values: const {'surname': 'Smith'},
+        canEdit: (field) => false,
+        onEdit: (field, value) => fail('not editable'),
+      ),
+    );
+    expect(find.byType(TextField), findsNothing);
+  });
+
   test('Access colours: 0x00BBGGRR, and system colours', () {
     expect(accessColor(0x0000FF), const Color(0xFFFF0000));
     expect(accessColor(-2147483633), const Color(0xFFF0F0F0));

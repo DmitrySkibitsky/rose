@@ -2303,4 +2303,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Rekord $current z $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'Sam formularz nie pozwala na edycję.',
+      'source': 'Rekordy formularza nie są wierszami jednej tabeli tego pliku, więc są tylko wyświetlane.',
+      'noKey': 'Klucza głównego tabeli formularza nie ma wśród jego pól, więc wierszy nie da się odnaleźć, by je zmienić.',
+      'other': 'Tabeli formularza nie można tu zmieniać albo źródło danych jest tylko do odczytu.',
+    });
+    return '$_temp0';
+  }
 }

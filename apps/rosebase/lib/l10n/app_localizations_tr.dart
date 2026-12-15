@@ -2287,4 +2287,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Kayıt $current / $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'Formun kendisi düzenlemeye izin vermiyor.',
+      'source': 'Formun kayıtları bu dosyanın tek bir tablosunun satırları değil, bu yüzden yalnızca gösterilir.',
+      'noKey': 'Formun tablosunun birincil anahtarı alanları arasında yok, bu yüzden satırlar değiştirmek için bulunamaz.',
+      'other': 'Formun tablosu burada değiştirilemez ya da veri kaynağı salt okunur.',
+    });
+    return '$_temp0';
+  }
 }

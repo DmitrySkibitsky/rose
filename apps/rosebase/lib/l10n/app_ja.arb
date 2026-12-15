@@ -630,5 +630,6 @@
   "formPreviousRecord": "前のレコード",
   "formNextRecord": "次のレコード",
   "formLastRecord": "最後のレコード",
-  "formRecordOf": "レコード {current}/{count}"
+  "formRecordOf": "レコード {current}/{count}",
+  "formReadOnly": "{reason, select, form{フォーム自体が編集を許可していません。} source{フォームのレコードはこのファイルの 1 つのテーブルの行ではないため、表示のみです。} noKey{フォームのテーブルの主キーがフィールドに含まれていないため、変更する行を特定できません。} other{フォームのテーブルはここでは変更できないか、データ ソースが読み取り専用です。}}"
 }

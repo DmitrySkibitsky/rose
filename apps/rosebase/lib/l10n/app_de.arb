@@ -630,5 +630,6 @@
   "formPreviousRecord": "Vorheriger Datensatz",
   "formNextRecord": "Nächster Datensatz",
   "formLastRecord": "Letzter Datensatz",
-  "formRecordOf": "Datensatz {current} von {count}"
+  "formRecordOf": "Datensatz {current} von {count}",
+  "formReadOnly": "{reason, select, form{Das Formular selbst erlaubt keine Bearbeitung.} source{Die Datensätze des Formulars sind keine Zeilen einer Tabelle dieser Datei und werden daher nur angezeigt.} noKey{Der Primärschlüssel der Tabelle des Formulars ist nicht unter seinen Feldern, daher lassen sich Zeilen nicht zum Ändern finden.} other{Die Tabelle des Formulars kann hier nicht geändert werden, oder die Datenquelle ist schreibgeschützt.}}"
 }

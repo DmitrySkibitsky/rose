@@ -2217,4 +2217,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'レコード $current/$count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'フォーム自体が編集を許可していません。',
+      'source': 'フォームのレコードはこのファイルの 1 つのテーブルの行ではないため、表示のみです。',
+      'noKey': 'フォームのテーブルの主キーがフィールドに含まれていないため、変更する行を特定できません。',
+      'other': 'フォームのテーブルはここでは変更できないか、データ ソースが読み取り専用です。',
+    });
+    return '$_temp0';
+  }
 }

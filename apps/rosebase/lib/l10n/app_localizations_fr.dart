@@ -2304,4 +2304,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String formRecordOf(int current, int count) {
     return 'Enregistrement $current sur $count';
   }
+
+  @override
+  String formReadOnly(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'form': 'Le formulaire lui-même n\'autorise pas les modifications.',
+      'source': 'Les enregistrements du formulaire ne sont pas les lignes d\'une table de ce fichier : ils sont seulement affichés.',
+      'noKey': 'La clé primaire de la table du formulaire n\'est pas parmi ses champs : ses lignes ne peuvent pas être retrouvées pour les modifier.',
+      'other': 'La table du formulaire ne peut pas être modifiée ici, ou la source de données est en lecture seule.',
+    });
+    return '$_temp0';
+  }
 }
