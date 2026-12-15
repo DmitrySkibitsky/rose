@@ -260,6 +260,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fileTypeSqlite => 'SQLite veritabanları';
 
   @override
+  String get fileTypeAccess => 'Microsoft Access veritabanları';
+
+  @override
   String get flatpakFolderNotAllowed =>
       'SQLite bu dosyanın klasörüne ihtiyaç duyuyor, ancak Flatpak Rosebase’in onu açmasına izin vermiyor. Klasöre terminalde izin verip Rosebase’i yeniden başlatın: flatpak override --user --filesystem=<klasör> dev.rosebase.rosebase';
 
@@ -298,7 +301,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get openSqliteFile => 'SQLite dosyası aç…';
+  String get openSqliteFile => 'Veritabanı dosyası aç…';
 
   @override
   String get treeSearchHint => 'Veritabanında ara';
@@ -2106,6 +2109,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get readOnlySourceTooltip =>
       'Salt okunur: veritabanı değişiklikleri reddeder';
+
+  @override
+  String readOnlyDriverTooltip(String driver) {
+    return 'Salt okunur: $driver dosyaları şimdilik okunur, değiştirilmez';
+  }
 
   @override
   String get readOnlyDetail => 'salt okunur';

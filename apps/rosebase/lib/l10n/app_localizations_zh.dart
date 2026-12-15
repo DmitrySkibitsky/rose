@@ -241,6 +241,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileTypeSqlite => 'SQLite 数据库';
 
   @override
+  String get fileTypeAccess => 'Microsoft Access 数据库';
+
+  @override
   String get flatpakFolderNotAllowed =>
       'SQLite 需要访问此文件所在的文件夹，但 Flatpak 不允许 Rosebase 打开它。请在终端中允许该文件夹，然后重新启动 Rosebase：flatpak override --user --filesystem=<文件夹> dev.rosebase.rosebase';
 
@@ -279,7 +282,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get openSqliteFile => '打开 SQLite 文件…';
+  String get openSqliteFile => '打开数据库文件…';
 
   @override
   String get treeSearchHint => '搜索数据库';
@@ -2017,6 +2020,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readOnlySourceTooltip => '只读：数据库会拒绝更改';
+
+  @override
+  String readOnlyDriverTooltip(String driver) {
+    return '只读：$driver 文件目前只读取，不更改';
+  }
 
   @override
   String get readOnlyDetail => '只读';

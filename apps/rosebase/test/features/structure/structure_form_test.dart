@@ -19,7 +19,7 @@ void main() {
   late AppDatabase db;
   late FakeConnection fake;
 
-  final sqlite = ConnectionProfile.sqliteFile('/data/shop.sqlite');
+  final sqlite = ConnectionProfile.file('/data/shop.sqlite');
   final mariadb = ConnectionProfile(
     id: ProfileId('${DriverKind.mariadb.idPrefix}:shop'),
     name: 'shop',

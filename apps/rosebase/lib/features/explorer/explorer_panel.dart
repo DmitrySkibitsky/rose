@@ -891,9 +891,11 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             shown: visible!.length,
             choices: choices,
           );
-    final lock = profile.readOnly
+    final lock = profile.isReadOnly
         ? Tooltip(
-            message: context.l10n.readOnlySourceTooltip,
+            message: profile.driver.writes
+                ? context.l10n.readOnlySourceTooltip
+                : context.l10n.readOnlyDriverTooltip(profile.driver.label),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: _menuIcon(Icons.lock_outline),
@@ -1285,8 +1287,8 @@ enum _ProfileAction() implements _ProfileMenuAction {
   /// Whether the menu of [profile] lists it.
   bool shownFor(ConnectionProfile profile) => switch (this) {
     edit => profile.driver.isServer,
-    makeReadOnly => !profile.readOnly,
-    allowChanges => profile.readOnly,
+    makeReadOnly => profile.driver.writes && !profile.readOnly,
+    allowChanges => profile.driver.writes && profile.readOnly,
     console || refresh || rename || remove => true,
   };
 }

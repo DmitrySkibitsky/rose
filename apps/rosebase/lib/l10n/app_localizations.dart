@@ -556,6 +556,12 @@ abstract class AppLocalizations {
   /// **'SQLite databases'**
   String get fileTypeSqlite;
 
+  /// File type in the open dialog for .accdb and .mdb files.
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft Access databases'**
+  String get fileTypeAccess;
+
   /// No description provided for @flatpakFolderNotAllowed.
   ///
   /// In en, this message translates to:
@@ -625,7 +631,7 @@ abstract class AppLocalizations {
   /// No description provided for @openSqliteFile.
   ///
   /// In en, this message translates to:
-  /// **'Open a SQLite file…'**
+  /// **'Open a database file…'**
   String get openSqliteFile;
 
   /// No description provided for @treeSearchHint.
@@ -3662,6 +3668,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read-only: the database refuses changes'**
   String get readOnlySourceTooltip;
+
+  /// Tooltip of the lock beside a data source whose driver cannot change its files yet; driver is a product name such as Microsoft Access.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only: {driver} files are read, not changed, for now'**
+  String readOnlyDriverTooltip(String driver);
 
   /// Muted text beside a disabled menu item that would change a read-only data source.
   ///

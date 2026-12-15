@@ -1,0 +1,170 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'jet_format.dart';
+
+/// A file the reader cannot read: not an Access database, encrypted in a way
+/// it does not support, or damaged. The message is the database's error, as
+/// a server's would be.
+final class const JetFormatException(final String message)
+    implements Exception {
+  @override
+  String toString() => message;
+}
+
+const _notAccess = 'Not a Microsoft Access database file';
+
+/// The fixed key that masks part of the first page of every file.
+const _headerKey = [0xC7, 0xDA, 0x39, 0x6B];
+
+/// Pages kept in memory; a table scan reads each page once, the catalog
+/// and long values come back to a few.
+const _cachedPages = 256;
+
+/// A Jet or ACE database file, read page by page.
+class JetFile._(
+  final RandomAccessFile _file,
+  final JetVersion version,
+
+  /// The Windows code page of a Jet 3 file's text; Jet 4 text is Unicode.
+  final int codePage,
+
+  /// Non-zero when the pages of a Jet 3 or Jet 4 file are RC4-encrypted.
+  final int _databaseKey,
+  final int pageCount,
+) {
+  // Insertion order is the order of last use.
+  final _cache = <int, Uint8List>{};
+
+  JetLayout get layout => version.layout;
+  int get pageSize => layout.pageSize;
+
+  /// Opens the file at [path] for reading; throws [JetFormatException] when
+  /// it is not an Access database the reader can read.
+  static JetFile open(String path) {
+    final file = File(path).openSync();
+    try {
+      final length = file.lengthSync();
+      if (length < 2048) throw const JetFormatException(_notAccess);
+      final header = Uint8List(2048);
+      file.readIntoSync(header);
+      final version = JetVersion.fromCode(header[0x14]);
+      final engine = String.fromCharCodes(header.sublist(4, 19));
+      if (version == null ||
+          header[0] != 0 ||
+          !(engine == 'Standard Jet DB' || engine == 'Standard ACE DB')) {
+        throw const JetFormatException(_notAccess);
+      }
+      final layout = version.layout;
+      if (length < layout.pageSize * 3) {
+        throw const JetFormatException(_notAccess);
+      }
+      final masked = Uint8List.sublistView(
+        header,
+        0x18,
+        0x18 + layout.headerMaskLength,
+      );
+      rc4(_headerKey, masked);
+      final data = ByteData.sublistView(header);
+      final codePage = data.getUint16(0x3C, .little);
+      // ACE files keep their own encryption elsewhere; the key field of a
+      // Jet 3 or Jet 4 file is what encrypts its pages.
+      final key = version.isAce ? 0 : data.getUint32(0x3E, .little);
+      final jet = JetFile._(
+        file,
+        version,
+        codePage,
+        key,
+        length ~/ layout.pageSize,
+      );
+      // Page 2 is always the catalog's table definition: an encrypted
+      // ACE file shows itself by not having one there.
+      if (jet.page(2)[0] != 0x02) {
+        throw JetFormatException(
+          version.isAce
+              ? 'The database is encrypted with a password, '
+                    'which is not supported yet'
+              : _notAccess,
+        );
+      }
+      return jet;
+    } on Object {
+      file.closeSync();
+      rethrow;
+    }
+  }
+
+  /// Page [number], decrypted. The list must not be changed.
+  Uint8List page(int number) {
+    final cached = _cache.remove(number);
+    if (cached != null) return _cache[number] = cached;
+    if (number < 0 || number >= pageCount) {
+      throw JetFormatException('Page $number is outside the file');
+    }
+    final bytes = Uint8List(pageSize);
+    _file.setPositionSync(number * pageSize);
+    if (_file.readIntoSync(bytes) != pageSize) {
+      throw JetFormatException('Page $number is cut short');
+    }
+    if (_databaseKey != 0 && number > 0) {
+      final key = _databaseKey ^ number;
+      rc4([
+        key & 0xFF,
+        (key >> 8) & 0xFF,
+        (key >> 16) & 0xFF,
+        (key >> 24) & 0xFF,
+      ], bytes);
+    }
+    if (_cache.length >= _cachedPages) _cache.remove(_cache.keys.first);
+    return _cache[number] = bytes;
+  }
+
+  /// The bytes of row [row] of data page [pageNumber], without the flags
+  /// of its offset; null for a row the page does not have.
+  ({Uint8List page, int start, int end, int flags})? row(
+    int pageNumber,
+    int row,
+  ) {
+    final bytes = page(pageNumber);
+    final data = ByteData.sublistView(bytes);
+    final count = data.getUint16(layout.rowCountOffset, .little);
+    if (row >= count) return null;
+    final raw = data.getUint16(layout.rowOffsetsStart + row * 2, .little);
+    final start = raw & 0x1FFF;
+    final end = row == 0
+        ? pageSize
+        : data.getUint16(layout.rowOffsetsStart + (row - 1) * 2, .little) &
+              0x1FFF;
+    if (start > end || end > pageSize) {
+      throw JetFormatException('Row $row of page $pageNumber is damaged');
+    }
+    return (page: bytes, start: start, end: end, flags: raw & 0xC000);
+  }
+
+  void close() => _file.closeSync();
+}
+
+/// Encrypts or decrypts [data] in place with RC4 and [key].
+void rc4(List<int> key, Uint8List data) {
+  final s = Uint8List(256);
+  for (var i = 0; i < 256; i++) {
+    s[i] = i;
+  }
+  var j = 0;
+  for (var i = 0; i < 256; i++) {
+    j = (j + s[i] + key[i % key.length]) & 0xFF;
+    final t = s[i];
+    s[i] = s[j];
+    s[j] = t;
+  }
+  var i = 0;
+  j = 0;
+  for (var n = 0; n < data.length; n++) {
+    i = (i + 1) & 0xFF;
+    j = (j + s[i]) & 0xFF;
+    final t = s[i];
+    s[i] = s[j];
+    s[j] = t;
+    data[n] ^= s[(s[i] + s[j]) & 0xFF];
+  }
+}

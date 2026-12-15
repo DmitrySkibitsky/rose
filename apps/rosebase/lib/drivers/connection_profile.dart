@@ -2,6 +2,7 @@ import 'package:path/path.dart' as p;
 
 import 'ssh/ssh_settings.dart';
 
+import 'structure/access_structure.dart';
 import 'structure/mariadb_structure.dart';
 import 'structure/postgres_structure.dart';
 import 'structure/sqlite_structure.dart';
@@ -52,12 +53,31 @@ enum DriverKind({
   /// the address it connects to, the tunnel's, so `verify-full` cannot be
   /// used with a tunnel.
   final bool checksTlsHostThroughSsh = false,
+
+  /// The extensions of its files, for a database in a file; the first is
+  /// what a file dialog names it by.
+  final List<String> fileExtensions = const [],
+
+  /// The driver can change the database. One that cannot makes every data
+  /// source of its kind read-only, whatever the source's switch says.
+  final bool writes = true,
 }) {
   sqlite(
     label: 'SQLite',
     idPrefix: 'sqlite',
     schemaNoun: .schemas,
     structure: SqliteStructure(),
+    fileExtensions: ['sqlite', 'sqlite3', 'db', 'db3'],
+  ),
+  // Read-only until rows are written into the file
+  // (docs/architecture/008-access.md#read-only-until-stage-3).
+  access(
+    label: 'Microsoft Access',
+    idPrefix: 'access',
+    schemaNoun: .schemas,
+    structure: AccessStructure(),
+    fileExtensions: ['accdb', 'mdb'],
+    writes: false,
   ),
   postgres(
     label: 'PostgreSQL',
@@ -83,6 +103,16 @@ enum DriverKind({
 
   /// Reached over the network, with a host, a user and a password.
   bool get isServer => defaultPort != null;
+
+  /// The kind of database in the file at [path], by its extension; SQLite
+  /// for one no kind claims, as SQLite files have no fixed extension.
+  static DriverKind forFile(String path) {
+    final extension = p.extension(path).replaceFirst('.', '').toLowerCase();
+    for (final kind in values) {
+      if (kind.fileExtensions.contains(extension)) return kind;
+    }
+    return sqlite;
+  }
 }
 
 /// How a connection to a database server uses TLS.
@@ -142,8 +172,8 @@ class const ConnectionProfile({
   /// direct connection.
   final SshSettings? ssh,
 
-  /// The database refuses changes: SQLite opens the file read-only, a
-  /// server's sessions are read-only. A console may turn a server session's
+  /// The user made the source read-only: SQLite opens the file read-only,
+  /// a server's sessions are read-only. A console may turn a server session's
   /// mode back with SQL; only the user's rights stop that
   /// (`docs/architecture/005-editing.md#read-only-data-sources`).
   final bool readOnly = false,
@@ -159,13 +189,21 @@ class const ConnectionProfile({
   /// When the profile was last opened.
   final DateTime? lastUsed,
 }) {
-  /// A profile for a SQLite file, named after it.
-  factory sqliteFile(String path, {ProfileId? id}) => ConnectionProfile(
-    id: id ?? ProfileId('${DriverKind.sqlite.idPrefix}:$path'),
-    name: p.basename(path),
-    driver: .sqlite,
-    path: path,
-  );
+  /// A profile for a database file, named after it; its kind comes from
+  /// its extension ([DriverKind.forFile]).
+  factory file(String path, {ProfileId? id}) {
+    final driver = DriverKind.forFile(path);
+    return ConnectionProfile(
+      id: id ?? ProfileId('${driver.idPrefix}:$path'),
+      name: p.basename(path),
+      driver: driver,
+      path: path,
+    );
+  }
+
+  /// The database refuses changes: the user's switch, or a driver that
+  /// cannot write.
+  bool get isReadOnly => readOnly || !driver.writes;
 
   /// The keyring entry holding this profile's password.
   String get passwordKey => 'password:$id';
@@ -180,7 +218,7 @@ class const ConnectionProfile({
   /// The schema a new session looks unqualified names up in; null when there
   /// is none.
   String? get sessionSchema => switch (driver) {
-    .sqlite => null,
+    .sqlite || .access => null,
     .postgres => searchPath ?? 'public',
     .mariadb => database,
   };
@@ -208,7 +246,7 @@ class const ConnectionProfile({
 
   /// A second line for the tree: where the data source is.
   String? get description => switch (driver) {
-    .sqlite => path,
+    .sqlite || .access => path,
     .postgres || .mariadb =>
       '$user@$host:$port${database == null ? '' : '/$database'}'
           '${ssh == null ? '' : ' via ${ssh!.host}'}',

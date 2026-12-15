@@ -78,7 +78,7 @@ void main() {
   });
 
   test('removing a file leaves the keyring alone', () async {
-    final file = profiles().addSqliteFile('/data/shop.sqlite');
+    final file = profiles().addFile('/data/shop.sqlite');
     profiles().remove(file.id);
     await pumpEventQueue();
     verifyZeroInteractions(secrets);

@@ -73,7 +73,7 @@ void main() {
           connections.override,
         ],
       );
-      profile = container.read(profilesProvider.notifier).addSqliteFile(path);
+      profile = container.read(profilesProvider.notifier).addFile(path);
       key = (tabId: 't', profileId: profile.id, schema: null, table: 'people');
     });
 

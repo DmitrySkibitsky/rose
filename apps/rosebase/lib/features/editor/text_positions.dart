@@ -34,7 +34,7 @@ int offsetAt(String text, int line, int column) {
 
 List<StatementRange> splitStatements(DriverKind driver, String sql) =>
     switch (driver) {
-      .sqlite => splitSqliteStatements(sql),
+      .sqlite || .access => splitSqliteStatements(sql),
       .postgres => splitPostgresStatements(sql),
       .mariadb => splitMariaDbStatements(sql),
     };

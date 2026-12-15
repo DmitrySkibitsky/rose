@@ -71,4 +71,28 @@ void main() {
       hasLength(DriverKind.values.length),
     );
   });
+
+  test('a file opens with the driver of its extension, SQLite otherwise', () {
+    expect(
+      ConnectionProfile.file('/data/shop.sqlite').driver,
+      DriverKind.sqlite,
+    );
+    expect(
+      ConnectionProfile.file('/data/Shop.ACCDB').driver,
+      DriverKind.access,
+    );
+    expect(ConnectionProfile.file('/data/old.mdb').driver, DriverKind.access);
+    expect(ConnectionProfile.file('/data/notes').driver, DriverKind.sqlite);
+    expect(
+      ConnectionProfile.file('/data/old.mdb').id,
+      ProfileId('access:/data/old.mdb'),
+    );
+  });
+
+  test('a driver that cannot write makes its sources read-only', () {
+    final access = ConnectionProfile.file('/data/old.mdb');
+    expect(access.readOnly, isFalse);
+    expect(access.isReadOnly, isTrue);
+    expect(ConnectionProfile.file('/data/shop.sqlite').isReadOnly, isFalse);
+  });
 }

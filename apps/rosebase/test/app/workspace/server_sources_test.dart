@@ -328,7 +328,7 @@ void main() {
       tester,
     ) async {
       for (final name in ['a', 'b', 'c']) {
-        db.saveProfile(ConnectionProfile.sqliteFile('/data/$name.sqlite'));
+        db.saveProfile(ConnectionProfile.file('/data/$name.sqlite'));
       }
       await pumpApp(tester, database: null);
       List<String> order() => [for (final p in db.profiles()) p.name];

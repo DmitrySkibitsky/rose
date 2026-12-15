@@ -51,9 +51,7 @@ void main() {
 
     testDesktop('data sources sit apart, each in its own card', (tester) async {
       final container = await pumpApp(tester);
-      container
-          .read(profilesProvider.notifier)
-          .addSqliteFile('/data/crm.sqlite');
+      container.read(profilesProvider.notifier).addFile('/data/crm.sqlite');
       await tester.pumpAndSettle();
       // A new data source comes last.
       final gap =

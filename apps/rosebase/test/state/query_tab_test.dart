@@ -18,7 +18,7 @@ void main() {
   late FakeConnection fake;
   late AppDatabase db;
   late ProviderContainer container;
-  final profile = ConnectionProfile.sqliteFile('/data/fake.sqlite');
+  final profile = ConnectionProfile.file('/data/fake.sqlite');
 
   QueryTabNotifier notifier() => container.read(queryTabProvider('t').notifier);
   QueryTabState read() => container.read(queryTabProvider('t'));

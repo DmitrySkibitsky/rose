@@ -1,0 +1,182 @@
+import 'dart:ffi';
+
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
+
+import '../database_connection.dart';
+import '../query_all.dart';
+import '../schema.dart';
+import '../sql_dialect.dart';
+import '../structure/table_structure.dart';
+import '../worker/worker_connection.dart';
+import 'access_worker.dart';
+
+/// A Microsoft Access file, read in a background isolate into an in-memory
+/// SQLite database that its queries run in
+/// (`docs/architecture/008-access.md`). Cancelling interrupts SQLite as the
+/// SQLite driver does.
+class AccessConnection._(
+  super._worker,
+  @override final String name,
+  final Database _interruptible,
+) extends WorkerConnection {
+  this {
+    attach();
+  }
+
+  /// Opens the file at [path] for reading.
+  static Future<AccessConnection> open(String path) async {
+    final worker = await WorkerConnection.spawn(
+      accessWorkerMain,
+      path,
+      debugName: 'access ${p.basename(path)}',
+    );
+    return AccessConnection._(
+      worker,
+      p.basename(path),
+      // Borrowed: this wrapper must never close the worker's connection.
+      sqlite3.fromPointer(
+        Pointer<Void>.fromAddress(worker.opened.handleAddress),
+        borrowed: true,
+      ),
+    );
+  }
+
+  @override
+  void interruptRunning() {
+    if (!isClosed) _interruptible.interrupt();
+  }
+
+  @override
+  SqlDialect get dialect => const AccessDialect();
+
+  @override
+  Future<List<String>> listSchemas() async => const [];
+
+  @override
+  Future<List<SchemaObject>> listObjects({String? schema}) async {
+    final rows = await queryAll(
+      this,
+      'SELECT name FROM $accessCatalogSchema.tables ORDER BY name COLLATE NOCASE',
+    );
+    return [
+      for (var r = 0; r < rows.rowCount; r++)
+        SchemaObject(rows.format(r, 0), .table),
+    ];
+  }
+
+  @override
+  Future<TableDetails> describeTable(String name, {String? schema}) async {
+    final table = dialect.quoteLiteral(name);
+    final columns = await queryAll(
+      this,
+      'SELECT c.name, c.type, c.required, '
+      '(SELECT i.position + 1 FROM $accessCatalogSchema.indexes i '
+      'WHERE i.table_name = c.table_name AND i.column_name = c.name '
+      'AND i.is_primary) '
+      'FROM $accessCatalogSchema.columns c '
+      'WHERE c.table_name = $table COLLATE NOCASE ORDER BY c.position',
+    );
+    if (columns.rowCount == 0) throw SqlException('No table named $name');
+    final indexes = await queryAll(
+      this,
+      'SELECT name, is_unique, column_name, is_primary '
+      'FROM $accessCatalogSchema.indexes '
+      'WHERE table_name = $table COLLATE NOCASE ORDER BY name, position',
+    );
+    final byIndex =
+        <String, ({bool unique, bool primary, List<String> columns})>{};
+    for (var r = 0; r < indexes.rowCount; r++) {
+      byIndex
+          .putIfAbsent(
+            indexes.format(r, 0),
+            () => (
+              unique: indexes.format(r, 1) == '1',
+              primary: indexes.format(r, 3) == '1',
+              columns: <String>[],
+            ),
+          )
+          .columns
+          .add(indexes.format(r, 2));
+    }
+    return TableDetails(
+      name: name,
+      columns: [
+        for (var r = 0; r < columns.rowCount; r++)
+          ColumnInfo(
+            name: columns.format(r, 0),
+            declaredType: columns.format(r, 1),
+            notNull: columns.format(r, 2) == '1',
+            primaryKeyPosition: columns.isNull(r, 3)
+                ? 0
+                : int.parse(columns.format(r, 3)),
+          ),
+      ],
+      indexes: [
+        for (final MapEntry(:key, :value) in byIndex.entries)
+          IndexInfo(
+            name: key,
+            unique: value.unique,
+            columns: value.columns,
+            automatic: value.primary,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<String> tableDdl(String name, {String? schema}) async =>
+      _ddl(await tableStructure(name));
+
+  @override
+  Future<TableStructure> tableStructure(String name, {String? schema}) async {
+    final details = await describeTable(name);
+    final primary = details.indexes.where((i) => i.automatic).firstOrNull;
+    return TableStructure(
+      name: details.name,
+      columns: [
+        for (final c in details.columns)
+          ColumnDef(name: c.name, type: c.declaredType, notNull: c.notNull),
+      ],
+      keys: [
+        if (primary != null)
+          KeyDef(name: primary.name, columns: primary.columns, primary: true),
+      ],
+      indexes: [
+        for (final index in details.indexes)
+          if (!index.automatic)
+            IndexDef(
+              name: index.name,
+              columns: index.columns,
+              unique: index.unique,
+            ),
+      ],
+    );
+  }
+
+  /// The table in Access SQL's data definition language.
+  String _ddl(TableStructure table) {
+    final q = dialect.quoteIdentifier;
+    final lines = [
+      for (final c in table.columns)
+        '  ${q(c.name)} ${c.type}${c.notNull ? ' NOT NULL' : ''}',
+      for (final k in table.keys)
+        '  CONSTRAINT ${q(k.name)} PRIMARY KEY '
+            '(${k.columns.map(q).join(', ')})',
+    ];
+    return [
+      'CREATE TABLE ${q(table.name)} (\n${lines.join(',\n')}\n);',
+      for (final i in table.indexes)
+        'CREATE ${i.unique ? 'UNIQUE ' : ''}INDEX ${q(i.name)} '
+            'ON ${q(table.name)} (${i.columns.map(q).join(', ')});',
+    ].join('\n\n');
+  }
+}
+
+/// Access SQL quotes names in brackets, and SQLite reads them too; a name
+/// in Access cannot hold a bracket. Until Access SQL is translated, the
+/// console speaks SQLite's SQL.
+class const AccessDialect() extends SqliteDialect {
+  @override
+  String quoteIdentifier(String name) => '[$name]';
+}

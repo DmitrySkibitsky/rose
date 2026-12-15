@@ -18,7 +18,7 @@ CodeHighlightTheme sqlHighlightTheme(DriverKind driver, BuildContext context) {
 }
 
 (String, Mode) _language(DriverKind driver) => switch (driver) {
-  .sqlite || .mariadb => ('sql', langSql),
+  .sqlite || .mariadb || .access => ('sql', langSql),
   .postgres => ('pgsql', langPgsql),
 };
 
