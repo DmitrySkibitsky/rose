@@ -94,6 +94,15 @@ class SchemaReader(final DatabaseConnection _connection) {
     },
   );
 
+  /// VBA module [name]; null when there is none or no VBA at all.
+  Future<VbaModule?> module(String name) => _serial(
+    'module $name',
+    () async => switch (_connection) {
+      final FormSource forms => forms.module(name),
+      _ => null,
+    },
+  );
+
   /// The design of form [name]; only a [FormSource] has forms.
   Future<FormDesign> formDesign(String name) => _serial(
     'form $name',
@@ -241,6 +250,44 @@ final formDesignProvider = FutureProvider.autoDispose
         schemaReaderProvider(key.profileId).future,
       );
       return reader.formDesign(key.form);
+    });
+
+/// A VBA module of a data source's file; null when there is none.
+final vbaModuleProvider = FutureProvider.autoDispose
+    .family<VbaModule?, ({ProfileId profileId, String module})>((
+      ref,
+      key,
+    ) async {
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
+      );
+      return reader.module(key.module);
+    });
+
+/// Where VBA procedure `procedure` is and its code: in `module`, or in the
+/// first module that has it for null; null when none has.
+final vbaProcedureProvider = FutureProvider.autoDispose
+    .family<
+      ({String module, String code})?,
+      ({ProfileId profileId, String? module, String procedure})
+    >((ref, key) async {
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
+      );
+      final names = key.module != null
+          ? [key.module!]
+          : [
+              for (final o in await reader.listObjects())
+                if (o.kind == .module) o.name,
+            ];
+      for (final name in names) {
+        final module = await reader.module(name);
+        if (module == null) continue;
+        if (vbaProcedure(module.source, key.procedure) case final code?) {
+          return (module: module.name, code: code);
+        }
+      }
+      return null;
     });
 
 /// The statements that create a table or view.

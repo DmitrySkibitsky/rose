@@ -166,7 +166,7 @@ abstract class const StructureDialect() {
       (.view, _) => 'VIEW',
       (.table, .foreign) => 'FOREIGN TABLE',
       (.table, _) => 'TABLE',
-      (.routine || .form, _) => throw ArgumentError.value(object),
+      (.routine || .form || .module, _) => throw ArgumentError.value(object),
     },
   };
 

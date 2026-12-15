@@ -2358,4 +2358,28 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get deselectAllChoices => 'Odznacz wszystko';
+
+  @override
+  String get treeModules => 'Moduły';
+
+  @override
+  String get vbaShownNotRun => 'Kod VBA jest tu pokazywany, nie wykonywany.';
+
+  @override
+  String vbaModuleMissing(String module) {
+    return 'Plik nie ma modułu VBA o nazwie $module.';
+  }
+
+  @override
+  String vbaProcedureMissing(String procedure) {
+    return 'Kod VBA pliku nie ma procedury $procedure.';
+  }
+
+  @override
+  String get vbaOpenModule => 'Otwórz moduł';
+
+  @override
+  String vbaCodeTitle(String procedure) {
+    return 'VBA: $procedure';
+  }
 }

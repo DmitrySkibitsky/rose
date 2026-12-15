@@ -3992,6 +3992,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deselect all'**
   String get deselectAllChoices;
+
+  /// No description provided for @treeModules.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get treeModules;
+
+  /// No description provided for @vbaShownNotRun.
+  ///
+  /// In en, this message translates to:
+  /// **'VBA code is shown here, not run.'**
+  String get vbaShownNotRun;
+
+  /// No description provided for @vbaModuleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has no VBA module named {module}.'**
+  String vbaModuleMissing(String module);
+
+  /// No description provided for @vbaProcedureMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The file\'s VBA has no procedure {procedure}.'**
+  String vbaProcedureMissing(String procedure);
+
+  /// No description provided for @vbaOpenModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Open module'**
+  String get vbaOpenModule;
+
+  /// Title of the dialog that shows the VBA code behind a button.
+  ///
+  /// In en, this message translates to:
+  /// **'VBA: {procedure}'**
+  String vbaCodeTitle(String procedure);
 }
 
 class _AppLocalizationsDelegate

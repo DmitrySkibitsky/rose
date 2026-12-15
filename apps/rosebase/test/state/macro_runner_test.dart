@@ -146,9 +146,17 @@ void main() {
   test('VBA and actions not done here are told, not run', () async {
     await runner.runEvent(design, null, 'OnLoad', '[Event Procedure]');
     await clickOn('Vba');
+    await runner.runEvent(design, 'Close Me', 'OnClick', '[Event Procedure]');
+    await runner.runEvent(design, 'Go', 'OnDblClick', '=ShowHelp(1)');
     expect(host.told, [
-      isA<VbaNotRun>(),
+      isA<VbaNotRun>().having((v) => v.procedure, 'procedure', 'Form_Load'),
       isA<ActionNotRun>().having((a) => a.action, 'action', 'RunCode'),
+      isA<VbaNotRun>()
+          .having((v) => v.module, 'module', 'Form_People')
+          .having((v) => v.procedure, 'procedure', 'Close_Me_Click'),
+      isA<VbaNotRun>()
+          .having((v) => v.module, 'module', isNull)
+          .having((v) => v.procedure, 'procedure', 'ShowHelp'),
     ]);
   });
 

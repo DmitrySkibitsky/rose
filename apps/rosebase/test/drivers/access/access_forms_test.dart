@@ -34,6 +34,27 @@ void main() {
       expect(await connection.macro('No such macro'), isNull);
     });
 
+    test("list the file's own modules and give any module's code", () async {
+      final objects = await connection.listObjects();
+      final modules = [
+        for (final o in objects)
+          if (o.kind == SchemaObjectKind.module) o.name,
+      ];
+      expect(modules, contains('basGDIPlus'));
+      expect(
+        modules.where((m) => m.startsWith('Form_')),
+        isEmpty,
+        reason: "a form's module goes with the form",
+      );
+      final about = await connection.module('Form_About');
+      expect(about?.kind, VbaModuleKind.document);
+      expect(
+        vbaProcedure(about!.source, 'Button5_Click'),
+        startsWith('Private Sub Button5_Click()'),
+      );
+      expect(await connection.module('No such module'), isNull);
+    });
+
     test('are listed in the tree', () async {
       final forms = [
         for (final o in await connection.listObjects())

@@ -643,5 +643,11 @@
   "formDeleteRecordTitle": "从 {table} 删除此记录？",
   "formDeleteRecordWarning": "该行会立即从文件中删除，且无法恢复。",
   "selectAllChoices": "全选",
-  "deselectAllChoices": "全部取消"
+  "deselectAllChoices": "全部取消",
+  "treeModules": "模块",
+  "vbaShownNotRun": "此处只显示 VBA 代码，不运行。",
+  "vbaModuleMissing": "文件中没有名为 {module} 的 VBA 模块。",
+  "vbaProcedureMissing": "文件的 VBA 中没有过程 {procedure}。",
+  "vbaOpenModule": "打开模块",
+  "vbaCodeTitle": "VBA：{procedure}"
 }

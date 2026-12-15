@@ -643,5 +643,11 @@
   "formDeleteRecordTitle": "Usunąć ten rekord z {table}?",
   "formDeleteRecordWarning": "Wiersz zostanie od razu usunięty z pliku i nie da się go przywrócić.",
   "selectAllChoices": "Zaznacz wszystko",
-  "deselectAllChoices": "Odznacz wszystko"
+  "deselectAllChoices": "Odznacz wszystko",
+  "treeModules": "Moduły",
+  "vbaShownNotRun": "Kod VBA jest tu pokazywany, nie wykonywany.",
+  "vbaModuleMissing": "Plik nie ma modułu VBA o nazwie {module}.",
+  "vbaProcedureMissing": "Kod VBA pliku nie ma procedury {procedure}.",
+  "vbaOpenModule": "Otwórz moduł",
+  "vbaCodeTitle": "VBA: {procedure}"
 }

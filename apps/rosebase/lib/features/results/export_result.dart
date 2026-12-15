@@ -75,7 +75,8 @@ Future<void> exportTabResult(
     // A structure or form tab has no rows; its menu offers no export.
     ConsoleTab() ||
     StructureTab() ||
-    FormTab() => ('result', dialect?.quoteIdentifier('result') ?? 'result'),
+    FormTab() ||
+    ModuleTab() => ('result', dialect?.quoteIdentifier('result') ?? 'result'),
   };
   return exportResult(
     context,

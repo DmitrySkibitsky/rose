@@ -6,6 +6,9 @@ enum SchemaObjectKind() {
 
   /// A form stored in the database file (Access), which opens as a form.
   form,
+
+  /// A module of the file's VBA code (Access), which opens as its source.
+  module,
 }
 
 /// Tables and views that are listed with the others but have statements of

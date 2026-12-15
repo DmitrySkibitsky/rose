@@ -15,6 +15,36 @@ abstract interface class FormSource() {
 
   /// Named macro [name]; null when there is none.
   Future<Macro?> macro(String name);
+
+  /// The VBA module [name], such as `Form_Competitors`; null when there is
+  /// none.
+  Future<VbaModule?> module(String name);
+}
+
+/// What a module is in the VBA editor.
+enum VbaModuleKind() {
+  /// A standard module, of procedures shared by the whole file.
+  standard,
+
+  /// The module of a form or a report, or a class module.
+  document,
+}
+
+/// A module of a file's VBA project: its name, such as `Form_Competitors`,
+/// and its source as the VBA editor shows it, without the `Attribute` lines
+/// it hides. VBA is shown, never run.
+final class const VbaModule({
+  required final String name,
+  required final VbaModuleKind kind,
+  required final String source,
+}) {
+  /// The module of form [form].
+  static String ofForm(String form) => 'Form_$form';
+
+  /// Whether module [name] is a form's or a report's own, which the form
+  /// shows rather than the list of modules, as in Access' navigation pane.
+  static bool isOwnedByObject(String name) =>
+      name.startsWith('Form_') || name.startsWith('Report_');
 }
 
 /// What a control is.
@@ -354,3 +384,38 @@ Map<String, String> _strings(Object? json) => {
       in (json as Map<String, Object?>? ?? const {}).entries)
     key: value! as String,
 };
+
+/// Where procedure [name] is in [lines] of VBA: from its `Sub`, `Function`
+/// or `Property` line, comments just above it included, to its `End` line,
+/// both included; null when there is no such procedure.
+({int from, int to})? vbaProcedureLines(List<String> lines, String name) {
+  final start = RegExp(
+    r'^\s*(?:(?:Public|Private|Friend|Static)\s+)*'
+    r'(?:Sub|Function|Property\s+(?:Get|Let|Set))\s+'
+    '${RegExp.escape(name)}'
+    r'\b',
+    caseSensitive: false,
+  );
+  final end = RegExp(
+    r'^\s*End\s+(?:Sub|Function|Property)\b',
+    caseSensitive: false,
+  );
+  final at = lines.indexWhere(start.hasMatch);
+  if (at < 0) return null;
+  var from = at;
+  while (from > 0 && lines[from - 1].trimLeft().startsWith("'")) {
+    from--;
+  }
+  final to = lines.indexWhere(end.hasMatch, at);
+  return (from: from, to: to < 0 ? lines.length - 1 : to);
+}
+
+/// The code of procedure [name] in VBA [source], as [vbaProcedureLines]
+/// finds it.
+String? vbaProcedure(String source, String name) {
+  final lines = source.split('\n');
+  return switch (vbaProcedureLines(lines, name)) {
+    (:final from, :final to) => lines.sublist(from, to + 1).join('\n'),
+    null => null,
+  };
+}

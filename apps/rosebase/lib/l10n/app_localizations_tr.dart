@@ -2342,4 +2342,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deselectAllChoices => 'Tüm seçimi kaldır';
+
+  @override
+  String get treeModules => 'Modüller';
+
+  @override
+  String get vbaShownNotRun => 'VBA kodu burada gösterilir, çalıştırılmaz.';
+
+  @override
+  String vbaModuleMissing(String module) {
+    return 'Dosyada $module adlı VBA modülü yok.';
+  }
+
+  @override
+  String vbaProcedureMissing(String procedure) {
+    return 'Dosyanın VBA kodunda $procedure yordamı yok.';
+  }
+
+  @override
+  String get vbaOpenModule => 'Modülü aç';
+
+  @override
+  String vbaCodeTitle(String procedure) {
+    return 'VBA: $procedure';
+  }
 }

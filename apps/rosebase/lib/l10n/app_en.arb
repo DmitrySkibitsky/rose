@@ -2309,5 +2309,34 @@
   "deselectAllChoices": "Deselect all",
   "@selectAllChoices": {
     "description": "Ticks every choice found in a list with check boxes."
+  },
+  "treeModules": "Modules",
+  "vbaShownNotRun": "VBA code is shown here, not run.",
+  "vbaModuleMissing": "The file has no VBA module named {module}.",
+  "vbaProcedureMissing": "The file's VBA has no procedure {procedure}.",
+  "vbaOpenModule": "Open module",
+  "vbaCodeTitle": "VBA: {procedure}",
+  "@vbaModuleMissing": {
+    "placeholders": {
+      "module": {
+        "type": "String"
+      }
+    }
+  },
+  "@vbaProcedureMissing": {
+    "placeholders": {
+      "procedure": {
+        "type": "String"
+      }
+    }
+  },
+  "@vbaCodeTitle": {
+    "description": "Title of the dialog that shows the VBA code behind a button.",
+    "placeholders": {
+      "procedure": {
+        "type": "String",
+        "example": "Close_Click"
+      }
+    }
   }
 }

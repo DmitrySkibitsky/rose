@@ -643,5 +643,11 @@
   "formDeleteRecordTitle": "Eliminare questo record da {table}?",
   "formDeleteRecordWarning": "La riga viene eliminata subito dal file e non può essere ripristinata.",
   "selectAllChoices": "Seleziona tutto",
-  "deselectAllChoices": "Deseleziona tutto"
+  "deselectAllChoices": "Deseleziona tutto",
+  "treeModules": "Moduli",
+  "vbaShownNotRun": "Il codice VBA qui è mostrato, non eseguito.",
+  "vbaModuleMissing": "Il file non ha un modulo VBA di nome {module}.",
+  "vbaProcedureMissing": "Il VBA del file non ha la routine {procedure}.",
+  "vbaOpenModule": "Apri modulo",
+  "vbaCodeTitle": "VBA: {procedure}"
 }
