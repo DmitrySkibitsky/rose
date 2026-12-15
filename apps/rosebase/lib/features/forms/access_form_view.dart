@@ -35,12 +35,15 @@ class const AccessFormView({super.key, required final FormTab tab})
               values: records.values,
               canEdit: value.view == .single ? records.canEdit : null,
               onEdit: ref.read(formRecordsProvider(tab.id).notifier).setValue,
-              subform: (control, values) => _Subform(
-                tab: tab,
-                parent: value,
-                control: control,
-                parentValues: values,
-              ),
+              controlBuilder: (control, section, values, onEdit) =>
+                  _hostControl(
+                    tab: tab,
+                    form: value,
+                    control: control,
+                    section: section,
+                    values: values,
+                    onEdit: onEdit,
+                  ),
               records: value.view == .single || records.rows == null
                   ? null
                   : [
@@ -65,6 +68,15 @@ class const AccessFormView({super.key, required final FormTab tab})
   }
 }
 
+/// Draws [control] of [section] itself, given its record's [values] and
+/// [onEdit] when its field can be changed; null leaves it to the canvas.
+typedef FormControlBuilder = Widget? Function(
+  FormControl control,
+  FormSectionKind section,
+  Map<String, String?> values,
+  ValueChanged<String?>? onEdit,
+);
+
 /// Logical pixels of [twips]: 1440 twips an inch, 96 pixels an inch.
 double twips(int twips) => twips / 15;
 
@@ -84,13 +96,21 @@ class const FormCanvas({
   /// Writes a field's new value, text as typed or null for Null.
   final void Function(String field, String? value)? onEdit,
 
-  /// Builds a subform control from its record's [values]; null draws its
-  /// frame only.
-  final Widget Function(FormControl control, Map<String, String?> values)?
-  subform,
-}) extends StatelessWidget {
+  /// Draws the controls the canvas does not: subforms, combo boxes' lists,
+  /// values of expressions.
+  final FormControlBuilder? controlBuilder,
+}) extends StatefulWidget {
+  @override
+  State<FormCanvas> createState() => _FormCanvasState();
+}
+
+class _FormCanvasState() extends State<FormCanvas> {
+  /// The page each tab control shows, by its name.
+  final _pages = <String, int>{};
+
   @override
   Widget build(BuildContext context) {
+    final FormCanvas(:design, :values, :records, :canEdit, :onEdit) = widget;
     final sections = [
       for (final kind in FormSectionKind.values)
         if (design.section(kind) case final s? when s.visible) s,
@@ -116,12 +136,14 @@ class const FormCanvas({
                 children: [
                   for (final s in sections)
                     if (s.kind == .detail && records != null)
-                      for (final record in records!)
+                      for (final record in records)
                         _Section(
                           section: s,
                           width: width,
                           values: record,
-                          subform: subform,
+                          pages: _pages,
+                          onPage: _showPage,
+                          controlBuilder: widget.controlBuilder,
                         )
                     else
                       _Section(
@@ -130,7 +152,9 @@ class const FormCanvas({
                         values: values,
                         canEdit: canEdit,
                         onEdit: onEdit,
-                        subform: subform,
+                        pages: _pages,
+                        onPage: _showPage,
+                        controlBuilder: widget.controlBuilder,
                       ),
                 ],
               ),
@@ -140,6 +164,9 @@ class const FormCanvas({
       ),
     );
   }
+
+  void _showPage(String tabControl, int page) =>
+      setState(() => _pages[tabControl] = page);
 }
 
 class const _Section({
@@ -148,22 +175,26 @@ class const _Section({
   required final Map<String, String?> values,
   final bool Function(String field)? canEdit,
   final void Function(String field, String? value)? onEdit,
-  final Widget Function(FormControl control, Map<String, String?> values)?
-  subform,
+  required final Map<String, int> pages,
+  required final void Function(String tabControl, int page) onPage,
+  final FormControlBuilder? controlBuilder,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Tab pages and option groups hold their controls, which are placed on
-    // the section like the others; only a tab control's first page shows.
+    // the section like the others; a tab control shows its chosen page's.
     final placed = <FormControl>[];
     void place(FormControl c) {
       if (!c.visible) return;
       placed.add(c);
       switch (c.type) {
         case .tabControl:
-          if (c.children.firstOrNull case final page?) {
-            page.children.forEach(place);
-          }
+          final tabPages = [
+            for (final p in c.children)
+              if (p.type == .page) p,
+          ];
+          final chosen = (pages[c.name] ?? 0).clamp(0, tabPages.length - 1);
+          if (tabPages.isNotEmpty) tabPages[chosen].children.forEach(place);
         case .page:
           break;
         default:
@@ -184,23 +215,32 @@ class const _Section({
               top: twips(c.top),
               width: math.max(1, twips(c.width)),
               height: math.max(1, twips(c.height)),
-              child: c.type == .subform && subform != null
-                  ? subform!(c, values)
-                  : FormControlView(
-                      control: c,
-                      value: switch (c.field) {
-                        final field? => values[field.toLowerCase()],
-                        null => null,
-                      },
-                      onEdit: switch (c.field) {
-                        final field?
-                            when c.enabled &&
-                                !c.locked &&
-                                (canEdit?.call(field) ?? false) =>
-                          (value) => onEdit?.call(field, value),
-                        _ => null,
-                      },
-                    ),
+              child: () {
+                final value = switch (c.field) {
+                  final field? => values[field.toLowerCase()],
+                  null => null,
+                };
+                final ValueChanged<String?>? edit = switch (c.field) {
+                  final field?
+                      when c.enabled &&
+                          !c.locked &&
+                          (canEdit?.call(field) ?? false) =>
+                    (value) => onEdit?.call(field, value),
+                  _ => null,
+                };
+                return controlBuilder?.call(c, section.kind, values, edit) ??
+                    (c.type == .tabControl
+                        ? _TabStrip(
+                            control: c,
+                            chosen: pages[c.name] ?? 0,
+                            onPage: (page) => onPage(c.name, page),
+                          )
+                        : FormControlView(
+                            control: c,
+                            value: value,
+                            onEdit: edit,
+                          ));
+              }(),
             ),
         ],
       ),
@@ -332,7 +372,11 @@ class const FormControlView({
       .subform ||
       .image ||
       .page => Container(decoration: box),
-      .tabControl => _TabStrip(control: c, style: text),
+      .tabControl => DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: accessColor(-2147483632)),
+        ),
+      ),
       .line => CustomPaint(
         painter: _LinePainter(
           color: accessColor(c.borderColor),
@@ -351,6 +395,126 @@ class const FormControlView({
         ),
       ),
     };
+  }
+}
+
+/// The controls a form tab draws with what it reads: subforms, combo boxes
+/// with their lists, and the values of expressions.
+Widget? _hostControl({
+  required FormTab tab,
+  required FormDesign form,
+  required FormControl control,
+  required FormSectionKind section,
+  required Map<String, String?> values,
+  required ValueChanged<String?>? onEdit,
+}) {
+  final forms = {form.name.toLowerCase(): formControlValues(form, values)};
+  if (control.type == .subform) {
+    return _Subform(
+      tab: tab,
+      parent: form,
+      control: control,
+      parentValues: values,
+    );
+  }
+  if (control.controlSource.startsWith('=')) {
+    return _Computed(
+      tabId: tab.id,
+      control: control,
+      sql: expressionQuery(
+        control.controlSource.substring(1),
+        form: form,
+        values: forms.values.single,
+        overRecords: section != .detail,
+        forms: forms,
+      ),
+    );
+  }
+  if (control.type == .comboBox || control.type == .listBox) {
+    return _ComboBox(
+      tabId: tab.id,
+      control: control,
+      value: switch (control.field) {
+        final field? => values[field.toLowerCase()],
+        null => null,
+      },
+      onEdit: onEdit,
+      forms: forms,
+    );
+  }
+  return null;
+}
+
+/// A control whose source is an expression, showing its value, or
+/// `#Error` as Access does, with why in its tooltip.
+class const _Computed({
+  required final String tabId,
+  required final FormControl control,
+  required final String sql,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rows = ref.watch(subformRowsProvider((tabId: tabId, sql: sql)));
+    return switch (rows) {
+      AsyncData(value: final rows) => FormControlView(
+        control: control,
+        value: rows.rowCount == 0 || rows.isNull(0, 0)
+            ? null
+            : rows.format(0, 0),
+      ),
+      AsyncError(:final error) => Tooltip(
+        message: '$error',
+        child: FormControlView(control: control, value: '#Error'),
+      ),
+      _ => FormControlView(control: control),
+    };
+  }
+}
+
+/// A combo or list box: the text of the row its value is in, and the rows
+/// to choose from when its field can be changed.
+class const _ComboBox({
+  required final String tabId,
+  required final FormControl control,
+  required final String? value,
+  required final ValueChanged<String?>? onEdit,
+  required final Map<String, Map<String, String?>> forms,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = control;
+    final List<ComboRow> rows;
+    if (c.rowSourceType.toLowerCase() == 'value list') {
+      rows = valueListRows(c);
+    } else if (rowSourceQuery(c, forms) case final sql?) {
+      final read = ref.watch(subformRowsProvider((tabId: tabId, sql: sql)));
+      rows = switch (read) {
+        AsyncData(value: final table) => comboRows(c, table),
+        _ => const [],
+      };
+    } else {
+      rows = const [];
+    }
+    final shown = rows.where((r) => r.value == value).firstOrNull?.label;
+    final view = FormControlView(control: c, value: shown ?? value);
+    final edit = onEdit;
+    if (edit == null || rows.isEmpty) return view;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () async {
+          final picked = await showChoiceMenu<String?>(
+            context,
+            choices: [
+              for (final r in rows) Choice(r.value, r.label, detail: r.detail),
+            ],
+            selected: value,
+          );
+          if (picked != null) edit(picked.value);
+        },
+        child: view,
+      ),
+    );
   }
 }
 
@@ -565,12 +729,22 @@ class _FieldEditorState() extends State<_FieldEditor> {
   );
 }
 
+/// A tab control's tabs: a click shows a page's controls.
 class const _TabStrip({
   required final FormControl control,
-  required final TextStyle style,
+  required final int chosen,
+  required final ValueChanged<int> onPage,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final c = control;
+    final style = TextStyle(
+      fontFamily: c.fontName.isEmpty ? null : c.fontName,
+      fontSize: c.fontSize * 4 / 3,
+      fontWeight: _weight(c.fontWeight),
+      color: accessColor(c.foreColor),
+      height: 1.15,
+    );
     final pages = [
       for (final p in control.children)
         if (p.type == .page) p,
@@ -581,18 +755,28 @@ class const _TabStrip({
       ),
       child: Align(
         alignment: Alignment.topLeft,
-        child: Row(
-          mainAxisSize: .min,
+        // Tabs that do not fit go on another row, as Access' MultiRow.
+        child: Wrap(
           children: [
             for (final (i, p) in pages.indexed)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                color: i == 0
-                    ? accessColor(-2147483643)
-                    : accessColor(-2147483633),
-                child: Text(
-                  _withoutAccessKey(p.caption.isEmpty ? p.name : p.caption),
-                  style: style,
+              Semantics(
+                button: true,
+                selected: i == chosen,
+                child: InkWell(
+                  onTap: () => onPage(i),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    color: i == chosen
+                        ? accessColor(-2147483643)
+                        : accessColor(-2147483633),
+                    child: Text(
+                      _withoutAccessKey(p.caption.isEmpty ? p.name : p.caption),
+                      style: style,
+                    ),
+                  ),
                 ),
               ),
           ],

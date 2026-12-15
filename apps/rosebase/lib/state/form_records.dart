@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -390,3 +391,99 @@ final subformRowsProvider = FutureProvider.autoDispose
       (ref, key) =>
           ref.read(formRecordsProvider(key.tabId).notifier).read(key.sql),
     );
+
+/// A row of a combo or list box: the value it stores, the text it shows,
+/// and the other columns it shows in its list.
+typedef ComboRow = ({String? value, String label, String? detail});
+
+/// The query of [control]'s rows: its row source as a table or query name,
+/// or as the SELECT it is, with references to open [forms] put in.
+String? rowSourceQuery(
+  FormControl control,
+  Map<String, Map<String, String?>> forms,
+) {
+  final source = recordSourceQuery(
+    FormDesign(name: control.name, recordSource: control.rowSource),
+  );
+  return source == null ? null : withFormReferences(source, forms);
+}
+
+/// The column a combo box shows: the first whose width is not 0.
+int _shownColumn(FormControl control, int columns) {
+  final widths = control.columnWidths.split(';');
+  for (var i = 0; i < columns; i++) {
+    final width = i < widths.length ? int.tryParse(widths[i].trim()) : null;
+    if (width != 0) return i;
+  }
+  return 0;
+}
+
+List<ComboRow> comboRows(FormControl control, TableData rows) {
+  final columns = rows.columns.length;
+  if (columns == 0) return const [];
+  final bound = (control.boundColumn - 1).clamp(0, columns - 1);
+  final shown = _shownColumn(control, math.min(columns, control.columnCount));
+  String? at(int r, int c) => rows.isNull(r, c) ? null : rows.format(r, c);
+  return [
+    for (var r = 0; r < rows.rowCount; r++)
+      (
+        value: at(r, bound),
+        label: at(r, shown) ?? '',
+        detail: [
+          for (var c = 0; c < math.min(columns, control.columnCount); c++)
+            if (c != shown && c != bound) ?at(r, c),
+        ].join('  '),
+      ),
+  ];
+}
+
+/// The rows of a value list, `"a";1;"b";2`, by its column count.
+List<ComboRow> valueListRows(FormControl control) {
+  final items = [
+    for (final m in RegExp(
+      r'"((?:[^"]|"")*)"|([^;]+)',
+    ).allMatches(control.rowSource))
+      (m[1]?.replaceAll('""', '"') ?? m[2]!).trim(),
+  ];
+  final columns = math.max(1, control.columnCount);
+  final bound = (control.boundColumn - 1).clamp(0, columns - 1);
+  final shown = _shownColumn(control, columns);
+  return [
+    for (var at = 0; at + columns <= items.length; at += columns)
+      (value: items[at + bound], label: items[at + shown], detail: null),
+  ];
+}
+
+/// The query of an expression's value, in Access SQL: over the current
+/// record's fields and controls ([values]), or for a header or footer that
+/// sums, counts or averages ([overRecords]), over all of [form]'s records.
+String expressionQuery(
+  String expression, {
+  required FormDesign form,
+  required Map<String, String?> values,
+  required bool overRecords,
+  required Map<String, Map<String, String?>> forms,
+}) {
+  final aggregate = RegExp(
+    r'\b(Sum|Count|Avg|Min|Max|First|Last|StDev|StDevP|Var|VarP)\s*\(',
+    caseSensitive: false,
+  ).hasMatch(expression);
+  final source = recordSourceQuery(form);
+  final String from;
+  if (overRecords && aggregate && source != null) {
+    from = '($source) AS [records]';
+  } else {
+    final fields = [
+      for (final MapEntry(:key, :value) in values.entries)
+        "${value == null ? 'NULL' : "'${value.replaceAll("'", "''")}'"} "
+            'AS [${key.replaceAll(']', '')}]',
+    ];
+    from = fields.isEmpty
+        ? '(SELECT 1 AS [none]) AS [record]'
+        : '(SELECT ${fields.join(', ')}) AS [record]';
+  }
+  return withFormReferences(
+    'SELECT ($expression) AS [value] FROM $from',
+    forms,
+  );
+}

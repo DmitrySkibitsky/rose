@@ -120,6 +120,64 @@ void main() {
     expect(rows.rowCount, 1);
   });
 
+  test("a combo box shows the text of its value's row", () {
+    const combo = FormControl(
+      type: .comboBox,
+      name: 'Graph',
+      rowSourceType: 'Value List',
+      rowSource: '"Overall Results";1;"Results - By ""Gender""";2',
+      columnCount: 2,
+      boundColumn: 2,
+      columnWidths: '1440;0',
+    );
+    expect(valueListRows(combo), [
+      (value: '1', label: 'Overall Results', detail: null),
+      (value: '2', label: 'Results - By "Gender"', detail: null),
+    ]);
+  });
+
+  test('an expression reads the record, a sum in a footer all records', () {
+    const form = FormDesign(name: 'F', recordSource: 'Events');
+    expect(
+      expressionQuery(
+        '[A] & " " & [B]',
+        form: form,
+        values: const {'a': 'x', 'b': null},
+        overRecords: false,
+        forms: const {},
+      ),
+      'SELECT ([A] & " " & [B]) AS [value] FROM '
+      "(SELECT 'x' AS [a], NULL AS [b]) AS [record]",
+    );
+    expect(
+      expressionQuery(
+        'Sum([Points])',
+        form: form,
+        values: const {},
+        overRecords: true,
+        forms: const {},
+      ),
+      'SELECT (Sum([Points])) AS [value] FROM '
+      '(SELECT * FROM [Events]) AS [records]',
+    );
+  });
+
+  test('an expression runs as Access SQL', () async {
+    final connection = await AccessConnection.open(_sports, readOnly: true);
+    addTearDown(connection.close);
+    final rows = await queryAll(
+      connection,
+      expressionQuery(
+        'IIf([Sex] = "M", "Boys", "Girls") & " " & Format([Age], "00")',
+        form: const FormDesign(name: 'F'),
+        values: const {'sex': 'M', 'age': '7'},
+        overRecords: false,
+        forms: const {},
+      ),
+    );
+    expect(rows.format(0, 0), 'Boys 07');
+  });
+
   test('a record source is a table, a query or a SELECT', () {
     expect(recordSourceQuery(const FormDesign(name: 'f')), isNull);
     expect(

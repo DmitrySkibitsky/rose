@@ -255,8 +255,18 @@ The tree lists a file's forms under Forms; one opens in a tab of its own (`FormT
   `Forms!F!C`) gets that control's value as a literal, which is how a subform often follows its
   parent; a reference to a form that is not open stays and fails as an unknown column. Subforms
   only show their records yet.
-- Not yet: combo boxes' lists, tab pages beyond the first, expressions in control sources, images,
-  datasheet view (shown as a continuous form), and events, which stage 5 runs as macros.
+- A combo or list box shows the text of its value's row: the first column its widths do not
+  hide, of the row whose bound column holds the value; its row source is a query or a value
+  list, and a click opens its rows to choose from when its field can be changed. A tab control
+  switches between its pages, wrapping tabs that do not fit.
+- A control whose source is an expression (`=…`) shows its value, computed as Access SQL: in
+  the detail over the current record's fields and controls, in a header or footer that sums,
+  counts or averages over all the form's records. One that fails shows `#Error`, as Access
+  does, with the reason in its tooltip.
+- Every form of SportsAdmin opens in a test with its records, subforms, lists and expressions,
+  and draws without an error (`sports_admin_forms_test.dart`).
+- Not yet: images, datasheet view (shown as a continuous form), editing in subforms and
+  continuous forms, and events, which stage 5 runs as macros.
 
 ### Linked tables
 
