@@ -118,16 +118,69 @@ Jackcess does (`jet_queries.dart`); the result matches Jackcess' tests character
   written (stage 3). Hidden queries (`~sq_…`, the record sources of forms and combo boxes)
   come with the forms.
 
-## Read-only until stage 3
+## Writing rows
 
-The copy in SQLite can be changed, but the file would not be: until rows are written back, an
-Access data source is read-only by its driver (`DriverKind.writes`), whatever its switch says,
-and the copy runs with `PRAGMA query_only`. The interface disables editing as for any read-only
-source.
+Rows are changed as in any other data source: the grid's edits become `DELETE`, `UPDATE` and
+`INSERT` statements (`docs/architecture/005-editing.md#editing-data`), and so do statements
+typed into a console. The copy in SQLite runs them, and what they changed is then written into
+the file. SQLite does what it already does well (finding the rows a `WHERE` names, types,
+`NOT NULL`, unique keys, transactions); the writer only puts finished rows into pages.
 
-Writing (stage 3) changes the file in place, and no Access is at hand to check the result: a
-write keeps a copy of the file from before the first change of a session, and the tests read
-what was written back with the reader and with mdbtools.
+- **What changed.** Each copied table gets temporary triggers that record the rowid of every row
+  inserted, updated or deleted in a table of changes, inside the statement's transaction: a
+  rollback forgets them with the rows. When the copy is back in autocommit mode (after a
+  statement outside a transaction, or after `COMMIT`), the worker writes the recorded rows into
+  the file and empties the table.
+- **Where a row is.** A copied row's rowid is its place in the order it was read; the worker
+  keeps the file location (page and row) of each, and records the location of a row it writes.
+- **Constraints first.** The copy's tables have the file's `NOT NULL` (required) columns, its
+  primary key and unique indexes, so a statement that would break them fails in SQLite before
+  anything reaches the file. Each value is converted to the column's type before the first
+  byte is written; a value that does not convert fails the whole change.
+- **Auto numbers.** A new row's AutoNumber comes from the table definition's counter, as Access
+  gives it, and is written back into the copy.
+- **Indexes** are updated with the rows: every index of the table gets its entry removed and
+  added, with Access' key encoding (General sort order for text). A table whose index the
+  writer cannot encode is read-only, and says why.
+- **When writing fails** half-way, the file may hold part of the change: the worker reads the
+  table again from the file, so that the copy shows what the file holds, and reports the error.
+
+### Indexes
+
+Jet 4 and ACE keep each physical index as a B-tree of keys: leaf pages hold `key | page | row`
+entries in key order, node pages the last entry of each child, with a shared prefix and a bitmap
+of where entries end (`jet_index.dart`). How a key is made and how pages split follows Jackcess,
+written down from its source before any code.
+
+- A key is each column's value in an order-preserving form: integers and dates big-endian with
+  the sign bit turned, text through the sort order's weights, a descending column with its bits
+  inverted.
+- Text uses the General or General Legacy sort order, whichever the column records; their tables
+  come from Jackcess (Apache License 2.0), compressed into `jet_index_codes.g.dart` by
+  `tool/gen_index_codes.dart`, and their licence is listed with the app's.
+- The encoder is checked against Access itself: for every row of every index in every Jet 4 and
+  ACE test file (about 3,600 keys, text in both orders, numbers, dates, Decimal, GUID, Date/Time
+  Extended), the key it makes equals the one Access wrote.
+- What the sources disagree on is refused, not guessed: keys over 510 bytes (Access shortens
+  them with a checksum), letters that weigh as two (ß, Æ) before accented or unprintable ones,
+  descending Decimal in an ACCDB, text sorted in another language's order, indexes over OLE.
+
+### Safety
+
+No Access is at hand to check what is written, so:
+
+- The first change of a connection copies the file beside itself, as
+  `<name> (backup <date> <time>).<extension>`, before it writes anything. The copy is a file
+  Access opens; the app never deletes it.
+- A file with a lock file beside it (`.laccdb`, `.ldb`) is open in Access, which would not see
+  our changes in its cache: it stays read-only while the lock file is there.
+- Access 97 files (Jet 3) and files encrypted with a password stay read-only.
+- The tests write into copies of the test files and read them back with the reader and, where
+  installed, mdbtools. During development the results are also opened with Jackcess, which
+  checks the indexes against the rows.
+
+The copy runs with `PRAGMA query_only` while a source is read-only, and the `jet` schema stays
+read-only always.
 
 ## Forms
 

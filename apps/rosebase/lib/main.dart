@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -16,6 +18,7 @@ import 'storage/app_database.dart';
 /// it.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(_jackcessLicense);
   final dataDir = await getApplicationSupportDirectory();
   await dataDir.create(recursive: true);
   final appDatabase = AppDatabase.open(p.join(dataDir.path, 'rosebase.sqlite'));
@@ -43,6 +46,14 @@ Future<void> main(List<String> args) async {
       child: RosebaseApp(initialDatabase: args.isEmpty ? null : args.first),
     ),
   );
+}
+
+/// The Access sort order tables come from Jackcess, which is not a package
+/// and so not in the package licenses.
+Stream<LicenseEntry> _jackcessLicense() async* {
+  yield LicenseEntryWithLineBreaks(const [
+    'Jackcess',
+  ], await rootBundle.loadString('assets/licenses/jackcess.txt'));
 }
 
 class const RosebaseApp({super.key, final String? initialDatabase})
