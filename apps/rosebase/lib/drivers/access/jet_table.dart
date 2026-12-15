@@ -157,10 +157,6 @@ final class JetTable._(
   /// Jet 4 and ACE only: Jet 3's are not read.
   final List<JetPhysicalIndex> physicalIndexes = const [],
 
-  /// A relationship that Access enforces involves the table, on either
-  /// side.
-  final bool hasForeignKeys = false,
-
   /// Jet 4 and ACE, for writing: the column count every row records, the
   /// map of pages with room for a row, the pages of memo and OLE values of
   /// a column (by its number), and the last AutoNumber given.
@@ -291,13 +287,11 @@ final class JetTable._(
       ));
       at += layout.realIndexBlockSize;
     }
-    final logical = <({int real, int type, bool related})>[];
+    final logical = <({int real, int type})>[];
     for (var i = 0; i < logicalCount; i++) {
       logical.add((
         real: u32(at + layout.logicalIndexRealOffset),
         type: u8(at + layout.logicalIndexTypeOffset),
-        // Jet 4: the related index at 13, -1 for none.
-        related: layout == .jet4 && u32(at + 13) != 0xFFFFFFFF,
       ));
       at += layout.logicalIndexBlockSize;
     }
@@ -360,7 +354,6 @@ final class JetTable._(
       u16(layout.tableVarColumnsOffset),
       u32(layout.tableRowsOffset),
       physicalIndexes: physical,
-      hasForeignKeys: logical.any((l) => l.related),
       maxColumns: layout == .jet4 ? u16(41) : 0,
       freeSpaceMap: layout == .jet4 ? (row: u8(59), page: u32(59) >> 8) : null,
       longValueMaps: longValueMaps,

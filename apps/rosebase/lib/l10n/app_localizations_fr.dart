@@ -2266,7 +2266,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'descendingDecimal': 'Une colonne Decimal de cette table est dans un index décroissant, ce qui n\'est pas écrit ici.',
       'longKey': 'Une clé d\'index de cette table est trop longue pour être écrite ici.',
       'textWeights': 'Le texte d\'un index de cette table ne peut pas être écrit ici comme Access le trierait.',
-      'relationships': 'Une relation imposée par Access concerne cette table ; ses contrôles ne sont pas faits ici, elle n\'est donc pas modifiée.',
       'calculatedColumns':
           'Cette table a des colonnes calculées, qui ne sont pas écrites ici.',
       'complexColumns': 'Cette table a des colonnes de pièces jointes, à valeurs multiples ou d\'historique, qui ne sont pas écrites ici.',

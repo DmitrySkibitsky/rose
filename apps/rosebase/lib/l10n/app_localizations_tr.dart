@@ -2248,7 +2248,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'longKey':
           'Bu tablonun bir dizin anahtarı burada yazılamayacak kadar uzun.',
       'textWeights': 'Bu tablonun bir dizinindeki metin, Access\'in sıralayacağı gibi burada yazılamaz.',
-      'relationships': 'Access\'in zorladığı bir ilişki bu tabloyu içeriyor; denetimleri burada yapılmadığından tablo değiştirilmez.',
       'calculatedColumns':
           'Bu tabloda burada yazılmayan hesaplanan sütunlar var.',
       'complexColumns': 'Bu tabloda burada yazılmayan ek, çok değerli veya geçmiş sütunları var.',

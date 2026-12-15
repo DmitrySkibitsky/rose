@@ -155,7 +155,7 @@ writer puts finished rows into pages (`access_writes.dart`, `jet_table_writer.da
 - **Auto numbers.** A new row's AutoNumber comes from the definition's counter, as Access gives
   it, a GUID AutoNumber is a new random one; both are written back into the copy.
 - **Not written**, and so the table read-only with a `TableWriteBlock` the grid's lock tells:
-  relationships Access enforces (their checks and cascades are not run), calculated columns,
+  calculated columns,
   attachment, multi-valued and history columns, and indexes the key encoder refuses (below).
   Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused); action queries are
   only in `jet.queries`.
@@ -274,8 +274,29 @@ A database is often split: forms, reports and queries in one file, the tables in
 links (`MSysObjects` type 6, with the other file's path and the table's name there). A linked
 table is read from that file, which is found by its path as the computer that linked it wrote it
 (often `C:\…`): as it is, else by its last parts under the linking file's folder, without regard
-to case. It is read-only (`TableWriteBlock.linkedTable`); a link whose file is not found is
-listed, and reading it says which path it names.
+to case. A link whose file is not found is listed, and reading it says which path it names
+(`TableWriteBlock.linkedTable`).
+
+A linked table is written into its own file, as Access does: that file is opened for writing
+when the linking one is, gets its own backup before its first change, its own lock-file check,
+and its own watch for changes made elsewhere. A statement that changes tables of two files
+writes them one after the other, not as one.
+
+### Relationships
+
+`MSysRelationships` keeps the relationships of a file's tables: a row per column, with flags
+(`grbit`: 0x2 not enforced, 0x100 cascade updates, 0x1000 cascade deletes, 0x2000 cascade to
+Null; `jet_relationships.dart`). A change is checked against those enforced, on the pages as
+they are once its rows are written, so a parent and its children added together pass:
+
+- a row of a referring table whose columns of the relationship are all set must match a row of
+  the referenced table;
+- a row others still refer to cannot be deleted or have its key changed. A cascade is not done:
+  when the change would cascade, it is refused and says so, rather than changing the other
+  table's rows behind the copy's back.
+
+The indexes Access keeps for a relationship are physical indexes of the tables, rebuilt with
+the others.
 
 The reader is checked against Access itself: `test/drivers/access/data/SportsAdmin` holds
 `Sports.accdb` of the SportsAdmin project (MIT) and the SaveAsText output Access wrote of each of

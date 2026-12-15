@@ -108,10 +108,6 @@ enum TableWriteBlock() {
   /// and Æ before accented or unprintable characters.
   textWeights,
 
-  /// A relationship Access enforces involves the table: its checks and
-  /// cascades are not run.
-  relationships,
-
   /// A calculated column, whose value Access computes.
   calculatedColumns,
 

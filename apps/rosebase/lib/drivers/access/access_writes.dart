@@ -10,6 +10,7 @@ import '../database_connection.dart';
 import '../schema.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
+import 'jet_relationships.dart';
 import 'jet_row_writer.dart';
 import 'jet_table.dart';
 import 'jet_table_writer.dart';
@@ -42,9 +43,15 @@ String? _lockFileOf(String path) {
 /// Records the copy's changes and writes them into the file: around each
 /// statement outside a transaction, and before each `COMMIT`.
 class AccessWrites(
-  final String path,
-  final JetDatabase jet,
   final Database db, {
+
+  /// Where a table of the copy is written: the database file holding
+  /// it (the file's own, or the one a link names), its path, and its name
+  /// there.
+  required final ({JetDatabase jet, String path, String name}) Function(
+    String name,
+  )
+  sourceOf,
 
   /// Makes a table the copy holds again from the file, when the two may
   /// differ after a write that failed half-way.
@@ -59,7 +66,9 @@ class AccessWrites(
 }) {
   /// Rowid in the copy to the row's first place in the file, by table.
   final _places = <String, Map<int, JetRowId>>{};
-  var _backedUp = false;
+
+  /// The files backed up by this connection, by path.
+  final _backedUp = <String>{};
 
   void start() {
     db.execute(
@@ -156,24 +165,43 @@ class AccessWrites(
         'roll back, read the rows again and repeat the change',
       );
     }
-    if (_lockFileOf(path) != null) {
-      throw const SqlException(
-        'Access has the file open; close it there to save changes here',
-      );
-    }
     final byTable = <String, List<int>>{};
     for (final row in changes) {
       final ids = byTable.putIfAbsent(row['tbl'] as String, () => []);
       final id = row['id'] as int;
       if (!ids.contains(id)) ids.add(id);
     }
-    _backUp();
+    // Every file the changes go to: the database's own and those its
+    // linked tables come from.
+    final sources = {for (final name in byTable.keys) name: sourceOf(name)};
+    final files = {for (final s in sources.values) s.path: s.jet};
+    for (final path in files.keys) {
+      if (_lockFileOf(path) != null) {
+        throw SqlException(
+          'Access has ${p.basename(path)} open; close it there to save '
+          'changes here',
+        );
+      }
+    }
+    files.keys.forEach(_backUp);
     final placedNow = <(String, int, JetRowId)>[];
+    // The rows each table had and has, for its relationships.
+    final events =
+        <
+          ({
+            JetDatabase jet,
+            JetTable table,
+            List<Object?>? before,
+            List<Object?>? after,
+          })
+        >[];
     final removed = <(String, int)>[];
     final autoNumbers = <(String, String, int, Object)>[];
     try {
       for (final MapEntry(key: name, value: ids) in byTable.entries) {
-        final table = jet.table(name)!;
+        final source = sources[name]!;
+        final jet = source.jet;
+        final table = jet.table(source.name)!;
         if (jetTableWriteSupport(table, jet.version) case final reason?) {
           throw SqlException(
             'Table $name cannot be changed here (${reason.name})',
@@ -207,7 +235,15 @@ class AccessWrites(
               }
             }
             placedNow.add((name, id, writer.insert(values)));
+            events.add((jet: jet, table: table, before: null, after: values));
           } else if (current.isEmpty) {
+            final old = table.storedRowAt(jet.file, place.page, place.row);
+            events.add((
+              jet: jet,
+              table: table,
+              before: old?.values,
+              after: null,
+            ));
             writer.delete(place);
             removed.add((name, id));
           } else {
@@ -222,23 +258,42 @@ class AccessWrites(
               }
             }
             writer.update(place, old, values);
+            events.add((
+              jet: jet,
+              table: table,
+              before: old.values,
+              after: values,
+            ));
           }
         }
         writer.finish();
       }
-      jet.file.commit();
+      for (final jet in files.values) {
+        checkRelationships(jet, [
+          for (final e in events)
+            if (identical(e.jet, jet))
+              (table: e.table, before: e.before, after: e.after),
+        ]);
+      }
+      // One file after another: a failure between two of them leaves the
+      // first written, which their backups are for.
+      for (final jet in files.values) {
+        jet.file.commit();
+      }
       written();
     } on JetValueException catch (e) {
-      jet.file.discard();
+      _discard(files.values);
       throw SqlException(e.message);
     } on JetFormatException catch (e) {
-      jet.file.discard();
+      _discard(files.values);
       throw SqlException(e.message);
     } on Object {
-      jet.file.discard();
+      _discard(files.values);
       rethrow;
     } finally {
-      byTable.keys.forEach(jet.forget);
+      for (final s in sources.values) {
+        s.jet.forget(s.name);
+      }
     }
     for (final (name, id, place) in placedNow) {
       placed(name, id, place);
@@ -256,9 +311,15 @@ class AccessWrites(
     db.execute('DELETE FROM $_changes');
   }
 
-  /// Copies the file beside itself before its first change.
-  void _backUp() {
-    if (_backedUp) return;
+  static void _discard(Iterable<JetDatabase> files) {
+    for (final jet in files) {
+      jet.file.discard();
+    }
+  }
+
+  /// Copies the file at [path] beside itself before its first change.
+  void _backUp(String path) {
+    if (_backedUp.contains(path)) return;
     final now = DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
     final stamp =
@@ -274,7 +335,7 @@ class AccessWrites(
     } on FileSystemException catch (e) {
       throw SqlException('The file could not be backed up: ${e.message}');
     }
-    _backedUp = true;
+    _backedUp.add(path);
   }
 
   /// Forgets every table's rows: the copy reads them all again.
@@ -329,4 +390,89 @@ String? _entryIgnoringCase(String directory, String name) {
     }
   }
   return null;
+}
+
+/// Refuses [changes] to tables of [jet] that break a relationship it
+/// enforces, as its pages are now, the changes made: a row that refers to
+/// no row of the table it references, or a row others still refer to that
+/// is deleted or has its key changed. A cascade is not done: the change is
+/// refused when it would cascade.
+void checkRelationships(
+  JetDatabase jet,
+  List<({JetTable table, List<Object?>? before, List<Object?>? after})> changes,
+) {
+  if (changes.isEmpty) return;
+  final keys = <String, Set<String>>{};
+  Set<String> keysOf(String table, List<String> columns) =>
+      keys['$table/${columns.join(',')}'.toLowerCase()] ??= () {
+        final t = jet.table(table);
+        if (t == null) return <String>{};
+        final at = [for (final c in columns) _columnIndex(t, c)];
+        return {
+          for (final row in t.storedRows(jet.file)) ?_key(row.values, at),
+        };
+      }();
+
+  for (final r in readRelationships(jet)) {
+    if (!r.enforced) continue;
+    for (final change in changes) {
+      final name = change.table.name.toLowerCase();
+      if (name == r.table.toLowerCase() && change.after != null) {
+        final at = [for (final c in r.columns) _columnIndex(change.table, c)];
+        final key = _key(change.after!, at);
+        if (key != null &&
+            !keysOf(r.referencedTable, r.referencedColumns).contains(key)) {
+          throw SqlException(
+            'No row of ${r.referencedTable} has the '
+            '${r.columns.join(', ')} of this row of ${r.table} '
+            '(relationship ${r.name})',
+          );
+        }
+      }
+      if (name == r.referencedTable.toLowerCase() && change.before != null) {
+        final at = [
+          for (final c in r.referencedColumns) _columnIndex(change.table, c),
+        ];
+        final old = _key(change.before!, at);
+        final now = change.after == null ? null : _key(change.after!, at);
+        if (old == null || old == now) continue;
+        if (keysOf(r.table, r.columns).contains(old)) {
+          throw SqlException(
+            r.cascades
+                ? 'Rows of ${r.table} refer to this row of '
+                      '${r.referencedTable}, and changing them with it '
+                      '(relationship ${r.name}) is not done here'
+                : 'Rows of ${r.table} still refer to this row of '
+                      '${r.referencedTable} (relationship ${r.name})',
+          );
+        }
+      }
+    }
+  }
+}
+
+int _columnIndex(JetTable table, String column) => table.columns.indexWhere(
+  (c) => c.name.toLowerCase() == column.toLowerCase(),
+);
+
+/// The key of [values] at columns [at], as Access compares keys: numbers by
+/// value, text without regard to case; null when a column of it is Null.
+String? _key(List<Object?> values, List<int> at) {
+  final parts = <String>[];
+  for (final i in at) {
+    if (i < 0 || i >= values.length) return null;
+    final value = values[i];
+    if (value == null) return null;
+    final number = switch (value) {
+      num n => n,
+      String s => num.tryParse(s.trim()),
+      _ => null,
+    };
+    parts.add(switch (number) {
+      final n? when n == n.truncateToDouble() => '${n.toInt()}',
+      final n? => '$n',
+      null => value is String ? value.toLowerCase() : '$value',
+    });
+  }
+  return parts.join('\u0000');
 }

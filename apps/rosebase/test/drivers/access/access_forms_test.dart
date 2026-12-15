@@ -60,10 +60,6 @@ void main() {
       final design = await connection.formDesign('Competitors');
       final rows = await queryAll(connection, recordSourceQuery(design)!);
       expect(rows.rowCount, greaterThan(0));
-      expect(
-        (await connection.describeTable('Competitors')).writeBlock,
-        TableWriteBlock.linkedTable,
-      );
     });
 
     test('a reference to another form says what it lacks', () async {
@@ -74,6 +70,100 @@ void main() {
       );
     });
   });
+
+  test('a change to a linked table is written into its own file', () async {
+    final dir = Directory.systemTemp.createTempSync('rosebase_linked_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    Directory(p.join(dir.path, 'carnival')).createSync();
+    final front = File(_sports).copySync(p.join(dir.path, 'Sports.accdb')).path;
+    const data = 'carnival/Demo-Sec Athletics.accdb';
+    File('test/drivers/access/data/SportsAdmin/$data')
+        .copySync(p.join(dir.path, data));
+
+    final writer = await AccessConnection.open(front, readOnly: false);
+    expect((await writer.describeTable('Competitors')).writeBlock, isNull);
+    final before = await queryAll(
+      writer,
+      'SELECT PIN, Surname FROM Competitors ORDER BY PIN',
+    );
+    final pin = before.format(0, 0);
+    await queryAll(
+      writer,
+      "UPDATE Competitors SET Surname = 'Changed' WHERE PIN = $pin",
+    );
+    await writer.close();
+
+    final reader = await AccessConnection.open(front, readOnly: true);
+    addTearDown(reader.close);
+    final after = await queryAll(
+      reader,
+      'SELECT Surname FROM Competitors WHERE PIN = $pin',
+    );
+    expect(after.format(0, 0), 'Changed');
+    final backups = [
+      for (final f in Directory(p.join(dir.path, 'carnival')).listSync())
+        p.basename(f.path),
+    ].where((n) => n.contains('(backup '));
+    expect(backups, hasLength(1));
+  });
+
+  test(
+    'a change that breaks a relationship is refused, nothing written',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('rosebase_rel_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      Directory(p.join(dir.path, 'carnival')).createSync();
+      final front = File(_sports)
+          .copySync(p.join(dir.path, 'Sports.accdb'))
+          .path;
+      const data = 'carnival/Demo-Sec Athletics.accdb';
+      final back = File('test/drivers/access/data/SportsAdmin/$data')
+          .copySync(p.join(dir.path, data));
+      final original = back.readAsBytesSync();
+
+      final writer = await AccessConnection.open(front, readOnly: false);
+      addTearDown(writer.close);
+      final entered = await queryAll(
+        writer,
+        'SELECT PIN, E_Code FROM CompEvents',
+      );
+      final pin = entered.format(0, 0);
+      // A result of a competitor who is not there.
+      await expectLater(
+        queryAll(
+          writer,
+          'INSERT INTO CompEvents (PIN, E_Code, Heat, F_Lev) '
+          'SELECT 999999, E_Code, Heat, F_Lev FROM CompEvents WHERE PIN = $pin',
+        ),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains('No row of Competitors'),
+          ),
+        ),
+      );
+      // A competitor with results, which Access would delete with them.
+      await expectLater(
+        queryAll(writer, 'DELETE FROM Competitors WHERE PIN = $pin'),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains('not done here'),
+          ),
+        ),
+      );
+      expect(back.readAsBytesSync(), original);
+      expect(
+        (await queryAll(
+          writer,
+          'SELECT COUNT(*) FROM Competitors WHERE PIN = $pin',
+        )).format(0, 0),
+        '1',
+      );
+    },
+  );
 
   test('a link is found by the last parts of its path', () {
     final dir = Directory.systemTemp.createTempSync('rosebase_link_');
