@@ -103,6 +103,18 @@ app reaches new platforms, where most unknown errors are. The versions are the p
   signing in through GitHub's device flow. The gist is secret: not listed or searchable, but
   readable by anyone who has its link. With these contents it needs no encryption.
 
+### 0.7: Microsoft Access
+
+- **Access files** (`.mdb`, `.accdb`, Access 97 to 2019) on every platform, read by a reader of
+  the app's own: the tables in the tree and the grid, a console that queries them, then Access
+  SQL and the saved queries.
+- **Editing rows** of an Access file, written into the file; a copy of the file is kept from
+  before the first change.
+- **Forms** stored in the file open bound to their data, with record navigation, subforms and
+  embedded macros. VBA is not run. Needs sample files made in Access.
+
+The stages and the design are in [008-access.md](architecture/008-access.md).
+
 ### Then
 
-`0.7.0-beta.1` once the conditions for beta hold, and `1.0.0` once those for stable do.
+`0.8.0-beta.1` once the conditions for beta hold, and `1.0.0` once those for stable do.

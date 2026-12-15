@@ -12,6 +12,7 @@ decisions are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Paths under `lib/`, `
 - [App family](006-app-family.md): Repository, Packages, What an app adds, Commands, settings and
   storage across packages, Migration
 - [Diagnostics](007-diagnostics.md): Logs, Report a problem, Privacy policy
+- [Microsoft Access](008-access.md): Stages, The file format, Queries run in SQLite, Forms
 
 ## UI/UX reference: DataGrip
 
@@ -36,7 +37,7 @@ writes to the log through `rose_log`, which has no Flutter ([Diagnostics](007-di
 | Layer      | Contents                                                        | May import |
 |------------|-----------------------------------------------------------------|------------|
 | `core`     | `TableData`, column vectors, value types, result chunks         | Dart only |
-| `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL and MariaDB drivers | `core`, `rose_log`, Dart only |
+| `drivers`  | the driver interface, SQL dialects, SQLite, PostgreSQL, MariaDB and Access drivers | `core`, `rose_log`, Dart only |
 | `l10n`     | the interface's strings, generated from the ARB files            | Flutter |
 | `grid`     | the data grid render object and its text rendering               | `core`, `l10n`, Flutter |
 | `state`    | Riverpod providers and notifiers                                 | `core`, `drivers` |
@@ -55,6 +56,7 @@ lib/
     sqlite/
     postgres/
     mariadb/
+    access/
   grid/
   state/
   features/
