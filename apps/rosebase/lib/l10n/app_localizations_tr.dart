@@ -2336,4 +2336,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get formDeleteRecordWarning =>
       'Satır dosyadan hemen silinir ve geri getirilemez.';
+
+  @override
+  String get selectAllChoices => 'Tümünü seç';
+
+  @override
+  String get deselectAllChoices => 'Tüm seçimi kaldır';
 }

@@ -641,5 +641,7 @@
   "formCancelRecord": "Descartar el nuevo registro",
   "formDeleteRecord": "Eliminar registro",
   "formDeleteRecordTitle": "¿Eliminar este registro de {table}?",
-  "formDeleteRecordWarning": "La fila se elimina del archivo de inmediato y no se puede recuperar."
+  "formDeleteRecordWarning": "La fila se elimina del archivo de inmediato y no se puede recuperar.",
+  "selectAllChoices": "Seleccionar todo",
+  "deselectAllChoices": "Deseleccionar todo"
 }

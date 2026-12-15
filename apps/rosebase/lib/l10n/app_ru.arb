@@ -641,5 +641,7 @@
   "formCancelRecord": "Отменить новую запись",
   "formDeleteRecord": "Удалить запись",
   "formDeleteRecordTitle": "Удалить эту запись из {table}?",
-  "formDeleteRecordWarning": "Строка сразу удаляется из файла, и её нельзя восстановить."
+  "formDeleteRecordWarning": "Строка сразу удаляется из файла, и её нельзя восстановить.",
+  "selectAllChoices": "Выбрать все",
+  "deselectAllChoices": "Снять все"
 }

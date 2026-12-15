@@ -2358,4 +2358,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get formDeleteRecordWarning =>
       'Рядок одразу видаляється з файлу, і його не можна відновити.';
+
+  @override
+  String get selectAllChoices => 'Вибрати всі';
+
+  @override
+  String get deselectAllChoices => 'Зняти всі';
 }

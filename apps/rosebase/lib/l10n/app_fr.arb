@@ -641,5 +641,7 @@
   "formCancelRecord": "Abandonner le nouvel enregistrement",
   "formDeleteRecord": "Supprimer l'enregistrement",
   "formDeleteRecordTitle": "Supprimer cet enregistrement de {table} ?",
-  "formDeleteRecordWarning": "La ligne est supprimée du fichier immédiatement et ne peut pas être restaurée."
+  "formDeleteRecordWarning": "La ligne est supprimée du fichier immédiatement et ne peut pas être restaurée.",
+  "selectAllChoices": "Tout sélectionner",
+  "deselectAllChoices": "Tout désélectionner"
 }

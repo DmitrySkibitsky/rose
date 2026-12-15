@@ -2260,4 +2260,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get formDeleteRecordWarning => '행이 파일에서 즉시 삭제되며 복원할 수 없습니다.';
+
+  @override
+  String get selectAllChoices => '모두 선택';
+
+  @override
+  String get deselectAllChoices => '모두 선택 해제';
 }

@@ -641,5 +641,7 @@
   "formCancelRecord": "Annulla il nuovo record",
   "formDeleteRecord": "Elimina record",
   "formDeleteRecordTitle": "Eliminare questo record da {table}?",
-  "formDeleteRecordWarning": "La riga viene eliminata subito dal file e non può essere ripristinata."
+  "formDeleteRecordWarning": "La riga viene eliminata subito dal file e non può essere ripristinata.",
+  "selectAllChoices": "Seleziona tutto",
+  "deselectAllChoices": "Deseleziona tutto"
 }

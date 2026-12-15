@@ -1614,6 +1614,52 @@ void main() {
         expect(schemaRow('default'), findsOneWidget);
       });
 
+      testDesktop('all databases found are ticked or unticked at once, the '
+          'default kept', (tester) async {
+        db.saveProfile(mariadb);
+        await pumpApp(tester, database: null);
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('1 of 3'));
+        await tester.pumpAndSettle();
+        Finder button(String label) => find.descendant(
+          of: picker(),
+          matching: find.widgetWithText(TextButton, label),
+        );
+
+        await tester.tap(button('Select all'));
+        await tester.pumpAndSettle();
+        expect(db.profiles().single.shownSchemas, ['analytics', 'staging']);
+        expect(
+          tester.widget<TextButton>(button('Select all')).onPressed,
+          isNull,
+        );
+
+        // Only the ones the search finds.
+        await tester.enterText(
+          find.descendant(of: picker(), matching: find.byType(TextField)),
+          'STA',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(button('Deselect all'));
+        await tester.pumpAndSettle();
+        expect(db.profiles().single.shownSchemas, ['analytics']);
+
+        await tester.enterText(
+          find.descendant(of: picker(), matching: find.byType(TextField)),
+          '',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(button('Deselect all'));
+        await tester.pumpAndSettle();
+        expect(db.profiles().single.shownSchemas, isEmpty);
+        expect(
+          ticks(tester).where((t) => t ?? false),
+          hasLength(2),
+          reason: 'the default, in both lists',
+        );
+      });
+
       testDesktop('the list opens under the count at any interface scale', (
         tester,
       ) async {

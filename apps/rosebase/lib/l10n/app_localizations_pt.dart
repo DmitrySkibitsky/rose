@@ -2343,4 +2343,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get formDeleteRecordWarning =>
       'A linha é excluída do arquivo na hora e não pode ser restaurada.';
+
+  @override
+  String get selectAllChoices => 'Selecionar tudo';
+
+  @override
+  String get deselectAllChoices => 'Desmarcar tudo';
 }

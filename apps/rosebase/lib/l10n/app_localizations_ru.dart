@@ -2358,4 +2358,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get formDeleteRecordWarning =>
       'Строка сразу удаляется из файла, и её нельзя восстановить.';
+
+  @override
+  String get selectAllChoices => 'Выбрать все';
+
+  @override
+  String get deselectAllChoices => 'Снять все';
 }
