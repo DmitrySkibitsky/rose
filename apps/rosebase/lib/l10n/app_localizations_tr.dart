@@ -2312,4 +2312,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String formMacroFailed(String message) {
     return 'Makro çalıştırılamadı: $message';
   }
+
+  @override
+  String get formNewRecord => 'Yeni kayıt';
+
+  @override
+  String get formNewRecordShown => 'Yeni kayıt';
+
+  @override
+  String get formSaveRecord => 'Kaydı kaydet';
+
+  @override
+  String get formCancelRecord => 'Yeni kaydı at';
+
+  @override
+  String get formDeleteRecord => 'Kaydı sil';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return 'Bu kayıt $table tablosundan silinsin mi?';
+  }
+
+  @override
+  String get formDeleteRecordWarning =>
+      'Satır dosyadan hemen silinir ve geri getirilemez.';
 }

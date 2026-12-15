@@ -3938,6 +3938,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The macro could not run: {message}'**
   String formMacroFailed(String message);
+
+  /// No description provided for @formNewRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'New record'**
+  String get formNewRecord;
+
+  /// In the record counter of a form while a new record is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'New record'**
+  String get formNewRecordShown;
+
+  /// No description provided for @formSaveRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Save record'**
+  String get formSaveRecord;
+
+  /// No description provided for @formCancelRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard new record'**
+  String get formCancelRecord;
+
+  /// No description provided for @formDeleteRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get formDeleteRecord;
+
+  /// No description provided for @formDeleteRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this record from {table}?'**
+  String formDeleteRecordTitle(String table);
+
+  /// No description provided for @formDeleteRecordWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The row is deleted from the file at once and cannot be restored.'**
+  String get formDeleteRecordWarning;
 }
 
 class _AppLocalizationsDelegate

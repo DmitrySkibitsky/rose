@@ -2287,5 +2287,22 @@
         "type": "String"
       }
     }
+  },
+  "formNewRecord": "New record",
+  "formNewRecordShown": "New record",
+  "formSaveRecord": "Save record",
+  "formCancelRecord": "Discard new record",
+  "formDeleteRecord": "Delete record",
+  "formDeleteRecordTitle": "Delete this record from {table}?",
+  "formDeleteRecordWarning": "The row is deleted from the file at once and cannot be restored.",
+  "@formNewRecordShown": {
+    "description": "In the record counter of a form while a new record is typed."
+  },
+  "@formDeleteRecordTitle": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
   }
 }

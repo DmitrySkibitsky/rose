@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{Sam formularz nie pozwala na edycję.} source{Rekordy formularza nie są wierszami jednej tabeli tego pliku, więc są tylko wyświetlane.} noKey{Klucza głównego tabeli formularza nie ma wśród jego pól, więc wierszy nie da się odnaleźć, by je zmienić.} other{Tabeli formularza nie można tu zmieniać albo źródło danych jest tylko do odczytu.}}",
   "formVbaNotRun": "To uruchamia kod VBA ({handler}), który nie jest tu wykonywany.",
   "formActionNotRun": "Akcja makra {action} nie jest tu wykonywana.",
-  "formMacroFailed": "Nie udało się uruchomić makra: {message}"
+  "formMacroFailed": "Nie udało się uruchomić makra: {message}",
+  "formNewRecord": "Nowy rekord",
+  "formNewRecordShown": "Nowy rekord",
+  "formSaveRecord": "Zapisz rekord",
+  "formCancelRecord": "Odrzuć nowy rekord",
+  "formDeleteRecord": "Usuń rekord",
+  "formDeleteRecordTitle": "Usunąć ten rekord z {table}?",
+  "formDeleteRecordWarning": "Wiersz zostanie od razu usunięty z pliku i nie da się go przywrócić."
 }

@@ -2332,4 +2332,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String formMacroFailed(String message) {
     return 'No se pudo ejecutar la macro: $message';
   }
+
+  @override
+  String get formNewRecord => 'Nuevo registro';
+
+  @override
+  String get formNewRecordShown => 'Nuevo registro';
+
+  @override
+  String get formSaveRecord => 'Guardar registro';
+
+  @override
+  String get formCancelRecord => 'Descartar el nuevo registro';
+
+  @override
+  String get formDeleteRecord => 'Eliminar registro';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return '¿Eliminar este registro de $table?';
+  }
+
+  @override
+  String get formDeleteRecordWarning =>
+      'La fila se elimina del archivo de inmediato y no se puede recuperar.';
 }

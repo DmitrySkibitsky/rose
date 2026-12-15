@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{Formun kendisi düzenlemeye izin vermiyor.} source{Formun kayıtları bu dosyanın tek bir tablosunun satırları değil, bu yüzden yalnızca gösterilir.} noKey{Formun tablosunun birincil anahtarı alanları arasında yok, bu yüzden satırlar değiştirmek için bulunamaz.} other{Formun tablosu burada değiştirilemez ya da veri kaynağı salt okunur.}}",
   "formVbaNotRun": "Bu, burada çalıştırılmayan VBA kodunu ({handler}) çalıştırır.",
   "formActionNotRun": "{action} makro eylemi burada çalıştırılmaz.",
-  "formMacroFailed": "Makro çalıştırılamadı: {message}"
+  "formMacroFailed": "Makro çalıştırılamadı: {message}",
+  "formNewRecord": "Yeni kayıt",
+  "formNewRecordShown": "Yeni kayıt",
+  "formSaveRecord": "Kaydı kaydet",
+  "formCancelRecord": "Yeni kaydı at",
+  "formDeleteRecord": "Kaydı sil",
+  "formDeleteRecordTitle": "Bu kayıt {table} tablosundan silinsin mi?",
+  "formDeleteRecordWarning": "Satır dosyadan hemen silinir ve geri getirilemez."
 }

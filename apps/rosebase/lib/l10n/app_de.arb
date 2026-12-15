@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{Das Formular selbst erlaubt keine Bearbeitung.} source{Die Datensätze des Formulars sind keine Zeilen einer Tabelle dieser Datei und werden daher nur angezeigt.} noKey{Der Primärschlüssel der Tabelle des Formulars ist nicht unter seinen Feldern, daher lassen sich Zeilen nicht zum Ändern finden.} other{Die Tabelle des Formulars kann hier nicht geändert werden, oder die Datenquelle ist schreibgeschützt.}}",
   "formVbaNotRun": "Dies führt VBA-Code aus ({handler}), der hier nicht ausgeführt wird.",
   "formActionNotRun": "Die Makroaktion {action} wird hier nicht ausgeführt.",
-  "formMacroFailed": "Das Makro konnte nicht ausgeführt werden: {message}"
+  "formMacroFailed": "Das Makro konnte nicht ausgeführt werden: {message}",
+  "formNewRecord": "Neuer Datensatz",
+  "formNewRecordShown": "Neuer Datensatz",
+  "formSaveRecord": "Datensatz speichern",
+  "formCancelRecord": "Neuen Datensatz verwerfen",
+  "formDeleteRecord": "Datensatz löschen",
+  "formDeleteRecordTitle": "Diesen Datensatz aus {table} löschen?",
+  "formDeleteRecordWarning": "Die Zeile wird sofort aus der Datei gelöscht und kann nicht wiederhergestellt werden."
 }

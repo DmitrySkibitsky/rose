@@ -2237,4 +2237,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String formMacroFailed(String message) {
     return '매크로를 실행하지 못했습니다: $message';
   }
+
+  @override
+  String get formNewRecord => '새 레코드';
+
+  @override
+  String get formNewRecordShown => '새 레코드';
+
+  @override
+  String get formSaveRecord => '레코드 저장';
+
+  @override
+  String get formCancelRecord => '새 레코드 취소';
+
+  @override
+  String get formDeleteRecord => '레코드 삭제';
+
+  @override
+  String formDeleteRecordTitle(String table) {
+    return '$table에서 이 레코드를 삭제할까요?';
+  }
+
+  @override
+  String get formDeleteRecordWarning => '행이 파일에서 즉시 삭제되며 복원할 수 없습니다.';
 }

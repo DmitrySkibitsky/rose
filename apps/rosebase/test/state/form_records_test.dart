@@ -186,4 +186,70 @@ void _formTests() {
       'from subform',
     );
   });
+
+  test(
+    'a new record is typed, added and gone to; a record is deleted',
+    () async {
+      setUpWith(table1);
+      await open(table1);
+      final tabId = container
+          .read(workspaceProvider)
+          .tabs
+          .whereType<FormTab>()
+          .single
+          .id;
+      FormRecords records() => container.read(formRecordsProvider(tabId));
+      final notifier = container.read(formRecordsProvider(tabId).notifier);
+      expect(records().canAdd, isTrue);
+      expect(records().canDelete, isTrue);
+
+      await notifier.newRecord();
+      expect(records().values, isEmpty);
+      await notifier.setValue('A', 'new');
+      await notifier.setValue('B', 'row');
+      await notifier.setValue('C', '3');
+      expect(records().count, 2, reason: 'nothing is written while typed');
+      expect(await notifier.saveRecord(), isTrue);
+      expect(records().newRecord, isNull);
+      expect(records().count, 3);
+      expect(records().values['a'], 'new');
+
+      // A key the table has already: the record stays, with why.
+      await notifier.newRecord();
+      await notifier.setValue('A', 'a');
+      expect(await notifier.saveRecord(), isFalse);
+      expect(records().newRecord, {'a': 'a'});
+      expect(records().error, isNotNull);
+      notifier.cancelNewRecord();
+      expect(records().newRecord, isNull);
+
+      await notifier.deleteRecord();
+      expect(records().count, 2);
+      expect([
+        for (var r = 0; r < 2; r++) records().valuesAt(r)['a'],
+      ], isNot(contains('new')));
+    },
+  );
+
+  test('typing into the empty record after the last starts a new one, '
+      'which leaving it adds', () async {
+    setUpWith(table1);
+    await open(table1);
+    final tabId = container
+        .read(workspaceProvider)
+        .tabs
+        .whereType<FormTab>()
+        .single
+        .id;
+    FormRecords records() => container.read(formRecordsProvider(tabId));
+    final notifier = container.read(formRecordsProvider(tabId).notifier);
+    await notifier.setValue('A', 'typed', record: 2);
+    expect(records().newRecord, {'a': 'typed'});
+    notifier.first();
+    await until(container, [
+      formRecordsProvider(tabId),
+    ], () => records().newRecord == null);
+    expect(records().count, 3);
+    expect(records().current, 0);
+  });
 }

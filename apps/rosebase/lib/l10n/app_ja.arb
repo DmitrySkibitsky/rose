@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{フォーム自体が編集を許可していません。} source{フォームのレコードはこのファイルの 1 つのテーブルの行ではないため、表示のみです。} noKey{フォームのテーブルの主キーがフィールドに含まれていないため、変更する行を特定できません。} other{フォームのテーブルはここでは変更できないか、データ ソースが読み取り専用です。}}",
   "formVbaNotRun": "これは VBA コード ({handler}) を実行しますが、ここでは実行しません。",
   "formActionNotRun": "マクロ アクション {action} はここでは実行しません。",
-  "formMacroFailed": "マクロを実行できませんでした: {message}"
+  "formMacroFailed": "マクロを実行できませんでした: {message}",
+  "formNewRecord": "新しいレコード",
+  "formNewRecordShown": "新しいレコード",
+  "formSaveRecord": "レコードを保存",
+  "formCancelRecord": "新しいレコードを破棄",
+  "formDeleteRecord": "レコードを削除",
+  "formDeleteRecordTitle": "このレコードを {table} から削除しますか?",
+  "formDeleteRecordWarning": "行はすぐにファイルから削除され、元に戻せません。"
 }

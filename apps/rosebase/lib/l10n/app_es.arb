@@ -634,5 +634,12 @@
   "formReadOnly": "{reason, select, form{El propio formulario no permite ediciones.} source{Los registros del formulario no son filas de una tabla de este archivo, así que solo se muestran.} noKey{La clave principal de la tabla del formulario no está entre sus campos, así que las filas no se pueden localizar para modificarlas.} other{La tabla del formulario no se puede modificar aquí, o el origen de datos es de solo lectura.}}",
   "formVbaNotRun": "Esto ejecuta código VBA ({handler}), que aquí no se ejecuta.",
   "formActionNotRun": "La acción de macro {action} no se ejecuta aquí.",
-  "formMacroFailed": "No se pudo ejecutar la macro: {message}"
+  "formMacroFailed": "No se pudo ejecutar la macro: {message}",
+  "formNewRecord": "Nuevo registro",
+  "formNewRecordShown": "Nuevo registro",
+  "formSaveRecord": "Guardar registro",
+  "formCancelRecord": "Descartar el nuevo registro",
+  "formDeleteRecord": "Eliminar registro",
+  "formDeleteRecordTitle": "¿Eliminar este registro de {table}?",
+  "formDeleteRecordWarning": "La fila se elimina del archivo de inmediato y no se puede recuperar."
 }
