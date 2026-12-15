@@ -2256,6 +2256,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'encrypted': 'Şifreli Access dosyaları burada değiştirilmez.',
       'openInAccess':
           'Bu dosya Access\'te açık; burada değiştirmek için orada kapatın.',
+      'linkedTable':
+          'Bu tablo başka bir dosyadan bağlı; burada okunur ama değiştirilmez.',
       'other': 'Access 97 dosyaları burada değiştirilmez.',
     });
     return '$_temp0';
@@ -2264,5 +2266,25 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return '$driver dosyalarının tablo tanımları burada değiştirilmez: değişiklikler hazırlanıp bir konsolda açılabilir.';
+  }
+
+  @override
+  String get treeForms => 'Formlar';
+
+  @override
+  String get formFirstRecord => 'İlk kayıt';
+
+  @override
+  String get formPreviousRecord => 'Önceki kayıt';
+
+  @override
+  String get formNextRecord => 'Sonraki kayıt';
+
+  @override
+  String get formLastRecord => 'Son kayıt';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'Kayıt $current / $count';
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -8,11 +9,13 @@ import '../database_connection.dart';
 import '../schema.dart';
 import '../sqlite/sqlite_worker.dart';
 import '../worker/worker_protocol.dart';
+import 'access_forms.dart';
 import 'access_functions.dart';
 import 'access_sql.dart';
 import 'access_writes.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
+import 'jet_forms.dart';
 import 'jet_queries.dart';
 import 'jet_table.dart';
 
@@ -79,6 +82,7 @@ void accessWorkerMain((SendPort, (String, bool)) message) {
       case CloseCommand():
         runner.cancel(runner.current);
         db.close();
+        copy.close();
         jet.close();
         commands.close();
     }
@@ -153,7 +157,46 @@ class _Copy(
   /// others fails in SQLite instead of looping here.
   final _making = <String>{};
 
-  late final _tables = [for (final t in jet.userTables) t.name];
+  late final _tables = [
+    for (final t in jet.userTables) t.name,
+    for (final t in jet.linkedTables) t.name,
+  ];
+
+  late final _links = {
+    for (final t in jet.linkedTables) t.name.toLowerCase(): t,
+  };
+
+  /// The files linked tables come from, open for reading, by path.
+  final _linkedFiles = <String, JetDatabase>{};
+
+  /// Table [name]: the file's own, or the one a link names in another file.
+  /// Throws a [SqlException] for a link whose file is not found.
+  ({JetTable table, JetFile file, bool local}) _source(String name) {
+    final link = _links[name.toLowerCase()];
+    if (link == null) {
+      return (table: jet.table(name)!, file: jet.file, local: true);
+    }
+    final found = resolveLinkedFile(jet.file.path, link.linkedFile!);
+    if (found == null) {
+      throw SqlException(
+        'Table $name is linked from ${link.linkedFile}, '
+        'which is not found beside this file',
+      );
+    }
+    final linked = _linkedFiles[found] ??= JetDatabase.open(found);
+    final table = linked.table(link.foreignName ?? name);
+    if (table == null) {
+      throw SqlException('Table $name is not in $found any longer');
+    }
+    return (table: table, file: linked.file, local: false);
+  }
+
+  void close() {
+    for (final linked in _linkedFiles.values) {
+      linked.close();
+    }
+  }
+
   late final _queries = readQueries(jet);
   late final _views = {
     for (final q in _queries)
@@ -176,6 +219,8 @@ class _Copy(
       CREATE TABLE $accessCatalogSchema.queries (
         name TEXT NOT NULL COLLATE NOCASE, type TEXT NOT NULL,
         sql TEXT NOT NULL);
+      CREATE TABLE $accessCatalogSchema.forms (
+        name TEXT NOT NULL COLLATE NOCASE, design TEXT, error TEXT);
     ''');
     final table = db.prepare(
       'INSERT INTO $accessCatalogSchema.tables VALUES (?, ?)',
@@ -189,13 +234,26 @@ class _Copy(
     final query = db.prepare(
       'INSERT INTO $accessCatalogSchema.queries VALUES (?, ?, ?)',
     );
+    final form = db.prepare(
+      'INSERT INTO $accessCatalogSchema.forms VALUES (?, ?, ?)',
+    );
     db.execute('BEGIN');
     try {
       for (final name in _tables) {
-        final definition = jet.table(name)!;
+        final JetTable definition;
+        final bool local;
+        try {
+          (table: definition, file: _, :local) = _source(name);
+        } on Exception {
+          // Listed; reading it says why it cannot be.
+          table.execute([name, TableWriteBlock.linkedTable.name]);
+          continue;
+        }
         table.execute([
           name,
-          path == null && fileBlock == null
+          !local
+              ? TableWriteBlock.linkedTable.name
+              : path == null && fileBlock == null
               ? null
               : accessTableWriteBlock(definition, jet, fileBlock)?.name,
         ]);
@@ -225,6 +283,18 @@ class _Copy(
       for (final q in _queries) {
         query.execute([q.name, q.type.name, q.sql]);
       }
+      if (JetStorage.read(jet) case final storage?) {
+        for (final name in jetFormStorages(storage).keys) {
+          try {
+            final design = formDesignOf(readFormDesign(storage, name));
+            form.execute([name, jsonEncode(design.toJson()), null]);
+          } on JetUnreadableForm catch (e) {
+            form.execute([name, null, '$e']);
+          } on JetFormatException catch (e) {
+            form.execute([name, null, e.message]);
+          }
+        }
+      }
       db.execute('COMMIT');
     } on Object {
       db.execute('ROLLBACK');
@@ -234,11 +304,18 @@ class _Copy(
       column.close();
       index.close();
       query.close();
+      form.close();
     }
     if (writes case final writes?) {
       writes.start();
       // The catalog describes the file: it changes only with it.
-      for (final name in const ['tables', 'columns', 'indexes', 'queries']) {
+      for (final name in const [
+        'tables',
+        'columns',
+        'indexes',
+        'queries',
+        'forms',
+      ]) {
         for (final event in const ['INSERT', 'UPDATE', 'DELETE']) {
           db.execute(
             'CREATE TRIGGER $accessCatalogSchema.no_${event.toLowerCase()}_$name '
@@ -297,7 +374,14 @@ class _Copy(
         continue;
       }
       try {
-        await _copyTable(jet.table(name)!, cancelled);
+        final source = _source(name);
+        await _copyTable(
+          source.table,
+          source.file,
+          name,
+          local: source.local,
+          cancelled,
+        );
       } on JetFormatException catch (e) {
         throw SqlException(e.message);
       }
@@ -339,7 +423,15 @@ class _Copy(
     }
   }
 
-  Future<void> _copyTable(JetTable table, bool Function() cancelled) async {
+  /// Copies [table] of [file] as [name]; a table of another file is not
+  /// written, so its changes are not tracked.
+  Future<void> _copyTable(
+    JetTable table,
+    JetFile file,
+    String name,
+    bool Function() cancelled, {
+    required bool local,
+  }) async {
     final columns = table.columns;
     final q = _quote;
     final readOnly = writes == null;
@@ -349,19 +441,21 @@ class _Copy(
     db.execute('SAVEPOINT access_copy');
     try {
       db.execute(
-        'CREATE TABLE ${q(table.name)} '
+        'CREATE TABLE ${q(name)} '
         '(${[for (final c in columns) '${q(c.name)} ${_columnType(c)}'].join(', ')})',
       );
       final insert = db.prepare(
-        'INSERT INTO ${q(table.name)} (rowid, '
+        'INSERT INTO ${q(name)} (rowid, '
         '${[for (final c in columns) q(c.name)].join(', ')}) VALUES '
         '(${List.filled(columns.length + 1, '?').join(', ')})',
       );
       try {
         var rowid = 0;
-        for (final row in table.storedRows(jet.file)) {
+        for (final row in table.storedRows(file)) {
           insert.execute([++rowid, ...row.values]);
-          writes?.placed(table.name, rowid, (page: row.page, row: row.row));
+          if (local) {
+            writes?.placed(name, rowid, (page: row.page, row: row.row));
+          }
           if (rowid % _rowsPerStep == 0) {
             // Lets a cancel in.
             await Future<void>.delayed(Duration.zero);
@@ -374,19 +468,19 @@ class _Copy(
       if (cancelled()) {
         db.execute('ROLLBACK TO access_copy');
         db.execute('RELEASE access_copy');
-        writes?.forgetTable(table.name);
+        writes?.forgetTable(name);
         return;
       }
       if (writes case final writes?
-          when accessTableWriteBlock(table, jet, fileBlock) == null) {
-        writes.track(table.name, q(table.name));
+          when local && accessTableWriteBlock(table, jet, fileBlock) == null) {
+        writes.track(name, q(name));
       }
       db.execute('RELEASE access_copy');
-      _ready.add(table.name.toLowerCase());
+      _ready.add(name.toLowerCase());
     } on Object {
       db.execute('ROLLBACK TO access_copy');
       db.execute('RELEASE access_copy');
-      writes?.forgetTable(table.name);
+      writes?.forgetTable(name);
       rethrow;
     } finally {
       if (readOnly) db.execute('PRAGMA query_only = ON');
@@ -408,7 +502,13 @@ String _quote(String name) => '"${name.replaceAll('"', '""')}"';
 /// a table early.
 bool _names(String sql, String name) {
   final lower = sql
-      .replaceAll(RegExp(r"'(?:[^']|'')*'|" r'"(?:[^"]|"")*"'), "''")
+      .replaceAll(
+        RegExp(
+          r"'(?:[^']|'')*'|"
+          r'"(?:[^"]|"")*"',
+        ),
+        "''",
+      )
       .toLowerCase();
   final target = name.toLowerCase();
   for (

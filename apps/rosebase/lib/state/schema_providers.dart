@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
+import '../drivers/form_design.dart';
 import '../drivers/schema.dart';
 import '../drivers/structure/table_structure.dart';
 import 'connection_providers.dart';
@@ -76,6 +77,15 @@ class SchemaReader(final DatabaseConnection _connection) {
   Future<String> tableDdl(String name, {String? schema}) => _serial(
     'DDL of $schema.$name',
     () => _connection.tableDdl(name, schema: schema),
+  );
+
+  /// The design of form [name]; only a [FormSource] has forms.
+  Future<FormDesign> formDesign(String name) => _serial(
+    'form $name',
+    () => switch (_connection) {
+      final FormSource forms => forms.formDesign(name),
+      _ => throw SqlException('${_connection.name} has no forms'),
+    },
   );
 }
 
@@ -207,6 +217,15 @@ final tableStructureProvider = FutureProvider.autoDispose
         schemaReaderProvider(key.profileId).future,
       );
       return reader.tableStructure(key.table, schema: key.schema);
+    });
+
+/// The design of a form of a data source's file.
+final formDesignProvider = FutureProvider.autoDispose
+    .family<FormDesign, ({ProfileId profileId, String form})>((ref, key) async {
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
+      );
+      return reader.formDesign(key.form);
     });
 
 /// The statements that create a table or view.

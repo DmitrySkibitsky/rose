@@ -36,6 +36,7 @@ application published under the MIT License (`SportsAdmin/License.txt`), unchang
 | `Sports.accdb` | `Sports.accdb` (SHA-256 `30cd8eef…bca7`) | 74 forms, 24 macros, as Access stores them |
 | `forms/*.bas` | `Source/forms/` | each form as Access' `SaveAsText` exported it: the reference for the form reader |
 | `macros/*.bas` | `Source/macros/` | each macro as `SaveAsText` exported it |
+| `carnival/Demo-Sec Athletics.accdb` | `carnival/Demo-Sec Athletics.accdb` (SHA-256 `69ea8e92…b795`) | the demo data `Sports.accdb` links its tables from |
 
 They are a third-party database, kept under the exception of the self-contained rule in
 `CONTRIBUTING.md`: no file made for testing has forms, and the export is the only reference to

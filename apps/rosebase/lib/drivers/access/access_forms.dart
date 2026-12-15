@@ -1,0 +1,153 @@
+// Access' form designs as the app's FormDesign: each property from the
+// control, else from the form's default control of its type, else Access'
+// own default (docs/architecture/008-access.md#forms).
+
+import '../form_design.dart';
+import 'jet_forms.dart';
+
+/// [design] in terms the app draws.
+FormDesign formDesignOf(JetFormDesign design) {
+  final p = design.properties;
+  final defaults = <JetControlType, Map<String, Object?>>{
+    for (final d in design.defaults) ?d.type: d.properties,
+  };
+  return FormDesign(
+    name: design.name,
+    caption: _string(p['Caption']),
+    recordSource: _string(p['RecordSource']),
+    filter: _string(p['Filter']),
+    orderBy: _string(p['OrderBy']),
+    view: switch (_int(p['DefaultView'], 0)) {
+      1 => .continuous,
+      2 => .datasheet,
+      _ => .single,
+    },
+    width: _int(p['Width'], 0),
+    navigationButtons: _bool(p['NavigationButtons'], true),
+    recordSelectors: _bool(p['RecordSelectors'], true),
+    allowEdits: _bool(p['AllowUpdating'], true),
+    allowAdditions: _bool(p['AllowAdditions'], true),
+    allowDeletions: _bool(p['0x0147'], true),
+    sections: [
+      for (final s in design.sections)
+        if (_sectionKind(s.type) case final kind?)
+          FormSection(
+            kind: kind,
+            name: s.name ?? '',
+            height: _int(s.properties['Height'], 0),
+            backColor: _int(s.properties['BackColor'], 0xFFFFFF),
+            visible: _bool(s.properties['Visible'], true),
+            controls: [for (final c in s.children) ?_control(c, defaults)],
+          ),
+    ],
+    events: _events(p),
+  );
+}
+
+FormSectionKind? _sectionKind(JetControlType? type) => switch (type) {
+  .formHeader => .header,
+  .detail => .detail,
+  .formFooter => .footer,
+  _ => null,
+};
+
+FormControl? _control(
+  JetDesignNode node,
+  Map<JetControlType, Map<String, Object?>> defaults,
+) {
+  final type = node.type;
+  final own = node.properties;
+  final fallback = defaults[type] ?? const {};
+  Object? get(String key) => own.containsKey(key) ? own[key] : fallback[key];
+  final FormControlType kind = switch (type) {
+    .label => .label,
+    .textBox => .textBox,
+    .checkBox => .checkBox,
+    .optionButton => .optionButton,
+    .toggleButton => .toggleButton,
+    .optionGroup => .optionGroup,
+    .comboBox => .comboBox,
+    .listBox => .listBox,
+    .commandButton => .commandButton,
+    .rectangle => .rectangle,
+    .line => .line,
+    .image => .image,
+    .subform => .subform,
+    .tabControl => .tabControl,
+    .page => .page,
+    _ => .other,
+  };
+  // Labels and lines have no back colour or border of their own by
+  // default; boxes do.
+  final transparentByDefault = kind == .label || kind == .line;
+  return FormControl(
+    type: kind,
+    name: node.name ?? '',
+    left: _int(get('Left'), 0),
+    top: _int(get('Top'), 0),
+    width: _int(get('Width'), 0),
+    height: _int(get('Height'), 0),
+    caption: _string(get('Caption')),
+    controlSource: _string(get('ControlSource')),
+    defaultValue: _string(get('DefaultValue')),
+    format: _string(get('Format')),
+    visible: _bool(get('Visible'), true),
+    enabled: _bool(get('Enabled'), true),
+    locked: _bool(get('Locked'), false),
+    fontName: _string(get('FontName')),
+    fontSize: _int(get('FontSize'), 8),
+    fontWeight: _int(get('FontWeight'), 400),
+    fontItalic: _bool(get('FontItalic'), false),
+    fontUnderline: _bool(get('FontUnderline'), false),
+    foreColor: _int(get('ForeColor'), 0),
+    backColor: _int(get('BackColor'), 0xFFFFFF),
+    backStyle: _int(get('BackStyle'), transparentByDefault ? 0 : 1),
+    borderColor: _int(get('BorderColor'), 0),
+    borderStyle: _int(
+      get('BorderStyle') ?? get('BorderLineStyle'),
+      transparentByDefault && kind != .line ? 0 : 1,
+    ),
+    textAlign: _int(get('TextAlign'), 0),
+    rowSourceType: _string(get('RowSourceType')),
+    rowSource: _string(get('RowSource')),
+    columnCount: _int(get('ColumnCount'), 1),
+    boundColumn: _int(get('BoundColumn'), 1),
+    columnWidths: _string(get('ColumnWidths')),
+    limitToList: _bool(get('LimitToList'), false),
+    sourceObject: _string(get('SourceObject')),
+    linkChildFields: _string(get('LinkChildFields')),
+    linkMasterFields: _string(get('LinkMasterFields')),
+    optionValue: _int(get('OptionValue'), 0),
+    lineSlant: _bool(get('LineSlant'), false),
+    children: [for (final c in node.children) ?_control(c, defaults)],
+    events: _events(own),
+  );
+}
+
+String _string(Object? value) => value is String ? value : '';
+
+int _int(Object? value, int fallback) => switch (value) {
+  int n => n,
+  double d => d.round(),
+  bool b => b ? -1 : 0,
+  _ => fallback,
+};
+
+/// A Yes/No property: `NotDefault` turns its default round.
+bool _bool(Object? value, bool fallback) => switch (value) {
+  bool b => b,
+  JetNotDefault() => !fallback,
+  int n => n != 0,
+  _ => fallback,
+};
+
+/// The event properties: macros, expressions or `[Event Procedure]`.
+Map<String, String> _events(Map<String, Object?> properties) => {
+  for (final MapEntry(:key, :value) in properties.entries)
+    if (value is String &&
+        value.isNotEmpty &&
+        (key.startsWith('On') ||
+            key.startsWith('Before') ||
+            key.startsWith('After')))
+      key: value,
+};

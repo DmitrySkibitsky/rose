@@ -3870,7 +3870,7 @@ abstract class AppLocalizations {
   /// Why the rows of a table cannot be changed although its data source can be; reason is TableWriteBlock's name.
   ///
   /// In en, this message translates to:
-  /// **'{reason, select, sortOrder{An index of this table sorts its text in another language\'s order, which is not written here.} indexType{An index of this table covers a column whose keys are not written here.} descendingDecimal{A Decimal column of this table is in a descending index, which is not written here.} longKey{An index key of this table is too long to be written here.} textWeights{Text in an index of this table cannot be written here as Access would sort it.} relationships{A relationship Access enforces involves this table; its checks are not run here, so it is not changed.} calculatedColumns{This table has calculated columns, which are not written here.} complexColumns{This table has attachment, multi-valued or history columns, which are not written here.} oldFormat{Access 97 files are not changed here.} encrypted{Encrypted Access files are not changed here.} openInAccess{Access has this file open; close it there to change it here.} other{Access 97 files are not changed here.}}'**
+  /// **'{reason, select, sortOrder{An index of this table sorts its text in another language\'s order, which is not written here.} indexType{An index of this table covers a column whose keys are not written here.} descendingDecimal{A Decimal column of this table is in a descending index, which is not written here.} longKey{An index key of this table is too long to be written here.} textWeights{Text in an index of this table cannot be written here as Access would sort it.} relationships{A relationship Access enforces involves this table; its checks are not run here, so it is not changed.} calculatedColumns{This table has calculated columns, which are not written here.} complexColumns{This table has attachment, multi-valued or history columns, which are not written here.} oldFormat{Access 97 files are not changed here.} encrypted{Encrypted Access files are not changed here.} openInAccess{Access has this file open; close it there to change it here.} linkedTable{This table is linked from another file, which is read here, not changed.} other{Access 97 files are not changed here.}}'**
   String tableNotWritable(String reason);
 
   /// Shown over the structure editor of a table whose driver writes rows but not table definitions.
@@ -3878,6 +3878,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Table definitions of {driver} files are not changed here: the changes can be prepared and opened in a console.'**
   String structureNotAltered(String driver);
+
+  /// Group of the database tree holding the forms stored in an Access file.
+  ///
+  /// In en, this message translates to:
+  /// **'Forms'**
+  String get treeForms;
+
+  /// No description provided for @formFirstRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'First record'**
+  String get formFirstRecord;
+
+  /// No description provided for @formPreviousRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous record'**
+  String get formPreviousRecord;
+
+  /// No description provided for @formNextRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Next record'**
+  String get formNextRecord;
+
+  /// No description provided for @formLastRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Last record'**
+  String get formLastRecord;
+
+  /// A form's position among its records, as Access' navigation bar shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {current} of {count}'**
+  String formRecordOf(int current, int count);
 }
 
 class _AppLocalizationsDelegate

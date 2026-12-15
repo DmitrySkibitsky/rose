@@ -2187,6 +2187,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'oldFormat': 'Access 97 のファイルはここでは変更しません。',
       'encrypted': '暗号化された Access ファイルはここでは変更しません。',
       'openInAccess': 'このファイルは Access で開かれています。ここで変更するには、Access で閉じてください。',
+      'linkedTable': 'このテーブルは別のファイルからリンクされています。ここでは読み取るだけで変更しません。',
       'other': 'Access 97 のファイルはここでは変更しません。',
     });
     return '$_temp0';
@@ -2195,5 +2196,25 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return '$driver ファイルのテーブル定義はここでは変更しません。変更を準備してコンソールで開くことはできます。';
+  }
+
+  @override
+  String get treeForms => 'フォーム';
+
+  @override
+  String get formFirstRecord => '最初のレコード';
+
+  @override
+  String get formPreviousRecord => '前のレコード';
+
+  @override
+  String get formNextRecord => '次のレコード';
+
+  @override
+  String get formLastRecord => '最後のレコード';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return 'レコード $current/$count';
   }
 }

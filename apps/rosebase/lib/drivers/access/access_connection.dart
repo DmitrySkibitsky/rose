@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:ffi';
 
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../database_connection.dart';
+import '../form_design.dart';
 import '../query_all.dart';
 import '../schema.dart';
 import '../sql_dialect.dart';
@@ -20,7 +22,7 @@ class AccessConnection._(
   super._worker,
   @override final String name,
   final Database _interruptible,
-) extends WorkerConnection {
+) extends WorkerConnection implements FormSource {
   this {
     attach();
   }
@@ -69,12 +71,32 @@ class AccessConnection._(
       'WHERE type IN (${_selecting.map(dialect.quoteLiteral).join(', ')}) '
       'ORDER BY name',
     );
+    final forms = await queryAll(
+      this,
+      'SELECT name FROM $accessCatalogSchema.forms ORDER BY name',
+    );
     return [
       for (var r = 0; r < tables.rowCount; r++)
         SchemaObject(tables.format(r, 0), .table),
       for (var r = 0; r < queries.rowCount; r++)
         SchemaObject(queries.format(r, 0), .view),
+      for (var r = 0; r < forms.rowCount; r++)
+        SchemaObject(forms.format(r, 0), .form),
     ];
+  }
+
+  @override
+  Future<FormDesign> formDesign(String name) async {
+    final rows = await queryAll(
+      this,
+      'SELECT design, error FROM $accessCatalogSchema.forms '
+      'WHERE name = ${dialect.quoteLiteral(name)}',
+    );
+    if (rows.rowCount == 0) throw SqlException('No form named $name');
+    if (!rows.isNull(0, 1)) throw SqlException(rows.format(0, 1));
+    return FormDesign.fromJson(
+      jsonDecode(rows.format(0, 0)) as Map<String, Object?>,
+    );
   }
 
   static final _selecting = [

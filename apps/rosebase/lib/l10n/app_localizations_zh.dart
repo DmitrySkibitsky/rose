@@ -2156,6 +2156,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'oldFormat': '此处不更改 Access 97 文件。',
       'encrypted': '此处不更改加密的 Access 文件。',
       'openInAccess': 'Access 已打开此文件；请在那里关闭它后再在此处更改。',
+      'linkedTable': '此表链接自另一个文件，此处只读取，不更改。',
       'other': '此处不更改 Access 97 文件。',
     });
     return '$_temp0';
@@ -2164,5 +2165,25 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String structureNotAltered(String driver) {
     return '此处不更改 $driver 文件的表定义：可以准备更改并在控制台中打开。';
+  }
+
+  @override
+  String get treeForms => '窗体';
+
+  @override
+  String get formFirstRecord => '第一条记录';
+
+  @override
+  String get formPreviousRecord => '上一条记录';
+
+  @override
+  String get formNextRecord => '下一条记录';
+
+  @override
+  String get formLastRecord => '最后一条记录';
+
+  @override
+  String formRecordOf(int current, int count) {
+    return '第 $current 条记录，共 $count 条';
   }
 }
