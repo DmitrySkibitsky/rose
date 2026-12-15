@@ -12,6 +12,7 @@ import '../../state/form_records.dart';
 import '../../state/macro_runner.dart';
 import '../../state/schema_providers.dart';
 import '../../state/workspace.dart';
+import 'vba_module_view.dart';
 
 /// A form of an Access file, drawn as its design lays it out
 /// (docs/architecture/008-access.md#forms).
@@ -47,11 +48,22 @@ class _AccessFormViewState()
   void notRun(MacroNotRun what) {
     if (!mounted) return;
     final l = context.l10n;
-    showAlert(ScaffoldMessenger.of(context), .info, switch (what) {
-      VbaNotRun(:final handler) => l.formVbaNotRun(handler),
+    final message = switch (what) {
+      final VbaNotRun vba => () {
+        unawaited(
+          showDialog<void>(
+            context: context,
+            builder: (_) => VbaDialog(tab: widget.tab, vba: vba),
+          ),
+        );
+        return null;
+      }(),
       ActionNotRun(:final action) => l.formActionNotRun(action),
       MacroFailed(:final message) => l.formMacroFailed(message),
-    });
+    };
+    if (message != null) {
+      showAlert(ScaffoldMessenger.of(context), .info, message);
+    }
   }
 
   /// Runs the form's opening events once its records are read: macros
@@ -137,6 +149,80 @@ class _AccessFormViewState()
       ),
       _ => const Center(child: CircularProgressIndicator()),
     };
+  }
+}
+
+/// The VBA an event would run, shown since it is not run: the procedure's
+/// code, with a way to its module.
+class const VbaDialog({
+  super.key,
+  required final FormTab tab,
+  required final VbaNotRun vba,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final procedure = vba.procedure;
+    final found = procedure == null
+        ? null
+        : ref.watch(
+            vbaProcedureProvider((
+              profileId: tab.profile.id,
+              module: vba.module,
+              procedure: procedure,
+            )),
+          );
+    return AlertDialog(
+      title: Text(l.vbaCodeTitle(procedure ?? vba.handler)),
+      content: SizedBox(
+        width: 720,
+        height: 420,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Alert(kind: .info, message: l.formVbaNotRun(vba.handler)),
+            const SizedBox(height: 8),
+            Expanded(
+              child: switch (found) {
+                AsyncData(value: (:final code, module: _)?) => VbaSource(
+                  source: code,
+                ),
+                AsyncData() || null => Align(
+                  alignment: Alignment.topLeft,
+                  child: Alert(
+                    kind: .warning,
+                    message: l.vbaProcedureMissing(procedure ?? vba.handler),
+                  ),
+                ),
+                AsyncError(:final error) => Align(
+                  alignment: Alignment.topLeft,
+                  child: Alert(kind: .error, message: '$error'),
+                ),
+                _ => const Center(child: CircularProgressIndicator()),
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        if (found case AsyncData(value: (:final module, code: _)?))
+          TextButton.icon(
+            onPressed: () {
+              Navigator.of(context).pop();
+              ref
+                  .read(workspaceProvider.notifier)
+                  .openModule(tab.profile, module, procedure: procedure);
+            },
+            icon: const Icon(Icons.code, size: 18),
+            label: Text(l.vbaOpenModule),
+          ),
+        TextButton(
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.close),
+        ),
+      ],
+    );
   }
 }
 

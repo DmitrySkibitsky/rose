@@ -40,6 +40,10 @@ enum SessionTabKind() {
 
   /// The form named [SessionTab.table].
   form,
+
+  /// The VBA module named [SessionTab.table], at procedure
+  /// [SessionTab.target].
+  module,
 }
 
 /// A tab left open, to open again in the next session. A console's text is

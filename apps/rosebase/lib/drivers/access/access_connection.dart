@@ -76,6 +76,10 @@ class AccessConnection._(
       this,
       'SELECT name FROM $accessCatalogSchema.forms ORDER BY name',
     );
+    final modules = await queryAll(
+      this,
+      'SELECT name FROM $accessCatalogSchema.modules ORDER BY name',
+    );
     return [
       for (var r = 0; r < tables.rowCount; r++)
         SchemaObject(tables.format(r, 0), .table),
@@ -83,6 +87,10 @@ class AccessConnection._(
         SchemaObject(queries.format(r, 0), .view),
       for (var r = 0; r < forms.rowCount; r++)
         SchemaObject(forms.format(r, 0), .form),
+      for (var r = 0; r < modules.rowCount; r++)
+        if (modules.format(r, 0) case final name
+            when !VbaModule.isOwnedByObject(name))
+          SchemaObject(name, .module),
     ];
   }
 
@@ -96,6 +104,21 @@ class AccessConnection._(
     if (rows.rowCount == 0) return null;
     return Macro.fromJson(
       jsonDecode(rows.format(0, 0)) as Map<String, Object?>,
+    );
+  }
+
+  @override
+  Future<VbaModule?> module(String name) async {
+    final rows = await queryAll(
+      this,
+      'SELECT name, kind, source FROM $accessCatalogSchema.modules '
+      'WHERE name = ${dialect.quoteLiteral(name)}',
+    );
+    if (rows.rowCount == 0) return null;
+    return VbaModule(
+      name: rows.format(0, 0),
+      kind: VbaModuleKind.values.byName(rows.format(0, 1)),
+      source: rows.format(0, 2),
     );
   }
 

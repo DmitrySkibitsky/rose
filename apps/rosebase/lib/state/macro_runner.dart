@@ -22,8 +22,13 @@ abstract interface class MacroHost() {
 sealed class const MacroNotRun();
 
 /// The event is VBA: `[Event Procedure]`, or a call to a function of the
-/// database's modules.
-final class const VbaNotRun(final String handler) extends MacroNotRun;
+/// database's modules. [procedure] is what it runs, in [module], or in one
+/// of the standard modules for null.
+final class const VbaNotRun(
+  final String handler, {
+  final String? module,
+  final String? procedure,
+}) extends MacroNotRun;
 
 /// A macro action the runner does not carry out.
 final class const ActionNotRun(final String action) extends MacroNotRun;
@@ -66,7 +71,17 @@ class MacroRunner(
     final value = handler.trim();
     if (value.isEmpty) return;
     if (value == '[Event Procedure]' || value.startsWith('=')) {
-      if (!quiet) host.notRun(VbaNotRun(value));
+      if (!quiet) {
+        host.notRun(
+          value.startsWith('=')
+              ? VbaNotRun(value, procedure: vbaFunctionOf(value))
+              : VbaNotRun(
+                  value,
+                  module: VbaModule.ofForm(design.name),
+                  procedure: vbaEventProcedure(control, event),
+                ),
+        );
+      }
       return;
     }
     if (value == '[Embedded Macro]') {
@@ -275,3 +290,18 @@ class MacroRunner(
     }
   }
 }
+
+/// Procedure of the VBA behind event [event] (such as `OnClick`) of
+/// [control], or of the form itself for null: Access names it
+/// `Control_Click`, `Form_Load`, with what a VBA name cannot hold as `_`.
+String vbaEventProcedure(String? control, String event) {
+  final name = control == null
+      ? 'Form'
+      : control.replaceAll(RegExp(r'[^A-Za-z0-9_]'), '_');
+  final on = event.startsWith('On') ? event.substring(2) : event;
+  return '${name}_$on';
+}
+
+/// The function an event's `=Function(…)` calls.
+String? vbaFunctionOf(String handler) =>
+    RegExp(r'^=\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(').firstMatch(handler)?[1];

@@ -643,5 +643,11 @@
   "formDeleteRecordTitle": "Diesen Datensatz aus {table} löschen?",
   "formDeleteRecordWarning": "Die Zeile wird sofort aus der Datei gelöscht und kann nicht wiederhergestellt werden.",
   "selectAllChoices": "Alle auswählen",
-  "deselectAllChoices": "Alle abwählen"
+  "deselectAllChoices": "Alle abwählen",
+  "treeModules": "Module",
+  "vbaShownNotRun": "VBA-Code wird hier angezeigt, nicht ausgeführt.",
+  "vbaModuleMissing": "Die Datei hat kein VBA-Modul namens {module}.",
+  "vbaProcedureMissing": "Der VBA-Code der Datei hat keine Prozedur {procedure}.",
+  "vbaOpenModule": "Modul öffnen",
+  "vbaCodeTitle": "VBA: {procedure}"
 }

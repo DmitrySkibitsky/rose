@@ -2240,4 +2240,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deselectAllChoices => '全部取消';
+
+  @override
+  String get treeModules => '模块';
+
+  @override
+  String get vbaShownNotRun => '此处只显示 VBA 代码，不运行。';
+
+  @override
+  String vbaModuleMissing(String module) {
+    return '文件中没有名为 $module 的 VBA 模块。';
+  }
+
+  @override
+  String vbaProcedureMissing(String procedure) {
+    return '文件的 VBA 中没有过程 $procedure。';
+  }
+
+  @override
+  String get vbaOpenModule => '打开模块';
+
+  @override
+  String vbaCodeTitle(String procedure) {
+    return 'VBA：$procedure';
+  }
 }

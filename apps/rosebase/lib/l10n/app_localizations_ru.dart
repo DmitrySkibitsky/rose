@@ -2364,4 +2364,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deselectAllChoices => 'Снять все';
+
+  @override
+  String get treeModules => 'Модули';
+
+  @override
+  String get vbaShownNotRun => 'Код VBA здесь показывается, но не выполняется.';
+
+  @override
+  String vbaModuleMissing(String module) {
+    return 'В файле нет модуля VBA $module.';
+  }
+
+  @override
+  String vbaProcedureMissing(String procedure) {
+    return 'В коде VBA файла нет процедуры $procedure.';
+  }
+
+  @override
+  String get vbaOpenModule => 'Открыть модуль';
+
+  @override
+  String vbaCodeTitle(String procedure) {
+    return 'VBA: $procedure';
+  }
 }

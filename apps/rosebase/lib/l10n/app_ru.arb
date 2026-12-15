@@ -643,5 +643,11 @@
   "formDeleteRecordTitle": "Удалить эту запись из {table}?",
   "formDeleteRecordWarning": "Строка сразу удаляется из файла, и её нельзя восстановить.",
   "selectAllChoices": "Выбрать все",
-  "deselectAllChoices": "Снять все"
+  "deselectAllChoices": "Снять все",
+  "treeModules": "Модули",
+  "vbaShownNotRun": "Код VBA здесь показывается, но не выполняется.",
+  "vbaModuleMissing": "В файле нет модуля VBA {module}.",
+  "vbaProcedureMissing": "В коде VBA файла нет процедуры {procedure}.",
+  "vbaOpenModule": "Открыть модуль",
+  "vbaCodeTitle": "VBA: {procedure}"
 }

@@ -2266,4 +2266,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deselectAllChoices => '모두 선택 해제';
+
+  @override
+  String get treeModules => '모듈';
+
+  @override
+  String get vbaShownNotRun => 'VBA 코드는 여기서 표시만 하고 실행하지 않습니다.';
+
+  @override
+  String vbaModuleMissing(String module) {
+    return '파일에 $module VBA 모듈이 없습니다.';
+  }
+
+  @override
+  String vbaProcedureMissing(String procedure) {
+    return '파일의 VBA에 $procedure 프로시저가 없습니다.';
+  }
+
+  @override
+  String get vbaOpenModule => '모듈 열기';
+
+  @override
+  String vbaCodeTitle(String procedure) {
+    return 'VBA: $procedure';
+  }
 }

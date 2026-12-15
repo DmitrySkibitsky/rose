@@ -2364,4 +2364,28 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get deselectAllChoices => 'Зняти всі';
+
+  @override
+  String get treeModules => 'Модулі';
+
+  @override
+  String get vbaShownNotRun => 'Код VBA тут показується, але не виконується.';
+
+  @override
+  String vbaModuleMissing(String module) {
+    return 'У файлі немає модуля VBA $module.';
+  }
+
+  @override
+  String vbaProcedureMissing(String procedure) {
+    return 'У коді VBA файлу немає процедури $procedure.';
+  }
+
+  @override
+  String get vbaOpenModule => 'Відкрити модуль';
+
+  @override
+  String vbaCodeTitle(String procedure) {
+    return 'VBA: $procedure';
+  }
 }

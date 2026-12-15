@@ -18,7 +18,8 @@ Each stage is a pull request of its own and leaves the app usable.
 | 4. Forms | a form opens with its controls in place, bound to its table or query, with record navigation and subforms | stages 2, 3; sample files made in Access |
 | 5. Macros | the embedded macros of a form's events: open a form, go to a record, filter, close | stage 4 |
 
-VBA is not run: a form with code says so, and its controls still show and edit their data.
+VBA is read and shown, never run: a form with code says so, shows the code an event would run, and
+its controls still show and edit their data ([VBA](#vba)).
 
 ## The file format
 
@@ -362,7 +363,8 @@ handler, and the form's `OnOpen` and `OnLoad` once its records are read.
 
 - A handler names a macro (`Macro` or `Macro.Submacro`, read from the file), says
   `[Embedded Macro]` (the design's macro of that control and event), or is VBA:
-  `[Event Procedure]` or `=Function()`. VBA is not run; a click says so, an opening event says
+  `[Event Procedure]` or `=Function()`. VBA is not run; a click shows the procedure it would run
+  ([VBA](#vba)), an opening event says
   nothing.
 - `If … ElseIf … Else` conditions are Access expressions, computed as Access SQL over the current
   record, as the values of controls are; a record's numbers go in as numbers.
@@ -373,6 +375,32 @@ handler, and the form's `OnOpen` and `OnLoad` once its records are read.
   warnings (`Echo`, `Hourglass`, `SetWarnings`, `GoToControl`…) do nothing; any other is told as
   not run, and the macro goes on, as Access goes on after an error it shows.
 - A form's filter is kept with its tab in the session.
+
+### VBA
+
+The file's VBA project is read, never run: running it would take the Access object model, DAO,
+the Windows API and COM, and a part of them would fail in places nobody could foresee. Its code
+is shown instead (`jet_vba.dart`), as [MS-OVBA] keeps it under `VBA/VBAProject/VBA` in
+MSysAccessStorage:
+
+- the `dir` stream, compressed, lists the modules: each with its name, its stream, the offset of
+  its source in it (after the compiled code), and whether it is a standard module or a
+  document's (a form's, a report's or a class);
+- a module's source is compressed from that offset; its leading `Attribute` lines, which the VBA
+  editor hides, are dropped. Text is in the project's code page: Windows-1252 and UTF-8 are
+  decoded, other code pages show their ASCII.
+
+The catalog keeps the modules (`modules(name, position, kind, source)`). The tree lists them
+under Modules, without the forms' and reports' own (`Form_…`, `Report_…`), as Access' navigation
+pane does; a module opens in a read-only tab (`ModuleTab`). A click on a control whose event is
+VBA shows the procedure it would run, `Control_Click` in the form's module or the function an
+`=Function()` calls, found in the standard modules, with a way to open its module there. A
+project that cannot be read leaves the file without modules; the rest opens.
+
+The source of each SportsAdmin form is checked against the `CodeBehindForm` part of its SaveAsText
+export (`jet_vba_test.dart`).
+
+[MS-OVBA]: https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/
 
 ## Test files
 

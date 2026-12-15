@@ -11,6 +11,7 @@ import 'package:rose_ui/rose_ui.dart';
 import '../core/table_export.dart';
 import '../features/explorer/source_color.dart';
 import '../features/forms/access_form_view.dart';
+import '../features/forms/vba_module_view.dart';
 import '../features/query/console_view.dart';
 import '../features/query/table_data_view.dart';
 import '../features/results/export_result.dart';
@@ -49,6 +50,7 @@ String tabTitle(BuildContext context, WidgetRef ref, WorkspaceTab tab) {
       table(tab, name, schema),
     ),
     FormTab(:final form) => form,
+    ModuleTab(:final module) => module,
     SettingsTab() => l.settingsTabTitle,
   };
 }
@@ -309,6 +311,7 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
             TableTab() => TableDataView(tab: tab),
             StructureTab() => StructureView(tab: tab),
             FormTab() => AccessFormView(tab: tab),
+            ModuleTab() => VbaModuleView(tab: tab),
             SettingsTab() => SettingsPage(tab: tab),
           },
         );
@@ -1246,6 +1249,7 @@ class const _TabTile({
                         TableTab() => Icons.table_chart_outlined,
                         StructureTab() => Icons.edit_note,
                         FormTab() => Icons.dynamic_form_outlined,
+                        ModuleTab() => Icons.code,
                         SettingsTab() => Icons.settings_outlined,
                       },
                       size: 15,

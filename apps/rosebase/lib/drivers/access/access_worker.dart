@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../database_connection.dart';
+import '../form_design.dart';
 import '../schema.dart';
 import '../sqlite/sqlite_worker.dart';
 import '../worker/worker_protocol.dart';
@@ -17,6 +18,7 @@ import 'jet_database.dart';
 import 'jet_file.dart';
 import 'jet_forms.dart';
 import 'jet_macros.dart';
+import 'jet_vba.dart';
 import 'jet_queries.dart';
 import 'jet_table.dart';
 
@@ -238,6 +240,16 @@ class _Copy(
       if (q.type.selects) q.name.toLowerCase(): q,
   };
 
+  /// The file's VBA, or none when its project cannot be read: the code is
+  /// only shown, and the rest of the file opens without it.
+  List<VbaModule> _vbaModules(JetStorage storage) {
+    try {
+      return readVbaModules(storage);
+    } on FormatException {
+      return const [];
+    }
+  }
+
   void writeCatalog() {
     db.execute("ATTACH DATABASE ':memory:' AS $accessCatalogSchema");
     db.execute('''
@@ -258,6 +270,9 @@ class _Copy(
         name TEXT NOT NULL COLLATE NOCASE, design TEXT, error TEXT);
       CREATE TABLE $accessCatalogSchema.macros (
         name TEXT NOT NULL COLLATE NOCASE, definition TEXT NOT NULL);
+      CREATE TABLE $accessCatalogSchema.modules (
+        name TEXT NOT NULL COLLATE NOCASE, position INTEGER NOT NULL,
+        kind TEXT NOT NULL, source TEXT NOT NULL);
     ''');
     final table = db.prepare(
       'INSERT INTO $accessCatalogSchema.tables VALUES (?, ?)',
@@ -276,6 +291,9 @@ class _Copy(
     );
     final macro = db.prepare(
       'INSERT INTO $accessCatalogSchema.macros VALUES (?, ?)',
+    );
+    final module = db.prepare(
+      'INSERT INTO $accessCatalogSchema.modules VALUES (?, ?, ?, ?)',
     );
     db.execute('BEGIN');
     try {
@@ -318,6 +336,9 @@ class _Copy(
         query.execute([q.name, q.type.name, q.sql]);
       }
       if (JetStorage.read(jet) case final storage?) {
+        for (final (i, m) in _vbaModules(storage).indexed) {
+          module.execute([m.name, i, m.kind.name, m.source]);
+        }
         for (final MapEntry(:key, :value) in readMacros(storage).entries) {
           macro.execute([key, jsonEncode(value.toJson())]);
         }
@@ -343,6 +364,7 @@ class _Copy(
       query.close();
       form.close();
       macro.close();
+      module.close();
     }
     if (writes case final writes?) {
       writes.start();
@@ -354,6 +376,7 @@ class _Copy(
         'queries',
         'forms',
         'macros',
+        'modules',
       ]) {
         for (final event in const ['INSERT', 'UPDATE', 'DELETE']) {
           db.execute(

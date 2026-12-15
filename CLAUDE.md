@@ -119,6 +119,9 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   Access' functions `acc_` ones, registered in Dart. Saved queries are rebuilt from
   `MSysQueries` and become views when a statement names them
   (`docs/architecture/008-access.md#access-sql`).
+- An Access form's events run only as macros (`MacroRunner`). VBA is read from the file and
+  shown, never run: a VBA event shows the procedure it would run
+  (`docs/architecture/008-access.md#vba`).
 - Drivers (`lib/drivers/`) run each connection in its own isolate; the SQLite specifics (one
   statement prepared at a time, raw API, interrupt via a borrowed handle, byte offsets in
   errors) are in `docs/architecture/002-drivers.md#drivers`.

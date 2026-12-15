@@ -86,6 +86,20 @@ final class const FormTab({
   String get title => form;
 }
 
+/// A VBA module of a data source's file, shown as its source; VBA is never
+/// run.
+final class const ModuleTab({
+  required super.id,
+  required super.profile,
+  required final String module,
+
+  /// The procedure to show first; null for the top.
+  final String? procedure,
+}) extends ConnectionTab {
+  @override
+  String get title => module;
+}
+
 /// The item of a table a structure tab was opened for.
 typedef StructureTarget = ({StructureKind kind, String name});
 
@@ -374,8 +388,19 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         form: saved.table!,
         filter: saved.target,
       ),
+      .module when profile != null && saved.table != null => ModuleTab(
+        id: saved.id,
+        profile: profile,
+        module: saved.table!,
+        procedure: saved.target,
+      ),
       .settings => SettingsTab(id: saved.id),
-      .console || .table || .queryConsole || .structure || .form => null,
+      .console ||
+      .table ||
+      .queryConsole ||
+      .structure ||
+      .form ||
+      .module => null,
     };
   }
 
@@ -387,62 +412,68 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     _db.setSetting(_activeKey, workspace.activeId ?? '');
   }
 
-  SessionTab? _sessionTab(WorkspaceTab tab, {required bool pinned}) =>
-      switch (tab) {
-        ConsoleTab(:final profile, :final number, target: null) => SessionTab(
+  SessionTab? _sessionTab(
+    WorkspaceTab tab, {
+    required bool pinned,
+  }) => switch (tab) {
+    ConsoleTab(:final profile, :final number, target: null) => SessionTab(
+      id: tab.id,
+      kind: .console,
+      profileId: profile.id,
+      number: number,
+      pinned: pinned,
+    ),
+    ConsoleTab(
+      :final profile,
+      target: (:final kind, :final table, :final schema)?,
+    ) =>
+      switch (kind) {
+        .queries => SessionTab(
           id: tab.id,
-          kind: .console,
-          profileId: profile.id,
-          number: number,
-          pinned: pinned,
-        ),
-        ConsoleTab(
-          :final profile,
-          target: (:final kind, :final table, :final schema)?,
-        ) =>
-          switch (kind) {
-            .queries => SessionTab(
-              id: tab.id,
-              kind: .queryConsole,
-              profileId: profile.id,
-              table: table,
-              schema: schema,
-              pinned: pinned,
-            ),
-            // Panels of a table tab, never tabs.
-            .ddl || .changes => null,
-          },
-        TableTab(:final profile, :final table, :final schema) => SessionTab(
-          id: tab.id,
-          kind: .table,
+          kind: .queryConsole,
           profileId: profile.id,
           table: table,
           schema: schema,
           pinned: pinned,
         ),
-        StructureTab(:final profile, :final table, :final schema) => SessionTab(
-          id: tab.id,
-          kind: .structure,
-          profileId: profile.id,
-          table: table,
-          schema: schema,
-          target: encodeStructureTarget(tab.target),
-          pinned: pinned,
-        ),
-        FormTab(:final profile, :final form, :final filter) => SessionTab(
-          id: tab.id,
-          kind: .form,
-          profileId: profile.id,
-          table: form,
-          target: filter,
-          pinned: pinned,
-        ),
-        SettingsTab() => SessionTab(
-          id: tab.id,
-          kind: .settings,
-          pinned: pinned,
-        ),
-      };
+        // Panels of a table tab, never tabs.
+        .ddl || .changes => null,
+      },
+    TableTab(:final profile, :final table, :final schema) => SessionTab(
+      id: tab.id,
+      kind: .table,
+      profileId: profile.id,
+      table: table,
+      schema: schema,
+      pinned: pinned,
+    ),
+    StructureTab(:final profile, :final table, :final schema) => SessionTab(
+      id: tab.id,
+      kind: .structure,
+      profileId: profile.id,
+      table: table,
+      schema: schema,
+      target: encodeStructureTarget(tab.target),
+      pinned: pinned,
+    ),
+    ModuleTab(:final profile, :final module, :final procedure) => SessionTab(
+      id: tab.id,
+      kind: .module,
+      profileId: profile.id,
+      table: module,
+      target: procedure,
+      pinned: pinned,
+    ),
+    FormTab(:final profile, :final form, :final filter) => SessionTab(
+      id: tab.id,
+      kind: .form,
+      profileId: profile.id,
+      table: form,
+      target: filter,
+      pinned: pinned,
+    ),
+    SettingsTab() => SessionTab(id: tab.id, kind: .settings, pinned: pinned),
+  };
 
   /// Opens a console on [profile]; its queries run in [schema], or in the
   /// profile's own one when null.
@@ -462,6 +493,33 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       _db.saveConsoleSchema(tab.id, schema);
     }
     state = workspace;
+    return tab;
+  }
+
+  /// Shows VBA module [module] of [profile]'s file at [procedure], reusing
+  /// its tab if it is open.
+  ModuleTab openModule(
+    ConnectionProfile profile,
+    String module, {
+    String? procedure,
+  }) {
+    final existing = state.tabs
+        .whereType<ModuleTab>()
+        .where((t) => t.profile.id == profile.id && t.module == module)
+        .firstOrNull;
+    final tab = ModuleTab(
+      id: existing?.id ?? _nextId(),
+      profile: profile,
+      module: module,
+      procedure: procedure ?? existing?.procedure,
+    );
+    state = state._copyWith(
+      tabs: [
+        for (final t in state.tabs) t.id == tab.id ? tab : t,
+        if (existing == null) tab,
+      ],
+      activeId: tab.id,
+    );
     return tab;
   }
 
@@ -730,7 +788,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         table: final name,
         :final schema,
       ) => gone((profileId: profile.id, schema: schema, table: name)),
-      ConsoleTab() || FormTab() || SettingsTab() => false,
+      ConsoleTab() || FormTab() || ModuleTab() || SettingsTab() => false,
     };
     _close({
       for (final t in state.tabs)

@@ -201,6 +201,7 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
           TableTab() => Icons.table_chart_outlined,
           StructureTab() => Icons.edit_note,
           FormTab() => Icons.dynamic_form_outlined,
+          ModuleTab() => Icons.code,
           SettingsTab() => Icons.settings_outlined,
         },
         (ref) => ref.read(workspaceProvider.notifier).activate(tab.id),
@@ -257,14 +258,20 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
         in source.objects.entries) {
       for (final object in objects) {
         final IconData icon;
-        void open(WorkspaceNotifier w) => object.kind == .form
-            ? w.openForm(profile, object.name)
-            : w.openTable(profile, object.name, schema: schema);
+        void open(WorkspaceNotifier w) => switch (object.kind) {
+          .form => w.openForm(profile, object.name),
+          .module => w.openModule(profile, object.name),
+          .table ||
+          .view ||
+          .routine => w.openTable(profile, object.name, schema: schema),
+        };
         switch (object.kind) {
           case .routine:
             continue;
           case .form:
             icon = Icons.dynamic_form_outlined;
+          case .module:
+            icon = Icons.code;
           case .view:
             icon = Icons.visibility_outlined;
           case .table:
