@@ -9,7 +9,11 @@ Paths under `lib/`, `test/` and `linux/` below are inside `apps/rosebase/`
 ([App family](docs/architecture/006-app-family.md)).
 
 - **Self-contained.** Tests and benchmarks run on synthetic data or on databases created for the
-  purpose, never on a third-party or work database.
+  purpose, never on a third-party or work database. The one exception is a database an open
+  source project publishes under a licence that allows it, together with what its own tool
+  exported from it, when that export is the only reference there is: it is kept unchanged with
+  its licence and origin beside it (the Access forms of `SportsAdmin`, checked against the
+  SaveAsText output of Access itself).
 - **Performance is a feature.** A change to grid painting or scrolling is measured with
   `make bench` before and after; both reports go into the pull request.
 - **Painting stays proportional to the viewport.** The grid never iterates rows or columns outside
