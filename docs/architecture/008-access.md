@@ -207,11 +207,28 @@ read-only always.
 
 ## Forms
 
-Forms are stored in `MSysAccessStorage` (ACCDB) or `MSysAccessObjects` (MDB) as a tree of
-streams; each form has a `Blob` (its properties and controls), `TypeInfo` (control names and
-types) and `PropData`. jetdb decodes the record and control sources, captions and events; the
-geometry, fonts and colours are not described anywhere. They are found by comparing files that
-differ in one property, which needs files made in Access for the purpose.
+Forms are stored in `MSysAccessStorage` as a tree of folders and streams, as an OLE compound
+file keeps them (some names start with a control character, `\x03DirData`). `Forms/DirData`
+maps each form's name to its folder; the folder's `Blob` holds the design (`jet_forms.dart`):
+
+- After a 14-byte header, a group of property entries for the form itself, then its nodes: the
+  default control of each type and the sections, each section holding its controls and a tab
+  control its pages. A node is its `acControlType`, 4 bytes, its group, and the nodes in it.
+- An entry is `id (u16) | type (u32) | 4 bytes | length (u32) | value | trailer (u32)`; the
+  trailer grows from entry to entry, and 253, 254 or 255 ends the group, followed by no node,
+  one, or a count of them. The type tells the value: Yes/No (none for `NotDefault`), integers,
+  colours, Single, Double, GUID, UTF-16 text, bytes.
+- The names of the IDs (`Left` 0x0036, `ControlSource` 0x001B, `RecordSource` 0x009C, events…)
+  come from jetdb's notes (MIT), which tied each to the SaveAsText key that holds its values;
+  an ID names different properties for values of different kinds.
+- Access 2000's format (a Blob starting with 0x13) and Access 97's `MSysAccessObjects` are not
+  read yet; reports, kept the same way under `Reports`, come later.
+
+The reader is checked against Access itself: `test/drivers/access/data/SportsAdmin` holds
+`Sports.accdb` of the SportsAdmin project (MIT) and the SaveAsText output Access wrote of each of
+its 74 forms. Every control of every form is there with its type, and its place, size, sources,
+captions, colours, links and events equal the export's (over 6,000 values). SaveAsText writes
+an attached label into its control's block in a few places; those blocks are not compared.
 
 ## Test files
 

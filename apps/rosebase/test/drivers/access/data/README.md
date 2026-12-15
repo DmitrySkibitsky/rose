@@ -24,3 +24,19 @@ for Access files, made for testing; they are distributed under the Apache Licens
 
 The expected values in the tests were read with mdbtools and checked against Jackcess' own tests;
 the SQL of the saved queries is what Jackcess' `QueryTest` expects.
+
+## SportsAdmin
+
+`SportsAdmin/` holds files of [SportsAdmin](https://github.com/ruddj/SportsAdmin), an Access
+application published under the MIT License (`SportsAdmin/License.txt`), unchanged from commit
+`a5b908665035125f92e6f44a0c78f7710e82cb95`:
+
+| Path | Upstream | Covers |
+|------|----------|--------|
+| `Sports.accdb` | `Sports.accdb` (SHA-256 `30cd8eef…bca7`) | 74 forms, 24 macros, as Access stores them |
+| `forms/*.bas` | `Source/forms/` | each form as Access' `SaveAsText` exported it: the reference for the form reader |
+| `macros/*.bas` | `Source/macros/` | each macro as `SaveAsText` exported it |
+
+They are a third-party database, kept under the exception of the self-contained rule in
+`CONTRIBUTING.md`: no file made for testing has forms, and the export is the only reference to
+the format there is. `.gitattributes` keeps them byte for byte.

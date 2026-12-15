@@ -1,3 +1,6 @@
 # The same files on every platform: git for Windows would check text out with CRLF, which then
 # reaches the app in its assets.
 * text=auto eol=lf
+
+# Third-party test files kept byte for byte, as their project published them.
+apps/rosebase/test/drivers/access/data/SportsAdmin/** -text
