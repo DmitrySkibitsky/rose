@@ -160,7 +160,22 @@ final class JetTable._(
   /// A relationship that Access enforces involves the table, on either
   /// side.
   final bool hasForeignKeys = false,
+
+  /// Jet 4 and ACE, for writing: the column count every row records, the
+  /// map of pages with room for a row, the pages of memo and OLE values of
+  /// a column (by its number), and the last AutoNumber given.
+  final int maxColumns = 0,
+  final ({int row, int page})? freeSpaceMap,
+  final Map<int, ({({int row, int page}) owned, ({int row, int page}) free})>
+      longValueMaps =
+      const {},
+  final int lastAutoNumber = 0,
 }) {
+  /// The map of the pages the table owns.
+  ({int row, int page}) get ownedPagesMap => _usageMap;
+
+  int get varColumnCount => _varColumnCount;
+
   /// Reads the definition that starts on page [definitionPage];
   /// [properties] are the table's from its catalog row.
   static JetTable read(
@@ -304,6 +319,21 @@ final class JetTable._(
     }
 
     final columnByNumber = {for (final c in columns) c.number: c};
+    // After the index names: the maps of each long-value column's pages,
+    // up to an 0xFFFF column number.
+    final longValueMaps =
+        <int, ({({int row, int page}) owned, ({int row, int page}) free})>{};
+    if (layout == .jet4) {
+      while (at + 10 <= buffer.length) {
+        final number = u16(at);
+        if (number == 0xFFFF || !columnByNumber.containsKey(number)) break;
+        longValueMaps[number] = (
+          owned: (row: u8(at + 2), page: u32(at + 2) >> 8),
+          free: (row: u8(at + 6), page: u32(at + 6) >> 8),
+        );
+        at += 10;
+      }
+    }
     final physical = layout == .jet3
         ? const <JetPhysicalIndex>[]
         : [
@@ -331,6 +361,10 @@ final class JetTable._(
       u32(layout.tableRowsOffset),
       physicalIndexes: physical,
       hasForeignKeys: logical.any((l) => l.related),
+      maxColumns: layout == .jet4 ? u16(41) : 0,
+      freeSpaceMap: layout == .jet4 ? (row: u8(59), page: u32(59) >> 8) : null,
+      longValueMaps: longValueMaps,
+      lastAutoNumber: layout == .jet4 ? u32(20) : 0,
     );
   }
 
@@ -359,48 +393,77 @@ final class JetTable._(
       }
       final count = data.getUint16(layout.rowCountOffset, .little);
       for (var r = 0; r < count; r++) {
-        var row = file.row(number, r)!;
-        if (row.flags & 0x8000 != 0) continue;
-        if (row.flags & 0x4000 != 0) {
-          // The row moved to another page; its old place keeps a pointer.
-          final pointer = ByteData.sublistView(row.page, row.start);
-          final target = file.row(
-            pointer.getUint32(0, .little) >> 8,
-            row.page[row.start],
-          );
-          if (target == null) continue;
-          row = target;
-        }
-        final slices = _slices(file, row.page, row.start, row.end);
-        yield JetStoredRow(
-          page: number,
-          row: r,
-          values: [
-            for (final (i, slice) in slices.indexed)
-              switch (slice) {
-                bool present => present ? 1 : 0,
-                (int from, int to) => decodeValue(
-                  file,
-                  columns[i],
-                  row.page,
-                  from,
-                  to,
-                ),
-                _ => null,
-              },
-          ],
-          raw: [
-            for (final slice in slices)
-              switch (slice) {
-                (int from, int to) => Uint8List.fromList(
-                  row.page.sublist(from, to),
-                ),
-                _ => null,
-              },
-          ],
-        );
+        final row = storedRowAt(file, number, r);
+        if (row != null) yield row;
       }
     }
+  }
+
+  /// The row whose first place is row [row] of page [page]; null for a
+  /// deleted one.
+  JetStoredRow? storedRowAt(JetFile file, int page, int row) {
+    final place = finalPlaceOf(file, page, row);
+    if (place == null) return null;
+    final slices = _slices(file, place.page, place.start, place.end);
+    return JetStoredRow(
+      page: page,
+      row: row,
+      values: [
+        for (final (i, slice) in slices.indexed)
+          switch (slice) {
+            bool present => present ? 1 : 0,
+            (int from, int to) => decodeValue(
+              file,
+              columns[i],
+              place.page,
+              from,
+              to,
+            ),
+            _ => null,
+          },
+      ],
+      raw: [
+        for (final slice in slices)
+          switch (slice) {
+            (int from, int to) => Uint8List.fromList(
+              place.page.sublist(from, to),
+            ),
+            _ => null,
+          },
+      ],
+    );
+  }
+
+  /// Where the row first placed at [page]:[row] is now: the same place, or
+  /// the one its overflow pointer names; null for a deleted row.
+  ({Uint8List page, int number, int row, int start, int end, int flags})?
+  finalPlaceOf(JetFile file, int page, int row) {
+    final first = file.row(page, row);
+    if (first == null || first.flags & 0x8000 != 0) return null;
+    if (first.flags & 0x4000 == 0) {
+      return (
+        page: first.page,
+        number: page,
+        row: row,
+        start: first.start,
+        end: first.end,
+        flags: first.flags,
+      );
+    }
+    // The row moved to another page; its old place keeps a pointer.
+    final pointer = ByteData.sublistView(first.page, first.start);
+    final targetPage = pointer.getUint32(0, .little) >> 8;
+    final targetRow = first.page[first.start];
+    final target = file.row(targetPage, targetRow);
+    if (target == null) return null;
+    return (
+      page: target.page,
+      number: targetPage,
+      row: targetRow,
+      start: target.start,
+      end: target.end,
+      flags: target.flags,
+    );
   }
 
   /// Where each column's value is in the row `[start, end)` of [page]: a

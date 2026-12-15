@@ -31,22 +31,35 @@ class JetFile._(
 
   /// Non-zero when the pages of a Jet 3 or Jet 4 file are RC4-encrypted.
   final int _databaseKey,
-  final int pageCount,
-) {
+  var int pageCount, {
+  final bool writable = false,
+}) {
   // Insertion order is the order of last use.
   final _cache = <int, Uint8List>{};
+
+  /// Pages changed or added since the last [commit], by number.
+  final _changed = <int, Uint8List>{};
+  int? _committedPages;
+
+  /// Whether its pages are encrypted, which the writer refuses.
+  bool get encrypted => _databaseKey != 0;
 
   JetLayout get layout => version.layout;
   int get pageSize => layout.pageSize;
 
-  /// Opens the file at [path] for reading; throws [JetFormatException] when
-  /// it is not an Access database the reader can read.
-  static JetFile open(String path) {
-    final file = File(path).openSync();
+  /// Opens the file at [path] for reading, and for [writable] also for
+  /// writing; throws [JetFormatException] when it is not an Access database
+  /// the reader can read.
+  static JetFile open(String path, {bool writable = false}) {
+    // Append mode reads and writes anywhere; Dart has no plain read-write.
+    final file = File(path)
+        .openSync(mode: writable ? FileMode.append : FileMode.read);
     try {
       final length = file.lengthSync();
       if (length < 2048) throw const JetFormatException(_notAccess);
       final header = Uint8List(2048);
+      // Append mode starts at the end.
+      file.setPositionSync(0);
       file.readIntoSync(header);
       final version = JetVersion.fromCode(header[0x14]);
       final engine = String.fromCharCodes(header.sublist(4, 19));
@@ -76,6 +89,7 @@ class JetFile._(
         codePage,
         key,
         length ~/ layout.pageSize,
+        writable: writable,
       );
       // Page 2 is always the catalog's table definition: an encrypted
       // ACE file shows itself by not having one there.
@@ -94,8 +108,11 @@ class JetFile._(
     }
   }
 
-  /// Page [number], decrypted. The list must not be changed.
+  /// Page [number], decrypted, as changed since the last [commit]. The list
+  /// must not be changed: [edit] gives one that may.
   Uint8List page(int number) {
+    final changed = _changed[number];
+    if (changed != null) return changed;
     final cached = _cache.remove(number);
     if (cached != null) return _cache[number] = cached;
     if (number < 0 || number >= pageCount) {
@@ -141,8 +158,61 @@ class JetFile._(
     return (page: bytes, start: start, end: end, flags: raw & 0xC000);
   }
 
+  /// Page [number] to change; the change reaches the file at [commit].
+  Uint8List edit(int number) {
+    _assertWritable();
+    return _changed[number] ??= Uint8List.fromList(page(number));
+  }
+
+  /// A new page of zeros at the end of the file, to fill; its number.
+  /// The caller marks it used in the global page map.
+  int allocate() {
+    _assertWritable();
+    _committedPages ??= pageCount;
+    if ((pageCount + 1) * pageSize > _maxFileSize) {
+      throw const JetFormatException(
+        'The database would grow past 2 GiB, the most Access allows',
+      );
+    }
+    final number = pageCount++;
+    _changed[number] = Uint8List(pageSize);
+    return number;
+  }
+
+  /// Writes the changed and added pages, in page order, and flushes them to
+  /// the disk.
+  void commit() {
+    final numbers = _changed.keys.toList()..sort();
+    for (final number in numbers) {
+      final bytes = Uint8List.fromList(_changed[number]!);
+      _cache.remove(number);
+      _cache[number] = Uint8List.fromList(bytes);
+      _file.setPositionSync(number * pageSize);
+      _file.writeFromSync(bytes);
+    }
+    _file.flushSync();
+    _changed.clear();
+    _committedPages = null;
+  }
+
+  /// Forgets the changes since the last [commit]: the file was not touched.
+  void discard() {
+    _changed.clear();
+    if (_committedPages case final pages?) pageCount = pages;
+    _committedPages = null;
+  }
+
+  void _assertWritable() {
+    if (!writable || _databaseKey != 0) {
+      throw StateError('The file is not open for writing');
+    }
+  }
+
   void close() => _file.closeSync();
 }
+
+/// Access refuses files larger than this.
+const _maxFileSize = 2 << 30;
 
 /// Encrypts or decrypts [data] in place with RC4 and [key].
 void rc4(List<int> key, Uint8List data) {

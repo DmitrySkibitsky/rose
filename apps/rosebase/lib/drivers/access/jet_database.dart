@@ -54,10 +54,10 @@ class JetDatabase._(
 
   JetVersion get version => file.version;
 
-  /// Opens the file at [path]; throws [JetFormatException] if it cannot be
-  /// read.
-  static JetDatabase open(String path) {
-    final file = JetFile.open(path);
+  /// Opens the file at [path], for [writable] also for writing; throws
+  /// [JetFormatException] if it cannot be read.
+  static JetDatabase open(String path, {bool writable = false}) {
+    final file = JetFile.open(path, writable: writable);
     try {
       return JetDatabase._(file, _readCatalog(file));
     } on Object {
@@ -91,6 +91,10 @@ class JetDatabase._(
     }
     return null;
   }
+
+  /// Reads table [name]'s definition again on its next use: a change
+  /// moved its counters.
+  void forget(String name) => _tables.remove(name.toLowerCase());
 
   void close() => file.close();
 }
