@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -40,6 +41,32 @@ void main() {
       ];
       expect(forms, hasLength(74));
       expect(forms, containsAll(['About', 'Competitors', 'EventType']));
+    });
+
+    test('carry the pictures of images and buttons as image files', () async {
+      List<FormControl> all(List<FormControl> controls) => [
+        for (final c in controls) ...[c, ...all(c.children)],
+      ];
+      Future<List<FormControl>> pictured(String form) async => [
+        for (final s in (await connection.formDesign(form)).sections)
+          for (final c in all(s.controls))
+            if (c.picture != null) c,
+      ];
+      (int, int) size(FormControl c) {
+        final bmp = ByteData.sublistView(c.picture!);
+        expect(String.fromCharCodes(c.picture!.take(2)), 'BM');
+        return (bmp.getInt32(18, .little), bmp.getInt32(22, .little).abs());
+      }
+
+      // A GIF Access keeps as a metafile that draws its bitmap.
+      final image = (await pictured('PleaseWait')).single;
+      expect(image.type, FormControlType.image);
+      expect(size(image), (250, 86));
+      // A button's 16-colour bitmap.
+      final button = (await pictured('Utilities')).first;
+      expect(button.type, FormControlType.commandButton);
+      expect(size(button), (16, 16));
+      expect(button.picture!.length, 14 + 40 + 16 * 4 + 16 * 8);
     });
 
     test('open with their sections, controls and record source', () async {

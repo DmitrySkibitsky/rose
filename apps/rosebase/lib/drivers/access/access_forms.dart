@@ -2,9 +2,12 @@
 // control, else from the form's default control of its type, else Access'
 // own default (docs/architecture/008-access.md#forms).
 
+import 'dart:typed_data';
+
 import '../form_design.dart';
 import 'jet_forms.dart';
 import 'jet_macros.dart';
+import 'jet_pictures.dart';
 
 /// [design] in terms the app draws.
 FormDesign formDesignOf(JetFormDesign design) {
@@ -121,6 +124,12 @@ FormControl? _control(
     linkMasterFields: _string(get('LinkMasterFields')),
     optionValue: _int(get('OptionValue'), 0),
     lineSlant: _bool(get('LineSlant'), false),
+    picture: switch (get('PictureData')) {
+      final Uint8List data => pictureFile(data),
+      _ => null,
+    },
+    sizeMode: _int(get('SizeMode'), 0),
+    pictureAlignment: _int(get('PictureAlignment'), 2),
     children: [for (final c in node.children) ?_control(c, defaults)],
     events: _events(own),
   );

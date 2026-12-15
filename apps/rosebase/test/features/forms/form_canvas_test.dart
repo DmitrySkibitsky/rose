@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rosebase/drivers/form_design.dart';
@@ -185,6 +187,59 @@ void main() {
           tester.getTopLeft(find.byType(FormCanvas)),
       const Offset(20, 40),
     );
+  });
+
+  testWidgets('an image and a button show their pictures', (tester) async {
+    // A 1 by 1 BMP: 14 bytes of file header, 40 of info, one padded row.
+    final bmp = Uint8List(58);
+    ByteData.sublistView(bmp)
+      ..setUint8(0, 0x42)
+      ..setUint8(1, 0x4D)
+      ..setUint32(2, 58, .little)
+      ..setUint32(10, 54, .little)
+      ..setUint32(14, 40, .little)
+      ..setInt32(18, 1, .little)
+      ..setInt32(22, 1, .little)
+      ..setUint16(26, 1, .little)
+      ..setUint16(28, 24, .little);
+    await pump(
+      tester,
+      FormCanvas(
+        design: FormDesign(
+          name: 'Pictures',
+          sections: [
+            FormSection(
+              kind: .detail,
+              height: 600,
+              controls: [
+                FormControl(
+                  type: .image,
+                  name: 'Logo',
+                  width: 300,
+                  height: 300,
+                  picture: bmp,
+                  sizeMode: 3,
+                ),
+                FormControl(
+                  type: .commandButton,
+                  name: 'Go',
+                  caption: 'Go',
+                  left: 600,
+                  width: 300,
+                  height: 300,
+                  picture: bmp,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    final images = tester.widgetList<Image>(find.byType(Image)).toList();
+    expect(images, hasLength(2));
+    expect(images.first.fit, BoxFit.contain);
+    // The picture takes the caption's place.
+    expect(find.text('Go'), findsNothing);
   });
 
   testWidgets("a tab control shows its chosen page's controls", (tester) async {
