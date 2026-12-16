@@ -439,8 +439,19 @@ into an image file (`jet_pictures.dart`):
   draws, which is used. A metafile of other drawing is not drawn.
 
 An image fits its picture as `SizeMode` says (clip, stretch, zoom) where `PictureAlignment`
-puts it; a button shows its picture instead of its caption. Pictures shared through
-`MSysResources` and linked files are not read.
+puts it; a button shows its picture instead of its caption.
+
+A picture that is not embedded (`PictureType` other than 0) is named by `Picture`:
+
+- **Shared** (2): a row of `MSysResources` of type `img` by that name, whose `Data` is an
+  attachment column; its file is the image (`jetSharedImages`).
+- **Linked** (1): a file at that path, found as a linked table's file is (the path as it is,
+  else its last parts beside the database); read when the form's design is.
+- An attachment's `FileData` is a type (0 raw, 1 deflated) and a length, then a header that
+  begins with its own length and the file (`jetAttachmentFile`, after Jackcess'
+  `AttachmentColumnInfoImpl`), checked against the attachments of `complexDataV2010.accdb` and
+  the theme `Sports.accdb` shares. No test file shares or links a picture: the lookup by name is
+  checked on a design made for the test.
 
 ### Linked tables
 

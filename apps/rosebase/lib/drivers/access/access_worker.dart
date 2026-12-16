@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:sqlite3/sqlite3.dart';
 
@@ -330,6 +331,22 @@ class _Copy(
     }
   }
 
+  /// The pictures the forms share, read when a form first asks.
+  late final _sharedImages = jetSharedImages(jet);
+
+  /// A picture a form does not embed: one it shares with the others, or a
+  /// linked file found as a linked table's file is.
+  Uint8List? _picture(int type, String name) {
+    if (type == 2) return _sharedImages[name.toLowerCase()];
+    final path = resolveLinkedFile(jet.file.path, name);
+    if (path == null) return null;
+    try {
+      return File(path).readAsBytesSync();
+    } on FileSystemException {
+      return null;
+    }
+  }
+
   /// Writes the catalog again, from the file as it is now.
   void _rewriteCatalog() {
     final readOnly = writes == null;
@@ -426,7 +443,10 @@ class _Copy(
         }
         for (final name in jetFormStorages(storage).keys) {
           try {
-            final design = formDesignOf(readFormDesign(storage, name));
+            final design = formDesignOf(
+              readFormDesign(storage, name),
+              pictures: _picture,
+            );
             form.execute([name, jsonEncode(design.toJson()), null]);
           } on JetUnreadableForm catch (e) {
             form.execute([name, null, '$e']);
@@ -436,7 +456,10 @@ class _Copy(
         }
         for (final name in jetReportStorages(storage).keys) {
           try {
-            final design = reportDesignOf(readReportDesign(storage, name));
+            final design = reportDesignOf(
+              readReportDesign(storage, name),
+              pictures: _picture,
+            );
             report.execute([name, jsonEncode(design.toJson()), null]);
           } on JetUnreadableForm catch (e) {
             report.execute([name, null, '$e']);
