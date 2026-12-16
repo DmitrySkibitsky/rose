@@ -712,5 +712,10 @@
   "searchKeyOpen": "öffnen",
   "searchKeyNextCategory": "nächste Kategorie",
   "actionPinTable": "Oben anheften",
-  "actionUnpinTable": "Lösen"
+  "actionUnpinTable": "Lösen",
+  "settingConfirmSubmitTitle": "Vor dem Übermitteln bestätigen",
+  "settingConfirmSubmitDescription": "Zeigt die Anweisungen, die die Änderungen einer Tabelle schreiben, bevor sie laufen.",
+  "settingConfirmSubmitKeywords": "speichern,commit,sql,vorschau,bestätigen",
+  "confirmSubmitTitle": "{count, plural, =1{1 Anweisung ausführen?} other{{count} Anweisungen ausführen?}}",
+  "confirmSubmitWarning": "Sie schreiben die Änderungen in die Datenbank."
 }

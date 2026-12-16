@@ -2514,4 +2514,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get actionUnpinTable => '고정 해제';
+
+  @override
+  String get settingConfirmSubmitTitle => '제출 전에 확인';
+
+  @override
+  String get settingConfirmSubmitDescription => '테이블 변경을 쓰는 문을 실행하기 전에 보여 줍니다.';
+
+  @override
+  String get settingConfirmSubmitKeywords => '저장,commit,sql,미리 보기,확인';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    return '문 $count개를 실행할까요?';
+  }
+
+  @override
+  String get confirmSubmitWarning => '변경 사항이 데이터베이스에 기록됩니다.';
 }

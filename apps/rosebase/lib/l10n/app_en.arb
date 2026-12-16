@@ -2617,5 +2617,30 @@
   "actionUnpinTable": "Unpin",
   "@actionUnpinTable": {
     "description": "Menu item of a pinned table in the tree."
+  },
+  "settingConfirmSubmitTitle": "Confirm before submitting",
+  "@settingConfirmSubmitTitle": {
+    "description": "Title of the setting that confirms a table's changes before they are submitted."
+  },
+  "settingConfirmSubmitDescription": "Shows the statements that write a table's changes before they run.",
+  "@settingConfirmSubmitDescription": {
+    "description": "Description of the setting that confirms a table's changes before they are submitted."
+  },
+  "settingConfirmSubmitKeywords": "save,commit,sql,preview,confirm",
+  "@settingConfirmSubmitKeywords": {
+    "description": "Comma-separated words that find the setting; never shown."
+  },
+  "confirmSubmitTitle": "{count, plural, =1{Run 1 statement?} other{Run {count} statements?}}",
+  "@confirmSubmitTitle": {
+    "description": "Title of the dialog that shows the statements of a table's changes before they run.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmSubmitWarning": "They write the changes to the database.",
+  "@confirmSubmitWarning": {
+    "description": "Warning of the dialog that shows the statements of a table's changes."
   }
 }

@@ -2651,4 +2651,29 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get actionUnpinTable => 'Sblocca';
+
+  @override
+  String get settingConfirmSubmitTitle => 'Conferma prima di inviare';
+
+  @override
+  String get settingConfirmSubmitDescription =>
+      'Mostra le istruzioni che scrivono le modifiche di una tabella prima di eseguirle.';
+
+  @override
+  String get settingConfirmSubmitKeywords =>
+      'salva,commit,sql,anteprima,conferma';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eseguire $count istruzioni?',
+      one: 'Eseguire 1 istruzione?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmSubmitWarning => 'Scrivono le modifiche nel database.';
 }

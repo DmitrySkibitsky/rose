@@ -2666,4 +2666,30 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get actionUnpinTable => 'Відкріпити';
+
+  @override
+  String get settingConfirmSubmitTitle => 'Підтверджувати надсилання';
+
+  @override
+  String get settingConfirmSubmitDescription =>
+      'Показує оператори, що запишуть зміни таблиці, перед їх виконанням.';
+
+  @override
+  String get settingConfirmSubmitKeywords =>
+      'зберегти,commit,sql,попередній перегляд,підтвердити';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Виконати $count операторів?',
+      few: 'Виконати $count оператори?',
+      one: 'Виконати $count оператор?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmSubmitWarning => 'Вони запишуть зміни в базу даних.';
 }

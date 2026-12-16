@@ -2635,4 +2635,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionUnpinTable => 'Unpin';
+
+  @override
+  String get settingConfirmSubmitTitle => 'Confirm before submitting';
+
+  @override
+  String get settingConfirmSubmitDescription =>
+      'Shows the statements that write a table\'s changes before they run.';
+
+  @override
+  String get settingConfirmSubmitKeywords => 'save,commit,sql,preview,confirm';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Run $count statements?',
+      one: 'Run 1 statement?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmSubmitWarning => 'They write the changes to the database.';
 }

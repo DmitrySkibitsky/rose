@@ -4406,6 +4406,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unpin'**
   String get actionUnpinTable;
+
+  /// Title of the setting that confirms a table's changes before they are submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm before submitting'**
+  String get settingConfirmSubmitTitle;
+
+  /// Description of the setting that confirms a table's changes before they are submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the statements that write a table\'s changes before they run.'**
+  String get settingConfirmSubmitDescription;
+
+  /// Comma-separated words that find the setting; never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'save,commit,sql,preview,confirm'**
+  String get settingConfirmSubmitKeywords;
+
+  /// Title of the dialog that shows the statements of a table's changes before they run.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Run 1 statement?} other{Run {count} statements?}}'**
+  String confirmSubmitTitle(int count);
+
+  /// Warning of the dialog that shows the statements of a table's changes.
+  ///
+  /// In en, this message translates to:
+  /// **'They write the changes to the database.'**
+  String get confirmSubmitWarning;
 }
 
 class _AppLocalizationsDelegate

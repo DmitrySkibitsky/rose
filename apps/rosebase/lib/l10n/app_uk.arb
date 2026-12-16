@@ -712,5 +712,10 @@
   "searchKeyOpen": "відкрити",
   "searchKeyNextCategory": "наступна категорія",
   "actionPinTable": "Закріпити вгорі",
-  "actionUnpinTable": "Відкріпити"
+  "actionUnpinTable": "Відкріпити",
+  "settingConfirmSubmitTitle": "Підтверджувати надсилання",
+  "settingConfirmSubmitDescription": "Показує оператори, що запишуть зміни таблиці, перед їх виконанням.",
+  "settingConfirmSubmitKeywords": "зберегти,commit,sql,попередній перегляд,підтвердити",
+  "confirmSubmitTitle": "{count, plural, one{Виконати {count} оператор?} few{Виконати {count} оператори?} other{Виконати {count} операторів?}}",
+  "confirmSubmitWarning": "Вони запишуть зміни в базу даних."
 }

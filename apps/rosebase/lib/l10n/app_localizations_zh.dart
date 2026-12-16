@@ -2486,4 +2486,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionUnpinTable => '取消固定';
+
+  @override
+  String get settingConfirmSubmitTitle => '提交前确认';
+
+  @override
+  String get settingConfirmSubmitDescription => '在执行前显示写入表更改的语句。';
+
+  @override
+  String get settingConfirmSubmitKeywords => '保存,commit,sql,预览,确认';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    return '执行 $count 条语句？';
+  }
+
+  @override
+  String get confirmSubmitWarning => '它们会把更改写入数据库。';
 }

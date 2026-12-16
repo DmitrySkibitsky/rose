@@ -2656,4 +2656,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionUnpinTable => 'Désépingler';
+
+  @override
+  String get settingConfirmSubmitTitle => 'Confirmer avant d’envoyer';
+
+  @override
+  String get settingConfirmSubmitDescription =>
+      'Montre les instructions qui écrivent les modifications d’une table avant de les exécuter.';
+
+  @override
+  String get settingConfirmSubmitKeywords =>
+      'enregistrer,commit,sql,aperçu,confirmer';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exécuter $count instructions ?',
+      one: 'Exécuter 1 instruction ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmSubmitWarning =>
+      'Elles écrivent les modifications dans la base.';
 }

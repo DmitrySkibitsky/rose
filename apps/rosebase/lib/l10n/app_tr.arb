@@ -712,5 +712,10 @@
   "searchKeyOpen": "aç",
   "searchKeyNextCategory": "sonraki kategori",
   "actionPinTable": "Üste sabitle",
-  "actionUnpinTable": "Sabitlemeyi kaldır"
+  "actionUnpinTable": "Sabitlemeyi kaldır",
+  "settingConfirmSubmitTitle": "Göndermeden önce onayla",
+  "settingConfirmSubmitDescription": "Bir tablonun değişikliklerini yazan ifadeleri çalışmadan önce gösterir.",
+  "settingConfirmSubmitKeywords": "kaydet,commit,sql,önizleme,onayla",
+  "confirmSubmitTitle": "{count} ifade çalıştırılsın mı?",
+  "confirmSubmitWarning": "Değişiklikleri veritabanına yazarlar."
 }

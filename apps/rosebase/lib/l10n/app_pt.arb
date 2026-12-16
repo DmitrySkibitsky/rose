@@ -712,5 +712,10 @@
   "searchKeyOpen": "abrir",
   "searchKeyNextCategory": "próxima categoria",
   "actionPinTable": "Fixar no topo",
-  "actionUnpinTable": "Desafixar"
+  "actionUnpinTable": "Desafixar",
+  "settingConfirmSubmitTitle": "Confirmar antes de enviar",
+  "settingConfirmSubmitDescription": "Mostra as instruções que gravam as alterações de uma tabela antes de executá-las.",
+  "settingConfirmSubmitKeywords": "salvar,commit,sql,prévia,confirmar",
+  "confirmSubmitTitle": "{count, plural, =1{Executar 1 instrução?} other{Executar {count} instruções?}}",
+  "confirmSubmitWarning": "Elas gravam as alterações no banco de dados."
 }

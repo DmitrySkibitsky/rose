@@ -2662,4 +2662,30 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get actionUnpinTable => 'Odepnij';
+
+  @override
+  String get settingConfirmSubmitTitle => 'Potwierdzaj przed przesłaniem';
+
+  @override
+  String get settingConfirmSubmitDescription =>
+      'Pokazuje instrukcje zapisujące zmiany tabeli, zanim zostaną wykonane.';
+
+  @override
+  String get settingConfirmSubmitKeywords =>
+      'zapisz,commit,sql,podgląd,potwierdź';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wykonać $count instrukcji?',
+      few: 'Wykonać $count instrukcje?',
+      one: 'Wykonać 1 instrukcję?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmSubmitWarning => 'Zapisują zmiany w bazie danych.';
 }
