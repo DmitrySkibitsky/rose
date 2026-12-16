@@ -1555,6 +1555,7 @@ final class _TextStyles(GridStyle style) {
         color: style.nullText,
         fontFamily: style.fontFamily,
         fontSize: style.fontSize,
+        fontStyle: ui.FontStyle.italic,
       ),
       headerName = ui.TextStyle(
         color: style.text,
@@ -1615,6 +1616,7 @@ final class _AtlasText._(
       nullText: atlas.addStyle(
         fontFamily: style.fontFamily,
         fontSize: style.fontSize,
+        fontStyle: ui.FontStyle.italic,
       ),
       rowNumber: atlas.addStyle(
         fontFamily: style.fontFamily,

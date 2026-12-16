@@ -5,8 +5,9 @@ import '../core/table_data.dart';
 import 'grid_style.dart';
 import 'text/text_measurer.dart';
 
-/// How a NULL cell reads in the grid, in a muted color.
-const nullCellText = '<null>';
+/// How a NULL cell reads in the grid: muted and in italics, which tells it
+/// from the text 'NULL'.
+const nullCellText = 'NULL';
 
 /// What separates a column's name from its type in the header.
 const headerTypeGap = '  ';
@@ -45,6 +46,7 @@ class ColumnFitter(
       _null = TextMeasurer(
         fontSize: style.fontSize,
         fontFamily: style.fontFamily,
+        fontStyle: ui.FontStyle.italic,
       ),
       _headerName = TextMeasurer(
         fontSize: style.fontSize,

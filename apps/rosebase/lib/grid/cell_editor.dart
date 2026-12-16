@@ -309,7 +309,10 @@ class _CellEditorState() extends State<CellEditor> {
                     hintText: widget.edit.wasNull
                         ? nullCellText
                         : context.l10n.hintEmptyString,
-                    hintStyle: widget.textStyle.copyWith(color: colors.outline),
+                    hintStyle: widget.textStyle.copyWith(
+                      color: colors.outline,
+                      fontStyle: widget.edit.wasNull ? .italic : null,
+                    ),
                     contentPadding: EdgeInsets.only(left: widget.textInset),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,

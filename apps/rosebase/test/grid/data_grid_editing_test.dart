@@ -209,7 +209,7 @@ void main() {
     await pumpGrid(tester);
     await tapCell(tester, 0, 2);
     await key(tester, LogicalKeyboardKey.enter);
-    expect(editor(tester)!.decoration!.hintText, '<null>');
+    expect(editor(tester)!.decoration!.hintText, 'NULL');
     await key(tester, LogicalKeyboardKey.escape);
     await tapCell(tester, 1, 2);
     await key(tester, LogicalKeyboardKey.enter);
