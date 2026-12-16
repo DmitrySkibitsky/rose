@@ -92,17 +92,36 @@ is translated into SQLite's before it is prepared (`access_sql.dart`, the `trans
   Dart and registered on the copy under an `acc_` prefix (`access_functions.dart`); a call to
   any other name goes to SQLite as written, so SQLite's functions still work. `Like` replaces
   SQLite's `like()`: `*`, `?`, `#`, `[a-z]`, `[!a-z]`, without regard to case.
-- `TOP n` becomes `LIMIT n` at the end of its query; `DISTINCTROW` and `WITH OWNERACCESS
-  OPTION` are dropped. `TOP` keeps no ties, unlike Access.
+- `TOP n` becomes `LIMIT n` at the end of its query, `TOP n PERCENT` a `LIMIT` of that part of
+  the query's rows, rounded up; `DISTINCTROW` and `WITH OWNERACCESS OPTION` are dropped. `TOP`
+  keeps no ties, unlike Access.
 - `True` is 1, as Yes/No columns are in the copy; Access' True is -1.
-- What has no counterpart is refused with a message at its place in the script: crosstab
-  queries (`TRANSFORM … PIVOT`), parameters, `TOP … PERCENT`, `TOP` in a union, tables in other
-  databases (`IN 'file'`). Domain functions and references to forms run as functions of the
-  copy ([Domain functions and forms](#domain-functions-and-forms)).
+- A column of the SELECT list may use the alias of one before it (`[Extras]` after `… AS
+  Extras`), in its function calls too: the alias' expression is put in. A member after a dot
+  that SQLite keeps as a keyword (`Units.Order`) is quoted.
+- `PARAMETERS name type, …;` is dropped; a reference to a declared name reads
+  `acc_param('name')`, Null, where Access would ask for its value. A declared `[Forms]![f]![c]`
+  reads the form as any reference to it does.
+- What has no counterpart is refused with a message at its place in the script: `TOP` in a
+  union, tables in other databases (`IN 'file'`). Crosstab queries are built by the copy
+  ([Crosstab queries](#crosstab-queries)); domain functions and references to forms run as
+  functions of it ([Domain functions and forms](#domain-functions-and-forms)).
 - A function given arguments that make no sense returns Null, where Access stops with an error:
   package:sqlite3 reports an exception thrown in a function without its message.
 - An error SQLite finds in a translated statement marks the statement, not a place in it: its
   offset is in the translation.
+
+### Crosstab queries
+
+`TRANSFORM aggregate SELECT … PIVOT expression [IN (values)]` has a column for each value of its
+pivot, which SQLite cannot leave to the data. The copy builds it (`expandCrosstabs`,
+`parseCrosstab`, `_Copy.translate`) once the tables it reads are copied: the values its `IN`
+lists, else those of `SELECT DISTINCT pivot` over its source and conditions, sorted, as Access
+orders its column headings; then the query is its SELECT with a column per value,
+`Sum(IIf(pivot = value, x, Null)) AS [value]` (`Count(*)` counts 1s, Null's column is `<>`).
+A crosstab query in parentheses, such as a report's source in the query it reads, is built where
+it is. A saved one becomes a view of the columns its data had when the view was made. Only one
+aggregate as its value is read; anything else is refused.
 
 ### Domain functions and forms
 
@@ -111,8 +130,9 @@ become `acc_d…` functions of the copy (`access_domain.dart`). One builds the A
 arguments, `SELECT Sum(expression) FROM domain WHERE criteria`, translates it, and runs it on the
 copy from inside the statement that calls it; the statements are kept by their text. Its domain
 is a string, so a table or query named by a whole string literal of a statement is copied for it
-like one named in its text. A criteria built at run time (`"[ID] = " & [ID]`) works, since the
-function gets its value.
+like one named in its text; a query only a string names is made when it can be, since the
+string may be text and not a domain. A criteria built at run time (`"[ID] = " & [ID]`) works,
+since the function gets its value.
 
 `Forms!Form!Control` (and `Forms![Form]![Sub].Form![Control]`, read as the last control) becomes
 `acc_form('Form', 'Control')`, which reads the values the open forms gave the connection: a form
@@ -418,7 +438,9 @@ A report tab (`ReportTab`) shows the pages one under another, fitted to the widt
 They are laid out (`state/report_layout.dart`) over a connection of their own, as Access prints
 them:
 
-- The records are the record source sorted by the groups. The values of the detail's
+- The records are the record source sorted by the groups. SQLite names the second of two
+  columns of one name `Name:1`; where there is no first, the report gets it as `Name`, and a
+  group's field or a subreport's child field finds it either way. The values of the detail's
   expressions come with them in one query; a group's header and footer have theirs from a
   `GROUP BY` of the group's keys, so `=Sum([Points])` sums the group, and the report's header
   and footer from the whole. An expression that fails is computed apart from the others and

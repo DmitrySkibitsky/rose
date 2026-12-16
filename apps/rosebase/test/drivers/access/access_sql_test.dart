@@ -128,6 +128,72 @@ void main() {
       );
     });
 
+    test('declared parameters are read, the declaration dropped', () {
+      expect(
+        t(
+          'PARAMETERS [Which year] Short, [Forms]![F]![C] Text (255); '
+          'SELECT a FROM t WHERE y = [Which year] AND c = [Forms]![F]![C]',
+        ),
+        "SELECT a FROM t WHERE ((y = acc_param('Which year')) AND "
+        "(c = acc_form('F', 'C')))",
+      );
+    });
+
+    test('TOP n PERCENT takes that part of the rows, rounded up', () {
+      expect(
+        t('SELECT TOP 25 PERCENT a FROM t ORDER BY a'),
+        'SELECT a FROM t ORDER BY a LIMIT (SELECT CAST(COUNT(*) * 25 / 100.0 '
+        'AS INTEGER) + (COUNT(*) * 25 / 100.0 > CAST(COUNT(*) * 25 / 100.0 '
+        'AS INTEGER)) FROM (SELECT a FROM t ORDER BY a))',
+      );
+    });
+
+    test('a crosstab query is built from its pivot values', () {
+      final crosstab = parseCrosstab(
+        'TRANSFORM Sum([Points]) AS Total SELECT Team FROM Results '
+        "WHERE Year = 2024 GROUP BY Team PIVOT Place IN ('1st', '2nd');",
+      )!;
+      expect(crosstab.listed, ["'1st'", "'2nd'"]);
+      expect(
+        crosstab.valuesQuery,
+        'SELECT DISTINCT (Place) AS [pivot] FROM Results WHERE Year = 2024 '
+        'ORDER BY 1',
+      );
+      expect(
+        crosstab.query(['"x"', 'Null'], ['x', '<>']),
+        'SELECT Team, Sum(IIf((Place) = "x", [Points], Null)) AS [x], '
+        'Sum(IIf((Place) Is Null, [Points], Null)) AS [<>] '
+        'FROM Results WHERE Year = 2024 GROUP BY Team',
+      );
+      expect(parseCrosstab('SELECT 1'), isNull);
+    });
+
+    test('a later column may use an earlier alias, as in Access', () {
+      expect(
+        t('SELECT a + 1 AS b, [b] * 2 AS c FROM t WHERE b > 0 ORDER BY c'),
+        'SELECT acc_op_add(a, 1) AS "b", ((acc_op_add(a, 1)) * 2) AS "c" '
+        'FROM t WHERE (b > 0) ORDER BY c',
+      );
+    });
+
+    test('a column named as an SQLite keyword is quoted after a dot', () {
+      expect(
+        t('SELECT Units.Order FROM Units'),
+        'SELECT Units."Order" FROM Units',
+      );
+    });
+
+    test('a crosstab query in parentheses is expanded where it is', () {
+      expect(
+        expandCrosstabs(
+          'SELECT * FROM (TRANSFORM Count(*) SELECT a FROM t GROUP BY a '
+          'PIVOT b) AS x',
+          (c) => 'SELECT ${c.function}',
+        ),
+        'SELECT * FROM (SELECT Count) AS x',
+      );
+    });
+
     test('WITH OWNERACCESS OPTION is dropped', () {
       expect(t('SELECT a FROM t WITH OWNERACCESS OPTION;'), 'SELECT a FROM t');
     });
@@ -140,9 +206,8 @@ void main() {
     });
 
     for (final (sql, message, offset) in [
-      ('PARAMETERS x Long; SELECT x', 'Queries with parameters', 0),
+      // A crosstab query is built by the copy, which reads its pivot.
       ('TRANSFORM Count(a) SELECT b FROM t PIVOT c', 'Crosstab queries', 0),
-      ('SELECT TOP 5 PERCENT a FROM t', 'TOP … PERCENT queries', 13),
       ('SELECT a FROM t IN "other.mdb"', 'Tables in other databases', 16),
     ]) {
       test('refuses ${message.toLowerCase()} where they start', () {

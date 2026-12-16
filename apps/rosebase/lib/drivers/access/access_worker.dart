@@ -73,7 +73,7 @@ void accessWorkerMain((SendPort, (String, bool)) message) {
     db,
     replies,
     prepare: copy.readTablesOf,
-    translate: translateAccessSql,
+    translate: copy.translate,
     guardWrite: copy.guard,
   );
   commands.listen((command) {
@@ -456,7 +456,7 @@ class _Copy(
     if (db.autocommit && _changedElsewhere()) _refresh();
     final wanted = _withCascades({
       for (final name in _tables)
-        if (_names(sql, name)) name.toLowerCase(),
+        if (_names(sql, name) || _namesInString(sql, name)) name.toLowerCase(),
     });
     for (final name in _tables) {
       if (_ready.contains(name.toLowerCase()) ||
@@ -479,9 +479,10 @@ class _Copy(
     }
     _makeCascades();
     for (final MapEntry(key: key, value: query) in _views.entries) {
+      final named = _names(sql, query.name);
       if (_ready.contains(key) ||
           _making.contains(key) ||
-          !_names(sql, query.name)) {
+          !(named || _namesInString(sql, query.name))) {
         continue;
       }
       _making.add(key);
@@ -489,6 +490,10 @@ class _Copy(
         await readTablesOf(query.sql, cancelled);
         if (cancelled()) return;
         _createView(query);
+      } on SqlException {
+        // A query only a string names may be text, not a domain: what it
+        // cannot be made is told when a statement does name it.
+        if (named) rethrow;
       } finally {
         _making.remove(key);
       }
@@ -498,7 +503,7 @@ class _Copy(
   void _createView(JetQuery query) {
     final String select;
     try {
-      select = translateAccessSql(query.sql);
+      select = translate(query.sql);
     } on SqlException catch (e) {
       throw SqlException('Query ${query.name}: ${e.message}');
     }
@@ -512,6 +517,41 @@ class _Copy(
     } finally {
       if (readOnly) db.execute('PRAGMA query_only = ON');
     }
+  }
+
+  /// [statement] in SQLite's SQL. A crosstab query has a column for each
+  /// of its pivot's values, which the copy gives unless it lists them: it
+  /// is translated once the tables it reads are in the copy.
+  String translate(String statement) =>
+      translateAccessSql(expandCrosstabs(statement, _crosstab));
+
+  /// The Access SQL of [crosstab], a column for each value of its pivot.
+  String _crosstab(AccessCrosstab crosstab) {
+    final values = switch (crosstab.listed) {
+      final listed? => [
+        for (final literal in listed)
+          (
+            literal: literal,
+            name: literal.replaceAll(RegExp('^["\'#]|["\'#]\$'), ''),
+          ),
+      ],
+      null => () {
+        try {
+          return [
+            for (final row in db.select(
+              translateAccessSql(crosstab.valuesQuery),
+            ))
+              crosstabValue(row.values.first),
+          ];
+        } on SqliteException catch (e) {
+          throw SqlException(e.message);
+        }
+      }(),
+    };
+    return crosstab.query(
+      [for (final v in values) v.literal],
+      [for (final v in values) v.name],
+    );
   }
 
   /// The relationships that change other tables' rows with a row's, in
@@ -712,11 +752,9 @@ class _Copy(
 
 String _quote(String name) => '"${name.replaceAll('"', '""')}"';
 
-/// Whether [sql] may name table [name], outside its strings or as a whole
-/// string, the domain of `DLookup("…", "Name")`: SQLite, like Access,
-/// matches names without regard to case. A false match only copies a table
-/// early.
-bool _names(String sql, String name) {
+/// Whether [sql] may name table or query [name] as a whole string, the
+/// domain of `DLookup("…", "Name")`.
+bool _namesInString(String sql, String name) {
   final target = name.toLowerCase();
   for (final m in RegExp(
     r"'((?:[^']|'')*)'|"
@@ -725,6 +763,14 @@ bool _names(String sql, String name) {
     final text = (m[1] ?? m[2])!.trim().toLowerCase();
     if (text == target || text == '[$target]') return true;
   }
+  return false;
+}
+
+/// Whether [sql] may name table [name], outside its strings: SQLite, like
+/// Access, matches names without regard to case. A false match only copies
+/// a table early.
+bool _names(String sql, String name) {
+  final target = name.toLowerCase();
   final lower = sql
       .replaceAll(
         RegExp(

@@ -33,6 +33,9 @@ enum DomainFunction(final String? aggregate) {
 /// The SQLite function that reads a control of an open form.
 const formValueFunction = 'acc_form';
 
+/// The SQLite function that reads a declared parameter of a query.
+const parameterFunction = 'acc_param';
+
 /// Registers the domain functions on [db], which run their query on it,
 /// and the functions that read and set the values of open forms.
 void registerDomainFunctions(Database db) {
@@ -85,6 +88,15 @@ void registerDomainFunctions(Database db) {
       directOnly: false,
     );
   }
+
+  db.createFunction(
+    functionName: parameterFunction,
+    argumentCount: const AllowedArgumentCount(1),
+    // Access asks for a parameter's value; nothing asks here, and it is
+    // Null.
+    function: (args) => null,
+    directOnly: false,
+  );
 
   var forms = <String, Map<String, Object?>>{};
   db.createFunction(
