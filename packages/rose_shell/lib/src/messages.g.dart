@@ -111,6 +111,10 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+/// An edge of the window that the app's title bar covers, where it lets the
+/// pointer resize the window.
+enum WindowEdge { top, topLeft, topRight }
+
 /// A window's size, position and maximized state, in the desktop's window
 /// coordinates; a field the desktop decides (tiled, maximized) is null.
 class WindowState {
@@ -273,14 +277,17 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is WindowState) {
+    } else if (value is WindowEdge) {
       buffer.putUint8(129);
-      writeValue(buffer, value.encode());
-    } else if (value is DesktopFonts) {
+      writeValue(buffer, value.index);
+    } else if (value is WindowState) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    } else if (value is FontFamilyInfo) {
+    } else if (value is DesktopFonts) {
       buffer.putUint8(131);
+      writeValue(buffer, value.encode());
+    } else if (value is FontFamilyInfo) {
+      buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -291,10 +298,13 @@ class _PigeonCodec extends StandardMessageCodec {
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
       case 129:
-        return WindowState.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : WindowEdge.values[value];
       case 130:
-        return DesktopFonts.decode(readValue(buffer)!);
+        return WindowState.decode(readValue(buffer)!);
       case 131:
+        return DesktopFonts.decode(readValue(buffer)!);
+      case 132:
         return FontFamilyInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -360,8 +370,8 @@ class WindowApi {
     );
   }
 
-  /// Whether the app draws the window's title bar: the runner hid the
-  /// desktop's.
+  /// Whether the app draws the window's title bar: the desktop's is hidden.
+  /// On Windows and macOS asking hides it; on Linux the runner did.
   Future<bool> ownTitleBar() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.rose_shell.WindowApi.ownTitleBar$pigeonVar_messageChannelSuffix';
@@ -391,6 +401,68 @@ class WindowApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Lets the desktop resize the window from [edge] with the pointer, whose
+  /// button is down where the app's title bar covers that edge (Windows).
+  Future<void> startResize(WindowEdge edge) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.rose_shell.WindowApi.startResize$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[edge],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Does what a double click on a title bar does on the desktop: maximizes
+  /// the window or gives it back its size; on macOS, what the system
+  /// settings say (zoom, minimize or nothing).
+  Future<void> doubleClickTitleBar() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.rose_shell.WindowApi.doubleClickTitleBar$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// The app's title bar is [height] high, in the window's points: the
+  /// desktop's window buttons are centred in it (macOS).
+  Future<void> setTitleBarHeight(double height) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.rose_shell.WindowApi.setTitleBarHeight$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[height],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,

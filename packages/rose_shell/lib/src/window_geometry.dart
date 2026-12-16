@@ -69,8 +69,9 @@ abstract final class WindowControls() {
   /// Whether the window is maximized, as the runner last reported.
   static final maximized = ValueNotifier(false);
 
-  /// Whether the runner hid the desktop's title bar, so that the app draws
-  /// one with the window's buttons; asked before the first frame.
+  /// Whether the desktop's title bar is hidden, so that the app draws its
+  /// own; asked before the first frame. On Windows and macOS asking hides
+  /// it (`WindowApi.ownTitleBar`).
   static Future<bool> ownTitleBar() async {
     try {
       return await _api.ownTitleBar();
@@ -80,6 +81,13 @@ abstract final class WindowControls() {
   }
 
   static void startMove() => _send(_api.startMove);
+  static void startResize(WindowEdge edge) =>
+      _send(() => _api.startResize(edge));
+  static void doubleClickTitleBar() => _send(_api.doubleClickTitleBar);
+
+  /// The app's title bar is [height] high, in the window's points.
+  static void setTitleBarHeight(double height) =>
+      _send(() => _api.setTitleBarHeight(height));
   static void minimize() => _send(_api.minimize);
   static void toggleMaximize() => _send(_api.toggleMaximize);
   static void close() => _send(_api.close);

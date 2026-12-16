@@ -44,12 +44,13 @@ apps/
   every app ships ([Releases](../development.md#releases)).
 - The nix package sets the dependencies up at the workspace root and builds the app in its
   directory (`nix/package.nix`).
-- The Linux runner (`linux/`) is per app (its application id, name and icon). What every
-  runner needs beyond Flutter's template is `rose_shell`'s Linux plugin
-  (`packages/rose_shell/linux/`: the window's geometry and title bar buttons, the desktop's
-  fonts), which each app gets by depending on `rose_shell`; the X11 default (`main.cc`) and the
-  hidden header bar that lets the app draw its title bar (`my_application.cc`) are a few lines
-  each runner keeps.
+- The runners (`linux/`, `windows/`, `macos/`) are per app (its application id, name and
+  icon). What every runner needs beyond Flutter's template is `rose_shell`'s plugin
+  (`packages/rose_shell/linux/`, `windows/`, `macos/`: the window's geometry, its title bar and
+  its buttons, the desktop's fonts), which each app gets by depending on `rose_shell`. On Linux
+  the X11 default (`main.cc`) and the hidden header bar that lets the app draw its title bar
+  (`my_application.cc`) are a few lines each runner keeps; on Windows and macOS the plugin hides
+  the desktop's title bar itself, when the app asks (`WindowControls.ownTitleBar`).
 
 ## Packages
 

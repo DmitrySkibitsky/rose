@@ -195,6 +195,34 @@ RoseShellWindowApiStartMoveResponse* handle_start_move(gpointer data) {
   return rose_shell_window_api_start_move_response_new();
 }
 
+// GTK keeps the frame's edges that resize the window: the title bar covers
+// none of them.
+RoseShellWindowApiStartResizeResponse* handle_start_resize(
+    RoseShellWindowEdge edge, gpointer data) {
+  return rose_shell_window_api_start_resize_response_new();
+}
+
+void toggle_maximize(GtkWindow* window) {
+  if (window == nullptr) return;
+  if (gtk_window_is_maximized(window)) {
+    gtk_window_unmaximize(window);
+  } else {
+    gtk_window_maximize(window);
+  }
+}
+
+RoseShellWindowApiDoubleClickTitleBarResponse* handle_double_click_title_bar(
+    gpointer data) {
+  toggle_maximize(static_cast<Tracker*>(data)->window);
+  return rose_shell_window_api_double_click_title_bar_response_new();
+}
+
+// The app draws the window's buttons itself.
+RoseShellWindowApiSetTitleBarHeightResponse* handle_set_title_bar_height(
+    double height, gpointer data) {
+  return rose_shell_window_api_set_title_bar_height_response_new();
+}
+
 RoseShellWindowApiMinimizeResponse* handle_minimize(gpointer data) {
   auto* tracker = static_cast<Tracker*>(data);
   if (tracker->window != nullptr) gtk_window_iconify(tracker->window);
@@ -203,14 +231,7 @@ RoseShellWindowApiMinimizeResponse* handle_minimize(gpointer data) {
 
 RoseShellWindowApiToggleMaximizeResponse* handle_toggle_maximize(
     gpointer data) {
-  auto* tracker = static_cast<Tracker*>(data);
-  if (GtkWindow* window = tracker->window) {
-    if (gtk_window_is_maximized(window)) {
-      gtk_window_unmaximize(window);
-    } else {
-      gtk_window_maximize(window);
-    }
-  }
+  toggle_maximize(static_cast<Tracker*>(data)->window);
   return rose_shell_window_api_toggle_maximize_response_new();
 }
 
@@ -225,6 +246,9 @@ constexpr RoseShellWindowApiVTable kWindowApi = {
     .set_minimum_size = handle_set_minimum_size,
     .own_title_bar = handle_own_title_bar,
     .start_move = handle_start_move,
+    .start_resize = handle_start_resize,
+    .double_click_title_bar = handle_double_click_title_bar,
+    .set_title_bar_height = handle_set_title_bar_height,
     .minimize = handle_minimize,
     .toggle_maximize = handle_toggle_maximize,
     .close = handle_close,

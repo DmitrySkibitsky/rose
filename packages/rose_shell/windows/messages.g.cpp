@@ -679,12 +679,17 @@ EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
   ::flutter::ByteStreamReader* stream) const {
   switch (type) {
     case 129: {
-        return CustomEncodableValue(WindowState::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        const auto& encodable_enum_arg = ReadValue(stream);
+        const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
+        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<WindowEdge>(enum_arg_value));
       }
     case 130: {
-        return CustomEncodableValue(DesktopFonts::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(WindowState::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 131: {
+        return CustomEncodableValue(DesktopFonts::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 132: {
         return CustomEncodableValue(FontFamilyInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     default:
@@ -696,18 +701,23 @@ void PigeonInternalCodecSerializer::WriteValue(
   const EncodableValue& value,
   ::flutter::ByteStreamWriter* stream) const {
   if (const CustomEncodableValue* custom_value = std::get_if<CustomEncodableValue>(&value)) {
-    if (custom_value->type() == typeid(WindowState)) {
+    if (custom_value->type() == typeid(WindowEdge)) {
       stream->WriteByte(129);
+      WriteValue(EncodableValue(static_cast<int>(std::any_cast<WindowEdge>(*custom_value))), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(WindowState)) {
+      stream->WriteByte(130);
       WriteValue(EncodableValue(std::any_cast<WindowState>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(DesktopFonts)) {
-      stream->WriteByte(130);
+      stream->WriteByte(131);
       WriteValue(EncodableValue(std::any_cast<DesktopFonts>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(FontFamilyInfo)) {
-      stream->WriteByte(131);
+      stream->WriteByte(132);
       WriteValue(EncodableValue(std::any_cast<FontFamilyInfo>(*custom_value).ToEncodableList()), stream);
       return;
     }
@@ -821,6 +831,83 @@ void WindowApi::SetUp(
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
         try {
           std::optional<FlutterError> output = api->StartMove();
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.rose_shell.WindowApi.startResize" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_edge_arg = args.at(0);
+          if (encodable_edge_arg.IsNull()) {
+            reply(WrapError("edge_arg unexpectedly null."));
+            return;
+          }
+          const auto& edge_arg = std::any_cast<const WindowEdge&>(std::get<CustomEncodableValue>(encodable_edge_arg));
+          std::optional<FlutterError> output = api->StartResize(edge_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.rose_shell.WindowApi.doubleClickTitleBar" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          std::optional<FlutterError> output = api->DoubleClickTitleBar();
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.rose_shell.WindowApi.setTitleBarHeight" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_height_arg = args.at(0);
+          if (encodable_height_arg.IsNull()) {
+            reply(WrapError("height_arg unexpectedly null."));
+            return;
+          }
+          const auto& height_arg = std::get<double>(encodable_height_arg);
+          std::optional<FlutterError> output = api->SetTitleBarHeight(height_arg);
           if (output.has_value()) {
             reply(WrapError(output.value()));
             return;

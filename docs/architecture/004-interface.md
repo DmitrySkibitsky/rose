@@ -108,12 +108,25 @@ that has the keyboard as its keys would, and greyed out where nothing there acts
 grid's commands in the settings; left out in a window narrower than 900) and the
 settings button, and, in
 the middle of the window, the field that opens the global search with its keys (Ctrl+K, or Shift
-twice). On Linux the app draws the title bar itself: the runner gives the window a header bar it
-never shows (`my_application.cc`), which hides the desktop's while GTK keeps drawing the frame,
-its shadow and the edges that resize the window; the shell's plugin then moves the window on a drag
-of the bar's free space (`WindowApi.startMove`), maximizes it on a double click, and the bar shows
-minimize, maximize and close. Elsewhere the desktop keeps its title bar and ours has no window
-buttons. The status bar (`StatusBar`; rosebase's `WorkspaceStatusBar`) names the active tab's data
+twice). The app draws the title bar itself on every desktop, and the window keeps the rest of its
+frame: its shadow, snapping and the edges that resize it. The shell's plugin moves the window on a
+drag of the bar's free space (`WindowApi.startMove`), and a double click does what the desktop's
+title bar would (`doubleClickTitleBar`). Per desktop:
+
+- **Linux**: the runner gives the window a header bar it never shows (`my_application.cc`), which
+  hides the desktop's while GTK keeps drawing the frame. The bar shows minimize, maximize and
+  close.
+- **Windows**: asking `WindowApi.ownTitleBar` hides the caption: the client area reaches the
+  window's top (`WM_NCCALCSIZE`) and keeps the frame's other sides. The bar shows minimize,
+  maximize and close, and its top edge resizes the window (`startResize`, the cursor of a resize
+  edge), as the caption's edge would; maximized, it does not.
+- **macOS**: asking hides the title and lays the app's view under a transparent title bar. The
+  desktop's buttons stay, over the bar's start, which leaves them room
+  (`ShellTitleBar.macButtonsWidth`); the plugin centres them in the bar, whose height the app
+  reports (`setTitleBarHeight`). A double click zooms, minimizes or does nothing, as the system
+  settings say.
+
+The status bar (`StatusBar`; rosebase's `WorkspaceStatusBar`) names the active tab's data
 source with a dot for how its connection stands, the table, what the last query returned and how
 long it took, an open transaction, a read-only source, and the keys of the global search.
 

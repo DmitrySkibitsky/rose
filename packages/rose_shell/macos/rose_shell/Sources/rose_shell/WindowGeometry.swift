@@ -12,6 +12,8 @@ final class WindowGeometry: WindowApi {
   private let events: WindowEvents
   private var observers: [NSObjectProtocol] = []
   private var waiting: Timer?
+  /// The app's title bar's height, in points; nil until the app says.
+  private var titleBarHeight: CGFloat?
 
   init(registrar: FlutterPluginRegistrar) {
     self.registrar = registrar
@@ -47,12 +49,40 @@ final class WindowGeometry: WindowApi {
     window?.contentMinSize = NSSize(width: Int(width), height: Int(height))
   }
 
-  /// The desktop draws the title bar: the runner keeps the standard one.
-  func ownTitleBar() throws -> Bool { false }
+  /// Hides the window's title and lays the app's view under the title bar,
+  /// which turns transparent: the app draws its own there, and the window's
+  /// buttons stay the desktop's, over it (`setTitleBarHeight`).
+  func ownTitleBar() throws -> Bool {
+    guard let window else { return false }
+    window.styleMask.insert(.fullSizeContentView)
+    window.titlebarAppearsTransparent = true
+    window.titleVisibility = .hidden
+    observeButtons(window)
+    return true
+  }
 
   func startMove() throws {
     guard let window, let event = NSApp.currentEvent else { return }
     window.performDrag(with: event)
+  }
+
+  /// The window's edges stay the desktop's: the title bar covers none.
+  func startResize(edge: WindowEdge) throws {}
+
+  /// What the user chose in the system settings (Desktop & Dock, "Double-click
+  /// a window's title bar to"): zoom by default.
+  func doubleClickTitleBar() throws {
+    guard let window else { return }
+    switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+    case "Minimize": window.miniaturize(nil)
+    case "None": break
+    default: window.zoom(nil)
+    }
+  }
+
+  func setTitleBarHeight(height: Double) throws {
+    titleBarHeight = CGFloat(height)
+    placeButtons()
   }
 
   func minimize() throws { window?.miniaturize(nil) }
@@ -77,6 +107,40 @@ final class WindowGeometry: WindowApi {
         guard let self, self.waiting != nil else { return }
         self.report()
       })
+  }
+
+  /// Places the window's buttons again whenever AppKit lays out the title
+  /// bar anew: after a resize and out of full screen.
+  private func observeButtons(_ window: NSWindow) {
+    let center = NotificationCenter.default
+    for name in [NSWindow.didResizeNotification, NSWindow.didExitFullScreenNotification] {
+      observers.append(
+        center.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+          self?.placeButtons()
+        })
+    }
+  }
+
+  /// Centres the window's buttons in the app's title bar, which is taller
+  /// than the desktop's: the view that holds them grows to its height, and
+  /// each button keeps its place along the bar.
+  private func placeButtons() {
+    guard let window, let height = titleBarHeight, !window.styleMask.contains(.fullScreen),
+      let close = window.standardWindowButton(.closeButton),
+      let container = close.superview?.superview
+    else { return }
+    var frame = container.frame
+    frame.size.height = height
+    frame.origin.y = window.frame.height - height
+    container.frame = frame
+    for type in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+      guard let button = window.standardWindowButton(type), let bar = button.superview else {
+        continue
+      }
+      var place = button.frame
+      place.origin.y = (bar.frame.height - place.height) / 2
+      button.setFrameOrigin(place.origin)
+    }
   }
 
   private func reportSoon() {

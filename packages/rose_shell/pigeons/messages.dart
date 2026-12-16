@@ -41,6 +41,10 @@ class FontFamilyInfo {
   bool monospace;
 }
 
+/// An edge of the window that the app's title bar covers, where it lets the
+/// pointer resize the window.
+enum WindowEdge { top, topLeft, topRight }
+
 @HostApi()
 abstract class WindowApi {
   /// Applies [saved] before the first frame shows the window, then reports
@@ -50,13 +54,26 @@ abstract class WindowApi {
   /// The window cannot be made smaller than this.
   void setMinimumSize(int width, int height);
 
-  /// Whether the app draws the window's title bar: the runner hid the
-  /// desktop's.
+  /// Whether the app draws the window's title bar: the desktop's is hidden.
+  /// On Windows and macOS asking hides it; on Linux the runner did.
   bool ownTitleBar();
 
   /// Lets the desktop move the window with the pointer, whose button is
   /// down on the app's title bar.
   void startMove();
+
+  /// Lets the desktop resize the window from [edge] with the pointer, whose
+  /// button is down where the app's title bar covers that edge (Windows).
+  void startResize(WindowEdge edge);
+
+  /// Does what a double click on a title bar does on the desktop: maximizes
+  /// the window or gives it back its size; on macOS, what the system
+  /// settings say (zoom, minimize or nothing).
+  void doubleClickTitleBar();
+
+  /// The app's title bar is [height] high, in the window's points: the
+  /// desktop's window buttons are centred in it (macOS).
+  void setTitleBarHeight(double height);
 
   void minimize();
 

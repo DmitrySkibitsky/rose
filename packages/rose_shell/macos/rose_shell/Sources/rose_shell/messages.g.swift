@@ -188,6 +188,14 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
+/// An edge of the window that the app's title bar covers, where it lets the
+/// pointer resize the window.
+enum WindowEdge: Int, CaseIterable {
+  case top = 0
+  case topLeft = 1
+  case topRight = 2
+}
+
 /// A window's size, position and maximized state, in the desktop's window
 /// coordinates; a field the desktop decides (tiled, maximized) is null.
 ///
@@ -334,10 +342,16 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
-      return WindowState.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return WindowEdge(rawValue: enumResultAsInt)
+      }
+      return nil
     case 130:
-      return DesktopFonts.fromList(self.readValue() as! [Any?])
+      return WindowState.fromList(self.readValue() as! [Any?])
     case 131:
+      return DesktopFonts.fromList(self.readValue() as! [Any?])
+    case 132:
       return FontFamilyInfo.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -347,14 +361,17 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
 
 private class MessagesPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
-    if let value = value as? WindowState {
+    if let value = value as? WindowEdge {
       super.writeByte(129)
-      super.writeValue(value.toList())
-    } else if let value = value as? DesktopFonts {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? WindowState {
       super.writeByte(130)
       super.writeValue(value.toList())
-    } else if let value = value as? FontFamilyInfo {
+    } else if let value = value as? DesktopFonts {
       super.writeByte(131)
+      super.writeValue(value.toList())
+    } else if let value = value as? FontFamilyInfo {
+      super.writeByte(132)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -383,12 +400,22 @@ protocol WindowApi {
   func restore(saved: WindowState) throws
   /// The window cannot be made smaller than this.
   func setMinimumSize(width: Int64, height: Int64) throws
-  /// Whether the app draws the window's title bar: the runner hid the
-  /// desktop's.
+  /// Whether the app draws the window's title bar: the desktop's is hidden.
+  /// On Windows and macOS asking hides it; on Linux the runner did.
   func ownTitleBar() throws -> Bool
   /// Lets the desktop move the window with the pointer, whose button is
   /// down on the app's title bar.
   func startMove() throws
+  /// Lets the desktop resize the window from [edge] with the pointer, whose
+  /// button is down where the app's title bar covers that edge (Windows).
+  func startResize(edge: WindowEdge) throws
+  /// Does what a double click on a title bar does on the desktop: maximizes
+  /// the window or gives it back its size; on macOS, what the system
+  /// settings say (zoom, minimize or nothing).
+  func doubleClickTitleBar() throws
+  /// The app's title bar is [height] high, in the window's points: the
+  /// desktop's window buttons are centred in it (macOS).
+  func setTitleBarHeight(height: Double) throws
   func minimize() throws
   /// Maximizes the window, or gives it back its own size.
   func toggleMaximize() throws
@@ -436,8 +463,8 @@ class WindowApiSetup {
     } else {
       setMinimumSizeChannel.setMessageHandler(nil)
     }
-    /// Whether the app draws the window's title bar: the runner hid the
-    /// desktop's.
+    /// Whether the app draws the window's title bar: the desktop's is hidden.
+    /// On Windows and macOS asking hides it; on Linux the runner did.
     let ownTitleBarChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.ownTitleBar\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       ownTitleBarChannel.setMessageHandler { _, reply in
@@ -465,6 +492,56 @@ class WindowApiSetup {
       }
     } else {
       startMoveChannel.setMessageHandler(nil)
+    }
+    /// Lets the desktop resize the window from [edge] with the pointer, whose
+    /// button is down where the app's title bar covers that edge (Windows).
+    let startResizeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.startResize\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      startResizeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let edgeArg = args[0] as! WindowEdge
+        do {
+          try api.startResize(edge: edgeArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      startResizeChannel.setMessageHandler(nil)
+    }
+    /// Does what a double click on a title bar does on the desktop: maximizes
+    /// the window or gives it back its size; on macOS, what the system
+    /// settings say (zoom, minimize or nothing).
+    let doubleClickTitleBarChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.doubleClickTitleBar\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      doubleClickTitleBarChannel.setMessageHandler { _, reply in
+        do {
+          try api.doubleClickTitleBar()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      doubleClickTitleBarChannel.setMessageHandler(nil)
+    }
+    /// The app's title bar is [height] high, in the window's points: the
+    /// desktop's window buttons are centred in it (macOS).
+    let setTitleBarHeightChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.setTitleBarHeight\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setTitleBarHeightChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let heightArg = args[0] as! Double
+        do {
+          try api.setTitleBarHeight(height: heightArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setTitleBarHeightChannel.setMessageHandler(nil)
     }
     let minimizeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.minimize\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
