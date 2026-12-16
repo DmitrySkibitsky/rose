@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:rosebase/drivers/access/jet_database.dart';
 import 'package:rosebase/drivers/access/jet_properties.dart';
 
@@ -13,7 +14,7 @@ void main() {
     for (final entry in Directory(_data).listSync(recursive: true)) {
       final path = entry.path;
       if (!(path.endsWith('.accdb') || path.endsWith('.mdb')) ||
-          path.contains('/encrypted/') ||
+          p.split(path).contains('encrypted') ||
           path.contains('V1997')) {
         continue;
       }
