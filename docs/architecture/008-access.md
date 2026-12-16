@@ -154,9 +154,9 @@ Jackcess does (`jet_queries.dart`); the result matches Jackcess' tests character
 - The view's DDL is the query's Access SQL.
 - Action queries are listed as routines, the type's statement as their detail (`UPDATE`,
   `DELETE`, `INSERT`, …); opened, one is a console with its SQL, run when the user runs it.
-  `EXECUTE name` (or `EXEC`) runs a saved query, and copies the tables its own SQL names first.
-  A make-table or data-definition query is refused (it changes definitions), a pass-through
-  one too. Hidden queries (`~sq_…`, the record sources of forms and combo boxes) come with the
+  `EXECUTE name` (or `EXEC`) runs a saved query, and copies the tables its own SQL names first;
+  a data-definition query runs as its DDL ([Table definitions](#table-definitions)). A
+  make-table query is refused, a pass-through one too. Hidden queries (`~sq_…`, the record sources of forms and combo boxes) come with the
   forms.
 - Access writes an UPDATE of joined tables (`UPDATE A INNER JOIN B ON … SET A.x = …`) and a
   DELETE that lists what it deletes (`DELETE T.* FROM T …`), which SQLite has not. The
@@ -208,7 +208,7 @@ writer puts finished rows into pages (`access_writes.dart`, `jet_table_writer.da
   only a change that needs a new key from it is refused; nor does a complex column
   ([Complex columns](#complex-columns)) or a calculated one ([Calculated
   columns](#calculated-columns)).
-  Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused).
+  Tables are created and dropped, not altered ([Table definitions](#table-definitions)).
 
 ### Indexes
 
@@ -241,6 +241,33 @@ its source before any code.
   row's entry, bytes as Access wrote them; a delete takes the row's entries out by that place.
   An insert or an update that needs a key the encoder refuses fails, naming the column and
   why; a row whose indexed columns are all Null needs no text key and is written.
+
+### Table definitions
+
+`CREATE TABLE` and `DROP TABLE` change the file (`access_ddl.dart` reads Access SQL's DDL,
+`jet_table_creator.dart` writes it, after Jackcess' `TableCreator`).
+
+- **Created.** A definition page, a page of usage maps (the table's owned pages, a reference map,
+  and its free pages; each index's pages, its empty root leaf among them; each Memo and OLE
+  column's owned and free LVAL pages), the catalog row in `MSysObjects` under the `Tables`
+  container, owned as `MSysDb` is, and the `MSysACEs` rows the container's entries give, with
+  full access. Where Access and Jackcess write unknown bytes differently (a header word at 36,
+  column ids from 1, cascade bytes of a plain index), Jackcess' are written: Access opens files
+  Jackcess made.
+- **Types** are Access SQL's names (`TEXT(n)`, `MEMO`, `BYTE`, `SHORT`, `LONG`, `COUNTER`,
+  `SINGLE`, `DOUBLE`, `CURRENCY`, `DATETIME`, `BIT`, `GUID`, `DECIMAL(p, s)`, `BINARY(n)`,
+  `LONGBINARY` and their synonyms); text is Unicode-compressed and sorted in the file's General
+  order, as Access makes it. `PRIMARY KEY` and `UNIQUE`, on a column or the table, make
+  indexes.
+- **Refused:** `NOT NULL` and `DEFAULT` (Access keeps them as properties, which are not
+  written), `REFERENCES` and `FOREIGN KEY`, `ALTER TABLE`, `CREATE INDEX` on a table that
+  exists, a definition over one page, a name Access does not take or one in use, DDL inside a
+  transaction. A table a relationship names is not dropped.
+- **Dropped:** the catalog row and permissions go, and every page the table had (definition,
+  rows, LVAL, index and map pages) is freed in the global map.
+- The connection then reads the file's catalog again (`JetDatabase.forgetAll`, the copy's `jet`
+  schema), as it does when another program changed the file; the tree reads it after the
+  statement as for any DDL.
 
 ### Calculated columns
 

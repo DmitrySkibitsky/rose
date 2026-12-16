@@ -10,6 +10,7 @@ import '../form_design.dart';
 import '../schema.dart';
 import '../sqlite/sqlite_worker.dart';
 import '../worker/worker_protocol.dart';
+import 'access_ddl.dart';
 import 'access_domain.dart';
 import 'access_forms.dart';
 import 'access_functions.dart';
@@ -24,6 +25,7 @@ import 'jet_vba.dart';
 import 'jet_queries.dart';
 import 'jet_relationships.dart';
 import 'jet_table.dart';
+import 'jet_table_creator.dart';
 
 /// The schema of the copy that describes the file's tables: what the
 /// connection's schema methods read (`docs/architecture/008-access.md`).
@@ -163,6 +165,13 @@ class _Copy(
     for (final linked in _linkedFiles.values) {
       linked.forgetAll();
     }
+    // Tables, queries and relationships may have come or gone.
+    _tablesRead = null;
+    _linksRead = null;
+    _queriesRead = null;
+    _viewsRead = null;
+    _cascadesRead = null;
+    _rewriteCatalog();
     _noteFile();
   }
 
@@ -173,14 +182,17 @@ class _Copy(
   /// others fails in SQLite instead of looping here.
   final _making = <String>{};
 
-  late final _tables = [
+  // What the file's catalog holds, read again by _refresh.
+  List<String> get _tables => _tablesRead ??= [
     for (final t in jet.userTables) t.name,
     for (final t in jet.linkedTables) t.name,
   ];
+  List<String>? _tablesRead;
 
-  late final _links = {
+  Map<String, JetObject> get _links => _linksRead ??= {
     for (final t in jet.linkedTables) t.name.toLowerCase(): t,
   };
+  Map<String, JetObject>? _linksRead;
 
   /// The files linked tables come from, by path: open for writing when
   /// this file is.
@@ -235,11 +247,14 @@ class _Copy(
     }
   }
 
-  late final _queries = readQueries(jet);
-  late final _views = {
+  List<JetQuery> get _queries => _queriesRead ??= readQueries(jet);
+  List<JetQuery>? _queriesRead;
+
+  Map<String, JetQuery> get _views => _viewsRead ??= {
     for (final q in _queries)
       if (q.type.selects) q.name.toLowerCase(): q,
   };
+  Map<String, JetQuery>? _viewsRead;
 
   /// The file's VBA, or none when its project cannot be read: the code is
   /// only shown, and the rest of the file opens without it.
@@ -277,6 +292,63 @@ class _Copy(
         name TEXT NOT NULL COLLATE NOCASE, position INTEGER NOT NULL,
         kind TEXT NOT NULL, source TEXT NOT NULL);
     ''');
+    _fillCatalog();
+    if (writes case final writes?) {
+      writes.start();
+      _protectCatalog();
+    } else {
+      // The copy only reads: a write would change it and not the file.
+      db.execute('PRAGMA query_only = ON');
+    }
+  }
+
+  static const _catalogTables = [
+    'tables',
+    'columns',
+    'indexes',
+    'queries',
+    'forms',
+    'reports',
+    'macros',
+    'modules',
+  ];
+
+  /// The catalog describes the file: it changes only with it.
+  void _protectCatalog() {
+    for (final name in _catalogTables) {
+      for (final event in const ['INSERT', 'UPDATE', 'DELETE']) {
+        db.execute(
+          'CREATE TRIGGER $accessCatalogSchema.no_${event.toLowerCase()}_$name '
+          'BEFORE $event ON $name '
+          "BEGIN SELECT RAISE(ABORT, 'The catalog cannot be changed'); END",
+        );
+      }
+    }
+  }
+
+  /// Writes the catalog again, from the file as it is now.
+  void _rewriteCatalog() {
+    final readOnly = writes == null;
+    if (readOnly) db.execute('PRAGMA query_only = OFF');
+    try {
+      for (final name in _catalogTables) {
+        if (!readOnly) {
+          for (final event in const ['insert', 'update', 'delete']) {
+            db.execute(
+              'DROP TRIGGER IF EXISTS $accessCatalogSchema.no_${event}_$name',
+            );
+          }
+        }
+        db.execute('DELETE FROM $accessCatalogSchema.$name');
+      }
+      _fillCatalog();
+      if (!readOnly) _protectCatalog();
+    } finally {
+      if (readOnly) db.execute('PRAGMA query_only = ON');
+    }
+  }
+
+  void _fillCatalog() {
     final table = db.prepare(
       'INSERT INTO $accessCatalogSchema.tables VALUES (?, ?)',
     );
@@ -383,37 +455,64 @@ class _Copy(
       macro.close();
       module.close();
     }
-    if (writes case final writes?) {
-      writes.start();
-      // The catalog describes the file: it changes only with it.
-      for (final name in const [
-        'tables',
-        'columns',
-        'indexes',
-        'queries',
-        'forms',
-        'reports',
-        'macros',
-        'modules',
-      ]) {
-        for (final event in const ['INSERT', 'UPDATE', 'DELETE']) {
-          db.execute(
-            'CREATE TRIGGER $accessCatalogSchema.no_${event.toLowerCase()}_$name '
-            'BEFORE $event ON $name '
-            "BEGIN SELECT RAISE(ABORT, 'The catalog cannot be changed'); END",
-          );
-        }
-      }
-    } else {
-      // The copy only reads: a write would change it and not the file.
-      db.execute('PRAGMA query_only = ON');
+  }
+
+  /// The change to the file's tables the statement being run makes:
+  /// [translate] reads it and gives SQLite [_ddlStatement], which changes
+  /// nothing, in its place; [guard] writes it.
+  AccessDdl? _ddl;
+
+  /// Prepared, never run: a statement without rows, so that the runner
+  /// hands it to [guard].
+  static const _ddlStatement = 'ANALYZE temp';
+
+  void _changeTables(AccessDdl ddl) {
+    final writes = this.writes;
+    if (writes == null) {
+      throw const SqlException(
+        'The file is open read-only: its tables are not changed',
+      );
     }
+    if (!db.autocommit) {
+      throw const SqlException(
+        'Tables are created and dropped outside a transaction here',
+      );
+    }
+    if (fileBlock case final block?) {
+      throw SqlException('The file is not changed here (${block.name})');
+    }
+    final now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final stamp =
+        '${now.year}-${two(now.month)}-${two(now.day)} '
+        '${two(now.hour)}:${two(now.minute)}:${two(now.second)}';
+    writes.changeFile(jet.file.path, jet, () {
+      switch (ddl) {
+        case CreateTable(:final name, :final columns, :final indexes):
+          jetCreateTable(jet, name, columns, indexes, now: stamp);
+        case DropTable(:final name):
+          if (_links.containsKey(name.toLowerCase())) {
+            throw SqlException(
+              'Table $name is linked from another file: delete the link in '
+              'Access',
+            );
+          }
+          jetDropTable(jet, name);
+      }
+    });
+    // The new catalog, and no copy of a table that is gone.
+    _refresh();
   }
 
   /// Runs a statement that returns no rows: through the writes when the
   /// file is written. A rollback can take tables and views copied in its
   /// transaction with it: those are read again when next named.
   void guard(String statement, void Function() run) {
+    if (_ddl case final ddl? when statement == _ddlStatement) {
+      _ddl = null;
+      _changeTables(ddl);
+      return;
+    }
     switch (writes) {
       case final writes?:
         writes.guard(statement, run);
@@ -545,21 +644,32 @@ class _Copy(
   ///
   /// `EXECUTE name` runs saved query `name`, as Access SQL does.
   String translate(String statement) {
+    _ddl = null;
     var sql = statement;
     if (_executed(statement) case final query?) {
       switch (query.type) {
-        case .makeTable || .dataDefinition:
+        case .makeTable:
           throw SqlException(
-            'Query ${query.name} would change the definitions of tables, '
-            'which are not changed here',
+            'Query ${query.name} makes a table of its rows, which is not '
+            'done here: create the table, then append to it',
           );
         case .passThrough:
           throw SqlException(
             'Query ${query.name} is passed through to another server',
           );
-        case .select || .crossTab || .union || .append || .update || .delete:
+        case .select ||
+            .crossTab ||
+            .union ||
+            .append ||
+            .update ||
+            .delete ||
+            .dataDefinition:
           sql = query.sql;
       }
+    }
+    if (parseAccessDdl(sql) case final ddl?) {
+      _ddl = ddl;
+      return _ddlStatement;
     }
     return translateAccessSql(expandCrosstabs(sql, _crosstab));
   }
@@ -611,7 +721,10 @@ class _Copy(
   /// The relationships that change other tables' rows with a row's, in
   /// the copy's names: those of each file whose tables this one has,
   /// its own or linked (docs/architecture/008-access.md#relationships).
-  late final List<_Cascade> _cascades = () {
+  List<_Cascade> get _cascades => _cascadesRead ??= _readCascades();
+  List<_Cascade>? _cascadesRead;
+
+  List<_Cascade> _readCascades() {
     final out = <_Cascade>[];
     // Each file's tables by their name there, and the copy's name for each.
     final files = <JetDatabase, Map<String, String>>{};
@@ -638,7 +751,7 @@ class _Copy(
       }
     }
     return out;
-  }();
+  }
 
   /// The cascades whose triggers are in the copy, by trigger name.
   final _madeCascades = <String>{};
