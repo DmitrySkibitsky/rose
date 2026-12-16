@@ -51,12 +51,10 @@ void main() {
     expect(fitAll(_Values('c', ['a' * 1000])), ColumnFitter.maxWidth);
   });
 
-  test('NULL is measured like it is drawn', () {
-    // No name: the header, with its type beside the name, would be wider
-    // than both.
-    final nulls = fitAll(_Values('', [null, null]));
-    final text = fitAll(_Values('', ['a', 'a']));
-    expect(nulls, greaterThan(text));
+  test('a column of NULLs is as wide as its header', () {
+    // NULL is four letters: the header, with its type beside the name, is
+    // always wider.
+    expect(fitAll(_Values('', [null, null])), fitAll(_Values('', [''])));
   });
 
   test('only rows inside the sample are measured', () {

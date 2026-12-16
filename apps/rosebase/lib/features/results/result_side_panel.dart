@@ -404,7 +404,10 @@ class _RecordViewState() extends State<RecordView> {
                         child: Text.rich(
                           json ?? TextSpan(text: text),
                           style: isNull
-                              ? mono.copyWith(color: colors.outline)
+                              ? mono.copyWith(
+                                  color: colors.outline,
+                                  fontStyle: .italic,
+                                )
                               : mono,
                           maxLines: 1,
                           softWrap: false,

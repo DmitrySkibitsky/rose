@@ -30,7 +30,10 @@ them (`PendingChangesBar`). The panel beside a table's rows (the value panel) ha
 current row and the current value, the table's structure (its columns with their types, the
 primary key and foreign key columns marked, and its indexes) and its relations (the tables its
 foreign keys point to, with what a delete or an update there does), read with
-`tableStructureProvider` (`lib/features/results/table_inspector.dart`). The settings of a category sit in one bordered group, a row per setting, as
+`tableStructureProvider` (`lib/features/results/table_inspector.dart`). The grid takes the same colours
+(`GridStyle.fromTheme` reads `Shades`): every other row in `alternateRow`, the header and the row
+numbers on the side panels' colour, its lines in `line`, and NULL reads `NULL` in muted italics.
+The settings of a category sit in one bordered group, a row per setting, as
 wide as their pane.
 
 Every list that drops down or pops up is a `showChoiceMenu` (`packages/rose_ui/lib/src/choice_menu.dart`), not
@@ -212,7 +215,7 @@ What is translated and what stays:
 - Messages that come from a database server, a database library or a driver's protocol code
   stay as they arrive, in English or the server's language: they are not the app's text.
 - Product, format and type names (SQLite, CSV, `int8`), SQL keywords, keyboard shortcuts and
-  `<null>` are the same in every language. So are the colour schemes' names and the grid lab.
+  `NULL` are the same in every language. So are the colour schemes' names and the grid lab.
 - Keys of saved state never use a translated word: an open tree folder is saved under its
   English id, not under its label.
 

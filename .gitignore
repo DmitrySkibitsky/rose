@@ -52,3 +52,6 @@ app.*.map.json
 
 # `nix build`
 /result
+
+# What a failed golden comparison leaves beside its goldens.
+**/test/**/failures/

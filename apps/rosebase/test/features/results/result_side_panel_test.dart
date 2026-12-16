@@ -102,7 +102,7 @@ void main() {
     }
     expect(find.text('1:0'), findsOneWidget);
     expect(find.text('1:2'), findsOneWidget);
-    expect(find.text('<null>'), findsOneWidget);
+    expect(find.text('NULL'), findsOneWidget);
     expect(find.text('0:0'), findsNothing);
   });
 
@@ -252,7 +252,7 @@ void main() {
 
     testWidgets('a NULL left empty stays NULL', (tester) async {
       await pumpPanel(tester, cell: (row: 0, column: 0), editing: editing());
-      await tester.tap(find.text('<null>'));
+      await tester.tap(find.text('NULL'));
       await tester.pumpAndSettle();
       expect(editor(tester).controller!.text, '');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);

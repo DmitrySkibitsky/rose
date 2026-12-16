@@ -48,6 +48,9 @@ class const GridStyle({
     double? capHeight,
   }) {
     final s = theme.colorScheme;
+    final shades =
+        theme.extension<Shades>() ??
+        Shades.from(ColorTheme.everforestLight.palette, .light);
     final status = StatusColors.ofTheme(theme);
     return GridStyle(
       fontSize: fontSize,
@@ -55,14 +58,14 @@ class const GridStyle({
       capHeight: capHeight,
       rowHeight: max(rowHeight, minRowHeight(fontSize)),
       headerHeight: headerHeightFor(fontSize),
-      background: s.surface,
-      alternateRow: s.surfaceContainerLow,
-      header: s.surfaceContainerHigh,
-      gutter: s.surfaceContainer,
-      gridLine: s.outlineVariant.withValues(alpha: 0.6),
-      text: s.onSurface,
-      mutedText: s.onSurfaceVariant,
-      nullText: s.outline,
+      background: shades.background,
+      alternateRow: shades.alternateRow,
+      header: shades.panel,
+      gutter: shades.panel,
+      gridLine: shades.line,
+      text: shades.text,
+      mutedText: shades.muted,
+      nullText: shades.muted,
       selectionFill: s.primary.withValues(alpha: 0.16),
       selectionBorder: s.primary,
       inactiveSelectionBorder: s.outline,
