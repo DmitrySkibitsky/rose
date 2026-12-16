@@ -15,6 +15,14 @@ constexpr UINT_PTR kReportTimer = 0x726f7365;
 // the window with the first frame (Win32Window::Show).
 constexpr wchar_t kMaximizeProperty[] = L"RoseShellMaximize";
 
+// How far a maximized window reaches past its monitor on every side: the
+// frame Windows keeps outside the screen.
+int MaximizedOverhang(HWND window) {
+  const UINT dpi = GetDpiForWindow(window);
+  return GetSystemMetricsForDpi(SM_CYFRAME, dpi) +
+         GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+}
+
 bool Place(HWND window, const RECT& rect) {
   WINDOWPLACEMENT placement = {};
   placement.length = sizeof(placement);
@@ -81,7 +89,16 @@ std::optional<FlutterError> WindowGeometry::SetMinimumSize(int64_t width,
   return std::nullopt;
 }
 
-ErrorOr<bool> WindowGeometry::OwnTitleBar() { return false; }
+ErrorOr<bool> WindowGeometry::OwnTitleBar() {
+  HWND window = Window();
+  if (window == nullptr) return false;
+  own_title_bar_ = true;
+  // The frame is measured again (WM_NCCALCSIZE), now without the caption.
+  SetWindowPos(window, nullptr, 0, 0, 0, 0,
+               SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
+                   SWP_NOACTIVATE);
+  return true;
+}
 
 std::optional<FlutterError> WindowGeometry::StartMove() {
   HWND window = Window();
@@ -91,6 +108,37 @@ std::optional<FlutterError> WindowGeometry::StartMove() {
     ReleaseCapture();
     SendMessageW(window, WM_NCLBUTTONDOWN, HTCAPTION, 0);
   }
+  return std::nullopt;
+}
+
+std::optional<FlutterError> WindowGeometry::StartResize(
+    const WindowEdge& edge) {
+  HWND window = Window();
+  if (window == nullptr || IsZoomed(window)) return std::nullopt;
+  WPARAM hit = HTTOP;
+  switch (edge) {
+    case WindowEdge::kTop:
+      hit = HTTOP;
+      break;
+    case WindowEdge::kTopLeft:
+      hit = HTTOPLEFT;
+      break;
+    case WindowEdge::kTopRight:
+      hit = HTTOPRIGHT;
+      break;
+  }
+  // As StartMove: a press on that edge of the frame.
+  ReleaseCapture();
+  SendMessageW(window, WM_NCLBUTTONDOWN, hit, 0);
+  return std::nullopt;
+}
+
+std::optional<FlutterError> WindowGeometry::DoubleClickTitleBar() {
+  return ToggleMaximize();
+}
+
+// The app draws the window's buttons itself.
+std::optional<FlutterError> WindowGeometry::SetTitleBarHeight(double height) {
   return std::nullopt;
 }
 
@@ -140,8 +188,23 @@ std::optional<LRESULT> WindowGeometry::HandleMessage(HWND window, UINT message,
           &rect, static_cast<DWORD>(GetWindowLongPtr(window, GWL_STYLE)),
           FALSE, static_cast<DWORD>(GetWindowLongPtr(window, GWL_EXSTYLE)),
           dpi);
+      // Without a caption the frame adds nothing over the client area.
+      if (own_title_bar_) rect.top = 0;
       auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
       info->ptMinTrackSize = {rect.right - rect.left, rect.bottom - rect.top};
+      return 0;
+    }
+    // The client area keeps the frame's sides and bottom, and reaches up to
+    // the window's top: the caption is the app's own title bar.
+    case WM_NCCALCSIZE: {
+      if (!own_title_bar_ || wparam == FALSE) return std::nullopt;
+      auto* params = reinterpret_cast<NCCALCSIZE_PARAMS*>(lparam);
+      const LONG top = params->rgrc[0].top;
+      DefWindowProcW(window, message, wparam, lparam);
+      params->rgrc[0].top = top;
+      // Maximized, the window reaches past the monitor's top as past its
+      // other sides, which DefWindowProc already took off.
+      if (IsZoomed(window)) params->rgrc[0].top += MaximizedOverhang(window);
       return 0;
     }
     // Moved, resized, maximized or restored.

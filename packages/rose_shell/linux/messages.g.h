@@ -9,6 +9,21 @@
 G_BEGIN_DECLS
 
 /**
+ * RoseShellWindowEdge:
+ * ROSE_SHELL_WINDOW_EDGE_TOP:
+ * ROSE_SHELL_WINDOW_EDGE_TOP_LEFT:
+ * ROSE_SHELL_WINDOW_EDGE_TOP_RIGHT:
+ *
+ * An edge of the window that the app's title bar covers, where it lets the
+ * pointer resize the window.
+ */
+typedef enum {
+  ROSE_SHELL_WINDOW_EDGE_TOP = 0,
+  ROSE_SHELL_WINDOW_EDGE_TOP_LEFT = 1,
+  ROSE_SHELL_WINDOW_EDGE_TOP_RIGHT = 2
+} RoseShellWindowEdge;
+
+/**
  * RoseShellWindowState:
  *
  * A window's size, position and maximized state, in the desktop's window
@@ -261,6 +276,7 @@ G_DECLARE_FINAL_TYPE(RoseShellMessageCodec, rose_shell_message_codec, ROSE_SHELL
  * They are used in the codec to encode and decode custom types.
  * They may be used in custom object creation functions to identify the type.
  */
+extern const int rose_shell_window_edge_type_id;
 extern const int rose_shell_window_state_type_id;
 extern const int rose_shell_desktop_fonts_type_id;
 extern const int rose_shell_font_family_info_type_id;
@@ -359,6 +375,75 @@ RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_n
  */
 RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_new_error(const gchar* code, const gchar* message, FlValue* details);
 
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiStartResizeResponse, rose_shell_window_api_start_resize_response, ROSE_SHELL, WINDOW_API_START_RESIZE_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_start_resize_response_new:
+ *
+ * Creates a new response to WindowApi.startResize.
+ *
+ * Returns: a new #RoseShellWindowApiStartResizeResponse
+ */
+RoseShellWindowApiStartResizeResponse* rose_shell_window_api_start_resize_response_new();
+
+/**
+ * rose_shell_window_api_start_resize_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.startResize.
+ *
+ * Returns: a new #RoseShellWindowApiStartResizeResponse
+ */
+RoseShellWindowApiStartResizeResponse* rose_shell_window_api_start_resize_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiDoubleClickTitleBarResponse, rose_shell_window_api_double_click_title_bar_response, ROSE_SHELL, WINDOW_API_DOUBLE_CLICK_TITLE_BAR_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_double_click_title_bar_response_new:
+ *
+ * Creates a new response to WindowApi.doubleClickTitleBar.
+ *
+ * Returns: a new #RoseShellWindowApiDoubleClickTitleBarResponse
+ */
+RoseShellWindowApiDoubleClickTitleBarResponse* rose_shell_window_api_double_click_title_bar_response_new();
+
+/**
+ * rose_shell_window_api_double_click_title_bar_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.doubleClickTitleBar.
+ *
+ * Returns: a new #RoseShellWindowApiDoubleClickTitleBarResponse
+ */
+RoseShellWindowApiDoubleClickTitleBarResponse* rose_shell_window_api_double_click_title_bar_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiSetTitleBarHeightResponse, rose_shell_window_api_set_title_bar_height_response, ROSE_SHELL, WINDOW_API_SET_TITLE_BAR_HEIGHT_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_set_title_bar_height_response_new:
+ *
+ * Creates a new response to WindowApi.setTitleBarHeight.
+ *
+ * Returns: a new #RoseShellWindowApiSetTitleBarHeightResponse
+ */
+RoseShellWindowApiSetTitleBarHeightResponse* rose_shell_window_api_set_title_bar_height_response_new();
+
+/**
+ * rose_shell_window_api_set_title_bar_height_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.setTitleBarHeight.
+ *
+ * Returns: a new #RoseShellWindowApiSetTitleBarHeightResponse
+ */
+RoseShellWindowApiSetTitleBarHeightResponse* rose_shell_window_api_set_title_bar_height_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
 G_DECLARE_FINAL_TYPE(RoseShellWindowApiMinimizeResponse, rose_shell_window_api_minimize_response, ROSE_SHELL, WINDOW_API_MINIMIZE_RESPONSE, GObject)
 
 /**
@@ -438,6 +523,9 @@ typedef struct {
   RoseShellWindowApiSetMinimumSizeResponse* (*set_minimum_size)(int64_t width, int64_t height, gpointer user_data);
   RoseShellWindowApiOwnTitleBarResponse* (*own_title_bar)(gpointer user_data);
   RoseShellWindowApiStartMoveResponse* (*start_move)(gpointer user_data);
+  RoseShellWindowApiStartResizeResponse* (*start_resize)(RoseShellWindowEdge edge, gpointer user_data);
+  RoseShellWindowApiDoubleClickTitleBarResponse* (*double_click_title_bar)(gpointer user_data);
+  RoseShellWindowApiSetTitleBarHeightResponse* (*set_title_bar_height)(double height, gpointer user_data);
   RoseShellWindowApiMinimizeResponse* (*minimize)(gpointer user_data);
   RoseShellWindowApiToggleMaximizeResponse* (*toggle_maximize)(gpointer user_data);
   RoseShellWindowApiCloseResponse* (*close)(gpointer user_data);

@@ -739,9 +739,16 @@ struct _RoseShellMessageCodec {
 
 G_DEFINE_TYPE(RoseShellMessageCodec, rose_shell_message_codec, fl_standard_message_codec_get_type())
 
-const int rose_shell_window_state_type_id = 129;
-const int rose_shell_desktop_fonts_type_id = 130;
-const int rose_shell_font_family_info_type_id = 131;
+const int rose_shell_window_edge_type_id = 129;
+const int rose_shell_window_state_type_id = 130;
+const int rose_shell_desktop_fonts_type_id = 131;
+const int rose_shell_font_family_info_type_id = 132;
+
+static gboolean rose_shell_message_codec_write_rose_shell_window_edge(FlStandardMessageCodec* codec, GByteArray* buffer, FlValue* value, GError** error) {
+  uint8_t type = rose_shell_window_edge_type_id;
+  g_byte_array_append(buffer, &type, sizeof(uint8_t));
+  return fl_standard_message_codec_write_value(codec, buffer, value, error);
+}
 
 static gboolean rose_shell_message_codec_write_rose_shell_window_state(FlStandardMessageCodec* codec, GByteArray* buffer, RoseShellWindowState* value, GError** error) {
   uint8_t type = rose_shell_window_state_type_id;
@@ -767,6 +774,8 @@ static gboolean rose_shell_message_codec_write_rose_shell_font_family_info(FlSta
 static gboolean rose_shell_message_codec_write_value(FlStandardMessageCodec* codec, GByteArray* buffer, FlValue* value, GError** error) {
   if (fl_value_get_type(value) == FL_VALUE_TYPE_CUSTOM) {
     switch (fl_value_get_custom_type(value)) {
+      case rose_shell_window_edge_type_id:
+        return rose_shell_message_codec_write_rose_shell_window_edge(codec, buffer, reinterpret_cast<FlValue*>(const_cast<gpointer>(fl_value_get_custom_value(value))), error);
       case rose_shell_window_state_type_id:
         return rose_shell_message_codec_write_rose_shell_window_state(codec, buffer, ROSE_SHELL_WINDOW_STATE(fl_value_get_custom_value_object(value)), error);
       case rose_shell_desktop_fonts_type_id:
@@ -777,6 +786,10 @@ static gboolean rose_shell_message_codec_write_value(FlStandardMessageCodec* cod
   }
 
   return FL_STANDARD_MESSAGE_CODEC_CLASS(rose_shell_message_codec_parent_class)->write_value(codec, buffer, value, error);
+}
+
+static FlValue* rose_shell_message_codec_read_rose_shell_window_edge(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, GError** error) {
+  return fl_value_new_custom(rose_shell_window_edge_type_id, fl_standard_message_codec_read_value(codec, buffer, offset, error), (GDestroyNotify)fl_value_unref);
 }
 
 static FlValue* rose_shell_message_codec_read_rose_shell_window_state(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, GError** error) {
@@ -826,6 +839,8 @@ static FlValue* rose_shell_message_codec_read_rose_shell_font_family_info(FlStan
 
 static FlValue* rose_shell_message_codec_read_value_of_type(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, int type, GError** error) {
   switch (type) {
+    case rose_shell_window_edge_type_id:
+      return rose_shell_message_codec_read_rose_shell_window_edge(codec, buffer, offset, error);
     case rose_shell_window_state_type_id:
       return rose_shell_message_codec_read_rose_shell_window_state(codec, buffer, offset, error);
     case rose_shell_desktop_fonts_type_id:
@@ -991,6 +1006,117 @@ RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_n
 
 RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
   RoseShellWindowApiStartMoveResponse* self = ROSE_SHELL_WINDOW_API_START_MOVE_RESPONSE(g_object_new(rose_shell_window_api_start_move_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+struct _RoseShellWindowApiStartResizeResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiStartResizeResponse, rose_shell_window_api_start_resize_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_start_resize_response_dispose(GObject* object) {
+  RoseShellWindowApiStartResizeResponse* self = ROSE_SHELL_WINDOW_API_START_RESIZE_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_start_resize_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_start_resize_response_init(RoseShellWindowApiStartResizeResponse* self) {
+}
+
+static void rose_shell_window_api_start_resize_response_class_init(RoseShellWindowApiStartResizeResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_start_resize_response_dispose;
+}
+
+RoseShellWindowApiStartResizeResponse* rose_shell_window_api_start_resize_response_new() {
+  RoseShellWindowApiStartResizeResponse* self = ROSE_SHELL_WINDOW_API_START_RESIZE_RESPONSE(g_object_new(rose_shell_window_api_start_resize_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+RoseShellWindowApiStartResizeResponse* rose_shell_window_api_start_resize_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiStartResizeResponse* self = ROSE_SHELL_WINDOW_API_START_RESIZE_RESPONSE(g_object_new(rose_shell_window_api_start_resize_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+struct _RoseShellWindowApiDoubleClickTitleBarResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiDoubleClickTitleBarResponse, rose_shell_window_api_double_click_title_bar_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_double_click_title_bar_response_dispose(GObject* object) {
+  RoseShellWindowApiDoubleClickTitleBarResponse* self = ROSE_SHELL_WINDOW_API_DOUBLE_CLICK_TITLE_BAR_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_double_click_title_bar_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_double_click_title_bar_response_init(RoseShellWindowApiDoubleClickTitleBarResponse* self) {
+}
+
+static void rose_shell_window_api_double_click_title_bar_response_class_init(RoseShellWindowApiDoubleClickTitleBarResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_double_click_title_bar_response_dispose;
+}
+
+RoseShellWindowApiDoubleClickTitleBarResponse* rose_shell_window_api_double_click_title_bar_response_new() {
+  RoseShellWindowApiDoubleClickTitleBarResponse* self = ROSE_SHELL_WINDOW_API_DOUBLE_CLICK_TITLE_BAR_RESPONSE(g_object_new(rose_shell_window_api_double_click_title_bar_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+RoseShellWindowApiDoubleClickTitleBarResponse* rose_shell_window_api_double_click_title_bar_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiDoubleClickTitleBarResponse* self = ROSE_SHELL_WINDOW_API_DOUBLE_CLICK_TITLE_BAR_RESPONSE(g_object_new(rose_shell_window_api_double_click_title_bar_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+struct _RoseShellWindowApiSetTitleBarHeightResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiSetTitleBarHeightResponse, rose_shell_window_api_set_title_bar_height_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_set_title_bar_height_response_dispose(GObject* object) {
+  RoseShellWindowApiSetTitleBarHeightResponse* self = ROSE_SHELL_WINDOW_API_SET_TITLE_BAR_HEIGHT_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_set_title_bar_height_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_set_title_bar_height_response_init(RoseShellWindowApiSetTitleBarHeightResponse* self) {
+}
+
+static void rose_shell_window_api_set_title_bar_height_response_class_init(RoseShellWindowApiSetTitleBarHeightResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_set_title_bar_height_response_dispose;
+}
+
+RoseShellWindowApiSetTitleBarHeightResponse* rose_shell_window_api_set_title_bar_height_response_new() {
+  RoseShellWindowApiSetTitleBarHeightResponse* self = ROSE_SHELL_WINDOW_API_SET_TITLE_BAR_HEIGHT_RESPONSE(g_object_new(rose_shell_window_api_set_title_bar_height_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+RoseShellWindowApiSetTitleBarHeightResponse* rose_shell_window_api_set_title_bar_height_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiSetTitleBarHeightResponse* self = ROSE_SHELL_WINDOW_API_SET_TITLE_BAR_HEIGHT_RESPONSE(g_object_new(rose_shell_window_api_set_title_bar_height_response_get_type(), nullptr));
   self->value = fl_value_new_list();
   fl_value_append_take(self->value, fl_value_new_string(code));
   fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
@@ -1225,6 +1351,67 @@ static void rose_shell_window_api_start_move_cb(FlBasicMessageChannel* channel, 
   }
 }
 
+static void rose_shell_window_api_start_resize_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->start_resize == nullptr) {
+    return;
+  }
+
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  RoseShellWindowEdge edge = static_cast<RoseShellWindowEdge>(fl_value_get_int(reinterpret_cast<FlValue*>(const_cast<gpointer>(fl_value_get_custom_value(value0)))));
+  g_autoptr(RoseShellWindowApiStartResizeResponse) response = self->vtable->start_resize(edge, self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "startResize");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "startResize", error->message);
+  }
+}
+
+static void rose_shell_window_api_double_click_title_bar_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->double_click_title_bar == nullptr) {
+    return;
+  }
+
+  g_autoptr(RoseShellWindowApiDoubleClickTitleBarResponse) response = self->vtable->double_click_title_bar(self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "doubleClickTitleBar");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "doubleClickTitleBar", error->message);
+  }
+}
+
+static void rose_shell_window_api_set_title_bar_height_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->set_title_bar_height == nullptr) {
+    return;
+  }
+
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  double height = fl_value_get_float(value0);
+  g_autoptr(RoseShellWindowApiSetTitleBarHeightResponse) response = self->vtable->set_title_bar_height(height, self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "setTitleBarHeight");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "setTitleBarHeight", error->message);
+  }
+}
+
 static void rose_shell_window_api_minimize_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
   RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
 
@@ -1299,6 +1486,15 @@ void rose_shell_window_api_set_method_handlers(FlBinaryMessenger* messenger, con
   g_autofree gchar* start_move_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.startMove%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) start_move_channel = fl_basic_message_channel_new(messenger, start_move_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(start_move_channel, rose_shell_window_api_start_move_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* start_resize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.startResize%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) start_resize_channel = fl_basic_message_channel_new(messenger, start_resize_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(start_resize_channel, rose_shell_window_api_start_resize_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* double_click_title_bar_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.doubleClickTitleBar%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) double_click_title_bar_channel = fl_basic_message_channel_new(messenger, double_click_title_bar_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(double_click_title_bar_channel, rose_shell_window_api_double_click_title_bar_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* set_title_bar_height_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.setTitleBarHeight%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) set_title_bar_height_channel = fl_basic_message_channel_new(messenger, set_title_bar_height_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(set_title_bar_height_channel, rose_shell_window_api_set_title_bar_height_cb, g_object_ref(api_data), g_object_unref);
   g_autofree gchar* minimize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.minimize%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) minimize_channel = fl_basic_message_channel_new(messenger, minimize_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(minimize_channel, rose_shell_window_api_minimize_cb, g_object_ref(api_data), g_object_unref);
@@ -1326,6 +1522,15 @@ void rose_shell_window_api_clear_method_handlers(FlBinaryMessenger* messenger, c
   g_autofree gchar* start_move_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.startMove%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) start_move_channel = fl_basic_message_channel_new(messenger, start_move_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(start_move_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* start_resize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.startResize%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) start_resize_channel = fl_basic_message_channel_new(messenger, start_resize_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(start_resize_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* double_click_title_bar_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.doubleClickTitleBar%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) double_click_title_bar_channel = fl_basic_message_channel_new(messenger, double_click_title_bar_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(double_click_title_bar_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* set_title_bar_height_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.setTitleBarHeight%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) set_title_bar_height_channel = fl_basic_message_channel_new(messenger, set_title_bar_height_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(set_title_bar_height_channel, nullptr, nullptr, nullptr);
   g_autofree gchar* minimize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.minimize%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) minimize_channel = fl_basic_message_channel_new(messenger, minimize_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(minimize_channel, nullptr, nullptr, nullptr);

@@ -59,6 +59,14 @@ template<class T> class ErrorOr {
 };
 
 
+// An edge of the window that the app's title bar covers, where it lets the
+// pointer resize the window.
+enum class WindowEdge {
+  kTop = 0,
+  kTopLeft = 1,
+  kTopRight = 2
+};
+
 
 // A window's size, position and maximized state, in the desktop's window
 // coordinates; a field the desktop decides (tiled, maximized) is null.
@@ -221,12 +229,22 @@ class WindowApi {
   virtual std::optional<FlutterError> SetMinimumSize(
     int64_t width,
     int64_t height) = 0;
-  // Whether the app draws the window's title bar: the runner hid the
-  // desktop's.
+  // Whether the app draws the window's title bar: the desktop's is hidden.
+  // On Windows and macOS asking hides it; on Linux the runner did.
   virtual ErrorOr<bool> OwnTitleBar() = 0;
   // Lets the desktop move the window with the pointer, whose button is
   // down on the app's title bar.
   virtual std::optional<FlutterError> StartMove() = 0;
+  // Lets the desktop resize the window from [edge] with the pointer, whose
+  // button is down where the app's title bar covers that edge (Windows).
+  virtual std::optional<FlutterError> StartResize(const WindowEdge& edge) = 0;
+  // Does what a double click on a title bar does on the desktop: maximizes
+  // the window or gives it back its size; on macOS, what the system
+  // settings say (zoom, minimize or nothing).
+  virtual std::optional<FlutterError> DoubleClickTitleBar() = 0;
+  // The app's title bar is [height] high, in the window's points: the
+  // desktop's window buttons are centred in it (macOS).
+  virtual std::optional<FlutterError> SetTitleBarHeight(double height) = 0;
   virtual std::optional<FlutterError> Minimize() = 0;
   // Maximizes the window, or gives it back its own size.
   virtual std::optional<FlutterError> ToggleMaximize() = 0;
