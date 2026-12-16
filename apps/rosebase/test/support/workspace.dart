@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,7 +88,9 @@ Future<ProviderContainer> pumpApp(
   List<Override> overrides = const [],
   double scale = 1,
 }) async {
-  tester.view.physicalSize = const Size(1600, 1000);
+  // Wide enough for the explorer, a tab's content and the tab column at
+  // their default widths, whatever the scale.
+  tester.view.physicalSize = Size(1600 * math.max(1, scale), 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
