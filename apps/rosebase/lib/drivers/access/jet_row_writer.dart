@@ -9,6 +9,12 @@ import 'jet_file.dart';
 import 'jet_table.dart';
 import 'jet_usage_map.dart';
 
+/// A calculated Decimal's value that is a Decimal column's own, as text:
+/// Access stores it with no variant type in its first two bytes, where a
+/// value it computed has 14 (`VT_DECIMAL`), as `calcFieldV2010.accdb`
+/// shows.
+final class const JetCopiedDecimal(final String text);
+
 /// A value that does not fit its column; nothing was written.
 final class const JetValueException(final String message) implements Exception {
   @override
@@ -49,12 +55,17 @@ class JetRowWriter(final JetFile file, final JetTable table) {
   /// null too: its value goes into [JetRowWriter.makeRow] apart.
   JetColumnBytes? bytesOf(JetColumn column, Object? value) {
     if (value == null) return null;
+    if (column.calculated) return _calculated(column, value);
+    return _bytesOf(column, value);
+  }
+
+  JetColumnBytes _bytesOf(JetColumn column, Object value) {
     final name = column.name;
     Never invalid(String what) =>
         throw JetValueException('Column $name: $what');
     switch (column.type) {
       case .boolean:
-        return null;
+        throw StateError('A Yes/No value is in the null mask');
       case .byte:
         final n = _integer(value, 0, 255, invalid);
         return _Plain(Uint8List.fromList([n]));
@@ -138,9 +149,49 @@ class JetRowWriter(final JetFile file, final JetTable table) {
     }
   }
 
+  /// A calculated column's value inside the wrapper Access keeps it in
+  /// (Jackcess' CalculatedColumnUtil): 16 zero bytes, the value's length,
+  /// the value, 3 zero bytes. A Yes/No is a byte there, not in the null
+  /// mask; a Decimal has a layout of its own. Text is compressed where it
+  /// can be and a Memo's never, as Access writes them in
+  /// `calcFieldV2010.accdb`, whatever the column's flags say.
+  JetColumnBytes _calculated(JetColumn column, Object value) {
+    Never invalid(String what) =>
+        throw JetValueException('Column ${column.name}: $what');
+    switch (column.type) {
+      case .boolean:
+        final on = switch (value) {
+          bool b => b,
+          num n => n != 0,
+          String s => s != '0' && s.toLowerCase() != 'false' && s.isNotEmpty,
+          _ => false,
+        };
+        return _Plain(_wrapCalculated(Uint8List.fromList([on ? 0xFF : 0])));
+      case .numeric:
+        return _Plain(_wrapCalculated(_calculatedDecimal(value, invalid)));
+      case .text:
+        final text = '$value';
+        final room = (column.length - _calculatedExtra) ~/ 2;
+        if (text.length > room) {
+          invalid('the text is longer than its $room characters');
+        }
+        return _Plain(_wrapCalculated(_encodeText(text, true)));
+      case .memo:
+        return _Long(_wrapCalculated(_encodeText('$value', false)));
+      case .ole || .binary || .bigBinary:
+        invalid('a calculated value of this type is not written');
+      default:
+        return _Plain(_wrapCalculated(rawBytes(_bytesOf(column, value))));
+    }
+  }
+
   /// The stored bytes of a value that did not change: written as they
-  /// were, a long value's header with them.
-  JetColumnBytes kept(Uint8List bytes) => _Kept(bytes);
+  /// were, a long value's header with them. A calculated value's are the
+  /// value inside its wrapper, which is put back.
+  JetColumnBytes kept(JetColumn column, Uint8List bytes) =>
+      column.calculated && !column.type.isLong
+      ? _Plain(_wrapCalculated(bytes))
+      : _Kept(bytes);
 
   /// The bytes an index key is made of: the row's bytes of the value.
   Uint8List rawBytes(JetColumnBytes bytes) => switch (bytes) {
@@ -172,14 +223,14 @@ class JetRowWriter(final JetFile file, final JetTable table) {
     // The fixed area: each fixed column at its offset, nulls as zeros.
     var fixedEnd = 0;
     for (final c in columns) {
-      if (c.isFixed && c.type != .boolean) {
+      if (c.isFixed && !_inMask(c)) {
         final end = c.fixedOffset + _fixedLength(c);
         if (end > fixedEnd) fixedEnd = end;
       }
     }
     final fixed = Uint8List(fixedEnd);
     for (final (i, c) in columns.indexed) {
-      if (c.type == .boolean) {
+      if (_inMask(c)) {
         if (booleans.contains(c.number)) setBit(c.number);
         continue;
       }
@@ -204,7 +255,7 @@ class JetRowWriter(final JetFile file, final JetTable table) {
     // The variable area, by place in the offset table.
     final variable = [
       for (final (i, c) in columns.indexed)
-        if (!c.isFixed && c.type != .boolean) (i, c),
+        if (!c.isFixed && !_inMask(c)) (i, c),
     ]..sort((a, b) => a.$2.varIndex.compareTo(b.$2.varIndex));
     final longCount = [
       for (final (i, c) in variable)
@@ -262,6 +313,10 @@ class JetRowWriter(final JetFile file, final JetTable table) {
     final missing = minSize - out.length - trailer;
     if (missing > 0) out.add(Uint8List(missing));
   }
+
+  /// A Yes/No column's value is its null mask bit; a calculated one's is
+  /// a byte in its wrapper.
+  static bool _inMask(JetColumn c) => c.type == .boolean && !c.calculated;
 
   static int _fixedLength(JetColumn c) =>
       c.type.fixedSize > 0 ? c.type.fixedSize : c.length;
@@ -400,6 +455,21 @@ BigInt _exact(Object value, int scale, Never Function(String) invalid) {
   return match[1] == '-' ? -unscaled : unscaled;
 }
 
+/// [value] as a Decimal of [scale] decimals writes it: exact text with
+/// that many decimals; a value with more is refused.
+String jetDecimalText(Object value, int scale) {
+  final unscaled = _exact(
+    value,
+    scale,
+    (what) => throw JetValueException(what),
+  );
+  final digits = unscaled.abs().toString().padLeft(scale + 1, '0');
+  final sign = unscaled.isNegative ? '-' : '';
+  if (scale == 0) return '$sign$digits';
+  final point = digits.length - scale;
+  return '$sign${digits.substring(0, point)}.${digits.substring(point)}';
+}
+
 /// A double in decimal notation without an exponent.
 String _plainDecimal(double d) {
   final text = d.toString();
@@ -519,4 +589,63 @@ Uint8List _encodeText(String text, bool compressible) {
     out[i * 2 + 1] = units[i] >> 8;
   }
   return out;
+}
+
+/// The bytes a calculated value's wrapper adds: 16 before the length, the
+/// length, 3 after the value.
+const _calculatedExtra = 23;
+
+Uint8List _wrapCalculated(Uint8List value) {
+  final out = Uint8List(value.length + _calculatedExtra);
+  ByteData.sublistView(out).setUint32(16, value.length, .little);
+  out.setAll(20, value);
+  return out;
+}
+
+/// A calculated Decimal as Access keeps it, the layout of a VARIANT's
+/// DECIMAL: its variant type, scale, sign (0x80 for a negative), then the
+/// 96-bit unscaled value, its high 32 bits and low 64 bits each
+/// little-endian. A double becomes a Decimal of its 15 significant digits,
+/// as Access converts one.
+Uint8List _calculatedDecimal(Object value, Never Function(String) invalid) {
+  final copied = value is JetCopiedDecimal;
+  final text = switch (value) {
+    JetCopiedDecimal(:final text) => text.trim(),
+    double d when d.isFinite => _significant15(d),
+    int n => '$n',
+    String s => s.trim(),
+    _ => invalid('not a number'),
+  };
+  final match = RegExp(r'^([+-]?)(\d*)(?:\.(\d*))?$').firstMatch(text);
+  if (match == null || (match[2]!.isEmpty && (match[3] ?? '').isEmpty)) {
+    invalid('"$text" is not a number');
+  }
+  final fraction = match[3] ?? '';
+  if (fraction.length > 28) invalid('$text has more than 28 decimals');
+  final unscaled = BigInt.parse('${match[2]}$fraction'.padLeft(1, '0'));
+  if (unscaled.bitLength > 96) invalid('$text has more than 28 digits');
+  final negative = match[1] == '-' && unscaled != BigInt.zero;
+  final out = Uint8List(16);
+  final data = ByteData.sublistView(out);
+  data.setUint16(0, copied ? 0 : 14, .little);
+  out[2] = fraction.length;
+  out[3] = negative ? 0x80 : 0;
+  final mask = BigInt.from(0xFFFFFFFF);
+  data.setUint32(4, (unscaled >> 64 & mask).toInt(), .little);
+  data.setUint32(8, (unscaled & mask).toInt(), .little);
+  data.setUint32(12, (unscaled >> 32 & mask).toInt(), .little);
+  return out;
+}
+
+/// [d] rounded to 15 significant digits, in plain decimal notation without
+/// trailing zeros.
+String _significant15(double d) {
+  if (d == 0) return '0';
+  var text = _plainDecimal(double.parse(d.toStringAsPrecision(15)));
+  if (text.contains('.')) {
+    text = text
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+  }
+  return text;
 }

@@ -69,8 +69,9 @@ final class const JetColumn({
   required final bool autoNumber,
 
   /// Holds a calculated value inside a wrapper (Access 2010); [type] is
-  /// then its result's type.
+  /// then its result's type, [expression] what Access computes it from.
   required final bool calculated,
+  final String? expression,
 
   /// Access refuses a row without a value (the `Required` property).
   required final bool required,
@@ -246,6 +247,7 @@ final class JetTable._(
           scale: u8(b + layout.columnPrecisionOffset + 1),
           autoNumber: flags & 0x04 != 0 || flags & 0x40 != 0,
           calculated: calculated,
+          expression: calculated ? own['Expression'] as String? : null,
           required: own['Required'] == 1,
           compressed: extFlags & 0x01 != 0,
           sortLocale: textual && layout == .jet4 ? u16(b + 11) : 0,
