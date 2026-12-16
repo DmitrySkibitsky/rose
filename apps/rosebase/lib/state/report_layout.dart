@@ -755,6 +755,7 @@ final reportLayoutProvider = FutureProvider.autoDispose
       final design = await reader.reportDesign(tab.report);
       final connection = await ref.read(connectionOpenerProvider)(tab.profile);
       try {
+        await setOpenForms(connection, openFormValues(ref, tab.profile.id));
         return await layoutReport(
           design,
           read: (sql) => queryAll(connection, sql),

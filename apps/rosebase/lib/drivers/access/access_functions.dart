@@ -7,6 +7,8 @@ import 'dart:math' as math;
 
 import 'package:sqlite3/sqlite3.dart';
 
+import 'access_domain.dart';
+
 import 'access_dates.dart';
 
 /// Access' operators whose meaning SQLite's do not share: `+` joins text,
@@ -29,7 +31,9 @@ enum AccessOperator(final Object? Function(Object?, Object?) _apply) {
 /// The SQLite name of Access function [name] (lower case, no `$`); null if
 /// Access has no such function here, and the call goes to SQLite as it is.
 String? accessFunctionSqlName(String name) =>
-    _functions.containsKey(name) || _aggregates.containsKey(name)
+    _functions.containsKey(name) ||
+        _aggregates.containsKey(name) ||
+        DomainFunction.byName.containsKey(name)
     ? 'acc_$name'
     : null;
 

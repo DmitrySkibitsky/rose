@@ -3,6 +3,7 @@
 
 import '../database_connection.dart';
 import 'access_dates.dart';
+import 'access_domain.dart';
 import 'access_functions.dart';
 
 /// Translates one Access SQL statement into SQLite's. Throws a
@@ -566,9 +567,11 @@ class _Translator(final String sql, final List<_Token> tokens) {
     return '$function($arguments)';
   }
 
-  /// A name and its members: `t.c`, `[t].[c]`, `Forms!f!c`, `t.*`.
+  /// A name and its members: `t.c`, `[t].[c]`, `t.*`; `Forms!f!c` reads
+  /// the control of an open form ([formValueFunction]).
   String _name(_Token first) {
     final parts = [_identifier(first)];
+    final names = [first.value ?? first.text];
     while ((_peek?.isSymbol('.') ?? false) || (_peek?.isSymbol('!') ?? false)) {
       _at++;
       final member = _next();
@@ -580,6 +583,12 @@ class _Translator(final String sql, final List<_Token> tokens) {
         _unexpected(member);
       }
       parts.add(_identifier(member));
+      names.add(member.value ?? member.text);
+    }
+    if (names.length >= 3 && names.first.toLowerCase() == 'forms') {
+      // Forms!Main!Sub.Form!Control is the subform's control.
+      return '$formValueFunction(${_literal(names[1])}, '
+          '${_literal(names.last)})';
     }
     return parts.join('.');
   }

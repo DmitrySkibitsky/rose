@@ -97,12 +97,29 @@ is translated into SQLite's before it is prepared (`access_sql.dart`, the `trans
 - `True` is 1, as Yes/No columns are in the copy; Access' True is -1.
 - What has no counterpart is refused with a message at its place in the script: crosstab
   queries (`TRANSFORM … PIVOT`), parameters, `TOP … PERCENT`, `TOP` in a union, tables in other
-  databases (`IN 'file'`). Domain functions (`DLookup`, `DCount`) and references to forms
-  (`Forms!f!c`) are not translated: SQLite reports an unknown function or column.
+  databases (`IN 'file'`). Domain functions and references to forms run as functions of the
+  copy ([Domain functions and forms](#domain-functions-and-forms)).
 - A function given arguments that make no sense returns Null, where Access stops with an error:
   package:sqlite3 reports an exception thrown in a function without its message.
 - An error SQLite finds in a translated statement marks the statement, not a place in it: its
   offset is in the translation.
+
+### Domain functions and forms
+
+`DLookup`, `DCount`, `DSum`, `DAvg`, `DMin`, `DMax`, `DFirst`, `DLast`, `DStDev(P)` and `DVar(P)`
+become `acc_d…` functions of the copy (`access_domain.dart`). One builds the Access SQL of its
+arguments, `SELECT Sum(expression) FROM domain WHERE criteria`, translates it, and runs it on the
+copy from inside the statement that calls it; the statements are kept by their text. Its domain
+is a string, so a table or query named by a whole string literal of a statement is copied for it
+like one named in its text. A criteria built at run time (`"[ID] = " & [ID]`) works, since the
+function gets its value.
+
+`Forms!Form!Control` (and `Forms![Form]![Sub].Form![Control]`, read as the last control) becomes
+`acc_form('Form', 'Control')`, which reads the values the open forms gave the connection: a form
+tab, and a report tab, gives its connection the current values of every form open on the same
+file before it queries (`acc_set_forms`), when they changed. A form that is not open, or a
+control it does not have, is Null, where Access would ask for the value. The queries the forms
+build themselves still put their own references in as literals.
 
 ## Saved queries
 

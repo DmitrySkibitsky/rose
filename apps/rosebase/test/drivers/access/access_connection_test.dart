@@ -97,6 +97,40 @@ void main() {
     );
   });
 
+  test('domain functions read the table they name in a string', () async {
+    final rows = await queryAll(
+      connection,
+      "SELECT DLookUp('[B]', 'Table1', \"[A] = 'a'\"), "
+      "DCount('*', 'Table1'), DSum('[C]', '[Table1]'), "
+      "DLookUp('[B]', 'Table1', '[A] = ''none''')",
+    );
+    expect(
+      [
+        for (var c = 0; c < 4; c++)
+          rows.isNull(0, c) ? null : rows.format(0, c),
+      ],
+      ['b', '2', '2', null],
+    );
+    await expectLater(
+      queryAll(connection, "SELECT DLookUp('[B]', 'No Such Table')"),
+      throwsA(isA<SqlException>()),
+    );
+  });
+
+  test('a reference to a form reads the values the open forms gave', () async {
+    await queryAll(
+      connection,
+      """SELECT acc_set_forms('{"Main": {"City": "Paris"}}')""",
+    );
+    final rows = await queryAll(
+      connection,
+      'SELECT Forms!Main!City, [Forms]![Main]![Other], Forms!Closed!City',
+    );
+    expect(rows.format(0, 0), 'Paris');
+    expect(rows.isNull(0, 1), isTrue);
+    expect(rows.isNull(0, 2), isTrue);
+  });
+
   group('saved queries', () {
     late AccessConnection queries;
 
