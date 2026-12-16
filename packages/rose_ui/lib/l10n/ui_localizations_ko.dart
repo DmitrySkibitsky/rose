@@ -37,4 +37,16 @@ class UiLocalizationsKo extends UiLocalizations {
 
   @override
   String get moreActions => '더 보기';
+
+  @override
+  String get minimizeWindow => '최소화';
+
+  @override
+  String get maximizeWindow => '최대화';
+
+  @override
+  String get restoreWindow => '이전 크기로 복원';
+
+  @override
+  String get closeWindow => '닫기';
 }

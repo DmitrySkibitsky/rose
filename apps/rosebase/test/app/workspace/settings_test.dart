@@ -215,7 +215,7 @@ void main() {
             .first,
       );
       expect(console.top, tree.bottom + 1);
-      expect(console.height, tree.height - WindowFrame.inset);
+      expect(console.height, tree.height);
     });
 
     testDesktop('a narrow page puts the controls under their text', (

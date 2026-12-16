@@ -2459,4 +2459,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fontDesktop => 'tipo de letra do ambiente de trabalho';
+
+  @override
+  String get commandFieldHint => 'Ir para uma tabela, aba ou configuração…';
+
+  @override
+  String get statusCommands => 'Comandos';
+
+  @override
+  String get statusTransactionOpen => 'Transação aberta';
+
+  @override
+  String get explorerTitle => 'Fontes de dados';
 }

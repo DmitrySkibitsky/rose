@@ -2449,4 +2449,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fontDesktop => 'desktop font';
+
+  @override
+  String get commandFieldHint => 'Go to a table, tab or setting…';
+
+  @override
+  String get statusCommands => 'Commands';
+
+  @override
+  String get statusTransactionOpen => 'Transaction open';
+
+  @override
+  String get explorerTitle => 'Data sources';
 }

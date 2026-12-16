@@ -27,6 +27,7 @@ Future<void> main(List<String> args) async {
   // Known before the first frame, so the text does not change font after it.
   final systemFonts = await SystemFonts.load();
   final appVersion = await AppVersion.load();
+  final ownTitleBar = await WindowControls.ownTitleBar();
   final log = startLogging(
     app: 'rosebase',
     version: appVersion,
@@ -43,6 +44,7 @@ Future<void> main(List<String> args) async {
         ...appOverrides(appDatabase),
         systemFontsProvider.overrideWithValue(systemFonts),
         appVersionProvider.overrideWithValue(appVersion),
+        ownTitleBarProvider.overrideWithValue(ownTitleBar),
         appLogProvider.overrideWithValue(log),
       ],
       child: RosebaseApp(initialDatabase: args.isEmpty ? null : args.first),

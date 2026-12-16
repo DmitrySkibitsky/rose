@@ -2475,4 +2475,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get fontDesktop => 'шрифт робочого столу';
+
+  @override
+  String get commandFieldHint => 'Перейти до таблиці, вкладки, налаштування…';
+
+  @override
+  String get statusCommands => 'Команди';
+
+  @override
+  String get statusTransactionOpen => 'Транзакцію відкрито';
+
+  @override
+  String get explorerTitle => 'Джерела даних';
 }

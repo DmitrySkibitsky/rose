@@ -10,8 +10,6 @@ import 'app_spec.dart';
 class const WorkspacePage({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final version = ref.watch(appVersionProvider);
-    final title = Theme.of(context).textTheme.titleSmall;
     return Shortcuts(
       shortcuts: ref.watch(keymapProvider).shortcutsOf(ShellScope.workspace),
       child: Actions(
@@ -25,13 +23,14 @@ class const WorkspacePage({super.key}) extends ConsumerWidget {
           autofocus: true,
           child: Scaffold(
             body: WindowFrame(
+              titleBar: const ShellTitleBar(),
               child: SplitView(
                 pane: GitPane.sidebar,
                 axis: .horizontal,
                 initialSize: 280,
-                first: Panel(
-                  header: Text('$appName ${version.version}', style: title),
-                  body: const SizedBox.expand(),
+                first: const Panel(
+                  header: SizedBox.shrink(),
+                  body: SizedBox.expand(),
                 ),
                 second: const Panel(
                   header: SizedBox.shrink(),

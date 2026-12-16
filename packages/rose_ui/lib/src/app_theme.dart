@@ -209,6 +209,10 @@ final class const UiFont(
   /// pixels.
   double scale(double height) => (height * size / base).roundToDouble();
 
+  /// The size of smaller text (labels, key caps, the status bar) given as
+  /// [px] beside body text of 12.5, at this size: it keeps that ratio.
+  double text(double px) => size * px / 12.5;
+
   /// The size in [context]'s theme, grown by the desktop's text scaling,
   /// which Flutter applies to every text: rows and fields sized with
   /// [scale] then grow with their text instead of cutting it. A theme

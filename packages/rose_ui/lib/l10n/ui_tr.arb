@@ -6,5 +6,9 @@
   "numberSmaller": "Azalt",
   "numberLarger": "Artır",
   "matchCount": "{count, plural, =0{Eşleşme yok} =1{1 eşleşme} other{{count} eşleşme}}",
-  "moreActions": "Daha fazla"
+  "moreActions": "Daha fazla",
+  "minimizeWindow": "Simge durumuna küçült",
+  "maximizeWindow": "Ekranı kapla",
+  "restoreWindow": "Önceki boyuta getir",
+  "closeWindow": "Kapat"
 }

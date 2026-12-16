@@ -81,6 +81,36 @@ std::optional<FlutterError> WindowGeometry::SetMinimumSize(int64_t width,
   return std::nullopt;
 }
 
+ErrorOr<bool> WindowGeometry::OwnTitleBar() { return false; }
+
+std::optional<FlutterError> WindowGeometry::StartMove() {
+  HWND window = Window();
+  if (window != nullptr) {
+    // The pointer is held by the view; the move takes it as a press on the
+    // caption would.
+    ReleaseCapture();
+    SendMessageW(window, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+  }
+  return std::nullopt;
+}
+
+std::optional<FlutterError> WindowGeometry::Minimize() {
+  if (HWND window = Window()) ShowWindow(window, SW_MINIMIZE);
+  return std::nullopt;
+}
+
+std::optional<FlutterError> WindowGeometry::ToggleMaximize() {
+  if (HWND window = Window()) {
+    ShowWindow(window, IsZoomed(window) ? SW_RESTORE : SW_MAXIMIZE);
+  }
+  return std::nullopt;
+}
+
+std::optional<FlutterError> WindowGeometry::Close() {
+  if (HWND window = Window()) PostMessageW(window, WM_CLOSE, 0, 0);
+  return std::nullopt;
+}
+
 void WindowGeometry::Report(HWND window) {
   WINDOWPLACEMENT placement = {};
   placement.length = sizeof(placement);

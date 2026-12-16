@@ -2471,4 +2471,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fontDesktop => 'fuente del escritorio';
+
+  @override
+  String get commandFieldHint => 'Ir a una tabla, pestaña o ajuste…';
+
+  @override
+  String get statusCommands => 'Comandos';
+
+  @override
+  String get statusTransactionOpen => 'Transacción abierta';
+
+  @override
+  String get explorerTitle => 'Fuentes de datos';
 }

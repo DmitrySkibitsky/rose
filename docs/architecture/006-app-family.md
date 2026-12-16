@@ -46,9 +46,10 @@ apps/
   directory (`nix/package.nix`).
 - The Linux runner (`linux/`) is per app (its application id, name and icon). What every
   runner needs beyond Flutter's template is `rose_shell`'s Linux plugin
-  (`packages/rose_shell/linux/`: the window's geometry, the desktop's fonts), which each app
-  gets by depending on `rose_shell`; the X11 default (`main.cc`) is a few lines each runner
-  keeps.
+  (`packages/rose_shell/linux/`: the window's geometry and title bar buttons, the desktop's
+  fonts), which each app gets by depending on `rose_shell`; the X11 default (`main.cc`) and the
+  hidden header bar that lets the app draw its title bar (`my_application.cc`) are a few lines
+  each runner keeps.
 
 ## Packages
 
@@ -67,15 +68,16 @@ A package's code lives under `lib/src/`, and one library at the top of `lib/`
 (`package:rose_ui/rose_ui.dart`, `package:rose_shell/rose_shell.dart`) exports its public API:
 apps import that library, never a file under `src/`.
 
-What the shell asks of its platform plugin (the window's geometry, the desktop's fonts) is
+What the shell asks of its platform plugin (the window's geometry, moving, minimizing,
+maximizing and closing it, the desktop's fonts) is
 declared once in `packages/rose_shell/pigeons/messages.dart`; `make pigeon` generates the typed
 Dart side (`lib/src/messages.g.dart`) and the GObject side the Linux plugin implements
 (`linux/messages.g.*`). A plugin for another platform implements the same generated API.
 
 | Package | Contents | May import |
 |---------|----------|------------|
-| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `CodeColors`), `Alert`, `Panel`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `MarkdownView`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
-| `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the checks for updates, the session, the window geometry, the app database's frame, the tabbed workspace, `AppSpec`, `startLogging`, `openLink` | `rose_ui`, `rose_log`, Riverpod, `sqlite3`, `url_launcher` |
+| `rose_ui` | the theme (`appTheme`, `ColorTheme`, `Palette`, `Shades`, `CodeColors`), `Alert`, `Panel`, `WindowFrame`, `TitleBar`, `StatusBar`, controls, `showChoiceMenu` and its widgets, `TreeView`, `GlidingScrollController`, `MarkdownView`, `SplitLayout`, `UiScale`, `TabFocusScope`, speed search, fuzzy matching, its own ARB files | Flutter, `material_ui` |
+| `rose_shell` | the settings every app has and the settings page, the keymap and its settings, commands, pane sizes, the checks for updates, the session, the window geometry and `ShellTitleBar`, the app database's frame, the tabbed workspace, `AppSpec`, `startLogging`, `openLink` | `rose_ui`, `rose_log`, Riverpod, `sqlite3`, `url_launcher` |
 | `rose_log` | `Log`, `LogValue`, the rotated `LogFile`, records sent between isolates ([Diagnostics](007-diagnostics.md)) | Dart only |
 | `rose_table` | `TableData`, the column vectors, chunks and their codec, sorting, TSV | Dart only |
 | `rose_grid` | `RenderDataGrid` and its text atlas | `rose_table`, `rose_ui`, Flutter |

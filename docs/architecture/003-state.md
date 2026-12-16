@@ -172,7 +172,7 @@ plugin, `packages/rose_shell/linux/`):
   window is shown only on the first frame (`my_application.cc`), so it opens in place. The grid
   lab and the benchmarks skip this and keep the default 1280×720, so their reports compare.
 - The plugin reports a change (`WindowEvents.changed`) once the window has rested for 300 ms, and at once when the
-  window is closed; the app saves it in the settings (`window_x`, `window_y`, `window_width`,
+  window is maximized or restored (the title bar's button shows it) or closed; the app saves it in the settings (`window_x`, `window_y`, `window_width`,
   `window_height`, `window_maximized`), in the desktop's window coordinates.
 - While the desktop places the window (maximized, tiled, full screen), only the maximized flag
   is reported: the last size of its own stays saved to restore when the window is restored.

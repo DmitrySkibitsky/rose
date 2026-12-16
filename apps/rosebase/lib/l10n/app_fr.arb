@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "Enregistrer les pièces jointes…",
   "attachmentsSaved": "{count, plural, =1{1 fichier enregistré dans {folder}} other{{count} fichiers enregistrés dans {folder}}}",
   "fontBuiltIn": "intégrée",
-  "fontDesktop": "police du bureau"
+  "fontDesktop": "police du bureau",
+  "commandFieldHint": "Aller à une table, un onglet, un réglage…",
+  "statusCommands": "Commandes",
+  "statusTransactionOpen": "Transaction ouverte",
+  "explorerTitle": "Sources de données"
 }

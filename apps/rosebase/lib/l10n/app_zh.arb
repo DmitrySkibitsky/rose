@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "保存附件…",
   "attachmentsSaved": "{count, plural, other{已将 {count} 个文件保存到 {folder}}}",
   "fontBuiltIn": "内置",
-  "fontDesktop": "桌面字体"
+  "fontDesktop": "桌面字体",
+  "commandFieldHint": "转到表、标签页或设置…",
+  "statusCommands": "命令",
+  "statusTransactionOpen": "事务进行中",
+  "explorerTitle": "数据源"
 }

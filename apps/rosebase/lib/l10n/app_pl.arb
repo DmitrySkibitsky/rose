@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "Zapisz załączniki…",
   "attachmentsSaved": "{count, plural, =1{1 plik zapisano w {folder}} few{{count} pliki zapisano w {folder}} many{{count} plików zapisano w {folder}} other{{count} pliku zapisano w {folder}}}",
   "fontBuiltIn": "wbudowana",
-  "fontDesktop": "czcionka pulpitu"
+  "fontDesktop": "czcionka pulpitu",
+  "commandFieldHint": "Przejdź do tabeli, karty lub ustawienia…",
+  "statusCommands": "Polecenia",
+  "statusTransactionOpen": "Transakcja otwarta",
+  "explorerTitle": "Źródła danych"
 }

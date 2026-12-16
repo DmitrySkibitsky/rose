@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "Salva gli allegati…",
   "attachmentsSaved": "{count, plural, =1{1 file salvato in {folder}} other{{count} file salvati in {folder}}}",
   "fontBuiltIn": "integrato",
-  "fontDesktop": "font del desktop"
+  "fontDesktop": "font del desktop",
+  "commandFieldHint": "Vai a una tabella, scheda o impostazione…",
+  "statusCommands": "Comandi",
+  "statusTransactionOpen": "Transazione aperta",
+  "explorerTitle": "Origini dati"
 }

@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "Ekleri kaydet…",
   "attachmentsSaved": "{count, plural, other{{count} dosya {folder} klasörüne kaydedildi}}",
   "fontBuiltIn": "yerleşik",
-  "fontDesktop": "masaüstü yazı tipi"
+  "fontDesktop": "masaüstü yazı tipi",
+  "commandFieldHint": "Tabloya, sekmeye veya ayara git…",
+  "statusCommands": "Komutlar",
+  "statusTransactionOpen": "İşlem açık",
+  "explorerTitle": "Veri kaynakları"
 }

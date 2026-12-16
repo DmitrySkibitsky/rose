@@ -413,3 +413,24 @@ class const SearchField({
     );
   }
 }
+
+/// The title of a section of a pane or a list: small capitals in the muted
+/// text colour.
+class const SectionTitle(final String text, {super.key})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final size = UiFont.of(context).text(10.5);
+    return Text(
+      text.toUpperCase(),
+      maxLines: 1,
+      overflow: .ellipsis,
+      style: TextStyle(
+        fontSize: size,
+        fontWeight: .w600,
+        letterSpacing: size * 0.06,
+        color: Shades.of(context).muted,
+      ),
+    );
+  }
+}

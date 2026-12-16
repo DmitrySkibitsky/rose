@@ -186,8 +186,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   fake them.
 - `packages/rose_shell` is the family's frame: keymap and `CommonCommand`, `ShellDatabase`,
   pane sizes, `SessionWriter`, `ShellSettings`, `AppSpec`, `ShellApp` (every app's root, which
-  lists `UiLocalizations.delegate`) and a Linux plugin for the window's geometry and the
-  desktop's fonts (`docs/architecture/006-app-family.md`).
+  lists `UiLocalizations.delegate`) and a Linux plugin for the window's geometry, its title
+  bar and the desktop's fonts (`docs/architecture/006-app-family.md`).
 - Every resizable block keeps its size between sessions: a `SplitView`
   (`packages/rose_shell/lib/src/split_view.dart`) requires a `Pane`, whose size `paneSizeProvider`
   saves; the main window's geometry goes through `WindowGeometry`

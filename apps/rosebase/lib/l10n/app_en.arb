@@ -2410,5 +2410,21 @@
   "fontDesktop": "desktop font",
   "@fontBuiltIn": {
     "description": "Beside a font family that comes with the app, in a font picker."
+  },
+  "commandFieldHint": "Go to a table, tab or setting…",
+  "@commandFieldHint": {
+    "description": "Text of the field in the middle of the title bar that opens the search of data sources, tables, columns, tabs and settings."
+  },
+  "statusCommands": "Commands",
+  "@statusCommands": {
+    "description": "Beside the keys of the search in the status bar: what they open."
+  },
+  "statusTransactionOpen": "Transaction open",
+  "@statusTransactionOpen": {
+    "description": "Status bar: the active table tab has a transaction that is neither committed nor rolled back."
+  },
+  "explorerTitle": "Data sources",
+  "@explorerTitle": {
+    "description": "Title of the pane with the database tree."
   }
 }

@@ -6,5 +6,9 @@
   "numberSmaller": "Diminuer",
   "numberLarger": "Augmenter",
   "matchCount": "{count, plural, =0{Aucune correspondance} one{{count} correspondance} other{{count} correspondances}}",
-  "moreActions": "Plus"
+  "moreActions": "Plus",
+  "minimizeWindow": "Réduire",
+  "maximizeWindow": "Agrandir",
+  "restoreWindow": "Restaurer",
+  "closeWindow": "Fermer"
 }

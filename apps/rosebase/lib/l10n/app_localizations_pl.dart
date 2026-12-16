@@ -2470,4 +2470,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fontDesktop => 'czcionka pulpitu';
+
+  @override
+  String get commandFieldHint => 'Przejdź do tabeli, karty lub ustawienia…';
+
+  @override
+  String get statusCommands => 'Polecenia';
+
+  @override
+  String get statusTransactionOpen => 'Transakcja otwarta';
+
+  @override
+  String get explorerTitle => 'Źródła danych';
 }

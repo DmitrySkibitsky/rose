@@ -24,3 +24,4 @@ export 'src/toolbar_row.dart';
 export 'src/tree_view.dart';
 export 'src/ui_scale.dart';
 export 'src/ui_strings.dart';
+export 'src/window_bars.dart';

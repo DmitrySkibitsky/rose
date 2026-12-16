@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "첨부 파일 저장…",
   "attachmentsSaved": "{count, plural, other{파일 {count}개를 {folder}에 저장했습니다}}",
   "fontBuiltIn": "내장",
-  "fontDesktop": "데스크톱 글꼴"
+  "fontDesktop": "데스크톱 글꼴",
+  "commandFieldHint": "테이블, 탭, 설정으로 이동…",
+  "statusCommands": "명령",
+  "statusTransactionOpen": "트랜잭션 진행 중",
+  "explorerTitle": "데이터 소스"
 }

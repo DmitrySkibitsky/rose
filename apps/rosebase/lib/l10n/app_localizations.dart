@@ -4148,6 +4148,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'desktop font'**
   String get fontDesktop;
+
+  /// Text of the field in the middle of the title bar that opens the search of data sources, tables, columns, tabs and settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a table, tab or setting…'**
+  String get commandFieldHint;
+
+  /// Beside the keys of the search in the status bar: what they open.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands'**
+  String get statusCommands;
+
+  /// Status bar: the active table tab has a transaction that is neither committed nor rolled back.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction open'**
+  String get statusTransactionOpen;
+
+  /// Title of the pane with the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources'**
+  String get explorerTitle;
 }
 
 class _AppLocalizationsDelegate

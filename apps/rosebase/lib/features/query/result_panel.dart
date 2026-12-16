@@ -787,12 +787,7 @@ class _ResultPanelState()
               message: context.l10n.connectionLostNotice(lost.message),
             ),
           ),
-        Expanded(
-          child: WindowEdge(
-            atTop: false,
-            child: _body(context, state, editing),
-          ),
-        ),
+        Expanded(child: _body(context, state, editing)),
       ],
     );
     if (editing == null) return panel;

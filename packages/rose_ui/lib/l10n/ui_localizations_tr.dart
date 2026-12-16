@@ -38,4 +38,16 @@ class UiLocalizationsTr extends UiLocalizations {
 
   @override
   String get moreActions => 'Daha fazla';
+
+  @override
+  String get minimizeWindow => 'Simge durumuna küçült';
+
+  @override
+  String get maximizeWindow => 'Ekranı kapla';
+
+  @override
+  String get restoreWindow => 'Önceki boyuta getir';
+
+  @override
+  String get closeWindow => 'Kapat';
 }

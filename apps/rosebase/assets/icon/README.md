@@ -12,7 +12,7 @@ change only what differs. `icon.svg` stacks them, bottom to top:
 
 `make icon`, run at the repository root, renders `icon.svg` to `build/icon/rosebase-<size>.png`
 (1024 down to 16 px) and writes the icon at 256 px to `assets/app_icon.png` (committed): the Linux
-window's icon (`linux/runner/my_application.cc`) and the logo beside the app's name in the workspace's header.
+window's icon (`linux/runner/my_application.cc`) and the logo beside the app's name in the window's title bar.
 
 ## Geometry
 

@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "Зберегти вкладення…",
   "attachmentsSaved": "{count, plural, one{{count} файл збережено в {folder}} few{{count} файли збережено в {folder}} other{{count} файлів збережено в {folder}}}",
   "fontBuiltIn": "вбудований",
-  "fontDesktop": "шрифт робочого столу"
+  "fontDesktop": "шрифт робочого столу",
+  "commandFieldHint": "Перейти до таблиці, вкладки, налаштування…",
+  "statusCommands": "Команди",
+  "statusTransactionOpen": "Транзакцію відкрито",
+  "explorerTitle": "Джерела даних"
 }

@@ -383,6 +383,17 @@ protocol WindowApi {
   func restore(saved: WindowState) throws
   /// The window cannot be made smaller than this.
   func setMinimumSize(width: Int64, height: Int64) throws
+  /// Whether the app draws the window's title bar: the runner hid the
+  /// desktop's.
+  func ownTitleBar() throws -> Bool
+  /// Lets the desktop move the window with the pointer, whose button is
+  /// down on the app's title bar.
+  func startMove() throws
+  func minimize() throws
+  /// Maximizes the window, or gives it back its own size.
+  func toggleMaximize() throws
+  /// Asks the window to close, as the desktop's close button does.
+  func close() throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -424,6 +435,77 @@ class WindowApiSetup {
       }
     } else {
       setMinimumSizeChannel.setMessageHandler(nil)
+    }
+    /// Whether the app draws the window's title bar: the runner hid the
+    /// desktop's.
+    let ownTitleBarChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.ownTitleBar\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      ownTitleBarChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.ownTitleBar()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      ownTitleBarChannel.setMessageHandler(nil)
+    }
+    /// Lets the desktop move the window with the pointer, whose button is
+    /// down on the app's title bar.
+    let startMoveChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.startMove\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      startMoveChannel.setMessageHandler { _, reply in
+        do {
+          try api.startMove()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      startMoveChannel.setMessageHandler(nil)
+    }
+    let minimizeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.minimize\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      minimizeChannel.setMessageHandler { _, reply in
+        do {
+          try api.minimize()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      minimizeChannel.setMessageHandler(nil)
+    }
+    /// Maximizes the window, or gives it back its own size.
+    let toggleMaximizeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.toggleMaximize\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      toggleMaximizeChannel.setMessageHandler { _, reply in
+        do {
+          try api.toggleMaximize()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      toggleMaximizeChannel.setMessageHandler(nil)
+    }
+    /// Asks the window to close, as the desktop's close button does.
+    let closeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rose_shell.WindowApi.close\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      closeChannel.setMessageHandler { _, reply in
+        do {
+          try api.close()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      closeChannel.setMessageHandler(nil)
     }
   }
 }

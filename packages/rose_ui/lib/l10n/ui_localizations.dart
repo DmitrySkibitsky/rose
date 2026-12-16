@@ -161,6 +161,30 @@ abstract class UiLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get moreActions;
+
+  /// Button of the app's own title bar that minimizes the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get minimizeWindow;
+
+  /// Button of the app's own title bar that maximizes the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize'**
+  String get maximizeWindow;
+
+  /// Button of the app's own title bar that gives a maximized window back its own size.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreWindow;
+
+  /// Button of the app's own title bar that closes the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeWindow;
 }
 
 class _UiLocalizationsDelegate extends LocalizationsDelegate<UiLocalizations> {
