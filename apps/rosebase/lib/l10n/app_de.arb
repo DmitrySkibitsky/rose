@@ -660,5 +660,9 @@
   "reportPageLabel": "Seite {number}",
   "macroChangeTitle": "Eine Anweisung ausführen, die Zeilen ändert?",
   "macroChangeWarning": "Das Makro des Formulars führt sie sofort in der Datei aus; die geänderten Zeilen lassen sich nicht wiederherstellen.",
-  "macroChangeRun": "Ausführen"
+  "macroChangeRun": "Ausführen",
+  "passwordTitle": "Passwort für {name}",
+  "passwordWrong": "Dieses Passwort öffnet die Datei nicht.",
+  "passwordRemember": "Im Schlüsselbund des Desktops speichern",
+  "passwordOpen": "Öffnen"
 }

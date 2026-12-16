@@ -660,5 +660,9 @@
   "reportPageLabel": "Pagina {number}",
   "macroChangeTitle": "Eseguire un'istruzione che modifica righe?",
   "macroChangeWarning": "La macro della maschera la esegue subito sul file; le righe modificate non si possono ripristinare.",
-  "macroChangeRun": "Esegui"
+  "macroChangeRun": "Esegui",
+  "passwordTitle": "Password di {name}",
+  "passwordWrong": "Questa password non apre il file.",
+  "passwordRemember": "Ricorda nel portachiavi del desktop",
+  "passwordOpen": "Apri"
 }

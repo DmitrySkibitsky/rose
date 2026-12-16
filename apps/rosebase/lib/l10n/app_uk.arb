@@ -660,5 +660,9 @@
   "reportPageLabel": "Сторінка {number}",
   "macroChangeTitle": "Виконати оператор, що змінює рядки?",
   "macroChangeWarning": "Макрос форми виконає його у файлі одразу; змінені рядки не відновити.",
-  "macroChangeRun": "Виконати"
+  "macroChangeRun": "Виконати",
+  "passwordTitle": "Пароль для {name}",
+  "passwordWrong": "Цей пароль не відкриває файл.",
+  "passwordRemember": "Запам'ятати у зв'язці ключів",
+  "passwordOpen": "Відкрити"
 }

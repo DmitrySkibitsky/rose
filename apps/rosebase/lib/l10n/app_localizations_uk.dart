@@ -2438,4 +2438,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Виконати';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Пароль для $name';
+  }
+
+  @override
+  String get passwordWrong => 'Цей пароль не відкриває файл.';
+
+  @override
+  String get passwordRemember => 'Запам\'ятати у зв\'язці ключів';
+
+  @override
+  String get passwordOpen => 'Відкрити';
 }

@@ -33,10 +33,14 @@ class AccessConnection._(
   static Future<AccessConnection> open(
     String path, {
     required bool readOnly,
+
+    /// An encrypted file's; a [PasswordRequired] says one is needed.
+    String? password,
   }) async {
     final worker = await WorkerConnection.spawn(accessWorkerMain, (
       path,
       readOnly,
+      password,
     ), debugName: 'access ${p.basename(path)}');
     return AccessConnection._(
       worker,

@@ -4094,6 +4094,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Run'**
   String get macroChangeRun;
+
+  /// Title of the dialog that asks for the password of an encrypted database file; name is the data source's.
+  ///
+  /// In en, this message translates to:
+  /// **'Password of {name}'**
+  String passwordTitle(String name);
+
+  /// No description provided for @passwordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This password does not open the file.'**
+  String get passwordWrong;
+
+  /// No description provided for @passwordRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember in the desktop keyring'**
+  String get passwordRemember;
+
+  /// No description provided for @passwordOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get passwordOpen;
 }
 
 class _AppLocalizationsDelegate

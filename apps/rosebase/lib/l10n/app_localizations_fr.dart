@@ -2433,4 +2433,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Exécuter';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Mot de passe de $name';
+  }
+
+  @override
+  String get passwordWrong => 'Ce mot de passe n\'ouvre pas le fichier.';
+
+  @override
+  String get passwordRemember => 'Mémoriser dans le trousseau du bureau';
+
+  @override
+  String get passwordOpen => 'Ouvrir';
 }

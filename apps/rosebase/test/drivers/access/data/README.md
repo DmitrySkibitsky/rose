@@ -41,3 +41,17 @@ application published under the MIT License (`SportsAdmin/License.txt`), unchang
 They are a third-party database, kept under the exception of the self-contained rule in
 `CONTRIBUTING.md`: no file made for testing has forms, and the export is the only reference to
 the format there is. `.gitattributes` keeps them byte for byte.
+
+## Encrypted
+
+`encrypted/` holds test databases of [Jackcess Encrypt](https://github.com/spannm/jackcess-encrypt),
+Jackcess' add-on for encrypted files, under the Apache License 2.0 (`encrypted/LICENSE.txt`),
+unchanged from `src/test/resources/data/` at commit `4fa151b9d12a752eca9bf903c3d8b1e2ba75dbc5`.
+The passwords and rows are those its `CryptCodecProviderTest` uses:
+
+| File | Encryption | Password |
+|------|------------|----------|
+| `db2007-oldenc.accdb` | RC4 CryptoAPI | `Test123` |
+| `db2007-enc.accdb` | Agile, AES | `Test123` |
+| `db2013-enc.accdb` | Agile, AES (Access 2013) | `1234` |
+| `db-nonstandard.accdb` | Access' non-standard AES | `password` |

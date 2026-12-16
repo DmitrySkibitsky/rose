@@ -2422,4 +2422,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Executar';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Palavra-passe de $name';
+  }
+
+  @override
+  String get passwordWrong => 'Esta palavra-passe não abre o ficheiro.';
+
+  @override
+  String get passwordRemember =>
+      'Lembrar no porta-chaves do ambiente de trabalho';
+
+  @override
+  String get passwordOpen => 'Abrir';
 }

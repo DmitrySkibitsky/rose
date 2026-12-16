@@ -17,6 +17,7 @@ import 'access_functions.dart';
 import 'access_sql.dart';
 import 'access_writes.dart';
 import 'jet_complex.dart';
+import 'jet_crypto.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
 import 'jet_forms.dart';
@@ -38,11 +39,14 @@ const _rowsPerStep = 2000;
 /// Entry point of the isolate that owns one Access file and the in-memory
 /// SQLite database its queries run in; the file is written unless the data
 /// source is read-only or the file cannot be.
-void accessWorkerMain((SendPort, (String, bool)) message) {
-  final (replies, (path, readOnly)) = message;
+void accessWorkerMain((SendPort, (String, bool, String?)) message) {
+  final (replies, (path, readOnly, password)) = message;
   final JetDatabase jet;
   try {
-    jet = JetDatabase.open(path, writable: !readOnly);
+    jet = JetDatabase.open(path, writable: !readOnly, password: password);
+  } on JetPasswordException catch (e) {
+    replies.send(OpenFailedReply(PasswordRequired(wrong: e.given)));
+    return;
   } on JetFormatException catch (e) {
     replies.send(OpenFailedReply(SqlException(e.message)));
     return;

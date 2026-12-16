@@ -2413,4 +2413,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Çalıştır';
+
+  @override
+  String passwordTitle(String name) {
+    return '$name parolası';
+  }
+
+  @override
+  String get passwordWrong => 'Bu parola dosyayı açmıyor.';
+
+  @override
+  String get passwordRemember => 'Masaüstü anahtarlığında hatırla';
+
+  @override
+  String get passwordOpen => 'Aç';
 }

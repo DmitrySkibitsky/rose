@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'jet_crypto.dart';
 import 'jet_format.dart';
 
 /// A file the reader cannot read: not an Access database, encrypted in a way
@@ -34,6 +35,9 @@ class JetFile._(
   final int _databaseKey,
   var int pageCount, {
   final bool writable = false,
+
+  /// How the pages of an ACE file encrypted with a password are read.
+  final JetPageCipher? _cipher,
 }) {
   // Insertion order is the order of last use.
   final _cache = <int, Uint8List>{};
@@ -43,15 +47,16 @@ class JetFile._(
   int? _committedPages;
 
   /// Whether its pages are encrypted, which the writer refuses.
-  bool get encrypted => _databaseKey != 0;
+  bool get encrypted => _databaseKey != 0 || _cipher != null;
 
   JetLayout get layout => version.layout;
   int get pageSize => layout.pageSize;
 
   /// Opens the file at [path] for reading, and for [writable] also for
   /// writing; throws [JetFormatException] when it is not an Access database
-  /// the reader can read.
-  static JetFile open(String path, {bool writable = false}) {
+  /// the reader can read, [JetPasswordException] when it needs a [password]
+  /// it was not given.
+  static JetFile open(String path, {bool writable = false, String? password}) {
     // Append mode reads and writes anywhere; Dart has no plain read-write.
     final file = File(path)
         .openSync(mode: writable ? FileMode.append : FileMode.read);
@@ -73,6 +78,7 @@ class JetFile._(
       if (length < layout.pageSize * 3) {
         throw const JetFormatException(_notAccess);
       }
+      final raw = Uint8List.fromList(header);
       final masked = Uint8List.sublistView(
         header,
         0x18,
@@ -83,25 +89,20 @@ class JetFile._(
       final codePage = data.getUint16(0x3C, .little);
       // ACE files keep their own encryption elsewhere; the key field of a
       // Jet 3 or Jet 4 file is what encrypts its pages.
-      final key = version.isAce ? 0 : data.getUint32(0x3E, .little);
+      final key = data.getUint32(0x3E, .little);
       final jet = JetFile._(
         path,
         file,
         version,
         codePage,
-        key,
+        version.isAce ? 0 : key,
         length ~/ layout.pageSize,
         writable: writable,
+        cipher: version.isAce ? jetOfficeCipher(raw, key, password) : null,
       );
-      // Page 2 is always the catalog's table definition: an encrypted
-      // ACE file shows itself by not having one there.
+      // Page 2 is always the catalog's table definition.
       if (jet.page(2)[0] != 0x02) {
-        throw JetFormatException(
-          version.isAce
-              ? 'The database is encrypted with a password, '
-                    'which is not supported yet'
-              : _notAccess,
-        );
+        throw const JetFormatException(_notAccess);
       }
       return jet;
     } on Object {
@@ -125,7 +126,9 @@ class JetFile._(
     if (_file.readIntoSync(bytes) != pageSize) {
       throw JetFormatException('Page $number is cut short');
     }
-    if (_databaseKey != 0 && number > 0) {
+    if (_cipher case final cipher? when number > 0) {
+      cipher.decrypt(bytes, number);
+    } else if (_databaseKey != 0 && number > 0) {
       final key = _databaseKey ^ number;
       rc4([
         key & 0xFF,
@@ -205,7 +208,7 @@ class JetFile._(
   }
 
   void _assertWritable() {
-    if (!writable || _databaseKey != 0) {
+    if (!writable || encrypted) {
       throw StateError('The file is not open for writing');
     }
   }

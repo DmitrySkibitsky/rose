@@ -2433,4 +2433,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Ausführen';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Passwort für $name';
+  }
+
+  @override
+  String get passwordWrong => 'Dieses Passwort öffnet die Datei nicht.';
+
+  @override
+  String get passwordRemember => 'Im Schlüsselbund des Desktops speichern';
+
+  @override
+  String get passwordOpen => 'Öffnen';
 }

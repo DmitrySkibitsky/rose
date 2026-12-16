@@ -13,6 +13,7 @@ import '../drivers/ssh/ssh_tunnel.dart';
 import '../storage/secret_store.dart';
 import '../storage/system_secret_store.dart';
 import 'host_keys.dart';
+import 'password_questions.dart';
 import 'profiles.dart';
 
 /// Opens a connection for a profile. [password] and [sshSecret] replace
@@ -29,7 +30,8 @@ final secretStoreProvider = Provider<SecretStore>((ref) => systemSecretStore());
 /// How connections are opened; tests override it with fakes. An SSH
 /// server's key that is not known yet is put to the user
 /// ([hostKeyQuestionsProvider]) and, once trusted, the connection is tried
-/// again.
+/// again; so is a password a file needs ([passwordQuestionsProvider]),
+/// until it opens or the user gives up.
 final connectionOpenerProvider = Provider<ConnectionOpener>((ref) {
   final secrets = ref.watch(secretStoreProvider);
   final db = ref.watch(appDatabaseProvider);
@@ -47,14 +49,45 @@ final connectionOpenerProvider = Provider<ConnectionOpener>((ref) {
       null => null,
     },
   );
+  Future<DatabaseConnection> withPassword(
+    ConnectionProfile profile,
+    String? password,
+    String? sshSecret,
+  ) async {
+    var given = password;
+    while (true) {
+      try {
+        return await open(profile, given, sshSecret);
+      } on PasswordRequired catch (e) {
+        final answer = await ref
+            .read(passwordQuestionsProvider.notifier)
+            .ask(profile, wrong: e.wrong);
+        if (answer == null) rethrow;
+        given = answer.password;
+        if (answer.remember) {
+          try {
+            await secrets.write(
+              profile.passwordKey,
+              answer.password,
+              label: 'Rosebase: ${profile.name}',
+            );
+          } on Exception {
+            // Opening does not depend on the keyring: the password is asked
+            // for again next time.
+          }
+        }
+      }
+    }
+  }
+
   return (profile, {password, sshSecret}) async {
     try {
-      return await open(profile, password, sshSecret);
+      return await withPassword(profile, password, sshSecret);
     } on HostKeyException catch (e) {
       if (e.problem != .unknown) rethrow;
       final trusted = await ref.read(hostKeyQuestionsProvider.notifier).ask(e);
       if (!trusted) rethrow;
-      return open(profile, password, sshSecret);
+      return withPassword(profile, password, sshSecret);
     }
   };
 });
@@ -112,7 +145,11 @@ Future<DatabaseConnection> _open(
     case .sqlite:
       return SqliteConnection.open(profile.path!, readOnly: profile.readOnly);
     case .access:
-      return AccessConnection.open(profile.path!, readOnly: profile.readOnly);
+      return AccessConnection.open(
+        profile.path!,
+        readOnly: profile.readOnly,
+        password: password ?? await _saved(secrets, profile.passwordKey),
+      );
     case .postgres:
       return PostgresConnection.open(
         PgTarget(

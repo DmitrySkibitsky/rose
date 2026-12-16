@@ -660,5 +660,9 @@
   "reportPageLabel": "Страница {number}",
   "macroChangeTitle": "Выполнить оператор, который меняет строки?",
   "macroChangeWarning": "Макрос формы выполнит его в файле сразу; изменённые строки не восстановить.",
-  "macroChangeRun": "Выполнить"
+  "macroChangeRun": "Выполнить",
+  "passwordTitle": "Пароль для {name}",
+  "passwordWrong": "Этот пароль не открывает файл.",
+  "passwordRemember": "Запомнить в связке ключей",
+  "passwordOpen": "Открыть"
 }

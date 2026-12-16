@@ -660,5 +660,9 @@
   "reportPageLabel": "Page {number}",
   "macroChangeTitle": "Exécuter une instruction qui modifie des lignes ?",
   "macroChangeWarning": "La macro du formulaire l'exécute aussitôt sur le fichier ; les lignes modifiées ne peuvent pas être restaurées.",
-  "macroChangeRun": "Exécuter"
+  "macroChangeRun": "Exécuter",
+  "passwordTitle": "Mot de passe de {name}",
+  "passwordWrong": "Ce mot de passe n'ouvre pas le fichier.",
+  "passwordRemember": "Mémoriser dans le trousseau du bureau",
+  "passwordOpen": "Ouvrir"
 }

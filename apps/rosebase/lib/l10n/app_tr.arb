@@ -660,5 +660,9 @@
   "reportPageLabel": "Sayfa {number}",
   "macroChangeTitle": "Satırları değiştiren bir deyim çalıştırılsın mı?",
   "macroChangeWarning": "Formun makrosu onu dosyada hemen çalıştırır; değişen satırlar geri getirilemez.",
-  "macroChangeRun": "Çalıştır"
+  "macroChangeRun": "Çalıştır",
+  "passwordTitle": "{name} parolası",
+  "passwordWrong": "Bu parola dosyayı açmıyor.",
+  "passwordRemember": "Masaüstü anahtarlığında hatırla",
+  "passwordOpen": "Aç"
 }
