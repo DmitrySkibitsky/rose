@@ -23,6 +23,24 @@ void main() {
   group('server sources', () {
     Finder field(String label) => find.widgetWithText(TextField, label);
 
+    testDesktop('the add menu lists the servers first, then the files', (
+      tester,
+    ) async {
+      await pumpApp(tester, database: null);
+      await tester.tap(find.byTooltip('Add a data source'));
+      await tester.pumpAndSettle();
+      final labels = [
+        for (final row in tester.widgetList<ChoiceRow>(find.byType(ChoiceRow)))
+          row.label,
+      ];
+      expect(labels, [
+        'PostgreSQL…',
+        'MariaDB…',
+        'SQLite file…',
+        'Microsoft Access file…',
+      ]);
+    });
+
     testDesktop('a new source is tested, saved and shown in the tree', (
       tester,
     ) async {

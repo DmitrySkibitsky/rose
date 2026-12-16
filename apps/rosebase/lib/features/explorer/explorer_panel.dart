@@ -809,7 +809,11 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
           ? showServerSourceDialog(context, driver: driver)
           : widget.onOpenFile(),
       choices: () => [
-        for (final driver in DriverKind.values)
+        // Servers first, then files.
+        for (final driver in [
+          ...DriverKind.values.where((d) => d.isServer),
+          ...DriverKind.values.where((d) => !d.isServer),
+        ])
           Choice(
             driver,
             driver.isServer
