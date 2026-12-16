@@ -3870,7 +3870,7 @@ abstract class AppLocalizations {
   /// Why the rows of a table cannot be changed although its data source can be; reason is TableWriteBlock's name.
   ///
   /// In en, this message translates to:
-  /// **'{reason, select, calculatedColumns{This table has calculated columns, which are not written here.} columnType{This table has a column of a type that is not written here.} oldFormat{Access 97 files are not changed here.} encrypted{Encrypted Access files are not changed here.} openInAccess{Access has this file open; close it there to change it here.} linkedTable{This table is linked from another file, which is read here, not changed.} other{Access 97 files are not changed here.}}'**
+  /// **'{reason, select, calculatedColumns{This table has calculated columns, which are not written here.} columnType{This table has a column of a type that is not written here.} oldFormat{Access 97 files are not changed here.} openInAccess{Access has this file open; close it there to change it here.} linkedTable{This table is linked from another file, which is read here, not changed.} other{Access 97 files are not changed here.}}'**
   String tableNotWritable(String reason);
 
   /// Shown over the structure editor of a table whose driver writes rows but not table definitions.

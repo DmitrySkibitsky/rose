@@ -623,7 +623,7 @@
   "truncateSeveralWarning": "Tablolar kalır, tüm satırları silinir. Bu işlem geri alınamaz.",
   "removeSourcesWarning": "Veri kaynakları, bağlantı ayarları ve kayıtlı parolalarıyla birlikte listeden kaldırılır. Veritabanlarının kendisi değişmez.",
   "changePartlyMade": "Tamamlanan: {done} / {total}. Kalan ifadeler burada gösteriliyor.",
-  "tableNotWritable": "{reason, select, calculatedColumns{Bu tabloda burada yazılmayan hesaplanan sütunlar var.} columnType{Bu tabloda burada yazılmayan türde bir sütun var.} oldFormat{Access 97 dosyaları burada değiştirilmez.} encrypted{Şifreli Access dosyaları burada değiştirilmez.} openInAccess{Bu dosya Access'te açık; burada değiştirmek için orada kapatın.} linkedTable{Bu tablo başka bir dosyadan bağlı; burada okunur ama değiştirilmez.} other{Access 97 dosyaları burada değiştirilmez.}}",
+  "tableNotWritable": "{reason, select, calculatedColumns{Bu tabloda burada yazılmayan hesaplanan sütunlar var.} columnType{Bu tabloda burada yazılmayan türde bir sütun var.} oldFormat{Access 97 dosyaları burada değiştirilmez.} openInAccess{Bu dosya Access'te açık; burada değiştirmek için orada kapatın.} linkedTable{Bu tablo başka bir dosyadan bağlı; burada okunur ama değiştirilmez.} other{Access 97 dosyaları burada değiştirilmez.}}",
   "structureNotAltered": "{driver} dosyalarının tablo tanımları burada değiştirilmez: değişiklikler hazırlanıp bir konsolda açılabilir.",
   "treeForms": "Formlar",
   "formFirstRecord": "İlk kayıt",

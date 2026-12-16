@@ -2264,7 +2264,6 @@ class AppLocalizationsPl extends AppLocalizations {
           'Ta tabela ma kolumny obliczeniowe, których tu się nie zapisuje.',
       'columnType': 'Ta tabela ma kolumnę typu, którego tu się nie zapisuje.',
       'oldFormat': 'Pliki Access 97 nie są tu zmieniane.',
-      'encrypted': 'Zaszyfrowane pliki Access nie są tu zmieniane.',
       'openInAccess':
           'Access ma ten plik otwarty; zamknij go tam, aby zmieniać go tutaj.',
       'linkedTable': 'Ta tabela jest połączona z innego pliku, który jest tu czytany, ale nie zmieniany.',

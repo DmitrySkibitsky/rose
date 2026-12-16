@@ -2267,7 +2267,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'calculatedColumns': 'Diese Tabelle hat berechnete Spalten, die hier nicht geschrieben werden.',
       'columnType': 'Diese Tabelle hat eine Spalte eines Typs, der hier nicht geschrieben wird.',
       'oldFormat': 'Access-97-Dateien werden hier nicht geändert.',
-      'encrypted': 'Verschlüsselte Access-Dateien werden hier nicht geändert.',
       'openInAccess': 'Access hat diese Datei geöffnet; schließen Sie sie dort, um sie hier zu ändern.',
       'linkedTable': 'Diese Tabelle ist aus einer anderen Datei verknüpft, die hier gelesen, aber nicht geändert wird.',
       'other': 'Access-97-Dateien werden hier nicht geändert.',

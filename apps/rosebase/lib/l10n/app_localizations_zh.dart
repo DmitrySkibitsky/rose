@@ -2148,7 +2148,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'calculatedColumns': '此表有计算列，此处不写入。',
       'columnType': '此表有一列的类型此处不写入。',
       'oldFormat': '此处不更改 Access 97 文件。',
-      'encrypted': '此处不更改加密的 Access 文件。',
       'openInAccess': 'Access 已打开此文件；请在那里关闭它后再在此处更改。',
       'linkedTable': '此表链接自另一个文件，此处只读取，不更改。',
       'other': '此处不更改 Access 97 文件。',

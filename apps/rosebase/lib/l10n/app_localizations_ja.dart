@@ -2178,7 +2178,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'calculatedColumns': 'このテーブルには集計列があり、ここでは書き込みません。',
       'columnType': 'このテーブルには、ここでは書き込まない型の列があります。',
       'oldFormat': 'Access 97 のファイルはここでは変更しません。',
-      'encrypted': '暗号化された Access ファイルはここでは変更しません。',
       'openInAccess': 'このファイルは Access で開かれています。ここで変更するには、Access で閉じてください。',
       'linkedTable': 'このテーブルは別のファイルからリンクされています。ここでは読み取るだけで変更しません。',
       'other': 'Access 97 のファイルはここでは変更しません。',

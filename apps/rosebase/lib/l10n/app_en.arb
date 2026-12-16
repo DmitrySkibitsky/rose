@@ -2213,7 +2213,7 @@
       }
     }
   },
-  "tableNotWritable": "{reason, select, calculatedColumns{This table has calculated columns, which are not written here.} columnType{This table has a column of a type that is not written here.} oldFormat{Access 97 files are not changed here.} encrypted{Encrypted Access files are not changed here.} openInAccess{Access has this file open; close it there to change it here.} linkedTable{This table is linked from another file, which is read here, not changed.} other{Access 97 files are not changed here.}}",
+  "tableNotWritable": "{reason, select, calculatedColumns{This table has calculated columns, which are not written here.} columnType{This table has a column of a type that is not written here.} oldFormat{Access 97 files are not changed here.} openInAccess{Access has this file open; close it there to change it here.} linkedTable{This table is linked from another file, which is read here, not changed.} other{Access 97 files are not changed here.}}",
   "@tableNotWritable": {
     "description": "Why the rows of a table cannot be changed although its data source can be; reason is TableWriteBlock's name.",
     "placeholders": {

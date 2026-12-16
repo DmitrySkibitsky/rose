@@ -623,7 +623,7 @@
   "truncateSeveralWarning": "表会保留，其所有行将被删除。此操作无法撤销。",
   "removeSourcesWarning": "数据源及其连接设置和保存的密码将从列表中移除。数据库本身不会改变。",
   "changePartlyMade": "已完成 {done}/{total}。此处显示剩余的语句。",
-  "tableNotWritable": "{reason, select, calculatedColumns{此表有计算列，此处不写入。} columnType{此表有一列的类型此处不写入。} oldFormat{此处不更改 Access 97 文件。} encrypted{此处不更改加密的 Access 文件。} openInAccess{Access 已打开此文件；请在那里关闭它后再在此处更改。} linkedTable{此表链接自另一个文件，此处只读取，不更改。} other{此处不更改 Access 97 文件。}}",
+  "tableNotWritable": "{reason, select, calculatedColumns{此表有计算列，此处不写入。} columnType{此表有一列的类型此处不写入。} oldFormat{此处不更改 Access 97 文件。} openInAccess{Access 已打开此文件；请在那里关闭它后再在此处更改。} linkedTable{此表链接自另一个文件，此处只读取，不更改。} other{此处不更改 Access 97 文件。}}",
   "structureNotAltered": "此处不更改 {driver} 文件的表定义：可以准备更改并在控制台中打开。",
   "treeForms": "窗体",
   "formFirstRecord": "第一条记录",

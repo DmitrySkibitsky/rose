@@ -55,3 +55,4 @@ The passwords and rows are those its `CryptCodecProviderTest` uses:
 | `db2007-enc.accdb` | Agile, AES | `Test123` |
 | `db2013-enc.accdb` | Agile, AES (Access 2013) | `1234` |
 | `db-nonstandard.accdb` | Access' non-standard AES | `password` |
+| `db-enc.mdb` | Jet 4 RC4 with the database's key | none |

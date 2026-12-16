@@ -105,9 +105,6 @@ enum TableWriteBlock() {
   /// An Access 97 file, which the writer does not write.
   oldFormat,
 
-  /// A file encrypted with a database key or a password.
-  encrypted,
-
   /// Access has the file open: its lock file is beside it.
   openInAccess,
 

@@ -46,7 +46,8 @@ class JetFile._(
   final _changed = <int, Uint8List>{};
   int? _committedPages;
 
-  /// Whether its pages are encrypted, which the writer refuses.
+  /// Whether its pages are encrypted: read decrypted, written encrypted
+  /// again.
   bool get encrypted => _databaseKey != 0 || _cipher != null;
 
   JetLayout get layout => version.layout;
@@ -193,7 +194,7 @@ class JetFile._(
       _cache.remove(number);
       _cache[number] = Uint8List.fromList(bytes);
       _file.setPositionSync(number * pageSize);
-      _file.writeFromSync(bytes);
+      _file.writeFromSync(stored(number, bytes));
     }
     _file.flushSync();
     _changed.clear();
@@ -207,8 +208,25 @@ class JetFile._(
     _committedPages = null;
   }
 
+  /// Page [number] holding [bytes] as the file keeps it: encrypted as its
+  /// other pages are; page 0 never is.
+  Uint8List stored(int number, Uint8List bytes) {
+    if (number == 0) return bytes;
+    if (_cipher case final cipher?) return cipher.encrypt(bytes, number);
+    if (_databaseKey == 0) return bytes;
+    final key = _databaseKey ^ number;
+    final out = Uint8List.fromList(bytes);
+    rc4([
+      key & 0xFF,
+      (key >> 8) & 0xFF,
+      (key >> 16) & 0xFF,
+      (key >> 24) & 0xFF,
+    ], out);
+    return out;
+  }
+
   void _assertWritable() {
-    if (!writable || encrypted) {
+    if (!writable) {
       throw StateError('The file is not open for writing');
     }
   }

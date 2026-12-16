@@ -2256,7 +2256,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'columnType':
           'Esta tabela tem uma coluna de um tipo que não é gravado aqui.',
       'oldFormat': 'Os ficheiros do Access 97 não são alterados aqui.',
-      'encrypted': 'Os ficheiros do Access encriptados não são alterados aqui.',
       'openInAccess':
           'O Access tem este ficheiro aberto; feche-o lá para o alterar aqui.',
       'linkedTable': 'Esta tabela está ligada a partir de outro ficheiro, que aqui é lido mas não alterado.',
