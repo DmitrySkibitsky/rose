@@ -170,6 +170,10 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   a row in a horizontal scroll view: the actions it has no room for go into its More menu, so each
   `ToolbarAction` gives its menu item (icon, name, shortcut, or a submenu for a control that is a
   menu) (`docs/architecture/004-interface.md#visual-style`).
+- Everything clickable shows the hand: the theme gives Material's buttons, checkboxes and
+  switches `WidgetStateMouseCursor.clickable`, every `InkWell` names `mouseCursor`
+  (`test/app/cursor_rule_test.dart`), and a clickable widget of our own sets the cursor in its
+  `MouseRegion` (`docs/architecture/004-interface.md#visual-style`).
 - Every tree is a `TreeView` (`packages/rose_ui/lib/src/tree_view.dart`): rows built flat with their
   level; the view gives sticky open nodes, the search field and the keyboard
   (`docs/architecture/004-interface.md#visual-style`).

@@ -3,6 +3,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 void main() {
+  test('buttons, checkboxes and switches show the hand while enabled', () {
+    final theme = appTheme(ColorTheme.everforestLight);
+    // The theme holds a state-dependent cursor; it resolves in two steps.
+    MouseCursor? of(WidgetStateProperty<MouseCursor?>? cursor, bool enabled) {
+      final states = enabled ? <WidgetState>{} : {WidgetState.disabled};
+      return WidgetStateProperty.resolveAs(cursor?.resolve(states), states);
+    }
+
+    for (final cursor in [
+      theme.textButtonTheme.style?.mouseCursor,
+      theme.filledButtonTheme.style?.mouseCursor,
+      theme.outlinedButtonTheme.style?.mouseCursor,
+      theme.iconButtonTheme.style?.mouseCursor,
+      theme.segmentedButtonTheme.style?.mouseCursor,
+      theme.checkboxTheme.mouseCursor,
+      theme.switchTheme.mouseCursor,
+    ]) {
+      expect(of(cursor, true), SystemMouseCursors.click);
+      expect(of(cursor, false), SystemMouseCursors.basic);
+    }
+  });
+
   test("a theme takes its scheme's brightness and colours", () {
     for (final t in ColorTheme.values) {
       final theme = appTheme(t);

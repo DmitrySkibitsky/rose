@@ -327,6 +327,7 @@ class _CellEditorState() extends State<CellEditor> {
               Tooltip(
                 message: context.l10n.pickerToggleTooltip,
                 child: InkWell(
+                  mouseCursor: WidgetStateMouseCursor.clickable,
                   canRequestFocus: false,
                   onTap: () =>
                       _picker.isShowing ? _hidePicker() : _picker.show(),

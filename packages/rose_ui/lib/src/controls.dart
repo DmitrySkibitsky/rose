@@ -96,6 +96,7 @@ class _SelectBoxState<T>() extends State<SelectBox<T>> {
         // A Builder: the list opens under the frame.
         child: Builder(
           builder: (context) => InkWell(
+            mouseCursor: WidgetStateMouseCursor.clickable,
             focusNode: _focus,
             borderRadius: radius,
             onTap: enabled ? () => _show(context) : null,
@@ -313,6 +314,7 @@ class const NavItem({
       color: selected ? Shades.of(context).selection : Colors.transparent,
       shape: shape,
       child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         customBorder: shape,
         onTap: onTap,
         child: Padding(

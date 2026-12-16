@@ -1001,6 +1001,7 @@ class _NodeRowState() extends State<_NodeRow> {
       selected: selected,
       expanded: expanded,
       child: MouseRegion(
+        cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         // Opaque: the whole line takes a click, not only its icon and text.

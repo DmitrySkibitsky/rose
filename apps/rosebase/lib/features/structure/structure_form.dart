@@ -545,6 +545,7 @@ class const _Check({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
+    mouseCursor: WidgetStateMouseCursor.clickable,
     borderRadius: BorderRadius.circular(Corners.item),
     onTap: enabled ? () => onChanged(!value) : null,
     child: Padding(

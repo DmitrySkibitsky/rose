@@ -1459,6 +1459,7 @@ class const _TabTile({
                     )
                   : null,
               child: InkWell(
+                mouseCursor: WidgetStateMouseCursor.clickable,
                 customBorder: shape,
                 onTap: () {
                   ref.read(floatingPaneProvider.notifier).close();

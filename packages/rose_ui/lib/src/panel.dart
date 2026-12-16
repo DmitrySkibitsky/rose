@@ -133,6 +133,7 @@ class const PanelTab({
         color: selected ? colors.chosenItem : Colors.transparent,
         borderRadius: BorderRadius.circular(Corners.item),
         child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           borderRadius: BorderRadius.circular(Corners.item),
           onTap: onTap,
           child: Padding(

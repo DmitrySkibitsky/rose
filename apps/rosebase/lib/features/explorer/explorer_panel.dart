@@ -1452,6 +1452,7 @@ class const _SchemaCount({
         .databases => l.chooseDatabasesTooltip,
       },
       child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         borderRadius: BorderRadius.circular(4),
         onTap: () => showSchemaPicker(
           context,
