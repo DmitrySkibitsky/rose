@@ -1435,16 +1435,15 @@ class const _TabTile({
                 : const EdgeInsets.only(right: 2),
             child: _TabFlash(
               tabId: tab.id,
-              color: switch ((active, mark)) {
-                // The colour of the content it joins: the settings stand on
-                // the side panels' colour, every other tab on the content's.
-                (true, _) => switch (tab) {
-                  SettingsTab() => shades.panel,
-                  ConnectionTab() => shades.background,
-                },
-                (false, final mark?) => sourceWash(context, mark),
-                (false, null) => Colors.transparent,
-              },
+              // The colour of the content it joins: the settings stand on
+              // the side panels' colour, every other tab on the content's. A
+              // data source's colour marks only the tab's icon.
+              color: active
+                  ? switch (tab) {
+                      SettingsTab() => shades.panel,
+                      ConnectionTab() => shades.background,
+                    }
+                  : Colors.transparent,
               shape: shape,
               outline: active
                   ? (
