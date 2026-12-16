@@ -9,7 +9,10 @@ The interface's colours are roles of `Shades`, a theme extension
 (chrome), what the pointer is over, the line, three steps of text, the accent and its soft
 background, the warning and its soft background, links, SQL words, the selection and every other
 row of the grid. The default schemes, Everforest Light and Everforest Dark, give each role
-exactly; the accent marks what is chosen, ticked or focused and the main action (a
+exactly. Every role a Material widget may ask for (`ColorScheme`'s secondary and tertiary
+included) is set from the palette, never left to Material to derive from the seed, which would
+bring colours the scheme has not got. The letters a search matched are bold on a wash of the accent
+(`highlightMatches`), stronger than a chosen row's fill; the accent marks what is chosen, ticked or focused and the main action (a
 filled button), not icons, links or text buttons, which take the text's colours, so that a
 scheme's accent stays as rare as in the editor it comes from; the other schemes' are derived from their palettes.
 
