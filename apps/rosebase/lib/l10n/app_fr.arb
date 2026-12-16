@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Augmente le contraste du texte, des lignes et des couleurs de syntaxe dans les deux jeux de couleurs.",
   "settingHighContrastKeywords": "contraste, accessibilité, a11y, lisibilité, couleur",
   "settingInterfaceFontTitle": "Police de l’interface",
-  "settingInterfaceFontDescription": "Panneaux, onglets, menus et boîtes de dialogue. Par défaut du système est la police d’interface du bureau.",
+  "settingInterfaceFontDescription": "Panneaux, onglets, menus et boîtes de dialogue. Par défaut Inter, fourni avec l'application.",
   "settingFontKeywords": "police, fonte, famille, caractères, texte",
   "settingInterfaceFontSizeTitle": "Taille de police de l’interface",
   "settingInterfaceFontSizeDescription": "Panneaux, onglets, menus et boîtes de dialogue, de {min} à {max} ; les tables et l’éditeur SQL ont la leur.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "En haut",
   "tabPlacementRight": "À droite",
   "settingGridFontTitle": "Police",
-  "settingGridFontDescription": "Texte de la grille de données. Par défaut du système est la police d’interface du bureau.",
+  "settingGridFontDescription": "Texte de la grille de données. Par défaut JetBrains Mono, fourni avec l'application.",
   "settingGridFontKeywords": "grille, table, tableau, données",
   "settingGridFontSizeTitle": "Taille de police",
   "settingGridFontSizeDescription": "Texte de la grille de données, de {min} à {max} ; l’éditeur SQL utilise un point de plus.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "limite, récupérer, pagination, pages, résultats",
   "pageSizeAll": "Tout",
   "settingEditorFontTitle": "Police",
-  "settingEditorFontDescription": "L’éditeur SQL et le SQL ailleurs : filtres, DDL, valeurs. Par défaut du système est la police à chasse fixe du bureau.",
+  "settingEditorFontDescription": "L'éditeur SQL et le SQL ailleurs : filtres, DDL, valeurs. Par défaut JetBrains Mono, fourni avec l'application.",
   "settingEditorFontKeywords": "console, code, chasse fixe, monospace, éditeur",
   "settingsNoMatch": "Aucun paramètre ne correspond à « {query} »",
   "settingsSearchHint": "Rechercher dans les paramètres",
@@ -667,5 +667,7 @@
   "passwordOpen": "Ouvrir",
   "cellMenuAttachFile": "Joindre un fichier…",
   "cellMenuSaveAttachments": "Enregistrer les pièces jointes…",
-  "attachmentsSaved": "{count, plural, =1{1 fichier enregistré dans {folder}} other{{count} fichiers enregistrés dans {folder}}}"
+  "attachmentsSaved": "{count, plural, =1{1 fichier enregistré dans {folder}} other{{count} fichiers enregistrés dans {folder}}}",
+  "fontBuiltIn": "intégrée",
+  "fontDesktop": "police du bureau"
 }

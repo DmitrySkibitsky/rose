@@ -89,7 +89,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Panneaux, onglets, menus et boîtes de dialogue. Par défaut du système est la police d’interface du bureau.';
+      'Panneaux, onglets, menus et boîtes de dialogue. Par défaut Inter, fourni avec l\'application.';
 
   @override
   String get settingFontKeywords => 'police, fonte, famille, caractères, texte';
@@ -148,7 +148,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Texte de la grille de données. Par défaut du système est la police d’interface du bureau.';
+      'Texte de la grille de données. Par défaut JetBrains Mono, fourni avec l\'application.';
 
   @override
   String get settingGridFontKeywords => 'grille, table, tableau, données';
@@ -191,7 +191,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'L’éditeur SQL et le SQL ailleurs : filtres, DDL, valeurs. Par défaut du système est la police à chasse fixe du bureau.';
+      'L\'éditeur SQL et le SQL ailleurs : filtres, DDL, valeurs. Par défaut JetBrains Mono, fourni avec l\'application.';
 
   @override
   String get settingEditorFontKeywords =>
@@ -2463,4 +2463,10 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'intégrée';
+
+  @override
+  String get fontDesktop => 'police du bureau';
 }

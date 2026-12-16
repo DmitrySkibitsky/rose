@@ -89,7 +89,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Paneller, sekmeler, menüler ve iletişim kutuları. Sistem varsayılanı masaüstünün arayüz yazı tipidir.';
+      'Paneller, sekmeler, menüler ve iletişim kutuları. Varsayılan, uygulamayla gelen Inter.';
 
   @override
   String get settingFontKeywords => 'yazı tipi, font, aile, metin, karakter';
@@ -147,7 +147,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Veri ızgarasındaki metin. Sistem varsayılanı masaüstünün arayüz yazı tipidir.';
+      'Veri tablosundaki metin. Varsayılan, uygulamayla gelen JetBrains Mono.';
 
   @override
   String get settingGridFontKeywords => 'ızgara, tablo, veri';
@@ -190,7 +190,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'SQL düzenleyici ve başka yerlerdeki SQL: filtreler, DDL, değerler. Sistem varsayılanı masaüstünün eş aralıklı yazı tipidir.';
+      'SQL düzenleyici ve başka yerlerdeki SQL: filtreler, DDL, değerler. Varsayılan, uygulamayla gelen JetBrains Mono.';
 
   @override
   String get settingEditorFontKeywords =>
@@ -2442,4 +2442,10 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'yerleşik';
+
+  @override
+  String get fontDesktop => 'masaüstü yazı tipi';
 }

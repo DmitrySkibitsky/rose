@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:rose_shell/rose_shell.dart';
+import 'package:rose_ui/rose_ui.dart';
 
 import 'app/editor_bench_page.dart';
 import 'app/grid_lab_page.dart';
@@ -19,6 +20,7 @@ import 'storage/app_database.dart';
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_jackcessLicense);
+  registerBundledFontLicenses();
   final dataDir = await getApplicationSupportDirectory();
   await dataDir.create(recursive: true);
   final appDatabase = AppDatabase.open(p.join(dataDir.path, 'rosebase.sqlite'));

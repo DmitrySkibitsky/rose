@@ -39,13 +39,14 @@ class const SystemFonts({final String? interface, final String? monospace}) {
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
-  /// The families the settings pick, with these where a setting is the
-  /// system default (null): the interface font for the interface and the
-  /// grid, the monospace font for code.
+  /// The families the settings pick, the bundled ones where a setting is
+  /// the default (null): Inter for the interface, JetBrains Mono for the
+  /// grid's data and for code. The desktop's are chosen by name, as any
+  /// other installed family.
   AppFonts resolve({String? interface, String? grid, String? code}) => AppFonts(
-    interface: interface ?? this.interface,
-    grid: grid ?? this.interface,
-    code: code ?? monospace ?? AppFonts.monospace,
+    interface: interface ?? AppFonts.inter,
+    grid: grid ?? AppFonts.jetBrainsMono,
+    code: code ?? AppFonts.jetBrainsMono,
   );
 }
 

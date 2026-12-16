@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Her iki renk şemasında metnin, çizgilerin ve sözdizimi renklerinin kontrastını artırır.",
   "settingHighContrastKeywords": "kontrast, erişilebilirlik, okunabilirlik, renk, görme",
   "settingInterfaceFontTitle": "Arayüz yazı tipi",
-  "settingInterfaceFontDescription": "Paneller, sekmeler, menüler ve iletişim kutuları. Sistem varsayılanı masaüstünün arayüz yazı tipidir.",
+  "settingInterfaceFontDescription": "Paneller, sekmeler, menüler ve iletişim kutuları. Varsayılan, uygulamayla gelen Inter.",
   "settingFontKeywords": "yazı tipi, font, aile, metin, karakter",
   "settingInterfaceFontSizeTitle": "Arayüz yazı boyutu",
   "settingInterfaceFontSizeDescription": "Paneller, sekmeler, menüler ve iletişim kutuları, {min} ile {max} arası; tabloların ve SQL düzenleyicinin kendi ayarı var.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "Üstte",
   "tabPlacementRight": "Sağda",
   "settingGridFontTitle": "Yazı tipi",
-  "settingGridFontDescription": "Veri ızgarasındaki metin. Sistem varsayılanı masaüstünün arayüz yazı tipidir.",
+  "settingGridFontDescription": "Veri tablosundaki metin. Varsayılan, uygulamayla gelen JetBrains Mono.",
   "settingGridFontKeywords": "ızgara, tablo, veri",
   "settingGridFontSizeTitle": "Yazı boyutu",
   "settingGridFontSizeDescription": "Veri ızgarasındaki metin, {min} ile {max} arası; SQL düzenleyici bir punto büyüğünü kullanır.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "sınır, limit, getirme, sayfalama, sonuçlar",
   "pageSizeAll": "Tümü",
   "settingEditorFontTitle": "Yazı tipi",
-  "settingEditorFontDescription": "SQL düzenleyici ve başka yerlerdeki SQL: filtreler, DDL, değerler. Sistem varsayılanı masaüstünün eş aralıklı yazı tipidir.",
+  "settingEditorFontDescription": "SQL düzenleyici ve başka yerlerdeki SQL: filtreler, DDL, değerler. Varsayılan, uygulamayla gelen JetBrains Mono.",
   "settingEditorFontKeywords": "konsol, kod, eş aralıklı, sabit genişlikli",
   "settingsNoMatch": "\"{query}\" ile eşleşen ayar yok",
   "settingsSearchHint": "Ayarlarda ara",
@@ -667,5 +667,7 @@
   "passwordOpen": "Aç",
   "cellMenuAttachFile": "Dosya ekle…",
   "cellMenuSaveAttachments": "Ekleri kaydet…",
-  "attachmentsSaved": "{count, plural, other{{count} dosya {folder} klasörüne kaydedildi}}"
+  "attachmentsSaved": "{count, plural, other{{count} dosya {folder} klasörüne kaydedildi}}",
+  "fontBuiltIn": "yerleşik",
+  "fontDesktop": "masaüstü yazı tipi"
 }

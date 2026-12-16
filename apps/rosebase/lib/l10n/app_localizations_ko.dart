@@ -84,7 +84,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      '패널, 탭, 메뉴, 대화 상자. 시스템 기본값은 데스크톱의 인터페이스 글꼴입니다.';
+      '패널, 탭, 메뉴, 대화상자. 기본값은 앱에 포함된 Inter입니다.';
 
   @override
   String get settingFontKeywords => '글꼴, 폰트, 서체, 텍스트';
@@ -139,7 +139,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      '데이터 그리드의 텍스트. 시스템 기본값은 데스크톱의 인터페이스 글꼴입니다.';
+      '데이터 그리드의 텍스트. 기본값은 앱에 포함된 JetBrains Mono입니다.';
 
   @override
   String get settingGridFontKeywords => '그리드, 테이블, 표';
@@ -180,7 +180,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'SQL 편집기 및 다른 곳의 SQL(필터, DDL, 값). 시스템 기본값은 데스크톱의 고정폭 글꼴입니다.';
+      'SQL 편집기와 다른 곳의 SQL: 필터, DDL, 값. 기본값은 앱에 포함된 JetBrains Mono입니다.';
 
   @override
   String get settingEditorFontKeywords => '콘솔, 코드, 고정폭, 모노스페이스';
@@ -2363,4 +2363,10 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => '내장';
+
+  @override
+  String get fontDesktop => '데스크톱 글꼴';
 }

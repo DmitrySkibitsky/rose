@@ -89,7 +89,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Panele, karty, menu i okna dialogowe. „Domyślne systemowe” to czcionka interfejsu pulpitu.';
+      'Panele, karty, menu i okna dialogowe. Domyślnie Inter, dołączony do aplikacji.';
 
   @override
   String get settingFontKeywords => 'czcionka, krój, font, tekst';
@@ -147,7 +147,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Tekst w siatce danych. „Domyślne systemowe” to czcionka interfejsu pulpitu.';
+      'Tekst w siatce danych. Domyślnie JetBrains Mono, dołączony do aplikacji.';
 
   @override
   String get settingGridFontKeywords => 'siatka, tabela, dane';
@@ -189,7 +189,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'Edytor SQL i SQL w innych miejscach: filtry, DDL, wartości. „Domyślne systemowe” to czcionka o stałej szerokości pulpitu.';
+      'Edytor SQL i SQL w innych miejscach: filtry, DDL, wartości. Domyślnie JetBrains Mono, dołączony do aplikacji.';
 
   @override
   String get settingEditorFontKeywords =>
@@ -2464,4 +2464,10 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'wbudowana';
+
+  @override
+  String get fontDesktop => 'czcionka pulpitu';
 }

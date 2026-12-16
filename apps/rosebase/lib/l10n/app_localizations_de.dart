@@ -89,7 +89,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Bereiche, Tabs, Menüs und Dialoge. Systemstandard ist die Oberflächenschrift des Desktops.';
+      'Seitenleisten, Tabs, Menüs und Dialoge. Standard ist Inter, das mit der App kommt.';
 
   @override
   String get settingFontKeywords => 'Schrift, Schriftart, Schriftfamilie, Text';
@@ -148,7 +148,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Text im Datenraster. Systemstandard ist die Oberflächenschrift des Desktops.';
+      'Text im Datenraster. Standard ist JetBrains Mono, das mit der App kommt.';
 
   @override
   String get settingGridFontKeywords => 'Raster, Datenraster, Tabelle, Gitter';
@@ -191,7 +191,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'Der SQL-Editor und SQL an anderen Stellen: Filter, DDL, Werte. Systemstandard ist die Monospace-Schrift des Desktops.';
+      'Der SQL-Editor und SQL an anderen Stellen: Filter, DDL, Werte. Standard ist JetBrains Mono, das mit der App kommt.';
 
   @override
   String get settingEditorFontKeywords =>
@@ -2463,4 +2463,10 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'mitgeliefert';
+
+  @override
+  String get fontDesktop => 'Desktop-Schrift';
 }

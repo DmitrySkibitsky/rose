@@ -35,6 +35,31 @@ final class const Palette({
   /// NULL, TRUE, FALSE.
   required final Color constant,
   required final Color operator,
+
+  // The finer steps a scheme designed for the apps gives
+  // ([Shades]); the others' are derived.
+
+  /// The window's own bars: title, tabs, status.
+  final Color? chrome,
+
+  /// Behind a row or button the pointer is over.
+  final Color? hover,
+
+  /// Labels and values that are not the main text.
+  final Color? secondary,
+  final Color? onAccent,
+
+  /// Behind a notice that went well, a chosen item's mark.
+  final Color? accentSoft,
+
+  /// Behind pending changes and warnings.
+  final Color? warningSoft,
+
+  /// Foreign keys and links.
+  final Color? link,
+
+  /// Every other row of the grid.
+  final Color? alternateRow,
 }) {
   /// What needs attention without having failed; the theme's own or an
   /// amber that reads on its background.
@@ -82,6 +107,14 @@ final class const Palette({
       type: text(type, 7),
       constant: text(constant, 7),
       operator: text(operator, 7),
+      chrome: chrome,
+      hover: hover,
+      secondary: secondary == null ? null : text(secondary!, 7),
+      onAccent: onAccent,
+      accentSoft: accentSoft,
+      warningSoft: warningSoft,
+      link: link == null ? null : text(link!, 7),
+      alternateRow: alternateRow,
     );
   }
 
@@ -337,23 +370,34 @@ enum ColorTheme(
   everforestLight(
     'Everforest Light',
     .light,
+    // Everforest's colours deepened until text reads at 4.5:1 or better,
+    // as the apps' design has them.
     Palette(
       background: Color(0xFFFDF6E3),
-      panel: Color(0xFFF4F0D9),
-      foreground: Color(0xFF5C6A72),
-      muted: Color(0xFF829181),
-      border: Color(0xFFE6E2CC),
-      accent: Color(0xFF8DA101),
-      selection: Color(0xFFE6E9C4),
-      error: Color(0xFFF85552),
-      keyword: Color(0xFFF85552),
-      string: Color(0xFF35A77C),
-      number: Color(0xFFDF69BA),
-      comment: Color(0xFF939F91),
-      function: Color(0xFF8DA101),
-      type: Color(0xFFDFA000),
-      constant: Color(0xFFDF69BA),
-      operator: Color(0xFFF57D26),
+      panel: Color(0xFFF5EFD8),
+      chrome: Color(0xFFECE6CC),
+      hover: Color(0xFFE2DBBF),
+      foreground: Color(0xFF3F4A4F),
+      secondary: Color(0xFF56635D),
+      muted: Color(0xFF68736C),
+      border: Color(0xFFDCD4B8),
+      accent: Color(0xFF5F7300),
+      onAccent: Color(0xFFFFFBEA),
+      accentSoft: Color(0xFFE4E8C0),
+      selection: Color(0xFFE1E5BD),
+      error: Color(0xFFC4453F),
+      warning: Color(0xFFB07800),
+      warningSoft: Color(0xFFF7E8B8),
+      link: Color(0xFF2C76A0),
+      alternateRow: Color(0xFFF8F2DD),
+      keyword: Color(0xFF8E4F99),
+      string: Color(0xFF5F7300),
+      number: Color(0xFF2C76A0),
+      comment: Color(0xFF68736C),
+      function: Color(0xFF2C76A0),
+      type: Color(0xFFB07800),
+      constant: Color(0xFF8E4F99),
+      operator: Color(0xFF56635D),
     ),
   ),
   quietLight(
@@ -579,20 +623,30 @@ enum ColorTheme(
   rosePine(
     'Rosé Pine',
     .dark,
+    // As the apps' design has it.
     Palette(
       background: Color(0xFF191724),
       panel: Color(0xFF1F1D2E),
+      chrome: Color(0xFF24213A),
+      hover: Color(0xFF2F2B45),
       foreground: Color(0xFFE0DEF4),
-      muted: Color(0xFF908CAA),
-      border: Color(0xFF403D52),
-      accent: Color(0xFFC4A7E7),
-      selection: Color(0xFF403D52),
+      secondary: Color(0xFFB4B0CF),
+      muted: Color(0xFF8F8BAD),
+      border: Color(0xFF302C47),
+      accent: Color(0xFF9CCFD8),
+      onAccent: Color(0xFF191724),
+      accentSoft: Color(0x219CCFD8),
+      selection: Color(0x29C4A7E7),
       error: Color(0xFFEB6F92),
-      keyword: Color(0xFF31748F),
+      warning: Color(0xFFF6C177),
+      warningSoft: Color(0x26F6C177),
+      link: Color(0xFF9CCFD8),
+      alternateRow: Color(0xFF1C1A2A),
+      keyword: Color(0xFFC4A7E7),
       string: Color(0xFFF6C177),
-      number: Color(0xFFF6C177),
+      number: Color(0xFFEBBCBA),
       comment: Color(0xFF6E6A86),
-      function: Color(0xFFEBBCBA),
+      function: Color(0xFF9CCFD8),
       type: Color(0xFF9CCFD8),
       constant: Color(0xFFEBBCBA),
       operator: Color(0xFF908CAA),

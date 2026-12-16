@@ -5,17 +5,19 @@ import 'package:rose_ui/rose_ui.dart';
 
 import '../../l10n/l10n.dart';
 
-/// A font family: the system's or an installed one, each shown in its own
-/// font, picked from a [SelectBox].
+/// A font family: the bundled one, the desktop's or another installed one,
+/// each shown in its own font, picked from a [SelectBox].
 class const FontChoice({
   super.key,
 
-  /// The chosen family; null is the system's.
+  /// The chosen family; null is [builtIn].
   required final String? value,
 
-  /// The family the system's stands for; null where the desktop names
-  /// none and Flutter's default applies.
-  required final String? system,
+  /// The bundled family the default stands for.
+  required final String builtIn,
+
+  /// The desktop's family for this use; null where it names none.
+  required final String? desktop,
   required final ValueChanged<String?> onChanged,
 }) extends ConsumerWidget {
   @override
@@ -34,22 +36,31 @@ class const FontChoice({
       choices: [
         Choice(
           null,
-          l.systemDefault,
-          detail: system,
-          labelStyle: TextStyle(fontFamily: system),
-          alsoMatches: englishStrings.systemDefault,
+          AppFonts.displayName(builtIn),
+          detail: l.fontBuiltIn,
+          labelStyle: TextStyle(fontFamily: builtIn),
+          alsoMatches: englishStrings.fontBuiltIn,
         ),
+        if (desktop case final family?)
+          Choice(
+            family,
+            family,
+            detail: l.fontDesktop,
+            labelStyle: TextStyle(fontFamily: family),
+            alsoMatches: englishStrings.fontDesktop,
+          ),
         // A family that is not (or not yet) listed still shows as chosen.
         if (value case final chosen?
-            when !installed.any((f) => f.name == chosen))
+            when chosen != desktop && !installed.any((f) => f.name == chosen))
           Choice(chosen, chosen, labelStyle: TextStyle(fontFamily: chosen)),
         for (final f in installed)
-          Choice(
-            f.name,
-            f.name,
-            labelStyle: TextStyle(fontFamily: f.name),
-            detail: f.monospace ? l.monospaceTag : null,
-          ),
+          if (f.name != desktop)
+            Choice(
+              f.name,
+              f.name,
+              labelStyle: TextStyle(fontFamily: f.name),
+              detail: f.monospace ? l.monospaceTag : null,
+            ),
       ],
       onChanged: onChanged,
     );

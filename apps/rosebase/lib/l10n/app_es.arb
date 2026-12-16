@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Aumenta el contraste del texto, las líneas y los colores de sintaxis en cualquier esquema de colores.",
   "settingHighContrastKeywords": "contraste, accesibilidad, a11y, legibilidad, color",
   "settingInterfaceFontTitle": "Fuente de la interfaz",
-  "settingInterfaceFontDescription": "Paneles, pestañas, menús y diálogos. Predeterminado del sistema es la fuente de interfaz del escritorio.",
+  "settingInterfaceFontDescription": "Paneles, pestañas, menús y diálogos. Por defecto Inter, que viene con la aplicación.",
   "settingFontKeywords": "fuente, tipografía, tipo de letra, familia, texto",
   "settingInterfaceFontSizeTitle": "Tamaño de fuente de la interfaz",
   "settingInterfaceFontSizeDescription": "Paneles, pestañas, menús y diálogos, de {min} a {max}; las tablas y el editor SQL tienen el suyo.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "Arriba",
   "tabPlacementRight": "Derecha",
   "settingGridFontTitle": "Fuente",
-  "settingGridFontDescription": "Texto de la cuadrícula de datos. Predeterminado del sistema es la fuente de interfaz del escritorio.",
+  "settingGridFontDescription": "Texto de la cuadrícula de datos. Por defecto JetBrains Mono, que viene con la aplicación.",
   "settingGridFontKeywords": "cuadrícula, tabla, rejilla, datos",
   "settingGridFontSizeTitle": "Tamaño de fuente",
   "settingGridFontSizeDescription": "Texto de la cuadrícula de datos, de {min} a {max}; el editor SQL usa un punto más.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "límite, obtener, paginación, páginas, resultados",
   "pageSizeAll": "Todas",
   "settingEditorFontTitle": "Fuente",
-  "settingEditorFontDescription": "El editor SQL y el SQL en otros lugares: filtros, DDL, valores. Predeterminado del sistema es la fuente monoespaciada del escritorio.",
+  "settingEditorFontDescription": "El editor SQL y el SQL en otros lugares: filtros, DDL, valores. Por defecto JetBrains Mono, que viene con la aplicación.",
   "settingEditorFontKeywords": "consola, código, monoespaciada, ancho fijo, editor",
   "settingsNoMatch": "Ningún ajuste coincide con «{query}»",
   "settingsSearchHint": "Buscar ajustes",
@@ -667,5 +667,7 @@
   "passwordOpen": "Abrir",
   "cellMenuAttachFile": "Adjuntar un archivo…",
   "cellMenuSaveAttachments": "Guardar los adjuntos…",
-  "attachmentsSaved": "{count, plural, =1{1 archivo guardado en {folder}} other{{count} archivos guardados en {folder}}}"
+  "attachmentsSaved": "{count, plural, =1{1 archivo guardado en {folder}} other{{count} archivos guardados en {folder}}}",
+  "fontBuiltIn": "integrada",
+  "fontDesktop": "fuente del escritorio"
 }

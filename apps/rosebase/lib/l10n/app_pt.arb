@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Aumenta o contraste de textos, linhas e cores de sintaxe em qualquer esquema de cores.",
   "settingHighContrastKeywords": "contraste, acessibilidade, legibilidade, cor, baixa visão",
   "settingInterfaceFontTitle": "Fonte da interface",
-  "settingInterfaceFontDescription": "Painéis, abas, menus e diálogos. Padrão do sistema é a fonte da interface do desktop.",
+  "settingInterfaceFontDescription": "Painéis, separadores, menus e caixas de diálogo. Por omissão Inter, incluído na aplicação.",
   "settingFontKeywords": "fonte, tipo de letra, família, texto",
   "settingInterfaceFontSizeTitle": "Tamanho da fonte da interface",
   "settingInterfaceFontSizeDescription": "Painéis, abas, menus e diálogos, de {min} a {max}; as tabelas e o editor SQL têm o seu próprio.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "Em cima",
   "tabPlacementRight": "À direita",
   "settingGridFontTitle": "Fonte",
-  "settingGridFontDescription": "Texto na grade de dados. Padrão do sistema é a fonte da interface do desktop.",
+  "settingGridFontDescription": "Texto da grelha de dados. Por omissão JetBrains Mono, incluído na aplicação.",
   "settingGridFontKeywords": "grade, tabela, dados",
   "settingGridFontSizeTitle": "Tamanho da fonte",
   "settingGridFontSizeDescription": "Texto na grade de dados, de {min} a {max}; o editor SQL usa um ponto a mais.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "limite, buscar, paginação, páginas, resultados",
   "pageSizeAll": "Todas",
   "settingEditorFontTitle": "Fonte",
-  "settingEditorFontDescription": "O editor SQL e o SQL em outros lugares: filtros, DDL, valores. Padrão do sistema é a fonte monoespaçada do desktop.",
+  "settingEditorFontDescription": "O editor SQL e o SQL noutros sítios: filtros, DDL, valores. Por omissão JetBrains Mono, incluído na aplicação.",
   "settingEditorFontKeywords": "console, código, monoespaçada",
   "settingsNoMatch": "Nenhuma configuração corresponde a \"{query}\"",
   "settingsSearchHint": "Pesquisar configurações",
@@ -667,5 +667,7 @@
   "passwordOpen": "Abrir",
   "cellMenuAttachFile": "Anexar um ficheiro…",
   "cellMenuSaveAttachments": "Guardar os anexos…",
-  "attachmentsSaved": "{count, plural, =1{1 ficheiro guardado em {folder}} other{{count} ficheiros guardados em {folder}}}"
+  "attachmentsSaved": "{count, plural, =1{1 ficheiro guardado em {folder}} other{{count} ficheiros guardados em {folder}}}",
+  "fontBuiltIn": "incluído",
+  "fontDesktop": "tipo de letra do ambiente de trabalho"
 }

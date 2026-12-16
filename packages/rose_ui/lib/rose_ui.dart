@@ -5,6 +5,7 @@ library;
 export 'l10n/ui_localizations.dart';
 export 'src/alert.dart';
 export 'src/app_theme.dart';
+export 'src/bundled_fonts.dart';
 export 'src/choice_menu.dart';
 export 'src/color_themes.dart';
 export 'src/confirm_dialog.dart';

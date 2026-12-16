@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "どちらの配色でも、テキスト、線、構文の色のコントラストを高めます。",
   "settingHighContrastKeywords": "コントラスト, アクセシビリティ, 見やすさ, 読みやすさ, 色",
   "settingInterfaceFontTitle": "インターフェースのフォント",
-  "settingInterfaceFontDescription": "パネル、タブ、メニュー、ダイアログ。「システムのデフォルト」はデスクトップのインターフェースフォントです。",
+  "settingInterfaceFontDescription": "パネル、タブ、メニュー、ダイアログ。既定はアプリに同梱の Inter です。",
   "settingFontKeywords": "フォント, 書体, 文字, テキスト",
   "settingInterfaceFontSizeTitle": "インターフェースのフォントサイズ",
   "settingInterfaceFontSizeDescription": "パネル、タブ、メニュー、ダイアログ（{min}〜{max}）。テーブルと SQL エディターには個別の設定があります。",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "上",
   "tabPlacementRight": "右",
   "settingGridFontTitle": "フォント",
-  "settingGridFontDescription": "データグリッドのテキスト。「システムのデフォルト」はデスクトップのインターフェースフォントです。",
+  "settingGridFontDescription": "データグリッドのテキスト。既定はアプリに同梱の JetBrains Mono です。",
   "settingGridFontKeywords": "グリッド, テーブル, 表",
   "settingGridFontSizeTitle": "フォントサイズ",
   "settingGridFontSizeDescription": "データグリッドのテキスト（{min}〜{max}）。SQL エディターは 1 ポイント大きくなります。",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "制限, 取得, ページ, ページング, 結果",
   "pageSizeAll": "すべて",
   "settingEditorFontTitle": "フォント",
-  "settingEditorFontDescription": "SQL エディターとその他の SQL（フィルター、DDL、値）。「システムのデフォルト」はデスクトップの等幅フォントです。",
+  "settingEditorFontDescription": "SQL エディターとその他の場所の SQL（フィルター、DDL、値）。既定はアプリに同梱の JetBrains Mono です。",
   "settingEditorFontKeywords": "コンソール, コード, 等幅",
   "settingsNoMatch": "「{query}」に一致する設定はありません",
   "settingsSearchHint": "設定を検索",
@@ -667,5 +667,7 @@
   "passwordOpen": "開く",
   "cellMenuAttachFile": "ファイルを添付…",
   "cellMenuSaveAttachments": "添付ファイルを保存…",
-  "attachmentsSaved": "{count, plural, other{{count} 個のファイルを {folder} に保存しました}}"
+  "attachmentsSaved": "{count, plural, other{{count} 個のファイルを {folder} に保存しました}}",
+  "fontBuiltIn": "同梱",
+  "fontDesktop": "デスクトップのフォント"
 }

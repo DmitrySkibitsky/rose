@@ -88,7 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Panels, tabs, menus and dialogs. System default is the desktop\'s interface font.';
+      'Panels, tabs, menus and dialogs. By default Inter, which comes with the app.';
 
   @override
   String get settingFontKeywords => 'typeface, family, text';
@@ -147,7 +147,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Text in the data grid. System default is the desktop\'s interface font.';
+      'Text in the data grid. By default JetBrains Mono, which comes with the app.';
 
   @override
   String get settingGridFontKeywords => 'grid, table';
@@ -189,7 +189,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'The SQL editor and SQL elsewhere: filters, DDL, values. System default is the desktop\'s monospace font.';
+      'The SQL editor and SQL elsewhere: filters, DDL, values. By default JetBrains Mono, which comes with the app.';
 
   @override
   String get settingEditorFontKeywords => 'console, code, monospace';
@@ -2443,4 +2443,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'built-in';
+
+  @override
+  String get fontDesktop => 'desktop font';
 }

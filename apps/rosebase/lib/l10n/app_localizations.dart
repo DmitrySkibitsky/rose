@@ -261,7 +261,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingInterfaceFontDescription.
   ///
   /// In en, this message translates to:
-  /// **'Panels, tabs, menus and dialogs. System default is the desktop\'s interface font.'**
+  /// **'Panels, tabs, menus and dialogs. By default Inter, which comes with the app.'**
   String get settingInterfaceFontDescription;
 
   /// Comma-separated search words of every font setting, see settingLanguageKeywords.
@@ -355,7 +355,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingGridFontDescription.
   ///
   /// In en, this message translates to:
-  /// **'Text in the data grid. System default is the desktop\'s interface font.'**
+  /// **'Text in the data grid. By default JetBrains Mono, which comes with the app.'**
   String get settingGridFontDescription;
 
   /// Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords.
@@ -427,7 +427,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingEditorFontDescription.
   ///
   /// In en, this message translates to:
-  /// **'The SQL editor and SQL elsewhere: filters, DDL, values. System default is the desktop\'s monospace font.'**
+  /// **'The SQL editor and SQL elsewhere: filters, DDL, values. By default JetBrains Mono, which comes with the app.'**
   String get settingEditorFontDescription;
 
   /// Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords.
@@ -4136,6 +4136,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file saved to {folder}} other{{count} files saved to {folder}}}'**
   String attachmentsSaved(int count, String folder);
+
+  /// Beside a font family that comes with the app, in a font picker.
+  ///
+  /// In en, this message translates to:
+  /// **'built-in'**
+  String get fontBuiltIn;
+
+  /// No description provided for @fontDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'desktop font'**
+  String get fontDesktop;
 }
 
 class _AppLocalizationsDelegate

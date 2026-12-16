@@ -89,7 +89,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Pannelli, schede, menu e finestre di dialogo. Predefinito di sistema è il carattere dell\'interfaccia del desktop.';
+      'Pannelli, schede, menu e finestre di dialogo. Predefinito: Inter, incluso nell\'app.';
 
   @override
   String get settingFontKeywords =>
@@ -150,7 +150,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Testo nella griglia dati. Predefinito di sistema è il carattere dell\'interfaccia del desktop.';
+      'Testo della griglia dei dati. Predefinito: JetBrains Mono, incluso nell\'app.';
 
   @override
   String get settingGridFontKeywords => 'griglia, tabella, dati';
@@ -193,7 +193,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'L\'editor SQL e l\'SQL altrove: filtri, DDL, valori. Predefinito di sistema è il carattere a spaziatura fissa del desktop.';
+      'L\'editor SQL e l\'SQL altrove: filtri, DDL, valori. Predefinito: JetBrains Mono, incluso nell\'app.';
 
   @override
   String get settingEditorFontKeywords =>
@@ -2460,4 +2460,10 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'integrato';
+
+  @override
+  String get fontDesktop => 'font del desktop';
 }

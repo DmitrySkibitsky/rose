@@ -686,7 +686,7 @@ void main() {
       );
     });
 
-    testDesktop('the desktop\'s fonts and the chosen ones reach the '
+    testDesktop('the bundled fonts and the chosen ones reach the '
         'interface, the grid and the editor', (tester) async {
       db.setSetting('grid_font', 'Iosevka');
       tester.view.physicalSize = const Size(1600, 1000);
@@ -717,14 +717,15 @@ void main() {
       await tester.pumpAndSettle();
 
       final page = tester.element(find.byType(WorkspacePage));
-      expect(Theme.of(page).textTheme.bodyMedium!.fontFamily, 'Inter');
+      // The desktop's families are offered by name, never the default.
+      expect(Theme.of(page).textTheme.bodyMedium!.fontFamily, AppFonts.inter);
       expect(
         tester.widget<DataGrid>(find.byType(DataGrid)).fontFamily,
         'Iosevka',
       );
       expect(
         tester.widget<CodeEditor>(editor()).style!.fontFamily,
-        'Fira Code',
+        AppFonts.jetBrainsMono,
       );
     });
 

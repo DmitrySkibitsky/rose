@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Erhöht den Kontrast von Text, Linien und Syntaxfarben in beiden Farbschemas.",
   "settingHighContrastKeywords": "Kontrast, Barrierefreiheit, Bedienungshilfen, a11y, Lesbarkeit, Farbe",
   "settingInterfaceFontTitle": "Schriftart der Oberfläche",
-  "settingInterfaceFontDescription": "Bereiche, Tabs, Menüs und Dialoge. Systemstandard ist die Oberflächenschrift des Desktops.",
+  "settingInterfaceFontDescription": "Seitenleisten, Tabs, Menüs und Dialoge. Standard ist Inter, das mit der App kommt.",
   "settingFontKeywords": "Schrift, Schriftart, Schriftfamilie, Text",
   "settingInterfaceFontSizeTitle": "Schriftgröße der Oberfläche",
   "settingInterfaceFontSizeDescription": "Bereiche, Tabs, Menüs und Dialoge, von {min} bis {max}; Tabellen und der SQL-Editor haben eigene.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "Oben",
   "tabPlacementRight": "Rechts",
   "settingGridFontTitle": "Schriftart",
-  "settingGridFontDescription": "Text im Datenraster. Systemstandard ist die Oberflächenschrift des Desktops.",
+  "settingGridFontDescription": "Text im Datenraster. Standard ist JetBrains Mono, das mit der App kommt.",
   "settingGridFontKeywords": "Raster, Datenraster, Tabelle, Gitter",
   "settingGridFontSizeTitle": "Schriftgröße",
   "settingGridFontSizeDescription": "Text im Datenraster, von {min} bis {max}; der SQL-Editor nutzt einen Punkt mehr.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "Limit, abrufen, Paginierung, Seiten, Ergebnisse, Blättern",
   "pageSizeAll": "Alle",
   "settingEditorFontTitle": "Schriftart",
-  "settingEditorFontDescription": "Der SQL-Editor und SQL an anderen Stellen: Filter, DDL, Werte. Systemstandard ist die Monospace-Schrift des Desktops.",
+  "settingEditorFontDescription": "Der SQL-Editor und SQL an anderen Stellen: Filter, DDL, Werte. Standard ist JetBrains Mono, das mit der App kommt.",
   "settingEditorFontKeywords": "Konsole, Code, Monospace, Festbreitenschrift, nichtproportional",
   "settingsNoMatch": "Keine Einstellungen passen zu „{query}“",
   "settingsSearchHint": "Einstellungen durchsuchen",
@@ -667,5 +667,7 @@
   "passwordOpen": "Öffnen",
   "cellMenuAttachFile": "Datei anhängen…",
   "cellMenuSaveAttachments": "Anlagen speichern…",
-  "attachmentsSaved": "{count, plural, =1{1 Datei in {folder} gespeichert} other{{count} Dateien in {folder} gespeichert}}"
+  "attachmentsSaved": "{count, plural, =1{1 Datei in {folder} gespeichert} other{{count} Dateien in {folder} gespeichert}}",
+  "fontBuiltIn": "mitgeliefert",
+  "fontDesktop": "Desktop-Schrift"
 }
