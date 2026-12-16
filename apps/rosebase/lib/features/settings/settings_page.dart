@@ -662,7 +662,12 @@ class const _CategoryNav({
                               style: TextStyle(
                                 fontFamily: AppFonts.of(context).code,
                                 fontSize: UiFont.of(context).text(11),
-                                color: shades.warning,
+                                // The warning colour is lost on the chosen
+                                // category's fill.
+                                color: c == shown
+                                    ? shades.text
+                                    : shades.warning,
+                                fontWeight: c == shown ? .w600 : null,
                               ),
                             ),
                             null => null,
