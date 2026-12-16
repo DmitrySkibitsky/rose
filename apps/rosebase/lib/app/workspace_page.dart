@@ -224,6 +224,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
 
   Widget _titleBar(BuildContext context) => ShellTitleBar(
     icon: Image.asset(appIconAsset, excludeFromSemantics: true),
+    start: const [SettingsButton()],
     center: CommandField(
       hint: context.l10n.commandFieldHint,
       keys: ref.watch(

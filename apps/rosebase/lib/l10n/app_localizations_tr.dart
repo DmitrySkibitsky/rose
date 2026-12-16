@@ -2480,4 +2480,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String sourcesActive(int count) {
     return '$count etkin';
   }
+
+  @override
+  String pendingChanges(int count) {
+    return '$count kaydedilmemiş değişiklik';
+  }
+
+  @override
+  String pendingCells(int count) {
+    return '$count hücre';
+  }
+
+  @override
+  String pendingAddedRows(int count) {
+    return '$count yeni satır';
+  }
+
+  @override
+  String pendingDeletedRows(int count) {
+    return '$count satır silindi';
+  }
+
+  @override
+  String get showSqlButton => 'SQL\'i göster';
+
+  @override
+  String get revertButton => 'Geri al';
+
+  @override
+  String get pendingTabTooltip => 'Henüz gönderilmemiş değişiklikler';
 }

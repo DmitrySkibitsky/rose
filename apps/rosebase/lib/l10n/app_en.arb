@@ -2455,5 +2455,53 @@
         "type": "int"
       }
     }
+  },
+  "pendingChanges": "{count, plural, =1{1 unsaved change} other{{count} unsaved changes}}",
+  "@pendingChanges": {
+    "description": "Band over a table's rows: how many changes are not written yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingCells": "{count, plural, =1{1 cell} other{{count} cells}}",
+  "@pendingCells": {
+    "description": "Band over a table's rows: how many cells were changed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingAddedRows": "{count, plural, =1{1 new row} other{{count} new rows}}",
+  "@pendingAddedRows": {
+    "description": "Band over a table's rows: how many rows were added.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingDeletedRows": "{count, plural, =1{1 row deleted} other{{count} rows deleted}}",
+  "@pendingDeletedRows": {
+    "description": "Band over a table's rows: how many rows are to be deleted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showSqlButton": "Show SQL",
+  "@showSqlButton": {
+    "description": "Button of the band of unsaved changes that shows the statements that write them."
+  },
+  "revertButton": "Revert",
+  "@revertButton": {
+    "description": "Button of the band of unsaved changes that throws them away."
+  },
+  "pendingTabTooltip": "Changes not submitted yet",
+  "@pendingTabTooltip": {
+    "description": "Tooltip of the dot on a tab whose table has changes not submitted yet."
   }
 }

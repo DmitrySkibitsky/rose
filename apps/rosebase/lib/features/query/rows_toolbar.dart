@@ -677,8 +677,8 @@ class const RowsToolbar({
 /// keys.
 typedef ListedColumn = ({String name, String detail});
 
-/// WHERE and ORDER BY of the rows' query, completing the column names;
-/// Enter applies both.
+/// WHERE and ORDER BY of the rows' query in one frame, each after its
+/// keyword, completing the column names; Enter applies both.
 class const FilterBar({
   super.key,
   required final TextEditingController where,
@@ -686,44 +686,85 @@ class const FilterBar({
   required final List<({String name, String type})> columns,
   required final String Function(Suggestion column) insertText,
   required final VoidCallback onApply,
-}) extends StatelessWidget {
+}) extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<FilterBar> createState() => _FilterBarState();
+}
+
+class _FilterBarState() extends ConsumerState<FilterBar> {
+  /// One of the fields has the keyboard: the frame turns the accent colour.
+  var _focused = false;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    Widget field(
-      TextEditingController controller,
-      String hint,
-      IconData icon,
-    ) => Expanded(
-      child: CompletionField(
-        controller: controller,
-        suggest: (text, caret) => suggestColumns(text, caret, columns),
-        insertText: insertText,
-        onSubmitted: (_) => onApply(),
-        style: theme.textTheme.bodyMedium?.copyWith(
-          fontFamily: AppFonts.of(context).code,
-        ),
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: hint,
-          prefixIcon: Icon(icon, size: 16),
-          prefixIconConstraints: const BoxConstraints(minWidth: 32),
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-        ),
+    final shades = Shades.of(context);
+    final font = UiFont.of(context);
+    final code = AppFonts.of(context).code;
+    final keys = ref.watch(
+      keymapProvider.select((k) => k.primary(DbCommand.runQuery)?.label),
+    );
+    Widget keyword(String text) => Text(
+      text,
+      style: TextStyle(
+        fontFamily: code,
+        fontSize: font.text(11),
+        fontWeight: .w600,
+        color: shades.keyword,
       ),
     );
+    // The keyword stands before its field, inside it: a click on it puts
+    // the caret there, and it names the field.
+    Widget field(TextEditingController controller, String label) =>
+        CompletionField(
+          controller: controller,
+          suggest: (text, caret) => suggestColumns(text, caret, widget.columns),
+          insertText: widget.insertText,
+          onSubmitted: (_) => widget.onApply(),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontFamily: code,
+            fontSize: font.text(12.5),
+          ),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: keyword(label),
+            ),
+            prefixIconConstraints: const BoxConstraints(),
+          ),
+        );
     return FocusBlock(
       kind: WorkspaceBlock.editor,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-        child: SizedBox(
-          height: UiFont.of(context).scale(32),
-          child: Row(
-            spacing: 8,
-            children: [
-              field(where, 'WHERE', Icons.filter_alt_outlined),
-              field(orderBy, 'ORDER BY', Icons.sort),
-            ],
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (focused) => setState(() => _focused = focused),
+          child: Container(
+            height: font.scale(32),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: shades.panel,
+              border: Border.all(color: _focused ? shades.accent : shades.line),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              spacing: 8,
+              children: [
+                Icon(Icons.filter_alt_outlined, size: 16, color: shades.muted),
+                Expanded(flex: 2, child: field(widget.where, 'WHERE')),
+                Container(width: 1, height: 16, color: shades.line),
+                Expanded(child: field(widget.orderBy, 'ORDER BY')),
+                if (keys != null) KeyHint(keys),
+              ],
+            ),
           ),
         ),
       ),

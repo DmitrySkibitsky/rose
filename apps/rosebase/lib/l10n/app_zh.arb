@@ -679,5 +679,12 @@
   "sshTagTooltip": "通过 SSH 隧道连接",
   "sourceConnected": "已连接",
   "sourceNotConnected": "未连接",
-  "sourcesActive": "{count} 个活动"
+  "sourcesActive": "{count} 个活动",
+  "pendingChanges": "{count} 项未保存的更改",
+  "pendingCells": "{count} 个单元格",
+  "pendingAddedRows": "{count} 个新行",
+  "pendingDeletedRows": "已删除 {count} 行",
+  "showSqlButton": "显示 SQL",
+  "revertButton": "撤销",
+  "pendingTabTooltip": "有尚未提交的更改"
 }

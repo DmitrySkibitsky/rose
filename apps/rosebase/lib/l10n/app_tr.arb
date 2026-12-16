@@ -679,5 +679,12 @@
   "sshTagTooltip": "SSH tüneli üzerinden bağlanır",
   "sourceConnected": "Bağlı",
   "sourceNotConnected": "Bağlı değil",
-  "sourcesActive": "{count} etkin"
+  "sourcesActive": "{count} etkin",
+  "pendingChanges": "{count} kaydedilmemiş değişiklik",
+  "pendingCells": "{count} hücre",
+  "pendingAddedRows": "{count} yeni satır",
+  "pendingDeletedRows": "{count} satır silindi",
+  "showSqlButton": "SQL'i göster",
+  "revertButton": "Geri al",
+  "pendingTabTooltip": "Henüz gönderilmemiş değişiklikler"
 }

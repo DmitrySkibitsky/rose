@@ -2507,4 +2507,61 @@ class AppLocalizationsUk extends AppLocalizations {
   String sourcesActive(int count) {
     return 'активних: $count';
   }
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count незбережених змін',
+      few: '$count незбережені зміни',
+      one: '$count незбережена зміна',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingCells(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count клітинок',
+      few: '$count клітинки',
+      one: '$count клітинка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingAddedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count нових рядків',
+      few: '$count нові рядки',
+      one: '$count новий рядок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingDeletedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рядків видалено',
+      few: '$count рядки видалено',
+      one: '$count рядок видалено',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showSqlButton => 'Показати SQL';
+
+  @override
+  String get revertButton => 'Відкотити';
+
+  @override
+  String get pendingTabTooltip => 'Є невідправлені зміни';
 }

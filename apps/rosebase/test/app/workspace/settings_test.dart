@@ -148,8 +148,8 @@ void main() {
         for (final element in find.byType(PanelHeader).evaluate())
           tester.getRect(find.byElementPredicate((e) => e == element)),
       ];
-      // The settings' title and search, the tab column.
-      expect(headers, hasLength(3));
+      // The settings' title and search.
+      expect(headers, hasLength(2));
       for (final header in headers) {
         expect(
           (header.top, header.bottom),
@@ -168,10 +168,6 @@ void main() {
         ),
       );
       expect(card(find.widgetWithText(NavItem, 'Appearance')).top, body);
-      expect(
-        tester.getRect(find.widgetWithText(TextField, 'Search tabs')).top,
-        body,
-      );
       final settings = card(find.text('Theme'));
       expect(settings.top, body);
       final title = tester.getRect(

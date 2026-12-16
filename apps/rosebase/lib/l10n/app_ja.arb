@@ -679,5 +679,12 @@
   "sshTagTooltip": "SSH トンネル経由で接続します",
   "sourceConnected": "接続中",
   "sourceNotConnected": "未接続",
-  "sourcesActive": "{count} 件接続中"
+  "sourcesActive": "{count} 件接続中",
+  "pendingChanges": "{count} 件の未保存の変更",
+  "pendingCells": "{count} セル",
+  "pendingAddedRows": "{count} 行追加",
+  "pendingDeletedRows": "{count} 行削除",
+  "showSqlButton": "SQL を表示",
+  "revertButton": "元に戻す",
+  "pendingTabTooltip": "未送信の変更があります"
 }

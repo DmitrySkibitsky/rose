@@ -679,5 +679,12 @@
   "sshTagTooltip": "Łączy się przez tunel SSH",
   "sourceConnected": "Połączone",
   "sourceNotConnected": "Niepołączone",
-  "sourcesActive": "aktywne: {count}"
+  "sourcesActive": "aktywne: {count}",
+  "pendingChanges": "{count, plural, =1{1 niezapisana zmiana} few{{count} niezapisane zmiany} other{{count} niezapisanych zmian}}",
+  "pendingCells": "{count, plural, =1{1 komórka} few{{count} komórki} other{{count} komórek}}",
+  "pendingAddedRows": "{count, plural, =1{1 nowy wiersz} few{{count} nowe wiersze} other{{count} nowych wierszy}}",
+  "pendingDeletedRows": "{count, plural, =1{1 wiersz usunięty} few{{count} wiersze usunięte} other{{count} wierszy usuniętych}}",
+  "showSqlButton": "Pokaż SQL",
+  "revertButton": "Cofnij",
+  "pendingTabTooltip": "Zmiany jeszcze nie przesłane"
 }

@@ -679,5 +679,12 @@
   "sshTagTooltip": "Подключается через SSH-туннель",
   "sourceConnected": "Подключено",
   "sourceNotConnected": "Не подключено",
-  "sourcesActive": "активных: {count}"
+  "sourcesActive": "активных: {count}",
+  "pendingChanges": "{count, plural, one{{count} несохранённое изменение} few{{count} несохранённых изменения} other{{count} несохранённых изменений}}",
+  "pendingCells": "{count, plural, one{{count} ячейка} few{{count} ячейки} other{{count} ячеек}}",
+  "pendingAddedRows": "{count, plural, one{{count} новая строка} few{{count} новые строки} other{{count} новых строк}}",
+  "pendingDeletedRows": "{count, plural, one{{count} строка удалена} few{{count} строки удалены} other{{count} строк удалено}}",
+  "showSqlButton": "Показать SQL",
+  "revertButton": "Откатить",
+  "pendingTabTooltip": "Есть неотправленные изменения"
 }

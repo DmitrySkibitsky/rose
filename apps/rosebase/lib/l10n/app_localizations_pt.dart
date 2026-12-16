@@ -2491,4 +2491,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String sourcesActive(int count) {
     return '$count ativas';
   }
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alterações não salvas',
+      one: '1 alteração não salva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingCells(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count células',
+      one: '1 célula',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingAddedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas novas',
+      one: '1 linha nova',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingDeletedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas excluídas',
+      one: '1 linha excluída',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showSqlButton => 'Ver SQL';
+
+  @override
+  String get revertButton => 'Reverter';
+
+  @override
+  String get pendingTabTooltip => 'Alterações ainda não enviadas';
 }

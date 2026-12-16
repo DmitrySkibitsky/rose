@@ -2401,4 +2401,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String sourcesActive(int count) {
     return '$count개 활성';
   }
+
+  @override
+  String pendingChanges(int count) {
+    return '저장되지 않은 변경 $count개';
+  }
+
+  @override
+  String pendingCells(int count) {
+    return '셀 $count개';
+  }
+
+  @override
+  String pendingAddedRows(int count) {
+    return '새 행 $count개';
+  }
+
+  @override
+  String pendingDeletedRows(int count) {
+    return '삭제된 행 $count개';
+  }
+
+  @override
+  String get showSqlButton => 'SQL 보기';
+
+  @override
+  String get revertButton => '되돌리기';
+
+  @override
+  String get pendingTabTooltip => '아직 제출하지 않은 변경 사항';
 }

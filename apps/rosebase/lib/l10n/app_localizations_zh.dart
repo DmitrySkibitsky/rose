@@ -2375,4 +2375,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String sourcesActive(int count) {
     return '$count 个活动';
   }
+
+  @override
+  String pendingChanges(int count) {
+    return '$count 项未保存的更改';
+  }
+
+  @override
+  String pendingCells(int count) {
+    return '$count 个单元格';
+  }
+
+  @override
+  String pendingAddedRows(int count) {
+    return '$count 个新行';
+  }
+
+  @override
+  String pendingDeletedRows(int count) {
+    return '已删除 $count 行';
+  }
+
+  @override
+  String get showSqlButton => '显示 SQL';
+
+  @override
+  String get revertButton => '撤销';
+
+  @override
+  String get pendingTabTooltip => '有尚未提交的更改';
 }
