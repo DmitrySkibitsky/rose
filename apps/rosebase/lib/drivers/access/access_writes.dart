@@ -353,6 +353,39 @@ class AccessWrites(
     _backedUp.add(path);
   }
 
+  /// Runs [change] on the file at [path], open as [jet], and writes it:
+  /// a table created or dropped. As with rows, a file Access has open is
+  /// not changed, and the first change backs the file up.
+  void changeFile(String path, JetDatabase jet, void Function() change) {
+    if (changedElsewhere()) {
+      throw const SqlException(
+        'The file was changed elsewhere since it was read: run the '
+        'statement again',
+      );
+    }
+    if (_lockFileOf(path) != null) {
+      throw SqlException(
+        'Access has ${p.basename(path)} open; close it there to change '
+        'it here',
+      );
+    }
+    _backUp(path);
+    try {
+      change();
+      jet.file.commit();
+    } on JetValueException catch (e) {
+      _discard([jet]);
+      throw SqlException(e.message);
+    } on JetFormatException catch (e) {
+      _discard([jet]);
+      throw SqlException(e.message);
+    } on Object {
+      _discard([jet]);
+      rethrow;
+    }
+    written();
+  }
+
   /// Forgets every table's rows: the copy reads them all again.
   void forgetAll() => _places.clear();
 

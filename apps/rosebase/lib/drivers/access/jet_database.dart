@@ -48,13 +48,12 @@ const _catalogPage = 2;
 const _systemFlags = 0x80000002;
 
 /// An open Access database file.
-class JetDatabase._(
-  final JetFile file,
-
+class JetDatabase._(final JetFile file, List<JetObject> catalog) {
   /// Every table, linked table and query the catalog names, system
   /// objects included.
-  final List<JetObject> objects,
-) {
+  List<JetObject> get objects => _objects;
+  var _objects = catalog;
+
   final _tables = <String, JetTable>{};
 
   JetVersion get version => file.version;
@@ -107,10 +106,12 @@ class JetDatabase._(
   /// moved its counters.
   void forget(String name) => _tables.remove(name.toLowerCase());
 
-  /// Reads the file afresh: another connection or program changed it.
+  /// Reads the file afresh, its catalog too: another connection or
+  /// program changed it, or this one added or dropped a table.
   void forgetAll() {
     file.forgetPages();
     _tables.clear();
+    _objects = _readCatalog(file);
   }
 
   void close() => file.close();

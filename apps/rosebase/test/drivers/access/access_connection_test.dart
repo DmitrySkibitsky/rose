@@ -191,14 +191,14 @@ void main() {
       expect(await queries.actionQuery('SelectQuery'), isNull);
     });
 
-    test('a query that would change definitions is not run', () async {
+    test('a make-table query is not run', () async {
       await expectLater(
         queryAll(queries, 'EXECUTE MakeTableQuery'),
         throwsA(
           isA<SqlException>().having(
             (e) => e.message,
             'message',
-            contains('definitions of tables'),
+            contains('makes a table'),
           ),
         ),
       );
@@ -304,6 +304,77 @@ void main() {
         ]);
       },
     );
+
+    test('CREATE TABLE and DROP TABLE change the file', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(
+        writer,
+        'CREATE TABLE [New Things] (ID COUNTER PRIMARY KEY, '
+        'Name TEXT(40), Price CURRENCY, Made DATETIME, '
+        'CONSTRAINT ByName UNIQUE (Name DESC))',
+      );
+      await queryAll(
+        writer,
+        "INSERT INTO [New Things] (Name, Price) VALUES ('a', 1.5), ('b', 2)",
+      );
+      expect(
+        (await writer.listObjects()).map((o) => o.name),
+        contains('New Things'),
+      );
+      await writer.close();
+
+      expect(
+        await rowsOf('SELECT ID, Name, Price FROM [New Things] ORDER BY ID'),
+        [
+          ['1', 'a', '1.5'],
+          ['2', 'b', '2.0'],
+        ],
+      );
+      final reader = await AccessConnection.open(path, readOnly: true);
+      final details = await reader.describeTable('New Things');
+      await reader.close();
+      expect(
+        [for (final c in details.columns) c.declaredType],
+        ['LONG', 'TEXT(40)', 'CURRENCY', 'DATETIME'],
+      );
+      expect(
+        [for (final i in details.indexes) i.name],
+        ['ByName', 'PrimaryKey'],
+      );
+
+      final dropper = await AccessConnection.open(path, readOnly: false);
+      await queryAll(dropper, 'DROP TABLE [New Things]');
+      expect(
+        (await dropper.listObjects()).map((o) => o.name),
+        isNot(contains('New Things')),
+      );
+      await dropper.close();
+      expect(await rowsOf('SELECT COUNT(*) FROM Table1'), [
+        ['2'],
+      ]);
+    });
+
+    test('what a table definition cannot take here is refused', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      addTearDown(writer.close);
+      Future<void> refused(String sql, String reason) => expectLater(
+        queryAll(writer, sql),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains(reason),
+          ),
+        ),
+      );
+      await refused('CREATE TABLE t (a TEXT NOT NULL)', 'NOT NULL');
+      await refused('CREATE TABLE Table1 (a TEXT)', 'already');
+      await refused('ALTER TABLE Table1 ADD COLUMN x TEXT', 'ALTER TABLE');
+      await refused('CREATE TABLE t (a WHATEVER)', 'no type');
+      await queryAll(writer, 'BEGIN');
+      await refused('CREATE TABLE t (a TEXT)', 'transaction');
+      await queryAll(writer, 'ROLLBACK');
+    });
 
     test('a new row gets the next AutoNumber', () async {
       final writer = await AccessConnection.open(path, readOnly: false);
