@@ -24,7 +24,7 @@ A database client whose data grid stays smooth on results with hundreds of colum
 rows.
 
 <p align="center">
-  <img src="docs/assets/rosebase.png" alt="Rosebase with a table open in the data grid and the database tree on the left">
+  <img src="docs/assets/rosebase.png" alt="Rosebase with a query and its result in the data grid, the database tree on the left and the open tabs on the right">
 </p>
 
 - **Data sources.** SQLite files, PostgreSQL and MariaDB servers, directly or through an SSH
