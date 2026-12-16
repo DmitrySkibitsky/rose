@@ -9,7 +9,9 @@ The interface's colours are roles of `Shades`, a theme extension
 (chrome), what the pointer is over, the line, three steps of text, the accent and its soft
 background, the warning and its soft background, links, SQL words, the selection and every other
 row of the grid. The default schemes, Everforest Light and Everforest Dark, give each role
-exactly; the other schemes' are derived from their palettes.
+exactly; the accent marks what is chosen, ticked or focused and the main action (a
+filled button), not icons, links or text buttons, which take the text's colours, so that a
+scheme's accent stays as rare as in the editor it comes from; the other schemes' are derived from their palettes.
 
 Controls are rounded and flat rather than Material's underlined fields and pill buttons:
 `appTheme` (`packages/rose_ui/lib/src/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
@@ -125,7 +127,7 @@ buttons beside the search field and a title under it. A root may be marked with 
 bar instead of an icon, a row may end with a count or a state, and names of tables, columns and
 where a data source is are in the code font. The database tree's title counts the data sources
 and those connected; each data source shows where it is, RO for a read-only one, SSH for one
-behind a tunnel, and a dot in the accent colour while a connection of it (the tree's or a tab's)
+behind a tunnel, and a dot in the success colour while a connection of it (the tree's or a tab's)
 is open. A table pinned from its menu (`pinnedTablesProvider`, saved by data source) shows starred
 over the folders of its schema, and stays in its folder too. A folder of 30 tables or more groups
 those whose names start alike: each under the longest start, up to an underscore, that at least

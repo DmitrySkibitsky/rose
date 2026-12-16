@@ -1483,7 +1483,7 @@ class const _TabTile({
                         size: 15,
                         color: switch (mark) {
                           final mark? => sourceColor(context, mark),
-                          null when active => shades.accent,
+                          null when active => shades.text,
                           null => shades.muted,
                         },
                       ),

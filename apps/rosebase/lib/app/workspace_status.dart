@@ -54,7 +54,7 @@ class const WorkspaceStatusBar({super.key}) extends ConsumerWidget {
       null => shades.muted,
       QueryTabState(lost: _?) || QueryTabState(openError: _?) => shades.danger,
       QueryTabState(opening: true) => shades.warning,
-      QueryTabState(connected: true) => shades.accent,
+      QueryTabState(connected: true) => StatusColors.from(context).success,
       _ => shades.muted,
     };
     final transaction = switch (tab) {

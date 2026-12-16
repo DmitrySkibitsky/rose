@@ -951,7 +951,9 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             ?count,
             Tooltip(
               message: active ? l.sourceConnected : l.sourceNotConnected,
-              child: StatusDot(active ? shades.accent : shades.muted),
+              child: StatusDot(
+                active ? StatusColors.from(context).success : shades.muted,
+              ),
             ),
           ],
         ),
@@ -1457,7 +1459,7 @@ class const _SchemaCount({
             maxLines: 1,
             overflow: .ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.primary,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
