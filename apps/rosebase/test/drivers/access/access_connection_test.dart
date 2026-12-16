@@ -350,15 +350,81 @@ void main() {
     });
 
     test('a table with a feature the writer lacks says which', () async {
-      path = File('$_data/calcFieldV2010.accdb')
-          .copySync('${dir.path}/calc.accdb')
+      path = File('$_data/common1V1997.mdb')
+          .copySync('${dir.path}/old.mdb')
           .path;
       final writer = await AccessConnection.open(path, readOnly: false);
       expect(
         (await writer.describeTable('Table1')).writeBlock,
-        TableWriteBlock.calculatedColumns,
+        TableWriteBlock.oldFormat,
       );
       await writer.close();
+    });
+  });
+
+  group('calculated columns', () {
+    late Directory dir;
+    late String path;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('rosebase_access_');
+      path = File('$_data/calcFieldV2010.accdb')
+          .copySync('${dir.path}/db.accdb')
+          .path;
+    });
+
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    Future<List<String>> rowOf(DatabaseConnection connection) async {
+      final rows = await queryAll(
+        connection,
+        'SELECT FirstName, LastFirst, LastFirstLen, AllNames, MonthlySalary, '
+        'BigNumTest FROM Table1 WHERE ID = 3',
+      );
+      return [for (var c = 0; c < rows.columns.length; c++) rows.format(0, c)];
+    }
+
+    test('are computed again when a column they read changes', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(
+        writer,
+        "UPDATE Table1 SET FirstName = 'Jon' WHERE ID = 3",
+      );
+      final expected = ['Jon', 'Doe, Jon', '8', 'Doe, Jon=Doe, Jon', '0', '0'];
+      expect(await rowOf(writer), expected);
+      await writer.close();
+      final reader = await AccessConnection.open(path, readOnly: true);
+      addTearDown(reader.close);
+      expect(await rowOf(reader), expected);
+    });
+
+    test('refuse what Access would compute otherwise', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      addTearDown(writer.close);
+      Future<void> refused(String sql, String reason) => expectLater(
+        queryAll(writer, sql),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains(reason),
+          ),
+        ),
+      );
+      await refused(
+        "UPDATE Table1 SET LastFirst = 'x' WHERE ID = 3",
+        'is calculated',
+      );
+      // BigNumTest multiplies Decimals, whose digits the copy does not keep.
+      await refused(
+        'UPDATE Table1 SET Salary = 5 WHERE ID = 3',
+        'decimal arithmetic',
+      );
+      await refused(
+        "INSERT INTO Table1 (ID, FirstName) VALUES (9, 'New')",
+        'decimal arithmetic',
+      );
+      expect((await rowOf(writer)).first, 'John');
     });
   });
 

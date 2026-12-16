@@ -2,12 +2,14 @@
 // the copy keeps it (docs/architecture/008-access.md#writing-rows).
 
 import 'dart:io';
+import 'dart:math';
 
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../database_connection.dart';
 import '../schema.dart';
+import 'access_sql.dart';
 import 'jet_complex.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
@@ -212,6 +214,7 @@ class AccessWrites(
         final places = _places[name.toLowerCase()] ??= {};
         final writer = JetTableWriter(jet.file, table);
         final complex = _Complex(jet, table, name);
+        final calculated = _Calculated(db, table, name);
         final quoted = '"${name.replaceAll('"', '""')}"';
         for (final id in ids) {
           final current = db.select(
@@ -239,6 +242,7 @@ class AccessWrites(
                 filled.add((quoted, c.name, id, number));
               }
             }
+            calculated.fill(values, null, id);
             complex.inserting(writer, values, quoted, id);
             placedNow.add((name, id, writer.insert(values)));
             events.add((jet: jet, table: table, before: null, after: values));
@@ -264,6 +268,7 @@ class AccessWrites(
                 throw SqlException('Column ${c.name} of $name needs a value');
               }
             }
+            calculated.fill(values, old.values, id);
             complex.updating(writer, old.values, values, quoted, id);
             writer.update(place, old, values);
             events.add((
@@ -602,5 +607,196 @@ class _Complex(final JetDatabase jet, final JetTable table, final String name) {
     String two(int n) => n.toString().padLeft(2, '0');
     return '${t.year}-${two(t.month)}-${two(t.day)} '
         '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
+  }
+}
+
+/// A table's calculated columns in one write: each is computed again when
+/// a column it reads changed, by its expression in the copy, and put into
+/// the copy too (docs/architecture/008-access.md#calculated-columns).
+class _Calculated(final Database db, final JetTable table, final String name) {
+  /// The calculated columns, each after those it reads, with the indexes
+  /// of every column it reads, directly or through another.
+  late final List<({int at, JetColumn column, Set<int> inputs})> _ordered = () {
+    final columns = table.columns;
+    final direct = <int, Set<int>>{
+      for (final (i, c) in columns.indexed)
+        if (c.calculated) i: _references(c.expression!),
+    };
+    final out = <({int at, JetColumn column, Set<int> inputs})>[];
+    final done = <int>{};
+    void visit(int i, Set<int> path) {
+      if (done.contains(i)) return;
+      if (!path.add(i)) {
+        throw SqlException(
+          'Calculated column ${columns[i].name} of $name reads itself',
+        );
+      }
+      final inputs = <int>{};
+      for (final j in direct[i]!) {
+        inputs.add(j);
+        if (direct.containsKey(j)) {
+          visit(j, path);
+          inputs.addAll(out.firstWhere((e) => e.at == j).inputs);
+        }
+      }
+      done.add(i);
+      out.add((at: i, column: columns[i], inputs: inputs));
+    }
+
+    for (final i in direct.keys) {
+      visit(i, {});
+    }
+    return out;
+  }();
+
+  /// The columns [expression] names, by index: bracketed names and bare
+  /// words outside its strings.
+  Set<int> _references(String expression) {
+    final code = expression.replaceAll(RegExp(r'"(?:[^"]|"")*"'), '""');
+    final names = {
+      for (final m in RegExp(r'\[([^\]]+)\]|([A-Za-z_]\w*)').allMatches(code))
+        (m[1] ?? m[2]!).toLowerCase(),
+    };
+    return {
+      for (final (i, c) in table.columns.indexed)
+        if (names.contains(c.name.toLowerCase())) i,
+    };
+  }
+
+  /// Puts the calculated values of the row [values] (the copy's row
+  /// [rowid]; [old] what the file holds, null for a new row) into it.
+  void fill(List<Object?> values, List<Object?>? old, int rowid) {
+    for (final (:at, :column, :inputs) in _ordered) {
+      if (old == null ? values[at] != null : !_same(values[at], old[at])) {
+        throw SqlException(
+          'Column ${column.name} of $name is calculated: Access computes '
+          'its value',
+        );
+      }
+      if (old != null && inputs.every((j) => _same(values[j], old[j]))) {
+        values[at] = old[at];
+        continue;
+      }
+      if (_decimalArithmetic(column)) {
+        throw SqlException(
+          'Column ${column.name} of $name is computed in decimal '
+          'arithmetic, which is not done here: '
+          '${[for (final j in inputs) table.columns[j].name].join(', ')} '
+          'cannot be changed',
+        );
+      }
+      final quoted = '"${name.replaceAll('"', '""')}"';
+      final Object? result;
+      try {
+        final select = translateAccessSql(
+          'SELECT (${column.expression}) FROM [$name]',
+        );
+        result = db
+            .select('$select WHERE rowid = ?', [rowid])
+            .firstOrNull
+            ?.values
+            .first;
+      } on SqliteException catch (e) {
+        throw SqlException(
+          'Calculated column ${column.name} of $name: ${e.message}',
+        );
+      }
+      final value = accessCalculatedValue(table, column, result);
+      values[at] = value;
+      db.execute(
+        'UPDATE main.$quoted SET "${column.name.replaceAll('"', '""')}" = ? '
+        'WHERE rowid = ?',
+        [if (value is JetCopiedDecimal) value.text else value, rowid],
+      );
+    }
+  }
+
+  /// Whether Access computes [column] with a Decimal operand, whose exact
+  /// digits the copy, holding Decimals as REAL, does not keep. A plain
+  /// reference to a Decimal column is a copy of it, not arithmetic.
+  bool _decimalArithmetic(JetColumn column) {
+    if (_bareReference(table, column) != null) return false;
+    return _references(column.expression!)
+        .any((j) => table.columns[j].type == .numeric);
+  }
+
+  static int _halfEven(num n) {
+    final floor = n.floor();
+    final diff = n - floor;
+    if (diff > 0.5) return floor + 1;
+    if (diff < 0.5) return floor;
+    return floor.isEven ? floor : floor + 1;
+  }
+
+  /// Whether a value of the copy and the file's are one: numbers by value,
+  /// a Decimal's or Currency's text as the number it is.
+  static bool _same(Object? a, Object? b) {
+    if (a == null || b == null) return a == b;
+    final x = a is num ? a.toDouble() : double.tryParse('$a');
+    final y = b is num ? b.toDouble() : double.tryParse('$b');
+    if (x != null && y != null) {
+      return x == y || (x - y).abs() <= 1e-12 * max(x.abs(), y.abs());
+    }
+    return '$a' == '$b';
+  }
+}
+
+/// The column [column]'s expression is no more than a reference to.
+int? _bareReference(JetTable table, JetColumn column) {
+  final m = RegExp(r'^\s*(?:\[([^\]]+)\]|([A-Za-z_]\w*))\s*$')
+      .firstMatch(column.expression!);
+  if (m == null) return null;
+  final target = (m[1] ?? m[2]!).toLowerCase();
+  final at = table.columns.indexWhere((c) => c.name.toLowerCase() == target);
+  return at < 0 ? null : at;
+}
+
+/// [result], what the copy computed for calculated [column] of [table], as
+/// Access converts it to the column's result type: Currency and whole
+/// numbers rounded half to even, a double into a Decimal by its 15
+/// significant digits (the encoder's), Yes/No as 1 or 0.
+Object? accessCalculatedValue(
+  JetTable table,
+  JetColumn column,
+  Object? result,
+) {
+  if (result == null) return null;
+  final number = switch (result) {
+    num n => n,
+    String s => num.tryParse(s.trim()),
+    _ => null,
+  };
+  Never notA(String what) => throw SqlException(
+    'Calculated column ${column.name} of ${table.name}: "$result" is not '
+    '$what',
+  );
+  switch (column.type) {
+    case .money:
+      return jetDecimalText(
+        _Calculated._halfEven((number ?? notA('a number')) * 10000) / 10000,
+        4,
+      );
+    case .numeric:
+      if (_bareReference(table, column) case final at?
+          when table.columns[at].type == .numeric) {
+        return JetCopiedDecimal(
+          jetDecimalText(number ?? notA('a number'), table.columns[at].scale),
+        );
+      }
+      return number ?? notA('a number');
+    case .byte || .integer || .long || .bigInt:
+      return _Calculated._halfEven(number ?? notA('a number'));
+    case .float || .double:
+      return (number ?? notA('a number')).toDouble();
+    case .boolean:
+      return (number ?? (result == 'True' ? -1 : 0)) != 0 ? 1 : 0;
+    case .text || .memo:
+      return switch (result) {
+        double d when d == d.truncateToDouble() && d.abs() < 1e15 =>
+          '${d.toInt()}',
+        _ => '$result',
+      };
+    default:
+      return result;
   }
 }

@@ -22,7 +22,10 @@ typedef JetRowId = ({int page, int row});
 /// new key is refused ([JetTableWriter.update]).
 TableWriteBlock? jetTableWriteSupport(JetTable table) {
   for (final c in table.columns) {
-    if (c.calculated) return .calculatedColumns;
+    // A fixed-length calculated value's place has not been seen in a file.
+    if (c.calculated && (c.isFixed || c.expression == null)) {
+      return .calculatedColumns;
+    }
     if (c.type == .bigBinary) return .columnType;
   }
   return null;
@@ -206,14 +209,14 @@ class JetTableWriter(final JetFile file, final JetTable table) {
     final booleans = <int>{};
     for (final (i, c) in table.columns.indexed) {
       final value = values[i];
-      if (c.type == .boolean) {
+      if (c.type == .boolean && !c.calculated) {
         if (_truthy(value)) booleans.add(c.number);
         bytes.add(null);
         continue;
       }
       final stored = old?.raw[i];
       if (old != null && stored != null && _same(old.values[i], value)) {
-        bytes.add(_rows.kept(stored));
+        bytes.add(_rows.kept(c, stored));
       } else {
         bytes.add(_rows.bytesOf(c, value));
       }

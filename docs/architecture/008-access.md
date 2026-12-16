@@ -193,9 +193,11 @@ writer puts finished rows into pages (`access_writes.dart`, `jet_table_writer.da
 - **Auto numbers.** A new row's AutoNumber comes from the definition's counter, as Access gives
   it, a GUID AutoNumber is a new random one; both are written back into the copy.
 - **Not written**, and so the table read-only with a `TableWriteBlock` the grid's lock tells:
-  calculated columns and columns of the unknown type 0x11. An index the key encoder refuses
-  (below) does not make a table read-only: only a change that needs a new key from it is
-  refused; nor does a complex column ([Complex columns](#complex-columns)).
+  a calculated column in the fixed part of a row or without its expression, and columns of the
+  unknown type 0x11. An index the key encoder refuses (below) does not make a table read-only:
+  only a change that needs a new key from it is refused; nor does a complex column
+  ([Complex columns](#complex-columns)) or a calculated one ([Calculated
+  columns](#calculated-columns)).
   Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused); action queries are
   only in `jet.queries`.
 
@@ -230,6 +232,28 @@ its source before any code.
   row's entry, bytes as Access wrote them; a delete takes the row's entries out by that place.
   An insert or an update that needs a key the encoder refuses fails, naming the column and
   why; a row whose indexed columns are all Null needs no text key and is written.
+
+### Calculated columns
+
+Access 2010 stores a calculated column's value, computed when the row is written, inside a
+wrapper (`jet_row_writer.dart`, after Jackcess' `CalculatedColumnUtil`): 16 zero bytes, the
+value's length, the value, 3 zero bytes. A Yes/No is a byte there, not a null mask bit; a
+Decimal is a VARIANT's DECIMAL (variant type, scale, sign, high 32 and low 64 bits).
+
+- **Computed.** A column is computed again only when a column it reads (named in its
+  `Expression`, directly or through another calculated column) changed; otherwise its stored
+  bytes are put back in a new wrapper. The expression runs in the copy as Access SQL, and the
+  result is converted as Access converts it: Currency and whole numbers rounded half to even, a
+  double into a Decimal by its 15 significant digits, a copy of a Decimal column with that
+  column's scale. The copy shows the new value.
+- **Refused.** A calculated cell changed by hand, a new row's value for one, and a change to
+  what a column computed with a Decimal operand reads: Access does that in 28-digit decimal
+  arithmetic, and the copy holds Decimals as REAL.
+- **Where the file and Jackcess differ**, the file wins: Access compresses a calculated Text's
+  value where it can, never a calculated Memo's, and a copy of a Decimal column has variant
+  type 0 where a computed Decimal has 14.
+- **Checked** against `calcFieldV2010.accdb`: every calculated value but the Decimal arithmetic
+  one, computed in a copy and encoded, is the bytes Access wrote (`jet_calculated_test.dart`).
 
 ### Complex columns
 
