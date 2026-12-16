@@ -660,5 +660,9 @@
   "reportPageLabel": "{number} ページ",
   "macroChangeTitle": "行を変更するステートメントを実行しますか?",
   "macroChangeWarning": "フォームのマクロがファイルに対してすぐに実行します。変更された行は元に戻せません。",
-  "macroChangeRun": "実行"
+  "macroChangeRun": "実行",
+  "passwordTitle": "{name} のパスワード",
+  "passwordWrong": "このパスワードではファイルを開けません。",
+  "passwordRemember": "デスクトップのキーリングに保存する",
+  "passwordOpen": "開く"
 }

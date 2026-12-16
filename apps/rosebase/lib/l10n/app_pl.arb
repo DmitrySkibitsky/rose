@@ -660,5 +660,9 @@
   "reportPageLabel": "Strona {number}",
   "macroChangeTitle": "Wykonać instrukcję, która zmienia wiersze?",
   "macroChangeWarning": "Makro formularza wykona ją od razu w pliku; zmienionych wierszy nie da się przywrócić.",
-  "macroChangeRun": "Wykonaj"
+  "macroChangeRun": "Wykonaj",
+  "passwordTitle": "Hasło do {name}",
+  "passwordWrong": "To hasło nie otwiera pliku.",
+  "passwordRemember": "Zapamiętaj w pęku kluczy pulpitu",
+  "passwordOpen": "Otwórz"
 }

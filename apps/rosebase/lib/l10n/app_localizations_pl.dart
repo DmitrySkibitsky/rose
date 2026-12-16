@@ -2432,4 +2432,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Wykonaj';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Hasło do $name';
+  }
+
+  @override
+  String get passwordWrong => 'To hasło nie otwiera pliku.';
+
+  @override
+  String get passwordRemember => 'Zapamiętaj w pęku kluczy pulpitu';
+
+  @override
+  String get passwordOpen => 'Otwórz';
 }

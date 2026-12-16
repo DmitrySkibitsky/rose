@@ -60,8 +60,12 @@ class JetDatabase._(final JetFile file, List<JetObject> catalog) {
 
   /// Opens the file at [path], for [writable] also for writing; throws
   /// [JetFormatException] if it cannot be read.
-  static JetDatabase open(String path, {bool writable = false}) {
-    final file = JetFile.open(path, writable: writable);
+  static JetDatabase open(
+    String path, {
+    bool writable = false,
+    String? password,
+  }) {
+    final file = JetFile.open(path, writable: writable, password: password);
     try {
       return JetDatabase._(file, _readCatalog(file));
     } on Object {

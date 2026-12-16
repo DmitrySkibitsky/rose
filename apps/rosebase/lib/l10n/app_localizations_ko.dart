@@ -2334,4 +2334,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get macroChangeRun => '실행';
+
+  @override
+  String passwordTitle(String name) {
+    return '$name의 암호';
+  }
+
+  @override
+  String get passwordWrong => '이 암호로는 파일을 열 수 없습니다.';
+
+  @override
+  String get passwordRemember => '데스크톱 키링에 기억';
+
+  @override
+  String get passwordOpen => '열기';
 }

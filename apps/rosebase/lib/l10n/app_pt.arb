@@ -660,5 +660,9 @@
   "reportPageLabel": "Página {number}",
   "macroChangeTitle": "Executar uma instrução que altera linhas?",
   "macroChangeWarning": "A macro do formulário executa-a no ficheiro de imediato; as linhas alteradas não podem ser restauradas.",
-  "macroChangeRun": "Executar"
+  "macroChangeRun": "Executar",
+  "passwordTitle": "Palavra-passe de {name}",
+  "passwordWrong": "Esta palavra-passe não abre o ficheiro.",
+  "passwordRemember": "Lembrar no porta-chaves do ambiente de trabalho",
+  "passwordOpen": "Abrir"
 }

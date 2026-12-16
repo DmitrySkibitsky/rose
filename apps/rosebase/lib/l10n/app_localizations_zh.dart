@@ -2308,4 +2308,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get macroChangeRun => '运行';
+
+  @override
+  String passwordTitle(String name) {
+    return '$name 的密码';
+  }
+
+  @override
+  String get passwordWrong => '此密码无法打开该文件。';
+
+  @override
+  String get passwordRemember => '记住在桌面密钥环中';
+
+  @override
+  String get passwordOpen => '打开';
 }

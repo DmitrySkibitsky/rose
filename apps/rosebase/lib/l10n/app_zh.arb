@@ -660,5 +660,9 @@
   "reportPageLabel": "第 {number} 页",
   "macroChangeTitle": "运行会更改行的语句？",
   "macroChangeWarning": "窗体的宏会立即在文件上运行它；更改的行无法恢复。",
-  "macroChangeRun": "运行"
+  "macroChangeRun": "运行",
+  "passwordTitle": "{name} 的密码",
+  "passwordWrong": "此密码无法打开该文件。",
+  "passwordRemember": "记住在桌面密钥环中",
+  "passwordOpen": "打开"
 }

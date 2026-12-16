@@ -2376,5 +2376,17 @@
   "macroChangeRun": "Run",
   "@macroChangeTitle": {
     "description": "Title of the confirmation before a form's macro runs an action query or RunSQL statement."
+  },
+  "passwordTitle": "Password of {name}",
+  "passwordWrong": "This password does not open the file.",
+  "passwordRemember": "Remember in the desktop keyring",
+  "passwordOpen": "Open",
+  "@passwordTitle": {
+    "description": "Title of the dialog that asks for the password of an encrypted database file; name is the data source's.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

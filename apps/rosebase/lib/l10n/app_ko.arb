@@ -660,5 +660,9 @@
   "reportPageLabel": "{number}페이지",
   "macroChangeTitle": "행을 변경하는 문을 실행할까요?",
   "macroChangeWarning": "폼의 매크로가 파일에서 즉시 실행합니다. 변경된 행은 복원할 수 없습니다.",
-  "macroChangeRun": "실행"
+  "macroChangeRun": "실행",
+  "passwordTitle": "{name}의 암호",
+  "passwordWrong": "이 암호로는 파일을 열 수 없습니다.",
+  "passwordRemember": "데스크톱 키링에 기억",
+  "passwordOpen": "열기"
 }

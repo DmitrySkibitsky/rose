@@ -660,5 +660,9 @@
   "reportPageLabel": "Página {number}",
   "macroChangeTitle": "¿Ejecutar una instrucción que cambia filas?",
   "macroChangeWarning": "La macro del formulario la ejecuta en el archivo de inmediato; las filas que cambia no se pueden restaurar.",
-  "macroChangeRun": "Ejecutar"
+  "macroChangeRun": "Ejecutar",
+  "passwordTitle": "Contraseña de {name}",
+  "passwordWrong": "Esta contraseña no abre el archivo.",
+  "passwordRemember": "Recordar en el llavero del escritorio",
+  "passwordOpen": "Abrir"
 }

@@ -57,6 +57,10 @@ enum DriverKind({
   /// The extensions of its files, for a database in a file; the first is
   /// what a file dialog names it by.
   final List<String> fileExtensions = const [],
+
+  /// Its files may be encrypted with a password, asked for when one is
+  /// opened and perhaps kept in the keyring.
+  final bool filePassword = false,
 }) {
   sqlite(
     label: 'SQLite',
@@ -71,6 +75,7 @@ enum DriverKind({
     schemaNoun: .schemas,
     structure: AccessStructure(),
     fileExtensions: ['accdb', 'mdb'],
+    filePassword: true,
   ),
   postgres(
     label: 'PostgreSQL',

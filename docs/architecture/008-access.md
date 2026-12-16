@@ -242,6 +242,30 @@ its source before any code.
   An insert or an update that needs a key the encoder refuses fails, naming the column and
   why; a row whose indexed columns are all Null needs no text key and is written.
 
+### Passwords
+
+An ACCDB file encrypted with a password keeps an EncryptionInfo (MS-OFFCRYPTO) at 0x299 of page 0
+and a non-zero encoding key in its masked header; every other page is encrypted
+(`jet_crypto.dart`, after Jackcess Encrypt and MS-OFFCRYPTO). Read:
+
+- **Agile** (4.4, Access 2010 and later): the XML's password key encryptor (SHA-512 spun, AES)
+  decrypts the file's key; a page is AES-CBC with an IV hashed from the key data's salt and the
+  encoding key XOR the page number.
+- **RC4 CryptoAPI** (2.2 to 4.2, Access 2007): a SHA-1 of the salt and password, with each page's
+  block (the encoding key XOR its number) hashed in, keys RC4; a 40-bit key padded to 128 bits.
+- **Standard AES** (the AES flag) and Access' **non-standard AES** (the RC4 layout naming AES):
+  AES-ECB with keys made as MS-OFFCRYPTO 2.3.4.7 makes them, the hash iterated 50,000 times for
+  the standard one, not for Access' own.
+- The password is checked against the verifier before any page is read: a wrong one is a
+  `PasswordRequired(wrong: true)`, none a `PasswordRequired(wrong: false)`. The connection
+  opener then asks the user (`passwordQuestionsProvider`, `PasswordPrompt`) and opens again,
+  until the file opens or the user cancels; ticked, "Remember" keeps the password in the keyring
+  under the profile's password key, where the opener looks first.
+- An encrypted file is read, not written (`TableWriteBlock.encrypted`): writing would need each
+  changed page encrypted again, which is not done yet.
+- Checked against the encrypted test databases of Jackcess Encrypt, one per scheme, with the
+  passwords and rows its own tests use (`jet_crypto_test.dart`).
+
 ### Table definitions
 
 `CREATE TABLE` and `DROP TABLE` change the file (`access_ddl.dart` reads Access SQL's DDL,

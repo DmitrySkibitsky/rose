@@ -171,7 +171,8 @@ class ProfilesNotifier() extends Notifier<List<ConnectionProfile>> {
     final profile = state.where((p) => p.id == id).firstOrNull;
     _db.deleteProfile(id);
     state = _db.profiles();
-    if (profile != null && profile.driver.isServer) {
+    if (profile != null &&
+        (profile.driver.isServer || profile.driver.filePassword)) {
       final secrets = ref.read(secretStoreProvider);
       for (final key in [profile.passwordKey, profile.sshSecretKey]) {
         // Best effort: a keyring that cannot be reached keeps the entry.

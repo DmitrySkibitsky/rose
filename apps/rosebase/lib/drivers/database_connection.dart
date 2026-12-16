@@ -40,6 +40,18 @@ final class const ConnectionLost(
   super.statementEnd,
 }) extends SqlException;
 
+/// A data source that opens only with a password (an encrypted Access
+/// file): none was given, or the one given is [wrong].
+final class const PasswordRequired({required final bool wrong})
+    extends SqlException {
+  this
+    : super(
+        wrong
+            ? 'The password is not the database\'s'
+            : 'The database is encrypted with a password',
+      );
+}
+
 /// Progress of a query, in order: [QueryColumns], any number of
 /// [QueryRows] and [QueryPaused], then [QueryFinished]. A
 /// [QueryStatementFinished] follows each statement that succeeds, or comes

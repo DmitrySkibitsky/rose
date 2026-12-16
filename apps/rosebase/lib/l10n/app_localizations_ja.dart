@@ -2338,4 +2338,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get macroChangeRun => '実行';
+
+  @override
+  String passwordTitle(String name) {
+    return '$name のパスワード';
+  }
+
+  @override
+  String get passwordWrong => 'このパスワードではファイルを開けません。';
+
+  @override
+  String get passwordRemember => 'デスクトップのキーリングに保存する';
+
+  @override
+  String get passwordOpen => '開く';
 }

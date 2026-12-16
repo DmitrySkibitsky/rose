@@ -7,6 +7,7 @@ import 'package:rose_ui/rose_ui.dart';
 import '../drivers/connection_profile.dart';
 import '../features/explorer/explorer_panel.dart';
 import '../features/explorer/host_key_dialog.dart';
+import '../features/explorer/password_dialog.dart';
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
@@ -300,19 +301,21 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
             },
             child: Scaffold(
               body: HostKeyPrompt(
-                child: Actions(
-                  actions: dismiss,
-                  child: WindowFrame(
-                    child: SplitView(
-                      pane: Pane.explorer,
-                      axis: .horizontal,
-                      initialSize: Pane.explorerWidth,
-                      minSize: 160,
-                      minRestSize: 400,
-                      first: ExplorerPanel(onOpenFile: _pickFile),
-                      hiddenSize: PaneToggle.hiddenWidth,
-                      second: WorkspaceTabs(
-                        contentFocusRequests: _contentFocusRequests,
+                child: PasswordPrompt(
+                  child: Actions(
+                    actions: dismiss,
+                    child: WindowFrame(
+                      child: SplitView(
+                        pane: Pane.explorer,
+                        axis: .horizontal,
+                        initialSize: Pane.explorerWidth,
+                        minSize: 160,
+                        minRestSize: 400,
+                        first: ExplorerPanel(onOpenFile: _pickFile),
+                        hiddenSize: PaneToggle.hiddenWidth,
+                        second: WorkspaceTabs(
+                          contentFocusRequests: _contentFocusRequests,
+                        ),
                       ),
                     ),
                   ),

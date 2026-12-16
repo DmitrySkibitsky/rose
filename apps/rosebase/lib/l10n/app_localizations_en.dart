@@ -2413,4 +2413,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Run';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Password of $name';
+  }
+
+  @override
+  String get passwordWrong => 'This password does not open the file.';
+
+  @override
+  String get passwordRemember => 'Remember in the desktop keyring';
+
+  @override
+  String get passwordOpen => 'Open';
 }

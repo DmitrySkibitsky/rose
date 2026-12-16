@@ -2430,4 +2430,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Esegui';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Password di $name';
+  }
+
+  @override
+  String get passwordWrong => 'Questa password non apre il file.';
+
+  @override
+  String get passwordRemember => 'Ricorda nel portachiavi del desktop';
+
+  @override
+  String get passwordOpen => 'Apri';
 }

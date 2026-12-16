@@ -2441,4 +2441,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get macroChangeRun => 'Выполнить';
+
+  @override
+  String passwordTitle(String name) {
+    return 'Пароль для $name';
+  }
+
+  @override
+  String get passwordWrong => 'Этот пароль не открывает файл.';
+
+  @override
+  String get passwordRemember => 'Запомнить в связке ключей';
+
+  @override
+  String get passwordOpen => 'Открыть';
 }

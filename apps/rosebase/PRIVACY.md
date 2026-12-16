@@ -40,7 +40,8 @@ id. Signing out forgets them; the gist stays in your account until you delete it
 GitHub's own privacy statement applies to what it receives.
 
 **Passwords**, SSH passwords and the passphrases of SSH keys are kept in your system's keyring
-(the Secret Service on Linux, the Credential Manager on Windows, the Keychain on macOS), never in the app's database or anywhere else. Removing a data
+(the Secret Service on Linux, the Credential Manager on Windows, the Keychain on macOS), never in the app's database or anywhere else. The password of an
+encrypted Access file is kept there only when you tick "Remember" as you give it. Removing a data
 source removes them. The key files themselves stay where they are; the app reads one when it
 connects.
 
