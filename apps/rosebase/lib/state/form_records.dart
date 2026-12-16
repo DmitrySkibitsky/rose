@@ -694,7 +694,7 @@ String expressionQuery(
   } else {
     final fields = [
       for (final MapEntry(:key, :value) in values.entries)
-        '${_literal(value)} AS [${key.replaceAll(']', '')}]',
+        '${recordLiteral(value)} AS [${key.replaceAll(']', '')}]',
     ];
     from = fields.isEmpty
         ? '(SELECT 1 AS [none]) AS [record]'
@@ -714,7 +714,7 @@ String _filtered(String source, String? where) =>
 /// A record's value as a literal: a number as a number, as the record
 /// holds it, so that `[Age] = 7` compares as Access does; text that only
 /// looks like a number, `007`, stays text.
-String _literal(String? value) {
+String recordLiteral(String? value) {
   if (value == null) return 'NULL';
   if (RegExp(r'^-?(0|[1-9]\d*)(\.\d+)?$').hasMatch(value)) return value;
   return "'${value.replaceAll("'", "''")}'";

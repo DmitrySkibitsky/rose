@@ -41,6 +41,9 @@ enum SessionTabKind() {
   /// The form named [SessionTab.table].
   form,
 
+  /// The report named [SessionTab.table].
+  report,
+
   /// The VBA module named [SessionTab.table], at procedure
   /// [SessionTab.target].
   module,

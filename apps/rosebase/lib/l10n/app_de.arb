@@ -649,5 +649,13 @@
   "vbaModuleMissing": "Die Datei hat kein VBA-Modul namens {module}.",
   "vbaProcedureMissing": "Der VBA-Code der Datei hat keine Prozedur {procedure}.",
   "vbaOpenModule": "Modul öffnen",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "Berichte",
+  "reportRefresh": "Neu umbrechen",
+  "reportZoomOut": "Verkleinern",
+  "reportZoomIn": "Vergrößern",
+  "reportFitWidth": "An Breite anpassen",
+  "reportPages": "{count, plural, =1{1 Seite} other{{count} Seiten}}",
+  "reportErrors": "{count, plural, =1{Ein Ausdruck ließ sich nicht berechnen; seine Steuerelemente zeigen #Error:} other{{count} Ausdrücke ließen sich nicht berechnen; ihre Steuerelemente zeigen #Error:}}\n{reasons}",
+  "reportPageLabel": "Seite {number}"
 }

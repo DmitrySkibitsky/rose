@@ -649,5 +649,13 @@
   "vbaModuleMissing": "ファイルに {module} という VBA モジュールはありません。",
   "vbaProcedureMissing": "ファイルの VBA にプロシージャ {procedure} はありません。",
   "vbaOpenModule": "モジュールを開く",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "レポート",
+  "reportRefresh": "レイアウトし直す",
+  "reportZoomOut": "縮小",
+  "reportZoomIn": "拡大",
+  "reportFitWidth": "幅に合わせる",
+  "reportPages": "{count, plural, other{{count} ページ}}",
+  "reportErrors": "{count, plural, other{{count} 個の式を計算できませんでした。そのコントロールは #Error を表示します:}}\n{reasons}",
+  "reportPageLabel": "{number} ページ"
 }

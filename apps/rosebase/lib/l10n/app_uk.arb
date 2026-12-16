@@ -649,5 +649,13 @@
   "vbaModuleMissing": "У файлі немає модуля VBA {module}.",
   "vbaProcedureMissing": "У коді VBA файлу немає процедури {procedure}.",
   "vbaOpenModule": "Відкрити модуль",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "Звіти",
+  "reportRefresh": "Розкласти знову",
+  "reportZoomOut": "Зменшити",
+  "reportZoomIn": "Збільшити",
+  "reportFitWidth": "За шириною",
+  "reportPages": "{count, plural, one{{count} сторінка} few{{count} сторінки} other{{count} сторінок}}",
+  "reportErrors": "{count, plural, one{{count} вираз не вдалося обчислити, його елементи показують #Error:} few{{count} вирази не вдалося обчислити, їхні елементи показують #Error:} other{{count} виразів не вдалося обчислити, їхні елементи показують #Error:}}\n{reasons}",
+  "reportPageLabel": "Сторінка {number}"
 }

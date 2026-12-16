@@ -9,6 +9,10 @@ enum SchemaObjectKind() {
 
   /// A module of the file's VBA code (Access), which opens as its source.
   module,
+
+  /// A report stored in the database file (Access), which opens as its
+  /// pages.
+  report,
 }
 
 /// Tables and views that are listed with the others but have statements of

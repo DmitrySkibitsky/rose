@@ -76,6 +76,10 @@ class AccessConnection._(
       this,
       'SELECT name FROM $accessCatalogSchema.forms ORDER BY name',
     );
+    final reports = await queryAll(
+      this,
+      'SELECT name FROM $accessCatalogSchema.reports ORDER BY name',
+    );
     final modules = await queryAll(
       this,
       'SELECT name FROM $accessCatalogSchema.modules ORDER BY name',
@@ -87,6 +91,8 @@ class AccessConnection._(
         SchemaObject(queries.format(r, 0), .view),
       for (var r = 0; r < forms.rowCount; r++)
         SchemaObject(forms.format(r, 0), .form),
+      for (var r = 0; r < reports.rowCount; r++)
+        SchemaObject(reports.format(r, 0), .report),
       for (var r = 0; r < modules.rowCount; r++)
         if (modules.format(r, 0) case final name
             when !VbaModule.isOwnedByObject(name))
@@ -123,13 +129,22 @@ class AccessConnection._(
   }
 
   @override
-  Future<FormDesign> formDesign(String name) async {
+  Future<FormDesign> formDesign(String name) => _design('forms', name);
+
+  @override
+  Future<FormDesign> reportDesign(String name) => _design('reports', name);
+
+  Future<FormDesign> _design(String table, String name) async {
     final rows = await queryAll(
       this,
-      'SELECT design, error FROM $accessCatalogSchema.forms '
+      'SELECT design, error FROM $accessCatalogSchema.$table '
       'WHERE name = ${dialect.quoteLiteral(name)}',
     );
-    if (rows.rowCount == 0) throw SqlException('No form named $name');
+    if (rows.rowCount == 0) {
+      throw SqlException(
+        table == 'forms' ? 'No form named $name' : 'No report named $name',
+      );
+    }
     if (!rows.isNull(0, 1)) throw SqlException(rows.format(0, 1));
     return FormDesign.fromJson(
       jsonDecode(rows.format(0, 0)) as Map<String, Object?>,

@@ -19,6 +19,9 @@ abstract interface class FormSource() {
   /// The VBA module [name], such as `Form_Competitors`; null when there is
   /// none.
   Future<VbaModule?> module(String name);
+
+  /// The design of report [name]: a [FormDesign] with a page and groups.
+  Future<FormDesign> reportDesign(String name);
 }
 
 /// What a module is in the VBA editor.
@@ -82,11 +85,102 @@ enum FormRecordView() {
   datasheet,
 }
 
-/// What a section is: the form's header and footer around the detail.
+/// What a section is: the form's or report's header and footer around the
+/// detail; a report also has a page's and each group's.
 enum FormSectionKind() {
   header,
   detail,
   footer,
+  pageHeader,
+  pageFooter,
+
+  /// Of the group of [FormSection.level].
+  groupHeader,
+  groupFooter;
+
+  /// Whether a form shows it on screen: page sections are printed only.
+  bool get onScreen => switch (this) {
+    header || detail || footer => true,
+    pageHeader || pageFooter || groupHeader || groupFooter => false,
+  };
+}
+
+/// A level of a report's grouping and sorting: its records are sorted by
+/// [field], and a group starts where its value changes, with the header
+/// and footer the level has.
+final class const ReportGroup({
+  /// A field of the record source, or an expression after `=`.
+  required final String field,
+  final bool descending = false,
+  final bool header = false,
+  final bool footer = false,
+
+  /// Whether the group stays on one page (1), or its header with its first
+  /// record (2); 0 for neither.
+  final int keepTogether = 0,
+}) {
+  static ReportGroup fromJson(Map<String, Object?> json) => ReportGroup(
+    field: json['field']! as String,
+    descending: json['descending'] as bool? ?? false,
+    header: json['header'] as bool? ?? false,
+    footer: json['footer'] as bool? ?? false,
+    keepTogether: json['keepTogether'] as int? ?? 0,
+  );
+
+  Map<String, Object?> toJson() => {
+    'field': field,
+    'descending': descending,
+    'header': header,
+    'footer': footer,
+    'keepTogether': keepTogether,
+  };
+}
+
+/// A report's page: the paper and margins it is printed on, in twips, and
+/// its columns.
+final class const ReportPage({
+  /// Of the paper as it is turned: landscape swaps them.
+  final int width = 12240,
+  final int height = 15840,
+  final int left = 1440,
+  final int top = 1440,
+  final int right = 1440,
+  final int bottom = 1440,
+  final int columns = 1,
+
+  /// Twips of a column, and between columns.
+  final int columnWidth = 0,
+  final int columnSpacing = 0,
+
+  /// Records go down a column before the next one; across the columns
+  /// first otherwise.
+  final bool downThenAcross = false,
+}) {
+  static ReportPage fromJson(Map<String, Object?> json) => ReportPage(
+    width: json['width'] as int? ?? 12240,
+    height: json['height'] as int? ?? 15840,
+    left: json['left'] as int? ?? 1440,
+    top: json['top'] as int? ?? 1440,
+    right: json['right'] as int? ?? 1440,
+    bottom: json['bottom'] as int? ?? 1440,
+    columns: json['columns'] as int? ?? 1,
+    columnWidth: json['columnWidth'] as int? ?? 0,
+    columnSpacing: json['columnSpacing'] as int? ?? 0,
+    downThenAcross: json['downThenAcross'] as bool? ?? false,
+  );
+
+  Map<String, Object?> toJson() => {
+    'width': width,
+    'height': height,
+    'left': left,
+    'top': top,
+    'right': right,
+    'bottom': bottom,
+    'columns': columns,
+    'columnWidth': columnWidth,
+    'columnSpacing': columnSpacing,
+    'downThenAcross': downThenAcross,
+  };
 }
 
 final class const FormDesign({
@@ -115,6 +209,12 @@ final class const FormDesign({
   /// The macros embedded in events, by `control.event` in lower case
   /// (`.onopen` for the form's own).
   final Map<String, Macro> macros = const {},
+
+  /// A report's grouping and sorting, outermost first.
+  final List<ReportGroup> groups = const [],
+
+  /// A report's page; null for a form.
+  final ReportPage? page,
 }) {
   static FormDesign fromJson(Map<String, Object?> json) => FormDesign(
     name: json['name']! as String,
@@ -139,6 +239,14 @@ final class const FormDesign({
           in (json['macros'] as Map<String, Object?>? ?? const {}).entries)
         key: Macro.fromJson(value! as Map<String, Object?>),
     },
+    groups: [
+      for (final g in json['groups'] as List<Object?>? ?? const [])
+        ReportGroup.fromJson(g! as Map<String, Object?>),
+    ],
+    page: switch (json['page']) {
+      final Map<String, Object?> page => ReportPage.fromJson(page),
+      _ => null,
+    },
   );
 
   Map<String, Object?> toJson() => {
@@ -159,10 +267,13 @@ final class const FormDesign({
     'macros': {
       for (final MapEntry(:key, :value) in macros.entries) key: value.toJson(),
     },
+    'groups': [for (final g in groups) g.toJson()],
+    'page': page?.toJson(),
   };
 
-  FormSection? section(FormSectionKind kind) =>
-      sections.where((s) => s.kind == kind).firstOrNull;
+  /// Its section of [kind], of group [level] for a group's.
+  FormSection? section(FormSectionKind kind, {int level = 0}) =>
+      sections.where((s) => s.kind == kind && s.level == level).firstOrNull;
 }
 
 final class const FormSection({
@@ -174,6 +285,19 @@ final class const FormSection({
   final int backColor = 0xFFFFFF,
   final bool visible = true,
   final List<FormControl> controls = const [],
+
+  /// The group a group's header or footer belongs to.
+  final int level = 0,
+
+  /// A new page before it (1), after it (2) or both (3); 0 for none.
+  final int forceNewPage = 0,
+
+  /// Whether a group's header is printed again at the top of each page
+  /// its group goes on to.
+  final bool repeatSection = false,
+
+  /// Whether it grows to show what its controls that grow hold.
+  final bool canGrow = false,
 }) {
   static FormSection fromJson(Map<String, Object?> json) => FormSection(
     kind: FormSectionKind.values.byName(json['kind']! as String),
@@ -181,6 +305,10 @@ final class const FormSection({
     height: json['height'] as int? ?? 0,
     backColor: json['backColor'] as int? ?? 0xFFFFFF,
     visible: json['visible'] as bool? ?? true,
+    level: json['level'] as int? ?? 0,
+    forceNewPage: json['forceNewPage'] as int? ?? 0,
+    repeatSection: json['repeatSection'] as bool? ?? false,
+    canGrow: json['canGrow'] as bool? ?? false,
     controls: [
       for (final c in json['controls'] as List<Object?>? ?? const [])
         FormControl.fromJson(c! as Map<String, Object?>),
@@ -194,6 +322,10 @@ final class const FormSection({
     'backColor': backColor,
     'visible': visible,
     'controls': [for (final c in controls) c.toJson()],
+    'level': level,
+    'forceNewPage': forceNewPage,
+    'repeatSection': repeatSection,
+    'canGrow': canGrow,
   };
 }
 
@@ -268,6 +400,18 @@ final class const FormControl({
   /// Where a picture sits: top left (0), top right, centre (2), bottom
   /// left, bottom right.
   final int pictureAlignment = 2,
+
+  /// A report's text box that adds its value up: over its group (1) or
+  /// over the whole report (2); 0 for neither.
+  final int runningSum = 0,
+
+  /// A report's text box that shows nothing when its value is the one
+  /// above it.
+  final bool hideDuplicates = false,
+
+  /// A report's text box that grows to show all its text, and its
+  /// section with it.
+  final bool canGrow = false,
   final List<FormControl> children = const [],
   final Map<String, String> events = const {},
 }) {
@@ -315,6 +459,9 @@ final class const FormControl({
     },
     sizeMode: json['sizeMode'] as int? ?? 0,
     pictureAlignment: json['pictureAlignment'] as int? ?? 2,
+    runningSum: json['runningSum'] as int? ?? 0,
+    hideDuplicates: json['hideDuplicates'] as bool? ?? false,
+    canGrow: json['canGrow'] as bool? ?? false,
     children: [
       for (final c in json['children'] as List<Object?>? ?? const [])
         FormControl.fromJson(c! as Map<String, Object?>),
@@ -364,6 +511,9 @@ final class const FormControl({
     },
     'sizeMode': sizeMode,
     'pictureAlignment': pictureAlignment,
+    'runningSum': runningSum,
+    'hideDuplicates': hideDuplicates,
+    'canGrow': canGrow,
     'children': [for (final c in children) c.toJson()],
     'events': events,
   };

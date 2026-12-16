@@ -223,7 +223,7 @@ maps each form's name to its folder; the folder's `Blob` holds the design (`jet_
   come from jetdb's notes (MIT), which tied each to the SaveAsText key that holds its values;
   an ID names different properties for values of different kinds.
 - Access 2000's format (a Blob starting with 0x13) and Access 97's `MSysAccessObjects` are not
-  read yet; reports, kept the same way under `Reports`, come later.
+  read yet. Reports are kept the same way under `Reports` ([Reports](#reports)).
 
 ### The form tab
 
@@ -371,6 +371,49 @@ handler, and the form's `OnOpen` and `OnLoad` once its records are read.
   warnings (`Echo`, `Hourglass`, `SetWarnings`, `GoToControl`…) do nothing; any other is told as
   not run, and the macro goes on, as Access goes on after an error it shows.
 - A form's filter is kept with its tab in the session.
+
+### Reports
+
+A report's design is a form's (`Reports/DirData`, a `Blob` per report), read into the same
+`FormDesign`, with what only reports have:
+
+- **Sections**: the report's header and footer, the page's (`PageHeader`, `PageFooter`), and each
+  group's (`BreakHeader`, `BreakFooter`, their group in `BreakLevel`), with `ForceNewPage`
+  (before 1, after 2) and `RepeatSection`.
+- **Groups**: nodes of type 159 (`BreakLevel`) among the defaults, outermost first: the field or
+  `=expression` the records are sorted and grouped by, and three Yes/No properties tied to the
+  reports of SportsAdmin: 0x00AE descending (set on its groups by total points), 0x00AF a group
+  header, 0x00B0 a group footer (each set where the report has that section). A level with
+  neither only sorts. `GroupOn` and `GroupInterval` (grouping by prefix or range) do not occur
+  there and are not read: a group starts where its value changes.
+- **Page**: `PrtMip` holds the margins, the column width and spacing, the number of columns and
+  their order (1953 across, then down; 1954 down, then across); the DEVMODE in `PrtDevMode` the
+  paper's size (in tenths of a millimetre, or by its paper code) and its orientation.
+
+A report tab (`ReportTab`) shows the pages one under another, fitted to the width or at a zoom.
+They are laid out (`state/report_layout.dart`) over a connection of their own, as Access prints
+them:
+
+- The records are the record source sorted by the groups. The values of the detail's
+  expressions come with them in one query; a group's header and footer have theirs from a
+  `GROUP BY` of the group's keys, so `=Sum([Points])` sums the group, and the report's header
+  and footer from the whole. An expression that fails is computed apart from the others and
+  shows `#Error`, its reason listed once above the pages.
+- The report's header comes first, then, for each record, the footers of the groups that end and
+  the headers of those that start, then the detail; at the end the last footers and the report's
+  footer. Running sums (`RunningSum`, over a group or the whole report) and hidden duplicates
+  (`HideDuplicates`) are kept in that order.
+- Sections are not split: one that does not fit goes on to the next page, between the page's
+  header and footer, a repeating group header first. A forced new page is not started on a page
+  that holds nothing yet, so a group header of no height that starts a page per group does not
+  leave a blank one. The page header shows the first record on its page, the footer the last;
+  `[Page]` and `[Pages]` are numbered once all pages are known. On the first page the report's
+  header comes before the page's.
+- Detail and group sections go into the page's columns when it has several.
+- A subreport is laid out inside its control for the record it is printed for, linked by its
+  child and master fields, without pages; it is cut to the control.
+- Not done: sections that grow or shrink with their text (`CanGrow`, `CanShrink`), keeping a
+  group together on one page, formats (`Format`), events (`OnFormat`), printing.
 
 ### VBA
 

@@ -649,5 +649,13 @@
   "vbaModuleMissing": "В файле нет модуля VBA {module}.",
   "vbaProcedureMissing": "В коде VBA файла нет процедуры {procedure}.",
   "vbaOpenModule": "Открыть модуль",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "Отчёты",
+  "reportRefresh": "Разложить заново",
+  "reportZoomOut": "Уменьшить",
+  "reportZoomIn": "Увеличить",
+  "reportFitWidth": "По ширине",
+  "reportPages": "{count, plural, one{{count} страница} few{{count} страницы} other{{count} страниц}}",
+  "reportErrors": "{count, plural, one{{count} выражение не удалось вычислить, его элементы показывают #Error:} few{{count} выражения не удалось вычислить, их элементы показывают #Error:} other{{count} выражений не удалось вычислить, их элементы показывают #Error:}}\n{reasons}",
+  "reportPageLabel": "Страница {number}"
 }

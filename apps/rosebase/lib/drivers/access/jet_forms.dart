@@ -48,7 +48,10 @@ enum JetControlType(final int code, final String block) {
   pageHeader(155, 'PageHeader'),
   pageFooter(156, 'PageFooter'),
   groupHeader(157, 'BreakHeader'),
-  groupFooter(158, 'BreakFooter');
+  groupFooter(158, 'BreakFooter'),
+
+  /// A level of a report's grouping and sorting.
+  breakLevel(159, 'BreakLevel');
 
   bool get isSection => code >= 152 && code <= 158;
 
@@ -147,8 +150,16 @@ final class JetStorage._(
 
 /// The names of the forms of [storage], with the storage each is in, in
 /// the order Access lists them.
-Map<String, String> jetFormStorages(JetStorage storage) {
-  final dir = storage.data(const ['Forms', 'DirData']);
+Map<String, String> jetFormStorages(JetStorage storage) =>
+    _storages(storage, 'Forms');
+
+/// The names of the reports of [storage], with the storage each is in;
+/// a report's design is kept as a form's is.
+Map<String, String> jetReportStorages(JetStorage storage) =>
+    _storages(storage, 'Reports');
+
+Map<String, String> _storages(JetStorage storage, String folder) {
+  final dir = storage.data([folder, 'DirData']);
   return dir == null ? const {} : parseDirData(dir);
 }
 
@@ -187,6 +198,16 @@ JetFormDesign readFormDesign(JetStorage storage, String name) {
   final number = jetFormStorages(storage)[name];
   final blob = number == null ? null : storage.data(['Forms', number, 'Blob']);
   if (blob == null) throw JetFormatException('Form $name has no design');
+  return parseFormBlob(name, blob);
+}
+
+/// The design of report [name] of [storage].
+JetFormDesign readReportDesign(JetStorage storage, String name) {
+  final number = jetReportStorages(storage)[name];
+  final blob = number == null
+      ? null
+      : storage.data(['Reports', number, 'Blob']);
+  if (blob == null) throw JetFormatException('Report $name has no design');
   return parseFormBlob(name, blob);
 }
 
@@ -423,6 +444,11 @@ const _textNames = {
 };
 
 const _numberNames = {
+  // Of a report's BreakLevel, tied to the groups of SportsAdmin's reports:
+  // descending on its totals, and headers and footers its sections match.
+  0x00AE: 'SortOrder',
+  0x00AF: 'GroupHeader',
+  0x00B0: 'GroupFooter',
   0x0002: 'AccessKey',
   0x0004: 'SpecialEffect',
   0x0006: 'AutoResize',

@@ -649,5 +649,13 @@
   "vbaModuleMissing": "파일에 {module} VBA 모듈이 없습니다.",
   "vbaProcedureMissing": "파일의 VBA에 {procedure} 프로시저가 없습니다.",
   "vbaOpenModule": "모듈 열기",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "보고서",
+  "reportRefresh": "다시 배치",
+  "reportZoomOut": "축소",
+  "reportZoomIn": "확대",
+  "reportFitWidth": "너비에 맞춤",
+  "reportPages": "{count, plural, other{{count}페이지}}",
+  "reportErrors": "{count, plural, other{식 {count}개를 계산하지 못했습니다. 해당 컨트롤에 #Error가 표시됩니다:}}\n{reasons}",
+  "reportPageLabel": "{number}페이지"
 }

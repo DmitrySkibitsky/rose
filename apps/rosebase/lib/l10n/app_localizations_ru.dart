@@ -2388,4 +2388,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String vbaCodeTitle(String procedure) {
     return 'VBA: $procedure';
   }
+
+  @override
+  String get treeReports => 'Отчёты';
+
+  @override
+  String get reportRefresh => 'Разложить заново';
+
+  @override
+  String get reportZoomOut => 'Уменьшить';
+
+  @override
+  String get reportZoomIn => 'Увеличить';
+
+  @override
+  String get reportFitWidth => 'По ширине';
+
+  @override
+  String reportPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count страниц',
+      few: '$count страницы',
+      one: '$count страница',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportErrors(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count выражений не удалось вычислить, их элементы показывают #Error:',
+      few:
+          '$count выражения не удалось вычислить, их элементы показывают #Error:',
+      one:
+          '$count выражение не удалось вычислить, его элементы показывают #Error:',
+    );
+    return '$_temp0\n$reasons';
+  }
+
+  @override
+  String reportPageLabel(int number) {
+    return 'Страница $number';
+  }
 }

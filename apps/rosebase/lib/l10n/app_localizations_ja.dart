@@ -2294,4 +2294,44 @@ class AppLocalizationsJa extends AppLocalizations {
   String vbaCodeTitle(String procedure) {
     return 'VBA: $procedure';
   }
+
+  @override
+  String get treeReports => 'レポート';
+
+  @override
+  String get reportRefresh => 'レイアウトし直す';
+
+  @override
+  String get reportZoomOut => '縮小';
+
+  @override
+  String get reportZoomIn => '拡大';
+
+  @override
+  String get reportFitWidth => '幅に合わせる';
+
+  @override
+  String reportPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ページ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportErrors(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個の式を計算できませんでした。そのコントロールは #Error を表示します:',
+    );
+    return '$_temp0\n$reasons';
+  }
+
+  @override
+  String reportPageLabel(int number) {
+    return '$number ページ';
+  }
 }

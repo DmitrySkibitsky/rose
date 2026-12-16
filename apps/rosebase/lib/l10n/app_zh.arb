@@ -649,5 +649,13 @@
   "vbaModuleMissing": "文件中没有名为 {module} 的 VBA 模块。",
   "vbaProcedureMissing": "文件的 VBA 中没有过程 {procedure}。",
   "vbaOpenModule": "打开模块",
-  "vbaCodeTitle": "VBA：{procedure}"
+  "vbaCodeTitle": "VBA：{procedure}",
+  "treeReports": "报表",
+  "reportRefresh": "重新排版",
+  "reportZoomOut": "缩小",
+  "reportZoomIn": "放大",
+  "reportFitWidth": "适合宽度",
+  "reportPages": "{count, plural, other{{count} 页}}",
+  "reportErrors": "{count, plural, other{{count} 个表达式无法计算，其控件显示 #Error：}}\n{reasons}",
+  "reportPageLabel": "第 {number} 页"
 }

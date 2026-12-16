@@ -649,5 +649,13 @@
   "vbaModuleMissing": "Il file non ha un modulo VBA di nome {module}.",
   "vbaProcedureMissing": "Il VBA del file non ha la routine {procedure}.",
   "vbaOpenModule": "Apri modulo",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "Report",
+  "reportRefresh": "Impagina di nuovo",
+  "reportZoomOut": "Riduci",
+  "reportZoomIn": "Ingrandisci",
+  "reportFitWidth": "Adatta alla larghezza",
+  "reportPages": "{count, plural, =1{1 pagina} other{{count} pagine}}",
+  "reportErrors": "{count, plural, =1{Un'espressione non è stata calcolata; i suoi controlli mostrano #Error:} other{{count} espressioni non sono state calcolate; i loro controlli mostrano #Error:}}\n{reasons}",
+  "reportPageLabel": "Pagina {number}"
 }

@@ -2290,4 +2290,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String vbaCodeTitle(String procedure) {
     return 'VBA: $procedure';
   }
+
+  @override
+  String get treeReports => '보고서';
+
+  @override
+  String get reportRefresh => '다시 배치';
+
+  @override
+  String get reportZoomOut => '축소';
+
+  @override
+  String get reportZoomIn => '확대';
+
+  @override
+  String get reportFitWidth => '너비에 맞춤';
+
+  @override
+  String reportPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count페이지',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportErrors(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '식 $count개를 계산하지 못했습니다. 해당 컨트롤에 #Error가 표시됩니다:',
+    );
+    return '$_temp0\n$reasons';
+  }
+
+  @override
+  String reportPageLabel(int number) {
+    return '$number페이지';
+  }
 }

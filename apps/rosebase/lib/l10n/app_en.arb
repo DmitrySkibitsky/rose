@@ -2338,5 +2338,37 @@
         "example": "Close_Click"
       }
     }
+  },
+  "treeReports": "Reports",
+  "reportRefresh": "Lay out again",
+  "reportZoomOut": "Zoom out",
+  "reportZoomIn": "Zoom in",
+  "reportFitWidth": "Fit the width",
+  "reportPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "reportErrors": "{count, plural, =1{An expression could not be computed; its controls show #Error:} other{{count} expressions could not be computed; their controls show #Error:}}\n{reasons}",
+  "reportPageLabel": "Page {number}",
+  "@reportPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reportErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportPageLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -86,6 +86,16 @@ final class const FormTab({
   String get title => form;
 }
 
+/// A report of a data source's file, shown as the pages it prints.
+final class const ReportTab({
+  required super.id,
+  required super.profile,
+  required final String report,
+}) extends ConnectionTab {
+  @override
+  String get title => report;
+}
+
 /// A VBA module of a data source's file, shown as its source; VBA is never
 /// run.
 final class const ModuleTab({
@@ -388,6 +398,11 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         form: saved.table!,
         filter: saved.target,
       ),
+      .report when profile != null && saved.table != null => ReportTab(
+        id: saved.id,
+        profile: profile,
+        report: saved.table!,
+      ),
       .module when profile != null && saved.table != null => ModuleTab(
         id: saved.id,
         profile: profile,
@@ -400,6 +415,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       .queryConsole ||
       .structure ||
       .form ||
+      .report ||
       .module => null,
     };
   }
@@ -456,6 +472,13 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       target: encodeStructureTarget(tab.target),
       pinned: pinned,
     ),
+    ReportTab(:final profile, :final report) => SessionTab(
+      id: tab.id,
+      kind: .report,
+      profileId: profile.id,
+      table: report,
+      pinned: pinned,
+    ),
     ModuleTab(:final profile, :final module, :final procedure) => SessionTab(
       id: tab.id,
       kind: .module,
@@ -493,6 +516,22 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       _db.saveConsoleSchema(tab.id, schema);
     }
     state = workspace;
+    return tab;
+  }
+
+  /// Shows report [report] of [profile]'s file, reusing its tab if it is
+  /// open.
+  ReportTab openReport(ConnectionProfile profile, String report) {
+    final existing = state.tabs
+        .whereType<ReportTab>()
+        .where((t) => t.profile.id == profile.id && t.report == report)
+        .firstOrNull;
+    if (existing != null) {
+      activate(existing.id);
+      return existing;
+    }
+    final tab = ReportTab(id: _nextId(), profile: profile, report: report);
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
     return tab;
   }
 
@@ -788,7 +827,11 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         table: final name,
         :final schema,
       ) => gone((profileId: profile.id, schema: schema, table: name)),
-      ConsoleTab() || FormTab() || ModuleTab() || SettingsTab() => false,
+      ConsoleTab() ||
+      FormTab() ||
+      ReportTab() ||
+      ModuleTab() ||
+      SettingsTab() => false,
     };
     _close({
       for (final t in state.tabs)
