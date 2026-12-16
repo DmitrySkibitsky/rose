@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import '../core/table_data.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/form_design.dart';
 import '../drivers/query_all.dart';
+import '../drivers/connection_profile.dart';
 import 'connection_providers.dart';
 import 'schema_providers.dart';
 import 'tab_lifetime.dart';
@@ -109,6 +111,9 @@ class FormRecordsNotifier(final String tabId)
   /// subforms ask while the form reads.
   Future<void> _last = Future.value();
 
+  /// The values of the open forms the connection was last given.
+  String? _forms;
+
   FormTab get _tab => ref
       .read(workspaceProvider)
       .tabs
@@ -170,6 +175,15 @@ class FormRecordsNotifier(final String tabId)
           throw const FormClosed();
         }
         _connection = connection;
+      }
+      final forms = openFormValues(
+        ref,
+        _tab.profile.id,
+        own: (tabId: tabId, values: controlValues()),
+      );
+      if (forms != _forms) {
+        await setOpenForms(connection, forms);
+        _forms = forms;
       }
       return work(connection);
     });
@@ -859,4 +873,35 @@ String _keyCondition(
         final v => '${dialect.quoteIdentifier(k)} = ${dialect.quoteLiteral(v)}',
       },
   ].join(' AND ');
+}
+
+/// The values of the controls of the forms open on [profileId]'s file, as
+/// JSON by form name: what `Forms!Form!Control` reads in a saved query
+/// (docs/architecture/008-access.md#domain-functions-and-forms).
+String openFormValues(
+  Ref ref,
+  ProfileId profileId, {
+
+  /// The form that asks, by its tab id, with its own values: a provider
+  /// cannot read itself.
+  ({String tabId, Map<String, String?> values})? own,
+}) => jsonEncode({
+  for (final tab in ref.read(workspaceProvider).tabs.whereType<FormTab>())
+    if (tab.profile.id == profileId)
+      if (tab.id == own?.tabId)
+        tab.form: own!.values
+      else if (ref.read(formRecordsProvider(tab.id).exists))
+        tab.form: ref
+            .read(formRecordsProvider(tab.id).notifier)
+            .controlValues(),
+});
+
+/// Gives [connection] the values of the open forms, [json] of
+/// [openFormValues]; a source without forms has nothing to take them.
+Future<void> setOpenForms(DatabaseConnection connection, String json) async {
+  if (connection is! FormSource) return;
+  await queryAll(
+    connection,
+    'SELECT acc_set_forms(${connection.dialect.quoteLiteral(json)})',
+  );
 }

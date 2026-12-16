@@ -111,12 +111,10 @@ void main() {
       expect(rows.rowCount, greaterThan(0));
     });
 
-    test('a reference to another form says what it lacks', () async {
+    test('a reference to a form that is not open reads Null', () async {
       final design = await connection.formDesign('Final_lev');
-      await expectLater(
-        queryAll(connection, recordSourceQuery(design)!),
-        throwsA(isA<SqlException>()),
-      );
+      final rows = await queryAll(connection, recordSourceQuery(design)!);
+      expect(rows.rowCount, 0);
     });
   });
 

@@ -78,9 +78,9 @@ void main() {
         if (alert.kind == AlertKind.error) problems[name] = alert.message;
       }
     }
-    // Final_lev is a subform that reads its parent: alone, the parent is
-    // not open.
-    expect(problems, {'Final_lev': contains('Forms.EventType.ET_Code')});
+    // Final_lev, a subform that reads its parent, opens alone too: a
+    // reference to a form that is not open is Null.
+    expect(problems, isEmpty);
 
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(connections.closeAll);

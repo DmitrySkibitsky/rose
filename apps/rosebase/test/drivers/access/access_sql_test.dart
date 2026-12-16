@@ -120,6 +120,14 @@ void main() {
       );
     });
 
+    test('a domain function and a reference to a form become functions', () {
+      expect(
+        t('SELECT DLookUp("[B]", "My T", "[A] = 1"), Forms![Main]!City'),
+        "SELECT acc_dlookup('[B]', 'My T', '[A] = 1'), "
+        "acc_form('Main', 'City')",
+      );
+    });
+
     test('WITH OWNERACCESS OPTION is dropped', () {
       expect(t('SELECT a FROM t WITH OWNERACCESS OPTION;'), 'SELECT a FROM t');
     });

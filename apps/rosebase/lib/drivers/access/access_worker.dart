@@ -10,6 +10,7 @@ import '../form_design.dart';
 import '../schema.dart';
 import '../sqlite/sqlite_worker.dart';
 import '../worker/worker_protocol.dart';
+import 'access_domain.dart';
 import 'access_forms.dart';
 import 'access_functions.dart';
 import 'access_sql.dart';
@@ -48,6 +49,7 @@ void accessWorkerMain((SendPort, (String, bool)) message) {
   }
   final db = sqlite3.openInMemory();
   registerAccessFunctions(db);
+  registerDomainFunctions(db);
   final fileBlock = readOnly ? null : accessFileWriteBlock(path, jet);
   final copy = _Copy(
     jet,
@@ -710,10 +712,19 @@ class _Copy(
 
 String _quote(String name) => '"${name.replaceAll('"', '""')}"';
 
-/// Whether [sql] may name table [name], outside its strings: SQLite, like
-/// Access, matches names without regard to case. A false match only copies
-/// a table early.
+/// Whether [sql] may name table [name], outside its strings or as a whole
+/// string, the domain of `DLookup("…", "Name")`: SQLite, like Access,
+/// matches names without regard to case. A false match only copies a table
+/// early.
 bool _names(String sql, String name) {
+  final target = name.toLowerCase();
+  for (final m in RegExp(
+    r"'((?:[^']|'')*)'|"
+    r'"((?:[^"]|"")*)"',
+  ).allMatches(sql)) {
+    final text = (m[1] ?? m[2])!.trim().toLowerCase();
+    if (text == target || text == '[$target]') return true;
+  }
   final lower = sql
       .replaceAll(
         RegExp(
@@ -723,7 +734,6 @@ bool _names(String sql, String name) {
         "''",
       )
       .toLowerCase();
-  final target = name.toLowerCase();
   for (
     var at = lower.indexOf(target);
     at >= 0;
