@@ -2546,4 +2546,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get menuWindow => '창';
+
+  @override
+  String get settingsCategoryExplorer => '데이터베이스 트리';
+
+  @override
+  String get settingsExplorerDescription => '왼쪽 트리가 데이터 소스와 그 내용을 보여 주는 방식.';
+
+  @override
+  String get settingGroupTablesTitle => '접두사로 테이블 묶기';
+
+  @override
+  String get settingGroupTablesDescription =>
+      '테이블이 30개 이상인 폴더에서 이름이 같게 시작하는 테이블(members_… 등)을 묶습니다.';
+
+  @override
+  String get settingGroupTablesKeywords => '접두사,그룹,폴더,트리,테이블';
+
+  @override
+  String get settingGroupTabsTitle => '데이터 소스별로 탭 묶기';
+
+  @override
+  String get settingGroupTabsDescription => '열에서 각 데이터 소스의 탭 위에 이름을 표시합니다.';
+
+  @override
+  String get settingGroupTabsKeywords => '그룹,데이터 소스,연결,탭,열,제목';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      '오른쪽 열의 탭에서만 사용할 수 있습니다. 탭 위치를 오른쪽으로 설정하세요.';
 }

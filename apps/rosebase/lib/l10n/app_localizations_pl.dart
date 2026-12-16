@@ -2703,4 +2703,36 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get menuWindow => 'Okno';
+
+  @override
+  String get settingsCategoryExplorer => 'Drzewo bazy danych';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Jak drzewo po lewej pokazuje źródła danych i ich zawartość.';
+
+  @override
+  String get settingGroupTablesTitle => 'Grupuj tabele według prefiksu';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Folder z 30 lub więcej tabelami grupuje te o podobnym początku nazwy, np. members_….';
+
+  @override
+  String get settingGroupTablesKeywords => 'prefiks,grupa,folder,drzewo,tabele';
+
+  @override
+  String get settingGroupTabsTitle => 'Grupuj karty według źródła danych';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Karty każdego źródła danych w kolumnie mają nad sobą jego nazwę.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'grupa,źródło danych,połączenie,karty,kolumna,tytuł';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Tylko dla kart w kolumnie po prawej: ustaw położenie kart na „Po prawej”.';
 }

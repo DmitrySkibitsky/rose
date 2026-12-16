@@ -722,5 +722,14 @@
   "menuEdit": "Édition",
   "menuView": "Affichage",
   "menuQuery": "Requête",
-  "menuWindow": "Fenêtre"
+  "menuWindow": "Fenêtre",
+  "settingsCategoryExplorer": "Arbre de la base",
+  "settingsExplorerDescription": "Comment l’arbre à gauche montre les sources de données et leur contenu.",
+  "settingGroupTablesTitle": "Grouper les tables par préfixe",
+  "settingGroupTablesDescription": "Un dossier de 30 tables ou plus regroupe celles dont le nom commence pareil, comme members_….",
+  "settingGroupTablesKeywords": "préfixe,groupe,dossier,arbre,tables",
+  "settingGroupTabsTitle": "Grouper les onglets par source",
+  "settingGroupTabsDescription": "Les onglets de chaque source dans la colonne portent son nom au-dessus.",
+  "settingGroupTabsKeywords": "groupe,source,connexion,onglets,colonne,titre",
+  "settingGroupTabsOnlyInColumn": "Seulement pour les onglets en colonne à droite : placez les onglets à droite."
 }

@@ -2685,4 +2685,36 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get menuWindow => 'Janela';
+
+  @override
+  String get settingsCategoryExplorer => 'Árvore do banco de dados';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Como a árvore à esquerda mostra as fontes de dados e seu conteúdo.';
+
+  @override
+  String get settingGroupTablesTitle => 'Agrupar tabelas por prefixo';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Uma pasta com 30 tabelas ou mais agrupa as que começam igual, como members_….';
+
+  @override
+  String get settingGroupTablesKeywords => 'prefixo,grupo,pasta,árvore,tabelas';
+
+  @override
+  String get settingGroupTabsTitle => 'Agrupar abas por fonte de dados';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'As abas de cada fonte de dados na coluna têm o nome dela em cima.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'grupo,fonte de dados,conexão,abas,coluna,título';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Só para abas em uma coluna à direita: coloque a posição das abas em Direita.';
 }

@@ -2674,4 +2674,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuWindow => 'Window';
+
+  @override
+  String get settingsCategoryExplorer => 'Database tree';
+
+  @override
+  String get settingsExplorerDescription =>
+      'How the tree on the left shows the data sources and what they hold.';
+
+  @override
+  String get settingGroupTablesTitle => 'Group tables by prefix';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'A folder of 30 tables or more groups those whose names start alike, such as members_….';
+
+  @override
+  String get settingGroupTablesKeywords => 'prefix,group,folder,tree,tables';
+
+  @override
+  String get settingGroupTabsTitle => 'Group tabs by data source';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Each data source\'s run of tabs in the column has its name over it.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'group,data source,connection,tabs,column,title';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Only for tabs in a column on the right: set Tab placement to Right.';
 }

@@ -4466,6 +4466,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Window'**
   String get menuWindow;
+
+  /// A category of the settings: the database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Database tree'**
+  String get settingsCategoryExplorer;
+
+  /// Under the title of the settings category Database tree.
+  ///
+  /// In en, this message translates to:
+  /// **'How the tree on the left shows the data sources and what they hold.'**
+  String get settingsExplorerDescription;
+
+  /// Title of the setting that groups the tree's tables by the start of their names.
+  ///
+  /// In en, this message translates to:
+  /// **'Group tables by prefix'**
+  String get settingGroupTablesTitle;
+
+  /// Description of the setting that groups the tree's tables by the start of their names.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder of 30 tables or more groups those whose names start alike, such as members_….'**
+  String get settingGroupTablesDescription;
+
+  /// Comma-separated words that find the setting; never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'prefix,group,folder,tree,tables'**
+  String get settingGroupTablesKeywords;
+
+  /// Title of the setting that titles each data source's tabs in the tab column.
+  ///
+  /// In en, this message translates to:
+  /// **'Group tabs by data source'**
+  String get settingGroupTabsTitle;
+
+  /// Description of the setting that titles each data source's tabs in the tab column.
+  ///
+  /// In en, this message translates to:
+  /// **'Each data source\'s run of tabs in the column has its name over it.'**
+  String get settingGroupTabsDescription;
+
+  /// Comma-separated words that find the setting; never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'group,data source,connection,tabs,column,title'**
+  String get settingGroupTabsKeywords;
+
+  /// Why the setting of grouping tabs by data source is off: the tabs are on top.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for tabs in a column on the right: set Tab placement to Right.'**
+  String get settingGroupTabsOnlyInColumn;
 }
 
 class _AppLocalizationsDelegate

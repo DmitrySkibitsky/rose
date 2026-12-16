@@ -722,5 +722,14 @@
   "menuEdit": "Bearbeiten",
   "menuView": "Ansicht",
   "menuQuery": "Abfrage",
-  "menuWindow": "Fenster"
+  "menuWindow": "Fenster",
+  "settingsCategoryExplorer": "Datenbankbaum",
+  "settingsExplorerDescription": "Wie der Baum links die Datenquellen und ihren Inhalt zeigt.",
+  "settingGroupTablesTitle": "Tabellen nach Präfix gruppieren",
+  "settingGroupTablesDescription": "Ein Ordner mit 30 oder mehr Tabellen fasst die zusammen, deren Namen gleich beginnen, etwa members_….",
+  "settingGroupTablesKeywords": "präfix,gruppe,ordner,baum,tabellen",
+  "settingGroupTabsTitle": "Tabs nach Datenquelle gruppieren",
+  "settingGroupTabsDescription": "Über den Tabs jeder Datenquelle in der Spalte steht ihr Name.",
+  "settingGroupTabsKeywords": "gruppe,datenquelle,verbindung,tabs,spalte,titel",
+  "settingGroupTabsOnlyInColumn": "Nur für Tabs in einer Spalte rechts: Tab-Platzierung auf „Rechts“ stellen."
 }

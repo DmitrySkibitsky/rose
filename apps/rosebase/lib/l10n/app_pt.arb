@@ -722,5 +722,14 @@
   "menuEdit": "Editar",
   "menuView": "Exibir",
   "menuQuery": "Consulta",
-  "menuWindow": "Janela"
+  "menuWindow": "Janela",
+  "settingsCategoryExplorer": "Árvore do banco de dados",
+  "settingsExplorerDescription": "Como a árvore à esquerda mostra as fontes de dados e seu conteúdo.",
+  "settingGroupTablesTitle": "Agrupar tabelas por prefixo",
+  "settingGroupTablesDescription": "Uma pasta com 30 tabelas ou mais agrupa as que começam igual, como members_….",
+  "settingGroupTablesKeywords": "prefixo,grupo,pasta,árvore,tabelas",
+  "settingGroupTabsTitle": "Agrupar abas por fonte de dados",
+  "settingGroupTabsDescription": "As abas de cada fonte de dados na coluna têm o nome dela em cima.",
+  "settingGroupTabsKeywords": "grupo,fonte de dados,conexão,abas,coluna,título",
+  "settingGroupTabsOnlyInColumn": "Só para abas em uma coluna à direita: coloque a posição das abas em Direita."
 }

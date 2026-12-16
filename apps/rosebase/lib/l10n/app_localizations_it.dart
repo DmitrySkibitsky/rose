@@ -2691,4 +2691,37 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get menuWindow => 'Finestra';
+
+  @override
+  String get settingsCategoryExplorer => 'Albero del database';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Come l’albero a sinistra mostra le origini dati e il loro contenuto.';
+
+  @override
+  String get settingGroupTablesTitle => 'Raggruppa le tabelle per prefisso';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Una cartella di 30 tabelle o più raggruppa quelle con lo stesso inizio di nome, come members_….';
+
+  @override
+  String get settingGroupTablesKeywords =>
+      'prefisso,gruppo,cartella,albero,tabelle';
+
+  @override
+  String get settingGroupTabsTitle => 'Raggruppa le schede per origine dati';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Le schede di ogni origine dati nella colonna hanno il suo nome sopra.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'gruppo,origine dati,connessione,schede,colonna,titolo';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Solo per le schede in una colonna a destra: imposta la posizione delle schede su Destra.';
 }

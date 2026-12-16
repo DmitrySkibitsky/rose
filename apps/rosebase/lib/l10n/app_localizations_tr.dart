@@ -2632,4 +2632,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get menuWindow => 'Pencere';
+
+  @override
+  String get settingsCategoryExplorer => 'Veritabanı ağacı';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Soldaki ağacın veri kaynaklarını ve içeriklerini gösterişi.';
+
+  @override
+  String get settingGroupTablesTitle => 'Tabloları önekle grupla';
+
+  @override
+  String get settingGroupTablesDescription =>
+      '30 veya daha fazla tablo içeren bir klasör, adı aynı başlayan tabloları (members_… gibi) gruplar.';
+
+  @override
+  String get settingGroupTablesKeywords => 'önek,grup,klasör,ağaç,tablolar';
+
+  @override
+  String get settingGroupTabsTitle => 'Sekmeleri veri kaynağına göre grupla';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Sütundaki her veri kaynağının sekmelerinin üstünde adı durur.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'grup,veri kaynağı,bağlantı,sekmeler,sütun,başlık';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Yalnızca sağdaki sütunda duran sekmeler için: sekme yerleşimini Sağ yapın.';
 }

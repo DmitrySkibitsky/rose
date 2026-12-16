@@ -133,6 +133,7 @@ and those connected; each data source shows where it is, RO for a read-only one,
 behind a tunnel, and a dot in the success colour while a connection of it (the tree's or a tab's)
 is open. A table pinned from its menu (`pinnedTablesProvider`, saved by data source) shows starred
 over the folders of its schema, and stays in its folder too. A folder of 30 tables or more groups
+(unless **Group tables by prefix**, under Database tree, is off)
 those whose names start alike: each under the longest start, up to an underscore, that at least
 three share and not all do, a table's own name being one (`members` goes with the `members_…`
 tables, `tablePrefixes`), in a node of its own where its first table was.

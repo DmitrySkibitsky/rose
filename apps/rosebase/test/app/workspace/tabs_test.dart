@@ -425,6 +425,16 @@ void main() {
       expect(height('shop.sqlite'), height('orders'));
     });
 
+    testDesktop('the settings can leave the tabs untitled by data source', (
+      tester,
+    ) async {
+      db
+        ..setSetting('tab_placement', 'right')
+        ..setSetting('group_tabs', 'false');
+      await openTables(tester, ['orders']);
+      expect(find.text('SHOP.SQLITE'), findsNothing);
+    });
+
     testDesktop('a data source\'s title over its tabs opens its menu', (
       tester,
     ) async {

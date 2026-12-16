@@ -722,5 +722,14 @@
   "menuEdit": "編集",
   "menuView": "表示",
   "menuQuery": "クエリ",
-  "menuWindow": "ウィンドウ"
+  "menuWindow": "ウィンドウ",
+  "settingsCategoryExplorer": "データベースツリー",
+  "settingsExplorerDescription": "左のツリーでのデータソースとその内容の表示。",
+  "settingGroupTablesTitle": "テーブルを接頭辞でまとめる",
+  "settingGroupTablesDescription": "30 個以上のテーブルがあるフォルダーで、名前の始まりが同じもの (members_… など) をまとめます。",
+  "settingGroupTablesKeywords": "接頭辞,グループ,フォルダー,ツリー,テーブル",
+  "settingGroupTabsTitle": "タブをデータソースでまとめる",
+  "settingGroupTabsDescription": "列の中で、各データソースのタブの上にその名前を表示します。",
+  "settingGroupTabsKeywords": "グループ,データソース,接続,タブ,列,タイトル",
+  "settingGroupTabsOnlyInColumn": "右側の列に並ぶタブでのみ使えます。タブの位置を「右」にしてください。"
 }

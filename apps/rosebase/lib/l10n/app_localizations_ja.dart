@@ -2551,4 +2551,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get menuWindow => 'ウィンドウ';
+
+  @override
+  String get settingsCategoryExplorer => 'データベースツリー';
+
+  @override
+  String get settingsExplorerDescription => '左のツリーでのデータソースとその内容の表示。';
+
+  @override
+  String get settingGroupTablesTitle => 'テーブルを接頭辞でまとめる';
+
+  @override
+  String get settingGroupTablesDescription =>
+      '30 個以上のテーブルがあるフォルダーで、名前の始まりが同じもの (members_… など) をまとめます。';
+
+  @override
+  String get settingGroupTablesKeywords => '接頭辞,グループ,フォルダー,ツリー,テーブル';
+
+  @override
+  String get settingGroupTabsTitle => 'タブをデータソースでまとめる';
+
+  @override
+  String get settingGroupTabsDescription => '列の中で、各データソースのタブの上にその名前を表示します。';
+
+  @override
+  String get settingGroupTabsKeywords => 'グループ,データソース,接続,タブ,列,タイトル';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      '右側の列に並ぶタブでのみ使えます。タブの位置を「右」にしてください。';
 }

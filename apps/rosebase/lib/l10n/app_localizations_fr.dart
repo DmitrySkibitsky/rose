@@ -2697,4 +2697,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get menuWindow => 'Fenêtre';
+
+  @override
+  String get settingsCategoryExplorer => 'Arbre de la base';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Comment l’arbre à gauche montre les sources de données et leur contenu.';
+
+  @override
+  String get settingGroupTablesTitle => 'Grouper les tables par préfixe';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Un dossier de 30 tables ou plus regroupe celles dont le nom commence pareil, comme members_….';
+
+  @override
+  String get settingGroupTablesKeywords =>
+      'préfixe,groupe,dossier,arbre,tables';
+
+  @override
+  String get settingGroupTabsTitle => 'Grouper les onglets par source';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Les onglets de chaque source dans la colonne portent son nom au-dessus.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'groupe,source,connexion,onglets,colonne,titre';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Seulement pour les onglets en colonne à droite : placez les onglets à droite.';
 }

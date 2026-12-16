@@ -27,6 +27,7 @@ import '../state/profiles.dart';
 import '../state/query_tab.dart';
 import '../state/requests.dart';
 import '../state/schema_providers.dart';
+import '../state/settings.dart';
 import '../state/table_editor.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
@@ -427,6 +428,9 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
                       activeId: workspace.activeId,
                       query: _query,
                       focused: focused,
+                      grouped: ref.watch(
+                        dbSettingsProvider.select((s) => s.groupTabs),
+                      ),
                     ),
                     column: true,
                   ),
@@ -645,6 +649,9 @@ class const _TabColumn({
   required final String? activeId,
   required final String query,
   required final bool focused,
+
+  /// Runs of one data source's tabs are titled with it.
+  required final bool grouped,
 }) extends StatefulWidget {
   /// From the column's sides to the tiles' own gap, so that the tiles keep
   /// [Panel.inset] from them.
@@ -749,7 +756,7 @@ class _TabColumnState() extends State<_TabColumn> {
               scroll: _scroll,
               axis: .vertical,
               shown: pinned.isNotEmpty,
-              child: line(rest, controller: _scroll, titled: true),
+              child: line(rest, controller: _scroll, titled: widget.grouped),
             ),
           ),
         ],

@@ -207,6 +207,30 @@ void main() {
       expect((settings.highContrast, settings.uiScale), (true, 1.0));
     });
 
+    testDesktop('a setting that does not apply is shown off, with why', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      await tester.tap(find.widgetWithText(NavItem, 'Tabs'));
+      await tester.pumpAndSettle();
+      const why =
+          'Only for tabs in a column on the right: set Tab placement to Right.';
+      // The test's tabs are on top.
+      expect(find.text(why), findsOneWidget);
+      final toggle = find.ancestor(
+        of: find.byType(Switch),
+        matching: find.byType(IgnorePointer),
+      );
+      expect(
+        tester.widgetList<IgnorePointer>(toggle).any((w) => w.ignoring),
+        isTrue,
+      );
+      await tester.tap(find.text('Right'));
+      await tester.pumpAndSettle();
+      expect(find.text(why), findsNothing);
+    });
+
     testDesktop('a narrow page puts the controls under their text', (
       tester,
     ) async {

@@ -99,6 +99,27 @@ void main() {
       expect(star, findsNothing);
     });
 
+    for (final grouped in [true, false]) {
+      testDesktop('a large folder groups tables by prefix '
+          '${grouped ? 'by default' : 'unless the settings say not to'}', (
+        tester,
+      ) async {
+        if (!grouped) db.setSetting('group_tables', 'false');
+        fake.objects = [
+          for (var i = 0; i < 20; i++) SchemaObject('a_x_$i', .table),
+          for (var i = 0; i < 15; i++) SchemaObject('b_y_$i', .table),
+        ];
+        await pumpApp(tester);
+        await tester.tap(treeExpanders().first);
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(inTree('a_x_…'), grouped ? findsOneWidget : findsNothing);
+        expect(inTree('a_x_0'), grouped ? findsNothing : findsOneWidget);
+      });
+    }
+
     testDesktop('a read-only data source is tagged', (tester) async {
       final container = await pumpApp(tester);
       expect(inTree('RO'), findsNothing);

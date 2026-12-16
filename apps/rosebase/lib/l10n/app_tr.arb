@@ -722,5 +722,14 @@
   "menuEdit": "Düzen",
   "menuView": "Görünüm",
   "menuQuery": "Sorgu",
-  "menuWindow": "Pencere"
+  "menuWindow": "Pencere",
+  "settingsCategoryExplorer": "Veritabanı ağacı",
+  "settingsExplorerDescription": "Soldaki ağacın veri kaynaklarını ve içeriklerini gösterişi.",
+  "settingGroupTablesTitle": "Tabloları önekle grupla",
+  "settingGroupTablesDescription": "30 veya daha fazla tablo içeren bir klasör, adı aynı başlayan tabloları (members_… gibi) gruplar.",
+  "settingGroupTablesKeywords": "önek,grup,klasör,ağaç,tablolar",
+  "settingGroupTabsTitle": "Sekmeleri veri kaynağına göre grupla",
+  "settingGroupTabsDescription": "Sütundaki her veri kaynağının sekmelerinin üstünde adı durur.",
+  "settingGroupTabsKeywords": "grup,veri kaynağı,bağlantı,sekmeler,sütun,başlık",
+  "settingGroupTabsOnlyInColumn": "Yalnızca sağdaki sütunda duran sekmeler için: sekme yerleşimini Sağ yapın."
 }
