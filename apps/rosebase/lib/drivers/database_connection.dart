@@ -130,6 +130,11 @@ abstract interface class DatabaseConnection() {
   /// A table's full definition, as the structure editor changes it.
   Future<TableStructure> tableStructure(String name, {String? schema});
 
+  /// The foreign keys that point at table [name], its own included, sorted
+  /// by schema, table and key. One catalog query, filtered by the
+  /// referenced table: no table's definition is read whole.
+  Future<List<IncomingReference>> referencesTo(String name, {String? schema});
+
   /// Runs [sql], one or more statements in order. Rows of the last
   /// statement that returns rows are streamed in chunks; after
   /// [fetchLimit] rows the query pauses (see [QueryPaused]).

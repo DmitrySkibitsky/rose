@@ -40,6 +40,7 @@ void main() {
     c = await PostgresConnection.open(_target());
     await run('''
       CREATE SCHEMA $schema;
+      CREATE SCHEMA ${schema}_refs;
       SET search_path TO $schema;
       CREATE TABLE customers (id integer PRIMARY KEY);
       CREATE TABLE orders (
@@ -68,7 +69,7 @@ void main() {
 
   tearDown(() async {
     if (_url == null) return;
-    await run('DROP SCHEMA $schema CASCADE');
+    await run('DROP SCHEMA ${schema}_refs, $schema CASCADE');
     await c.close();
   });
 
@@ -77,6 +78,30 @@ void main() {
 
   Future<void> apply(TableStructure from, TableStructure to) =>
       run(dialect.script(dialect.alter(from, to)));
+
+  test('finds the keys that point at a table, from other schemas too', () async {
+    await run('''
+      CREATE TABLE ${schema}_refs.returns (
+        id integer PRIMARY KEY,
+        customer integer REFERENCES $schema.customers (id) ON UPDATE CASCADE
+      );
+    ''');
+    final references = await c.referencesTo('customers', schema: schema);
+    expect(
+      references.map(
+        (r) =>
+            '${r.schema}.${r.table}.${r.key.name}'
+            '(${r.key.columns.join(', ')}) → ${r.key.targetColumns.join(', ')}',
+      ),
+      [
+        'null.orders.orders_customer_fk(customer) → id',
+        '${schema}_refs.returns.returns_customer_fkey(customer) → id',
+      ],
+    );
+    expect(references.first.key.onDelete, ReferenceAction.cascade);
+    expect(references.last.key.onUpdate, ReferenceAction.cascade);
+    expect(await c.referencesTo('orders', schema: schema), isEmpty);
+  }, skip: _url == null);
 
   test('drops and truncates every kind of object', () async {
     await run('''

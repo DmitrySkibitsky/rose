@@ -109,6 +109,32 @@ void main() {
     Future<TableStructure> read() async =>
         (await connection.tableStructure('people')).numbered();
 
+    test('finds the keys that point at a table', () async {
+      await connection.execute('''
+        CREATE TABLE teams(id INTEGER PRIMARY KEY, a INT, b INT,
+          UNIQUE (a, b));
+        CREATE TABLE members(team INTEGER REFERENCES teams ON DELETE CASCADE,
+          x INT, y INT, FOREIGN KEY (x, y) REFERENCES Teams(a, b));
+        CREATE TABLE other(id INTEGER REFERENCES people);
+      ''').drain<void>();
+      final references = await connection.referencesTo('teams');
+      expect(
+        references.map(
+          (r) =>
+              '${r.schema}.${r.table}(${r.key.columns.join(', ')}) → '
+              '${r.key.targetColumns.join(', ')}',
+        ),
+        unorderedEquals([
+          'null.members(team) → id',
+          'null.members(x, y) → a, b',
+        ]),
+      );
+      final team = references.firstWhere((r) => r.key.columns.length == 1);
+      expect(team.key.onDelete, ReferenceAction.cascade);
+      expect(team.key.targetTable, 'teams');
+      expect(await connection.referencesTo('other'), isEmpty);
+    });
+
     Future<void> apply(TableStructure from, TableStructure to) async {
       final script = dialect.script(dialect.alter(from, to));
       await connection.execute(script).drain<void>();

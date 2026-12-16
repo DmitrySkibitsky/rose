@@ -281,6 +281,13 @@ class AccessConnection._(
   Future<String> tableDdl(String name, {String? schema}) async =>
       await _querySql(name) ?? _ddl(await tableStructure(name));
 
+  /// The reader does not read the file's relationships.
+  @override
+  Future<List<IncomingReference>> referencesTo(
+    String name, {
+    String? schema,
+  }) async => const [];
+
   @override
   Future<TableStructure> tableStructure(String name, {String? schema}) async {
     final details = await describeTable(name);

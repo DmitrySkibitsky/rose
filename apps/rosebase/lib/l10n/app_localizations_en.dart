@@ -2610,10 +2610,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foreignKeyTooltip => 'Foreign key';
 
   @override
-  String get noForeignKeys => 'The table refers to no other table.';
+  String get noRelations =>
+      'No table refers to this one, and it refers to none.';
 
   @override
   String get referencesTitle => 'References';
+
+  @override
+  String get referencedByTitle => 'Referenced by';
 
   @override
   String get structureTitle => 'Structure';

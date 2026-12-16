@@ -228,6 +228,69 @@ class PostgresConnection._(super._worker, @override final String name)
   }
 
   @override
+  Future<List<IncomingReference>> referencesTo(
+    String name, {
+    String? schema,
+  }) async {
+    final namespace = schema ?? 'public';
+    // A key to a partitioned table is also copied onto its partitions, and
+    // one of a partitioned table onto the partitions that declare it:
+    // only the declared one counts.
+    final rows = await queryAll(
+      this,
+      'SELECT sn.nspname, sc.relname, con.conname, a.attname, fa.attname, '
+      'con.confupdtype, con.confdeltype '
+      'FROM pg_constraint con '
+      'JOIN pg_class sc ON sc.oid = con.conrelid '
+      'JOIN pg_namespace sn ON sn.oid = sc.relnamespace '
+      'CROSS JOIN LATERAL unnest(con.conkey, con.confkey) '
+      'WITH ORDINALITY AS k(attnum, fattnum, ord) '
+      'JOIN pg_attribute a ON a.attrelid = con.conrelid '
+      'AND a.attnum = k.attnum '
+      'JOIN pg_attribute fa ON fa.attrelid = con.confrelid '
+      'AND fa.attnum = k.fattnum '
+      "WHERE con.contype = 'f' AND con.conparentid = 0 "
+      'AND con.confrelid = (SELECT c.oid FROM pg_class c '
+      'JOIN pg_namespace n ON n.oid = c.relnamespace '
+      'WHERE n.nspname = ${_literal(namespace)} '
+      'AND c.relname = ${_literal(name)}) '
+      'ORDER BY sn.nspname, sc.relname, con.conname, k.ord',
+    );
+    final keys = <(String, String, String), IncomingReference>{};
+    for (var r = 0; r < rows.rowCount; r++) {
+      final id = (rows.format(r, 0), rows.format(r, 1), rows.format(r, 2));
+      final reference = keys[id] ??= IncomingReference(
+        schema: id.$1 == namespace ? null : id.$1,
+        table: id.$2,
+        key: ForeignKeyDef(
+          name: id.$3,
+          targetTable: name,
+          onUpdate: _referenceAction(rows.format(r, 5)),
+          onDelete: _referenceAction(rows.format(r, 6)),
+        ),
+      );
+      keys[id] = IncomingReference(
+        schema: reference.schema,
+        table: reference.table,
+        key: reference.key.copyWith(
+          columns: [...reference.key.columns, rows.format(r, 3)],
+          targetColumns: [...reference.key.targetColumns, rows.format(r, 4)],
+        ),
+      );
+    }
+    return [...keys.values];
+  }
+
+  /// What `pg_constraint.confupdtype` or `confdeltype` [code] stands for.
+  static ReferenceAction _referenceAction(String code) => switch (code) {
+    'r' => .restrict,
+    'c' => .cascade,
+    'n' => .setNull,
+    'd' => .setDefault,
+    _ => .noAction,
+  };
+
+  @override
   Future<TableStructure> tableStructure(String name, {String? schema}) async {
     final namespace = schema ?? 'public';
     final table = await queryAll(
@@ -277,13 +340,6 @@ class PostgresConnection._(super._worker, @override final String name)
     final keys = <String, KeyDef>{};
     final foreignKeys = <String, ForeignKeyDef>{};
     final checks = <CheckDef>[];
-    ReferenceAction action(String code) => switch (code) {
-      'r' => .restrict,
-      'c' => .cascade,
-      'n' => .setNull,
-      'd' => .setDefault,
-      _ => .noAction,
-    };
     for (var r = 0; r < constraints.rowCount; r++) {
       final conname = constraints.format(r, 0);
       final column = text(constraints, r, 2);
@@ -300,8 +356,8 @@ class PostgresConnection._(super._worker, @override final String name)
             name: conname,
             targetSchema: targetSchema == namespace ? null : targetSchema,
             targetTable: constraints.format(r, 4),
-            onUpdate: action(constraints.format(r, 6)),
-            onDelete: action(constraints.format(r, 7)),
+            onUpdate: _referenceAction(constraints.format(r, 6)),
+            onDelete: _referenceAction(constraints.format(r, 7)),
           );
           foreignKeys[conname] = key.copyWith(
             columns: [...key.columns, ?column],

@@ -73,6 +73,32 @@ void main() {
   Future<void> apply(TableStructure from, TableStructure to) =>
       run(dialect.script(dialect.alter(from, to)));
 
+  test('finds the keys that point at a table', () async {
+    await run('''
+      CREATE TABLE returns (
+        id int PRIMARY KEY,
+        customer int,
+        CONSTRAINT returns_customer FOREIGN KEY (customer)
+          REFERENCES customers (id) ON UPDATE CASCADE
+      ) ENGINE = InnoDB;
+    ''');
+    final references = await c.referencesTo('customers');
+    expect(
+      references.map(
+        (r) =>
+            '${r.schema}.${r.table}.${r.key.name}'
+            '(${r.key.columns.join(', ')}) → ${r.key.targetColumns.join(', ')}',
+      ),
+      [
+        'null.orders.orders_customer(customer) → id',
+        'null.returns.returns_customer(customer) → id',
+      ],
+    );
+    expect(references.first.key.onDelete, ReferenceAction.cascade);
+    expect(references.last.key.onUpdate, ReferenceAction.cascade);
+    expect(await c.referencesTo('orders'), isEmpty);
+  }, skip: _url == null);
+
   test('reads every kind of item', () async {
     final t = await read();
     expect(t.engine, 'InnoDB');

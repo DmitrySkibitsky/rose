@@ -46,6 +46,24 @@ class FakeConnection() implements DatabaseConnection {
       structures[schema == null ? name : '$schema.$name'] ??
       (throw SqlException('No table named $name'));
 
+  /// The keys of [structures] that point at [name].
+  @override
+  Future<List<IncomingReference>> referencesTo(
+    String name, {
+    String? schema,
+  }) async => [
+    for (final MapEntry(key: path, value: table) in structures.entries)
+      if (path.contains('.') ? path.split('.').first : null
+          case final String? from)
+        for (final key in table.foreignKeys)
+          if (key.targetTable == name && (key.targetSchema ?? from) == schema)
+            IncomingReference(
+              schema: from == schema ? null : from,
+              table: table.name,
+              key: key,
+            ),
+  ];
+
   @override
   Future<String> tableDdl(String name, {String? schema}) async => ddl;
 

@@ -2630,10 +2630,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get foreignKeyTooltip => 'Fremdschlüssel';
 
   @override
-  String get noForeignKeys => 'Die Tabelle verweist auf keine andere Tabelle.';
+  String get noRelations =>
+      'Keine Tabelle verweist auf diese, und sie verweist auf keine.';
 
   @override
   String get referencesTitle => 'Verweist auf';
+
+  @override
+  String get referencedByTitle => 'Referenziert von';
 
   @override
   String get structureTitle => 'Struktur';

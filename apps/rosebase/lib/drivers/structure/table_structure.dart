@@ -207,6 +207,30 @@ final class const KeyDef({
   String toString() => '${primary ? 'primary' : 'unique'} key $name $columns';
 }
 
+/// A foreign key of [table] that points at another table, or at its own.
+final class const IncomingReference({
+  /// Null for the referenced table's schema.
+  final String? schema,
+  required final String table,
+
+  /// The key as [table] declares it: its target is the referenced table.
+  required final ForeignKeyDef key,
+}) {
+  @override
+  bool operator ==(Object other) =>
+      other is IncomingReference &&
+      other.schema == schema &&
+      other.table == table &&
+      other.key.name == key.name &&
+      other.key.sameDefinition(key);
+
+  @override
+  int get hashCode => Object.hash(schema, table, key.name);
+
+  @override
+  String toString() => 'reference from $schema.$table ${key.columns}';
+}
+
 final class const ForeignKeyDef({
   required super.name,
   super.origin,

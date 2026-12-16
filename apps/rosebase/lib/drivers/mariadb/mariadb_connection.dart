@@ -147,6 +147,59 @@ class MariaDbConnection._(super._worker, @override final String name)
   }
 
   @override
+  Future<List<IncomingReference>> referencesTo(
+    String name, {
+    String? schema,
+  }) async {
+    // Only the referencing schema keeps information_schema from opening
+    // every table of every database (see describeTable): the keys from
+    // other databases are not looked for.
+    final where =
+        'CONSTRAINT_SCHEMA = ${_schema(schema)} '
+        'AND REFERENCED_TABLE_NAME = ${dialect.quoteLiteral(name)}';
+    final columns = await queryAll(
+      this,
+      'SELECT TABLE_NAME, CONSTRAINT_NAME, COLUMN_NAME, '
+      'REFERENCED_COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE '
+      'WHERE $where AND REFERENCED_TABLE_SCHEMA = ${_schema(schema)} '
+      'ORDER BY TABLE_NAME, CONSTRAINT_NAME, ORDINAL_POSITION',
+    );
+    final rules = await queryAll(
+      this,
+      'SELECT TABLE_NAME, CONSTRAINT_NAME, UPDATE_RULE, DELETE_RULE '
+      'FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE $where',
+    );
+    final actions = {
+      for (var r = 0; r < rules.rowCount; r++)
+        (rules.format(r, 0), rules.format(r, 1)): (
+          onUpdate: ReferenceAction.parse(rules.format(r, 2)),
+          onDelete: ReferenceAction.parse(rules.format(r, 3)),
+        ),
+    };
+    final keys = <(String, String), IncomingReference>{};
+    for (var r = 0; r < columns.rowCount; r++) {
+      final id = (columns.format(r, 0), columns.format(r, 1));
+      final reference = keys[id] ??= IncomingReference(
+        table: id.$1,
+        key: ForeignKeyDef(
+          name: id.$2,
+          targetTable: name,
+          onUpdate: actions[id]?.onUpdate ?? .noAction,
+          onDelete: actions[id]?.onDelete ?? .noAction,
+        ),
+      );
+      keys[id] = IncomingReference(
+        table: id.$1,
+        key: reference.key.copyWith(
+          columns: [...reference.key.columns, columns.format(r, 2)],
+          targetColumns: [...reference.key.targetColumns, columns.format(r, 3)],
+        ),
+      );
+    }
+    return [...keys.values];
+  }
+
+  @override
   Future<TableStructure> tableStructure(String name, {String? schema}) async {
     final where =
         'TABLE_SCHEMA = ${_schema(schema)} '

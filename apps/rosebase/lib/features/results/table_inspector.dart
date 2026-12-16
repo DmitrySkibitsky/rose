@@ -68,24 +68,38 @@ class const TableStructureSummary(final InspectedTable table, {super.key})
 }
 
 /// The side panel's Relations tab: the tables the table's foreign keys
-/// point to, each with what a delete or an update there does here.
+/// point to, then the tables whose foreign keys point at it, each key with
+/// what a delete or an update of the referenced row does.
 class const TableRelations(final InspectedTable table, {super.key})
     extends ConsumerWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      _Loaded(table: table, builder: _build);
+  Widget build(BuildContext context, WidgetRef ref) => _Loaded(
+    table: table,
+    builder: (context, structure) => _build(
+      context,
+      structure,
+      ref.watch(incomingReferencesProvider(table)),
+    ),
+  );
 
-  Widget _build(BuildContext context, TableStructure structure) {
+  Widget _build(
+    BuildContext context,
+    TableStructure structure,
+    AsyncValue<List<IncomingReference>> incoming,
+  ) {
     final l = context.l10n;
     final shades = Shades.of(context);
-    final code = AppFonts.of(context).code;
-    final font = UiFont.of(context);
-    if (structure.foreignKeys.isEmpty) {
+    String table(String? schema, String name) =>
+        '${schema == null ? '' : '$schema.'}$name';
+    final referencedBy = incoming.value ?? const <IncomingReference>[];
+    if (structure.foreignKeys.isEmpty &&
+        incoming.hasValue &&
+        referencedBy.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            l.noForeignKeys,
+            l.noRelations,
             textAlign: .center,
             style: TextStyle(color: shades.muted),
           ),
@@ -94,53 +108,101 @@ class const TableRelations(final InspectedTable table, {super.key})
     }
     return _List(
       children: [
-        SectionTitle(l.referencesTitle),
-        const SizedBox(height: 6),
-        for (final fk in structure.foreignKeys)
-          Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: shades.background,
-              border: Border.all(color: shades.line),
-              borderRadius: BorderRadius.circular(8),
+        if (structure.foreignKeys.isNotEmpty) ...[
+          SectionTitle(l.referencesTitle),
+          const SizedBox(height: 6),
+          for (final fk in structure.foreignKeys)
+            _Reference(
+              icon: Icons.north_east,
+              text:
+                  '${fk.columns.join(', ')} → '
+                  '${table(fk.targetSchema, fk.targetTable)}'
+                  '(${fk.targetColumns.join(', ')})',
+              reference: fk,
             ),
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Row(
-                  spacing: 6,
-                  children: [
-                    Icon(Icons.link, size: 14, color: shades.link),
-                    Expanded(
-                      child: Text(
-                        '${fk.columns.join(', ')} → '
-                        '${switch (fk.targetSchema) {
-                          final schema? => '$schema.',
-                          null => '',
-                        }}${fk.targetTable}'
-                        '(${fk.targetColumns.join(', ')})',
-                        style: TextStyle(
-                          fontFamily: code,
-                          fontSize: font.text(12),
-                          color: shades.link,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'ON DELETE ${fk.onDelete.sql} · ON UPDATE ${fk.onUpdate.sql}',
-                  style: TextStyle(
-                    fontSize: font.text(11.5),
-                    color: shades.muted,
-                  ),
-                ),
-              ],
+        ],
+        if (structure.foreignKeys.isNotEmpty && referencedBy.isNotEmpty)
+          const SizedBox(height: 14),
+        if (referencedBy.isNotEmpty) ...[
+          SectionTitle(l.referencedByTitle),
+          const SizedBox(height: 6),
+          for (final r in referencedBy)
+            _Reference(
+              icon: Icons.south_west,
+              text:
+                  '${table(r.schema, r.table)}(${r.key.columns.join(', ')})'
+                  ' → ${r.key.targetColumns.join(', ')}',
+              reference: r.key,
+            ),
+        ],
+        switch (incoming) {
+          AsyncError(:final error) => Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Alert(kind: .error, message: '$error', dense: true),
+          ),
+          AsyncLoading() => const Padding(
+            padding: EdgeInsets.only(top: 14),
+            child: Center(
+              child: SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
             ),
           ),
+          _ => const SizedBox.shrink(),
+        },
       ],
+    );
+  }
+}
+
+/// A foreign key as [text], with what a delete or an update of the
+/// referenced row does.
+class const _Reference({
+  required final IconData icon,
+  required final String text,
+  required final ForeignKeyDef reference,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final shades = Shades.of(context);
+    final code = AppFonts.of(context).code;
+    final font = UiFont.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: shades.background,
+        border: Border.all(color: shades.line),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            spacing: 6,
+            children: [
+              Icon(icon, size: 14, color: shades.link),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontFamily: code,
+                    fontSize: font.text(12),
+                    color: shades.link,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'ON DELETE ${reference.onDelete.sql} · '
+            'ON UPDATE ${reference.onUpdate.sql}',
+            style: TextStyle(fontSize: font.text(11.5), color: shades.muted),
+          ),
+        ],
+      ),
     );
   }
 }

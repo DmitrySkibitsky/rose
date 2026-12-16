@@ -70,6 +70,10 @@ final class LosingConnection(final DatabaseConnection _inner)
       _inner.tableStructure(name, schema: schema);
 
   @override
+  Future<List<IncomingReference>> referencesTo(String name, {String? schema}) =>
+      _inner.referencesTo(name, schema: schema);
+
+  @override
   void fetchMore({int? limit}) => _inner.fetchMore(limit: limit);
 
   @override

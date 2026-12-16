@@ -2644,10 +2644,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get foreignKeyTooltip => 'Внешний ключ';
 
   @override
-  String get noForeignKeys => 'Таблица не ссылается на другие таблицы.';
+  String get noRelations =>
+      'На таблицу никто не ссылается, и она ни на кого не ссылается.';
 
   @override
   String get referencesTitle => 'Ссылается на';
+
+  @override
+  String get referencedByTitle => 'На неё ссылаются';
 
   @override
   String get structureTitle => 'Структура';

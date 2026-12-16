@@ -34,8 +34,12 @@ while changes wait, a band that counts them with buttons that show their SQL, re
 them (`PendingChangesBar`). The panel beside a table's rows (the value panel) has, besides the
 current row and the current value, the table's structure (its columns with their types, the
 primary key and foreign key columns marked, and its indexes) and its relations (the tables its
-foreign keys point to, with what a delete or an update there does), read with
-`tableStructureProvider` (`lib/features/results/table_inspector.dart`). The grid takes the same colours
+foreign keys point to, then the tables whose foreign keys point at it, each with what a delete or
+an update of the referenced row does), read with `tableStructureProvider` and
+`incomingReferencesProvider` (`lib/features/results/table_inspector.dart`). The incoming keys
+come from one catalog query filtered by the referenced table (`DatabaseConnection.referencesTo`),
+never by reading every table's definition; MariaDB looks for them only in the table's own
+database, where `information_schema` stays fast. The grid takes the same colours
 (`GridStyle.fromTheme` reads `Shades`): every other row in `alternateRow`, the header and the row
 numbers on the side panels' colour, its lines in `line`, and NULL reads `NULL` in muted italics.
 The settings of a category sit in one bordered group, a row per setting, as

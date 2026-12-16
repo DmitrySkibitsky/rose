@@ -80,6 +80,12 @@ class SchemaReader(final DatabaseConnection _connection) {
         () => _connection.tableStructure(name, schema: schema),
       );
 
+  Future<List<IncomingReference>> referencesTo(String name, {String? schema}) =>
+      _serial(
+        'references to $schema.$name',
+        () => _connection.referencesTo(name, schema: schema),
+      );
+
   Future<String> tableDdl(String name, {String? schema}) => _serial(
     'DDL of $schema.$name',
     () => _connection.tableDdl(name, schema: schema),
@@ -260,6 +266,26 @@ final tableStructureProvider = FutureProvider.autoDispose
         schemaReaderProvider(key.profileId).future,
       );
       return reader.tableStructure(key.table, schema: key.schema);
+    });
+
+/// The foreign keys of other tables that point at a table.
+final incomingReferencesProvider = FutureProvider.autoDispose
+    .family<
+      List<IncomingReference>,
+      ({ProfileId profileId, String? schema, String table})
+    >((ref, key) async {
+      // The keys belong to the referencing tables: a refresh of any table
+      // of the schema reads them again.
+      _followRefresh(
+        ref,
+        (scope) =>
+            scope.profileId == key.profileId &&
+            (scope.schema == null || scope.schema == (name: key.schema)),
+      );
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
+      );
+      return reader.referencesTo(key.table, schema: key.schema);
     });
 
 /// The design of a form of a data source's file.
