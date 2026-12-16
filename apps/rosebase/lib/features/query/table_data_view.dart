@@ -707,7 +707,7 @@ class const _TableHeading({required final TableTab tab, final int? total})
       child: Row(
         spacing: 8,
         children: [
-          Icon(Icons.table_chart_outlined, size: 15, color: shades.accent),
+          Icon(Icons.table_chart_outlined, size: 15, color: shades.muted),
           Flexible(
             child: Text(
               tab.title,

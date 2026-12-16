@@ -322,7 +322,7 @@ class const NavItem({
               Icon(
                 icon,
                 size: 18,
-                color: selected ? colors.primary : colors.onSurfaceVariant,
+                color: selected ? colors.onSurface : colors.onSurfaceVariant,
               ),
               const SizedBox(width: 10),
               Expanded(

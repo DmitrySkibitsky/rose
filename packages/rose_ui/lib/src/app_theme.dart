@@ -88,6 +88,16 @@ ThemeData _build(
     shape: WidgetStatePropertyAll(control),
     side: focusFrame,
   );
+  // Buttons that are not the main action read in the text colour: the
+  // accent is kept for what is chosen, ticked or focused, and for the
+  // main action (a filled button), so that it stands out where it is.
+  final quietButtons = buttons.copyWith(
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? colors.onSurface.withValues(alpha: 0.38)
+          : colors.onSurface,
+    ),
+  );
   OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(Corners.control),
@@ -115,8 +125,8 @@ ThemeData _build(
       errorBorder: field(colors.error),
       focusedErrorBorder: field(colors.error, 1.5),
     ),
-    textButtonTheme: TextButtonThemeData(style: buttons),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: buttons),
+    textButtonTheme: TextButtonThemeData(style: quietButtons),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: quietButtons),
     filledButtonTheme: FilledButtonThemeData(style: buttons),
     elevatedButtonTheme: ElevatedButtonThemeData(style: buttons),
     iconButtonTheme: IconButtonThemeData(
