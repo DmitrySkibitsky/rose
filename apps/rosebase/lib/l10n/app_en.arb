@@ -2582,13 +2582,17 @@
   "@foreignKeyTooltip": {
     "description": "Tooltip of the link mark of a foreign key column."
   },
-  "noForeignKeys": "The table refers to no other table.",
-  "@noForeignKeys": {
-    "description": "The side panel's Relations tab of a table without foreign keys."
+  "noRelations": "No table refers to this one, and it refers to none.",
+  "@noRelations": {
+    "description": "The side panel's Relations tab of a table without foreign keys, which no other table's foreign key points to either."
   },
   "referencesTitle": "References",
   "@referencesTitle": {
     "description": "Title of the foreign keys in the side panel's Relations tab."
+  },
+  "referencedByTitle": "Referenced by",
+  "@referencedByTitle": {
+    "description": "Title of the foreign keys of other tables that point at this table, in the side panel's Relations tab."
   },
   "structureTitle": "Structure",
   "@structureTitle": {
@@ -2596,7 +2600,7 @@
   },
   "relationsTitle": "Relations",
   "@relationsTitle": {
-    "description": "Tab of the side panel beside a table's rows: the tables its foreign keys point to."
+    "description": "Tab of the side panel beside a table's rows: the tables its foreign keys point to, and those whose foreign keys point at it."
   },
   "searchKeySelect": "select",
   "@searchKeySelect": {

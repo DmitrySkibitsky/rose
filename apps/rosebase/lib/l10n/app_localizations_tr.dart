@@ -2573,10 +2573,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get foreignKeyTooltip => 'Yabancı anahtar';
 
   @override
-  String get noForeignKeys => 'Tablo başka bir tabloya başvurmuyor.';
+  String get noRelations =>
+      'Hiçbir tablo bu tabloya başvurmuyor, bu tablo da hiçbirine başvurmuyor.';
 
   @override
   String get referencesTitle => 'Başvurduğu tablolar';
+
+  @override
+  String get referencedByTitle => 'Başvuran tablolar';
 
   @override
   String get structureTitle => 'Yapı';

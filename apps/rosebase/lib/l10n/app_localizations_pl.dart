@@ -2637,10 +2637,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get foreignKeyTooltip => 'Klucz obcy';
 
   @override
-  String get noForeignKeys => 'Tabela nie odwołuje się do innej tabeli.';
+  String get noRelations =>
+      'Żadna tabela nie odwołuje się do tej, a ta nie odwołuje się do żadnej.';
 
   @override
   String get referencesTitle => 'Odwołuje się do';
+
+  @override
+  String get referencedByTitle => 'Odwołują się do niej';
 
   @override
   String get structureTitle => 'Struktura';

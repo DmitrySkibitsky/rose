@@ -4353,11 +4353,11 @@ abstract class AppLocalizations {
   /// **'Foreign key'**
   String get foreignKeyTooltip;
 
-  /// The side panel's Relations tab of a table without foreign keys.
+  /// The side panel's Relations tab of a table without foreign keys, which no other table's foreign key points to either.
   ///
   /// In en, this message translates to:
-  /// **'The table refers to no other table.'**
-  String get noForeignKeys;
+  /// **'No table refers to this one, and it refers to none.'**
+  String get noRelations;
 
   /// Title of the foreign keys in the side panel's Relations tab.
   ///
@@ -4365,13 +4365,19 @@ abstract class AppLocalizations {
   /// **'References'**
   String get referencesTitle;
 
+  /// Title of the foreign keys of other tables that point at this table, in the side panel's Relations tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Referenced by'**
+  String get referencedByTitle;
+
   /// Tab of the side panel beside a table's rows: its columns and indexes.
   ///
   /// In en, this message translates to:
   /// **'Structure'**
   String get structureTitle;
 
-  /// Tab of the side panel beside a table's rows: the tables its foreign keys point to.
+  /// Tab of the side panel beside a table's rows: the tables its foreign keys point to, and those whose foreign keys point at it.
   ///
   /// In en, this message translates to:
   /// **'Relations'**

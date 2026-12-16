@@ -2626,10 +2626,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get foreignKeyTooltip => 'Chiave esterna';
 
   @override
-  String get noForeignKeys => 'La tabella non fa riferimento ad altre tabelle.';
+  String get noRelations =>
+      'Nessuna tabella fa riferimento a questa, e questa non fa riferimento a nessuna.';
 
   @override
   String get referencesTitle => 'Fa riferimento a';
+
+  @override
+  String get referencedByTitle => 'Referenziata da';
 
   @override
   String get structureTitle => 'Struttura';

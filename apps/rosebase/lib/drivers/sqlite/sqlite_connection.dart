@@ -141,6 +141,48 @@ class SqliteConnection._(
   }
 
   @override
+  Future<List<IncomingReference>> referencesTo(
+    String name, {
+    String? schema,
+  }) async {
+    final target = dialect.quoteLiteral(name);
+    // A key that names no columns points at the primary key.
+    final rows = await queryAll(
+      this,
+      'SELECT m.name, f.id, f."from", '
+      'coalesce(f."to", (SELECT p.name FROM pragma_table_info($target) p '
+      'WHERE p.pk = f.seq + 1)), f.on_update, f.on_delete '
+      'FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f '
+      "WHERE m.type = 'table' AND f.\"table\" = $target COLLATE NOCASE "
+      'ORDER BY m.name, f.id, f.seq',
+    );
+    final keys = <(String, String), IncomingReference>{};
+    for (var r = 0; r < rows.rowCount; r++) {
+      final table = rows.format(r, 0);
+      final reference = keys[(table, rows.format(r, 1))] ??= IncomingReference(
+        table: table,
+        key: ForeignKeyDef(
+          name: '',
+          targetTable: name,
+          onUpdate: ReferenceAction.parse(rows.format(r, 4)),
+          onDelete: ReferenceAction.parse(rows.format(r, 5)),
+        ),
+      );
+      keys[(table, rows.format(r, 1))] = IncomingReference(
+        table: table,
+        key: reference.key.copyWith(
+          columns: [...reference.key.columns, rows.format(r, 2)],
+          targetColumns: [
+            ...reference.key.targetColumns,
+            if (!rows.isNull(r, 3)) rows.format(r, 3),
+          ],
+        ),
+      );
+    }
+    return [...keys.values];
+  }
+
+  @override
   Future<TableStructure> tableStructure(String name, {String? schema}) async {
     final rows = await queryAll(
       this,

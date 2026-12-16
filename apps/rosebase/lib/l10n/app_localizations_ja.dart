@@ -2494,10 +2494,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get foreignKeyTooltip => '外部キー';
 
   @override
-  String get noForeignKeys => 'このテーブルは他のテーブルを参照していません。';
+  String get noRelations => 'このテーブルを参照するテーブルはなく、このテーブルも他を参照していません。';
 
   @override
   String get referencesTitle => '参照先';
+
+  @override
+  String get referencedByTitle => '参照元';
 
   @override
   String get structureTitle => '構造';

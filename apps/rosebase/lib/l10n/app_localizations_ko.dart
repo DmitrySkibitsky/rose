@@ -2489,10 +2489,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get foreignKeyTooltip => '외래 키';
 
   @override
-  String get noForeignKeys => '이 테이블은 다른 테이블을 참조하지 않습니다.';
+  String get noRelations => '이 테이블을 참조하는 테이블이 없고, 이 테이블도 다른 테이블을 참조하지 않습니다.';
 
   @override
   String get referencesTitle => '참조 대상';
+
+  @override
+  String get referencedByTitle => '참조하는 테이블';
 
   @override
   String get structureTitle => '구조';

@@ -91,8 +91,8 @@ void main() {
       expect(count(), findsNothing);
     });
 
-    testDesktop('the side panel shows the table\'s structure and the '
-        'tables it refers to', (tester) async {
+    testDesktop('the side panel shows the table\'s structure, the '
+        'tables it refers to and those that refer to it', (tester) async {
       fake.structures = const {
         'people': TableStructure(
           name: 'people',
@@ -110,6 +110,18 @@ void main() {
               targetTable: 'teams',
               targetColumns: ['id'],
               onDelete: .cascade,
+            ),
+          ],
+        ),
+        'pets': TableStructure(
+          name: 'pets',
+          foreignKeys: [
+            ForeignKeyDef(
+              name: 'fk_owner',
+              columns: ['owner_id'],
+              targetTable: 'people',
+              targetColumns: ['id'],
+              onDelete: .setNull,
             ),
           ],
         ),
@@ -137,9 +149,35 @@ void main() {
         find.descendant(of: panel, matching: find.text('Relations')),
       );
       await tester.pumpAndSettle();
+      expect(find.text('REFERENCES'), findsOneWidget);
       expect(find.text('team_id → teams(id)'), findsOneWidget);
       expect(
         find.text('ON DELETE CASCADE · ON UPDATE NO ACTION'),
+        findsOneWidget,
+      );
+      expect(find.text('REFERENCED BY'), findsOneWidget);
+      expect(find.text('pets(owner_id) → id'), findsOneWidget);
+      expect(
+        find.text('ON DELETE SET NULL · ON UPDATE NO ACTION'),
+        findsOneWidget,
+      );
+    });
+
+    testDesktop('the Relations tab of a table without keys either way says '
+        'so', (tester) async {
+      fake.structures = const {'people': TableStructure(name: 'people')};
+      await openPeople(tester);
+      await tester.tap(find.byTooltip(RegExp('^Value panel')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ResultSidePanel),
+          matching: find.text('Relations'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('No table refers to this one, and it refers to none.'),
         findsOneWidget,
       );
     });

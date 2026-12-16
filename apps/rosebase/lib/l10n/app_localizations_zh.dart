@@ -2461,10 +2461,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get foreignKeyTooltip => '外键';
 
   @override
-  String get noForeignKeys => '此表不引用其他表。';
+  String get noRelations => '没有表引用此表，此表也不引用其他表。';
 
   @override
   String get referencesTitle => '引用';
+
+  @override
+  String get referencedByTitle => '被引用';
 
   @override
   String get structureTitle => '结构';
