@@ -67,10 +67,11 @@ Check 'the installer succeeds' ($setup.ExitCode -eq 0) $setup.ExitCode
 
 $process = Start-App
 Save-Screen 'first-start'
-[Win]::MoveWindow($process.MainWindowHandle, 60, 40, 820, 600, $true) | Out-Null
+# Wider than every app's smallest window (AppSpec.minimumWindowSize, rosebase's 920).
+[Win]::MoveWindow($process.MainWindowHandle, 60, 40, 960, 600, $true) | Out-Null
 Start-Sleep 1
 $place = Get-Place $process
-Check 'the window moves' ($place -eq '60,40 820x600') $place
+Check 'the window moves' ($place -eq '60,40 960x600') $place
 Stop-App $process
 
 $process = Start-App
@@ -80,7 +81,7 @@ Save-Screen 'second-start'
 [Win]::MoveWindow($process.MainWindowHandle, 60, 40, 100, 100, $true) | Out-Null
 $seen = Get-Place $process
 Check 'the window has a smallest size' ($seen -match ' (\d+)x(\d+)$' -and [int]$Matches[1] -ge 360 -and [int]$Matches[2] -ge 320) $seen
-[Win]::MoveWindow($process.MainWindowHandle, 60, 40, 820, 600, $true) | Out-Null
+[Win]::MoveWindow($process.MainWindowHandle, 60, 40, 960, 600, $true) | Out-Null
 [Win]::ShowWindow($process.MainWindowHandle, 3) | Out-Null
 Start-Sleep 1
 Stop-App $process

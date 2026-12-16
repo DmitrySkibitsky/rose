@@ -58,11 +58,12 @@ stop() {
 
 start
 screencapture -x "$screenshots/first-start.png" || true
-tell 'set size of window 1 to {820, 600}'
+# Wider than every app's smallest window (AppSpec.minimumWindowSize, rosebase's 920).
+tell 'set size of window 1 to {960, 600}'
 tell 'set position of window 1 to {60, 70}'
 sleep 1
 moved=$(place)
-check 'the window moves' '60,70,820,600' "$moved"
+check 'the window moves' '60,70,960,600' "$moved"
 stop
 
 start
@@ -71,7 +72,7 @@ screencapture -x "$screenshots/second-start.png" || true
 tell 'set size of window 1 to {100, 100}'
 smallest=$(place | cut -d, -f3)
 check 'the window has a smallest size' yes "$([[ $smallest -ge 360 ]] && echo yes || echo "$smallest")"
-tell 'set size of window 1 to {820, 600}'
+tell 'set size of window 1 to {960, 600}'
 tell 'set position of window 1 to {60, 70}'
 sleep 1
 tell 'perform action "AXZoomWindow" of (first button of window 1 whose subrole is "AXFullScreenButton")' ||
