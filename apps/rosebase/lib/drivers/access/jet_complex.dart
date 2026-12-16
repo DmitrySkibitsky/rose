@@ -2,7 +2,11 @@
 // number, its values are rows of a hidden table with that number
 // (docs/architecture/008-access.md#complex-columns).
 
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'jet_database.dart';
+import 'jet_file.dart';
 import 'jet_table.dart';
 import 'jet_table_writer.dart';
 
@@ -196,4 +200,70 @@ final class JetComplexChanges(final JetDatabase db) {
       db.forget(table.name);
     }
   }
+}
+
+/// The file an attachment's `FileData` holds (Jackcess'
+/// AttachmentColumnInfoImpl): a type (0 raw, 1 deflated) and the length of
+/// what follows, then, raw or inflated, a header whose first four bytes
+/// are its own length and the file.
+Uint8List jetAttachmentFile(Uint8List data) {
+  if (data.length < 8) {
+    throw const JetFormatException('An attachment is damaged');
+  }
+  final header = ByteData.sublistView(data);
+  final type = header.getUint32(0, .little);
+  final length = header.getUint32(4, .little);
+  final body = Uint8List.sublistView(data, 8);
+  final content = switch (type) {
+    0 => body,
+    1 => Uint8List.fromList(ZLibCodec().decode(body)),
+    _ => throw const JetFormatException(
+      'An attachment is stored in a way not read here',
+    ),
+  };
+  if (content.length < 4) {
+    throw const JetFormatException('An attachment is damaged');
+  }
+  final headerLength = ByteData.sublistView(content).getUint32(0, .little);
+  if (headerLength > content.length || length > content.length) {
+    throw const JetFormatException('An attachment is damaged');
+  }
+  return Uint8List.sublistView(content, headerLength, length);
+}
+
+/// The pictures a file's forms share (`MSysResources` rows of type `img`),
+/// by name in lower case, each the image file it was added as.
+Map<String, Uint8List> jetSharedImages(JetDatabase db) {
+  final table = db.table('MSysResources');
+  if (table == null) return const {};
+  int at(String name) => table.columns.indexWhere((c) => c.name == name);
+  final (name, type, data) = (at('Name'), at('Type'), at('Data'));
+  if (name < 0 || type < 0 || data < 0) return const {};
+  final complex = jetComplexColumns(db, table)[table.columns[data]];
+  if (complex == null) return const {};
+  final fileData = complex.values.columns.indexWhere(
+    (c) => c.name == 'FileData',
+  );
+  if (fileData < 0) return const {};
+  final files = <int, Uint8List>{};
+  for (final row in complex.values.rows(db.file)) {
+    if ((row[complex.foreignKey], row[fileData]) case (
+      final int key,
+      final Uint8List bytes,
+    )) {
+      files[key] ??= bytes;
+    }
+  }
+  final out = <String, Uint8List>{};
+  for (final row in table.rows(db.file)) {
+    if ('${row[type]}'.toLowerCase() != 'img') continue;
+    final encoded = files[row[data]];
+    if (encoded == null) continue;
+    try {
+      out['${row[name]}'.toLowerCase()] = jetAttachmentFile(encoded);
+    } on JetFormatException {
+      // A picture that cannot be read is left out: the form shows none.
+    }
+  }
+  return out;
 }

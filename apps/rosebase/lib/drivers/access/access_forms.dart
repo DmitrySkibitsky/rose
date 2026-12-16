@@ -9,8 +9,14 @@ import 'jet_forms.dart';
 import 'jet_macros.dart';
 import 'jet_pictures.dart';
 
-/// [design] in terms the app draws.
-FormDesign formDesignOf(JetFormDesign design) {
+/// The image a picture that is not embedded shows: [type] 1 for a linked
+/// file, whose path is [name], 2 for one the file's forms share by [name];
+/// null when there is none.
+typedef JetPictureSource = Uint8List? Function(int type, String name);
+
+/// [design] in terms the app draws; [pictures] gives the pictures it does
+/// not embed.
+FormDesign formDesignOf(JetFormDesign design, {JetPictureSource? pictures}) {
   final p = design.properties;
   final defaults = <JetControlType, Map<String, Object?>>{
     for (final d in design.defaults) ?d.type: d.properties,
@@ -45,7 +51,9 @@ FormDesign formDesignOf(JetFormDesign design) {
             forceNewPage: _int(s.properties['ForceNewPage'], 0),
             repeatSection: _bool(s.properties['RepeatSection'], false),
             canGrow: _bool(s.properties['CanGrow'], false),
-            controls: [for (final c in s.children) ?_control(c, defaults)],
+            controls: [
+              for (final c in s.children) ?_control(c, defaults, pictures),
+            ],
           ),
     ],
     events: _events(p),
@@ -66,8 +74,8 @@ FormSectionKind? _sectionKind(JetControlType? type) => switch (type) {
 
 /// Report [design] in terms the app draws: a form's, with its groups and
 /// its page (docs/architecture/008-access.md#reports).
-FormDesign reportDesignOf(JetFormDesign design) {
-  final form = formDesignOf(design);
+FormDesign reportDesignOf(JetFormDesign design, {JetPictureSource? pictures}) {
+  final form = formDesignOf(design, pictures: pictures);
   final p = design.properties;
   return FormDesign(
     name: form.name,
@@ -145,6 +153,7 @@ ReportPage reportPageOf(Uint8List? mip, Uint8List? devMode, {int width = 0}) {
 FormControl? _control(
   JetDesignNode node,
   Map<JetControlType, Map<String, Object?>> defaults,
+  JetPictureSource? pictures,
 ) {
   final type = node.type;
   final own = node.properties;
@@ -210,18 +219,30 @@ FormControl? _control(
     linkMasterFields: _string(get('LinkMasterFields')),
     optionValue: _int(get('OptionValue'), 0),
     lineSlant: _bool(get('LineSlant'), false),
-    picture: switch (get('PictureData')) {
-      final Uint8List data => pictureFile(data),
-      _ => null,
-    },
+    picture: _picture(get, pictures),
     sizeMode: _int(get('SizeMode'), 0),
     pictureAlignment: _int(get('PictureAlignment'), 2),
     runningSum: _int(get('RunningSum'), 0),
     hideDuplicates: _bool(get('HideDuplicates'), false),
     canGrow: _bool(get('CanGrow'), false),
-    children: [for (final c in node.children) ?_control(c, defaults)],
+    children: [for (final c in node.children) ?_control(c, defaults, pictures)],
     events: _events(own),
   );
+}
+
+/// A control's image: one it links (PictureType 1) or shares with the
+/// file's other forms (2) from [pictures], else the one it embeds.
+Uint8List? _picture(Object? Function(String) get, JetPictureSource? pictures) {
+  final embedded = switch (get('PictureData')) {
+    final Uint8List data => pictureFile(data),
+    _ => null,
+  };
+  final type = _int(get('PictureType'), 0);
+  final name = _string(get('Picture'));
+  if ((type != 1 && type != 2) || name.isEmpty || name == '(none)') {
+    return embedded;
+  }
+  return pictures?.call(type, name) ?? embedded;
 }
 
 String _string(Object? value) => value is String ? value : '';
