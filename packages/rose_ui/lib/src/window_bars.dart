@@ -182,6 +182,7 @@ class const CommandField({
         ),
         clipBehavior: .antiAlias,
         child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           onTap: onPressed,
           hoverColor: shades.hover,
           child: SizedBox(
@@ -302,6 +303,7 @@ class _WindowButtonState() extends State<_WindowButton> {
         label: widget.label,
         excludeSemantics: true,
         child: MouseRegion(
+          cursor: SystemMouseCursors.click,
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(

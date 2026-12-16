@@ -220,6 +220,7 @@ class const _SchemaRow({
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return InkWell(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       onTap: isDefault ? null : () => onChanged(!checked),
       child: SizedBox(
         height: UiFont.of(context).scale(28),

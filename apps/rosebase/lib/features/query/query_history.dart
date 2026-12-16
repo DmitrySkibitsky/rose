@@ -195,6 +195,7 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
           color: i == _selected ? colors.chosenItem : Colors.transparent,
           borderRadius: BorderRadius.circular(Corners.item),
           child: InkWell(
+            mouseCursor: WidgetStateMouseCursor.clickable,
             borderRadius: BorderRadius.circular(Corners.item),
             onTap: () => setState(() => _selected = i),
             onDoubleTap: switch (widget.onInsert) {

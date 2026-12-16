@@ -462,6 +462,7 @@ class const RowsToolbar({
           child: Tooltip(
             message: l.countRows,
             child: InkWell(
+              mouseCursor: WidgetStateMouseCursor.clickable,
               onTap: count,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),

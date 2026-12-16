@@ -393,6 +393,7 @@ class _RecordViewState() extends State<RecordView> {
                     : BorderSide(color: colors.outlineVariant),
               ),
               child: InkWell(
+                mouseCursor: WidgetStateMouseCursor.clickable,
                 borderRadius: BorderRadius.circular(Corners.item),
                 onTap: () => _open(column),
                 child: SizedBox(

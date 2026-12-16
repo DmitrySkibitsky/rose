@@ -94,9 +94,16 @@ ThemeData _build(
         ? BorderSide(color: colors.primary, width: 1.5)
         : null,
   );
+  // Material leaves the arrow over what can be clicked on the desktop
+  // (`WidgetStateMouseCursor.adaptiveClickable`); the apps show the hand,
+  // over every widget that acts on a click.
+  const clickable = WidgetStatePropertyAll<MouseCursor?>(
+    WidgetStateMouseCursor.clickable,
+  );
   final buttons = ButtonStyle(
     shape: WidgetStatePropertyAll(control),
     side: focusFrame,
+    mouseCursor: clickable,
   );
   // Buttons that are not the main action read in the text colour: the
   // accent is kept for what is chosen, ticked or focused, and for the
@@ -141,6 +148,7 @@ ThemeData _build(
     elevatedButtonTheme: ElevatedButtonThemeData(style: buttons),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
+        mouseCursor: clickable,
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Corners.item),
@@ -151,6 +159,7 @@ ThemeData _build(
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
+        mouseCursor: clickable,
         shape: WidgetStatePropertyAll(control),
         side: WidgetStatePropertyAll(BorderSide(color: colors.outlineVariant)),
       ),
@@ -181,13 +190,17 @@ ThemeData _build(
       ),
     ),
     listTileTheme: ListTileThemeData(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Corners.item),
       ),
     ),
     checkboxTheme: CheckboxThemeData(
+      mouseCursor: clickable,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     ),
+    switchTheme: const SwitchThemeData(mouseCursor: clickable),
+    radioTheme: const RadioThemeData(mouseCursor: clickable),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
         color: colors.inverseSurface,

@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/rose_ui.dart';
@@ -82,6 +84,28 @@ void main() {
       await tester.tapAt(const Offset(250, 15));
       await tester.pumpAndSettle();
       expect(doubles, 1);
+    });
+
+    testWidgets('a window button shows the pointer as a hand', (tester) async {
+      await pumpBar(
+        tester,
+        windowButtons: WindowButtons(
+          maximized: false,
+          onMinimize: () {},
+          onToggleMaximize: () {},
+          onClose: () {},
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(
+        location: tester.getCenter(find.byTooltip('Close')),
+      );
+      addTearDown(mouse.removePointer);
+      await tester.pump();
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.click,
+      );
     });
 
     testWidgets('the window buttons come last and act', (tester) async {

@@ -775,6 +775,7 @@ class const _SchemeCard({
         ),
         clipBehavior: .antiAlias,
         child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(8),

@@ -884,6 +884,7 @@ class const _FlatButton({
             : BorderSide(color: border!, width: borderWidth),
       ),
       child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         borderRadius: radius,
         canRequestFocus: false,
         onTap: onTap,

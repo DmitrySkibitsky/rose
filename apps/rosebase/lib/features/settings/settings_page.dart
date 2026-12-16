@@ -506,6 +506,7 @@ class const _ChangedChip({required final VoidCallback onReset})
         color: shades.warningSoft,
         shape: const StadiumBorder(),
         child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           customBorder: const StadiumBorder(),
           onTap: onReset,
           child: Padding(

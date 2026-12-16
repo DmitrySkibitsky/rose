@@ -418,26 +418,29 @@ class const ShortcutSearchBox({
         listenable: focusNode,
         builder: (context, _) => GestureDetector(
           onTap: focusNode.requestFocus,
-          child: InputDecorator(
-            isFocused: focusNode.hasFocus,
-            expands: true,
-            textAlignVertical: TextAlignVertical.center,
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: colors.surface,
-              visualDensity: VisualDensity.standard,
-              contentPadding: EdgeInsets.zero,
-              prefixIcon: const Icon(Icons.keyboard_outlined, size: 16),
-              prefixIconConstraints: const BoxConstraints(minWidth: 30),
-            ),
-            child: Text(
-              held ?? combo?.label ?? context.l10n.pressShortcut,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: held == null && combo == null
-                  ? text?.copyWith(color: colors.onSurfaceVariant)
-                  : text,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: InputDecorator(
+              isFocused: focusNode.hasFocus,
+              expands: true,
+              textAlignVertical: TextAlignVertical.center,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: colors.surface,
+                visualDensity: VisualDensity.standard,
+                contentPadding: EdgeInsets.zero,
+                prefixIcon: const Icon(Icons.keyboard_outlined, size: 16),
+                prefixIconConstraints: const BoxConstraints(minWidth: 30),
+              ),
+              child: Text(
+                held ?? combo?.label ?? context.l10n.pressShortcut,
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: held == null && combo == null
+                    ? text?.copyWith(color: colors.onSurfaceVariant)
+                    : text,
+              ),
             ),
           ),
         ),

@@ -41,6 +41,12 @@ numbers on the side panels' colour, its lines in `line`, and NULL reads `NULL` i
 The settings of a category sit in one bordered group, a row per setting, as
 wide as their pane.
 
+Everything that acts on a click shows the hand under the pointer. Material leaves the arrow over
+its widgets on the desktop (`WidgetStateMouseCursor.adaptiveClickable`), so `appTheme` gives the
+buttons, checkboxes, switches and list tiles `WidgetStateMouseCursor.clickable`, every `InkWell`
+names it (`test/app/cursor_rule_test.dart`), and a clickable widget of our own sets it in its
+`MouseRegion` (a tree's row, the window's buttons).
+
 Every list that drops down or pops up is a `showChoiceMenu` (`packages/rose_ui/lib/src/choice_menu.dart`), not
 Material's `PopupMenuButton`, `DropdownButton` or `showMenu`: a toolbar's `MenuButton`, a
 setting's `SelectBox`, a dialog's `SelectField`, the tree's context menus. It opens under the

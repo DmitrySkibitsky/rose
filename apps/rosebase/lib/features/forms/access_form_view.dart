@@ -751,6 +751,7 @@ class const FormControlView({
           final onEdit? when c.type == .checkBox => Semantics(
             checked: _isOn(value),
             child: InkWell(
+              mouseCursor: WidgetStateMouseCursor.clickable,
               onTap: () => onEdit(_isOn(value) ? '0' : '1'),
               child: Icon(
                 _isOn(value)
@@ -850,6 +851,7 @@ Widget? _hostControl({
     return Semantics(
       button: true,
       child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         onTap: () => runner.runEvent(form, control.name, 'OnClick', handler),
         child: FormControlView(control: control),
       ),
@@ -949,6 +951,7 @@ class const _ComboBox({
     return Semantics(
       button: true,
       child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         onTap: () async {
           final picked = await showChoiceMenu<String?>(
             context,
@@ -1341,6 +1344,7 @@ class const _TabStrip({
                 button: true,
                 selected: i == chosen,
                 child: InkWell(
+                  mouseCursor: WidgetStateMouseCursor.clickable,
                   onTap: () => onPage(i),
                   child: Container(
                     padding: const EdgeInsets.symmetric(

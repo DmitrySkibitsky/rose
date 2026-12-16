@@ -251,6 +251,7 @@ class const ChoiceRow({
       color: highlighted && enabled ? colors.chosenItem : Colors.transparent,
       borderRadius: BorderRadius.circular(Corners.item),
       child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         borderRadius: BorderRadius.circular(Corners.item),
         onTap: enabled ? onTap : null,
         child: Padding(
@@ -893,6 +894,7 @@ class const MenuButton<T>({
     }
     final button = Builder(
       builder: (context) => InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         borderRadius: BorderRadius.circular(Corners.item),
         onTap: enabled ? () => _open(context) : null,
         child: child,
@@ -916,6 +918,7 @@ class const SelectField<T>({
     final chosen = choices.where((c) => c.value == value).firstOrNull;
     return Builder(
       builder: (context) => InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         borderRadius: BorderRadius.circular(Corners.control),
         onTap: () async {
           final choice = await showChoiceMenu(

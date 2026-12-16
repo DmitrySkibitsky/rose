@@ -608,6 +608,7 @@ class const _CategoryChip({
         color: chosen ? shades.hover : Colors.transparent,
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           borderRadius: BorderRadius.circular(6),
           onTap: onTap,
           child: SizedBox(
