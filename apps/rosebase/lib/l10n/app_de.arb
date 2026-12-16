@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "Anlagen speichern…",
   "attachmentsSaved": "{count, plural, =1{1 Datei in {folder} gespeichert} other{{count} Dateien in {folder} gespeichert}}",
   "fontBuiltIn": "mitgeliefert",
-  "fontDesktop": "Desktop-Schrift"
+  "fontDesktop": "Desktop-Schrift",
+  "commandFieldHint": "Zu Tabelle, Tab oder Einstellung…",
+  "statusCommands": "Befehle",
+  "statusTransactionOpen": "Transaktion offen",
+  "explorerTitle": "Datenquellen"
 }

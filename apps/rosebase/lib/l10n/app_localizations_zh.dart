@@ -2343,4 +2343,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fontDesktop => '桌面字体';
+
+  @override
+  String get commandFieldHint => '转到表、标签页或设置…';
+
+  @override
+  String get statusCommands => '命令';
+
+  @override
+  String get statusTransactionOpen => '事务进行中';
+
+  @override
+  String get explorerTitle => '数据源';
 }

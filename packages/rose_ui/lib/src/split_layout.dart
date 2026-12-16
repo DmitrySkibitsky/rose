@@ -2,8 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'panel.dart';
-
 /// Two panes with a draggable divider between them.
 ///
 /// One pane ([fixedSecond] picks which) keeps its size in logical pixels
@@ -101,12 +99,6 @@ class _SplitLayoutState() extends State<SplitLayout> {
     return widget.axis == .horizontal ? local.dx : local.dy;
   }
 
-  /// Under the first pane, the second is not at the window's top edge.
-  Widget get _second => switch (widget.axis) {
-    .horizontal => widget.second,
-    .vertical => WindowEdge(atTop: false, child: widget.second),
-  };
-
   @override
   Widget build(BuildContext context) {
     final horizontal = widget.axis == .horizontal;
@@ -186,8 +178,8 @@ class _SplitLayoutState() extends State<SplitLayout> {
         final restStart = strip ?? size + _handle;
         final restExtent = math.max(0.0, total - restStart);
         final (fixed, rest) = widget.fixedSecond
-            ? (_second, widget.first)
-            : (widget.first, _second);
+            ? (widget.second, widget.first)
+            : (widget.first, widget.second);
         final restPart = place(_Part.rest, restStart, restExtent, rest);
         final fixedPart = place(
           _Part.fixed,

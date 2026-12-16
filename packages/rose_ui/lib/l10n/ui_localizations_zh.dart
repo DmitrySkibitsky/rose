@@ -37,4 +37,16 @@ class UiLocalizationsZh extends UiLocalizations {
 
   @override
   String get moreActions => '更多';
+
+  @override
+  String get minimizeWindow => '最小化';
+
+  @override
+  String get maximizeWindow => '最大化';
+
+  @override
+  String get restoreWindow => '还原';
+
+  @override
+  String get closeWindow => '关闭';
 }

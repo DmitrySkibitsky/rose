@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
-import 'package:rosebase/features/explorer/explorer_panel.dart';
+import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/state/workspace.dart';
 
 import '../../support/workspace.dart';
@@ -87,11 +87,11 @@ void main() {
   );
 
   Finder updateButton() => find.descendant(
-    of: find.byType(ExplorerPanel),
+    of: find.byType(TitleBar),
     matching: find.widgetWithText(FilledButton, 'Update to 0.6.0-alpha.2'),
   );
 
-  testWidgets('a newer release shows in the header and opens its notes and '
+  testWidgets('a newer release shows in the title bar and opens its notes and '
       'how to install it', (tester) async {
     final opened = <Uri>[];
     await pumpReleased(tester, opened: opened);
@@ -242,7 +242,7 @@ void main() {
     );
   });
 
-  testWidgets('an app that is up to date shows nothing in the header', (
+  testWidgets('an app that is up to date shows nothing in the title bar', (
     tester,
   ) async {
     await pumpReleased(tester, releases: [_releases.last]);

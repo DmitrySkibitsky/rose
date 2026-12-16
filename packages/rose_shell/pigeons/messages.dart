@@ -49,6 +49,22 @@ abstract class WindowApi {
 
   /// The window cannot be made smaller than this.
   void setMinimumSize(int width, int height);
+
+  /// Whether the app draws the window's title bar: the runner hid the
+  /// desktop's.
+  bool ownTitleBar();
+
+  /// Lets the desktop move the window with the pointer, whose button is
+  /// down on the app's title bar.
+  void startMove();
+
+  void minimize();
+
+  /// Maximizes the window, or gives it back its own size.
+  void toggleMaximize();
+
+  /// Asks the window to close, as the desktop's close button does.
+  void close();
 }
 
 @FlutterApi()

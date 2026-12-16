@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
-import '../../app/branding.dart';
 import '../../app/pane_toggle.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
@@ -17,7 +16,6 @@ import '../../state/profiles.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
 import '../../state/workspace.dart';
-import '../settings/updates.dart';
 import '../structure/structure_view.dart';
 import 'object_change_dialog.dart';
 import 'schema_picker.dart';
@@ -754,7 +752,6 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   @override
   Widget build(BuildContext context) {
     final profiles = ref.watch(profilesProvider);
-    final version = ref.watch(appVersionProvider);
     final theme = Theme.of(context);
     final rows = _rows = <TreeLine>[];
     _selectable.clear();
@@ -773,48 +770,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         child: Panel(
           header: Row(
             children: [
-              Image.asset(
-                appIconAsset,
-                height: UiFont.of(context).scale(28),
-                excludeFromSemantics: true,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Tooltip(
-                    message: '$appName ${version.version}',
-                    child: Row(
-                      mainAxisSize: .min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            appName,
-                            style: theme.textTheme.titleSmall,
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                          ),
-                        ),
-                        if (version.channel.label case final stage?) ...[
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              stage,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.outline,
-                              ),
-                              maxLines: 1,
-                              overflow: .ellipsis,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (ref.watch(updatesProvider.select((s) => s.latest != null)))
-                const Flexible(child: UpdateButton()),
+              Expanded(child: SectionTitle(context.l10n.explorerTitle)),
               MenuButton<DriverKind>(
                 tooltip: context.l10n.addDataSourceTooltip,
                 icon: const Icon(Icons.add),

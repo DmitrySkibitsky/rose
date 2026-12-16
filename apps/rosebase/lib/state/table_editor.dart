@@ -14,6 +14,7 @@ import 'profiles.dart';
 import 'query_tab.dart';
 import 'schema_providers.dart';
 import 'tab_lifetime.dart';
+import 'workspace.dart';
 
 /// A table tab whose rows can be edited.
 typedef TableEditorKey = ({
@@ -22,6 +23,14 @@ typedef TableEditorKey = ({
   String? schema,
   String table,
 });
+
+/// The editor of [tab]'s rows.
+TableEditorKey tableEditorKeyOf(TableTab tab) => (
+  tabId: tab.id,
+  profileId: tab.profile.id,
+  schema: tab.schema,
+  table: tab.table,
+);
 
 /// How submitted changes reach the database.
 enum TransactionMode() {

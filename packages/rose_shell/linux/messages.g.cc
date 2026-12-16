@@ -924,6 +924,191 @@ RoseShellWindowApiSetMinimumSizeResponse* rose_shell_window_api_set_minimum_size
   return self;
 }
 
+struct _RoseShellWindowApiOwnTitleBarResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiOwnTitleBarResponse, rose_shell_window_api_own_title_bar_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_own_title_bar_response_dispose(GObject* object) {
+  RoseShellWindowApiOwnTitleBarResponse* self = ROSE_SHELL_WINDOW_API_OWN_TITLE_BAR_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_own_title_bar_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_own_title_bar_response_init(RoseShellWindowApiOwnTitleBarResponse* self) {
+}
+
+static void rose_shell_window_api_own_title_bar_response_class_init(RoseShellWindowApiOwnTitleBarResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_own_title_bar_response_dispose;
+}
+
+RoseShellWindowApiOwnTitleBarResponse* rose_shell_window_api_own_title_bar_response_new(gboolean return_value) {
+  RoseShellWindowApiOwnTitleBarResponse* self = ROSE_SHELL_WINDOW_API_OWN_TITLE_BAR_RESPONSE(g_object_new(rose_shell_window_api_own_title_bar_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_bool(return_value));
+  return self;
+}
+
+RoseShellWindowApiOwnTitleBarResponse* rose_shell_window_api_own_title_bar_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiOwnTitleBarResponse* self = ROSE_SHELL_WINDOW_API_OWN_TITLE_BAR_RESPONSE(g_object_new(rose_shell_window_api_own_title_bar_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+struct _RoseShellWindowApiStartMoveResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiStartMoveResponse, rose_shell_window_api_start_move_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_start_move_response_dispose(GObject* object) {
+  RoseShellWindowApiStartMoveResponse* self = ROSE_SHELL_WINDOW_API_START_MOVE_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_start_move_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_start_move_response_init(RoseShellWindowApiStartMoveResponse* self) {
+}
+
+static void rose_shell_window_api_start_move_response_class_init(RoseShellWindowApiStartMoveResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_start_move_response_dispose;
+}
+
+RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_new() {
+  RoseShellWindowApiStartMoveResponse* self = ROSE_SHELL_WINDOW_API_START_MOVE_RESPONSE(g_object_new(rose_shell_window_api_start_move_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiStartMoveResponse* self = ROSE_SHELL_WINDOW_API_START_MOVE_RESPONSE(g_object_new(rose_shell_window_api_start_move_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+struct _RoseShellWindowApiMinimizeResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiMinimizeResponse, rose_shell_window_api_minimize_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_minimize_response_dispose(GObject* object) {
+  RoseShellWindowApiMinimizeResponse* self = ROSE_SHELL_WINDOW_API_MINIMIZE_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_minimize_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_minimize_response_init(RoseShellWindowApiMinimizeResponse* self) {
+}
+
+static void rose_shell_window_api_minimize_response_class_init(RoseShellWindowApiMinimizeResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_minimize_response_dispose;
+}
+
+RoseShellWindowApiMinimizeResponse* rose_shell_window_api_minimize_response_new() {
+  RoseShellWindowApiMinimizeResponse* self = ROSE_SHELL_WINDOW_API_MINIMIZE_RESPONSE(g_object_new(rose_shell_window_api_minimize_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+RoseShellWindowApiMinimizeResponse* rose_shell_window_api_minimize_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiMinimizeResponse* self = ROSE_SHELL_WINDOW_API_MINIMIZE_RESPONSE(g_object_new(rose_shell_window_api_minimize_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+struct _RoseShellWindowApiToggleMaximizeResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiToggleMaximizeResponse, rose_shell_window_api_toggle_maximize_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_toggle_maximize_response_dispose(GObject* object) {
+  RoseShellWindowApiToggleMaximizeResponse* self = ROSE_SHELL_WINDOW_API_TOGGLE_MAXIMIZE_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_toggle_maximize_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_toggle_maximize_response_init(RoseShellWindowApiToggleMaximizeResponse* self) {
+}
+
+static void rose_shell_window_api_toggle_maximize_response_class_init(RoseShellWindowApiToggleMaximizeResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_toggle_maximize_response_dispose;
+}
+
+RoseShellWindowApiToggleMaximizeResponse* rose_shell_window_api_toggle_maximize_response_new() {
+  RoseShellWindowApiToggleMaximizeResponse* self = ROSE_SHELL_WINDOW_API_TOGGLE_MAXIMIZE_RESPONSE(g_object_new(rose_shell_window_api_toggle_maximize_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+RoseShellWindowApiToggleMaximizeResponse* rose_shell_window_api_toggle_maximize_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiToggleMaximizeResponse* self = ROSE_SHELL_WINDOW_API_TOGGLE_MAXIMIZE_RESPONSE(g_object_new(rose_shell_window_api_toggle_maximize_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+struct _RoseShellWindowApiCloseResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(RoseShellWindowApiCloseResponse, rose_shell_window_api_close_response, G_TYPE_OBJECT)
+
+static void rose_shell_window_api_close_response_dispose(GObject* object) {
+  RoseShellWindowApiCloseResponse* self = ROSE_SHELL_WINDOW_API_CLOSE_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(rose_shell_window_api_close_response_parent_class)->dispose(object);
+}
+
+static void rose_shell_window_api_close_response_init(RoseShellWindowApiCloseResponse* self) {
+}
+
+static void rose_shell_window_api_close_response_class_init(RoseShellWindowApiCloseResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = rose_shell_window_api_close_response_dispose;
+}
+
+RoseShellWindowApiCloseResponse* rose_shell_window_api_close_response_new() {
+  RoseShellWindowApiCloseResponse* self = ROSE_SHELL_WINDOW_API_CLOSE_RESPONSE(g_object_new(rose_shell_window_api_close_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+RoseShellWindowApiCloseResponse* rose_shell_window_api_close_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  RoseShellWindowApiCloseResponse* self = ROSE_SHELL_WINDOW_API_CLOSE_RESPONSE(g_object_new(rose_shell_window_api_close_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
 struct _RoseShellWindowApi {
   GObject parent_instance;
 
@@ -1002,6 +1187,101 @@ static void rose_shell_window_api_set_minimum_size_cb(FlBasicMessageChannel* cha
   }
 }
 
+static void rose_shell_window_api_own_title_bar_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->own_title_bar == nullptr) {
+    return;
+  }
+
+  g_autoptr(RoseShellWindowApiOwnTitleBarResponse) response = self->vtable->own_title_bar(self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "ownTitleBar");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "ownTitleBar", error->message);
+  }
+}
+
+static void rose_shell_window_api_start_move_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->start_move == nullptr) {
+    return;
+  }
+
+  g_autoptr(RoseShellWindowApiStartMoveResponse) response = self->vtable->start_move(self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "startMove");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "startMove", error->message);
+  }
+}
+
+static void rose_shell_window_api_minimize_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->minimize == nullptr) {
+    return;
+  }
+
+  g_autoptr(RoseShellWindowApiMinimizeResponse) response = self->vtable->minimize(self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "minimize");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "minimize", error->message);
+  }
+}
+
+static void rose_shell_window_api_toggle_maximize_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->toggle_maximize == nullptr) {
+    return;
+  }
+
+  g_autoptr(RoseShellWindowApiToggleMaximizeResponse) response = self->vtable->toggle_maximize(self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "toggleMaximize");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "toggleMaximize", error->message);
+  }
+}
+
+static void rose_shell_window_api_close_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  RoseShellWindowApi* self = ROSE_SHELL_WINDOW_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->close == nullptr) {
+    return;
+  }
+
+  g_autoptr(RoseShellWindowApiCloseResponse) response = self->vtable->close(self->user_data);
+  if (response == nullptr) {
+    g_warning("No response returned to %s.%s", "WindowApi", "close");
+    return;
+  }
+
+  g_autoptr(GError) error = NULL;
+  if (!fl_basic_message_channel_respond(channel, response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "WindowApi", "close", error->message);
+  }
+}
+
 void rose_shell_window_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const RoseShellWindowApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func) {
   g_autofree gchar* dot_suffix = suffix != nullptr ? g_strdup_printf(".%s", suffix) : g_strdup("");
   g_autoptr(RoseShellWindowApi) api_data = rose_shell_window_api_new(vtable, user_data, user_data_free_func);
@@ -1013,6 +1293,21 @@ void rose_shell_window_api_set_method_handlers(FlBinaryMessenger* messenger, con
   g_autofree gchar* set_minimum_size_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.setMinimumSize%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) set_minimum_size_channel = fl_basic_message_channel_new(messenger, set_minimum_size_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(set_minimum_size_channel, rose_shell_window_api_set_minimum_size_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* own_title_bar_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.ownTitleBar%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) own_title_bar_channel = fl_basic_message_channel_new(messenger, own_title_bar_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(own_title_bar_channel, rose_shell_window_api_own_title_bar_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* start_move_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.startMove%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) start_move_channel = fl_basic_message_channel_new(messenger, start_move_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(start_move_channel, rose_shell_window_api_start_move_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* minimize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.minimize%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) minimize_channel = fl_basic_message_channel_new(messenger, minimize_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(minimize_channel, rose_shell_window_api_minimize_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* toggle_maximize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.toggleMaximize%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) toggle_maximize_channel = fl_basic_message_channel_new(messenger, toggle_maximize_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(toggle_maximize_channel, rose_shell_window_api_toggle_maximize_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* close_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.close%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) close_channel = fl_basic_message_channel_new(messenger, close_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(close_channel, rose_shell_window_api_close_cb, g_object_ref(api_data), g_object_unref);
 }
 
 void rose_shell_window_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix) {
@@ -1025,6 +1320,21 @@ void rose_shell_window_api_clear_method_handlers(FlBinaryMessenger* messenger, c
   g_autofree gchar* set_minimum_size_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.setMinimumSize%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) set_minimum_size_channel = fl_basic_message_channel_new(messenger, set_minimum_size_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(set_minimum_size_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* own_title_bar_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.ownTitleBar%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) own_title_bar_channel = fl_basic_message_channel_new(messenger, own_title_bar_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(own_title_bar_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* start_move_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.startMove%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) start_move_channel = fl_basic_message_channel_new(messenger, start_move_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(start_move_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* minimize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.minimize%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) minimize_channel = fl_basic_message_channel_new(messenger, minimize_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(minimize_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* toggle_maximize_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.toggleMaximize%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) toggle_maximize_channel = fl_basic_message_channel_new(messenger, toggle_maximize_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(toggle_maximize_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* close_channel_name = g_strdup_printf("dev.flutter.pigeon.rose_shell.WindowApi.close%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) close_channel = fl_basic_message_channel_new(messenger, close_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(close_channel, nullptr, nullptr, nullptr);
 }
 
 struct _RoseShellWindowEvents {

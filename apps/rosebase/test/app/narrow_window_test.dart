@@ -111,7 +111,7 @@ void main() {
     await pumpApp(tester, const Size(500, 700));
     expect(explorerOpen(tester), isFalse);
     final width = tabsWidth(tester);
-    expect(width, 500 - 2 * 5 - PaneToggle.hiddenWidth);
+    expect(width, 500 - PaneToggle.hiddenWidth);
 
     await tester.tap(explorerToggle);
     await tester.pumpAndSettle();

@@ -2373,4 +2373,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fontDesktop => 'デスクトップのフォント';
+
+  @override
+  String get commandFieldHint => 'テーブル、タブ、設定へ移動…';
+
+  @override
+  String get statusCommands => 'コマンド';
+
+  @override
+  String get statusTransactionOpen => 'トランザクション実行中';
+
+  @override
+  String get explorerTitle => 'データソース';
 }

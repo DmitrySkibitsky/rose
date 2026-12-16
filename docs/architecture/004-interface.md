@@ -68,11 +68,19 @@ keyboard, so Enter pressed out of habit deletes nothing. While the action runs t
 closed and Cancel stops it; a failure is shown in the dialog. Changes that wait for Execute or Submit
 need none.
 
-The window's content is in a `WindowFrame` (`packages/rose_ui/lib/src/panel.dart`), which keeps
-`WindowFrame.inset` around it in every app of the family. Bands along the window's top edge add the
-same below their content, so that what is in them stands midway between the edge and their line;
-bands further down do not. `WindowEdge` tells them apart: a `Panel`'s body and the lower pane of a
-split take it back, and so must a widget that puts a `PanelHeader` over other content by hand.
+The window of every app of the family is a `WindowFrame` (`packages/rose_ui/lib/src/panel.dart`):
+a title bar, the content edge to edge, and a status bar. The title bar (`TitleBar`,
+`packages/rose_ui/lib/src/window_bars.dart`; `ShellTitleBar` in `rose_shell` gives it the app's
+mark and the window's buttons) has the app's icon, name and release stage at the start and, in
+the middle of the window, the field that opens the global search with its keys (Ctrl+K, or Shift
+twice). On Linux the app draws the title bar itself: the runner gives the window a header bar it
+never shows (`my_application.cc`), which hides the desktop's while GTK keeps drawing the frame,
+its shadow and the edges that resize the window; the shell's plugin then moves the window on a drag
+of the bar's free space (`WindowApi.startMove`), maximizes it on a double click, and the bar shows
+minimize, maximize and close. Elsewhere the desktop keeps its title bar and ours has no window
+buttons. The status bar (`StatusBar`; rosebase's `WorkspaceStatusBar`) names the active tab's data
+source with a dot for how its connection stands, the table, what the last query returned and how
+long it took, an open transaction, a read-only source, and the keys of the global search.
 
 Every pane of the workspace is a `Panel` (`packages/rose_ui/lib/src/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
@@ -252,8 +260,8 @@ from the tree.
 
 ## Global search
 
-Shift, Shift (`DbCommand.globalSearch`, rebindable) opens a window over the app
-(`lib/app/global_search.dart`): a field, the categories (All, data sources, tables, columns,
+Ctrl+K, Shift, Shift or the field in the title bar (`DbCommand.globalSearch`, rebindable) opens
+a window over the app (`lib/app/global_search.dart`): a field, the categories (All, data sources, tables, columns,
 open tabs, settings) with what each holds, and the items found, the best first (fewest
 separate runs of the label, then the shortest), their typed letters marked. Up, Down and the
 pages move, Enter opens, Tab and Shift+Tab change the category, Escape closes; All lists a few

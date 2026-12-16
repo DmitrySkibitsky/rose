@@ -2466,4 +2466,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fontDesktop => 'font del desktop';
+
+  @override
+  String get commandFieldHint => 'Vai a una tabella, scheda o impostazione…';
+
+  @override
+  String get statusCommands => 'Comandi';
+
+  @override
+  String get statusTransactionOpen => 'Transazione aperta';
+
+  @override
+  String get explorerTitle => 'Origini dati';
 }

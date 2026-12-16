@@ -19,6 +19,7 @@ Future<void> main() async {
   // Known before the first frame, so the text does not change font after it.
   final systemFonts = await SystemFonts.load();
   final appVersion = await AppVersion.load();
+  final ownTitleBar = await WindowControls.ownTitleBar();
   startLogging(app: 'rosegit', version: appVersion, supportDir: dataDir);
   await WindowGeometry.restore(database);
   runApp(
@@ -28,6 +29,7 @@ Future<void> main() async {
         appSpecProvider.overrideWithValue(rosegitSpec),
         systemFontsProvider.overrideWithValue(systemFonts),
         appVersionProvider.overrideWithValue(appVersion),
+        ownTitleBarProvider.overrideWithValue(ownTitleBar),
       ],
       child: const RosegitApp(),
     ),

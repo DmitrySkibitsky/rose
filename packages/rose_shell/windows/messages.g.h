@@ -221,6 +221,17 @@ class WindowApi {
   virtual std::optional<FlutterError> SetMinimumSize(
     int64_t width,
     int64_t height) = 0;
+  // Whether the app draws the window's title bar: the runner hid the
+  // desktop's.
+  virtual ErrorOr<bool> OwnTitleBar() = 0;
+  // Lets the desktop move the window with the pointer, whose button is
+  // down on the app's title bar.
+  virtual std::optional<FlutterError> StartMove() = 0;
+  virtual std::optional<FlutterError> Minimize() = 0;
+  // Maximizes the window, or gives it back its own size.
+  virtual std::optional<FlutterError> ToggleMaximize() = 0;
+  // Asks the window to close, as the desktop's close button does.
+  virtual std::optional<FlutterError> Close() = 0;
 
   // The codec used by WindowApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

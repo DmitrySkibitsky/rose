@@ -2469,4 +2469,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fontDesktop => 'police du bureau';
+
+  @override
+  String get commandFieldHint => 'Aller à une table, un onglet, un réglage…';
+
+  @override
+  String get statusCommands => 'Commandes';
+
+  @override
+  String get statusTransactionOpen => 'Transaction ouverte';
+
+  @override
+  String get explorerTitle => 'Sources de données';
 }

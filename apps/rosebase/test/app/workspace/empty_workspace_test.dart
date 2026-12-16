@@ -11,6 +11,12 @@ import '../../support/workspace.dart';
 void main() {
   setUpWorkspace();
 
+  // The title bar and the status bar show the global search's keys too.
+  Finder hint(String text) => find.descendant(
+    of: find.byType(EmptyWorkspace),
+    matching: find.text(text),
+  );
+
   group('empty workspace', () {
     testDesktop('without tabs shows hints with the current shortcuts, the '
         'global search first', (tester) async {
@@ -32,8 +38,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Shift, Shift'), findsOneWidget);
-      expect(find.text('Ctrl+T'), findsOneWidget);
+      expect(hint('Ctrl+K'), findsOneWidget);
+      expect(hint('Ctrl+T'), findsOneWidget);
     });
 
     testDesktop('a hint runs its command', (tester) async {
@@ -58,7 +64,7 @@ void main() {
             ),
           );
       await tester.pumpAndSettle();
-      expect(find.text('Ctrl, Ctrl'), findsOneWidget);
+      expect(hint('Ctrl, Ctrl'), findsOneWidget);
     });
 
     testDesktop('the last tab closed brings the hints back', (tester) async {

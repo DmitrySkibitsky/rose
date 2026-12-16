@@ -44,6 +44,7 @@ enum DbCommand(
   @override final List<Shortcut>? macDefaults,
 }) implements CommandSpec {
   globalSearch(ShellScope.workspace, [
+    KeyCombo(.k, control: true),
     ModifierTwice(.shift),
   ], GlobalSearchIntent()),
   openFile(ShellScope.workspace, [

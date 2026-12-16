@@ -38,6 +38,7 @@ abstract final class WindowGeometry() {
           maximized: db.setting(_maximizedKey) == 'true',
         ),
       );
+      WindowControls.maximized.value = db.setting(_maximizedKey) == 'true';
     } on PlatformException {
       WindowEvents.setUp(null);
     }
@@ -59,6 +60,34 @@ abstract final class WindowGeometry() {
   }
 }
 
+/// What the app's own title bar does to the window; nothing where no
+/// runner answers (a test).
+abstract final class WindowControls() {
+  static final _api = WindowApi();
+
+  /// Whether the window is maximized, as the runner last reported.
+  static final maximized = ValueNotifier(false);
+
+  /// Whether the runner hid the desktop's title bar, so that the app draws
+  /// one with the window's buttons; asked before the first frame.
+  static Future<bool> ownTitleBar() async {
+    try {
+      return await _api.ownTitleBar();
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  static void startMove() => _send(_api.startMove);
+  static void minimize() => _send(_api.minimize);
+  static void toggleMaximize() => _send(_api.toggleMaximize);
+  static void close() => _send(_api.close);
+
+  static void _send(Future<void> Function() call) => unawaited(
+    call().catchError((Object _) {}, test: (e) => e is PlatformException),
+  );
+}
+
 /// Saves what the runner reports; it leaves out the size and position
 /// while the desktop places the window (maximized, tiled), so the last
 /// size of its own is kept to restore.
@@ -75,6 +104,7 @@ final class _Saver(final ShellDatabase db) implements WindowEvents {
     }
     if (state.maximized case final maximized?) {
       db.setSetting(WindowGeometry._maximizedKey, '$maximized');
+      WindowControls.maximized.value = maximized;
     }
   }
 }

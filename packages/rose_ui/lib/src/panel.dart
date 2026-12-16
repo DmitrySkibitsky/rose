@@ -3,39 +3,23 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'controls.dart';
 
-/// The space every app of the family keeps around its window's content.
-///
-/// The bands along the window's top edge have it above them, so they add it
-/// below their content too ([WindowEdge]): what is in them stands midway
-/// between the edge and their line.
-class const WindowFrame({super.key, required final Widget child})
-    extends StatelessWidget {
-  /// Logical pixels, on every side.
-  static const inset = 5.0;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(inset),
-    child: WindowEdge(atTop: true, child: child),
-  );
-}
-
-/// Says whether the content under it starts at the window's top edge.
-/// [WindowFrame] says so; what puts a band or a pane over other content
-/// takes it back for that content.
-class const WindowEdge({
+/// The window of every app of the family: its title bar, the content, and
+/// a status bar under it.
+class const WindowFrame({
   super.key,
-  required final bool atTop,
-  required super.child,
-}) extends InheritedWidget {
-  /// What a band here adds below its content, in logical pixels.
-  static double insetBelow(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<WindowEdge>()?.atTop ?? false
-      ? WindowFrame.inset
-      : 0;
-
+  required final Widget titleBar,
+  required final Widget child,
+  final Widget? statusBar,
+}) extends StatelessWidget {
   @override
-  bool updateShouldNotify(WindowEdge old) => old.atTop != atTop;
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      titleBar,
+      Expanded(child: child),
+      ?statusBar,
+    ],
+  );
 }
 
 /// The layout every pane of the workspace shares: a header band, a line
@@ -79,7 +63,7 @@ class const Panel({
         child: header,
       ),
       const Divider(height: 1),
-      Expanded(child: WindowEdge(atTop: false, child: body)),
+      Expanded(child: body),
     ],
   );
 }
@@ -110,20 +94,14 @@ class const PanelHeader({
   static double _contentHeight(BuildContext context) =>
       UiFont.of(context).scale(34);
 
-  /// The band's height at [context], the line not included: more along the
-  /// window's top edge ([WindowFrame]).
-  static double height(BuildContext context) =>
-      _contentHeight(context) + WindowEdge.insetBelow(context);
+  /// The band's height at [context], the line not included.
+  static double height(BuildContext context) => _contentHeight(context);
 
   @override
   Widget build(BuildContext context) => Container(
     height: bandHeight ?? height(context),
     color: Theme.of(context).colorScheme.surfaceContainerLow,
-    padding: bandHeight == null
-        ? padding.copyWith(
-            bottom: padding.bottom + WindowEdge.insetBelow(context),
-          )
-        : padding,
+    padding: padding,
     alignment: Alignment.centerLeft,
     child: child,
   );

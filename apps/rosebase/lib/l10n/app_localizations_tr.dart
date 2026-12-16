@@ -2448,4 +2448,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fontDesktop => 'masaüstü yazı tipi';
+
+  @override
+  String get commandFieldHint => 'Tabloya, sekmeye veya ayara git…';
+
+  @override
+  String get statusCommands => 'Komutlar';
+
+  @override
+  String get statusTransactionOpen => 'İşlem açık';
+
+  @override
+  String get explorerTitle => 'Veri kaynakları';
 }

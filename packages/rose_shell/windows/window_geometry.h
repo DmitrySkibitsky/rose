@@ -24,6 +24,12 @@ class WindowGeometry : public WindowApi {
   std::optional<FlutterError> Restore(const WindowState& saved) override;
   std::optional<FlutterError> SetMinimumSize(int64_t width,
                                              int64_t height) override;
+  // The desktop draws the title bar: the runner keeps the standard frame.
+  ErrorOr<bool> OwnTitleBar() override;
+  std::optional<FlutterError> StartMove() override;
+  std::optional<FlutterError> Minimize() override;
+  std::optional<FlutterError> ToggleMaximize() override;
+  std::optional<FlutterError> Close() override;
 
  private:
   std::optional<LRESULT> HandleMessage(HWND window, UINT message,

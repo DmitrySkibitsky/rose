@@ -47,6 +47,20 @@ final class WindowGeometry: WindowApi {
     window?.contentMinSize = NSSize(width: Int(width), height: Int(height))
   }
 
+  /// The desktop draws the title bar: the runner keeps the standard one.
+  func ownTitleBar() throws -> Bool { false }
+
+  func startMove() throws {
+    guard let window, let event = NSApp.currentEvent else { return }
+    window.performDrag(with: event)
+  }
+
+  func minimize() throws { window?.miniaturize(nil) }
+
+  func toggleMaximize() throws { window?.zoom(nil) }
+
+  func close() throws { window?.performClose(nil) }
+
   private func observe(_ window: NSWindow) {
     guard observers.isEmpty else { return }
     let center = NotificationCenter.default

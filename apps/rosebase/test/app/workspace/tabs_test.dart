@@ -15,6 +15,12 @@ import 'package:rosebase/state/workspace.dart';
 import '../../support/workspace.dart';
 
 void main() {
+  // Not the status bar's, which names the active table as well.
+  Finder tabText(String text) => find.descendant(
+    of: find.byType(WorkspaceTabs),
+    matching: find.text(text),
+  );
+
   setUpWorkspace();
 
   group('tabs', () {
@@ -44,15 +50,15 @@ void main() {
       final container = await openTables(tester, names);
       final strip = visibleArea(tester);
       expect(
-        strip.contains(tester.getCenter(find.text('table_39'))),
+        strip.contains(tester.getCenter(tabText('table_39'))),
         isTrue,
         reason: 'the active tab is scrolled into view',
       );
-      expect(find.text('table_0').hitTestable(), findsNothing);
+      expect(tabText('table_0').hitTestable(), findsNothing);
 
       final list = find
           .ancestor(
-            of: find.text('table_39'),
+            of: tabText('table_39'),
             matching: find.byType(SingleChildScrollView),
           )
           .first;
@@ -62,7 +68,7 @@ void main() {
       final before = scrollable.position.pixels;
       tester.binding.handlePointerEvent(
         PointerScrollEvent(
-          position: tester.getCenter(find.text('table_39')),
+          position: tester.getCenter(tabText('table_39')),
           scrollDelta: const Offset(0, -300),
         ),
       );
@@ -86,7 +92,7 @@ void main() {
         (container.read(workspaceProvider).active! as TableTab).table,
         'table_0',
       );
-      expect(strip.contains(tester.getCenter(find.text('table_0'))), isTrue);
+      expect(strip.contains(tester.getCenter(tabText('table_0'))), isTrue);
     });
 
     for (final placement in ['top', 'right']) {
@@ -108,25 +114,25 @@ void main() {
           ..activate(idOf('table_59'));
         await tester.pumpAndSettle();
 
-        expect(find.text('table_59').hitTestable(), findsOneWidget);
+        expect(tabText('table_59').hitTestable(), findsOneWidget);
         expect(
-          find.text('table_2').hitTestable(),
+          tabText('table_2').hitTestable(),
           findsNothing,
           reason: 'the unpinned tabs scrolled',
         );
         for (final name in ['table_0', 'table_1']) {
-          expect(find.text(name).hitTestable(), findsOneWidget);
+          expect(tabText(name).hitTestable(), findsOneWidget);
         }
-        await tester.tap(find.text('table_1'));
+        await tester.tap(tabText('table_1'));
         await tester.pumpAndSettle();
         expect(container.read(workspaceProvider).activeId, idOf('table_1'));
         expect(
-          find.text('table_59').hitTestable(),
+          tabText('table_59').hitTestable(),
           findsOneWidget,
           reason: 'a pinned tab is shown without scrolling the others',
         );
 
-        final pinnedEnd = tester.getRect(find.text('table_1'));
+        final pinnedEnd = tester.getRect(tabText('table_1'));
         final outline = Theme.of(tester.element(find.byType(WorkspaceTabs)))
             .colorScheme
             .outlineVariant;
@@ -159,7 +165,7 @@ void main() {
         final scrollable = tester.state<ScrollableState>(
           find
               .ancestor(
-                of: find.text('table_59'),
+                of: tabText('table_59'),
                 matching: find.byType(Scrollable),
               )
               .first,
@@ -181,7 +187,7 @@ void main() {
         final scrollable = tester.state<ScrollableState>(
           find
               .ancestor(
-                of: find.text('table_59'),
+                of: tabText('table_59'),
                 matching: find.byType(Scrollable),
               )
               .first,
@@ -241,11 +247,6 @@ void main() {
         'a_table_with_a_name_much_longer_than_the_first_one',
       );
     });
-
-    Finder tabText(String text) => find.descendant(
-      of: find.byType(WorkspaceTabs),
-      matching: find.text(text),
-    );
 
     String? activeTable(ProviderContainer container) =>
         switch (container.read(workspaceProvider).active) {

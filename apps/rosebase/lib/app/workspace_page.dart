@@ -8,18 +8,22 @@ import '../drivers/connection_profile.dart';
 import '../features/explorer/explorer_panel.dart';
 import '../features/explorer/host_key_dialog.dart';
 import '../features/explorer/password_dialog.dart';
+import '../features/settings/updates.dart';
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
 import '../state/workspace.dart';
+import 'branding.dart';
 import 'file_dialogs.dart';
 import 'global_search.dart';
 import 'pane_toggle.dart';
+import 'workspace_status.dart';
 import 'workspace_tabs.dart';
 
-/// The main window: the database tree on the left, tabs on the right.
+/// The main window: the title bar, the database tree on the left, tabs on
+/// the right, the status bar.
 class const WorkspacePage({
   super.key,
 
@@ -218,6 +222,21 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
     if (profile != null) ref.invalidate(schemaConnectionProvider(profile.id));
   }
 
+  Widget _titleBar(BuildContext context) => ShellTitleBar(
+    icon: Image.asset(appIconAsset, excludeFromSemantics: true),
+    center: CommandField(
+      hint: context.l10n.commandFieldHint,
+      keys: ref.watch(
+        keymapProvider.select((k) => k.primary(DbCommand.globalSearch)?.label),
+      ),
+      onPressed: () => showGlobalSearch(context),
+    ),
+    trailing: [
+      if (ref.watch(updatesProvider.select((s) => s.latest != null)))
+        const UpdateButton(),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final workspace = ref.read(workspaceProvider.notifier);
@@ -305,6 +324,8 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
                   child: Actions(
                     actions: dismiss,
                     child: WindowFrame(
+                      titleBar: _titleBar(context),
+                      statusBar: const WorkspaceStatusBar(),
                       child: SplitView(
                         pane: Pane.explorer,
                         axis: .horizontal,

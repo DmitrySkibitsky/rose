@@ -313,6 +313,121 @@ RoseShellWindowApiSetMinimumSizeResponse* rose_shell_window_api_set_minimum_size
  */
 RoseShellWindowApiSetMinimumSizeResponse* rose_shell_window_api_set_minimum_size_response_new_error(const gchar* code, const gchar* message, FlValue* details);
 
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiOwnTitleBarResponse, rose_shell_window_api_own_title_bar_response, ROSE_SHELL, WINDOW_API_OWN_TITLE_BAR_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_own_title_bar_response_new:
+ *
+ * Creates a new response to WindowApi.ownTitleBar.
+ *
+ * Returns: a new #RoseShellWindowApiOwnTitleBarResponse
+ */
+RoseShellWindowApiOwnTitleBarResponse* rose_shell_window_api_own_title_bar_response_new(gboolean return_value);
+
+/**
+ * rose_shell_window_api_own_title_bar_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.ownTitleBar.
+ *
+ * Returns: a new #RoseShellWindowApiOwnTitleBarResponse
+ */
+RoseShellWindowApiOwnTitleBarResponse* rose_shell_window_api_own_title_bar_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiStartMoveResponse, rose_shell_window_api_start_move_response, ROSE_SHELL, WINDOW_API_START_MOVE_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_start_move_response_new:
+ *
+ * Creates a new response to WindowApi.startMove.
+ *
+ * Returns: a new #RoseShellWindowApiStartMoveResponse
+ */
+RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_new();
+
+/**
+ * rose_shell_window_api_start_move_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.startMove.
+ *
+ * Returns: a new #RoseShellWindowApiStartMoveResponse
+ */
+RoseShellWindowApiStartMoveResponse* rose_shell_window_api_start_move_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiMinimizeResponse, rose_shell_window_api_minimize_response, ROSE_SHELL, WINDOW_API_MINIMIZE_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_minimize_response_new:
+ *
+ * Creates a new response to WindowApi.minimize.
+ *
+ * Returns: a new #RoseShellWindowApiMinimizeResponse
+ */
+RoseShellWindowApiMinimizeResponse* rose_shell_window_api_minimize_response_new();
+
+/**
+ * rose_shell_window_api_minimize_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.minimize.
+ *
+ * Returns: a new #RoseShellWindowApiMinimizeResponse
+ */
+RoseShellWindowApiMinimizeResponse* rose_shell_window_api_minimize_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiToggleMaximizeResponse, rose_shell_window_api_toggle_maximize_response, ROSE_SHELL, WINDOW_API_TOGGLE_MAXIMIZE_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_toggle_maximize_response_new:
+ *
+ * Creates a new response to WindowApi.toggleMaximize.
+ *
+ * Returns: a new #RoseShellWindowApiToggleMaximizeResponse
+ */
+RoseShellWindowApiToggleMaximizeResponse* rose_shell_window_api_toggle_maximize_response_new();
+
+/**
+ * rose_shell_window_api_toggle_maximize_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.toggleMaximize.
+ *
+ * Returns: a new #RoseShellWindowApiToggleMaximizeResponse
+ */
+RoseShellWindowApiToggleMaximizeResponse* rose_shell_window_api_toggle_maximize_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(RoseShellWindowApiCloseResponse, rose_shell_window_api_close_response, ROSE_SHELL, WINDOW_API_CLOSE_RESPONSE, GObject)
+
+/**
+ * rose_shell_window_api_close_response_new:
+ *
+ * Creates a new response to WindowApi.close.
+ *
+ * Returns: a new #RoseShellWindowApiCloseResponse
+ */
+RoseShellWindowApiCloseResponse* rose_shell_window_api_close_response_new();
+
+/**
+ * rose_shell_window_api_close_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to WindowApi.close.
+ *
+ * Returns: a new #RoseShellWindowApiCloseResponse
+ */
+RoseShellWindowApiCloseResponse* rose_shell_window_api_close_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
 /**
  * RoseShellWindowApiVTable:
  *
@@ -321,6 +436,11 @@ RoseShellWindowApiSetMinimumSizeResponse* rose_shell_window_api_set_minimum_size
 typedef struct {
   RoseShellWindowApiRestoreResponse* (*restore)(RoseShellWindowState* saved, gpointer user_data);
   RoseShellWindowApiSetMinimumSizeResponse* (*set_minimum_size)(int64_t width, int64_t height, gpointer user_data);
+  RoseShellWindowApiOwnTitleBarResponse* (*own_title_bar)(gpointer user_data);
+  RoseShellWindowApiStartMoveResponse* (*start_move)(gpointer user_data);
+  RoseShellWindowApiMinimizeResponse* (*minimize)(gpointer user_data);
+  RoseShellWindowApiToggleMaximizeResponse* (*toggle_maximize)(gpointer user_data);
+  RoseShellWindowApiCloseResponse* (*close)(gpointer user_data);
 } RoseShellWindowApiVTable;
 
 /**

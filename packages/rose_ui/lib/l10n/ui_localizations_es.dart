@@ -38,4 +38,16 @@ class UiLocalizationsEs extends UiLocalizations {
 
   @override
   String get moreActions => 'Más';
+
+  @override
+  String get minimizeWindow => 'Minimizar';
+
+  @override
+  String get maximizeWindow => 'Maximizar';
+
+  @override
+  String get restoreWindow => 'Restaurar';
+
+  @override
+  String get closeWindow => 'Cerrar';
 }

@@ -6,5 +6,9 @@
   "numberSmaller": "Kleiner",
   "numberLarger": "Größer",
   "matchCount": "{count, plural, =0{Keine Treffer} =1{1 Treffer} other{{count} Treffer}}",
-  "moreActions": "Mehr"
+  "moreActions": "Mehr",
+  "minimizeWindow": "Minimieren",
+  "maximizeWindow": "Maximieren",
+  "restoreWindow": "Wiederherstellen",
+  "closeWindow": "Schließen"
 }

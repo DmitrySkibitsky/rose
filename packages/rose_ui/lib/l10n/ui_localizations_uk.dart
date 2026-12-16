@@ -40,4 +40,16 @@ class UiLocalizationsUk extends UiLocalizations {
 
   @override
   String get moreActions => 'Ще';
+
+  @override
+  String get minimizeWindow => 'Згорнути';
+
+  @override
+  String get maximizeWindow => 'Розгорнути';
+
+  @override
+  String get restoreWindow => 'Відновити';
+
+  @override
+  String get closeWindow => 'Закрити';
 }

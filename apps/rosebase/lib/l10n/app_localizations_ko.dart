@@ -2369,4 +2369,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fontDesktop => '데스크톱 글꼴';
+
+  @override
+  String get commandFieldHint => '테이블, 탭, 설정으로 이동…';
+
+  @override
+  String get statusCommands => '명령';
+
+  @override
+  String get statusTransactionOpen => '트랜잭션 진행 중';
+
+  @override
+  String get explorerTitle => '데이터 소스';
 }

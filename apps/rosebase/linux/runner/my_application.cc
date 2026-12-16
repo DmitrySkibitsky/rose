@@ -41,14 +41,10 @@ static void my_application_activate(GApplication* application) {
   // shows (rose_shell's window_geometry.cc).
   gtk_window_set_default_size(window, 1280, 720);
 
-  // If you want to use a header bar, uncomment the following lines.
-  // Header bars are commonly used in GNOME based desktop environments and
-  // allow additional widgets to be added to the title bar.
-  // See https://docs.gtk.org/gtk3/class.HeaderBar.html
-  // GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
-  // gtk_widget_show(GTK_WIDGET(header_bar));
-  // gtk_header_bar_set_show_close_button(header_bar, TRUE);
-  // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
+  // The app draws its own title bar (rose_shell's TitleBar). A header bar
+  // that is never shown hides the desktop's, and GTK keeps drawing the
+  // window's frame: its shadow and the edges that resize it.
+  gtk_window_set_titlebar(window, gtk_header_bar_new());
 
   gtk_window_set_title(window, "Rosebase");
 

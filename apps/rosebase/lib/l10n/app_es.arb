@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "Guardar los adjuntos…",
   "attachmentsSaved": "{count, plural, =1{1 archivo guardado en {folder}} other{{count} archivos guardados en {folder}}}",
   "fontBuiltIn": "integrada",
-  "fontDesktop": "fuente del escritorio"
+  "fontDesktop": "fuente del escritorio",
+  "commandFieldHint": "Ir a una tabla, pestaña o ajuste…",
+  "statusCommands": "Comandos",
+  "statusTransactionOpen": "Transacción abierta",
+  "explorerTitle": "Fuentes de datos"
 }

@@ -69,6 +69,19 @@ gboolean on_change(GtkWidget*, GdkEvent*, gpointer data) {
   return FALSE;
 }
 
+// Maximizing is no step of a drag: the app hears of it at once, so its
+// title bar's button shows the new state.
+gboolean on_state(GtkWidget*, GdkEventWindowState* event, gpointer data) {
+  auto* tracker = static_cast<Tracker*>(data);
+  if (!tracker->tracking ||
+      !(event->changed_mask & GDK_WINDOW_STATE_MAXIMIZED)) {
+    return FALSE;
+  }
+  if (tracker->timer != 0) g_source_remove(tracker->timer);
+  report_now(tracker);
+  return FALSE;
+}
+
 // A change made just before closing still reaches the app.
 gboolean on_delete(GtkWidget*, GdkEvent*, gpointer data) {
   auto* tracker = static_cast<Tracker*>(data);
@@ -133,9 +146,88 @@ RoseShellWindowApiSetMinimumSizeResponse* handle_set_minimum_size(
   return rose_shell_window_api_set_minimum_size_response_new();
 }
 
+// The runner hides the desktop's title bar by giving the window a header
+// bar it never shows: GTK keeps drawing the frame (shadow, resize edges).
+RoseShellWindowApiOwnTitleBarResponse* handle_own_title_bar(gpointer data) {
+  auto* tracker = static_cast<Tracker*>(data);
+  GtkWidget* title_bar = tracker->window == nullptr
+                             ? nullptr
+                             : gtk_window_get_titlebar(tracker->window);
+  return rose_shell_window_api_own_title_bar_response_new(
+      title_bar != nullptr && !gtk_widget_get_visible(title_bar));
+}
+
+// The window manager takes the pointer for the move, so the view would
+// never see its button go up: it is told so first, where the pointer is.
+void release_pointer(GdkDevice* pointer, guint32 time) {
+  int x = 0, y = 0;
+  GdkWindow* under = gdk_device_get_window_at_position(pointer, &x, &y);
+  if (under == nullptr) return;
+  int root_x = 0, root_y = 0;
+  gdk_device_get_position(pointer, nullptr, &root_x, &root_y);
+  GdkEvent* event = gdk_event_new(GDK_BUTTON_RELEASE);
+  event->button.window = GDK_WINDOW(g_object_ref(under));
+  event->button.send_event = TRUE;
+  event->button.time = time;
+  event->button.x = x;
+  event->button.y = y;
+  event->button.x_root = root_x;
+  event->button.y_root = root_y;
+  event->button.button = GDK_BUTTON_PRIMARY;
+  gdk_event_set_device(event, pointer);
+  gtk_main_do_event(event);
+  gdk_event_free(event);
+}
+
+RoseShellWindowApiStartMoveResponse* handle_start_move(gpointer data) {
+  auto* tracker = static_cast<Tracker*>(data);
+  GtkWindow* window = tracker->window;
+  if (window != nullptr) {
+    GdkSeat* seat =
+        gdk_display_get_default_seat(gtk_widget_get_display(GTK_WIDGET(window)));
+    GdkDevice* pointer = gdk_seat_get_pointer(seat);
+    const guint32 time = gtk_get_current_event_time();
+    release_pointer(pointer, time);
+    int x = 0, y = 0;
+    gdk_device_get_position(pointer, nullptr, &x, &y);
+    gtk_window_begin_move_drag(window, GDK_BUTTON_PRIMARY, x, y, time);
+  }
+  return rose_shell_window_api_start_move_response_new();
+}
+
+RoseShellWindowApiMinimizeResponse* handle_minimize(gpointer data) {
+  auto* tracker = static_cast<Tracker*>(data);
+  if (tracker->window != nullptr) gtk_window_iconify(tracker->window);
+  return rose_shell_window_api_minimize_response_new();
+}
+
+RoseShellWindowApiToggleMaximizeResponse* handle_toggle_maximize(
+    gpointer data) {
+  auto* tracker = static_cast<Tracker*>(data);
+  if (GtkWindow* window = tracker->window) {
+    if (gtk_window_is_maximized(window)) {
+      gtk_window_unmaximize(window);
+    } else {
+      gtk_window_maximize(window);
+    }
+  }
+  return rose_shell_window_api_toggle_maximize_response_new();
+}
+
+RoseShellWindowApiCloseResponse* handle_close(gpointer data) {
+  auto* tracker = static_cast<Tracker*>(data);
+  if (tracker->window != nullptr) gtk_window_close(tracker->window);
+  return rose_shell_window_api_close_response_new();
+}
+
 constexpr RoseShellWindowApiVTable kWindowApi = {
     .restore = handle_restore,
     .set_minimum_size = handle_set_minimum_size,
+    .own_title_bar = handle_own_title_bar,
+    .start_move = handle_start_move,
+    .minimize = handle_minimize,
+    .toggle_maximize = handle_toggle_maximize,
+    .close = handle_close,
 };
 
 void free_tracker(gpointer data) {
@@ -162,6 +254,8 @@ void window_geometry_register(FlBinaryMessenger* messenger,
   g_signal_connect(window, "configure-event", G_CALLBACK(on_change), tracker);
   g_signal_connect(window, "window-state-event", G_CALLBACK(on_change),
                    tracker);
+  g_signal_connect_after(window, "window-state-event", G_CALLBACK(on_state),
+                         tracker);
   g_signal_connect(window, "delete-event", G_CALLBACK(on_delete), tracker);
   rose_shell_window_api_set_method_handlers(messenger, nullptr, &kWindowApi,
                                             tracker, free_tracker);

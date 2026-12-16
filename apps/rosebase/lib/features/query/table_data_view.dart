@@ -61,12 +61,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
   TableEditorNotifier get _editor =>
       ref.read(tableEditorProvider(_editorKey).notifier);
 
-  late final TableEditorKey _editorKey = (
-    tabId: widget.tab.id,
-    profileId: widget.tab.profile.id,
-    schema: widget.tab.schema,
-    table: widget.tab.table,
-  );
+  late final _editorKey = tableEditorKeyOf(widget.tab);
 
   @override
   void initState() {
@@ -501,17 +496,14 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
               child: LayoutBuilder(
                 builder: (context, constraints) => Align(
                   alignment: Alignment.bottomCenter,
-                  child: WindowEdge(
-                    atTop: false,
-                    child: TableToolPanel(
-                      tab: widget.tab,
-                      shown: panel,
-                      // The toolbar and the filter stay in view.
-                      maxHeight: constraints.maxHeight - 120,
-                      historySearch: _historySearch,
-                      onShow: _showPanel,
-                      onClose: () => _showPanel(null),
-                    ),
+                  child: TableToolPanel(
+                    tab: widget.tab,
+                    shown: panel,
+                    // The toolbar and the filter stay in view.
+                    maxHeight: constraints.maxHeight - 120,
+                    historySearch: _historySearch,
+                    onShow: _showPanel,
+                    onClose: () => _showPanel(null),
                   ),
                 ),
               ),

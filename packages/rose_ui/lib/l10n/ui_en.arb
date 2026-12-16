@@ -22,5 +22,21 @@
   "moreActions": "More",
   "@moreActions": {
     "description": "Tooltip of the button that lists a toolbar's actions it has no room for."
+  },
+  "minimizeWindow": "Minimize",
+  "@minimizeWindow": {
+    "description": "Button of the app's own title bar that minimizes the window."
+  },
+  "maximizeWindow": "Maximize",
+  "@maximizeWindow": {
+    "description": "Button of the app's own title bar that maximizes the window."
+  },
+  "restoreWindow": "Restore",
+  "@restoreWindow": {
+    "description": "Button of the app's own title bar that gives a maximized window back its own size."
+  },
+  "closeWindow": "Close",
+  "@closeWindow": {
+    "description": "Button of the app's own title bar that closes the window."
   }
 }

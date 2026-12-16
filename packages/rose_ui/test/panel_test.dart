@@ -24,12 +24,13 @@ void main() {
     find.ancestor(of: find.text(name), matching: find.byType(PanelHeader)),
   );
 
-  testWidgets('a field in a band at the window\'s top is midway between the '
-      'edge and the line; lower bands add nothing', (tester) async {
+  testWidgets('a field in a band stands midway between the band\'s edges, '
+      'in every pane', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: WindowFrame(
+            titleBar: const SizedBox(height: 30),
             child: SplitLayout(
               axis: .horizontal,
               initialSize: 200,
@@ -45,19 +46,19 @@ void main() {
         ),
       ),
     );
-    const gap = WindowFrame.inset + PanelHeader.fieldMargin;
-    for (final name in ['left', 'upper']) {
-      expect(field(tester, name).top, gap, reason: name);
+    for (final name in ['left', 'upper', 'lower']) {
+      expect(
+        field(tester, name).top - band(tester, name).top,
+        PanelHeader.fieldMargin,
+        reason: name,
+      );
       expect(
         band(tester, name).bottom - field(tester, name).bottom,
-        gap,
+        PanelHeader.fieldMargin,
         reason: name,
       );
     }
-    expect(
-      band(tester, 'lower').bottom - field(tester, 'lower').bottom,
-      PanelHeader.fieldMargin,
-    );
+    expect(band(tester, 'left').top, 30);
     expect(field(tester, 'lower').height, field(tester, 'upper').height);
   });
 }

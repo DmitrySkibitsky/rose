@@ -2478,4 +2478,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fontDesktop => 'шрифт рабочего стола';
+
+  @override
+  String get commandFieldHint => 'Перейти к таблице, вкладке, настройке…';
+
+  @override
+  String get statusCommands => 'Команды';
+
+  @override
+  String get statusTransactionOpen => 'Транзакция открыта';
+
+  @override
+  String get explorerTitle => 'Источники данных';
 }

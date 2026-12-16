@@ -669,5 +669,9 @@
   "cellMenuSaveAttachments": "添付ファイルを保存…",
   "attachmentsSaved": "{count, plural, other{{count} 個のファイルを {folder} に保存しました}}",
   "fontBuiltIn": "同梱",
-  "fontDesktop": "デスクトップのフォント"
+  "fontDesktop": "デスクトップのフォント",
+  "commandFieldHint": "テーブル、タブ、設定へ移動…",
+  "statusCommands": "コマンド",
+  "statusTransactionOpen": "トランザクション実行中",
+  "explorerTitle": "データソース"
 }
