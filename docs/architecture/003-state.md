@@ -152,6 +152,10 @@ category list and the tab column on the right.
   overwritten.
 - A pane shown in several places at once shares one size: every console's editor takes the
   height dragged in any of them.
+- The explorer and the tab column never squeeze a tab's content below its least width
+  (`WorkspaceTabs.contentMinWidth`): the width at which a table's toolbar keeps its actions up
+  to Submit in sight. The explorer's split counts the tab column at its own least, and the
+  column's split gives way to the content.
 - The explorer and the tab column can also be hidden with a toggle (`PaneToggle`,
   `lib/app/pane_toggle.dart`; the explorer's beside its search field, the tab column's only in
   the edge a hidden column leaves in sight) or a command (Alt+1, Alt+2 by default). The set

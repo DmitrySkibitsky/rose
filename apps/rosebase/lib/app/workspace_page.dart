@@ -333,7 +333,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
                         axis: .horizontal,
                         initialSize: Pane.explorerWidth,
                         minSize: 160,
-                        minRestSize: 400,
+                        minRestSize: WorkspaceTabs.minWidth(context, ref),
                         first: ExplorerPanel(onOpenFile: _pickFile),
                         hiddenSize: PaneToggle.hiddenWidth,
                         second: WorkspaceTabs(

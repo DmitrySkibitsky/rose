@@ -70,6 +70,27 @@ class const WorkspaceTabs({
   /// on Enter in the tab list, or from the workspace.
   required final ValueNotifier<int> contentFocusRequests,
 }) extends ConsumerStatefulWidget {
+  /// The narrowest a tab's content gets beside the panes, in logical
+  /// pixels: a table's toolbar keeps its actions up to Submit in sight
+  /// (`test/app/workspace/content_width_test.dart`).
+  static double contentMinWidth(BuildContext context) =>
+      UiFont.of(context).scale(590);
+
+  /// The narrowest the tabs and their content get together: the content's
+  /// least, and the tab column at its least beside it. A wider column gives
+  /// way to the content (its own split keeps the content's least).
+  static double minWidth(BuildContext context, WidgetRef ref) {
+    final content = contentMinWidth(context);
+    return switch (ref.watch(
+      shellSettingsProvider.select((s) => s.tabPlacement),
+    )) {
+      .top => content,
+      .right when ref.watch(paneHiddenProvider(Pane.tabColumn)) =>
+        content + PaneToggle.hiddenWidth,
+      .right => content + _TabColumn.minWidth,
+    };
+  }
+
   @override
   ConsumerState<WorkspaceTabs> createState() => _WorkspaceTabsState();
 }
@@ -398,8 +419,8 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
           fixedSecond: true,
           initialSize:
               ref.watch(paneSizeProvider(Pane.explorer)) ?? Pane.explorerWidth,
-          minSize: _TabTile.minWidth + 2 * _TabColumn.padding,
-          minRestSize: 300,
+          minSize: _TabColumn.minWidth,
+          minRestSize: WorkspaceTabs.contentMinWidth(context),
           first: content,
           hiddenSize: PaneToggle.hiddenWidth,
           // The column draws its edge: the active tab covers it, and so
@@ -653,6 +674,8 @@ class const _TabColumn({
   /// Runs of one data source's tabs are titled with it.
   required final bool grouped,
 }) extends StatefulWidget {
+  static const minWidth = _TabTile.minWidth + 2 * padding;
+
   /// From the column's sides to the tiles' own gap, so that the tiles keep
   /// [Panel.inset] from them.
   static const padding = Panel.inset - _TabTile._gap;
