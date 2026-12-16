@@ -2556,4 +2556,61 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Cambios aún sin enviar';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Tema, colores, fuentes y tamaño de la interfaz. Los cambios se aplican al momento.';
+
+  @override
+  String get settingsTabsDescription => 'Dónde están las pestañas.';
+
+  @override
+  String get settingsDataViewsDescription =>
+      'Cómo muestra las filas la cuadrícula.';
+
+  @override
+  String get settingsEditorDescription => 'Fuente del editor SQL.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'Las teclas de cada comando. Un comando puede tener varias; pulse una en la búsqueda para encontrar su comando.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Sus ajustes en un archivo propio, para guardarlos o llevarlos a otro equipo.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Qué guarda la aplicación en su equipo y qué envía.';
+
+  @override
+  String get settingsAboutDescription =>
+      'La versión, sus actualizaciones y dónde informar de un problema.';
+
+  @override
+  String get settingChanged => 'cambiado';
+
+  @override
+  String get settingResetTooltip => 'Volver al valor predeterminado';
+
+  @override
+  String get settingsChangedNote =>
+      'Los ajustes cambiados están marcados; cada marca devuelve el valor predeterminado.';
+
+  @override
+  String get settingsResetAll => 'Restablecer todo';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Restablecer $count ajustes a sus valores predeterminados?',
+      one: '¿Restablecer 1 ajuste a su valor predeterminado?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Se pierden los valores que eligió.';
 }

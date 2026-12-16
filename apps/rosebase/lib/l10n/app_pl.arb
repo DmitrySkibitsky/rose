@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count, plural, =1{1 wiersz usunięty} few{{count} wiersze usunięte} other{{count} wierszy usuniętych}}",
   "showSqlButton": "Pokaż SQL",
   "revertButton": "Cofnij",
-  "pendingTabTooltip": "Zmiany jeszcze nie przesłane"
+  "pendingTabTooltip": "Zmiany jeszcze nie przesłane",
+  "settingsAppearanceDescription": "Motyw, kolory, czcionki i rozmiar interfejsu. Zmiany działają od razu.",
+  "settingsTabsDescription": "Gdzie stoją karty.",
+  "settingsDataViewsDescription": "Jak siatka danych pokazuje wiersze.",
+  "settingsEditorDescription": "Czcionka edytora SQL.",
+  "settingsKeymapDescription": "Klawisze każdego polecenia. Polecenie może mieć kilka; naciśnij jeden w wyszukiwaniu, by znaleźć jego polecenie.",
+  "settingsBackupDescription": "Ustawienia w osobnym pliku, do zachowania lub przeniesienia na inny komputer.",
+  "settingsPrivacyDescription": "Co aplikacja przechowuje na komputerze i co wysyła.",
+  "settingsAboutDescription": "Wersja, jej aktualizacje i gdzie zgłosić problem.",
+  "settingChanged": "zmienione",
+  "settingResetTooltip": "Przywróć domyślne",
+  "settingsChangedNote": "Zmienione ustawienia są oznaczone; każde oznaczenie przywraca wartość domyślną.",
+  "settingsResetAll": "Przywróć wszystko",
+  "settingsResetAllTitle": "{count, plural, =1{Przywrócić domyślne dla 1 ustawienia?} few{Przywrócić domyślne dla {count} ustawień?} other{Przywrócić domyślne dla {count} ustawień?}}",
+  "settingsResetAllWarning": "Wybrane wartości zostaną utracone."
 }

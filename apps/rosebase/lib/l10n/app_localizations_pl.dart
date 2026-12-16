@@ -2559,4 +2559,62 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Zmiany jeszcze nie przesłane';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Motyw, kolory, czcionki i rozmiar interfejsu. Zmiany działają od razu.';
+
+  @override
+  String get settingsTabsDescription => 'Gdzie stoją karty.';
+
+  @override
+  String get settingsDataViewsDescription =>
+      'Jak siatka danych pokazuje wiersze.';
+
+  @override
+  String get settingsEditorDescription => 'Czcionka edytora SQL.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'Klawisze każdego polecenia. Polecenie może mieć kilka; naciśnij jeden w wyszukiwaniu, by znaleźć jego polecenie.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Ustawienia w osobnym pliku, do zachowania lub przeniesienia na inny komputer.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Co aplikacja przechowuje na komputerze i co wysyła.';
+
+  @override
+  String get settingsAboutDescription =>
+      'Wersja, jej aktualizacje i gdzie zgłosić problem.';
+
+  @override
+  String get settingChanged => 'zmienione';
+
+  @override
+  String get settingResetTooltip => 'Przywróć domyślne';
+
+  @override
+  String get settingsChangedNote =>
+      'Zmienione ustawienia są oznaczone; każde oznaczenie przywraca wartość domyślną.';
+
+  @override
+  String get settingsResetAll => 'Przywróć wszystko';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Przywrócić domyślne dla $count ustawień?',
+      few: 'Przywrócić domyślne dla $count ustawień?',
+      one: 'Przywrócić domyślne dla 1 ustawienia?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Wybrane wartości zostaną utracone.';
 }

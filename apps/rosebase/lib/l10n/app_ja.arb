@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count} 行削除",
   "showSqlButton": "SQL を表示",
   "revertButton": "元に戻す",
-  "pendingTabTooltip": "未送信の変更があります"
+  "pendingTabTooltip": "未送信の変更があります",
+  "settingsAppearanceDescription": "テーマ、色、フォント、インターフェースのサイズ。変更はすぐに反映されます。",
+  "settingsTabsDescription": "タブの位置。",
+  "settingsDataViewsDescription": "データグリッドでの行の表示。",
+  "settingsEditorDescription": "SQL エディターのフォント。",
+  "settingsKeymapDescription": "各コマンドのキー。コマンドには複数のキーを割り当てられます。検索でキーを押すとそのコマンドが見つかります。",
+  "settingsBackupDescription": "設定を専用のファイルにまとめ、保存したり別のコンピューターへ移したりします。",
+  "settingsPrivacyDescription": "アプリがコンピューターに保存するものと送信するもの。",
+  "settingsAboutDescription": "バージョン、アップデート、問題の報告先。",
+  "settingChanged": "変更済み",
+  "settingResetTooltip": "既定値に戻す",
+  "settingsChangedNote": "変更した設定には印が付き、印から既定値に戻せます。",
+  "settingsResetAll": "すべてリセット",
+  "settingsResetAllTitle": "{count} 件の設定を既定値に戻しますか?",
+  "settingsResetAllWarning": "選んだ値は失われます。"
 }

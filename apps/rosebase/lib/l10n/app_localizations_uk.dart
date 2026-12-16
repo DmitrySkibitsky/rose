@@ -2564,4 +2564,61 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Є невідправлені зміни';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Тема, кольори, шрифти й розмір інтерфейсу. Зміни застосовуються одразу.';
+
+  @override
+  String get settingsTabsDescription => 'Де стоять вкладки.';
+
+  @override
+  String get settingsDataViewsDescription => 'Як таблиця показує рядки.';
+
+  @override
+  String get settingsEditorDescription => 'Шрифт редактора SQL.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'Клавіші кожної команди. Команда може мати кілька; натисніть сполучення в пошуку, щоб знайти його команду.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Налаштування в окремому файлі — щоб зберегти їх або перенести на інший комп’ютер.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Що застосунок зберігає на комп’ютері й що надсилає.';
+
+  @override
+  String get settingsAboutDescription =>
+      'Версія, оновлення та куди повідомити про проблему.';
+
+  @override
+  String get settingChanged => 'змінено';
+
+  @override
+  String get settingResetTooltip => 'Повернути типове значення';
+
+  @override
+  String get settingsChangedNote =>
+      'Змінені налаштування позначено; позначка повертає типове значення.';
+
+  @override
+  String get settingsResetAll => 'Скинути все';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Скинути $count налаштувань до типових?',
+      few: 'Скинути $count налаштування до типових?',
+      one: 'Скинути $count налаштування до типового?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Вибрані значення буде втрачено.';
 }

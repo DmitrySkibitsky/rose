@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count, plural, one{{count} строка удалена} few{{count} строки удалены} other{{count} строк удалено}}",
   "showSqlButton": "Показать SQL",
   "revertButton": "Откатить",
-  "pendingTabTooltip": "Есть неотправленные изменения"
+  "pendingTabTooltip": "Есть неотправленные изменения",
+  "settingsAppearanceDescription": "Тема, цвета, шрифты и размер интерфейса. Изменения применяются сразу.",
+  "settingsTabsDescription": "Где стоят вкладки.",
+  "settingsDataViewsDescription": "Как таблица показывает строки.",
+  "settingsEditorDescription": "Шрифт редактора SQL.",
+  "settingsKeymapDescription": "Клавиши каждой команды. У команды их может быть несколько; нажмите сочетание в поиске, чтобы найти его команду.",
+  "settingsBackupDescription": "Настройки в отдельном файле — чтобы сохранить их или перенести на другой компьютер.",
+  "settingsPrivacyDescription": "Что приложение хранит на компьютере и что отправляет.",
+  "settingsAboutDescription": "Версия, обновления и куда сообщить о проблеме.",
+  "settingChanged": "изменено",
+  "settingResetTooltip": "Вернуть значение по умолчанию",
+  "settingsChangedNote": "Изменённые настройки отмечены; отметка возвращает значение по умолчанию.",
+  "settingsResetAll": "Сбросить всё",
+  "settingsResetAllTitle": "{count, plural, one{Сбросить {count} настройку к значению по умолчанию?} few{Сбросить {count} настройки к значениям по умолчанию?} other{Сбросить {count} настроек к значениям по умолчанию?}}",
+  "settingsResetAllWarning": "Выбранные значения будут потеряны."
 }

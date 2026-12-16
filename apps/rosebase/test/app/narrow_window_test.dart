@@ -11,6 +11,7 @@ import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/settings/settings_catalog.dart';
+import 'package:rosebase/features/settings/settings_page.dart';
 import 'package:rosebase/features/structure/structure_view.dart';
 import 'package:rosebase/state/connection_providers.dart';
 import 'package:rosebase/state/pane_sizes.dart';
@@ -246,8 +247,8 @@ void main() {
           // In the strip the folded categories leave.
           await tester.tap(
             find.descendant(
-              of: find.byType(NavItem),
-              matching: find.byIcon(category.icon),
+              of: find.byType(SettingsPage),
+              matching: find.widgetWithIcon(IconButton, category.icon),
             ),
           );
           await tester.pumpAndSettle();

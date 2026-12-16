@@ -2544,4 +2544,60 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Alterações ainda não enviadas';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Tema, cores, fontes e tamanho da interface. As alterações valem na hora.';
+
+  @override
+  String get settingsTabsDescription => 'Onde ficam as abas.';
+
+  @override
+  String get settingsDataViewsDescription => 'Como a grade mostra as linhas.';
+
+  @override
+  String get settingsEditorDescription => 'Fonte do editor SQL.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'As teclas de cada comando. Um comando pode ter várias; pressione uma na busca para achar seu comando.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Suas configurações num arquivo próprio, para guardar ou levar a outro computador.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'O que o app guarda no seu computador e o que envia.';
+
+  @override
+  String get settingsAboutDescription =>
+      'A versão, suas atualizações e onde relatar um problema.';
+
+  @override
+  String get settingChanged => 'alterada';
+
+  @override
+  String get settingResetTooltip => 'Voltar ao padrão';
+
+  @override
+  String get settingsChangedNote =>
+      'Configurações alteradas ficam marcadas; cada marca volta ao padrão.';
+
+  @override
+  String get settingsResetAll => 'Redefinir tudo';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Redefinir $count configurações ao padrão?',
+      one: 'Redefinir 1 configuração ao padrão?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Os valores escolhidos são perdidos.';
 }

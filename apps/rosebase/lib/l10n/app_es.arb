@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count, plural, =1{1 fila eliminada} other{{count} filas eliminadas}}",
   "showSqlButton": "Ver SQL",
   "revertButton": "Revertir",
-  "pendingTabTooltip": "Cambios aún sin enviar"
+  "pendingTabTooltip": "Cambios aún sin enviar",
+  "settingsAppearanceDescription": "Tema, colores, fuentes y tamaño de la interfaz. Los cambios se aplican al momento.",
+  "settingsTabsDescription": "Dónde están las pestañas.",
+  "settingsDataViewsDescription": "Cómo muestra las filas la cuadrícula.",
+  "settingsEditorDescription": "Fuente del editor SQL.",
+  "settingsKeymapDescription": "Las teclas de cada comando. Un comando puede tener varias; pulse una en la búsqueda para encontrar su comando.",
+  "settingsBackupDescription": "Sus ajustes en un archivo propio, para guardarlos o llevarlos a otro equipo.",
+  "settingsPrivacyDescription": "Qué guarda la aplicación en su equipo y qué envía.",
+  "settingsAboutDescription": "La versión, sus actualizaciones y dónde informar de un problema.",
+  "settingChanged": "cambiado",
+  "settingResetTooltip": "Volver al valor predeterminado",
+  "settingsChangedNote": "Los ajustes cambiados están marcados; cada marca devuelve el valor predeterminado.",
+  "settingsResetAll": "Restablecer todo",
+  "settingsResetAllTitle": "{count, plural, =1{¿Restablecer 1 ajuste a su valor predeterminado?} other{¿Restablecer {count} ajustes a sus valores predeterminados?}}",
+  "settingsResetAllWarning": "Se pierden los valores que eligió."
 }

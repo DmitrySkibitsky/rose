@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count, plural, =1{1 Zeile gelöscht} other{{count} Zeilen gelöscht}}",
   "showSqlButton": "SQL anzeigen",
   "revertButton": "Verwerfen",
-  "pendingTabTooltip": "Noch nicht übermittelte Änderungen"
+  "pendingTabTooltip": "Noch nicht übermittelte Änderungen",
+  "settingsAppearanceDescription": "Design, Farben, Schriften und Größe der Oberfläche. Änderungen gelten sofort.",
+  "settingsTabsDescription": "Wo die Tabs stehen.",
+  "settingsDataViewsDescription": "Wie das Datenraster Zeilen zeigt.",
+  "settingsEditorDescription": "Schrift des SQL-Editors.",
+  "settingsKeymapDescription": "Die Tasten jedes Befehls. Ein Befehl kann mehrere haben; drücken Sie eine in der Suche, um ihren Befehl zu finden.",
+  "settingsBackupDescription": "Ihre Einstellungen in einer eigenen Datei, zum Aufbewahren oder für einen anderen Computer.",
+  "settingsPrivacyDescription": "Was die App auf Ihrem Computer speichert und was sie sendet.",
+  "settingsAboutDescription": "Die Version, ihre Updates und wo man ein Problem meldet.",
+  "settingChanged": "geändert",
+  "settingResetTooltip": "Auf den Standard zurücksetzen",
+  "settingsChangedNote": "Geänderte Einstellungen sind markiert; jede Markierung setzt den Standard zurück.",
+  "settingsResetAll": "Alles zurücksetzen",
+  "settingsResetAllTitle": "{count, plural, =1{1 Einstellung auf den Standard zurücksetzen?} other{{count} Einstellungen auf den Standard zurücksetzen?}}",
+  "settingsResetAllWarning": "Die gewählten Werte gehen verloren."
 }

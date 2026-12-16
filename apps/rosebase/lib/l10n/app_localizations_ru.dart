@@ -2567,4 +2567,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Есть неотправленные изменения';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Тема, цвета, шрифты и размер интерфейса. Изменения применяются сразу.';
+
+  @override
+  String get settingsTabsDescription => 'Где стоят вкладки.';
+
+  @override
+  String get settingsDataViewsDescription => 'Как таблица показывает строки.';
+
+  @override
+  String get settingsEditorDescription => 'Шрифт редактора SQL.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'Клавиши каждой команды. У команды их может быть несколько; нажмите сочетание в поиске, чтобы найти его команду.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Настройки в отдельном файле — чтобы сохранить их или перенести на другой компьютер.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Что приложение хранит на компьютере и что отправляет.';
+
+  @override
+  String get settingsAboutDescription =>
+      'Версия, обновления и куда сообщить о проблеме.';
+
+  @override
+  String get settingChanged => 'изменено';
+
+  @override
+  String get settingResetTooltip => 'Вернуть значение по умолчанию';
+
+  @override
+  String get settingsChangedNote =>
+      'Изменённые настройки отмечены; отметка возвращает значение по умолчанию.';
+
+  @override
+  String get settingsResetAll => 'Сбросить всё';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сбросить $count настроек к значениям по умолчанию?',
+      few: 'Сбросить $count настройки к значениям по умолчанию?',
+      one: 'Сбросить $count настройку к значению по умолчанию?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Выбранные значения будут потеряны.';
 }

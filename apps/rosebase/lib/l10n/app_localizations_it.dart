@@ -2551,4 +2551,60 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Modifiche non ancora inviate';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Tema, colori, caratteri e dimensione dell’interfaccia. Le modifiche valgono subito.';
+
+  @override
+  String get settingsTabsDescription => 'Dove stanno le schede.';
+
+  @override
+  String get settingsDataViewsDescription => 'Come la griglia mostra le righe.';
+
+  @override
+  String get settingsEditorDescription => 'Carattere dell’editor SQL.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'I tasti di ogni comando. Un comando può averne diversi; premine uno nella ricerca per trovarne il comando.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Le impostazioni in un file a parte, da conservare o portare su un altro computer.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Cosa l’app conserva sul computer e cosa invia.';
+
+  @override
+  String get settingsAboutDescription =>
+      'La versione, i suoi aggiornamenti e dove segnalare un problema.';
+
+  @override
+  String get settingChanged => 'modificata';
+
+  @override
+  String get settingResetTooltip => 'Torna al predefinito';
+
+  @override
+  String get settingsChangedNote =>
+      'Le impostazioni modificate sono segnate; ogni segno ripristina il predefinito.';
+
+  @override
+  String get settingsResetAll => 'Ripristina tutto';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ripristinare $count impostazioni?',
+      one: 'Ripristinare 1 impostazione?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'I valori scelti vanno persi.';
 }

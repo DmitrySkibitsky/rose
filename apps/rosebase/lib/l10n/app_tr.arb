@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count} satır silindi",
   "showSqlButton": "SQL'i göster",
   "revertButton": "Geri al",
-  "pendingTabTooltip": "Henüz gönderilmemiş değişiklikler"
+  "pendingTabTooltip": "Henüz gönderilmemiş değişiklikler",
+  "settingsAppearanceDescription": "Tema, renkler, yazı tipleri ve arayüz boyutu. Değişiklikler hemen uygulanır.",
+  "settingsTabsDescription": "Sekmelerin yeri.",
+  "settingsDataViewsDescription": "Veri tablosunun satırları gösterişi.",
+  "settingsEditorDescription": "SQL düzenleyicisinin yazı tipi.",
+  "settingsKeymapDescription": "Her komutun tuşları. Bir komutun birden çok tuşu olabilir; aramada birine basarak komutunu bulun.",
+  "settingsBackupDescription": "Ayarlarınız ayrı bir dosyada, saklamak ya da başka bir bilgisayara taşımak için.",
+  "settingsPrivacyDescription": "Uygulamanın bilgisayarınızda sakladıkları ve gönderdikleri.",
+  "settingsAboutDescription": "Sürüm, güncellemeleri ve sorun bildirme yeri.",
+  "settingChanged": "değişti",
+  "settingResetTooltip": "Varsayılana dön",
+  "settingsChangedNote": "Değişen ayarlar işaretlidir; her işaret varsayılanı geri getirir.",
+  "settingsResetAll": "Tümünü sıfırla",
+  "settingsResetAllTitle": "{count} ayar varsayılana döndürülsün mü?",
+  "settingsResetAllWarning": "Seçtiğiniz değerler kaybolur."
 }
