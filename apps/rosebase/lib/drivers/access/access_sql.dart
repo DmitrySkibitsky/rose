@@ -153,6 +153,15 @@ const _clauseWords = {
 class _Translator(final String sql, final List<_Token> tokens) {
   var _at = 0;
 
+  /// The parameters the statement declares, in lower case: a reference to
+  /// one reads its value ([parameterFunction]).
+  final _parameters = <String>{};
+
+  /// The aliases of the SELECT list being read, by lower-case name, with
+  /// their expressions: Access lets a later column use an earlier one's
+  /// alias; null outside a SELECT list.
+  Map<String, String>? _aliases;
+
   String translate() {
     final out = _sequence(nested: false);
     if (_at < tokens.length) _unexpected(tokens[_at]);
@@ -208,8 +217,20 @@ class _Translator(final String sql, final List<_Token> tokens) {
   /// Clauses and expressions up to a closing parenthesis, if [nested], or
   /// the end. `TOP n` becomes a `LIMIT` at the end of its query.
   String _sequence({required bool nested}) {
+    // A function's arguments see the list's aliases; a subquery's SELECT
+    // starts its own, and the list's are back after it.
+    final outer = _aliases;
+    try {
+      return _clauses(nested: nested);
+    } finally {
+      _aliases = outer;
+    }
+  }
+
+  String _clauses({required bool nested}) {
     final parts = <String>[];
     String? limit;
+    var percent = false;
     var compound = false;
     for (var t = _peek; t != null; t = _peek) {
       if (t.isSymbol(')')) {
@@ -232,8 +253,15 @@ class _Translator(final String sql, final List<_Token> tokens) {
         continue;
       }
       _at++;
+      if (const {
+        'FROM', 'WHERE', 'GROUP', 'HAVING', 'ORDER', 'UNION', 'INTERSECT', //
+        'EXCEPT', 'INTO', 'SET', 'VALUES',
+      }.contains(t.upper)) {
+        _aliases = null;
+      }
       switch (t.upper) {
         case 'SELECT':
+          _aliases = {};
           parts.add('SELECT');
           for (var m = _peek; m != null && m.kind == .word; m = _peek) {
             if (m.upper == 'DISTINCTROW') {
@@ -247,9 +275,7 @@ class _Translator(final String sql, final List<_Token> tokens) {
               _at++;
               final n = _next();
               if (n.kind != .number) _unexpected(n);
-              if (_peek?.isWord('PERCENT') ?? false) {
-                _unsupported(_peek!, 'TOP … PERCENT queries');
-              }
+              percent = _acceptWord('PERCENT');
               if (compound) _unsupported(m, 'TOP in a UNION');
               limit = n.text;
             } else {
@@ -271,6 +297,9 @@ class _Translator(final String sql, final List<_Token> tokens) {
                   alias.kind == .string)) {
             _at++;
             final name = alias.value ?? alias.text;
+            if (_aliases case final aliases? when parts.isNotEmpty) {
+              aliases[name.toLowerCase()] = parts.last;
+            }
             parts.add('AS "${name.replaceAll('"', '""')}"');
           } else {
             parts.add('AS');
@@ -278,7 +307,7 @@ class _Translator(final String sql, final List<_Token> tokens) {
         case 'TRANSFORM' || 'PIVOT':
           _unsupported(t, 'Crosstab queries');
         case 'PARAMETERS':
-          _unsupported(t, 'Queries with parameters');
+          _declareParameters();
         case 'WITH' when _peek?.isWord('OWNERACCESS') ?? false:
           _at++;
           if (!_acceptWord('OPTION')) _unexpected(_next());
@@ -302,7 +331,15 @@ class _Translator(final String sql, final List<_Token> tokens) {
           parts.add(t.upper);
       }
     }
-    if (limit != null) parts.add('LIMIT $limit');
+    if (limit != null) {
+      // TOP n PERCENT: n in a hundred of the rows, rounded up, as Access.
+      final rows = percent
+          ? '(SELECT CAST(COUNT(*) * $limit / 100.0 AS INTEGER) + '
+                '(COUNT(*) * $limit / 100.0 > CAST(COUNT(*) * $limit / 100.0 '
+                'AS INTEGER)) FROM (${parts.join(' ')}))'
+          : limit;
+      parts.add('LIMIT $rows');
+    }
     return parts.join(' ');
   }
 
@@ -567,6 +604,32 @@ class _Translator(final String sql, final List<_Token> tokens) {
     return '$function($arguments)';
   }
 
+  /// `PARAMETERS name type, …;`: the names, kept for their references; the
+  /// declaration itself has no counterpart.
+  void _declareParameters() {
+    var depth = 0;
+    var first = true;
+    for (var t = _peek; t != null; t = _peek) {
+      _at++;
+      if (t.isSymbol('(')) depth++;
+      if (t.isSymbol(')')) depth--;
+      if (depth == 0 && t.isSymbol(';')) return;
+      if (depth == 0 && t.isSymbol(',')) {
+        first = true;
+        continue;
+      }
+      if (first && (t.kind == .bracketed || t.kind == .word)) {
+        final next = _peek;
+        // Forms![f]![c] is a form's control, read as one.
+        if (!(next?.isSymbol('!') ?? false) &&
+            !(next?.isSymbol('.') ?? false)) {
+          _parameters.add((t.value ?? t.text).toLowerCase());
+        }
+      }
+      first = false;
+    }
+  }
+
   /// A name and its members: `t.c`, `[t].[c]`, `t.*`; `Forms!f!c` reads
   /// the control of an open form ([formValueFunction]).
   String _name(_Token first) {
@@ -582,8 +645,21 @@ class _Translator(final String sql, final List<_Token> tokens) {
       if (member.kind != .word && member.kind != .bracketed) {
         _unexpected(member);
       }
-      parts.add(_identifier(member));
+      // A member may be a word SQLite keeps for itself, `Units.Order`.
+      parts.add(
+        member.kind == .word && _sqliteKeywords.contains(member.upper)
+            ? '"${member.text}"'
+            : _identifier(member),
+      );
       names.add(member.value ?? member.text);
+    }
+    if (names.length == 1 && _parameters.contains(names.first.toLowerCase())) {
+      return '$parameterFunction(${_literal(names.first)})';
+    }
+    if (names.length == 1) {
+      if (_aliases?[names.first.toLowerCase()] case final expression?) {
+        return '($expression)';
+      }
     }
     if (names.length >= 3 && names.first.toLowerCase() == 'forms') {
       // Forms!Main!Sub.Form!Control is the subform's control.
@@ -609,3 +685,362 @@ const _comparisons = {
 };
 
 String _literal(String value) => "'${value.replaceAll("'", "''")}'";
+
+/// [sql] with each crosstab query in it, the whole statement or one in
+/// parentheses (a subquery, a report's source in its query), put as the
+/// Access SQL [build] makes of it.
+String expandCrosstabs(String sql, String Function(AccessCrosstab) build) {
+  if (parseCrosstab(sql) case final crosstab?) return build(crosstab);
+  final tokens = _tokenize(sql);
+  var out = sql;
+  // From the last, so that the offsets of those before stay.
+  for (var i = tokens.length - 2; i >= 0; i--) {
+    if (!tokens[i].isSymbol('(') || !tokens[i + 1].isWord('TRANSFORM')) {
+      continue;
+    }
+    var depth = 0;
+    for (var j = i; j < tokens.length; j++) {
+      if (tokens[j].isSymbol('(')) depth++;
+      if (tokens[j].isSymbol(')') && --depth == 0) {
+        final inner = sql.substring(tokens[i + 1].start, tokens[j].start);
+        out =
+            '${out.substring(0, tokens[i].start + 1)}'
+            '${build(parseCrosstab(inner)!)}'
+            '${out.substring(tokens[j].start)}';
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/// [sql] as a crosstab query; null for any other.
+AccessCrosstab? parseCrosstab(String sql) {
+  final tokens = _tokenize(sql);
+  // Its parameters go before it, and before each query made of it.
+  const prefix = '';
+  if (tokens.isNotEmpty && tokens.first.isWord('PARAMETERS')) {
+    final end = tokens.indexWhere((t) => t.isSymbol(';'));
+    if (end < 0) return null;
+    final rest = end + 1 < tokens.length ? tokens[end + 1].start : sql.length;
+    final declared = '${sql.substring(0, rest).trim()} ';
+    return switch (parseCrosstab(sql.substring(rest))) {
+      final crosstab? => crosstab._withPrefix(declared),
+      null => null,
+    };
+  }
+  if (tokens.isEmpty || !tokens.first.isWord('TRANSFORM')) return null;
+  var depth = 0;
+  int? select;
+  int? pivot;
+  int? inList;
+  for (final (i, t) in tokens.indexed) {
+    if (t.isSymbol('(')) depth++;
+    if (t.isSymbol(')')) depth--;
+    if (depth != 0 || t.kind != .word) continue;
+    if (select == null && t.upper == 'SELECT') select = i;
+    if (t.upper == 'PIVOT') pivot = i;
+    if (pivot != null &&
+        i > pivot &&
+        t.upper == 'IN' &&
+        (i + 1 < tokens.length && tokens[i + 1].isSymbol('('))) {
+      inList = i;
+    }
+  }
+  if (select == null || pivot == null || pivot < select) {
+    throw SqlException('A crosstab query needs SELECT and PIVOT', offset: 0);
+  }
+  String text(int from, int to) => from >= to
+      ? ''
+      : sql
+            .substring(
+              tokens[from].start,
+              to < tokens.length ? tokens[to].start : sql.length,
+            )
+            .trim();
+  final transform = text(1, select).replaceFirst(
+    RegExp(r'\s+AS\s+(\[[^\]]*\]|\w+)\s*$', caseSensitive: false),
+    '',
+  );
+  final call = RegExp(
+    r'^(\w+)\s*\((.*)\)$',
+    dotAll: true,
+  ).firstMatch(transform);
+  if (call == null) {
+    throw SqlException(
+      'A crosstab query whose value is not one aggregate, '
+      '$transform, is not supported',
+      offset: tokens[1].start,
+    );
+  }
+  // The query's clauses after FROM: its source and conditions, for the
+  // pivot's values without the grouping.
+  var from = select;
+  depth = 0;
+  for (var i = select; i < pivot; i++) {
+    final t = tokens[i];
+    if (t.isSymbol('(')) depth++;
+    if (t.isSymbol(')')) depth--;
+    if (depth == 0 && t.isWord('FROM')) {
+      from = i;
+      break;
+    }
+  }
+  var groups = pivot;
+  depth = 0;
+  for (var i = from; i < pivot; i++) {
+    final t = tokens[i];
+    if (t.isSymbol('(')) depth++;
+    if (t.isSymbol(')')) depth--;
+    if (depth == 0 &&
+        (t.isWord('GROUP') || t.isWord('HAVING') || t.isWord('ORDER'))) {
+      groups = i;
+      break;
+    }
+  }
+  List<String>? listed;
+  if (inList != null) {
+    final inside = <String>[];
+    var start = inList + 2;
+    depth = 0;
+    for (var i = inList + 2; i < tokens.length; i++) {
+      final t = tokens[i];
+      if (t.isSymbol('(')) depth++;
+      if (t.isSymbol(')')) {
+        if (depth == 0) {
+          inside.add(text(start, i));
+          break;
+        }
+        depth--;
+      }
+      if (depth == 0 && t.isSymbol(',')) {
+        inside.add(text(start, i));
+        start = i + 1;
+      }
+    }
+    listed = inside;
+  }
+  return AccessCrosstab._(
+    prefix: prefix,
+    function: call[1]!,
+    argument: call[2]!.trim(),
+    select: (head: text(select, from), source: text(from, pivot)),
+    from: text(from, groups),
+    pivot: text(
+      pivot + 1,
+      inList ?? tokens.length,
+    ).replaceFirst(RegExp(r';\s*$'), ''),
+    listed: listed,
+  );
+}
+
+/// A crosstab query, `TRANSFORM aggregate SELECT … PIVOT expression
+/// [IN (values)]`, in parts: its columns are the pivot's values, which
+/// Access reads from the data unless the query lists them
+/// (docs/architecture/008-access.md#crosstab-queries).
+final class const AccessCrosstab._({
+  /// Its `PARAMETERS …;`, or nothing.
+  required final String prefix,
+
+  /// The aggregate of its values, such as `Sum`, and what it aggregates.
+  required final String function,
+  required final String argument,
+
+  /// Its row headings up to FROM, and the clauses from FROM on.
+  required final ({String head, String source}) select,
+
+  /// The clauses from FROM to its grouping: where its rows come from.
+  required final String from,
+  required final String pivot,
+
+  /// The values its `IN` lists, as Access SQL literals; null when the data
+  /// gives them.
+  required final List<String>? listed,
+}) {
+  /// The Access SQL of the pivot's values in the data, in the order Access
+  /// gives the columns.
+  String get valuesQuery =>
+      '${prefix}SELECT DISTINCT ($pivot) AS [pivot] $from ORDER BY 1';
+
+  AccessCrosstab _withPrefix(String prefix) => AccessCrosstab._(
+    prefix: prefix,
+    function: function,
+    argument: argument,
+    select: select,
+    from: from,
+    pivot: pivot,
+    listed: listed,
+  );
+
+  /// The Access SQL of the query, a column for each of [values] (Access
+  /// SQL literals, `Null` for none), named [names].
+  String query(List<String> values, List<String> names) {
+    final argument = this.argument == '*' ? '1' : this.argument;
+    final columns = [
+      for (final (i, v) in values.indexed)
+        ', $function(IIf(${v == 'Null' ? '($pivot) Is Null' : '($pivot) = $v'}, '
+            '$argument, Null)) AS [${names[i].replaceAll(']', '')}]',
+    ];
+    return '$prefix${select.head}${columns.join()} ${select.source}';
+  }
+}
+
+/// [value], from a pivot's values in the copy, as an Access SQL literal,
+/// and the name Access gives its column: `<>` for Null.
+({String literal, String name}) crosstabValue(Object? value) => switch (value) {
+  null => (literal: 'Null', name: '<>'),
+  num n => (literal: '$n', name: '$n'),
+  _ => (literal: '"${'$value'.replaceAll('"', '""')}"', name: '$value'),
+};
+
+/// SQLite's keywords (sqlite.org/lang_keywords.html): a column of that
+/// name needs quotes there, which Access does not ask for after a dot.
+const _sqliteKeywords = {
+  'ABORT',
+  'ACTION',
+  'ADD',
+  'AFTER',
+  'ALL',
+  'ALTER',
+  'ALWAYS',
+  'ANALYZE',
+  'AND',
+  'AS',
+  'ASC',
+  'ATTACH',
+  'AUTOINCREMENT',
+  'BEFORE',
+  'BEGIN',
+  'BETWEEN',
+  'BY',
+  'CASCADE',
+  'CASE',
+  'CAST',
+  'CHECK',
+  'COLLATE',
+  'COLUMN',
+  'COMMIT',
+  'CONFLICT',
+  'CONSTRAINT',
+  'CREATE',
+  'CROSS',
+  'CURRENT',
+  'CURRENT_DATE',
+  'CURRENT_TIME',
+  'CURRENT_TIMESTAMP',
+  'DATABASE',
+  'DEFAULT',
+  'DEFERRABLE',
+  'DEFERRED',
+  'DELETE',
+  'DESC',
+  'DETACH',
+  'DISTINCT',
+  'DO',
+  'DROP',
+  'EACH',
+  'ELSE',
+  'END',
+  'ESCAPE',
+  'EXCEPT',
+  'EXCLUDE',
+  'EXCLUSIVE',
+  'EXISTS',
+  'EXPLAIN',
+  'FAIL',
+  'FILTER',
+  'FIRST',
+  'FOLLOWING',
+  'FOR',
+  'FOREIGN',
+  'FROM',
+  'FULL',
+  'GENERATED',
+  'GLOB',
+  'GROUP',
+  'GROUPS',
+  'HAVING',
+  'IF',
+  'IGNORE',
+  'IMMEDIATE',
+  'IN',
+  'INDEX',
+  'INDEXED',
+  'INITIALLY',
+  'INNER',
+  'INSERT',
+  'INSTEAD',
+  'INTERSECT',
+  'INTO',
+  'IS',
+  'ISNULL',
+  'JOIN',
+  'KEY',
+  'LAST',
+  'LEFT',
+  'LIKE',
+  'LIMIT',
+  'MATCH',
+  'MATERIALIZED',
+  'NATURAL',
+  'NO',
+  'NOT',
+  'NOTHING',
+  'NOTNULL',
+  'NULL',
+  'NULLS',
+  'OF',
+  'OFFSET',
+  'ON',
+  'OR',
+  'ORDER',
+  'OTHERS',
+  'OUTER',
+  'OVER',
+  'PARTITION',
+  'PLAN',
+  'PRAGMA',
+  'PRECEDING',
+  'PRIMARY',
+  'QUERY',
+  'RAISE',
+  'RANGE',
+  'RECURSIVE',
+  'REFERENCES',
+  'REGEXP',
+  'REINDEX',
+  'RELEASE',
+  'RENAME',
+  'REPLACE',
+  'RESTRICT',
+  'RETURNING',
+  'RIGHT',
+  'ROLLBACK',
+  'ROW',
+  'ROWS',
+  'SAVEPOINT',
+  'SELECT',
+  'SET',
+  'TABLE',
+  'TEMP',
+  'TEMPORARY',
+  'THEN',
+  'TIES',
+  'TO',
+  'TRANSACTION',
+  'TRIGGER',
+  'UNBOUNDED',
+  'UNION',
+  'UNIQUE',
+  'UPDATE',
+  'USING',
+  'VACUUM',
+  'VALUES',
+  'VIEW',
+  'VIRTUAL',
+  'WHEN',
+  'WHERE',
+  'WINDOW',
+  'WITH',
+  'WITHOUT',
+};

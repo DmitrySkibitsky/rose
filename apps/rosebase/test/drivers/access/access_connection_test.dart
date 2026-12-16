@@ -131,6 +131,27 @@ void main() {
     expect(rows.isNull(0, 2), isTrue);
   });
 
+  test('a crosstab query has a column for each value of its pivot', () async {
+    final rows = await queryAll(
+      connection,
+      'TRANSFORM Count(*) AS N SELECT B FROM Table1 GROUP BY B PIVOT C',
+    );
+    expect([for (final c in rows.columns) c.name], ['B', '0', '2']);
+    final listed = await queryAll(
+      connection,
+      'TRANSFORM Count(*) SELECT Count(*) AS [All] FROM Table1 '
+      'PIVOT C IN (2, 7)',
+    );
+    expect([for (final c in listed.columns) c.name], ['All', '2', '7']);
+    final inner = await queryAll(
+      connection,
+      'SELECT Count(*) FROM (TRANSFORM Count(*) SELECT B FROM Table1 '
+      'GROUP BY B PIVOT C) AS x',
+    );
+    expect(inner.format(0, 0), '2');
+    expect([for (var c = 0; c < 3; c++) listed.format(0, c)], ['2', '1', '0']);
+  });
+
   group('saved queries', () {
     late AccessConnection queries;
 
@@ -186,7 +207,8 @@ void main() {
           isA<SqlException>().having(
             (e) => e.message,
             'message',
-            'Query CrosstabQuery: Crosstab queries are not supported',
+            // An aggregate in its WHERE, which Access refuses too.
+            'Query CrosstabQuery: misuse of aggregate function Avg()',
           ),
         ),
       );

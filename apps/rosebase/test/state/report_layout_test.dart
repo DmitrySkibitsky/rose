@@ -83,6 +83,17 @@ void main() {
       }
     });
 
+    test('read a crosstab query and fields SQLite renamed', () async {
+      for (final name in [
+        'Statistics-byPlace',
+        'Statistics-CompetitorResultsbyEventTeam',
+      ]) {
+        final report = await layout(name);
+        expect(report.errors, isEmpty, reason: name);
+        expect(report.pages.first.sections, isNotEmpty, reason: name);
+      }
+    });
+
     test('lay records out in columns', () async {
       final tags = await layout('Name Tags');
       final lefts = {
