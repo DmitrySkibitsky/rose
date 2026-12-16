@@ -24,6 +24,16 @@ final class _Host() implements MacroHost {
   Future<void> messageBox(String message, {String title = ''}) async =>
       messages.add(message);
 
+  /// Statements a macro asked to run, and the answer it gets.
+  final confirmed = <String>[];
+  var confirm = true;
+
+  @override
+  Future<bool> confirmChange(String sql) async {
+    confirmed.add(sql);
+    return confirm;
+  }
+
   @override
   void notRun(MacroNotRun what) => told.add(what);
 }
@@ -72,6 +82,19 @@ void main() {
         MacroAction('RunCode', {'FunctionName': 'Fn()'}),
       ]),
       'close.onclick': Macro('close.onclick', [MacroAction('CloseWindow', {})]),
+      'change.onclick': Macro('change.onclick', [
+        MacroAction('RunSQL', {
+          'SQLStatement': "UPDATE Table1 SET B = 'run' WHERE A = 'a'",
+        }),
+        MacroAction('Requery', {}),
+      ]),
+      'quiet.onclick': Macro('quiet.onclick', [
+        MacroAction('SetWarnings', {'WarningsOn': 'No'}),
+        MacroAction('RunSQL', {
+          'SQLStatement': "UPDATE Table1 SET B = 'quiet' WHERE A = 'a'",
+        }),
+        MacroAction('Requery', {}),
+      ]),
     },
   );
 
@@ -158,6 +181,28 @@ void main() {
           .having((v) => v.module, 'module', isNull)
           .having((v) => v.procedure, 'procedure', 'ShowHelp'),
     ]);
+  });
+
+  test(
+    'RunSQL changes rows once confirmed; a refusal stops the macro',
+    () async {
+      host.confirm = false;
+      await clickOn('Change');
+      expect(host.confirmed, ["UPDATE Table1 SET B = 'run' WHERE A = 'a'"]);
+      expect(records().values['b'], 'b');
+      host.confirm = true;
+      await clickOn('Change');
+      expect(records().values['b'], 'run');
+    },
+  );
+
+  test('SetWarnings No runs a change without asking', () async {
+    await clickOn('Quiet');
+    expect(host.confirmed, isEmpty);
+    expect(records().values['b'], 'quiet');
+    // Warnings are on again for the next event.
+    await clickOn('Change');
+    expect(host.confirmed, hasLength(1));
   });
 
   test('a form closes itself', () async {

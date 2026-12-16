@@ -2428,4 +2428,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Сторінка $number';
   }
+
+  @override
+  String get macroChangeTitle => 'Виконати оператор, що змінює рядки?';
+
+  @override
+  String get macroChangeWarning =>
+      'Макрос форми виконає його у файлі одразу; змінені рядки не відновити.';
+
+  @override
+  String get macroChangeRun => 'Виконати';
 }

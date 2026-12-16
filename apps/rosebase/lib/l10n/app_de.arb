@@ -657,5 +657,8 @@
   "reportFitWidth": "An Breite anpassen",
   "reportPages": "{count, plural, =1{1 Seite} other{{count} Seiten}}",
   "reportErrors": "{count, plural, =1{Ein Ausdruck ließ sich nicht berechnen; seine Steuerelemente zeigen #Error:} other{{count} Ausdrücke ließen sich nicht berechnen; ihre Steuerelemente zeigen #Error:}}\n{reasons}",
-  "reportPageLabel": "Seite {number}"
+  "reportPageLabel": "Seite {number}",
+  "macroChangeTitle": "Eine Anweisung ausführen, die Zeilen ändert?",
+  "macroChangeWarning": "Das Makro des Formulars führt sie sofort in der Datei aus; die geänderten Zeilen lassen sich nicht wiederherstellen.",
+  "macroChangeRun": "Ausführen"
 }

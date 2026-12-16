@@ -2402,4 +2402,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Sayfa $number';
   }
+
+  @override
+  String get macroChangeTitle =>
+      'Satırları değiştiren bir deyim çalıştırılsın mı?';
+
+  @override
+  String get macroChangeWarning =>
+      'Formun makrosu onu dosyada hemen çalıştırır; değişen satırlar geri getirilemez.';
+
+  @override
+  String get macroChangeRun => 'Çalıştır';
 }

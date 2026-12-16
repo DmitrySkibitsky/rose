@@ -1034,7 +1034,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     for (final object in objects) {
       switch (object.kind) {
         case .routine:
-          _addRoutine(rows, key, object, level + 1);
+          _addRoutine(rows, key, profile, object, level + 1);
         case .form:
           rows.add(
             TreeNode(
@@ -1074,6 +1074,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
   void _addRoutine(
     List<TreeLine> rows,
     String parent,
+    ConnectionProfile profile,
     SchemaObject routine,
     int level,
   ) {
@@ -1085,8 +1086,27 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         label: routine.name,
         detail: routine.detail,
         nodeKey: key,
+        onOpen: () => _openRoutine(profile, routine),
       ),
     );
+  }
+
+  /// Opens a console with the statement [routine] runs, where the database
+  /// gives one (an Access file's action query): run there, it changes
+  /// rows only when the user runs it.
+  Future<void> _openRoutine(
+    ConnectionProfile profile,
+    SchemaObject routine,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final reader = await ref.read(schemaReaderProvider(profile.id).future);
+      final sql = await reader.routineSource(routine.name);
+      if (sql == null || !mounted) return;
+      _goTo((w) => w.openConsole(profile, schema: routine.schema, sql: sql));
+    } on Exception catch (e) {
+      if (messenger.mounted) showAlert(messenger, .error, '$e');
+    }
   }
 
   void _addObject(

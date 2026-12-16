@@ -238,6 +238,63 @@ void main() {
     });
   });
 
+  group('action queries', () {
+    test('an UPDATE of joined tables finds its rows by a SELECT', () {
+      expect(
+        t(
+          'UPDATE Heats INNER JOIN CompEvents AS c ON Heats.Heat = c.Heat '
+          'SET c.Points = [Place] * 2, c.Memo = "x" WHERE Heats.Status = 3;',
+        ),
+        'UPDATE "CompEvents" SET "Points" = "__j"."__v0", "Memo" = "__j"."__v1" '
+        'FROM (SELECT "c".rowid AS "__rid", (("Place" * 2)) '
+        'AS "__v0", (\'x\') AS "__v1" FROM Heats INNER JOIN CompEvents AS "c" '
+        'ON (Heats.Heat = c.Heat) WHERE (Heats.Status = 3)) AS "__j" '
+        'WHERE "CompEvents".rowid = "__j"."__rid"',
+      );
+    });
+
+    test('an UPDATE of joined tables names the table it sets', () {
+      expect(
+        () => t('UPDATE a INNER JOIN b ON a.x = b.x SET y = 1'),
+        throwsA(isA<SqlException>()),
+      );
+      expect(
+        () => t('UPDATE a INNER JOIN b ON a.x = b.x SET a.y = 1, b.y = 2'),
+        throwsA(isA<SqlException>()),
+      );
+    });
+
+    test('a DELETE drops the list of what it deletes', () {
+      expect(
+        t(
+          'DELETE Table1.col1, Table1.col2 FROM Table1 '
+          'WHERE (((Table1.col1)>"blah"));',
+        ),
+        "DELETE FROM Table1 WHERE ((((Table1.col1) > 'blah')))",
+      );
+      expect(t('DELETE * FROM t'), 'DELETE FROM t');
+    });
+
+    test('a DELETE from joined tables deletes the rows its SELECT finds', () {
+      expect(
+        t(
+          'DELETE CompEvents.* FROM CompEvents INNER JOIN Events '
+          'ON CompEvents.E_Code = Events.E_Code WHERE Events.Sex = "M"',
+        ),
+        'DELETE FROM "CompEvents" WHERE rowid IN (SELECT "CompEvents".rowid '
+        'FROM CompEvents INNER JOIN Events ON '
+        "(CompEvents.E_Code = Events.E_Code) WHERE (Events.Sex = 'M'))",
+      );
+    });
+
+    test('an UPDATE of one table is translated as it is', () {
+      expect(
+        t('UPDATE Competitors SET Competitors.Age = Val([Age]) + 1'),
+        'UPDATE Competitors SET Age = acc_op_add(acc_val("Age"), 1)',
+      );
+    });
+  });
+
   group('parseAccessDate', () {
     for (final (text, expected) in [
       ('12/31/1999', '1999-12-31 00:00:00'),

@@ -2403,4 +2403,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Page $number';
   }
+
+  @override
+  String get macroChangeTitle => 'Run a statement that changes rows?';
+
+  @override
+  String get macroChangeWarning =>
+      'The form\'s macro runs it on the file at once; the rows it changes cannot be restored.';
+
+  @override
+  String get macroChangeRun => 'Run';
 }

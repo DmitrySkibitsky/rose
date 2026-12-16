@@ -657,5 +657,8 @@
   "reportFitWidth": "Dopasuj do szerokości",
   "reportPages": "{count, plural, one{{count} strona} few{{count} strony} other{{count} stron}}",
   "reportErrors": "{count, plural, one{Nie udało się obliczyć {count} wyrażenia; jego formanty pokazują #Error:} other{Nie udało się obliczyć {count} wyrażeń; ich formanty pokazują #Error:}}\n{reasons}",
-  "reportPageLabel": "Strona {number}"
+  "reportPageLabel": "Strona {number}",
+  "macroChangeTitle": "Wykonać instrukcję, która zmienia wiersze?",
+  "macroChangeWarning": "Makro formularza wykona ją od razu w pliku; zmienionych wierszy nie da się przywrócić.",
+  "macroChangeRun": "Wykonaj"
 }

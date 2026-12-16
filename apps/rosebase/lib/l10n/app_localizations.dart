@@ -4076,6 +4076,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {number}'**
   String reportPageLabel(int number);
+
+  /// Title of the confirmation before a form's macro runs an action query or RunSQL statement.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a statement that changes rows?'**
+  String get macroChangeTitle;
+
+  /// No description provided for @macroChangeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The form\'s macro runs it on the file at once; the rows it changes cannot be restored.'**
+  String get macroChangeWarning;
+
+  /// No description provided for @macroChangeRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get macroChangeRun;
 }
 
 class _AppLocalizationsDelegate

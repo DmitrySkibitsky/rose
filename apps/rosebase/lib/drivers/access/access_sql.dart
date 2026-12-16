@@ -163,10 +163,163 @@ class _Translator(final String sql, final List<_Token> tokens) {
   Map<String, String>? _aliases;
 
   String translate() {
+    if (_actionQuery() case final rewritten?) return rewritten;
+    _at = 0;
     final out = _sequence(nested: false);
     if (_at < tokens.length) _unexpected(tokens[_at]);
     return out;
   }
+
+  /// An UPDATE or DELETE of Access' own forms, which SQLite does not
+  /// have: one whose source joins tables, and a DELETE that lists what it
+  /// deletes (`DELETE T.* FROM T`). The rows to change are found by a
+  /// SELECT over the whole source; null for any other statement.
+  String? _actionQuery() {
+    if (_peek?.isWord('PARAMETERS') ?? false) {
+      _at++;
+      _declareParameters();
+    }
+    final start = _at;
+    final verb = _peek;
+    if (verb == null || !(verb.isWord('UPDATE') || verb.isWord('DELETE'))) {
+      return null;
+    }
+    // The statement's clauses: where SET, FROM and WHERE are, outside
+    // parentheses.
+    int? at(String word, int from) {
+      var depth = 0;
+      for (var i = from; i < tokens.length; i++) {
+        final t = tokens[i];
+        if (t.isSymbol('(')) depth++;
+        if (t.isSymbol(')')) depth--;
+        if (depth == 0 && t.isWord(word)) return i;
+      }
+      return null;
+    }
+
+    var end = tokens.length;
+    while (end > start && tokens[end - 1].isSymbol(';')) {
+      end--;
+    }
+    List<_Token> part(int from, int to) => tokens.sublist(from, to);
+    String run(List<_Token> part, String Function(_Translator) read) {
+      final t = _Translator(sql, part).._parameters.addAll(_parameters);
+      final out = read(t);
+      if (t._at < part.length) t._unexpected(part[t._at]);
+      return out;
+    }
+
+    String clauses(List<_Token> p) => run(p, (t) => t._sequence(nested: false));
+    if (verb.isWord('UPDATE')) {
+      final set = at('SET', start + 1);
+      if (set == null) return null;
+      final source = part(start + 1, set);
+      if (!_joins(source)) return null;
+      final where = at('WHERE', set + 1);
+      final assignments = _split(part(set + 1, where ?? end));
+      String? target;
+      final columns = <String>[];
+      final values = <String>[];
+      for (final a in assignments) {
+        // `T.c = expression`: the table must be named, the source has
+        // several.
+        if (a.length < 5 ||
+            !a[1].isSymbol('.') ||
+            !a[3].isSymbol('=') ||
+            a[0].kind == .symbol ||
+            a[2].kind == .symbol) {
+          throw SqlException(
+            'In an UPDATE of joined tables, name the table of each column '
+            'it sets',
+            offset: a.first.start,
+          );
+        }
+        final table = a[0].value ?? a[0].text;
+        if (target != null && target.toLowerCase() != table.toLowerCase()) {
+          _unsupported(a[0], 'UPDATEs of several tables');
+        }
+        target = table;
+        columns.add(_quoted(a[2].value ?? a[2].text));
+        values.add(run(a.sublist(4), (t) => t._expression()));
+      }
+      final real = _tableOf(source, target!);
+      final rows = [
+        'SELECT ${_quoted(target)}.rowid AS "__rid"',
+        for (final (i, v) in values.indexed) ', ($v) AS "__v$i"',
+        ' FROM ${clauses(source)}',
+        if (where != null) ' WHERE ${clauses(part(where + 1, end))}',
+      ].join();
+      return 'UPDATE ${_quoted(real)} SET '
+          '${[for (final (i, c) in columns.indexed) '$c = "__j"."__v$i"'].join(', ')} '
+          'FROM ($rows) AS "__j" WHERE ${_quoted(real)}.rowid = "__j"."__rid"';
+    }
+    final from = at('FROM', start + 1);
+    if (from == null) return null;
+    final listed = part(start + 1, from);
+    final where = at('WHERE', from + 1);
+    final source = part(from + 1, where ?? end);
+    final condition = where == null
+        ? ''
+        : ' WHERE ${clauses(part(where + 1, end))}';
+    if (!_joins(source)) {
+      return 'DELETE FROM ${clauses(source)}$condition';
+    }
+    // `DELETE T.* FROM T INNER JOIN …`: the rows of T the source finds.
+    if (listed.length < 3 || !listed[1].isSymbol('.')) {
+      throw SqlException(
+        'In a DELETE from joined tables, name the table: DELETE T.* FROM …',
+        offset: verb.start,
+      );
+    }
+    final target = listed.first.value ?? listed.first.text;
+    final real = _tableOf(source, target);
+    return 'DELETE FROM ${_quoted(real)} WHERE rowid IN '
+        '(SELECT ${_quoted(target)}.rowid FROM ${clauses(source)}$condition)';
+  }
+
+  /// Whether [source], a FROM clause's tokens, has more than one table.
+  static bool _joins(List<_Token> source) =>
+      source.any((t) => t.isWord('JOIN') || t.isSymbol(','));
+
+  /// [tokens] cut at the commas outside parentheses.
+  static List<List<_Token>> _split(List<_Token> tokens) {
+    final out = <List<_Token>>[[]];
+    var depth = 0;
+    for (final t in tokens) {
+      if (t.isSymbol('(')) depth++;
+      if (t.isSymbol(')')) depth--;
+      if (depth == 0 && t.isSymbol(',')) {
+        out.add([]);
+      } else {
+        out.last.add(t);
+      }
+    }
+    return out;
+  }
+
+  /// The table [name] stands for in [source]: itself, or the table it is
+  /// an alias of (`Heats AS H`, `Heats H`).
+  static String _tableOf(List<_Token> source, String name) {
+    bool isName(_Token? t) =>
+        t != null &&
+        (t.kind == .bracketed ||
+            (t.kind == .word && !_clauseWords.contains(t.upper)));
+    for (var i = 0; i + 1 < source.length; i++) {
+      final table = source[i];
+      if (!isName(table) || (i > 0 && source[i - 1].isSymbol('.'))) continue;
+      if (i + 1 < source.length && source[i + 1].isSymbol('.')) continue;
+      var aliasAt = i + 1;
+      if (source[aliasAt].isWord('AS')) aliasAt++;
+      if (aliasAt >= source.length || !isName(source[aliasAt])) continue;
+      final alias = source[aliasAt].value ?? source[aliasAt].text;
+      if (alias.toLowerCase() == name.toLowerCase()) {
+        return table.value ?? table.text;
+      }
+    }
+    return name;
+  }
+
+  static String _quoted(String name) => '"${name.replaceAll('"', '""')}"';
 
   _Token? get _peek => _at < tokens.length ? tokens[_at] : null;
   _Token? _peekAt(int ahead) =>

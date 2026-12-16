@@ -118,6 +118,46 @@ void main() {
     });
   });
 
+  test('EXECUTE runs a saved action query, an UPDATE of joined tables '
+      'too', () async {
+    final dir = Directory.systemTemp.createTempSync('rosebase_action_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    Directory(p.join(dir.path, 'carnival')).createSync();
+    final front = File(_sports).copySync(p.join(dir.path, 'Sports.accdb')).path;
+    const data = 'carnival/Demo-Sec Athletics.accdb';
+    File('test/drivers/access/data/SportsAdmin/$data')
+        .copySync(p.join(dir.path, data));
+
+    // What the query sets: heats of status 3 whose event has a type.
+    const showing =
+        'SELECT COUNT(*) FROM EventType INNER JOIN (Events INNER JOIN Heats '
+        'ON Events.E_Code = Heats.E_Code) ON EventType.ET_Code = '
+        'Events.ET_Code WHERE Heats.Status = ';
+    Future<String> count(DatabaseConnection c, String sql) async =>
+        (await queryAll(c, sql)).format(0, 0);
+
+    final writer = await AccessConnection.open(front, readOnly: false);
+    final before = (
+      await count(writer, '${showing}3'),
+      await count(writer, '${showing}2'),
+    );
+    await queryAll(writer, 'EXECUTE [Competitor Events Showing Event]');
+    await writer.close();
+
+    final reader = await AccessConnection.open(front, readOnly: true);
+    addTearDown(reader.close);
+    expect(before.$1, isNot('0'));
+    expect(await count(reader, '${showing}3'), '0');
+    expect(
+      await count(reader, '${showing}2'),
+      '${int.parse(before.$1) + int.parse(before.$2)}',
+    );
+    await expectLater(
+      queryAll(reader, 'EXECUTE [No Such Query]'),
+      throwsA(isA<SqlException>()),
+    );
+  });
+
   test('a change to a linked table is written into its own file', () async {
     final dir = Directory.systemTemp.createTempSync('rosebase_linked_');
     addTearDown(() => dir.deleteSync(recursive: true));

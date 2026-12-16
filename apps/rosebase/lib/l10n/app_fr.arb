@@ -657,5 +657,8 @@
   "reportFitWidth": "Ajuster à la largeur",
   "reportPages": "{count, plural, =1{1 page} other{{count} pages}}",
   "reportErrors": "{count, plural, =1{Une expression n'a pas pu être calculée ; ses contrôles affichent #Error :} other{{count} expressions n'ont pas pu être calculées ; leurs contrôles affichent #Error :}}\n{reasons}",
-  "reportPageLabel": "Page {number}"
+  "reportPageLabel": "Page {number}",
+  "macroChangeTitle": "Exécuter une instruction qui modifie des lignes ?",
+  "macroChangeWarning": "La macro du formulaire l'exécute aussitôt sur le fichier ; les lignes modifiées ne peuvent pas être restaurées.",
+  "macroChangeRun": "Exécuter"
 }

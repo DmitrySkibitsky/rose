@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import '../drivers/database_connection.dart';
 import '../drivers/form_design.dart';
 import '../drivers/macro.dart';
+import '../drivers/query_all.dart';
 import 'form_records.dart';
 import 'schema_providers.dart';
 import 'workspace.dart';
@@ -14,6 +15,10 @@ import 'workspace.dart';
 /// what it does not do.
 abstract interface class MacroHost() {
   Future<void> messageBox(String message, {String title});
+
+  /// Asks before [sql], which changes rows of the file, runs; whether it
+  /// may.
+  Future<bool> confirmChange(String sql);
 
   void notRun(MacroNotRun what);
 }
@@ -33,7 +38,8 @@ final class const VbaNotRun(
 /// A macro action the runner does not carry out.
 final class const ActionNotRun(final String action) extends MacroNotRun;
 
-/// A macro that is not in the file, or a condition that could not be read.
+/// A macro that is not in the file, a condition that could not be read, or
+/// a statement the file refused.
 final class const MacroFailed(final String message) extends MacroNotRun;
 
 /// Reads providers: the runner works for the widget that asks, with its
@@ -63,6 +69,10 @@ class MacroRunner(
   var _stopped = false;
   var _depth = 0;
 
+  /// Whether a change is confirmed first; `SetWarnings` turns it off, as
+  /// in Access.
+  var _warnings = true;
+
   FormTab get _tab =>
       read(workspaceProvider).tabs
           .whereType<FormTab>()
@@ -83,6 +93,8 @@ class MacroRunner(
     bool quiet = false,
   }) async {
     _stopped = false;
+    // Access turns warnings on again once a macro ends.
+    _warnings = true;
     final value = handler.trim();
     if (value.isEmpty) return;
     if (value == '[Event Procedure]' || value.startsWith('=')) {
@@ -276,14 +288,25 @@ class MacroRunner(
         }
       case 'OpenQuery':
         if (arg('QueryName') case final query?) {
-          workspace.openTable(_tab.profile, query);
+          final reader = await read(
+            schemaReaderProvider(_tab.profile.id).future,
+          );
+          // An action query runs; one that selects shows its rows.
+          if (await reader.routineSource(query) case final sql?) {
+            await _change(sql, run: 'EXECUTE [$query]');
+          } else {
+            workspace.openTable(_tab.profile, query);
+          }
         }
+      case 'RunSQL':
+        if (arg('SQLStatement') case final sql?) await _change(sql);
+      case 'SetWarnings':
+        _warnings = arg('WarningsOn') != 'No';
       // Of the screen, the keyboard or warnings: nothing to do here.
       case 'Beep' ||
           'Echo' ||
           'Hourglass' ||
           'DisplayHourglassPointer' ||
-          'SetWarnings' ||
           'GoToControl' ||
           'CancelEvent' ||
           'Maximize' ||
@@ -303,6 +326,23 @@ class MacroRunner(
         break;
       default:
         host.notRun(ActionNotRun(action.name));
+    }
+  }
+
+  /// Runs [sql] (or [run], the statement that runs it) over the form's
+  /// connection, once confirmed: a refusal stops the macro, as Access.
+  Future<void> _change(String sql, {String? run}) async {
+    if (_warnings && !await host.confirmChange(sql)) {
+      _stopped = true;
+      return;
+    }
+    try {
+      await _records.use((c) => queryAll(c, run ?? sql));
+    } on FormClosed {
+      _stopped = true;
+    } on SqlException catch (e) {
+      host.notRun(MacroFailed(e.message));
+      _stopped = true;
     }
   }
 }

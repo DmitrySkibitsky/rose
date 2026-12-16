@@ -22,6 +22,10 @@ abstract interface class FormSource() {
 
   /// The design of report [name]: a [FormDesign] with a page and groups.
   Future<FormDesign> reportDesign(String name);
+
+  /// The SQL of saved action query [name], listed as a routine; null when
+  /// there is none.
+  Future<String?> actionQuery(String name);
 }
 
 /// What a module is in the VBA editor.

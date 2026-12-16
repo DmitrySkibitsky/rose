@@ -500,7 +500,12 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
 
   /// Opens a console on [profile]; its queries run in [schema], or in the
   /// profile's own one when null.
-  ConsoleTab openConsole(ConnectionProfile profile, {String? schema}) {
+  /// Opens a new console of [profile], on [schema], with [sql] as its text.
+  ConsoleTab openConsole(
+    ConnectionProfile profile, {
+    String? schema,
+    String? sql,
+  }) {
     final tab = ConsoleTab(
       id: _nextId(),
       profile: profile,
@@ -510,10 +515,18 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       tabs: [...state.tabs, tab],
       activeId: tab.id,
     );
-    if (schema != null) {
-      // The row first: the tab's view reads its schema when it is built.
+    if (schema != null || sql != null) {
+      // The row first: the tab's view reads its schema and text when it is
+      // built.
       _save(workspace);
-      _db.saveConsoleSchema(tab.id, schema);
+      if (schema != null) _db.saveConsoleSchema(tab.id, schema);
+      if (sql != null) {
+        _db.saveConsoleDraft(tab.id, (
+          sql: sql,
+          selectionStart: 0,
+          selectionEnd: 0,
+        ));
+      }
     }
     state = workspace;
     return tab;

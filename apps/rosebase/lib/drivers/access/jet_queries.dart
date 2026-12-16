@@ -6,16 +6,23 @@ import 'jet_database.dart';
 import 'jet_file.dart';
 
 /// What a saved query does, by the Flag of its type row.
-enum JetQueryType(final int code, {final bool selects = false}) {
+enum JetQueryType(
+  final int code, {
+  final bool selects = false,
+
+  /// The statement an action query is, as SQL writes it: the routine's
+  /// detail in the tree.
+  final String statement = 'SELECT',
+}) {
   select(1, selects: true),
-  makeTable(2),
-  append(3),
-  update(4),
-  delete(5),
-  crossTab(6, selects: true),
-  dataDefinition(7),
-  passThrough(8),
-  union(9, selects: true);
+  makeTable(2, statement: 'SELECT INTO'),
+  append(3, statement: 'INSERT'),
+  update(4, statement: 'UPDATE'),
+  delete(5, statement: 'DELETE'),
+  crossTab(6, selects: true, statement: 'TRANSFORM'),
+  dataDefinition(7, statement: 'DDL'),
+  passThrough(8, statement: 'PASS-THROUGH'),
+  union(9, selects: true, statement: 'UNION');
 
   static JetQueryType? fromCode(int code) {
     for (final t in values) {

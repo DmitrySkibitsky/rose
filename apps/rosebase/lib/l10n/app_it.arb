@@ -657,5 +657,8 @@
   "reportFitWidth": "Adatta alla larghezza",
   "reportPages": "{count, plural, =1{1 pagina} other{{count} pagine}}",
   "reportErrors": "{count, plural, =1{Un'espressione non è stata calcolata; i suoi controlli mostrano #Error:} other{{count} espressioni non sono state calcolate; i loro controlli mostrano #Error:}}\n{reasons}",
-  "reportPageLabel": "Pagina {number}"
+  "reportPageLabel": "Pagina {number}",
+  "macroChangeTitle": "Eseguire un'istruzione che modifica righe?",
+  "macroChangeWarning": "La macro della maschera la esegue subito sul file; le righe modificate non si possono ripristinare.",
+  "macroChangeRun": "Esegui"
 }

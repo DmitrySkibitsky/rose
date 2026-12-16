@@ -657,5 +657,8 @@
   "reportFitWidth": "По ширине",
   "reportPages": "{count, plural, one{{count} страница} few{{count} страницы} other{{count} страниц}}",
   "reportErrors": "{count, plural, one{{count} выражение не удалось вычислить, его элементы показывают #Error:} few{{count} выражения не удалось вычислить, их элементы показывают #Error:} other{{count} выражений не удалось вычислить, их элементы показывают #Error:}}\n{reasons}",
-  "reportPageLabel": "Страница {number}"
+  "reportPageLabel": "Страница {number}",
+  "macroChangeTitle": "Выполнить оператор, который меняет строки?",
+  "macroChangeWarning": "Макрос формы выполнит его в файле сразу; изменённые строки не восстановить.",
+  "macroChangeRun": "Выполнить"
 }

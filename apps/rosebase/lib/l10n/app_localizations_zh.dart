@@ -2299,4 +2299,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String reportPageLabel(int number) {
     return '第 $number 页';
   }
+
+  @override
+  String get macroChangeTitle => '运行会更改行的语句？';
+
+  @override
+  String get macroChangeWarning => '窗体的宏会立即在文件上运行它；更改的行无法恢复。';
+
+  @override
+  String get macroChangeRun => '运行';
 }

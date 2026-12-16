@@ -103,6 +103,16 @@ class SchemaReader(final DatabaseConnection _connection) {
     },
   );
 
+  /// The statement routine [name] runs, to open in a console: an Access
+  /// file's action query; null where the database does not give one.
+  Future<String?> routineSource(String name) => _serial(
+    'routine $name',
+    () async => switch (_connection) {
+      final FormSource forms => forms.actionQuery(name),
+      _ => null,
+    },
+  );
+
   /// The design of report [name]; only a [FormSource] has reports.
   Future<FormDesign> reportDesign(String name) => _serial(
     'report $name',

@@ -2422,4 +2422,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Page $number';
   }
+
+  @override
+  String get macroChangeTitle =>
+      'Exécuter une instruction qui modifie des lignes ?';
+
+  @override
+  String get macroChangeWarning =>
+      'La macro du formulaire l\'exécute aussitôt sur le fichier ; les lignes modifiées ne peuvent pas être restaurées.';
+
+  @override
+  String get macroChangeRun => 'Exécuter';
 }
