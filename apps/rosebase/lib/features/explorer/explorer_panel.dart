@@ -3,17 +3,14 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
-import '../../app/pane_toggle.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../drivers/structure/structure_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
-import '../../state/pane_sizes.dart';
 import '../../state/pinned_tables.dart';
 import '../../state/profiles.dart';
 import '../../state/query_tab.dart';
@@ -98,9 +95,6 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
 
   /// A command gives the tree the keyboard, showing it first.
   void _enter() {
-    if (!Pane.explorer.isShown(context, ref)) {
-      Pane.explorer.toggle(context, ref);
-    }
     final profiles = ref.read(profilesProvider);
     if (profiles.isEmpty) {
       _openFileFocus.requestFocus();
@@ -670,12 +664,9 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     }
   }
 
-  /// Shows the tab that [open] opens, uncovering it when the tree is over
-  /// the tabs.
-  void _goTo(void Function(WorkspaceNotifier workspace) open) {
-    ref.read(floatingPaneProvider.notifier).close();
-    open(ref.read(workspaceProvider.notifier));
-  }
+  /// Shows the tab that [open] opens.
+  void _goTo(void Function(WorkspaceNotifier workspace) open) =>
+      open(ref.read(workspaceProvider.notifier));
 
   /// A menu at [at], a pointer position on the screen.
   Future<T?> _showMenu<T extends _MenuAction>(
@@ -848,7 +839,6 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                           child: SectionTitle(context.l10n.explorerTitle),
                         ),
                         add,
-                        const PaneToggle.explorer(),
                       ],
                     ),
                   ),
@@ -874,7 +864,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                 }),
                 onToggleSelected: _toggleSelected,
                 searchHint: context.l10n.treeSearchHint,
-                searchActions: [add, const PaneToggle.explorer()],
+                searchActions: [add],
                 header: _SourcesTitle(
                   count: profiles.length,
                   active: _activeCount,

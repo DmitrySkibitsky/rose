@@ -32,7 +32,6 @@ import '../state/table_editor.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
 import 'empty_workspace.dart';
-import 'pane_toggle.dart';
 
 /// [tab]'s title as the tabs show it: a table's schema only when its data
 /// source shows several.
@@ -85,8 +84,6 @@ class const WorkspaceTabs({
       shellSettingsProvider.select((s) => s.tabPlacement),
     )) {
       .top => content,
-      .right when ref.watch(paneHiddenProvider(Pane.tabColumn)) =>
-        content + PaneToggle.hiddenWidth,
       .right => content + _TabColumn.minWidth,
     };
   }
@@ -182,7 +179,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
 
   /// Gives the keyboard to the active tab's content, uncovering it.
   void _enterContent() {
-    ref.read(floatingPaneProvider.notifier).close();
     widget.contentFocusRequests.value++;
   }
 
@@ -191,9 +187,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   /// which names the keys that lead here and walks the tabs too.
   void _enterList() {
     if (ref.read(shellSettingsProvider).tabPlacement == .right) {
-      if (!Pane.tabColumn.isShown(context, ref)) {
-        Pane.tabColumn.toggle(context, ref);
-      }
       _searchFocus.requestFocus();
       return;
     }
@@ -422,7 +415,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
           minSize: _TabColumn.minWidth,
           minRestSize: WorkspaceTabs.contentMinWidth(context),
           first: content,
-          hiddenSize: PaneToggle.hiddenWidth,
           // The column draws its edge: the active tab covers it, and so
           // joins the content beside it.
           showsLine: false,
@@ -431,45 +423,23 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
               color: Shades.of(context).chrome,
               border: Border(left: BorderSide(color: Shades.of(context).line)),
             ),
-            // No band over the tabs: while the column is hidden, the edge it
-            // leaves in sight holds the button that shows it again, over the
-            // column, which stays to take the keyboard from a command.
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: _focusable(
-                    _TabColumn(
-                      tabs: _query.isEmpty
-                          ? tabs
-                          : [
-                              for (final (i, tab) in tabs.indexed)
-                                if (_matches(i)) tab,
-                            ],
-                      pinned: workspace.pinned,
-                      activeId: workspace.activeId,
-                      query: _query,
-                      focused: focused,
-                      grouped: ref.watch(
-                        dbSettingsProvider.select((s) => s.groupTabs),
-                      ),
-                    ),
-                    column: true,
-                  ),
+            child: _focusable(
+              _TabColumn(
+                tabs: _query.isEmpty
+                    ? tabs
+                    : [
+                        for (final (i, tab) in tabs.indexed)
+                          if (_matches(i)) tab,
+                      ],
+                pinned: workspace.pinned,
+                activeId: workspace.activeId,
+                query: _query,
+                focused: focused,
+                grouped: ref.watch(
+                  dbSettingsProvider.select((s) => s.groupTabs),
                 ),
-                if (!Pane.tabColumn.watchShown(context, ref))
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: Shades.of(context).chrome,
-                      child: const Align(
-                        alignment: .topLeft,
-                        child: Padding(
-                          padding: EdgeInsets.all(4),
-                          child: PaneToggle.tabColumn(),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+              ),
+              column: true,
             ),
           ),
         );
@@ -486,10 +456,7 @@ class const SettingsButton({super.key}) extends ConsumerWidget {
       ref.watch(keymapProvider).primary(CommonCommand.openSettings),
     ),
     iconSize: 18,
-    onPressed: () {
-      ref.read(floatingPaneProvider.notifier).close();
-      ref.read(workspaceProvider.notifier).openSettings();
-    },
+    onPressed: () => ref.read(workspaceProvider.notifier).openSettings(),
     icon: const Icon(Icons.settings_outlined),
   );
 }
@@ -1484,10 +1451,7 @@ class const _TabTile({
               child: InkWell(
                 mouseCursor: WidgetStateMouseCursor.clickable,
                 customBorder: shape,
-                onTap: () {
-                  ref.read(floatingPaneProvider.notifier).close();
-                  workspace.activate(tab.id);
-                },
+                onTap: () => workspace.activate(tab.id),
                 onSecondaryTapUp: (d) => showTabMenu(
                   context,
                   ref,

@@ -2,47 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
-import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
-import '../state/settings.dart';
-import 'commands.dart';
 
-/// The button that hides [pane] and shows it again. Its icon is a window
-/// with the pane's side filled while the pane is shown and empty while it
-/// is hidden.
-class PaneToggle extends ConsumerWidget {
-  /// Hides the database tree on the window's left.
-  const new explorer({super.key})
-    : pane = .explorer,
-      atEnd = false,
-      command = DbCommand.toggleExplorer,
-      _tooltips = _explorerTooltips;
-
-  /// Hides the tab column on the window's right.
-  const new tabColumn({super.key})
-    : pane = .tabColumn,
-      atEnd = true,
-      command = DbCommand.toggleTabColumn,
-      _tooltips = _tabColumnTooltips;
-
-  /// Shows the settings' categories where the window is too narrow for
-  /// them; elsewhere they cannot be hidden.
-  const new settingsCategories({super.key})
-    : pane = .settingsCategories,
-      atEnd = true,
-      command = null,
-      _tooltips = _settingsCategoriesTooltips;
-
-  final Pane pane;
-
-  /// The pane sits on the right, not on the left.
-  final bool atEnd;
-
-  /// The command whose shortcut the tooltip names, if there is one.
-  final CommandSpec? command;
-
-  /// The tooltips to hide the pane and to show it.
-  final (String, String) Function(AppLocalizations) _tooltips;
+/// The button that shows the settings' categories over the page where the
+/// window is too narrow for them, and folds them away again; elsewhere they
+/// cannot be hidden. Its icon is a window with the pane's side filled while
+/// the pane is shown and empty while it is not.
+class const PaneToggle({super.key}) extends ConsumerWidget {
+  static const _pane = Pane.settingsCategories;
 
   /// The toggle's side, fixed so that [hiddenWidth] holds at any visual
   /// density, in logical pixels.
@@ -52,36 +19,28 @@ class PaneToggle extends ConsumerWidget {
   /// edge, with the band's padding (4) on both sides, in logical pixels.
   static const hiddenWidth = _size + 2 * 4;
 
-  static (String, String) _explorerTooltips(AppLocalizations l) =>
-      (l.hideExplorerTooltip, l.showExplorerTooltip);
-
-  static (String, String) _tabColumnTooltips(AppLocalizations l) =>
-      (l.hideTabColumnTooltip, l.showTabColumnTooltip);
-
-  static (String, String) _settingsCategoriesTooltips(AppLocalizations l) =>
-      (l.hideSettingsCategoriesTooltip, l.showSettingsCategoriesTooltip);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shown = pane.watchShown(context, ref);
-    final (hide, show) = _tooltips(context.l10n);
+    final shown = _pane.watchShown(context, ref);
+    final l = context.l10n;
     return IconButton(
-      tooltip: context.l10n.withShortcut(shown ? hide : show, switch (command) {
-        final command? => ref.watch(keymapProvider).primary(command),
-        null => null,
-      }),
+      tooltip: shown
+          ? l.hideSettingsCategoriesTooltip
+          : l.showSettingsCategoriesTooltip,
       iconSize: 18,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: _size, height: _size),
       style: const ButtonStyle(tapTargetSize: .shrinkWrap),
-      onPressed: () => pane.toggle(context, ref),
+      onPressed: () => _pane.toggle(ref),
       // The button sets the icon colour for its state below itself.
       icon: Builder(
         builder: (context) => CustomPaint(
           size: const Size.square(18),
           painter: _PaneIconPainter(
             color: IconTheme.of(context).color ?? Colors.grey,
-            atEnd: atEnd,
+            // The categories fold towards the page's start; the icon's
+            // filled side is the one they come back to.
+            atEnd: true,
             shown: shown,
           ),
         ),

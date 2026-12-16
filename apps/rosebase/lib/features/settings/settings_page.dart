@@ -167,7 +167,7 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
           onPressed: () => _searchByShortcut(!_byShortcut),
           icon: const Icon(Icons.keyboard_outlined),
         ),
-        if (folds) const PaneToggle.settingsCategories(),
+        if (folds) const PaneToggle(),
       ],
     );
 
@@ -617,7 +617,7 @@ class const _CategoryNav({
                   children: [
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 4),
-                      child: PaneToggle.settingsCategories(),
+                      child: PaneToggle(),
                     ),
                     for (final c in categories)
                       IconButton(

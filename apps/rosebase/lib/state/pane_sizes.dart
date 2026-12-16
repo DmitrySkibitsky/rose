@@ -4,17 +4,15 @@ export 'package:rose_shell/rose_shell.dart'
     show
         FloatingPaneNotifier,
         PaneFolding,
-        PaneHiddenNotifier,
         PaneSizeNotifier,
         PaneSpec,
         floatingPaneProvider,
-        paneHiddenProvider,
         paneSizeProvider;
 
 /// Rosebase's panes ([PaneSpec]).
 enum Pane({@override final double? foldsBelow}) implements PaneSpec {
   /// The width of the database explorer left of the tabs.
-  explorer(foldsBelow: 900),
+  explorer,
 
   /// The height of a console's SQL editor; every console shares it.
   consoleEditor,
@@ -34,10 +32,8 @@ enum Pane({@override final double? foldsBelow}) implements PaneSpec {
   /// The width of the settings' category list.
   settingsCategories(foldsBelow: 1080),
 
-  /// The width of the tab column when the tabs are on the right. It folds
-  /// while the content still has about 560 pixels beside a column
-  /// [explorerWidth] wide and the folded explorer's strip.
-  tabColumn(foldsBelow: 880),
+  /// The width of the tab column when the tabs are on the right.
+  tabColumn,
 
   /// The width of the Record and Value panel beside a result's grid;
   /// every result shares it.

@@ -19,7 +19,6 @@ import 'branding.dart';
 import 'file_dialogs.dart';
 import 'global_search.dart';
 import 'menu_bar.dart';
-import 'pane_toggle.dart';
 import 'workspace_status.dart';
 import 'workspace_tabs.dart';
 
@@ -42,10 +41,6 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
 
   /// Grows each time the active tab's content should take the keyboard.
   final _contentFocusRequests = ValueNotifier(0);
-
-  /// Where the keyboard was before a command gave it to a pane that can
-  /// be hidden: it goes back there when the pane hides again.
-  FocusNode? _focusBeforePane;
 
   @override
   void initState() {
@@ -75,73 +70,15 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
     super.dispose();
   }
 
-  /// The block a pane holds, which takes the keyboard when a command
-  /// shows the pane.
-  static WorkspaceBlock? _blockOf(Pane pane) => switch (pane) {
-    .explorer => .explorer,
-    .tabColumn => .tabs,
-    .consoleEditor ||
-    .consoleHistory ||
-    .tablePanel ||
-    .panelResult ||
-    .settingsCategories ||
-    .resultSidePanel ||
-    .structureTree ||
-    .structurePreview => null,
-  };
-
-  /// Gives the keyboard to [block], remembering where it was when the
-  /// block is in a pane that can be hidden.
-  void _goTo(WorkspaceBlock block) {
-    final current = _blocks.current;
-    if (current != block &&
-        (block == .explorer || block == .tabs) &&
-        current != WorkspaceBlock.explorer &&
-        current != WorkspaceBlock.tabs) {
-      _focusBeforePane = FocusManager.instance.primaryFocus;
-    }
-    _blocks.goTo(block);
-  }
-
-  /// A command shows the pane with the keyboard in it, or hides it, the
-  /// keyboard going back to where it was.
-  void _togglePane(Pane pane) {
-    final block = _blockOf(pane);
-    if (block != null && !pane.isShown(context, ref)) {
-      _goTo(block);
-      return;
-    }
-    final hadKeyboard = block != null && _blocks.current == block;
-    final floating = pane.foldsIn(context);
-    pane.toggle(context, ref);
-    // A pane over the tabs gives the keyboard back as it closes.
-    if (hadKeyboard && !floating) _restoreFocus();
-  }
-
-  /// The keyboard goes back to where it was before a pane took it, or to
-  /// the active tab's content when that is gone or hidden.
-  void _restoreFocus() {
-    final before = _focusBeforePane;
-    _focusBeforePane = null;
-    if (before != null && before.context != null && before.canRequestFocus) {
-      before.requestFocus();
-    } else {
-      _contentFocusRequests.value++;
-    }
-  }
-
-  /// A pane over the tabs closed: if the keyboard was in it, or went
-  /// nowhere, it goes back.
-  void _floatingClosed(PaneSpec pane) {
+  /// A pane over the page closed: if the keyboard went nowhere with it, it
+  /// goes to the active tab's content.
+  void _floatingClosed() {
     // After the frame: a tab the pane opened takes the keyboard first.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // The window grew: the pane stands beside the tabs, in sight.
-      if (!mounted || pane is! Pane || pane.isShown(context, ref)) return;
-      final block = _blockOf(pane);
+      if (!mounted) return;
       final primary = FocusManager.instance.primaryFocus;
-      final lost = primary == null || primary is FocusScopeNode;
-      if (lost || (block != null && _blocks.current == block)) {
-        _restoreFocus();
+      if (primary == null || primary is FocusScopeNode) {
+        _contentFocusRequests.value++;
       }
     });
   }
@@ -243,7 +180,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
   Widget build(BuildContext context) {
     final workspace = ref.read(workspaceProvider.notifier);
     ref.listen(floatingPaneProvider, (before, now) {
-      if (before != null && now == null) _floatingClosed(before);
+      if (before != null && now == null) _floatingClosed();
     });
     final placement = ref.watch(
       shellSettingsProvider.select((s) => s.tabPlacement),
@@ -289,9 +226,6 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
             onInvoke: (_) => workspace.openSettings(),
           ),
           ZoomIntent: CallbackAction<ZoomIntent>(onInvoke: _zoom),
-          TogglePaneIntent: CallbackAction<TogglePaneIntent>(
-            onInvoke: (intent) => _togglePane(intent.pane),
-          ),
           NextBlockIntent: CallbackAction<NextBlockIntent>(
             onInvoke: (_) => _blocks.next(),
           ),
@@ -299,7 +233,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
             onInvoke: (_) => _blocks.previous(),
           ),
           GoToBlockIntent: CallbackAction<GoToBlockIntent>(
-            onInvoke: (intent) => _goTo(intent.block),
+            onInvoke: (intent) => _blocks.goTo(intent.block),
           ),
           ...dismiss,
         },
@@ -335,7 +269,6 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
                         minSize: 160,
                         minRestSize: WorkspaceTabs.minWidth(context, ref),
                         first: ExplorerPanel(onOpenFile: _pickFile),
-                        hiddenSize: PaneToggle.hiddenWidth,
                         second: WorkspaceTabs(
                           contentFocusRequests: _contentFocusRequests,
                         ),

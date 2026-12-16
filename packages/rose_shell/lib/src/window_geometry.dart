@@ -44,14 +44,15 @@ abstract final class WindowGeometry() {
     }
   }
 
-  /// The smallest window the apps' layouts are made for, in logical pixels
-  /// of the interface at scale 1.
+  /// The smallest window an app's layout is made for unless its
+  /// `AppSpec.minimumWindowSize` says otherwise, in logical pixels of the
+  /// interface at scale 1.
   static const minimumSize = Size(360, 320);
 
-  /// Keeps the window from getting smaller than [minimumSize] at the
-  /// interface scale [scale]. Does nothing where no runner answers (a test).
-  static Future<void> setMinimumSize(double scale) async {
-    final size = minimumSize * scale;
+  /// Keeps the window from getting smaller than [minimum] at the interface
+  /// scale [scale]. Does nothing where no runner answers (a test).
+  static Future<void> setMinimumSize(Size minimum, double scale) async {
+    final size = minimum * scale;
     try {
       await _api.setMinimumSize(size.width.ceil(), size.height.ceil());
     } on PlatformException {
@@ -109,9 +110,11 @@ final class _Saver(final ShellDatabase db) implements WindowEvents {
   }
 }
 
-/// Keeps the window's minimum size in step with the interface [scale].
+/// Keeps the window's minimum size, [minimum] at the interface scale 1, in
+/// step with the interface [scale].
 class const WindowMinimumSize({
   super.key,
+  required final Size minimum,
   required final double scale,
   required final Widget child,
 }) extends StatefulWidget {
@@ -123,14 +126,14 @@ class _WindowMinimumSizeState() extends State<WindowMinimumSize> {
   @override
   void initState() {
     super.initState();
-    unawaited(WindowGeometry.setMinimumSize(widget.scale));
+    unawaited(WindowGeometry.setMinimumSize(widget.minimum, widget.scale));
   }
 
   @override
   void didUpdateWidget(WindowMinimumSize old) {
     super.didUpdateWidget(old);
-    if (old.scale != widget.scale) {
-      unawaited(WindowGeometry.setMinimumSize(widget.scale));
+    if (old.scale != widget.scale || old.minimum != widget.minimum) {
+      unawaited(WindowGeometry.setMinimumSize(widget.minimum, widget.scale));
     }
   }
 

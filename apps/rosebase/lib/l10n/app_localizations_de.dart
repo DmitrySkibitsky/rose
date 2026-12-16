@@ -229,18 +229,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsButtonTooltip => 'Einstellungen';
 
   @override
-  String get hideExplorerTooltip => 'Datenbankbaum ausblenden';
-
-  @override
-  String get showExplorerTooltip => 'Datenbankbaum einblenden';
-
-  @override
-  String get hideTabColumnTooltip => 'Tabs ausblenden';
-
-  @override
-  String get showTabColumnTooltip => 'Tabs einblenden';
-
-  @override
   String get hideSettingsCategoriesTooltip => 'Kategorien ausblenden';
 
   @override
@@ -994,20 +982,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => 'Öffnet die Einstellungen.';
-
-  @override
-  String get commandToggleExplorerTitle => 'Datenbankbaum aus- oder einblenden';
-
-  @override
-  String get commandToggleExplorerDescription =>
-      'Blendet den Datenbankbaum bis auf seinen Rand aus oder wieder ein.';
-
-  @override
-  String get commandToggleTabColumnTitle => 'Tabs aus- oder einblenden';
-
-  @override
-  String get commandToggleTabColumnDescription =>
-      'Blendet die Tab-Spalte bis auf ihren Rand aus oder wieder ein.';
 
   @override
   String get commandNextBlockTitle => 'Nächster Bereich';

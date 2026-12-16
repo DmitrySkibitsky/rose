@@ -34,25 +34,6 @@ class PaneSizeNotifier(final PaneSpec pane) extends Notifier<double?> {
   }
 }
 
-/// Whether the user hid [PaneSpec] with its toggle; a hidden pane leaves a
-/// strip with the button that shows it again, and keeps its size for then.
-final paneHiddenProvider =
-    NotifierProvider.family<PaneHiddenNotifier, bool, PaneSpec>(
-      PaneHiddenNotifier.new,
-    );
-
-class PaneHiddenNotifier(final PaneSpec pane) extends Notifier<bool> {
-  String get _key => 'pane_hidden.${pane.name}';
-
-  @override
-  bool build() => ref.watch(shellDatabaseProvider).setting(_key) == 'true';
-
-  void toggle() {
-    ref.read(shellDatabaseProvider).setSetting(_key, '${!state}');
-    state = !state;
-  }
-}
-
 /// The pane shown over its neighbour in a window too narrow for both, one
 /// at a time; null while none is. Not saved: it is open only for the moment.
 final floatingPaneProvider = NotifierProvider<FloatingPaneNotifier, PaneSpec?>(
@@ -77,18 +58,10 @@ extension PaneFolding on PaneSpec {
   };
 
   /// Whether the pane is in sight whole, beside its neighbour or over it.
-  bool watchShown(BuildContext context, WidgetRef ref) => foldsIn(context)
-      ? ref.watch(floatingPaneProvider) == this
-      : !ref.watch(paneHiddenProvider(this));
+  bool watchShown(BuildContext context, WidgetRef ref) =>
+      !foldsIn(context) || ref.watch(floatingPaneProvider) == this;
 
-  /// [watchShown] without watching: for code that acts on a command.
-  bool isShown(BuildContext context, WidgetRef ref) => foldsIn(context)
-      ? ref.read(floatingPaneProvider) == this
-      : !ref.read(paneHiddenProvider(this));
-
-  /// Shows or hides the pane. In a narrow window this leaves the saved
-  /// choice for wider ones as it is.
-  void toggle(BuildContext context, WidgetRef ref) => foldsIn(context)
-      ? ref.read(floatingPaneProvider.notifier).toggle(this)
-      : ref.read(paneHiddenProvider(this).notifier).toggle();
+  /// Shows the folded pane over its neighbour, or folds it away again.
+  void toggle(WidgetRef ref) =>
+      ref.read(floatingPaneProvider.notifier).toggle(this);
 }

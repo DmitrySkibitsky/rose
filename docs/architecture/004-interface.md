@@ -345,10 +345,9 @@ items and their properties) and its grids. Each is a
   its text, the grid its current cell; a toolbar its first button. Tab
   goes through a block's controls before it leaves it (each block is a
   `FocusTraversalGroup`).
-- A hidden pane shows when a command sends the keyboard into it (the tree's toggle shortcut
-  does too), and gives it back to where it was when it hides again; a pane over the tabs in a
-  narrow window does so as it closes, by Escape or a click beside it. Menus and dialogs are
-  routes: Flutter gives the keyboard back to what had it when they close.
+- The settings' categories over the page in a narrow window give the keyboard back as they
+  close, by Escape or a click beside them. Menus and dialogs are routes: Flutter gives the
+  keyboard back to what had it when they close.
 
 The keyboard is always in sight: the tree's selected row, the active tab and the chosen item of
 a list are framed (`chosenItemBorder`) while their list has it, a field's frame turns the
