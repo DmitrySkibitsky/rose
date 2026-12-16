@@ -657,5 +657,8 @@
   "reportFitWidth": "幅に合わせる",
   "reportPages": "{count, plural, other{{count} ページ}}",
   "reportErrors": "{count, plural, other{{count} 個の式を計算できませんでした。そのコントロールは #Error を表示します:}}\n{reasons}",
-  "reportPageLabel": "{number} ページ"
+  "reportPageLabel": "{number} ページ",
+  "macroChangeTitle": "行を変更するステートメントを実行しますか?",
+  "macroChangeWarning": "フォームのマクロがファイルに対してすぐに実行します。変更された行は元に戻せません。",
+  "macroChangeRun": "実行"
 }

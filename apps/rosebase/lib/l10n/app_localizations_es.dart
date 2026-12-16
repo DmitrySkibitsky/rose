@@ -2425,4 +2425,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Página $number';
   }
+
+  @override
+  String get macroChangeTitle => '¿Ejecutar una instrucción que cambia filas?';
+
+  @override
+  String get macroChangeWarning =>
+      'La macro del formulario la ejecuta en el archivo de inmediato; las filas que cambia no se pueden restaurar.';
+
+  @override
+  String get macroChangeRun => 'Ejecutar';
 }

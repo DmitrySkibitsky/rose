@@ -165,7 +165,7 @@ void main() {
 
     tearDown(() => queries.close());
 
-    test('are listed as views, those that select', () async {
+    test('are listed as views, action queries as routines', () async {
       expect(await queries.listObjects(), [
         const SchemaObject('Table1', .table),
         const SchemaObject('Table2', .table),
@@ -173,7 +173,35 @@ void main() {
         const SchemaObject('CrosstabQuery', .view),
         const SchemaObject('SelectQuery', .view),
         const SchemaObject('UnionQuery', .view),
+        const SchemaObject('AppendQuery', .routine, detail: 'INSERT'),
+        const SchemaObject('DataDefinitionQuery', .routine, detail: 'DDL'),
+        const SchemaObject('DeleteQuery', .routine, detail: 'DELETE'),
+        const SchemaObject('MakeTableQuery', .routine, detail: 'SELECT INTO'),
+        const SchemaObject(
+          'PassthroughQuery',
+          .routine,
+          detail: 'PASS-THROUGH',
+        ),
+        const SchemaObject('UpdateQuery', .routine, detail: 'UPDATE'),
       ]);
+      expect(
+        await queries.actionQuery('DeleteQuery'),
+        startsWith('DELETE Table1.col1'),
+      );
+      expect(await queries.actionQuery('SelectQuery'), isNull);
+    });
+
+    test('a query that would change definitions is not run', () async {
+      await expectLater(
+        queryAll(queries, 'EXECUTE MakeTableQuery'),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains('definitions of tables'),
+          ),
+        ),
+      );
     });
 
     test('show their Access SQL and open as their rows', () async {

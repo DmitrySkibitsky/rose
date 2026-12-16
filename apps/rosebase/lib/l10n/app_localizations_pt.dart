@@ -2412,4 +2412,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Página $number';
   }
+
+  @override
+  String get macroChangeTitle => 'Executar uma instrução que altera linhas?';
+
+  @override
+  String get macroChangeWarning =>
+      'A macro do formulário executa-a no ficheiro de imediato; as linhas alteradas não podem ser restauradas.';
+
+  @override
+  String get macroChangeRun => 'Executar';
 }

@@ -2423,4 +2423,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Seite $number';
   }
+
+  @override
+  String get macroChangeTitle => 'Eine Anweisung ausführen, die Zeilen ändert?';
+
+  @override
+  String get macroChangeWarning =>
+      'Das Makro des Formulars führt sie sofort in der Datei aus; die geänderten Zeilen lassen sich nicht wiederherstellen.';
+
+  @override
+  String get macroChangeRun => 'Ausführen';
 }

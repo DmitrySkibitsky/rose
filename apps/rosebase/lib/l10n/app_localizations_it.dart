@@ -2420,4 +2420,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Pagina $number';
   }
+
+  @override
+  String get macroChangeTitle => 'Eseguire un\'istruzione che modifica righe?';
+
+  @override
+  String get macroChangeWarning =>
+      'La macro della maschera la esegue subito sul file; le righe modificate non si possono ripristinare.';
+
+  @override
+  String get macroChangeRun => 'Esegui';
 }

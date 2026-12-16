@@ -2422,4 +2422,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String reportPageLabel(int number) {
     return 'Strona $number';
   }
+
+  @override
+  String get macroChangeTitle => 'Wykonać instrukcję, która zmienia wiersze?';
+
+  @override
+  String get macroChangeWarning =>
+      'Makro formularza wykona ją od razu w pliku; zmienionych wierszy nie da się przywrócić.';
+
+  @override
+  String get macroChangeRun => 'Wykonaj';
 }

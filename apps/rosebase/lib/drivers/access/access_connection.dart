@@ -68,10 +68,9 @@ class AccessConnection._(
     );
     final queries = await queryAll(
       this,
-      'SELECT name FROM $accessCatalogSchema.queries '
-      'WHERE type IN (${_selecting.map(dialect.quoteLiteral).join(', ')}) '
-      'ORDER BY name',
+      'SELECT name, type FROM $accessCatalogSchema.queries ORDER BY name',
     );
+    final types = JetQueryType.values.asNameMap();
     final forms = await queryAll(
       this,
       'SELECT name FROM $accessCatalogSchema.forms ORDER BY name',
@@ -88,7 +87,12 @@ class AccessConnection._(
       for (var r = 0; r < tables.rowCount; r++)
         SchemaObject(tables.format(r, 0), .table),
       for (var r = 0; r < queries.rowCount; r++)
-        SchemaObject(queries.format(r, 0), .view),
+        if (types[queries.format(r, 1)] case final type? when type.selects)
+          SchemaObject(queries.format(r, 0), .view),
+      // An action query is what a server calls a procedure.
+      for (var r = 0; r < queries.rowCount; r++)
+        if (types[queries.format(r, 1)] case final type? when !type.selects)
+          SchemaObject(queries.format(r, 0), .routine, detail: type.statement),
       for (var r = 0; r < forms.rowCount; r++)
         SchemaObject(forms.format(r, 0), .form),
       for (var r = 0; r < reports.rowCount; r++)
@@ -151,10 +155,17 @@ class AccessConnection._(
     );
   }
 
-  static final _selecting = [
-    for (final t in JetQueryType.values)
-      if (t.selects) t.name,
-  ];
+  @override
+  Future<String?> actionQuery(String name) async {
+    final rows = await queryAll(
+      this,
+      'SELECT sql, type FROM $accessCatalogSchema.queries '
+      'WHERE name = ${dialect.quoteLiteral(name)}',
+    );
+    if (rows.rowCount == 0) return null;
+    final type = JetQueryType.values.asNameMap()[rows.format(0, 1)];
+    return type == null || type.selects ? null : rows.format(0, 0);
+  }
 
   /// The Access SQL of saved query [name]; null if there is none.
   Future<String?> _querySql(String name) async {

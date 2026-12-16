@@ -657,5 +657,8 @@
   "reportFitWidth": "너비에 맞춤",
   "reportPages": "{count, plural, other{{count}페이지}}",
   "reportErrors": "{count, plural, other{식 {count}개를 계산하지 못했습니다. 해당 컨트롤에 #Error가 표시됩니다:}}\n{reasons}",
-  "reportPageLabel": "{number}페이지"
+  "reportPageLabel": "{number}페이지",
+  "macroChangeTitle": "행을 변경하는 문을 실행할까요?",
+  "macroChangeWarning": "폼의 매크로가 파일에서 즉시 실행합니다. 변경된 행은 복원할 수 없습니다.",
+  "macroChangeRun": "실행"
 }

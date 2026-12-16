@@ -657,5 +657,8 @@
   "reportFitWidth": "Genişliğe sığdır",
   "reportPages": "{count, plural, =1{1 sayfa} other{{count} sayfa}}",
   "reportErrors": "{count, plural, =1{Bir ifade hesaplanamadı; denetimleri #Error gösterir:} other{{count} ifade hesaplanamadı; denetimleri #Error gösterir:}}\n{reasons}",
-  "reportPageLabel": "Sayfa {number}"
+  "reportPageLabel": "Sayfa {number}",
+  "macroChangeTitle": "Satırları değiştiren bir deyim çalıştırılsın mı?",
+  "macroChangeWarning": "Formun makrosu onu dosyada hemen çalıştırır; değişen satırlar geri getirilemez.",
+  "macroChangeRun": "Çalıştır"
 }

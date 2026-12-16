@@ -45,6 +45,26 @@ class _AccessFormViewState()
       );
 
   @override
+  Future<bool> confirmChange(String sql) async {
+    if (!mounted) return false;
+    final l = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => ConfirmDialog(
+        title: l.macroChangeTitle,
+        warning: l.macroChangeWarning,
+        confirmLabel: l.macroChangeRun,
+        content: SelectableText(
+          sql,
+          style: const TextStyle(fontFamily: 'monospace'),
+        ),
+        onConfirm: () => Navigator.of(context).pop(true),
+      ),
+    );
+    return confirmed ?? false;
+  }
+
+  @override
   void notRun(MacroNotRun what) {
     if (!mounted) return;
     final l = context.l10n;

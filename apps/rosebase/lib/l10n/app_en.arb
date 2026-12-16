@@ -2370,5 +2370,11 @@
         "type": "int"
       }
     }
+  },
+  "macroChangeTitle": "Run a statement that changes rows?",
+  "macroChangeWarning": "The form's macro runs it on the file at once; the rows it changes cannot be restored.",
+  "macroChangeRun": "Run",
+  "@macroChangeTitle": {
+    "description": "Title of the confirmation before a form's macro runs an action query or RunSQL statement."
   }
 }

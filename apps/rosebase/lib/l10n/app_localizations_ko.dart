@@ -2325,4 +2325,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String reportPageLabel(int number) {
     return '$number페이지';
   }
+
+  @override
+  String get macroChangeTitle => '행을 변경하는 문을 실행할까요?';
+
+  @override
+  String get macroChangeWarning => '폼의 매크로가 파일에서 즉시 실행합니다. 변경된 행은 복원할 수 없습니다.';
+
+  @override
+  String get macroChangeRun => '실행';
 }

@@ -152,8 +152,18 @@ Jackcess does (`jet_queries.dart`); the result matches Jackcess' tests character
   names one makes it a SQLite view of its translated SQL, after the tables and queries it names
   in turn, so opening one shows its rows and the grid filters and sorts them as a table's.
 - The view's DDL is the query's Access SQL.
-- Action queries (append, update, delete, make-table) are only in `jet.queries`. Hidden queries
-  (`~sq_…`, the record sources of forms and combo boxes) come with the forms.
+- Action queries are listed as routines, the type's statement as their detail (`UPDATE`,
+  `DELETE`, `INSERT`, …); opened, one is a console with its SQL, run when the user runs it.
+  `EXECUTE name` (or `EXEC`) runs a saved query, and copies the tables its own SQL names first.
+  A make-table or data-definition query is refused (it changes definitions), a pass-through
+  one too. Hidden queries (`~sq_…`, the record sources of forms and combo boxes) come with the
+  forms.
+- Access writes an UPDATE of joined tables (`UPDATE A INNER JOIN B ON … SET A.x = …`) and a
+  DELETE that lists what it deletes (`DELETE T.* FROM T …`), which SQLite has not. The
+  translator finds the rows by a SELECT over the whole source: `UPDATE T SET x = j.v FROM
+  (SELECT T.rowid AS r, <value> AS v FROM <source> WHERE …) AS j WHERE T.rowid = j.r`, and
+  `DELETE FROM T WHERE rowid IN (SELECT T.rowid FROM <source> WHERE …)`. Each column set must
+  name its table, all the same one.
 
 ## Writing rows
 
@@ -198,8 +208,7 @@ writer puts finished rows into pages (`access_writes.dart`, `jet_table_writer.da
   only a change that needs a new key from it is refused; nor does a complex column
   ([Complex columns](#complex-columns)) or a calculated one ([Calculated
   columns](#calculated-columns)).
-  Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused); action queries are
-  only in `jet.queries`.
+  Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused).
 
 ### Indexes
 
@@ -462,9 +471,12 @@ handler, and the form's `OnOpen` and `OnLoad` once its records are read.
 - Actions done: `OpenForm` (with its `WhereCondition`, references to the form put in; a form
   already open takes the new condition), `CloseWindow`, `GoToRecord`, `ApplyFilter`/`SetFilter`,
   `ShowAllRecords`/`RemoveFilterSort`, `Requery`/`Refresh`, `MessageBox` (an expression message
-  computed), `RunMacro`, `StopMacro`, `OpenTable`, `OpenQuery`. Actions of the screen or of
-  warnings (`Echo`, `Hourglass`, `SetWarnings`, `GoToControl`…) do nothing; any other is told as
-  not run, and the macro goes on, as Access goes on after an error it shows.
+  computed), `RunMacro`, `StopMacro`, `OpenTable`, `OpenQuery`, `RunSQL`. `OpenQuery` of an
+  action query and `RunSQL` change rows over the form's connection, after a `ConfirmDialog`
+  showing the SQL, as Access warns, unless `SetWarnings No` ran earlier in the event; a refusal
+  or a statement the file refuses stops the macro. Actions of the screen (`Echo`, `Hourglass`,
+  `GoToControl`…) do nothing; any other is told as not run, and the macro goes on, as Access goes
+  on after an error it shows.
 - A form's filter is kept with its tab in the session.
 
 ### Reports

@@ -657,5 +657,8 @@
   "reportFitWidth": "适合宽度",
   "reportPages": "{count, plural, other{{count} 页}}",
   "reportErrors": "{count, plural, other{{count} 个表达式无法计算，其控件显示 #Error：}}\n{reasons}",
-  "reportPageLabel": "第 {number} 页"
+  "reportPageLabel": "第 {number} 页",
+  "macroChangeTitle": "运行会更改行的语句？",
+  "macroChangeWarning": "窗体的宏会立即在文件上运行它；更改的行无法恢复。",
+  "macroChangeRun": "运行"
 }

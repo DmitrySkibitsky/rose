@@ -475,6 +475,29 @@ class _Copy(
       if (cancelled()) return;
     }
     _makeCascades();
+    // A saved action query EXECUTE runs reads the tables its own SQL names.
+    final executed = {
+      for (final m in RegExp(
+        r'(?:^|;)\s*EXEC(?:UTE)?\s+(?:\[([^\]]+)\]|([^\s;]+))',
+        caseSensitive: false,
+      ).allMatches(sql))
+        (m[1] ?? m[2]!).toLowerCase(),
+    };
+    for (final query in _queries) {
+      final key = query.name.toLowerCase();
+      if (query.type.selects ||
+          _making.contains(key) ||
+          !executed.contains(key)) {
+        continue;
+      }
+      _making.add(key);
+      try {
+        await readTablesOf(query.sql, cancelled);
+      } finally {
+        _making.remove(key);
+      }
+      if (cancelled()) return;
+    }
     for (final MapEntry(key: key, value: query) in _views.entries) {
       final named = _names(sql, query.name);
       if (_ready.contains(key) ||
@@ -519,8 +542,42 @@ class _Copy(
   /// [statement] in SQLite's SQL. A crosstab query has a column for each
   /// of its pivot's values, which the copy gives unless it lists them: it
   /// is translated once the tables it reads are in the copy.
-  String translate(String statement) =>
-      translateAccessSql(expandCrosstabs(statement, _crosstab));
+  ///
+  /// `EXECUTE name` runs saved query `name`, as Access SQL does.
+  String translate(String statement) {
+    var sql = statement;
+    if (_executed(statement) case final query?) {
+      switch (query.type) {
+        case .makeTable || .dataDefinition:
+          throw SqlException(
+            'Query ${query.name} would change the definitions of tables, '
+            'which are not changed here',
+          );
+        case .passThrough:
+          throw SqlException(
+            'Query ${query.name} is passed through to another server',
+          );
+        case .select || .crossTab || .union || .append || .update || .delete:
+          sql = query.sql;
+      }
+    }
+    return translateAccessSql(expandCrosstabs(sql, _crosstab));
+  }
+
+  /// The saved query `EXECUTE name` (or `EXEC`) in [sql] runs; null when
+  /// [sql] is not one. Throws when there is no such query.
+  JetQuery? _executed(String sql) {
+    final m = RegExp(
+      r'^\s*EXEC(?:UTE)?\s+(?:\[([^\]]+)\]|(\S+?))\s*;?\s*$',
+      caseSensitive: false,
+    ).firstMatch(sql);
+    if (m == null) return null;
+    final name = (m[1] ?? m[2]!).toLowerCase();
+    for (final q in _queries) {
+      if (q.name.toLowerCase() == name) return q;
+    }
+    throw SqlException('No query named ${m[1] ?? m[2]}');
+  }
 
   /// The Access SQL of [crosstab], a column for each value of its pivot.
   String _crosstab(AccessCrosstab crosstab) {

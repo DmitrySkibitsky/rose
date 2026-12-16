@@ -2329,4 +2329,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String reportPageLabel(int number) {
     return '$number ページ';
   }
+
+  @override
+  String get macroChangeTitle => '行を変更するステートメントを実行しますか?';
+
+  @override
+  String get macroChangeWarning => 'フォームのマクロがファイルに対してすぐに実行します。変更された行は元に戻せません。';
+
+  @override
+  String get macroChangeRun => '実行';
 }
