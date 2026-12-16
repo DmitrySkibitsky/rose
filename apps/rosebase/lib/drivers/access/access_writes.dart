@@ -428,19 +428,17 @@ String? resolveLinkedFile(String linkingFile, String linked) {
   return null;
 }
 
+/// The entry of [directory] named [name], as the directory spells it: the
+/// same name first, else one that differs only in case. Read from the
+/// listing, not by asking for the path: a file system that ignores case
+/// (macOS', Windows') would answer with [name]'s spelling.
 String? _entryIgnoringCase(String directory, String name) {
-  final exact = p.join(directory, name);
-  if (FileSystemEntity.typeSync(exact) != FileSystemEntityType.notFound) {
-    return exact;
-  }
   final dir = Directory(directory);
   if (!dir.existsSync()) return null;
-  for (final entry in dir.listSync()) {
-    if (p.basename(entry.path).toLowerCase() == name.toLowerCase()) {
-      return entry.path;
-    }
-  }
-  return null;
+  final entries = [for (final e in dir.listSync()) e.path];
+  final lower = name.toLowerCase();
+  return entries.where((e) => p.basename(e) == name).firstOrNull ??
+      entries.where((e) => p.basename(e).toLowerCase() == lower).firstOrNull;
 }
 
 /// Refuses [changes] to tables of [jet] that break a relationship it
