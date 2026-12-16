@@ -649,5 +649,13 @@
   "vbaModuleMissing": "Plik nie ma modułu VBA o nazwie {module}.",
   "vbaProcedureMissing": "Kod VBA pliku nie ma procedury {procedure}.",
   "vbaOpenModule": "Otwórz moduł",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "Raporty",
+  "reportRefresh": "Rozłóż ponownie",
+  "reportZoomOut": "Pomniejsz",
+  "reportZoomIn": "Powiększ",
+  "reportFitWidth": "Dopasuj do szerokości",
+  "reportPages": "{count, plural, one{{count} strona} few{{count} strony} other{{count} stron}}",
+  "reportErrors": "{count, plural, one{Nie udało się obliczyć {count} wyrażenia; jego formanty pokazują #Error:} other{Nie udało się obliczyć {count} wyrażeń; ich formanty pokazują #Error:}}\n{reasons}",
+  "reportPageLabel": "Strona {number}"
 }

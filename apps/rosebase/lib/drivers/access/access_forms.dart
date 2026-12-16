@@ -41,6 +41,10 @@ FormDesign formDesignOf(JetFormDesign design) {
             height: _int(s.properties['Height'], 0),
             backColor: _int(s.properties['BackColor'], 0xFFFFFF),
             visible: _bool(s.properties['Visible'], true),
+            level: _int(s.properties['BreakLevel'], 0),
+            forceNewPage: _int(s.properties['ForceNewPage'], 0),
+            repeatSection: _bool(s.properties['RepeatSection'], false),
+            canGrow: _bool(s.properties['CanGrow'], false),
             controls: [for (final c in s.children) ?_control(c, defaults)],
           ),
     ],
@@ -53,8 +57,90 @@ FormSectionKind? _sectionKind(JetControlType? type) => switch (type) {
   .formHeader => .header,
   .detail => .detail,
   .formFooter => .footer,
+  .pageHeader => .pageHeader,
+  .pageFooter => .pageFooter,
+  .groupHeader => .groupHeader,
+  .groupFooter => .groupFooter,
   _ => null,
 };
+
+/// Report [design] in terms the app draws: a form's, with its groups and
+/// its page (docs/architecture/008-access.md#reports).
+FormDesign reportDesignOf(JetFormDesign design) {
+  final form = formDesignOf(design);
+  final p = design.properties;
+  return FormDesign(
+    name: form.name,
+    caption: form.caption,
+    recordSource: form.recordSource,
+    filter: form.filter,
+    orderBy: form.orderBy,
+    width: form.width,
+    sections: form.sections,
+    events: form.events,
+    macros: form.macros,
+    groups: [
+      for (final g in design.defaults)
+        if (g.type == .breakLevel)
+          ReportGroup(
+            field: _string(g.properties['ControlSource']),
+            descending: _bool(g.properties['SortOrder'], false),
+            header: _bool(g.properties['GroupHeader'], false),
+            footer: _bool(g.properties['GroupFooter'], false),
+            keepTogether: _int(g.properties['KeepTogether'], 0),
+          ),
+    ],
+    page: reportPageOf(
+      p['PrtMip'] as Uint8List?,
+      p['PrtDevMode'] as Uint8List?,
+      width: form.width,
+    ),
+  );
+}
+
+/// The page a report is printed on: margins and columns from PrtMip, the
+/// paper and its orientation from the DEVMODE in PrtDevMode; Letter with
+/// inch margins where they are missing.
+ReportPage reportPageOf(Uint8List? mip, Uint8List? devMode, {int width = 0}) {
+  var (paperWidth, paperHeight) = (12240, 15840);
+  if (devMode != null && devMode.length >= 52) {
+    final view = ByteData.sublistView(devMode);
+    final orientation = view.getInt16(44, .little);
+    final size = view.getInt16(46, .little);
+    // Tenths of a millimetre.
+    final length = view.getInt16(48, .little);
+    final across = view.getInt16(50, .little);
+    int twips(int tenths) => (tenths * 1440 / 254).round();
+    (paperWidth, paperHeight) = length > 0 && across > 0
+        ? (twips(across), twips(length))
+        : switch (size) {
+            5 => (12240, 20160), // Legal
+            8 => (twips(2970), twips(4200)), // A3
+            9 => (twips(2100), twips(2970)), // A4
+            11 => (twips(1480), twips(2100)), // A5
+            _ => (12240, 15840), // Letter
+          };
+    if (orientation == 2) (paperWidth, paperHeight) = (paperHeight, paperWidth);
+  }
+  if (mip == null || mip.length < 48) {
+    return ReportPage(width: paperWidth, height: paperHeight);
+  }
+  final m = ByteData.sublistView(mip);
+  int at(int i) => m.getInt32(i * 4, .little);
+  final defaultSize = at(7) != 0;
+  return ReportPage(
+    width: paperWidth,
+    height: paperHeight,
+    left: at(0),
+    top: at(1),
+    right: at(2),
+    bottom: at(3),
+    columns: at(8).clamp(1, 100),
+    columnWidth: defaultSize ? width : at(5),
+    columnSpacing: at(9),
+    downThenAcross: at(11) == 1954,
+  );
+}
 
 FormControl? _control(
   JetDesignNode node,
@@ -130,6 +216,9 @@ FormControl? _control(
     },
     sizeMode: _int(get('SizeMode'), 0),
     pictureAlignment: _int(get('PictureAlignment'), 2),
+    runningSum: _int(get('RunningSum'), 0),
+    hideDuplicates: _bool(get('HideDuplicates'), false),
+    canGrow: _bool(get('CanGrow'), false),
     children: [for (final c in node.children) ?_control(c, defaults)],
     events: _events(own),
   );

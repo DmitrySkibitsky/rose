@@ -649,5 +649,13 @@
   "vbaModuleMissing": "Dosyada {module} adlı VBA modülü yok.",
   "vbaProcedureMissing": "Dosyanın VBA kodunda {procedure} yordamı yok.",
   "vbaOpenModule": "Modülü aç",
-  "vbaCodeTitle": "VBA: {procedure}"
+  "vbaCodeTitle": "VBA: {procedure}",
+  "treeReports": "Raporlar",
+  "reportRefresh": "Yeniden yerleştir",
+  "reportZoomOut": "Uzaklaştır",
+  "reportZoomIn": "Yakınlaştır",
+  "reportFitWidth": "Genişliğe sığdır",
+  "reportPages": "{count, plural, =1{1 sayfa} other{{count} sayfa}}",
+  "reportErrors": "{count, plural, =1{Bir ifade hesaplanamadı; denetimleri #Error gösterir:} other{{count} ifade hesaplanamadı; denetimleri #Error gösterir:}}\n{reasons}",
+  "reportPageLabel": "Sayfa {number}"
 }

@@ -76,6 +76,7 @@ Future<void> exportTabResult(
     ConsoleTab() ||
     StructureTab() ||
     FormTab() ||
+    ReportTab() ||
     ModuleTab() => ('result', dialect?.quoteIdentifier('result') ?? 'result'),
   };
   return exportResult(

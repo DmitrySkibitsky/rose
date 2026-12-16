@@ -103,6 +103,15 @@ class SchemaReader(final DatabaseConnection _connection) {
     },
   );
 
+  /// The design of report [name]; only a [FormSource] has reports.
+  Future<FormDesign> reportDesign(String name) => _serial(
+    'report $name',
+    () => switch (_connection) {
+      final FormSource forms => forms.reportDesign(name),
+      _ => throw SqlException('${_connection.name} has no reports'),
+    },
+  );
+
   /// The design of form [name]; only a [FormSource] has forms.
   Future<FormDesign> formDesign(String name) => _serial(
     'form $name',
@@ -288,6 +297,18 @@ final vbaProcedureProvider = FutureProvider.autoDispose
         }
       }
       return null;
+    });
+
+/// The design of a report of a data source's file.
+final reportDesignProvider = FutureProvider.autoDispose
+    .family<FormDesign, ({ProfileId profileId, String report})>((
+      ref,
+      key,
+    ) async {
+      final reader = await ref.watch(
+        schemaReaderProvider(key.profileId).future,
+      );
+      return reader.reportDesign(key.report);
     });
 
 /// The statements that create a table or view.

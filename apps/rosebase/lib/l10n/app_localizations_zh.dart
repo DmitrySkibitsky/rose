@@ -2264,4 +2264,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String vbaCodeTitle(String procedure) {
     return 'VBA：$procedure';
   }
+
+  @override
+  String get treeReports => '报表';
+
+  @override
+  String get reportRefresh => '重新排版';
+
+  @override
+  String get reportZoomOut => '缩小';
+
+  @override
+  String get reportZoomIn => '放大';
+
+  @override
+  String get reportFitWidth => '适合宽度';
+
+  @override
+  String reportPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 页',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportErrors(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个表达式无法计算，其控件显示 #Error：',
+    );
+    return '$_temp0\n$reasons';
+  }
+
+  @override
+  String reportPageLabel(int number) {
+    return '第 $number 页';
+  }
 }

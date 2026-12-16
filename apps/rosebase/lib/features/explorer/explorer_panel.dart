@@ -987,6 +987,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
           (SchemaObjectKind.view, 'views', l.treeViews),
           (SchemaObjectKind.routine, 'routines', l.treeRoutines),
           (SchemaObjectKind.form, 'forms', l.treeForms),
+          (SchemaObjectKind.report, 'reports', l.treeReports),
           (SchemaObjectKind.module, 'modules', l.treeModules),
         ]) {
           final group = [
@@ -1042,6 +1043,16 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
               label: object.name,
               nodeKey: '$key/f:${_segment(object.name)}',
               onOpen: () => _goTo((w) => w.openForm(profile, object.name)),
+            ),
+          );
+        case .report:
+          rows.add(
+            TreeNode(
+              level: level + 1,
+              icon: Icons.summarize_outlined,
+              label: object.name,
+              nodeKey: '$key/p:${_segment(object.name)}',
+              onOpen: () => _goTo((w) => w.openReport(profile, object.name)),
             ),
           );
         case .module:

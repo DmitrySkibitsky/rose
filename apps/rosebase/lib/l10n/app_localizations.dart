@@ -4028,6 +4028,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VBA: {procedure}'**
   String vbaCodeTitle(String procedure);
+
+  /// No description provided for @treeReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get treeReports;
+
+  /// No description provided for @reportRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay out again'**
+  String get reportRefresh;
+
+  /// No description provided for @reportZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get reportZoomOut;
+
+  /// No description provided for @reportZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get reportZoomIn;
+
+  /// No description provided for @reportFitWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit the width'**
+  String get reportFitWidth;
+
+  /// No description provided for @reportPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String reportPages(int count);
+
+  /// No description provided for @reportErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{An expression could not be computed; its controls show #Error:} other{{count} expressions could not be computed; their controls show #Error:}}\n{reasons}'**
+  String reportErrors(int count, String reasons);
+
+  /// No description provided for @reportPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String reportPageLabel(int number);
 }
 
 class _AppLocalizationsDelegate

@@ -2388,4 +2388,50 @@ class AppLocalizationsUk extends AppLocalizations {
   String vbaCodeTitle(String procedure) {
     return 'VBA: $procedure';
   }
+
+  @override
+  String get treeReports => 'Звіти';
+
+  @override
+  String get reportRefresh => 'Розкласти знову';
+
+  @override
+  String get reportZoomOut => 'Зменшити';
+
+  @override
+  String get reportZoomIn => 'Збільшити';
+
+  @override
+  String get reportFitWidth => 'За шириною';
+
+  @override
+  String reportPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сторінок',
+      few: '$count сторінки',
+      one: '$count сторінка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportErrors(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count виразів не вдалося обчислити, їхні елементи показують #Error:',
+      few:
+          '$count вирази не вдалося обчислити, їхні елементи показують #Error:',
+      one: '$count вираз не вдалося обчислити, його елементи показують #Error:',
+    );
+    return '$_temp0\n$reasons';
+  }
+
+  @override
+  String reportPageLabel(int number) {
+    return 'Сторінка $number';
+  }
 }

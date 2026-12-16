@@ -202,6 +202,7 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
           StructureTab() => Icons.edit_note,
           FormTab() => Icons.dynamic_form_outlined,
           ModuleTab() => Icons.code,
+          ReportTab() => Icons.summarize_outlined,
           SettingsTab() => Icons.settings_outlined,
         },
         (ref) => ref.read(workspaceProvider.notifier).activate(tab.id),
@@ -261,6 +262,7 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
         void open(WorkspaceNotifier w) => switch (object.kind) {
           .form => w.openForm(profile, object.name),
           .module => w.openModule(profile, object.name),
+          .report => w.openReport(profile, object.name),
           .table ||
           .view ||
           .routine => w.openTable(profile, object.name, schema: schema),
@@ -272,6 +274,8 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
             icon = Icons.dynamic_form_outlined;
           case .module:
             icon = Icons.code;
+          case .report:
+            icon = Icons.summarize_outlined;
           case .view:
             icon = Icons.visibility_outlined;
           case .table:

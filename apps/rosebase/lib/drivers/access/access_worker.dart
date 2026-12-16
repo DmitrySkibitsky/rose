@@ -268,6 +268,8 @@ class _Copy(
         sql TEXT NOT NULL);
       CREATE TABLE $accessCatalogSchema.forms (
         name TEXT NOT NULL COLLATE NOCASE, design TEXT, error TEXT);
+      CREATE TABLE $accessCatalogSchema.reports (
+        name TEXT NOT NULL COLLATE NOCASE, design TEXT, error TEXT);
       CREATE TABLE $accessCatalogSchema.macros (
         name TEXT NOT NULL COLLATE NOCASE, definition TEXT NOT NULL);
       CREATE TABLE $accessCatalogSchema.modules (
@@ -288,6 +290,9 @@ class _Copy(
     );
     final form = db.prepare(
       'INSERT INTO $accessCatalogSchema.forms VALUES (?, ?, ?)',
+    );
+    final report = db.prepare(
+      'INSERT INTO $accessCatalogSchema.reports VALUES (?, ?, ?)',
     );
     final macro = db.prepare(
       'INSERT INTO $accessCatalogSchema.macros VALUES (?, ?)',
@@ -352,6 +357,16 @@ class _Copy(
             form.execute([name, null, e.message]);
           }
         }
+        for (final name in jetReportStorages(storage).keys) {
+          try {
+            final design = reportDesignOf(readReportDesign(storage, name));
+            report.execute([name, jsonEncode(design.toJson()), null]);
+          } on JetUnreadableForm catch (e) {
+            report.execute([name, null, '$e']);
+          } on JetFormatException catch (e) {
+            report.execute([name, null, e.message]);
+          }
+        }
       }
       db.execute('COMMIT');
     } on Object {
@@ -363,6 +378,7 @@ class _Copy(
       index.close();
       query.close();
       form.close();
+      report.close();
       macro.close();
       module.close();
     }
@@ -375,6 +391,7 @@ class _Copy(
         'indexes',
         'queries',
         'forms',
+        'reports',
         'macros',
         'modules',
       ]) {

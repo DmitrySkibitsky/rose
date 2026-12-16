@@ -277,7 +277,8 @@ class _FormCanvasState() extends State<FormCanvas> {
     final FormCanvas(:design, :values, :records, :canEdit, :onEdit) = widget;
     final sections = [
       for (final kind in FormSectionKind.values)
-        if (design.section(kind) case final s? when s.visible) s,
+        if (kind.onScreen)
+          if (design.section(kind) case final s? when s.visible) s,
     ];
     final datasheet = records != null && design.view == .datasheet;
     final columns = datasheet

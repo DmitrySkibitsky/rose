@@ -2386,4 +2386,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String vbaCodeTitle(String procedure) {
     return 'VBA: $procedure';
   }
+
+  @override
+  String get treeReports => 'Informes';
+
+  @override
+  String get reportRefresh => 'Volver a paginar';
+
+  @override
+  String get reportZoomOut => 'Alejar';
+
+  @override
+  String get reportZoomIn => 'Acercar';
+
+  @override
+  String get reportFitWidth => 'Ajustar al ancho';
+
+  @override
+  String reportPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportErrors(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'No se pudieron calcular $count expresiones; sus controles muestran #Error:',
+      one: 'No se pudo calcular una expresión; sus controles muestran #Error:',
+    );
+    return '$_temp0\n$reasons';
+  }
+
+  @override
+  String reportPageLabel(int number) {
+    return 'Página $number';
+  }
 }
