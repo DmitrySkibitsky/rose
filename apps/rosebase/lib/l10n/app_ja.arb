@@ -673,5 +673,11 @@
   "commandFieldHint": "テーブル、タブ、設定へ移動…",
   "statusCommands": "コマンド",
   "statusTransactionOpen": "トランザクション実行中",
-  "explorerTitle": "データソース"
+  "explorerTitle": "データソース",
+  "readOnlyTag": "RO",
+  "sshTag": "SSH",
+  "sshTagTooltip": "SSH トンネル経由で接続します",
+  "sourceConnected": "接続中",
+  "sourceNotConnected": "未接続",
+  "sourcesActive": "{count} 件接続中"
 }

@@ -49,15 +49,28 @@ void main() {
       matching: find.text(label),
     );
 
-    testDesktop('data sources sit apart, each in its own card', (tester) async {
+    testDesktop('the title counts the data sources and those connected', (
+      tester,
+    ) async {
       final container = await pumpApp(tester);
+      expect(inTree('DATA SOURCES'), findsOneWidget);
+      // The console opened on start connected shop.sqlite.
+      expect(inTree('1 active'), findsOneWidget);
       container.read(profilesProvider.notifier).addFile('/data/crm.sqlite');
       await tester.pumpAndSettle();
-      // A new data source comes last.
-      final gap =
-          tester.getTopLeft(inTree('crm.sqlite')).dy -
-          tester.getTopLeft(inTree('shop.sqlite')).dy;
-      expect(gap, greaterThan(24), reason: 'one row is 24 pixels high');
+      expect(inTree('2'), findsOneWidget);
+      expect(inTree('1 active'), findsOneWidget);
+    });
+
+    testDesktop('a read-only data source is tagged', (tester) async {
+      final container = await pumpApp(tester);
+      expect(inTree('RO'), findsNothing);
+      final profile = container.read(profilesProvider).single;
+      container
+          .read(profilesProvider.notifier)
+          .setReadOnly(profile.id, readOnly: true);
+      await tester.pumpAndSettle();
+      expect(inTree('RO'), findsOneWidget);
     });
 
     group('rows that stick over the tree', () {
@@ -99,23 +112,6 @@ void main() {
         expect(inTree('tables'), findsOneWidget);
         expect(tester.getCenter(inTree('tables')), at);
         expect(inTree('t00'), findsOneWidget);
-      });
-
-      testDesktop('the search field joins the rows stuck under it', (
-        tester,
-      ) async {
-        await scrollIntoTables(tester);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
-        await tester.pumpAndSettle();
-        bool square() => tester
-            .widget<SearchField>(find.byType(SearchField).first)
-            .squareBottom;
-        // The search went back up to t00, where nothing sticks.
-        expect(square(), isFalse);
-
-        tester.state<ScrollableState>(tree()).position.jumpTo(600);
-        await tester.pumpAndSettle();
-        expect(square(), isTrue);
       });
 
       testDesktop('the wheel over the stuck rows scrolls the tree', (

@@ -403,7 +403,6 @@ void main() {
       await pumpApp(tester);
       final context = tester.element(find.byType(ExplorerPanel));
       final teal = sourceColor(context, .teal).toARGB32();
-      final wash = sourceWash(context, .teal).toARGB32();
       TreeNode node() => tester.widget<TreeNode>(
         find.ancestor(
           of: inTree('shop.sqlite'),
@@ -419,14 +418,13 @@ void main() {
 
       await mark(tester, 'Teal');
       expect(db.profiles().single.color, SourceColor.teal);
-      expect(node().iconColor?.toARGB32(), teal);
-      expect(node().wash?.toARGB32(), wash);
+      expect(node().mark?.toARGB32(), teal);
       expect(tabIcon().color?.toARGB32(), teal);
       expect(tester.widget<SqlEditor>(find.byType(SqlEditor)).wash, isNotNull);
 
       await mark(tester, 'None');
       expect(db.profiles().single.color, isNull);
-      expect(node().wash, isNull);
+      expect(node().mark, isNull);
       expect(tabIcon().color?.toARGB32(), isNot(teal));
       expect(tester.widget<SqlEditor>(find.byType(SqlEditor)).wash, isNull);
     });

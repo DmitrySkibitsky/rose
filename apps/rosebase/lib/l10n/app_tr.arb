@@ -673,5 +673,11 @@
   "commandFieldHint": "Tabloya, sekmeye veya ayara git…",
   "statusCommands": "Komutlar",
   "statusTransactionOpen": "İşlem açık",
-  "explorerTitle": "Veri kaynakları"
+  "explorerTitle": "Veri kaynakları",
+  "readOnlyTag": "RO",
+  "sshTag": "SSH",
+  "sshTagTooltip": "SSH tüneli üzerinden bağlanır",
+  "sourceConnected": "Bağlı",
+  "sourceNotConnected": "Bağlı değil",
+  "sourcesActive": "{count} etkin"
 }

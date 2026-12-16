@@ -673,5 +673,11 @@
   "commandFieldHint": "Перейти к таблице, вкладке, настройке…",
   "statusCommands": "Команды",
   "statusTransactionOpen": "Транзакция открыта",
-  "explorerTitle": "Источники данных"
+  "explorerTitle": "Источники данных",
+  "readOnlyTag": "RO",
+  "sshTag": "SSH",
+  "sshTagTooltip": "Подключается через SSH-туннель",
+  "sourceConnected": "Подключено",
+  "sourceNotConnected": "Не подключено",
+  "sourcesActive": "активных: {count}"
 }

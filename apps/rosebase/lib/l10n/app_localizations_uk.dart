@@ -2487,4 +2487,24 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get explorerTitle => 'Джерела даних';
+
+  @override
+  String get readOnlyTag => 'RO';
+
+  @override
+  String get sshTag => 'SSH';
+
+  @override
+  String get sshTagTooltip => 'Підключається через SSH-тунель';
+
+  @override
+  String get sourceConnected => 'Підключено';
+
+  @override
+  String get sourceNotConnected => 'Не підключено';
+
+  @override
+  String sourcesActive(int count) {
+    return 'активних: $count';
+  }
 }

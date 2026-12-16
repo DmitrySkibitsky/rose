@@ -84,8 +84,10 @@ long it took, an open transaction, a read-only source, and the keys of the globa
 
 Every pane of the workspace is a `Panel` (`packages/rose_ui/lib/src/panel.dart`): a `PanelHeader` band, a line,
 the body. Bands are equally high and the body keeps its content `Panel.inset` from the pane's
-edges and from the line, so panes side by side (the tree, a table tab's toolbar, the settings'
-title and search, the tab column) have their lines and their first items level. A field in a
+edges and from the line, so panes side by side (a table tab's toolbar, the settings' title and
+search, the tab column) have their lines and their first items level. The database tree has no
+band: its search field, the button that adds a data source and the one that hides the tree are
+its top row. A field in a
 band or a body is `Panel.fieldHeight` high; a search field is a `SearchField`. A new pane is
 built from these rather than with its own heights and paddings.
 
@@ -98,10 +100,14 @@ column beside the content so never hides an action.
 Every tree is a `TreeView` (`packages/rose_ui/lib/src/tree_view.dart`): the caller builds its rows flat, each with
 its level, and the view adds what every tree shares. The open nodes stick over the top of the
 list while their rows scroll away, a search field over it shows only the matching rows with the
-nodes they are in, typing into the tree searches it, and the arrows walk it. The database tree
-puts each data source in a card of its own; a structure tab's tree lies in the card it shares
-with the item's properties. A tree whose owner passes `onMoveRoot` lets its roots be dragged
-among each other, card and all: a line shows where the root goes, the list scrolls near its
+nodes they are in, typing into the tree searches it, and the arrows walk it. Its owner may put
+buttons beside the search field and a title under it. A root may be marked with a short coloured
+bar instead of an icon, a row may end with a count or a state, and names of tables, columns and
+where a data source is are in the code font. The database tree's title counts the data sources
+and those connected; each data source shows where it is, RO for a read-only one, SSH for one
+behind a tunnel, and a dot in the accent colour while a connection of it (the tree's or a tab's)
+is open. A structure tab's tree lies in the card it shares with the item's properties. A tree
+whose owner passes `onMoveRoot` lets its roots be dragged among each other: a line shows where the root goes, the list scrolls near its
 edges, and a drag starts only past a few pixels, so a shaky click still selects. One whose
 owner passes `onToggleSelected` selects several rows: Ctrl+click adds a row or takes it out, a
 click starts over, and a context menu on a selected row is for all of them. The database tree
@@ -254,8 +260,8 @@ Without a tab, the tabs' place shows the logo and a few commands to start with
 (`EmptyWorkspace`, `lib/app/empty_workspace.dart`): the global search first, then a new
 console, opening a file, the database tree, the next block and the settings, each with its
 first shortcut as the keymap has it now, a rebinding showing at once. Each hint is a button
-that invokes its command's intent, so it works from the keyboard too. The hints sit in a card
-like the data sources' in the tree beside them; under it, how to open a data source or a table
+that invokes its command's intent, so it works from the keyboard too. The hints sit in a card;
+under it, how to open a data source or a table
 from the tree.
 
 ## Global search

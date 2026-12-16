@@ -38,14 +38,16 @@ class const TreeView({
   final ValueChanged<String>? onToggleSelected,
   required final String searchHint,
 
+  /// Buttons beside the search field, such as one that adds a root.
+  final List<Widget> searchActions = const [],
+
+  /// Between the search field and the rows, such as a title of the roots.
+  final Widget? header,
+
   /// The colour behind the rows, under the rows stuck over the list.
   required final Color background,
 
-  /// Each root and the rows inside it make a card, apart from the next.
-  final bool cards = false,
-
-  /// From the sides to the search field and the rows (or the cards), in
-  /// logical pixels.
+  /// From the sides to the search field and the rows, in logical pixels.
   final double inset = Panel.inset,
 
   /// A [GlidingScrollController], so that the wheel glides; the view owns
@@ -93,7 +95,7 @@ class TreeViewState() extends State<TreeView> {
 
   /// The rows of the last build, in order: the matches while searching.
   List<TreeLine> _rows = const [];
-  _TreeLayout _layout = _TreeLayout(const [], 0, cards: false);
+  _TreeLayout _layout = _TreeLayout(const [], 0);
 
   /// A node opened from the keyboard, whose first child is selected as
   /// soon as it has one.
@@ -302,7 +304,7 @@ class TreeViewState() extends State<TreeView> {
       }
       // The matches are in the rows of the next build.
       _rows = query.isEmpty ? widget.rows : _found(widget.rows);
-      _layout = _TreeLayout(_rows, _rowHeight, cards: widget.cards);
+      _layout = _TreeLayout(_rows, _rowHeight);
     });
     if (_searchText.text != query) {
       _searchText.value = TextEditingValue(
@@ -572,7 +574,7 @@ class TreeViewState() extends State<TreeView> {
       y = layout.tops[root] + layout.gapAbove(root) / 2;
     } else {
       final last = layout.lastDescendants[roots.last];
-      y = layout.tops[last] + layout.extents[last] + _cardGap / 2;
+      y = layout.tops[last] + layout.extents[last] + _listGap / 2;
     }
     return y - _scroll.offset;
   }
@@ -640,7 +642,7 @@ class TreeViewState() extends State<TreeView> {
   @override
   Widget build(BuildContext context) {
     final rows = _rows = _query.isEmpty ? widget.rows : _found(widget.rows);
-    final layout = _layout = _TreeLayout(rows, _rowHeight, cards: widget.cards);
+    final layout = _layout = _TreeLayout(rows, _rowHeight);
     _descendWhenLoaded();
     final inset = widget.inset;
     return Actions(
@@ -666,21 +668,24 @@ class TreeViewState() extends State<TreeView> {
               padding: EdgeInsets.fromLTRB(inset, Panel.inset, inset, 0),
               child: SizedBox(
                 height: Panel.fieldHeight(context),
-                // Rows stuck under the field join their card to it, with no
-                // corners between.
-                child: ListenableBuilder(
-                  listenable: _scroll,
-                  builder: (context, _) => SearchField(
-                    squareBottom: widget.cards && _hasStuckRows,
-                    controller: _searchText,
-                    focusNode: _searchFocus,
-                    hint: widget.searchHint,
-                    noMatches: _query.isNotEmpty && !rows.any(_isMatch),
-                    onChanged: _search,
-                  ),
+                child: Row(
+                  spacing: 4,
+                  children: [
+                    Expanded(
+                      child: SearchField(
+                        controller: _searchText,
+                        focusNode: _searchFocus,
+                        hint: widget.searchHint,
+                        noMatches: _query.isNotEmpty && !rows.any(_isMatch),
+                        onChanged: _search,
+                      ),
+                    ),
+                    ...widget.searchActions,
+                  ],
                 ),
               ),
             ),
+            ?widget.header,
             // A press on the tree does not take the keyboard from the search
             // field, which would end the search; the tree takes it on release.
             Expanded(
@@ -718,14 +723,12 @@ class TreeViewState() extends State<TreeView> {
                                     ? layout.extents[i]
                                     : null,
                                 padding: const EdgeInsets.only(
-                                  bottom: _cardGap,
+                                  bottom: _listGap,
                                 ),
                                 children: [
                                   for (var i = 0; i < rows.length; i++)
                                     _slice(
                                       gap: layout.gapAbove(i),
-                                      first: rows[i].level == 0,
-                                      last: layout.isCardLast(i),
                                       child: _draggable(rows[i]),
                                     ),
                                 ],
@@ -755,24 +758,9 @@ class TreeViewState() extends State<TreeView> {
     );
   }
 
-  /// A row in the list: its slice of its root's card, or the row alone.
-  Widget _slice({
-    required Widget child,
-    double gap = 0,
-    bool first = false,
-    bool last = false,
-    bool divider = false,
-  }) {
-    if (widget.cards) {
-      return _CardSlice(
-        margin: widget.inset,
-        gap: gap,
-        first: first,
-        last: last,
-        divider: divider,
-        child: child,
-      );
-    }
+  /// A row in the list, with the gap above it and, for the lowest of the
+  /// rows stuck over the list, a line under it.
+  Widget _slice({required Widget child, double gap = 0, bool divider = false}) {
     final padded = Padding(
       padding: EdgeInsets.fromLTRB(widget.inset, gap, widget.inset, 0),
       child: child,
@@ -789,10 +777,6 @@ class TreeViewState() extends State<TreeView> {
       child: padded,
     );
   }
-
-  bool get _hasStuckRows =>
-      _scroll.hasClients &&
-      _layout.sticky(_scroll.position.pixels, 1).isNotEmpty;
 
   /// Copies of the open nodes whose rows have scrolled away above the
   /// rows shown under them: the root on top, then the nodes inside it, so
@@ -936,8 +920,19 @@ class const TreeNode({
   /// Identifies the node across rebuilds, for the selection.
   required final String nodeKey,
   required super.level,
-  required final IconData icon,
+
+  /// Null for a root marked with [mark] instead.
+  final IconData? icon,
+
+  /// A root's colour, as a short bar before its label; the bar shows in
+  /// the muted text colour when null and [icon] is too.
+  final Color? mark,
   required final String label,
+
+  /// The label, and the detail, in the code font: names of tables and
+  /// columns, and where a data source is.
+  final bool codeLabel = false,
+  final bool codeDetail = false,
 
   /// What a double click or Enter does; without it they open or close the
   /// node.
@@ -951,26 +946,50 @@ class const TreeNode({
   /// Shown right after the label.
   final Widget? trailing,
 
+  /// At the row's end, such as a count or a state.
+  final Widget? end,
+
   /// The colour of the icon and the label, such as a changed item's.
   final Color? tint,
 
-  /// The colour of the icon alone, such as a data source's mark.
-  final Color? iconColor,
-
-  /// What the row is washed with while it is not selected, such as a data
-  /// source's mark.
-  final Color? wash,
   final VoidCallback? onToggle,
   final void Function(Offset globalPosition)? onSecondaryTap,
 }) extends TreeLine {
   @override
+  Widget build(BuildContext context) => _NodeRow(this);
+}
+
+class const _NodeRow(final TreeNode node) extends StatefulWidget {
+  @override
+  State<_NodeRow> createState() => _NodeRowState();
+}
+
+class _NodeRowState() extends State<_NodeRow> {
+  var _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final node = widget.node;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final expanded = this.expanded;
+    final shades = Shades.of(context);
+    final font = UiFont.of(context);
+    final code = AppFonts.of(context).code;
+    final expanded = node.expanded;
+    final level = node.level;
     final scope = _TreeScope.of(context);
     final selected =
-        scope.selected == nodeKey || scope.alsoSelected.contains(nodeKey);
+        scope.selected == node.nodeKey ||
+        scope.alsoSelected.contains(node.nodeKey);
+    final fill = selected
+        // Dimmer while another part of the window has the keyboard.
+        ? scope.focused
+              ? colors.chosenItem
+              : colors.onSurface.withValues(alpha: 0.08)
+        : _hovered
+        ? shades.hover
+        : null;
+    final icon = node.icon;
     // One node for a screen reader: the label, whether it is open, and
     // whether it is the selected row.
     return Semantics(
@@ -978,98 +997,116 @@ class const TreeNode({
       button: true,
       selected: selected,
       expanded: expanded,
-      // Opaque: the whole line takes a click, not only its icon and text.
-      child: Listener(
-        behavior: .opaque,
-        onPointerDown: (e) => scope.onPress(this, e),
-        child: GestureDetector(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        // Opaque: the whole line takes a click, not only its icon and text.
+        child: Listener(
           behavior: .opaque,
-          onSecondaryTapDown: onSecondaryTap == null
-              ? null
-              : (d) => onSecondaryTap!(d.globalPosition),
-          child: Container(
-            height: UiFont.of(context).scale(24),
-            // Dimmer while another part of the window has the keyboard.
-            decoration: switch ((selected, wash)) {
-              (true, _) => BoxDecoration(
-                borderRadius: BorderRadius.circular(Corners.item),
-                color: scope.focused
-                    ? colors.chosenItem
-                    : colors.onSurface.withValues(alpha: 0.08),
-              ),
-              (false, final wash?) => BoxDecoration(
-                borderRadius: BorderRadius.circular(Corners.item),
-                color: wash,
-              ),
-              (false, null) => null,
-            },
-            padding: EdgeInsets.only(left: level * 16.0),
-            child: Row(
-              children: [
-                if (expanded != null || level > 0)
-                  SizedBox(
-                    width: 20,
-                    child: expanded == null
-                        ? null
-                        : Listener(
-                            onPointerDown: (_) => scope.onArrowPress(),
-                            child: GestureDetector(
-                              onTap: () => scope.onToggle(this),
-                              child: Icon(
-                                expanded
-                                    ? Icons.expand_more
-                                    : Icons.chevron_right,
-                                size: 16,
+          onPointerDown: (e) => scope.onPress(node, e),
+          child: GestureDetector(
+            behavior: .opaque,
+            onSecondaryTapDown: node.onSecondaryTap == null
+                ? null
+                : (d) => node.onSecondaryTap!(d.globalPosition),
+            child: Container(
+              height: font.scale(24),
+              decoration: fill == null
+                  ? null
+                  : BoxDecoration(
+                      borderRadius: BorderRadius.circular(Corners.item),
+                      color: fill,
+                    ),
+              padding: EdgeInsets.only(left: level * 16.0, right: 6),
+              child: Row(
+                children: [
+                  if (expanded != null || level > 0)
+                    SizedBox(
+                      width: 20,
+                      child: expanded == null
+                          ? null
+                          : Listener(
+                              onPointerDown: (_) => scope.onArrowPress(),
+                              child: GestureDetector(
+                                onTap: () => scope.onToggle(node),
+                                child: Icon(
+                                  expanded
+                                      ? Icons.expand_more
+                                      : Icons.chevron_right,
+                                  size: 16,
+                                  color: shades.muted,
+                                ),
+                              ),
+                            ),
+                    ),
+                  if (icon != null)
+                    Icon(
+                      icon,
+                      size: 15,
+                      color: node.tint ?? colors.onSurfaceVariant,
+                    )
+                  else
+                    Container(
+                      width: 3,
+                      height: font.scale(16),
+                      decoration: BoxDecoration(
+                        color: node.mark ?? shades.muted,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: CustomMultiChildLayout(
+                      delegate: _RowTextLayout(),
+                      children: [
+                        LayoutId(
+                          id: _RowText.label,
+                          child: Text.rich(
+                            highlightMatches(
+                              node.label,
+                              scope.query.isEmpty
+                                  ? null
+                                  : fuzzyMatch(scope.query, node.label),
+                              colors,
+                            ),
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: node.tint,
+                              fontFamily: node.codeLabel ? code : null,
+                              fontSize: node.codeLabel ? font.text(12) : null,
+                              fontWeight: level == 0 ? FontWeight.w600 : null,
+                            ),
+                          ),
+                        ),
+                        if (node.trailing case final trailing?)
+                          LayoutId(id: _RowText.trailing, child: trailing),
+                        if (node.detail case final detail?
+                            when detail.isNotEmpty)
+                          LayoutId(
+                            id: _RowText.detail,
+                            child: Text(
+                              detail,
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: shades.muted,
+                                fontFamily: node.codeDetail ? code : null,
+                                fontSize: node.codeDetail
+                                    ? font.text(11)
+                                    : null,
                               ),
                             ),
                           ),
+                      ],
+                    ),
                   ),
-                Icon(
-                  icon,
-                  size: 15,
-                  color: tint ?? iconColor ?? colors.onSurfaceVariant,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: CustomMultiChildLayout(
-                    delegate: _RowTextLayout(),
-                    children: [
-                      LayoutId(
-                        id: _RowText.label,
-                        child: Text.rich(
-                          highlightMatches(
-                            label,
-                            scope.query.isEmpty
-                                ? null
-                                : fuzzyMatch(scope.query, label),
-                            colors,
-                          ),
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: tint,
-                            fontWeight: level == 0 ? FontWeight.w600 : null,
-                          ),
-                        ),
-                      ),
-                      if (trailing case final trailing?)
-                        LayoutId(id: _RowText.trailing, child: trailing),
-                      if (detail case final detail? when detail.isNotEmpty)
-                        LayoutId(
-                          id: _RowText.detail,
-                          child: Text(
-                            detail,
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.outline,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+                  if (node.end case final end?) ...[
+                    const SizedBox(width: 6),
+                    end,
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1130,21 +1167,11 @@ class _RowTextLayout() extends MultiChildLayoutDelegate {
   bool shouldRelayout(_RowTextLayout old) => false;
 }
 
-/// Space above each card, or above the first row without cards, and below
-/// the last, in logical pixels.
-const _cardGap = Panel.inset;
+/// Space above the first row and below the last, in logical pixels.
+const _listGap = Panel.inset;
 
-/// From a card's edges to its rows, in logical pixels.
-const _cardPadding = 3.0;
-
-/// Where the tree's rows sit in the list and how they nest. With [cards],
-/// a root and the rows inside it make one card, [_cardGap] apart from the
-/// next.
-class _TreeLayout(
-  List<TreeLine> rows,
-  final double rowHeight, {
-  required final bool cards,
-}) {
+/// Where the tree's rows sit in the list and how they nest.
+class _TreeLayout(List<TreeLine> rows, final double rowHeight) {
   this : levels = [for (final row in rows) row.level] {
     final open = <int>[];
     var y = 0.0;
@@ -1159,12 +1186,7 @@ class _TreeLayout(
       }
       open.add(i);
       tops.add(y);
-      extents.add(
-        contentTop(i) -
-            y +
-            rowHeight +
-            (cards && isCardLast(i) ? _cardPadding : 0),
-      );
+      extents.add(contentTop(i) - y + rowHeight);
       y += extents[i];
     }
   }
@@ -1177,18 +1199,15 @@ class _TreeLayout(
   /// The last row inside each row, or the row itself when nothing is.
   final List<int> lastDescendants = [];
 
-  /// Where each row's slot starts in the list, the gap above its card
-  /// included, and how high it is, in logical pixels.
+  /// Where each row's slot starts in the list, the gap above it included,
+  /// and how high it is, in logical pixels.
   final List<double> tops = [];
   final List<double> extents = [];
 
-  double gapAbove(int i) => (cards ? levels[i] == 0 : i == 0) ? _cardGap : 0;
+  double gapAbove(int i) => i == 0 ? _listGap : 0;
 
-  bool isCardLast(int i) => i == levels.length - 1 || levels[i + 1] == 0;
-
-  /// Where row [i] itself starts, below the gap and the card's padding.
-  double contentTop(int i) =>
-      tops[i] + gapAbove(i) + (cards && levels[i] == 0 ? _cardPadding : 0);
+  /// Where row [i] itself starts, below the gap.
+  double contentTop(int i) => tops[i] + gapAbove(i);
 
   /// The row whose slot holds [y], or -1 when there are no rows.
   int rowAt(double y) {
@@ -1231,93 +1250,4 @@ class _TreeLayout(
     }
     return stuck;
   }
-}
-
-/// A row's slice of its root's card: the top edge on the root's row, the
-/// bottom edge on the card's last row and the sides on every row.
-class const _CardSlice({
-  required final Widget child,
-
-  /// From the list's sides to the card, in logical pixels.
-  required final double margin,
-
-  /// Space above the card, in logical pixels.
-  final double gap = 0,
-  final bool first = false,
-  final bool last = false,
-
-  /// A line under the row: the lowest of the rows stuck over the list.
-  final bool divider = false,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(margin, gap, margin, 0),
-      child: CustomPaint(
-        painter: _CardPainter(
-          first: first,
-          last: last,
-          divider: divider,
-          fill: colors.surfaceContainer,
-          border: colors.outlineVariant,
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            _cardPadding,
-            first ? _cardPadding : 0,
-            _cardPadding,
-            last ? _cardPadding : 0,
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _CardPainter({
-  required final bool first,
-  required final bool last,
-  required final bool divider,
-  required final Color fill,
-  required final Color border,
-}) extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    // The whole card's outline, cut to this slice. Without anti-aliasing
-    // the slices of one card meet without a seam.
-    const radius = Corners.card;
-    final card = RRect.fromLTRBR(
-      0.5,
-      first ? 0.5 : -radius - 1,
-      size.width - 0.5,
-      last ? size.height - 0.5 : size.height + radius + 1,
-      const Radius.circular(radius),
-    );
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..color = border;
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size, doAntiAlias: false)
-      ..drawRRect(card, Paint()..color = fill)
-      ..drawRRect(card, line);
-    if (divider) {
-      canvas.drawLine(
-        Offset(0, size.height - 0.5),
-        Offset(size.width, size.height - 0.5),
-        line,
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_CardPainter old) =>
-      old.first != first ||
-      old.last != last ||
-      old.divider != divider ||
-      old.fill != fill ||
-      old.border != border;
 }

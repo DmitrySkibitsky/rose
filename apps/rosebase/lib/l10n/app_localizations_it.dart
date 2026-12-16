@@ -2478,4 +2478,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get explorerTitle => 'Origini dati';
+
+  @override
+  String get readOnlyTag => 'RO';
+
+  @override
+  String get sshTag => 'SSH';
+
+  @override
+  String get sshTagTooltip => 'Si connette tramite un tunnel SSH';
+
+  @override
+  String get sourceConnected => 'Connessa';
+
+  @override
+  String get sourceNotConnected => 'Non connessa';
+
+  @override
+  String sourcesActive(int count) {
+    return '$count attive';
+  }
 }
