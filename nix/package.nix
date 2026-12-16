@@ -32,6 +32,7 @@ flutter.buildFlutterApplication {
       ../apps/rosebase/lib
       ../apps/rosebase/linux
       ../apps/rosebase/assets/app_icon.png
+      ../apps/rosebase/assets/licenses
       ../apps/rosebase/PRIVACY.md
       ../apps/rosegit/pubspec.yaml
       ../packages/rose_log/pubspec.yaml
@@ -41,6 +42,7 @@ flutter.buildFlutterApplication {
       ../packages/rose_shell/linux
       ../packages/rose_ui/pubspec.yaml
       ../packages/rose_ui/lib
+      ../packages/rose_ui/fonts
     ];
   };
 
