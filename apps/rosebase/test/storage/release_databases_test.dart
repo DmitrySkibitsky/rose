@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:rose_shell/rose_shell.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/state/pane_sizes.dart';
@@ -18,7 +19,7 @@ final _folder = Directory('test/storage/release_databases');
 void main() {
   final releases = [
     for (final file in _folder.listSync().whereType<File>())
-      if (file.path.endsWith('.json')) file.path.replaceAll('.json', ''),
+      if (p.extension(file.path) == '.json') p.withoutExtension(file.path),
   ]..sort();
 
   test('there is a database of the current release', () {
@@ -27,14 +28,14 @@ void main() {
       multiLine: true,
     ).firstMatch(File('pubspec.yaml').readAsStringSync())![1]!;
     expect(
-      releases.map((r) => r.split('/').last),
+      releases.map(p.basename),
       contains(version),
       reason: 'tool/release.sh writes it',
     );
   });
 
   for (final release in releases) {
-    test('the database of ${release.split('/').last} opens without loss', () {
+    test('the database of ${p.basename(release)} opens without loss', () {
       final manifest = jsonDecode(
         File('$release.json').readAsStringSync(),
       ) as Map<String, Object?>;
