@@ -19,6 +19,7 @@ computer, and it connects only to the databases you set up.
   the error, if there was one; the last 1000 queries of each data source;
 - the session: the open tabs, the text of each console, the filters of table tabs and the
   open nodes of the database tree;
+- the names of the tables you pinned to the top of each data source in the tree;
 - your settings and keymap, the window's size and position and the sizes of its panes; after
   you import settings from a file, the settings and keymap you had before, until the next
   import or until you undo it.

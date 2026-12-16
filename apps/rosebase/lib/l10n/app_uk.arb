@@ -710,5 +710,7 @@
   "relationsTitle": "Зв’язки",
   "searchKeySelect": "вибрати",
   "searchKeyOpen": "відкрити",
-  "searchKeyNextCategory": "наступна категорія"
+  "searchKeyNextCategory": "наступна категорія",
+  "actionPinTable": "Закріпити вгорі",
+  "actionUnpinTable": "Відкріпити"
 }

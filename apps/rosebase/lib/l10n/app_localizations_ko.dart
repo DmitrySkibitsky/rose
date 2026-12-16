@@ -2508,4 +2508,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => '다음 범주';
+
+  @override
+  String get actionPinTable => '맨 위에 고정';
+
+  @override
+  String get actionUnpinTable => '고정 해제';
 }

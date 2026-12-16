@@ -2663,4 +2663,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'следующая категория';
+
+  @override
+  String get actionPinTable => 'Закрепить наверху';
+
+  @override
+  String get actionUnpinTable => 'Открепить';
 }

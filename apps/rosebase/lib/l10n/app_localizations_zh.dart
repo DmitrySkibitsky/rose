@@ -2480,4 +2480,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => '下一类别';
+
+  @override
+  String get actionPinTable => '固定到顶部';
+
+  @override
+  String get actionUnpinTable => '取消固定';
 }

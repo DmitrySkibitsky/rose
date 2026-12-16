@@ -121,7 +121,12 @@ bar instead of an icon, a row may end with a count or a state, and names of tabl
 where a data source is are in the code font. The database tree's title counts the data sources
 and those connected; each data source shows where it is, RO for a read-only one, SSH for one
 behind a tunnel, and a dot in the accent colour while a connection of it (the tree's or a tab's)
-is open. A structure tab's tree lies in the card it shares with the item's properties. A tree
+is open. A table pinned from its menu (`pinnedTablesProvider`, saved by data source) shows starred
+over the folders of its schema, and stays in its folder too. A folder of 30 tables or more groups
+those whose names start alike: each under the longest start, up to an underscore, that at least
+three share and not all do, a table's own name being one (`members` goes with the `members_…`
+tables, `tablePrefixes`), in a node of its own where its first table was.
+A structure tab's tree lies in the card it shares with the item's properties. A tree
 whose owner passes `onMoveRoot` lets its roots be dragged among each other: a line shows where the root goes, the list scrolls near its
 edges, and a drag starts only past a few pixels, so a shaky click still selects. One whose
 owner passes `onToggleSelected` selects several rows: Ctrl+click adds a row or takes it out, a

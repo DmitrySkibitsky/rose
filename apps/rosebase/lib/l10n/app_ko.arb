@@ -710,5 +710,7 @@
   "relationsTitle": "관계",
   "searchKeySelect": "선택",
   "searchKeyOpen": "열기",
-  "searchKeyNextCategory": "다음 범주"
+  "searchKeyNextCategory": "다음 범주",
+  "actionPinTable": "맨 위에 고정",
+  "actionUnpinTable": "고정 해제"
 }

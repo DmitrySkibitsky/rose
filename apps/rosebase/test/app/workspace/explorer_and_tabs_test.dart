@@ -62,6 +62,43 @@ void main() {
       expect(inTree('1 active'), findsOneWidget);
     });
 
+    testDesktop('a table pinned from its menu shows over the folders, '
+        'starred, and is kept', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(treeExpanders().first);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.star), findsNothing);
+      Future<void> menu(String table, String item) async {
+        await tester.tapAt(
+          tester.getCenter(inTree(table).first),
+          buttons: kSecondaryMouseButton,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(item));
+        await tester.pumpAndSettle();
+      }
+
+      // Into the tables' folder, from the keyboard: in tests every click
+      // has the same time stamp, so a second one would be a double click.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      await menu('people', 'Pin to the top');
+      final star = find.descendant(
+        of: find.byType(ExplorerPanel),
+        matching: find.byIcon(Icons.star),
+      );
+      expect(star, findsOneWidget);
+      expect(
+        tester.getCenter(star).dy,
+        lessThan(tester.getCenter(inTree('tables')).dy),
+      );
+      expect(db.setting('pinned_tables'), contains('people'));
+
+      await menu('people', 'Unpin');
+      expect(star, findsNothing);
+    });
+
     testDesktop('a read-only data source is tagged', (tester) async {
       final container = await pumpApp(tester);
       expect(inTree('RO'), findsNothing);

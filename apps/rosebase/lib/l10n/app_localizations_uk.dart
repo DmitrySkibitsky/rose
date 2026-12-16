@@ -2660,4 +2660,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'наступна категорія';
+
+  @override
+  String get actionPinTable => 'Закріпити вгорі';
+
+  @override
+  String get actionUnpinTable => 'Відкріпити';
 }

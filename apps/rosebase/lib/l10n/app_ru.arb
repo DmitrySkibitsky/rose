@@ -710,5 +710,7 @@
   "relationsTitle": "Связи",
   "searchKeySelect": "выбрать",
   "searchKeyOpen": "открыть",
-  "searchKeyNextCategory": "следующая категория"
+  "searchKeyNextCategory": "следующая категория",
+  "actionPinTable": "Закрепить наверху",
+  "actionUnpinTable": "Открепить"
 }

@@ -710,5 +710,7 @@
   "relationsTitle": "リレーション",
   "searchKeySelect": "選択",
   "searchKeyOpen": "開く",
-  "searchKeyNextCategory": "次のカテゴリー"
+  "searchKeyNextCategory": "次のカテゴリー",
+  "actionPinTable": "上部に固定",
+  "actionUnpinTable": "固定を解除"
 }

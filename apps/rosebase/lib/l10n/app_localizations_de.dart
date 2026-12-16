@@ -2649,4 +2649,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'nächste Kategorie';
+
+  @override
+  String get actionPinTable => 'Oben anheften';
+
+  @override
+  String get actionUnpinTable => 'Lösen';
 }

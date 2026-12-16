@@ -2513,4 +2513,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => '次のカテゴリー';
+
+  @override
+  String get actionPinTable => '上部に固定';
+
+  @override
+  String get actionUnpinTable => '固定を解除';
 }
