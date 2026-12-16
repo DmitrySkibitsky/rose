@@ -2244,7 +2244,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns':
           'This table has calculated columns, which are not written here.',
-      'complexColumns': 'This table has attachment, multi-valued or history columns, which are not written here.',
+      'columnType':
+          'This table has a column of a type that is not written here.',
       'oldFormat': 'Access 97 files are not changed here.',
       'encrypted': 'Encrypted Access files are not changed here.',
       'openInAccess':

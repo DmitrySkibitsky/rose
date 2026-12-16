@@ -2146,7 +2146,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns': '此表有计算列，此处不写入。',
-      'complexColumns': '此表有附件、多值或历史记录列，此处不写入。',
+      'columnType': '此表有一列的类型此处不写入。',
       'oldFormat': '此处不更改 Access 97 文件。',
       'encrypted': '此处不更改加密的 Access 文件。',
       'openInAccess': 'Access 已打开此文件；请在那里关闭它后再在此处更改。',

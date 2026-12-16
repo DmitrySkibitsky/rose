@@ -2176,7 +2176,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns': 'このテーブルには集計列があり、ここでは書き込みません。',
-      'complexColumns': 'このテーブルには添付ファイル、複数値、または履歴の列があり、ここでは書き込みません。',
+      'columnType': 'このテーブルには、ここでは書き込まない型の列があります。',
       'oldFormat': 'Access 97 のファイルはここでは変更しません。',
       'encrypted': '暗号化された Access ファイルはここでは変更しません。',
       'openInAccess': 'このファイルは Access で開かれています。ここで変更するには、Access で閉じてください。',

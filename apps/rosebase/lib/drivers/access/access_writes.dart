@@ -8,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../database_connection.dart';
 import '../schema.dart';
+import 'jet_complex.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
 import 'jet_relationships.dart';
@@ -196,7 +197,8 @@ class AccessWrites(
           })
         >[];
     final removed = <(String, int)>[];
-    final autoNumbers = <(String, String, int, Object)>[];
+    // Values the file gave that the copy takes: AutoNumbers, histories.
+    final filled = <(String, String, int, Object?)>[];
     try {
       for (final MapEntry(key: name, value: ids) in byTable.entries) {
         final source = sources[name]!;
@@ -209,6 +211,7 @@ class AccessWrites(
         }
         final places = _places[name.toLowerCase()] ??= {};
         final writer = JetTableWriter(jet.file, table);
+        final complex = _Complex(jet, table, name);
         final quoted = '"${name.replaceAll('"', '""')}"';
         for (final id in ids) {
           final current = db.select(
@@ -223,7 +226,9 @@ class AccessWrites(
               if (c.required && !c.autoNumber && values[i] == null) {
                 throw SqlException('Column ${c.name} of $name needs a value');
               }
-              if (!c.autoNumber) continue;
+              // A complex column's number is an AutoNumber of its own
+              // (_Complex).
+              if (!c.autoNumber || c.type == .complex) continue;
               if (values[i] case final int given) {
                 writer.noteAutoNumber(given);
               } else if (values[i] == null) {
@@ -231,9 +236,10 @@ class AccessWrites(
                     ? JetTableWriter.newGuid()
                     : writer.nextAutoNumber();
                 values[i] = number;
-                autoNumbers.add((quoted, c.name, id, number));
+                filled.add((quoted, c.name, id, number));
               }
             }
+            complex.inserting(writer, values, quoted, id);
             placedNow.add((name, id, writer.insert(values)));
             events.add((jet: jet, table: table, before: null, after: values));
           } else if (current.isEmpty) {
@@ -244,6 +250,7 @@ class AccessWrites(
               before: old?.values,
               after: null,
             ));
+            if (old != null) complex.deleting(old.values);
             writer.delete(place);
             removed.add((name, id));
           } else {
@@ -257,6 +264,7 @@ class AccessWrites(
                 throw SqlException('Column ${c.name} of $name needs a value');
               }
             }
+            complex.updating(writer, old.values, values, quoted, id);
             writer.update(place, old, values);
             events.add((
               jet: jet,
@@ -267,6 +275,8 @@ class AccessWrites(
           }
         }
         writer.finish();
+        complex.changes.write();
+        filled.addAll(complex.histories());
       }
       for (final jet in files.values) {
         checkRelationships(jet, [
@@ -301,11 +311,11 @@ class AccessWrites(
     for (final (name, id) in removed) {
       _places[name.toLowerCase()]?.remove(id);
     }
-    for (final (quoted, column, id, number) in autoNumbers) {
+    for (final (quoted, column, id, value) in filled) {
       db.execute(
         'UPDATE main.$quoted SET "${column.replaceAll('"', '""')}" = ? '
         'WHERE rowid = ?',
-        [number, id],
+        [value, id],
       );
     }
     db.execute('DELETE FROM $_changes');
@@ -475,4 +485,122 @@ String? _key(List<Object?> values, List<int> at) {
     });
   }
   return parts.join('\u0000');
+}
+
+/// A table's complex columns in one write: their cells show values the
+/// writer does not change, the file keeps a number in their place
+/// (docs/architecture/008-access.md#complex-columns).
+class _Complex(final JetDatabase jet, final JetTable table, final String name) {
+  late final changes = JetComplexChanges(jet);
+  late final _columns = jetComplexColumns(jet, table);
+  final _texts = <JetComplexColumn, Map<int, String>>{};
+
+  /// Histories that got a version: the copy's cell shows it once written.
+  final _grown = <(String, int, JetComplexColumn, int)>[];
+
+  Iterable<(int, JetComplexColumn)> get _indexed sync* {
+    for (final (i, c) in table.columns.indexed) {
+      if (c.type != .complex) continue;
+      final complex = _columns[c];
+      if (complex == null) {
+        throw SqlException(
+          'Table $name cannot be changed here: the values of its column '
+          '${c.name} are not found',
+        );
+      }
+      yield (i, complex);
+    }
+  }
+
+  /// A new row: its cells of complex columns must be empty, and the row
+  /// gets a number for its values; an append-only Memo's text begins its
+  /// history.
+  void inserting(
+    JetTableWriter writer,
+    List<Object?> values,
+    String quoted,
+    int rowid,
+  ) {
+    int? number;
+    for (final (i, complex) in _indexed) {
+      if (values[i] case final v? when '$v'.isNotEmpty) _refuse(complex);
+      values[i] = number ??= writer.nextComplexNumber();
+      _addVersion(complex, number, null, values, quoted, rowid);
+    }
+  }
+
+  /// A changed row keeps its complex values; an append-only Memo whose
+  /// text changed adds it to its history.
+  void updating(
+    JetTableWriter writer,
+    List<Object?> old,
+    List<Object?> values,
+    String quoted,
+    int rowid,
+  ) {
+    for (final (i, complex) in _indexed) {
+      final number = old[i] as int?;
+      final shown = number == null ? null : _textsOf(complex)[number];
+      if ((values[i] ?? '') != (shown ?? '')) _refuse(complex);
+      values[i] = number;
+      if (number != null) {
+        _addVersion(complex, number, old, values, quoted, rowid);
+      }
+    }
+  }
+
+  void deleting(List<Object?> old) {
+    for (final (i, complex) in _indexed) {
+      if (old[i] case final int number) changes.removeAll(complex, number);
+    }
+  }
+
+  /// The copy's new text of each history that grew, as (table, column,
+  /// rowid, text).
+  Iterable<(String, String, int, Object?)> histories() sync* {
+    for (final (quoted, rowid, complex, number) in _grown) {
+      yield (quoted, complex.column.name, rowid, complex.texts(jet)[number]);
+    }
+  }
+
+  void _addVersion(
+    JetComplexColumn complex,
+    int number,
+    List<Object?>? old,
+    List<Object?> values,
+    String quoted,
+    int rowid,
+  ) {
+    final memo = complex.historyOf?.toLowerCase();
+    if (memo == null) return;
+    final at = table.columns.indexWhere((c) => c.name.toLowerCase() == memo);
+    if (at < 0) return;
+    final text = values[at];
+    if (text == null || (old != null && old[at] == text)) return;
+    changes.addVersion(complex, number, '$text', _now());
+    _grown.add((quoted, rowid, complex, number));
+  }
+
+  Map<int, String> _textsOf(JetComplexColumn complex) =>
+      _texts[complex] ??= complex.texts(jet);
+
+  Never _refuse(JetComplexColumn complex) =>
+      throw SqlException(switch (complex.kind) {
+        .multiValue =>
+          'The values of multi-valued column ${complex.column.name} of $name '
+              'are not changed here',
+        .attachment =>
+          'The attachments of column ${complex.column.name} of $name are not '
+              'changed here',
+        .versionHistory =>
+          'The history of ${complex.historyOf ?? complex.column.name} of $name '
+              'is kept by the file',
+      });
+
+  static String _now() {
+    final t = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${t.year}-${two(t.month)}-${two(t.day)} '
+        '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
+  }
 }

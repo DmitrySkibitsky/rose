@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/access/access_connection.dart';
+import 'package:rosebase/drivers/access/jet_database.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/query_all.dart';
 import 'package:rosebase/drivers/schema.dart';
@@ -349,15 +350,157 @@ void main() {
     });
 
     test('a table with a feature the writer lacks says which', () async {
-      path = File('$_data/complexDataV2010.accdb')
-          .copySync('${dir.path}/complex.accdb')
+      path = File('$_data/calcFieldV2010.accdb')
+          .copySync('${dir.path}/calc.accdb')
           .path;
       final writer = await AccessConnection.open(path, readOnly: false);
       expect(
         (await writer.describeTable('Table1')).writeBlock,
-        TableWriteBlock.complexColumns,
+        TableWriteBlock.calculatedColumns,
       );
       await writer.close();
+    });
+  });
+
+  group('complex columns', () {
+    late Directory dir;
+    late String path;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('rosebase_access_');
+      path = File('$_data/complexDataV2010.accdb')
+          .copySync('${dir.path}/db.accdb')
+          .path;
+    });
+
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    Future<List<List<String>>> rowsOf(
+      DatabaseConnection connection,
+      String sql,
+    ) async {
+      final rows = await queryAll(connection, sql);
+      return [
+        for (var r = 0; r < rows.rowCount; r++)
+          [for (var c = 0; c < rows.columns.length; c++) rows.format(r, c)],
+      ];
+    }
+
+    /// The hidden table holding the values of [column], as (number, value).
+    List<(Object?, Object?)> valuesIn(String table, int value) {
+      final db = JetDatabase.open(path);
+      try {
+        final t = db.table(table)!;
+        return [for (final r in t.rows(db.file)) (r[0], r[value])];
+      } finally {
+        db.close();
+      }
+    }
+
+    const multiValue = 'f_FCC66D28D650455480D923D1BD446BA6_multi-value-data';
+    const history =
+        'f_0BFE159C44334BFB968A820EA89C2D7E_VersionHistory_'
+        'F5F8918F-0A3F-';
+
+    test('a cell shows the values, attachments or versions', () async {
+      final reader = await AccessConnection.open(path, readOnly: true);
+      addTearDown(reader.close);
+      expect(
+        await rowsOf(
+          reader,
+          'SELECT id, [multi-value-data], [attach-data] FROM Table1 '
+          'ORDER BY id',
+        ),
+        [
+          ['row1', '', ''],
+          ['row2', 'value1, value4', 'test_data.txt, test_data2.txt'],
+          ['row3', 'value1, value2, value3, value4', ''],
+          ['row4', '', 'test_data2.txt'],
+        ],
+      );
+      final versions = await rowsOf(
+        reader,
+        "SELECT [VersionHistory_F5F8918F-0A3F-4DA9-AE71-184EE5012880] "
+        "FROM Table1 WHERE id = 'row3'",
+      );
+      expect(versions.single.single.split('\n'), [
+        endsWith(' row3-memo'),
+        endsWith(' row3-memo-revised'),
+        endsWith(' row3-memo-again'),
+      ]);
+    });
+
+    test('a row is changed, added and deleted with its values', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(
+        writer,
+        "UPDATE Table1 SET [memo-data] = 'plain', "
+        "[append-memo-data] = 'row2-next' WHERE id = 'row2'",
+      );
+      await queryAll(
+        writer,
+        "INSERT INTO Table1 (id, [append-memo-data]) VALUES ('row5', 'first')",
+      );
+      await queryAll(writer, "DELETE FROM Table1 WHERE id = 'row3'");
+      final shown = await rowsOf(
+        writer,
+        "SELECT [VersionHistory_F5F8918F-0A3F-4DA9-AE71-184EE5012880] "
+        "FROM Table1 WHERE id = 'row2'",
+      );
+      expect(shown.single.single.split('\n'), [
+        endsWith(' row2-memo'),
+        endsWith(' row2-next'),
+      ]);
+      await writer.close();
+
+      final reader = await AccessConnection.open(path, readOnly: true);
+      addTearDown(reader.close);
+      expect(
+        await rowsOf(
+          reader,
+          'SELECT id, [memo-data], [append-memo-data], [multi-value-data] '
+          'FROM Table1 ORDER BY id',
+        ),
+        [
+          ['row1', '', '', ''],
+          ['row2', 'plain', 'row2-next', 'value1, value4'],
+          ['row4', 'row4-memo', 'row4-memo', ''],
+          ['row5', '', 'first', ''],
+        ],
+      );
+      expect(valuesIn(multiValue, 2), [(2, 'value1'), (2, 'value4')]);
+      expect(
+        [for (final (n, v) in valuesIn(history, 1)) '$n $v'],
+        // The file's counter of complex numbers was at 8.
+        ['2 row2-memo', '4 row4-memo', '2 row2-next', '9 first'],
+      );
+    });
+
+    test('a change to the values themselves is refused', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      addTearDown(writer.close);
+      await expectLater(
+        queryAll(
+          writer,
+          "UPDATE Table1 SET [multi-value-data] = 'value9' WHERE id = 'row2'",
+        ),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains('multi-valued'),
+          ),
+        ),
+      );
+      expect(
+        await rowsOf(
+          writer,
+          "SELECT [multi-value-data] FROM Table1 WHERE id = 'row2'",
+        ),
+        [
+          ['value1, value4'],
+        ],
+      );
     });
   });
 

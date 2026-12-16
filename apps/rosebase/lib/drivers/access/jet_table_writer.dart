@@ -23,7 +23,7 @@ typedef JetRowId = ({int page, int row});
 TableWriteBlock? jetTableWriteSupport(JetTable table) {
   for (final c in table.columns) {
     if (c.calculated) return .calculatedColumns;
-    if (c.type == .complex || c.type == .bigBinary) return .complexColumns;
+    if (c.type == .bigBinary) return .columnType;
   }
   return null;
 }
@@ -33,6 +33,14 @@ TableWriteBlock? jetTableWriteSupport(JetTable table) {
 class JetTableWriter(final JetFile file, final JetTable table) {
   late final _rows = JetRowWriter(file, table);
   late var _lastAutoNumber = table.lastAutoNumber;
+
+  /// Where an ACCDB keeps the last number given to a row's complex values;
+  /// older files have no complex columns.
+  static const _lastComplexAt = 28;
+  late var _lastComplexNumber = file.version.isAce
+      ? ByteData.sublistView(file.page(table.definitionPage))
+            .getUint32(_lastComplexAt, .little)
+      : 0;
   var _rowCountChange = 0;
   int? _dataPage;
 
@@ -45,6 +53,10 @@ class JetTableWriter(final JetFile file, final JetTable table) {
 
   /// The next AutoNumber of a new row, as Access counts them.
   int nextAutoNumber() => ++_lastAutoNumber;
+
+  /// The number of a new row's complex values, one for all its complex
+  /// columns (jet_complex.dart).
+  int nextComplexNumber() => ++_lastComplexNumber;
 
   /// A new random GUID for a GUID AutoNumber, as Access shows it.
   static String newGuid() {
@@ -137,6 +149,9 @@ class JetTableWriter(final JetFile file, final JetTable table) {
     final data = ByteData.sublistView(definition);
     data.setUint32(16, table.rowCount + _rowCountChange, .little);
     data.setUint32(20, _lastAutoNumber, .little);
+    if (file.version.isAce) {
+      data.setUint32(_lastComplexAt, _lastComplexNumber, .little);
+    }
     for (final (i, index) in table.physicalIndexes.indexed) {
       if (_removed[i].isEmpty && _added[i].isEmpty) continue;
       final kept = [

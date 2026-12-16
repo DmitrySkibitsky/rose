@@ -2244,7 +2244,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns':
           'Bu tabloda burada yazılmayan hesaplanan sütunlar var.',
-      'complexColumns': 'Bu tabloda burada yazılmayan ek, çok değerli veya geçmiş sütunları var.',
+      'columnType': 'Bu tabloda burada yazılmayan türde bir sütun var.',
       'oldFormat': 'Access 97 dosyaları burada değiştirilmez.',
       'encrypted': 'Şifreli Access dosyaları burada değiştirilmez.',
       'openInAccess':
