@@ -2388,5 +2388,22 @@
         "type": "String"
       }
     }
+  },
+  "cellMenuAttachFile": "Attach a file…",
+  "@cellMenuAttachFile": {
+    "description": "Cell menu item of an Access attachment column: pick a file to attach to the row."
+  },
+  "cellMenuSaveAttachments": "Save attachments…",
+  "attachmentsSaved": "{count, plural, =1{1 file saved to {folder}} other{{count} files saved to {folder}}}",
+  "@attachmentsSaved": {
+    "description": "Notice after the attachments of a cell were saved; folder is where.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
   }
 }

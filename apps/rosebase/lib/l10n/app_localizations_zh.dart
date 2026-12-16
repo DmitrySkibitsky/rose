@@ -2321,4 +2321,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get passwordOpen => '打开';
+
+  @override
+  String get cellMenuAttachFile => '附加文件…';
+
+  @override
+  String get cellMenuSaveAttachments => '保存附件…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个文件保存到 $folder',
+    );
+    return '$_temp0';
+  }
 }

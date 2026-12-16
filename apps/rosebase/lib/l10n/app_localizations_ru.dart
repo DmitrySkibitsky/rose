@@ -2454,4 +2454,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get passwordOpen => 'Открыть';
+
+  @override
+  String get cellMenuAttachFile => 'Приложить файл…';
+
+  @override
+  String get cellMenuSaveAttachments => 'Сохранить вложения…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count файлов сохранено в $folder',
+      few: '$count файла сохранены в $folder',
+      one: '$count файл сохранён в $folder',
+    );
+    return '$_temp0';
+  }
 }

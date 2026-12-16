@@ -32,6 +32,15 @@ final class const JetComplexColumn({
   required final int id,
   required final List<int> valueColumns,
 }) {
+  /// In [values], the column a value is told by: a multiple value itself,
+  /// an attachment's file name.
+  int get label => kind == .attachment
+      ? valueColumns.firstWhere(
+          (i) => values.columns[i].name.toLowerCase() == 'filename',
+          orElse: () => valueColumns.first,
+        )
+      : valueColumns.first;
+
   /// The Memo column whose versions a history keeps: the hidden table's
   /// text column carries its name.
   String? get historyOf => kind == .versionHistory
@@ -158,6 +167,30 @@ Map<JetColumn, JetComplexColumn> jetComplexColumns(
 final class JetComplexChanges(final JetDatabase db) {
   final _removed = <JetComplexColumn, Set<int>>{};
   final _versions = <JetComplexColumn, List<(int, String, String)>>{};
+  final _taken = <JetComplexColumn, List<(int, String)>>{};
+  final _given = <JetComplexColumn, List<(int, String)>>{};
+  final _files = <JetComplexColumn, List<(int, String, Uint8List)>>{};
+
+  /// Attaches the file [bytes] as [name] to the attachments numbered
+  /// [number] of [column].
+  void attach(
+    JetComplexColumn column,
+    int number,
+    String name,
+    Uint8List bytes,
+  ) => (_files[column] ??= []).add((number, name, bytes));
+
+  /// Takes [removed] out of the multiple values numbered [number] of
+  /// [column], and puts [added] in.
+  void changeValues(
+    JetComplexColumn column,
+    int number, {
+    required Iterable<String> removed,
+    required Iterable<String> added,
+  }) {
+    (_taken[column] ??= []).addAll([for (final v in removed) (number, v)]);
+    (_given[column] ??= []).addAll([for (final v in added) (number, v)]);
+  }
 
   /// Removes the values numbered [number] of [column].
   void removeAll(JetComplexColumn column, int number) =>
@@ -173,15 +206,52 @@ final class JetComplexChanges(final JetDatabase db) {
   ) => (_versions[column] ??= []).add((number, text, at));
 
   void write() {
-    for (final column in {..._removed.keys, ..._versions.keys}) {
+    for (final column in {
+      ..._removed.keys,
+      ..._versions.keys,
+      ..._taken.keys,
+      ..._given.keys,
+      ..._files.keys,
+    }) {
       final table = column.values;
       final writer = JetTableWriter(db.file, table);
-      if (_removed[column] case final numbers?) {
-        for (final row in table.storedRows(db.file)) {
-          if (numbers.contains(row.values[column.foreignKey])) {
-            writer.delete((page: row.page, row: row.row));
+      final numbers = _removed[column] ?? const {};
+      final taken = [...?_taken[column]];
+      final value = column.label;
+      for (final row in table.storedRows(db.file)) {
+        final number = row.values[column.foreignKey];
+        final text = '${row.values[value] ?? ''}';
+        final i = taken.indexWhere((t) => t.$1 == number && t.$2 == text);
+        if (numbers.contains(number) || i >= 0) {
+          if (i >= 0) taken.removeAt(i);
+          writer.delete((page: row.page, row: row.row));
+        }
+      }
+      for (final (number, text) in _given[column] ?? const <(int, String)>[]) {
+        final values = List<Object?>.filled(table.columns.length, null);
+        values[column.foreignKey] = number;
+        values[column.id] = writer.nextAutoNumber();
+        values[value] = text;
+        writer.insert(values);
+      }
+      for (final (number, name, bytes)
+          in _files[column] ?? const <(int, String, Uint8List)>[]) {
+        final values = List<Object?>.filled(table.columns.length, null);
+        values[column.foreignKey] = number;
+        values[column.id] = writer.nextAutoNumber();
+        final dot = name.lastIndexOf('.');
+        final extension = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+        for (final i in column.valueColumns) {
+          switch (table.columns[i].name.toLowerCase()) {
+            case 'filename':
+              values[i] = name;
+            case 'filetype':
+              values[i] = extension;
+            case 'filedata':
+              values[i] = jetAttachmentData(extension, bytes);
           }
         }
+        writer.insert(values);
       }
       final memo = column.historyOf?.toLowerCase();
       for (final (number, text, at) in _versions[column] ?? const []) {
@@ -229,6 +299,40 @@ Uint8List jetAttachmentFile(Uint8List data) {
     throw const JetFormatException('An attachment is damaged');
   }
   return Uint8List.sublistView(content, headerLength, length);
+}
+
+/// Formats Access keeps as they are: compressing them gains nothing
+/// (Jackcess' AttachmentColumnInfoImpl).
+const _storedRaw = {
+  'jpg', 'jpeg', 'gif', 'png', 'zip', 'cab', 'docx', 'xlsx', 'xlsb', 'pptx', //
+};
+
+/// What an attachment's file and its header are before they are deflated
+/// or stored: the header's length, 1, the length of the extension with
+/// its NUL, the extension in UTF-16, then the file.
+Uint8List jetAttachmentContent(String extension, Uint8List file) {
+  final type = '$extension\u0000';
+  final header = ByteData(12 + type.length * 2)
+    ..setUint32(0, 12 + type.length * 2, .little)
+    ..setUint32(4, 1, .little)
+    ..setUint32(8, type.length, .little);
+  for (final (i, u) in type.codeUnits.indexed) {
+    header.setUint16(12 + i * 2, u, .little);
+  }
+  return Uint8List.fromList([...header.buffer.asUint8List(), ...file]);
+}
+
+/// An attachment's `FileData` for [file] of [extension], as
+/// [jetAttachmentFile] reads it: deflated unless it is a format stored as
+/// it is.
+Uint8List jetAttachmentData(String extension, Uint8List file) {
+  final content = jetAttachmentContent(extension, file);
+  final raw = _storedRaw.contains(extension);
+  final body = raw ? content : ZLibCodec(level: 3).encode(content);
+  final header = ByteData(8)
+    ..setUint32(0, raw ? 0 : 1, .little)
+    ..setUint32(4, content.length, .little);
+  return Uint8List.fromList([...header.buffer.asUint8List(), ...body]);
 }
 
 /// The pictures a file's forms share (`MSysResources` rows of type `img`),

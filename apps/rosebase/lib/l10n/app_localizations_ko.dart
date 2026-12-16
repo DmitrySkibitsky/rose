@@ -2347,4 +2347,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get passwordOpen => '열기';
+
+  @override
+  String get cellMenuAttachFile => '파일 첨부…';
+
+  @override
+  String get cellMenuSaveAttachments => '첨부 파일 저장…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개를 $folder에 저장했습니다',
+    );
+    return '$_temp0';
+  }
 }

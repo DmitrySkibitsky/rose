@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/table_data.dart';
@@ -182,6 +185,52 @@ class TableEditorNotifier(final TableEditorKey key)
         .firstOrNull
         ?.declaredType;
     return declared == null ? null : TemporalKind.ofDeclaredType(declared);
+  }
+
+  /// The files attached in [column] to row [row], one read before any
+  /// change ([ColumnInfo.attachments]): its key finds it, and the Access
+  /// driver's `acc_attachments` gives them.
+  Future<List<({String name, Uint8List data})>> attachments(
+    int row,
+    int column,
+  ) async {
+    final table = state.table;
+    final rowKey = state.key;
+    final dialect = ref.read(queryTabProvider(key.tabId)).dialect;
+    if (table == null ||
+        rowKey == null ||
+        dialect == null ||
+        row >= table.base.rowCount) {
+      return const [];
+    }
+    final condition = rowCondition(
+      dialect: dialect,
+      original: table.base,
+      keyColumns: rowKey.columns,
+      row: row,
+    );
+    final rows = await _query.read(
+      'SELECT acc_attachments(${dialect.quoteLiteral(key.table)}, rowid, '
+      '${dialect.quoteLiteral(table.columns[column].name)}) '
+      'FROM ${dialect.qualifiedName(key.table, schema: key.schema)} '
+      'WHERE $condition',
+    );
+    if (rows.rowCount != 1) return const [];
+    return [
+      for (final file in jsonDecode(rows.format(0, 0)) as List<Object?>)
+        if (file case {'name': final String name, 'data': final String data})
+          (name: name, data: base64.decode(data)),
+    ];
+  }
+
+  /// Whether [column] holds attached files ([ColumnInfo.attachments]).
+  bool attachesFiles(int column) {
+    final name = state.table?.columns[column].name;
+    return _details.value?.columns
+            .where((c) => c.name == name)
+            .firstOrNull
+            ?.attachments ??
+        false;
   }
 
   void setValue(int row, int column, String? value) {

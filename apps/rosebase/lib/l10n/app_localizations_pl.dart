@@ -2445,4 +2445,23 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get passwordOpen => 'Otwórz';
+
+  @override
+  String get cellMenuAttachFile => 'Dołącz plik…';
+
+  @override
+  String get cellMenuSaveAttachments => 'Zapisz załączniki…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pliku zapisano w $folder',
+      many: '$count plików zapisano w $folder',
+      few: '$count pliki zapisano w $folder',
+      one: '1 plik zapisano w $folder',
+    );
+    return '$_temp0';
+  }
 }

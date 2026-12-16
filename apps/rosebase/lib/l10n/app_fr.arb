@@ -664,5 +664,8 @@
   "passwordTitle": "Mot de passe de {name}",
   "passwordWrong": "Ce mot de passe n'ouvre pas le fichier.",
   "passwordRemember": "Mémoriser dans le trousseau du bureau",
-  "passwordOpen": "Ouvrir"
+  "passwordOpen": "Ouvrir",
+  "cellMenuAttachFile": "Joindre un fichier…",
+  "cellMenuSaveAttachments": "Enregistrer les pièces jointes…",
+  "attachmentsSaved": "{count, plural, =1{1 fichier enregistré dans {folder}} other{{count} fichiers enregistrés dans {folder}}}"
 }

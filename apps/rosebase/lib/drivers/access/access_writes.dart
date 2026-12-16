@@ -385,6 +385,11 @@ class AccessWrites(
     written();
   }
 
+  /// Where the copy's row [rowid] of [table] is in the file; null for a
+  /// row not written yet.
+  JetRowId? placeOf(String table, int rowid) =>
+      _places[table.toLowerCase()]?[rowid];
+
   /// Forgets every table's rows: the copy reads them all again.
   void forgetAll() => _places.clear();
 
@@ -560,8 +565,11 @@ class _Complex(final JetDatabase jet, final JetTable table, final String name) {
   ) {
     int? number;
     for (final (i, complex) in _indexed) {
-      if (values[i] case final v? when '$v'.isNotEmpty) _refuse(complex);
+      final text = values[i];
       values[i] = number ??= writer.nextComplexNumber();
+      if (text case final v? when '$v'.isNotEmpty) {
+        _changeValues(complex, number, null, '$v', quoted, rowid);
+      }
       _addVersion(complex, number, null, values, quoted, rowid);
     }
   }
@@ -576,9 +584,13 @@ class _Complex(final JetDatabase jet, final JetTable table, final String name) {
     int rowid,
   ) {
     for (final (i, complex) in _indexed) {
-      final number = old[i] as int?;
+      var number = old[i] as int?;
       final shown = number == null ? null : _textsOf(complex)[number];
-      if ((values[i] ?? '') != (shown ?? '')) _refuse(complex);
+      final text = '${values[i] ?? ''}';
+      if (text != (shown ?? '')) {
+        number ??= writer.nextComplexNumber();
+        _changeValues(complex, number, shown, text, quoted, rowid);
+      }
       values[i] = number;
       if (number != null) {
         _addVersion(complex, number, old, values, quoted, rowid);
@@ -592,12 +604,66 @@ class _Complex(final JetDatabase jet, final JetTable table, final String name) {
     }
   }
 
-  /// The copy's new text of each history that grew, as (table, column,
-  /// rowid, text).
+  /// The copy's new text of each history that grew and each set of
+  /// multiple values that changed, as (table, column, rowid, text).
   Iterable<(String, String, int, Object?)> histories() sync* {
     for (final (quoted, rowid, complex, number) in _grown) {
       yield (quoted, complex.column.name, rowid, complex.texts(jet)[number]);
     }
+  }
+
+  /// The multiple values or attachments of [complex] numbered [number]
+  /// become those of [text], the copy's cell: one per comma, as
+  /// [JetComplexColumn.texts] shows them. Values that hold a comma
+  /// themselves cannot be told apart there, so such a column is not
+  /// changed; nor a history, which only the file adds to.
+  void _changeValues(
+    JetComplexColumn complex,
+    int number,
+    String? shown,
+    String text,
+    String quoted,
+    int rowid,
+  ) {
+    if (complex.kind == .versionHistory) _refuse(complex);
+    List<String> split(String? s) => [
+      for (final v in (s ?? '').split(','))
+        if (v.trim().isNotEmpty) v.trim(),
+    ];
+    final before = split(shown);
+    if (before.length !=
+        (shown ?? '').split(', ').where((v) => v.isNotEmpty).length) {
+      _refuse(complex);
+    }
+    final after = <String>{...split(text)}.toList();
+    final removed = [...before];
+    final added = <String>[];
+    for (final v in after) {
+      if (!removed.remove(v)) added.add(v);
+    }
+    if (complex.kind == .attachment) {
+      // A name that goes takes its attachment; a path to a file attaches
+      // the file, under its own name.
+      for (final path in added) {
+        final file = File(path);
+        if (!p.isAbsolute(path) || !file.existsSync()) {
+          throw SqlException(
+            '"$path" is not a file to attach to ${complex.column.name} of '
+            '$name: give its full path',
+          );
+        }
+        changes.attach(
+          complex,
+          number,
+          p.basename(path),
+          file.readAsBytesSync(),
+        );
+      }
+      changes.changeValues(complex, number, removed: removed, added: const []);
+    } else {
+      changes.changeValues(complex, number, removed: removed, added: added);
+    }
+    _grown.add((quoted, rowid, complex, number));
   }
 
   void _addVersion(

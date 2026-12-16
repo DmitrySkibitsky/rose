@@ -228,6 +228,7 @@ class AccessConnection._(
             name: columns.format(r, 0),
             declaredType: columns.format(r, 1),
             notNull: columns.format(r, 2) == '1',
+            attachments: columns.format(r, 1) == 'ATTACHMENT',
             primaryKeyPosition: columns.isNull(r, 3)
                 ? 0
                 : int.parse(columns.format(r, 3)),

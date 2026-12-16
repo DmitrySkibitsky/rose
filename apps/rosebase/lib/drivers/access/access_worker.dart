@@ -66,6 +66,15 @@ void accessWorkerMain((SendPort, (String, bool, String?)) message) {
     path: readOnly || fileBlock != null ? null : path,
     fileBlock: fileBlock,
   );
+  db.createFunction(
+    functionName: 'acc_attachments',
+    argumentCount: const AllowedArgumentCount(3),
+    function: (args) => switch (args) {
+      [final String table, final int rowid, final String column] =>
+        copy.attachmentsOf(table, rowid, column),
+      _ => null,
+    },
+  );
   try {
     copy.writeCatalog();
   } on JetFormatException catch (e) {
@@ -332,6 +341,45 @@ class _Copy(
     }
   }
 
+  /// The files attached in [column] to the copy's row [rowid] of [table],
+  /// as JSON: a list of `{name, data}`, the data in base64; null for a
+  /// row the file does not have yet. The copy's rows of a table are its
+  /// stored rows in order, unless this connection wrote it.
+  String? attachmentsOf(String table, int rowid, String column) {
+    final source = _source(table);
+    final file = source.jet.file;
+    final at = source.table.columns.indexWhere(
+      (c) => c.name.toLowerCase() == column.toLowerCase(),
+    );
+    final complex = jetComplexColumns(
+      source.jet,
+      source.table,
+    )[at < 0 ? null : source.table.columns[at]];
+    if (complex == null) return null;
+    final JetStoredRow? row;
+    if (writes?.placeOf(table, rowid) case final place?) {
+      row = source.table.storedRowAt(file, place.page, place.row);
+    } else if (writes == null) {
+      row = source.table.storedRows(file).skip(rowid - 1).firstOrNull;
+    } else {
+      row = null;
+    }
+    final number = row?.values[at];
+    if (number is! int) return null;
+    int value(String name) =>
+        complex.values.columns.indexWhere((c) => c.name.toLowerCase() == name);
+    final (fileName, fileData) = (value('filename'), value('filedata'));
+    return jsonEncode([
+      for (final r in complex.values.rows(file))
+        if (r[complex.foreignKey] == number)
+          if (r[fileData] case final Uint8List data)
+            {
+              'name': r[fileName],
+              'data': base64.encode(jetAttachmentFile(data)),
+            },
+    ]);
+  }
+
   /// The pictures the forms share, read when a form first asks.
   late final _sharedImages = jetSharedImages(jet);
 
@@ -409,12 +457,17 @@ class _Copy(
           continue;
         }
         table.execute([name, block?.name]);
+        final complex = jetComplexColumns(jet, definition);
         for (final (i, c) in definition.columns.indexed) {
           column.execute([
             name,
             i,
             c.name,
-            c.sqlType(jet.version),
+            // An attachment column is of its own type, as Access shows it.
+            if (complex[c]?.kind == .attachment)
+              'ATTACHMENT'
+            else
+              c.sqlType(jet.version),
             c.required ? 1 : 0,
             c.autoNumber ? 1 : 0,
           ]);

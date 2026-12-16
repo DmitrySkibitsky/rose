@@ -2451,4 +2451,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get passwordOpen => 'Відкрити';
+
+  @override
+  String get cellMenuAttachFile => 'Прикласти файл…';
+
+  @override
+  String get cellMenuSaveAttachments => 'Зберегти вкладення…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count файлів збережено в $folder',
+      few: '$count файли збережено в $folder',
+      one: '$count файл збережено в $folder',
+    );
+    return '$_temp0';
+  }
 }

@@ -664,5 +664,8 @@
   "passwordTitle": "{name} parolası",
   "passwordWrong": "Bu parola dosyayı açmıyor.",
   "passwordRemember": "Masaüstü anahtarlığında hatırla",
-  "passwordOpen": "Aç"
+  "passwordOpen": "Aç",
+  "cellMenuAttachFile": "Dosya ekle…",
+  "cellMenuSaveAttachments": "Ekleri kaydet…",
+  "attachmentsSaved": "{count, plural, other{{count} dosya {folder} klasörüne kaydedildi}}"
 }
