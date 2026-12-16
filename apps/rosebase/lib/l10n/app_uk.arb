@@ -707,5 +707,8 @@
   "noForeignKeys": "Таблиця не посилається на інші таблиці.",
   "referencesTitle": "Посилається на",
   "structureTitle": "Структура",
-  "relationsTitle": "Зв’язки"
+  "relationsTitle": "Зв’язки",
+  "searchKeySelect": "вибрати",
+  "searchKeyOpen": "відкрити",
+  "searchKeyNextCategory": "наступна категорія"
 }

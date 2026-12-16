@@ -2499,4 +2499,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get relationsTitle => '관계';
+
+  @override
+  String get searchKeySelect => '선택';
+
+  @override
+  String get searchKeyOpen => '열기';
+
+  @override
+  String get searchKeyNextCategory => '다음 범주';
 }

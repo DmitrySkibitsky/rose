@@ -707,5 +707,8 @@
   "noForeignKeys": "此表不引用其他表。",
   "referencesTitle": "引用",
   "structureTitle": "结构",
-  "relationsTitle": "关系"
+  "relationsTitle": "关系",
+  "searchKeySelect": "选择",
+  "searchKeyOpen": "打开",
+  "searchKeyNextCategory": "下一类别"
 }

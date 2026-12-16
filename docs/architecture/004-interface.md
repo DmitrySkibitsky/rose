@@ -279,7 +279,9 @@ from the tree.
 ## Global search
 
 Ctrl+K, Shift, Shift or the field in the title bar (`DbCommand.globalSearch`, rebindable) opens
-a window over the app (`lib/app/global_search.dart`): a field, the categories (All, data sources, tables, columns,
+a window over the app (`lib/app/global_search.dart`), framed like a command palette: a field in
+an accent frame, the categories as chips with their counts, the items (tables and columns in the
+code font) and, under them, its keys; a field, the categories (All, data sources, tables, columns,
 open tabs, settings) with what each holds, and the items found, the best first (fewest
 separate runs of the label, then the shortest), their typed letters marked. Up, Down and the
 pages move, Enter opens, Tab and Shift+Tab change the category, Escape closes; All lists a few

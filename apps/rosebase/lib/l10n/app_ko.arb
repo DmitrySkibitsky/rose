@@ -707,5 +707,8 @@
   "noForeignKeys": "이 테이블은 다른 테이블을 참조하지 않습니다.",
   "referencesTitle": "참조 대상",
   "structureTitle": "구조",
-  "relationsTitle": "관계"
+  "relationsTitle": "관계",
+  "searchKeySelect": "선택",
+  "searchKeyOpen": "열기",
+  "searchKeyNextCategory": "다음 범주"
 }

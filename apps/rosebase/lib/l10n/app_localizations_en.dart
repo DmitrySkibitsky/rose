@@ -2620,4 +2620,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relationsTitle => 'Relations';
+
+  @override
+  String get searchKeySelect => 'select';
+
+  @override
+  String get searchKeyOpen => 'open';
+
+  @override
+  String get searchKeyNextCategory => 'next category';
 }

@@ -2642,4 +2642,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get relationsTitle => 'Relaciones';
+
+  @override
+  String get searchKeySelect => 'elegir';
+
+  @override
+  String get searchKeyOpen => 'abrir';
+
+  @override
+  String get searchKeyNextCategory => 'siguiente categoría';
 }

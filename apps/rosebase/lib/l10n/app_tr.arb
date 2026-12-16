@@ -707,5 +707,8 @@
   "noForeignKeys": "Tablo başka bir tabloya başvurmuyor.",
   "referencesTitle": "Başvurduğu tablolar",
   "structureTitle": "Yapı",
-  "relationsTitle": "İlişkiler"
+  "relationsTitle": "İlişkiler",
+  "searchKeySelect": "seç",
+  "searchKeyOpen": "aç",
+  "searchKeyNextCategory": "sonraki kategori"
 }

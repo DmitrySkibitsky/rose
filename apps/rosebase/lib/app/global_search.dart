@@ -343,6 +343,8 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    final shades = Shades.of(context);
+    final code = AppFonts.of(context).code;
     final query = _text.text.trim();
     final found = _find(query);
     final counts = {
@@ -362,11 +364,12 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
             label: item.label,
             marks: item.marks,
             detail: item.detail.isEmpty ? null : item.detail,
-            leading: Icon(
-              item.icon,
-              size: 16,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            // Names of tables and columns, as the tree shows them.
+            labelStyle: switch (item.category) {
+              .tables || .columns => TextStyle(fontFamily: code),
+              _ => null,
+            },
+            leading: Icon(item.icon, size: 16, color: shades.muted),
             highlighted: index == _highlighted,
             onTap: () => _open(item),
           ),
@@ -392,6 +395,11 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
     return Dialog(
       alignment: Alignment.topCenter,
       insetPadding: EdgeInsets.fromLTRB(16, size.height * 0.1, 16, 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: shades.line),
+      ),
+      clipBehavior: .antiAlias,
       child: SizedBox(
         width: 680,
         height: size.height * 0.6,
@@ -399,15 +407,12 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
           crossAxisAlignment: .stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.all(Panel.inset),
-              child: SizedBox(
-                height: Panel.fieldHeight(context),
-                child: SearchField(
-                  controller: _text,
-                  focusNode: _field,
-                  hint: l.globalSearchHint,
-                  noMatches: query.isNotEmpty && shown.isEmpty,
-                ),
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+              child: _Field(
+                controller: _text,
+                focusNode: _field,
+                hint: l.globalSearchHint,
+                noMatches: query.isNotEmpty && shown.isEmpty,
               ),
             ),
             _Categories(
@@ -418,7 +423,7 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
                 _field.requestFocus();
               },
             ),
-            const Divider(height: 1),
+            Divider(height: 1, color: shades.line),
             Expanded(
               child: shown.isEmpty
                   ? Center(
@@ -449,8 +454,97 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
                   message: l.globalSearchNotSearched(notSearched.join(', ')),
                 ),
               ),
+            const _KeysBar(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The search field, framed in the accent colour: it always has the
+/// keyboard while the search is open.
+class const _Field({
+  required final TextEditingController controller,
+  required final FocusNode focusNode,
+  required final String hint,
+  required final bool noMatches,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final shades = Shades.of(context);
+    final font = UiFont.of(context);
+    final style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontSize: font.text(14));
+    return Container(
+      height: font.scale(38),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: shades.accent, width: 1.5),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        spacing: 8,
+        children: [
+          Icon(Icons.search, size: 16, color: shades.muted),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              style: style?.copyWith(
+                color: noMatches ? shades.danger : shades.text,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText: hint,
+                hintStyle: style?.copyWith(color: shades.muted),
+              ),
+            ),
+          ),
+          const KeyHint('Esc'),
+        ],
+      ),
+    );
+  }
+}
+
+/// The keys of the search, under its items.
+class const _KeysBar() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final shades = Shades.of(context);
+    final style = TextStyle(
+      fontSize: UiFont.of(context).text(11.5),
+      color: shades.muted,
+    );
+    Widget hint(String keys, String what) => Row(
+      mainAxisSize: .min,
+      spacing: 5,
+      children: [
+        KeyHint(keys),
+        Text(what, style: style),
+      ],
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: shades.panel,
+        border: Border(top: BorderSide(color: shades.line)),
+      ),
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 6,
+        children: [
+          hint('↑↓', l.searchKeySelect),
+          hint('Enter', l.searchKeyOpen),
+          hint('Tab', l.searchKeyNextCategory),
+        ],
       ),
     );
   }
@@ -479,23 +573,72 @@ class const _Categories({
   required final ValueChanged<SearchCategory> onChosen,
 }) extends StatelessWidget {
   @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+    child: Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (final category in SearchCategory.values)
+          _CategoryChip(
+            label: category.label(context.l10n),
+            count: counts[category]!,
+            chosen: category == chosen,
+            onTap: () => onChosen(category),
+          ),
+      ],
+    ),
+  );
+}
+
+class const _CategoryChip({
+  required final String label,
+  required final int count,
+  required final bool chosen,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
+  @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    return PanelHeader(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: GlidingScroll(
-        builder: (context, scroll) => SingleChildScrollView(
-          controller: scroll,
-          scrollDirection: .horizontal,
-          child: Row(
-            children: [
-              for (final category in SearchCategory.values)
-                PanelTab(
-                  label: '${category.label(l)} ${counts[category]}',
-                  selected: category == chosen,
-                  onTap: () => onChosen(category),
+    final shades = Shades.of(context);
+    final font = UiFont.of(context);
+    return Semantics(
+      button: true,
+      selected: chosen,
+      child: Material(
+        color: chosen ? shades.hover : Colors.transparent,
+        borderRadius: BorderRadius.circular(6),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: onTap,
+          child: SizedBox(
+            height: font.scale(26),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              // As wide as its label, not the row.
+              child: Center(
+                widthFactor: 1,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '$label '),
+                      TextSpan(
+                        text: '$count',
+                        style: TextStyle(
+                          fontFamily: AppFonts.of(context).code,
+                          fontSize: font.text(11),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: font.text(12.5),
+                    color: chosen ? shades.text : shades.secondary,
+                    fontWeight: chosen ? .w600 : null,
+                  ),
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),

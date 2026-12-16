@@ -2597,5 +2597,17 @@
   "relationsTitle": "Relations",
   "@relationsTitle": {
     "description": "Tab of the side panel beside a table's rows: the tables its foreign keys point to."
+  },
+  "searchKeySelect": "select",
+  "@searchKeySelect": {
+    "description": "Beside the arrow keys under the global search."
+  },
+  "searchKeyOpen": "open",
+  "@searchKeyOpen": {
+    "description": "Beside Enter under the global search."
+  },
+  "searchKeyNextCategory": "next category",
+  "@searchKeyNextCategory": {
+    "description": "Beside Tab under the global search."
   }
 }

@@ -2471,4 +2471,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get relationsTitle => '关系';
+
+  @override
+  String get searchKeySelect => '选择';
+
+  @override
+  String get searchKeyOpen => '打开';
+
+  @override
+  String get searchKeyNextCategory => '下一类别';
 }
