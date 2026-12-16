@@ -14,6 +14,7 @@ import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
+import '../../state/pinned_tables.dart';
 import '../../state/profiles.dart';
 import '../../state/requests.dart';
 import '../../state/query_tab.dart';
@@ -357,6 +358,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         onConfirm: () {
           for (final profile in profiles) {
             ref.read(profilesProvider.notifier).remove(profile.id);
+            ref.read(pinnedTablesProvider.notifier).forget(profile.id);
           }
           Navigator.of(context).pop();
         },
@@ -448,6 +450,9 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         _choice(_ObjectAction.rename, locked: locked),
       ],
       _choice(_ObjectAction.console),
+      _choice(
+        _isPinned(profile, object) ? _ObjectAction.unpin : _ObjectAction.pin,
+      ),
       _copySubmenu(_CopyAction.values, startsGroup: true),
       _choice(_ObjectAction.refresh),
       if (isTable)
@@ -482,6 +487,10 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         request(const RenameStructureItem(null));
       case _ObjectAction.console:
         _goTo((w) => w.openConsole(profile, schema: object.schema));
+      case _ObjectAction.pin || _ObjectAction.unpin:
+        ref
+            .read(pinnedTablesProvider.notifier)
+            .toggle(profile.id, object.schema, object.name);
       case _ObjectAction.refresh:
         _refresh.table(profile.id, object);
       case _ObjectAction.truncate:
@@ -548,6 +557,8 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       case _ObjectAction.modify ||
           _ObjectAction.rename ||
           _ObjectAction.console ||
+          _ObjectAction.pin ||
+          _ObjectAction.unpin ||
           _NewItemAction():
         throw ArgumentError.value(choice, 'choice', 'is for one table');
     }
@@ -1001,6 +1012,25 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     switch (objects) {
       case AsyncData(:final value):
         final l = context.l10n;
+        // One watch for the whole schema: a watch per object costs a
+        // subscription per table on every build.
+        final pinned = {
+          ...?ref.watch(pinnedTablesProvider.select((p) => p[profile.id])),
+        };
+        // Pinned tables first, each also in its folder.
+        for (final object in value) {
+          if ((object.kind == .table || object.kind == .view) &&
+              pinned.contains(PinnedTables.entry(object.schema, object.name))) {
+            _addObject(
+              rows,
+              '$parent/pinned',
+              profile,
+              object,
+              level,
+              pinned: true,
+            );
+          }
+        }
         // The group's key stays English: open nodes are saved by key.
         for (final (kind, id, label) in [
           (SchemaObjectKind.table, 'tables', l.treeTables),
@@ -1051,6 +1081,8 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       ),
     );
     if (!expanded) return;
+    final prefixes = tablePrefixes(objects);
+    final shownPrefixes = <String>{};
     for (final object in objects) {
       switch (object.kind) {
         case .routine:
@@ -1089,8 +1121,46 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             ),
           );
         case .table || .view:
-          _addObject(rows, key, profile, object, level + 1);
+          if (prefixes[object] case final prefix?) {
+            if (!shownPrefixes.add(prefix)) continue;
+            _addPrefix(rows, key, profile, prefix, [
+              for (final o in objects)
+                if (prefixes[o] == prefix) o,
+            ], level + 1);
+          } else {
+            _addObject(rows, key, profile, object, level + 1);
+          }
       }
+    }
+  }
+
+  /// A node of the tables (or views) of a large folder whose names start
+  /// with [prefix], in the place of the first of them.
+  void _addPrefix(
+    List<TreeLine> rows,
+    String parent,
+    ConnectionProfile profile,
+    String prefix,
+    List<SchemaObject> objects,
+    int level,
+  ) {
+    final key = '$parent/x:${_segment(prefix)}';
+    final expanded = _expanded.contains(key);
+    rows.add(
+      TreeNode(
+        level: level,
+        expanded: expanded,
+        icon: Icons.folder_copy_outlined,
+        label: '$prefix…',
+        codeLabel: true,
+        detail: '${objects.length}',
+        nodeKey: key,
+        onToggle: () => _toggle(key),
+      ),
+    );
+    if (!expanded) return;
+    for (final object in objects) {
+      _addObject(rows, key, profile, object, level + 1);
     }
   }
 
@@ -1133,13 +1203,21 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     }
   }
 
+  bool _isPinned(ConnectionProfile profile, SchemaObject object) =>
+      ref
+          .read(pinnedTablesProvider.select((p) => p[profile.id]))
+          ?.contains(PinnedTables.entry(object.schema, object.name)) ??
+      false;
+
+  /// A table or a view; [pinned], one of those shown over the folders.
   void _addObject(
     List<TreeLine> rows,
     String parent,
     ConnectionProfile profile,
     SchemaObject object,
-    int level,
-  ) {
+    int level, {
+    bool pinned = false,
+  }) {
     final key = '$parent/t:${_segment(object.name)}';
     final expanded = _expanded.contains(key);
     _selectable[key] = _SelectableObject(profile, object);
@@ -1147,9 +1225,12 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       TreeNode(
         level: level,
         expanded: expanded,
-        icon: object.kind == .view
+        icon: pinned
+            ? Icons.star
+            : object.kind == .view
             ? Icons.visibility_outlined
             : Icons.table_chart_outlined,
+        iconColor: pinned ? Shades.of(context).warning : null,
         label: object.name,
         codeLabel: true,
         nodeKey: key,
@@ -1308,6 +1389,42 @@ class const _SourcesTitle({required final int count, required final int active})
       ),
     );
   }
+}
+
+/// The prefix each table or view of a large folder is grouped under in the
+/// tree: the longest start of its name, up to an underscore, that at least
+/// [minGroup] of them share and not all of them do, a name being a start of
+/// itself (`members` is grouped with the `members_…` tables). A folder of fewer than
+/// [minFolder] objects, and an object with no such prefix, are not grouped.
+@visibleForTesting
+Map<SchemaObject, String> tablePrefixes(
+  List<SchemaObject> objects, {
+  int minFolder = 30,
+  int minGroup = 3,
+}) {
+  if (objects.length < minFolder) return const {};
+  // The whole name counts as a start too: `members` goes with the
+  // `members_…` tables, not into a larger group of a shorter start.
+  List<String> startsOf(String name) => [
+    for (
+      var i = name.indexOf('_');
+      i > 0 && i < name.length - 1;
+      i = name.indexOf('_', i + 1)
+    )
+      name.substring(0, i + 1),
+    if (!name.endsWith('_')) '${name}_',
+  ];
+  final counts = <String, int>{};
+  for (final object in objects) {
+    for (final start in startsOf(object.name)) {
+      counts[start] = (counts[start] ?? 0) + 1;
+    }
+  }
+  String? prefixOf(SchemaObject object) =>
+      startsOf(object.name).reversed
+          .where((s) => counts[s]! >= minGroup && counts[s]! < objects.length)
+          .firstOrNull;
+  return {for (final object in objects) object: ?prefixOf(object)};
 }
 
 /// "shown of all" schemas next to a data source; a click opens the picker.
@@ -1474,6 +1591,8 @@ enum _ObjectAction() implements _ObjectMenuAction {
   modify,
   rename,
   console,
+  pin,
+  unpin,
   refresh,
   truncate,
   drop;
@@ -1484,6 +1603,8 @@ enum _ObjectAction() implements _ObjectMenuAction {
     modify => l.actionModifyTable,
     rename => l.actionRename,
     console => l.actionOpenConsole,
+    pin => l.actionPinTable,
+    unpin => l.actionUnpinTable,
     refresh => l.actionRefresh,
     truncate => l.actionTruncate,
     drop => l.actionDrop,
@@ -1496,6 +1617,8 @@ enum _ObjectAction() implements _ObjectMenuAction {
     modify => Icons.edit_note,
     rename => Icons.drive_file_rename_outline,
     console => Icons.terminal,
+    pin => Icons.star_outline,
+    unpin => Icons.star,
     refresh => Icons.refresh,
     truncate => Icons.cleaning_services_outlined,
     drop => Icons.delete_outline,

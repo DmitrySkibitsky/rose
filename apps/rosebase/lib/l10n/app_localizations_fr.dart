@@ -2650,4 +2650,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'catégorie suivante';
+
+  @override
+  String get actionPinTable => 'Épingler en haut';
+
+  @override
+  String get actionUnpinTable => 'Désépingler';
 }

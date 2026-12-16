@@ -2609,5 +2609,13 @@
   "searchKeyNextCategory": "next category",
   "@searchKeyNextCategory": {
     "description": "Beside Tab under the global search."
+  },
+  "actionPinTable": "Pin to the top",
+  "@actionPinTable": {
+    "description": "Menu item of a table in the tree: shows it over the folders of its data source."
+  },
+  "actionUnpinTable": "Unpin",
+  "@actionUnpinTable": {
+    "description": "Menu item of a pinned table in the tree."
   }
 }

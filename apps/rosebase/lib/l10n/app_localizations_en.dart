@@ -2629,4 +2629,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'next category';
+
+  @override
+  String get actionPinTable => 'Pin to the top';
+
+  @override
+  String get actionUnpinTable => 'Unpin';
 }

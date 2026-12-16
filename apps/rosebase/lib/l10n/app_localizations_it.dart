@@ -2645,4 +2645,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'categoria successiva';
+
+  @override
+  String get actionPinTable => 'Fissa in alto';
+
+  @override
+  String get actionUnpinTable => 'Sblocca';
 }

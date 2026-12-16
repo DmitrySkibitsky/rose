@@ -2592,4 +2592,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'sonraki kategori';
+
+  @override
+  String get actionPinTable => 'Üste sabitle';
+
+  @override
+  String get actionUnpinTable => 'Sabitlemeyi kaldır';
 }

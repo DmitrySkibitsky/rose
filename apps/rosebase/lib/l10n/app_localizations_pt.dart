@@ -2638,4 +2638,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'próxima categoria';
+
+  @override
+  String get actionPinTable => 'Fixar no topo';
+
+  @override
+  String get actionUnpinTable => 'Desafixar';
 }

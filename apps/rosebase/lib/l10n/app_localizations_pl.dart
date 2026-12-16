@@ -2656,4 +2656,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get searchKeyNextCategory => 'następna kategoria';
+
+  @override
+  String get actionPinTable => 'Przypnij na górze';
+
+  @override
+  String get actionUnpinTable => 'Odepnij';
 }

@@ -710,5 +710,7 @@
   "relationsTitle": "İlişkiler",
   "searchKeySelect": "seç",
   "searchKeyOpen": "aç",
-  "searchKeyNextCategory": "sonraki kategori"
+  "searchKeyNextCategory": "sonraki kategori",
+  "actionPinTable": "Üste sabitle",
+  "actionUnpinTable": "Sabitlemeyi kaldır"
 }

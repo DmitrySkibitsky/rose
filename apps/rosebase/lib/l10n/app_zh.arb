@@ -710,5 +710,7 @@
   "relationsTitle": "关系",
   "searchKeySelect": "选择",
   "searchKeyOpen": "打开",
-  "searchKeyNextCategory": "下一类别"
+  "searchKeyNextCategory": "下一类别",
+  "actionPinTable": "固定到顶部",
+  "actionUnpinTable": "取消固定"
 }

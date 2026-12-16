@@ -4394,6 +4394,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'next category'**
   String get searchKeyNextCategory;
+
+  /// Menu item of a table in the tree: shows it over the folders of its data source.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the top'**
+  String get actionPinTable;
+
+  /// Menu item of a pinned table in the tree.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get actionUnpinTable;
 }
 
 class _AppLocalizationsDelegate

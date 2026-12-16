@@ -710,5 +710,7 @@
   "relationsTitle": "Beziehungen",
   "searchKeySelect": "auswählen",
   "searchKeyOpen": "öffnen",
-  "searchKeyNextCategory": "nächste Kategorie"
+  "searchKeyNextCategory": "nächste Kategorie",
+  "actionPinTable": "Oben anheften",
+  "actionUnpinTable": "Lösen"
 }

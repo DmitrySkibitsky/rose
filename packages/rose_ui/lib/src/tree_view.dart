@@ -952,6 +952,9 @@ class const TreeNode({
   /// The colour of the icon and the label, such as a changed item's.
   final Color? tint,
 
+  /// The colour of the icon alone, such as a pinned table's star.
+  final Color? iconColor,
+
   final VoidCallback? onToggle,
   final void Function(Offset globalPosition)? onSecondaryTap,
 }) extends TreeLine {
@@ -1043,7 +1046,10 @@ class _NodeRowState() extends State<_NodeRow> {
                     Icon(
                       icon,
                       size: 15,
-                      color: node.tint ?? colors.onSurfaceVariant,
+                      color:
+                          node.tint ??
+                          node.iconColor ??
+                          colors.onSurfaceVariant,
                     )
                   else
                     Container(
