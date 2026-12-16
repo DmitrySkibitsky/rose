@@ -63,6 +63,7 @@ class const ShellApp({
       themeMode: settings.themeMode,
       // Wraps the navigator, so dialogs and menus scale too.
       builder: (context, child) => WindowMinimumSize(
+        minimum: spec.minimumWindowSize,
         scale: settings.uiScale,
         child: UiScale(scale: settings.uiScale, child: child!),
       ),

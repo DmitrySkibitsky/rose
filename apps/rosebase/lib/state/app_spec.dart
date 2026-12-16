@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:rose_shell/rose_shell.dart';
 
 import 'keymap.dart';
@@ -18,4 +20,7 @@ const rosebaseSpec = AppSpec(
     signingKey: String.fromEnvironment('ROSEBASE_SIGNING_KEY'),
   ),
   settings: DbPortableSettings(),
+  // The explorer, a tab's content and the tab column at their least
+  // (`WorkspaceTabs.minWidth`), with the explorer's handle.
+  minimumWindowSize: Size(920, 480),
 );

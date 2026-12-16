@@ -127,7 +127,6 @@ the interface scale are saved in `~/.local/share/dev.rosebase.rosebase/rosebase.
 | Ctrl+F2                     | stop the running query |
 | Ctrl+F5                     | refresh the schema of the current data source |
 | Ctrl+= / Ctrl+- / Ctrl+0    | zoom the interface / reset to 100% |
-| Alt+1, Alt+2                | hide or show the tree, the tab column (showing gives it the keyboard) |
 | F6, Shift+F6                | the keyboard to the next / previous block: tree, tabs, toolbar, editor, grid |
 | Ctrl+Alt+1 … 5              | the keyboard to the tree, the tabs, the toolbar, the editor, the grid |
 | Ctrl+Alt+S                  | settings |

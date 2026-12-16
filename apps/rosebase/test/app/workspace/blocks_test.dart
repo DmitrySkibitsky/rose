@@ -7,7 +7,6 @@ import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/query/rows_toolbar.dart';
 import 'package:rosebase/grid/render_data_grid.dart';
-import 'package:rosebase/state/pane_sizes.dart';
 import 'package:rosebase/state/settings.dart';
 
 import '../../support/fake_connection.dart';
@@ -128,51 +127,11 @@ void main() {
       expect(where(), 'grid');
     });
 
-    testDesktop('a hidden tree shows to take the keyboard, and hiding it '
-        'gives the keyboard back', (tester) async {
-      final container = await pumpApp(tester);
-      await press(tester, LogicalKeyboardKey.digit1, alt: true);
-      expect(container.read(paneHiddenProvider(Pane.explorer)), isTrue);
-      expect(editorFocused(tester), isTrue);
-
-      await goTo(tester, LogicalKeyboardKey.digit1);
-      expect(container.read(paneHiddenProvider(Pane.explorer)), isFalse);
-      expect(focusLabel(), 'tree');
-
-      await press(tester, LogicalKeyboardKey.digit1, alt: true);
-      expect(container.read(paneHiddenProvider(Pane.explorer)), isTrue);
-      expect(editorFocused(tester), isTrue);
-
-      // Alt+1 that shows the tree gives it the keyboard too.
-      await press(tester, LogicalKeyboardKey.digit1, alt: true);
-      expect(focusLabel(), 'tree');
-    });
-
-    testDesktop('the tree over the tabs gives the keyboard back as it '
-        'closes', (tester) async {
-      final container = await pumpApp(tester);
-      tester.view.physicalSize = const Size(800, 700);
-      await tester.pumpAndSettle();
-      expect(editorFocused(tester), isTrue);
-
-      await goTo(tester, LogicalKeyboardKey.digit1);
-      expect(container.read(floatingPaneProvider), Pane.explorer);
-      expect(focusLabel(), 'tree');
-
-      await press(tester, LogicalKeyboardKey.escape);
-      expect(container.read(floatingPaneProvider), isNull);
-      expect(editorFocused(tester), isTrue);
-    });
-
-    testDesktop('with the tabs on the right, their column comes last and '
-        'shows, its search field taking the keyboard', (tester) async {
+    testDesktop('with the tabs on the right, their column comes last, its '
+        'search field taking the keyboard', (tester) async {
       db.setSetting('tab_placement', TabPlacement.right.name);
-      final container = await pumpApp(tester);
-      await press(tester, LogicalKeyboardKey.digit2, alt: true);
-      expect(container.read(paneHiddenProvider(Pane.tabColumn)), isTrue);
-
+      await pumpApp(tester);
       await goTo(tester, LogicalKeyboardKey.digit2);
-      expect(container.read(paneHiddenProvider(Pane.tabColumn)), isFalse);
       // The search field over the tabs, which names these keys.
       expect(focusLabel(), 'tab search');
       await press(tester, LogicalKeyboardKey.f6);

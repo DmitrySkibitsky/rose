@@ -28,10 +28,9 @@ class const SplitView({
   /// Smallest size of the other pane.
   final double minRestSize = 120,
 
-  /// How much of the fixed pane stays in sight while [pane] is hidden
-  /// (`paneHiddenProvider`) or folded in a narrow window
-  /// ([PaneSpec.foldsBelow]), in logical pixels; null for a pane that can be
-  /// neither.
+  /// How much of the fixed pane stays in sight while it is folded in a
+  /// narrow window ([PaneSpec.foldsBelow]), in logical pixels; null for a
+  /// pane that never folds.
   final double? hiddenSize,
 
   /// See [SplitLayout.showsLine].
@@ -40,7 +39,6 @@ class const SplitView({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final folds = hiddenSize != null && pane.foldsIn(context);
-    final hidden = folds || ref.watch(paneHiddenProvider(pane));
     final floating = ref.watch(floatingPaneProvider) == pane;
     final floatingPane = ref.read(floatingPaneProvider.notifier);
     if (floating && !folds && hiddenSize != null) {
@@ -60,7 +58,7 @@ class const SplitView({
           ref.read(paneSizeProvider(pane).notifier).resize(size),
       minSize: minSize,
       minRestSize: minRestSize,
-      collapsedSize: hidden ? hiddenSize : null,
+      collapsedSize: folds ? hiddenSize : null,
       floating: folds && floating,
       onDismissed: floatingPane.close,
       showsLine: showsLine,

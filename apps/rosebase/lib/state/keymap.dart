@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:rose_shell/rose_shell.dart';
 
 import '../grid/grid_intents.dart';
-import 'pane_sizes.dart';
 
 export 'package:rose_shell/rose_shell.dart'
     show
@@ -74,18 +73,6 @@ enum DbCommand(
     RefreshSchemaIntent(),
     macDefaults: [KeyCombo(.r, meta: true)],
   ),
-  toggleExplorer(
-    ShellScope.workspace,
-    [KeyCombo(.digit1, alt: true)],
-    TogglePaneIntent(.explorer),
-    macDefaults: [KeyCombo(.digit1, meta: true)],
-  ),
-  toggleTabColumn(
-    ShellScope.workspace,
-    [KeyCombo(.digit2, alt: true)],
-    TogglePaneIntent(.tabColumn),
-    macDefaults: [KeyCombo(.digit2, meta: true)],
-  ),
   goToExplorer(ShellScope.workspace, [
     KeyCombo(.digit1, control: true, alt: true),
   ], GoToBlockIntent(.explorer)),
@@ -144,8 +131,6 @@ const rosebaseCommands = <CommandSpec>[
   DbCommand.openHistory,
   DbCommand.refreshSchema,
   CommonCommand.openSettings,
-  DbCommand.toggleExplorer,
-  DbCommand.toggleTabColumn,
   CommonCommand.nextBlock,
   CommonCommand.previousBlock,
   DbCommand.goToExplorer,
@@ -202,9 +187,6 @@ class const StopQueryIntent() extends Intent;
 
 /// Reloads the schema tree of the current tab's data source.
 class const RefreshSchemaIntent() extends Intent;
-
-/// Hides [pane], or shows it again.
-class const TogglePaneIntent(final Pane pane) extends Intent;
 
 /// The blocks of the workspace that a command gives the keyboard to
 /// (`docs/architecture/004-interface.md#moving-without-a-mouse`).

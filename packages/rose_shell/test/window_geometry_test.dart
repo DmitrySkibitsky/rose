@@ -88,7 +88,7 @@ void main() {
   });
 
   test('the minimum size follows the interface scale', () async {
-    await WindowGeometry.setMinimumSize(1.5);
+    await WindowGeometry.setMinimumSize(WindowGeometry.minimumSize, 1.5);
     expect(calls.single.$1, 'setMinimumSize');
     expect(calls.single.$2, [540, 480]);
   });
@@ -97,7 +97,7 @@ void main() {
     noHost('restore');
     noHost('setMinimumSize');
     await WindowGeometry.restore(db);
-    await WindowGeometry.setMinimumSize(1);
+    await WindowGeometry.setMinimumSize(WindowGeometry.minimumSize, 1);
     await report(WindowState(width: 1600, height: 900));
     expect(db.setting('window_width'), isNull);
   });

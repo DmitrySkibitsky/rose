@@ -50,8 +50,6 @@ enum AppMenu() {
         .stopQuery => (menu: .query, icon: Icons.stop),
         .openHistory => (menu: .query, icon: Icons.history),
         .refreshSchema => (menu: .query, icon: Icons.refresh),
-        .toggleExplorer => (menu: .view, icon: Icons.vertical_split_outlined),
-        .toggleTabColumn => (menu: .view, icon: Icons.view_sidebar_outlined),
         .goToExplorer => (menu: .window, icon: Icons.account_tree_outlined),
         .goToTabs => (menu: .window, icon: Icons.tab_outlined),
         .goToToolbar => (menu: .window, icon: Icons.build_outlined),

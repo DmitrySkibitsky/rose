@@ -215,18 +215,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsButtonTooltip => '設定';
 
   @override
-  String get hideExplorerTooltip => 'データベースツリーを隠す';
-
-  @override
-  String get showExplorerTooltip => 'データベースツリーを表示';
-
-  @override
-  String get hideTabColumnTooltip => 'タブを隠す';
-
-  @override
-  String get showTabColumnTooltip => 'タブを表示';
-
-  @override
   String get hideSettingsCategoriesTooltip => 'カテゴリを隠す';
 
   @override
@@ -954,18 +942,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commandOpenSettingsDescription => '設定を開きます。';
-
-  @override
-  String get commandToggleExplorerTitle => 'データベースツリーの表示切替';
-
-  @override
-  String get commandToggleExplorerDescription => 'データベースツリーを端だけ残して隠すか、再び表示します。';
-
-  @override
-  String get commandToggleTabColumnTitle => 'タブの表示切替';
-
-  @override
-  String get commandToggleTabColumnDescription => 'タブ列を端だけ残して隠すか、再び表示します。';
 
   @override
   String get commandNextBlockTitle => '次のブロック';
