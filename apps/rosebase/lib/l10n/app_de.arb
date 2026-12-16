@@ -700,5 +700,12 @@
   "settingsChangedNote": "Geänderte Einstellungen sind markiert; jede Markierung setzt den Standard zurück.",
   "settingsResetAll": "Alles zurücksetzen",
   "settingsResetAllTitle": "{count, plural, =1{1 Einstellung auf den Standard zurücksetzen?} other{{count} Einstellungen auf den Standard zurücksetzen?}}",
-  "settingsResetAllWarning": "Die gewählten Werte gehen verloren."
+  "settingsResetAllWarning": "Die gewählten Werte gehen verloren.",
+  "columnCount": "{count, plural, =1{1 Spalte} other{{count} Spalten}}",
+  "primaryKeyTooltip": "Primärschlüssel",
+  "foreignKeyTooltip": "Fremdschlüssel",
+  "noForeignKeys": "Die Tabelle verweist auf keine andere Tabelle.",
+  "referencesTitle": "Verweist auf",
+  "structureTitle": "Struktur",
+  "relationsTitle": "Beziehungen"
 }

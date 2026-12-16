@@ -2611,4 +2611,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsResetAllWarning => 'Les valeurs choisies sont perdues.';
+
+  @override
+  String columnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colonnes',
+      one: '1 colonne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get primaryKeyTooltip => 'Clé primaire';
+
+  @override
+  String get foreignKeyTooltip => 'Clé étrangère';
+
+  @override
+  String get noForeignKeys =>
+      'La table ne fait référence à aucune autre table.';
+
+  @override
+  String get referencesTitle => 'Fait référence à';
+
+  @override
+  String get structureTitle => 'Structure';
+
+  @override
+  String get relationsTitle => 'Relations';
 }

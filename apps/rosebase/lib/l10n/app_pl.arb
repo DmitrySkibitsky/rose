@@ -700,5 +700,12 @@
   "settingsChangedNote": "Zmienione ustawienia są oznaczone; każde oznaczenie przywraca wartość domyślną.",
   "settingsResetAll": "Przywróć wszystko",
   "settingsResetAllTitle": "{count, plural, =1{Przywrócić domyślne dla 1 ustawienia?} few{Przywrócić domyślne dla {count} ustawień?} other{Przywrócić domyślne dla {count} ustawień?}}",
-  "settingsResetAllWarning": "Wybrane wartości zostaną utracone."
+  "settingsResetAllWarning": "Wybrane wartości zostaną utracone.",
+  "columnCount": "{count, plural, =1{1 kolumna} few{{count} kolumny} other{{count} kolumn}}",
+  "primaryKeyTooltip": "Klucz główny",
+  "foreignKeyTooltip": "Klucz obcy",
+  "noForeignKeys": "Tabela nie odwołuje się do innej tabeli.",
+  "referencesTitle": "Odwołuje się do",
+  "structureTitle": "Struktura",
+  "relationsTitle": "Relacje"
 }

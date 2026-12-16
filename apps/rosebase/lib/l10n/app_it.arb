@@ -700,5 +700,12 @@
   "settingsChangedNote": "Le impostazioni modificate sono segnate; ogni segno ripristina il predefinito.",
   "settingsResetAll": "Ripristina tutto",
   "settingsResetAllTitle": "{count, plural, =1{Ripristinare 1 impostazione?} other{Ripristinare {count} impostazioni?}}",
-  "settingsResetAllWarning": "I valori scelti vanno persi."
+  "settingsResetAllWarning": "I valori scelti vanno persi.",
+  "columnCount": "{count, plural, =1{1 colonna} other{{count} colonne}}",
+  "primaryKeyTooltip": "Chiave primaria",
+  "foreignKeyTooltip": "Chiave esterna",
+  "noForeignKeys": "La tabella non fa riferimento ad altre tabelle.",
+  "referencesTitle": "Fa riferimento a",
+  "structureTitle": "Struttura",
+  "relationsTitle": "Relazioni"
 }

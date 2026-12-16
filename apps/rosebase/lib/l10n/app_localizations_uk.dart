@@ -2621,4 +2621,34 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsResetAllWarning => 'Вибрані значення буде втрачено.';
+
+  @override
+  String columnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count колонок',
+      few: '$count колонки',
+      one: '$count колонка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get primaryKeyTooltip => 'Первинний ключ';
+
+  @override
+  String get foreignKeyTooltip => 'Зовнішній ключ';
+
+  @override
+  String get noForeignKeys => 'Таблиця не посилається на інші таблиці.';
+
+  @override
+  String get referencesTitle => 'Посилається на';
+
+  @override
+  String get structureTitle => 'Структура';
+
+  @override
+  String get relationsTitle => 'Зв’язки';
 }

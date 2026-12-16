@@ -2564,5 +2564,38 @@
   "settingsResetAllWarning": "The values you chose for them are lost.",
   "@settingsResetAllWarning": {
     "description": "Warning of the dialog that confirms resetting the changed settings."
+  },
+  "columnCount": "{count, plural, =1{1 column} other{{count} columns}}",
+  "@columnCount": {
+    "description": "The side panel's Structure tab: how many columns the table has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "primaryKeyTooltip": "Primary key",
+  "@primaryKeyTooltip": {
+    "description": "Tooltip of the key mark of a primary key column."
+  },
+  "foreignKeyTooltip": "Foreign key",
+  "@foreignKeyTooltip": {
+    "description": "Tooltip of the link mark of a foreign key column."
+  },
+  "noForeignKeys": "The table refers to no other table.",
+  "@noForeignKeys": {
+    "description": "The side panel's Relations tab of a table without foreign keys."
+  },
+  "referencesTitle": "References",
+  "@referencesTitle": {
+    "description": "Title of the foreign keys in the side panel's Relations tab."
+  },
+  "structureTitle": "Structure",
+  "@structureTitle": {
+    "description": "Tab of the side panel beside a table's rows: its columns and indexes."
+  },
+  "relationsTitle": "Relations",
+  "@relationsTitle": {
+    "description": "Tab of the side panel beside a table's rows: the tables its foreign keys point to."
   }
 }

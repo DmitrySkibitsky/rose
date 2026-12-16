@@ -2476,4 +2476,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsResetAllWarning => '선택한 값이 사라집니다.';
+
+  @override
+  String columnCount(int count) {
+    return '열 $count개';
+  }
+
+  @override
+  String get primaryKeyTooltip => '기본 키';
+
+  @override
+  String get foreignKeyTooltip => '외래 키';
+
+  @override
+  String get noForeignKeys => '이 테이블은 다른 테이블을 참조하지 않습니다.';
+
+  @override
+  String get referencesTitle => '참조 대상';
+
+  @override
+  String get structureTitle => '구조';
+
+  @override
+  String get relationsTitle => '관계';
 }

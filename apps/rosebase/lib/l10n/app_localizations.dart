@@ -4334,6 +4334,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The values you chose for them are lost.'**
   String get settingsResetAllWarning;
+
+  /// The side panel's Structure tab: how many columns the table has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 column} other{{count} columns}}'**
+  String columnCount(int count);
+
+  /// Tooltip of the key mark of a primary key column.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary key'**
+  String get primaryKeyTooltip;
+
+  /// Tooltip of the link mark of a foreign key column.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign key'**
+  String get foreignKeyTooltip;
+
+  /// The side panel's Relations tab of a table without foreign keys.
+  ///
+  /// In en, this message translates to:
+  /// **'The table refers to no other table.'**
+  String get noForeignKeys;
+
+  /// Title of the foreign keys in the side panel's Relations tab.
+  ///
+  /// In en, this message translates to:
+  /// **'References'**
+  String get referencesTitle;
+
+  /// Tab of the side panel beside a table's rows: its columns and indexes.
+  ///
+  /// In en, this message translates to:
+  /// **'Structure'**
+  String get structureTitle;
+
+  /// Tab of the side panel beside a table's rows: the tables its foreign keys point to.
+  ///
+  /// In en, this message translates to:
+  /// **'Relations'**
+  String get relationsTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -700,5 +700,12 @@
   "settingsChangedNote": "Configurações alteradas ficam marcadas; cada marca volta ao padrão.",
   "settingsResetAll": "Redefinir tudo",
   "settingsResetAllTitle": "{count, plural, =1{Redefinir 1 configuração ao padrão?} other{Redefinir {count} configurações ao padrão?}}",
-  "settingsResetAllWarning": "Os valores escolhidos são perdidos."
+  "settingsResetAllWarning": "Os valores escolhidos são perdidos.",
+  "columnCount": "{count, plural, =1{1 coluna} other{{count} colunas}}",
+  "primaryKeyTooltip": "Chave primária",
+  "foreignKeyTooltip": "Chave estrangeira",
+  "noForeignKeys": "A tabela não referencia outra tabela.",
+  "referencesTitle": "Referencia",
+  "structureTitle": "Estrutura",
+  "relationsTitle": "Relações"
 }

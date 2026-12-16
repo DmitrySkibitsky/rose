@@ -700,5 +700,12 @@
   "settingsChangedNote": "已更改的设置会有标记；点击标记即可恢复默认值。",
   "settingsResetAll": "全部重置",
   "settingsResetAllTitle": "将 {count} 项设置恢复为默认值？",
-  "settingsResetAllWarning": "你选择的值将丢失。"
+  "settingsResetAllWarning": "你选择的值将丢失。",
+  "columnCount": "{count} 列",
+  "primaryKeyTooltip": "主键",
+  "foreignKeyTooltip": "外键",
+  "noForeignKeys": "此表不引用其他表。",
+  "referencesTitle": "引用",
+  "structureTitle": "结构",
+  "relationsTitle": "关系"
 }

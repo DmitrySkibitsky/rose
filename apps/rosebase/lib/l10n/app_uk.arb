@@ -700,5 +700,12 @@
   "settingsChangedNote": "Змінені налаштування позначено; позначка повертає типове значення.",
   "settingsResetAll": "Скинути все",
   "settingsResetAllTitle": "{count, plural, one{Скинути {count} налаштування до типового?} few{Скинути {count} налаштування до типових?} other{Скинути {count} налаштувань до типових?}}",
-  "settingsResetAllWarning": "Вибрані значення буде втрачено."
+  "settingsResetAllWarning": "Вибрані значення буде втрачено.",
+  "columnCount": "{count, plural, one{{count} колонка} few{{count} колонки} other{{count} колонок}}",
+  "primaryKeyTooltip": "Первинний ключ",
+  "foreignKeyTooltip": "Зовнішній ключ",
+  "noForeignKeys": "Таблиця не посилається на інші таблиці.",
+  "referencesTitle": "Посилається на",
+  "structureTitle": "Структура",
+  "relationsTitle": "Зв’язки"
 }
