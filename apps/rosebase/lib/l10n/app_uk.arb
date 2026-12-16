@@ -664,5 +664,8 @@
   "passwordTitle": "Пароль для {name}",
   "passwordWrong": "Цей пароль не відкриває файл.",
   "passwordRemember": "Запам'ятати у зв'язці ключів",
-  "passwordOpen": "Відкрити"
+  "passwordOpen": "Відкрити",
+  "cellMenuAttachFile": "Прикласти файл…",
+  "cellMenuSaveAttachments": "Зберегти вкладення…",
+  "attachmentsSaved": "{count, plural, one{{count} файл збережено в {folder}} few{{count} файли збережено в {folder}} other{{count} файлів збережено в {folder}}}"
 }

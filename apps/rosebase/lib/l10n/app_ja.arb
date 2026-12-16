@@ -664,5 +664,8 @@
   "passwordTitle": "{name} のパスワード",
   "passwordWrong": "このパスワードではファイルを開けません。",
   "passwordRemember": "デスクトップのキーリングに保存する",
-  "passwordOpen": "開く"
+  "passwordOpen": "開く",
+  "cellMenuAttachFile": "ファイルを添付…",
+  "cellMenuSaveAttachments": "添付ファイルを保存…",
+  "attachmentsSaved": "{count, plural, other{{count} 個のファイルを {folder} に保存しました}}"
 }

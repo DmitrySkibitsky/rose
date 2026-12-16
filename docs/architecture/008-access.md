@@ -357,11 +357,25 @@ the hidden table and a type table, whose name tells the kind: `MSysComplexType_A
 - **Read.** The copy's cell is text: multiple values and attachments' file names joined by
   commas, a history's versions one per line with their time, oldest first. The number is not
   shown: it means nothing to the user, and the writer takes it from the file.
-- **Written.** A changed row keeps its number; a cell whose text differs from what the file
-  gives is refused, as the values themselves are not written. A new row gets the next number
-  from the definition's counter (offset 28 of an ACCDB's), one for all its complex columns,
-  as Access and Jackcess give it; its cells must be empty. A deleted row's values are deleted
-  from the hidden tables.
+- **Written.** A changed row keeps its number. A new row gets the next number from the
+  definition's counter (offset 28 of an ACCDB's), one for all its complex columns, as Access
+  and Jackcess give it. A deleted row's values are deleted from the hidden tables.
+- **Multiple values** change with their cell: its text, cut at the commas, is the new set;
+  values gone from it are deleted from the hidden table, new ones added with the row's number
+  and the next AutoNumber, and the copy shows the set as the file now holds it. A column with a
+  value that holds a comma is not changed this way (the cell cannot tell its values apart).
+- **Attachments** change with their cell too: a name gone from it deletes that attachment, a
+  full path to a file added to it attaches the file under its own name (anything else is
+  refused). The table describes the column as `ATTACHMENT` (`ColumnInfo.attachments`), and its
+  cells' menu offers to attach a file, which adds the path as an edit, written on Submit, and to
+  save the row's files into a folder (a file of the same name there is kept, the saved one
+  numbered). Those are read with `acc_attachments(table, rowid, column)`, a function of the
+  copy: the row is the file's at the place the copy's rowid stands for (its stored rows in
+  order, or where this connection wrote it), the result its files as JSON. A
+  `FileData` is written as Jackcess writes one: the content (its header with the extension, then
+  the file) deflated, or stored as it is for formats already compressed; the content made for
+  each attachment of `complexDataV2010.accdb` is the bytes Access deflated.
+- A history is not changed through a cell: only the file adds versions to it.
 - **History.** A version-history column keeps the earlier texts of an append-only Memo, the
   hidden table's text column named after it. A new or changed text of that Memo adds a version
   with the time, as Access does, and the copy's history cell shows it.

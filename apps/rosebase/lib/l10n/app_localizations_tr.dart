@@ -2426,4 +2426,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get passwordOpen => 'Aç';
+
+  @override
+  String get cellMenuAttachFile => 'Dosya ekle…';
+
+  @override
+  String get cellMenuSaveAttachments => 'Ekleri kaydet…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya $folder klasörüne kaydedildi',
+    );
+    return '$_temp0';
+  }
 }

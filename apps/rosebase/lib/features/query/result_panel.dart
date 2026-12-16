@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
+import '../../app/file_dialogs.dart';
 import '../../core/column_view.dart';
 import '../../core/first_rows.dart';
 import '../../core/order_by.dart';
@@ -645,6 +649,16 @@ class _ResultPanelState()
           ],
         ),
         command(.showValue),
+        if (key != null &&
+            ref
+                .read(tableEditorProvider(key).notifier)
+                .attachesFiles(_resultColumn(target.column))) ...[
+          command(.attachFile, enabled: editable),
+          command(
+            .saveAttachments,
+            enabled: (value ?? '').isNotEmpty && target.row < table.rowCount,
+          ),
+        ],
         if (key != null) ...[
           command(.addRow, enabled: canEditRows, startsGroup: true),
           command(
@@ -673,6 +687,10 @@ class _ResultPanelState()
           _showValue = true;
           _sideTab = .value;
         });
+      case _CellCommand.attachFile:
+        await _attachFile(target);
+      case _CellCommand.saveAttachments:
+        await _saveAttachments(target);
       case _CellCommand.addRow:
         addRow();
       case _CellCommand.duplicateRows:
@@ -683,6 +701,63 @@ class _ResultPanelState()
         await _copyAs(format);
       case _FilterBy(:final filter, :final column, :final value):
         widget.onFilter?.call(filter.condition(column, value, literal));
+    }
+  }
+
+  /// Adds a file the user picks to the attachments of [cell]: its path
+  /// joins the names in the cell, and the file is attached when the
+  /// change is written (an attachment column of an Access table).
+  Future<void> _attachFile(CellPosition cell) async {
+    final key = widget.editor;
+    if (key == null) return;
+    final l = context.l10n;
+    final path = await ref.read(openFileChooserProvider)(
+      label: l.fileTypeAll,
+      extensions: const [],
+      allFilesLabel: l.fileTypeAll,
+    );
+    if (path == null || !mounted) return;
+    final table = ref.read(tableEditorProvider(key)).table;
+    final column = _resultColumn(cell.column);
+    if (table == null) return;
+    final shown = table.isNull(cell.row, column)
+        ? ''
+        : table.format(cell.row, column);
+    ref
+        .read(tableEditorProvider(key).notifier)
+        .setValue(cell.row, column, shown.isEmpty ? path : '$shown, $path');
+  }
+
+  /// Saves the files attached in [cell] into a folder the user picks; a
+  /// file of the same name there is kept, the new one numbered.
+  Future<void> _saveAttachments(CellPosition cell) async {
+    final key = widget.editor;
+    if (key == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final folder = await ref.read(folderChooserProvider)();
+    if (folder == null || !mounted) return;
+    try {
+      final files = await ref
+          .read(tableEditorProvider(key).notifier)
+          .attachments(cell.row, _resultColumn(cell.column));
+      for (final file in files) {
+        var target = File(p.join(folder, p.basename(file.name)));
+        for (var n = 1; target.existsSync(); n++) {
+          final name = p.basenameWithoutExtension(file.name);
+          target = File(p.join(folder, '$name ($n)${p.extension(file.name)}'));
+        }
+        await target.writeAsBytes(file.data);
+      }
+      if (messenger.mounted) {
+        showAlert(
+          messenger,
+          .success,
+          l.attachmentsSaved(files.length, folder),
+        );
+      }
+    } on Exception catch (e) {
+      if (messenger.mounted) showAlert(messenger, .error, '$e');
     }
   }
 
@@ -995,6 +1070,8 @@ enum _CellCommand() implements _CellAction {
   setNull,
   revertValues,
   showValue,
+  attachFile,
+  saveAttachments,
   addRow,
   duplicateRows,
   deleteRows,
@@ -1007,6 +1084,8 @@ enum _CellCommand() implements _CellAction {
     setNull => l.commandSetNullTitle,
     revertValues => l.cellMenuRevertValues,
     showValue => l.cellMenuShowValue,
+    attachFile => l.cellMenuAttachFile,
+    saveAttachments => l.cellMenuSaveAttachments,
     addRow => l.commandAddRowTitle,
     duplicateRows => l.cellMenuDuplicateRows(rows),
     deleteRows => l.cellMenuDeleteRows(rows),
@@ -1019,6 +1098,8 @@ enum _CellCommand() implements _CellAction {
     setNull => Icons.block,
     revertValues => Icons.undo,
     showValue => Icons.vertical_split_outlined,
+    attachFile => Icons.attach_file,
+    saveAttachments => Icons.download_outlined,
     addRow => Icons.add,
     duplicateRows => Icons.control_point_duplicate,
     deleteRows => Icons.remove,
@@ -1032,7 +1113,11 @@ enum _CellCommand() implements _CellAction {
     setNull => DbCommand.setNull,
     addRow => DbCommand.addRow,
     deleteRows || restoreRows => DbCommand.deleteRows,
-    revertValues || showValue || duplicateRows => null,
+    revertValues ||
+    showValue ||
+    attachFile ||
+    saveAttachments ||
+    duplicateRows => null,
   };
 }
 

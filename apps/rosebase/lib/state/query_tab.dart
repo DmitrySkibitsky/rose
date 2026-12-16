@@ -7,6 +7,7 @@ import '../core/first_rows.dart';
 import '../core/table_data.dart';
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
+import '../drivers/query_all.dart';
 import '../drivers/sql_dialect.dart';
 import '../storage/app_database.dart';
 import 'clock.dart';
@@ -564,6 +565,17 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
       changed.add(rows);
     }
     return changed;
+  }
+
+  /// The rows of [sql], read apart from the shown result, with the same
+  /// refusals as [execute].
+  Future<TableData> read(String sql) async {
+    final connection = _connection;
+    if (connection == null) {
+      throw state.lost ?? const ExecuteRefused(.notConnected);
+    }
+    if (state.isRunning) throw const ExecuteRefused(.queryRunning);
+    return queryAll(connection, sql);
   }
 
   /// Continues a paused query: [all] rows, or another page.

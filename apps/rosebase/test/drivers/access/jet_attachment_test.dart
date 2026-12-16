@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -47,5 +48,29 @@ void main() {
       data.values.rows(db.file).single[fileData]! as Uint8List,
     );
     expect(ascii.decode(theme.sublist(0, 2)), 'PK');
+  });
+
+  test('an attachment is encoded as Access stores one', () {
+    final db = JetDatabase.open('$_data/complexDataV2010.accdb');
+    addTearDown(db.close);
+    final table = db.table('Table1')!;
+    final attachments = jetComplexColumns(
+      db,
+      table,
+    )[table.columns.firstWhere((c) => c.name == 'attach-data')]!;
+    int at(String name) =>
+        attachments.values.columns.indexWhere((c) => c.name == name);
+    for (final row in attachments.values.rows(db.file)) {
+      final stored = row[at('FileData')]! as Uint8List;
+      final file = jetAttachmentFile(stored);
+      // What Access deflated, inflated again, is what is made here.
+      expect(
+        jetAttachmentContent(row[at('FileType')]! as String, file),
+        ZLibCodec().decode(stored.sublist(8)),
+      );
+      for (final type in ['txt', 'png']) {
+        expect(jetAttachmentFile(jetAttachmentData(type, file)), file);
+      }
+    }
   });
 }

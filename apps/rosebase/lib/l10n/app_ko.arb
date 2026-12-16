@@ -664,5 +664,8 @@
   "passwordTitle": "{name}의 암호",
   "passwordWrong": "이 암호로는 파일을 열 수 없습니다.",
   "passwordRemember": "데스크톱 키링에 기억",
-  "passwordOpen": "열기"
+  "passwordOpen": "열기",
+  "cellMenuAttachFile": "파일 첨부…",
+  "cellMenuSaveAttachments": "첨부 파일 저장…",
+  "attachmentsSaved": "{count, plural, other{파일 {count}개를 {folder}에 저장했습니다}}"
 }

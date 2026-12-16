@@ -2448,4 +2448,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get passwordOpen => 'Abrir';
+
+  @override
+  String get cellMenuAttachFile => 'Adjuntar un archivo…';
+
+  @override
+  String get cellMenuSaveAttachments => 'Guardar los adjuntos…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos guardados en $folder',
+      one: '1 archivo guardado en $folder',
+    );
+    return '$_temp0';
+  }
 }

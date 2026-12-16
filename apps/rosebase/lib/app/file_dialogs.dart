@@ -48,6 +48,14 @@ final openFileChooserProvider = Provider<OpenFileChooser>(
           ))?.path,
 );
 
+/// Asks for a folder; null when the user cancels.
+typedef FolderChooser = Future<String?> Function();
+
+/// The platform's folder dialog; widget tests replace it.
+final folderChooserProvider = Provider<FolderChooser>(
+  (ref) => getDirectoryPath,
+);
+
 /// Asks for a private key file; null when the user cancels.
 typedef KeyFileChooser = Future<String?> Function();
 

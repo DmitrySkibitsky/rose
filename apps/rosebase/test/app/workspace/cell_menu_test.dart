@@ -1,10 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rose_ui/rose_ui.dart';
+import 'package:rosebase/app/file_dialogs.dart';
+import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/core/table_edits.dart';
 import 'package:rosebase/drivers/database_connection.dart';
+import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/features/results/result_side_panel.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/state/table_editor.dart';
@@ -88,6 +94,125 @@ void main() {
         isFalse,
         reason: 'nothing is changed yet',
       );
+    });
+
+    testDesktop('a file is attached through an attachment column\'s menu', (
+      tester,
+    ) async {
+      fake.details = const {
+        'people': TableDetails(
+          name: 'people',
+          columns: [
+            ColumnInfo(
+              name: 'id',
+              declaredType: 'INTEGER',
+              notNull: true,
+              primaryKeyPosition: 1,
+            ),
+            ColumnInfo(
+              name: 'name',
+              declaredType: 'ATTACHMENT',
+              notNull: false,
+              primaryKeyPosition: 0,
+              attachments: true,
+            ),
+          ],
+          indexes: [],
+        ),
+      };
+      final container = await pumpApp(
+        tester,
+        overrides: [
+          openFileChooserProvider.overrideWithValue(
+            ({
+              required label,
+              required extensions,
+              required allFilesLabel,
+            }) async => '/home/u/notes.txt',
+          ),
+        ],
+      );
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'people');
+      await tester.pumpAndSettle();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'a.pdf'), (2, 'Bo')])))
+        ..finish(rows: 2);
+      await tester.pumpAndSettle();
+
+      await rightClick(tester, cellCenter(tester, 0, 0));
+      expect(menuItem('Attach a file…'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await rightClick(tester, cellCenter(tester, 0, 1));
+      await pick(tester, 'Attach a file…');
+      expect(edited(container).format(0, 1), 'a.pdf, /home/u/notes.txt');
+    });
+
+    testDesktop("an attachment column's files are saved into a folder", (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('rosebase_saved_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/a.txt').writeAsStringSync('kept');
+      fake.details = const {
+        'people': TableDetails(
+          name: 'people',
+          columns: [
+            ColumnInfo(
+              name: 'id',
+              declaredType: 'INTEGER',
+              notNull: true,
+              primaryKeyPosition: 1,
+            ),
+            ColumnInfo(
+              name: 'name',
+              declaredType: 'ATTACHMENT',
+              notNull: false,
+              primaryKeyPosition: 0,
+              attachments: true,
+            ),
+          ],
+          indexes: [],
+        ),
+      };
+      final container = await pumpApp(
+        tester,
+        overrides: [
+          folderChooserProvider.overrideWithValue(() async => dir.path),
+        ],
+      );
+      container
+          .read(workspaceProvider.notifier)
+          .openTable(db.profiles().single, 'people');
+      await tester.pumpAndSettle();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'a.txt')])))
+        ..finish(rows: 1);
+      await tester.pumpAndSettle();
+
+      await rightClick(tester, cellCenter(tester, 0, 1));
+      await pick(tester, 'Save attachments…');
+      expect(fake.lastSql, contains('acc_attachments'));
+      expect(fake.lastSql, contains('WHERE "id" = \'1\''));
+      final files = ResultChunkBuilder(['files']);
+      files.columns[0].addText(
+        jsonEncode([
+          {'name': 'a.txt', 'data': base64.encode(utf8.encode('saved'))},
+        ]),
+      );
+      fake
+        ..emit(const QueryColumns(['files']))
+        ..emit(QueryRows(files.build()))
+        ..finish(rows: 1);
+      await realIo(tester);
+      await tester.pumpAndSettle();
+      // The file there stays; the one saved gets a number.
+      expect(File('${dir.path}/a.txt').readAsStringSync(), 'kept');
+      expect(File('${dir.path}/a (1).txt').readAsStringSync(), 'saved');
     });
 
     testDesktop('the menu sets NULL, reverts it and deletes the row', (

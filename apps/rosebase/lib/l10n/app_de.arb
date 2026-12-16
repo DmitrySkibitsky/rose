@@ -664,5 +664,8 @@
   "passwordTitle": "Passwort für {name}",
   "passwordWrong": "Dieses Passwort öffnet die Datei nicht.",
   "passwordRemember": "Im Schlüsselbund des Desktops speichern",
-  "passwordOpen": "Öffnen"
+  "passwordOpen": "Öffnen",
+  "cellMenuAttachFile": "Datei anhängen…",
+  "cellMenuSaveAttachments": "Anlagen speichern…",
+  "attachmentsSaved": "{count, plural, =1{1 Datei in {folder} gespeichert} other{{count} Dateien in {folder} gespeichert}}"
 }

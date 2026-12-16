@@ -69,6 +69,10 @@ class const ColumnInfo({
 
   /// The default as an SQL expression, if any.
   final String? defaultValue,
+
+  /// Holds files attached to each row (an Access attachment column): its
+  /// cell lists their names, and a full path added to it attaches a file.
+  final bool attachments = false,
 }) {
   bool get isPrimaryKey => primaryKeyPosition > 0;
 }

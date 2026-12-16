@@ -664,5 +664,8 @@
   "passwordTitle": "{name} 的密码",
   "passwordWrong": "此密码无法打开该文件。",
   "passwordRemember": "记住在桌面密钥环中",
-  "passwordOpen": "打开"
+  "passwordOpen": "打开",
+  "cellMenuAttachFile": "附加文件…",
+  "cellMenuSaveAttachments": "保存附件…",
+  "attachmentsSaved": "{count, plural, other{已将 {count} 个文件保存到 {folder}}}"
 }

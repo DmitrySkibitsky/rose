@@ -2443,4 +2443,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get passwordOpen => 'Apri';
+
+  @override
+  String get cellMenuAttachFile => 'Allega un file…';
+
+  @override
+  String get cellMenuSaveAttachments => 'Salva gli allegati…';
+
+  @override
+  String attachmentsSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file salvati in $folder',
+      one: '1 file salvato in $folder',
+    );
+    return '$_temp0';
+  }
 }

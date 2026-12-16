@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/access/access_connection.dart';
+import 'package:rosebase/drivers/access/jet_complex.dart';
 import 'package:rosebase/drivers/access/jet_database.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/query_all.dart';
@@ -754,31 +757,122 @@ void main() {
       );
     });
 
-    test('a change to the values themselves is refused', () async {
+    test('multiple values change with their cell', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(
+        writer,
+        "UPDATE Table1 SET [multi-value-data] = 'value4, value9' "
+        "WHERE id = 'row2'",
+      );
+      await queryAll(
+        writer,
+        "INSERT INTO Table1 (id, [multi-value-data]) VALUES ('row6', 'x, y')",
+      );
+      await writer.close();
+
+      final reader = await AccessConnection.open(path, readOnly: true);
+      addTearDown(reader.close);
+      expect(
+        await rowsOf(
+          reader,
+          'SELECT id, [multi-value-data] FROM Table1 ORDER BY id',
+        ),
+        [
+          ['row1', ''],
+          ['row2', 'value4, value9'],
+          ['row3', 'value1, value2, value3, value4'],
+          ['row4', ''],
+          ['row6', 'x, y'],
+        ],
+      );
+    });
+
+    test("a row's attachments are read with their files", () async {
+      Future<Map<String, String>> filesOf(
+        DatabaseConnection connection,
+        String id,
+      ) async {
+        final rows = await queryAll(
+          connection,
+          "SELECT acc_attachments('Table1', rowid, 'attach-data') "
+          "FROM Table1 WHERE id = '$id'",
+        );
+        return {
+          for (final file in jsonDecode(rows.format(0, 0)) as List<Object?>)
+            if (file case {
+              'name': final String name,
+              'data': final String data,
+            })
+              name: ascii.decode(base64.decode(data)),
+        };
+      }
+
+      final reader = await AccessConnection.open(path, readOnly: true);
+      expect(await filesOf(reader, 'row2'), {
+        'test_data.txt': 'this is some test data for attachment.',
+        'test_data2.txt': 'this is some more test data for attachment.',
+      });
+      expect(await filesOf(reader, 'row1'), isEmpty);
+      await reader.close();
+
+      final attached = File('${dir.path}/new.txt')..writeAsStringSync('new');
       final writer = await AccessConnection.open(path, readOnly: false);
       addTearDown(writer.close);
+      await queryAll(
+        writer,
+        "INSERT INTO Table1 (id, [attach-data]) VALUES ('row7', '${attached.path}')",
+      );
+      expect(await filesOf(writer, 'row7'), {'new.txt': 'new'});
+    });
+
+    test('an attachment goes with its name, a file comes with its path', () async {
+      final attached = File('${dir.path}/notes.txt')
+        ..writeAsStringSync('attached here');
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(
+        writer,
+        "UPDATE Table1 SET [attach-data] = 'test_data2.txt, ${attached.path}' "
+        "WHERE id = 'row2'",
+      );
+      expect(
+        await rowsOf(
+          writer,
+          "SELECT [attach-data] FROM Table1 WHERE id = 'row2'",
+        ),
+        [
+          ['test_data2.txt, notes.txt'],
+        ],
+      );
       await expectLater(
         queryAll(
           writer,
-          "UPDATE Table1 SET [multi-value-data] = 'value9' WHERE id = 'row2'",
+          "UPDATE Table1 SET [attach-data] = 'missing.txt' WHERE id = 'row4'",
         ),
         throwsA(
           isA<SqlException>().having(
             (e) => e.message,
             'message',
-            contains('multi-valued'),
+            contains('not a file'),
           ),
         ),
       );
-      expect(
-        await rowsOf(
-          writer,
-          "SELECT [multi-value-data] FROM Table1 WHERE id = 'row2'",
-        ),
-        [
-          ['value1, value4'],
-        ],
-      );
+      await writer.close();
+
+      final db = JetDatabase.open(path);
+      addTearDown(db.close);
+      final table = db.table('f_3B07F994AD0A4B56A3A1E13B3A1D3B70_attach-data')!;
+      int at(String name) => table.columns.indexWhere((c) => c.name == name);
+      final files = {
+        for (final row in table.rows(db.file))
+          if (row[0] == 2)
+            row[at('FileName')]: ascii.decode(
+              jetAttachmentFile(row[at('FileData')]! as Uint8List),
+            ),
+      };
+      expect(files, {
+        'test_data2.txt': 'this is some more test data for attachment.',
+        'notes.txt': 'attached here',
+      });
     });
   });
 

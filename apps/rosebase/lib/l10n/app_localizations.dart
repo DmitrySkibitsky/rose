@@ -4118,6 +4118,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get passwordOpen;
+
+  /// Cell menu item of an Access attachment column: pick a file to attach to the row.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file…'**
+  String get cellMenuAttachFile;
+
+  /// No description provided for @cellMenuSaveAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Save attachments…'**
+  String get cellMenuSaveAttachments;
+
+  /// Notice after the attachments of a cell were saved; folder is where.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file saved to {folder}} other{{count} files saved to {folder}}}'**
+  String attachmentsSaved(int count, String folder);
 }
 
 class _AppLocalizationsDelegate

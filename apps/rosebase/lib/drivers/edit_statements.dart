@@ -103,6 +103,25 @@ EditingBlocked? editingBlockedReason({
   return null;
 }
 
+/// What finds row [row] of [original] again: its [keyColumns] values as
+/// they were read.
+String rowCondition({
+  required SqlDialect dialect,
+  required TableData original,
+  required List<String> keyColumns,
+  required int row,
+}) {
+  final columns = original.columns;
+  return [
+    for (final k in keyColumns)
+      if (columns.indexWhere((c) => c.name == k) case final c)
+        original.isNull(row, c)
+            ? '${dialect.quoteIdentifier(k)} IS NULL'
+            : '${dialect.quoteIdentifier(k)} = '
+                  '${dialect.quoteLiteral(original.format(row, c))}',
+  ].join(' AND ');
+}
+
 /// The statements that write [edits] of [original] to [table]: deletes,
 /// then updates, then inserts. Rows are found by their [keyColumns] values
 /// as they were read.
@@ -120,20 +139,16 @@ List<String> editStatements({
 }) {
   final target = dialect.qualifiedName(table, schema: schema);
   final columns = original.columns;
-  final keyIndexes = [
-    for (final k in keyColumns) columns.indexWhere((c) => c.name == k),
-  ];
 
   String literal(String? value) =>
       value == null ? 'NULL' : dialect.quoteLiteral(value);
   String column(int c) => dialect.quoteIdentifier(columns[c].name);
-  String where(int row) => keyIndexes
-      .map(
-        (c) => original.isNull(row, c)
-            ? '${column(c)} IS NULL'
-            : '${column(c)} = ${literal(original.format(row, c))}',
-      )
-      .join(' AND ');
+  String where(int row) => rowCondition(
+    dialect: dialect,
+    original: original,
+    keyColumns: keyColumns,
+    row: row,
+  );
 
   return [
     for (final row in edits.deleted.toList()..sort())

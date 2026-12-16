@@ -664,5 +664,8 @@
   "passwordTitle": "Contraseña de {name}",
   "passwordWrong": "Esta contraseña no abre el archivo.",
   "passwordRemember": "Recordar en el llavero del escritorio",
-  "passwordOpen": "Abrir"
+  "passwordOpen": "Abrir",
+  "cellMenuAttachFile": "Adjuntar un archivo…",
+  "cellMenuSaveAttachments": "Guardar los adjuntos…",
+  "attachmentsSaved": "{count, plural, =1{1 archivo guardado en {folder}} other{{count} archivos guardados en {folder}}}"
 }
