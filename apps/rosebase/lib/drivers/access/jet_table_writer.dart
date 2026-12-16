@@ -146,6 +146,20 @@ class JetTableWriter(final JetFile file, final JetTable table) {
     _rowCountChange--;
   }
 
+  /// Puts every row of the table into physical index [number], one just
+  /// added whose tree is empty; [finish] writes it.
+  void indexAllRows(int number) {
+    for (final row in table.storedRows(file)) {
+      final (bytes, _) = _bytesOf(row.values, row);
+      _addEntries(
+        (page: row.page, row: row.row),
+        row.values,
+        bytes,
+        only: {number},
+      );
+    }
+  }
+
   /// Writes the definition's counters and the changed indexes.
   void finish() {
     final definition = file.edit(table.definitionPage);

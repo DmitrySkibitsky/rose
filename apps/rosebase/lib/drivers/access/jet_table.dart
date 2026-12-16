@@ -76,6 +76,10 @@ final class const JetColumn({
   /// Access refuses a row without a value (the `Required` property).
   required final bool required,
 
+  /// What a new row gets when it gives no value: the `DefaultValue`
+  /// property, an Access expression; null for none.
+  final String? defaultValue,
+
   /// Text may be stored one byte per character (`FF FE`).
   final bool compressed = false,
 
@@ -249,6 +253,10 @@ final class JetTable._(
           calculated: calculated,
           expression: calculated ? own['Expression'] as String? : null,
           required: own['Required'] == 1,
+          defaultValue: switch (own['DefaultValue']) {
+            final String value when value.trim().isNotEmpty => value,
+            _ => null,
+          },
           compressed: extFlags & 0x01 != 0,
           sortLocale: textual && layout == .jet4 ? u16(b + 11) : 0,
           sortVersion: textual && layout == .jet4 ? u8(b + 14) : 0,

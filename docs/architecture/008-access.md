@@ -155,8 +155,8 @@ Jackcess does (`jet_queries.dart`); the result matches Jackcess' tests character
 - Action queries are listed as routines, the type's statement as their detail (`UPDATE`,
   `DELETE`, `INSERT`, …); opened, one is a console with its SQL, run when the user runs it.
   `EXECUTE name` (or `EXEC`) runs a saved query, and copies the tables its own SQL names first;
-  a data-definition query runs as its DDL ([Table definitions](#table-definitions)). A
-  make-table query is refused, a pass-through one too. Hidden queries (`~sq_…`, the record sources of forms and combo boxes) come with the
+  a data-definition query runs as its DDL and a make-table one makes its table ([Table
+  definitions](#table-definitions)). A pass-through query is refused. Hidden queries (`~sq_…`, the record sources of forms and combo boxes) come with the
   forms.
 - Access writes an UPDATE of joined tables (`UPDATE A INNER JOIN B ON … SET A.x = …`) and a
   DELETE that lists what it deletes (`DELETE T.* FROM T …`), which SQLite has not. The
@@ -283,10 +283,40 @@ and a non-zero encoding key in its masked header; every other page is encrypted
   `LONGBINARY` and their synonyms); text is Unicode-compressed and sorted in the file's General
   order, as Access makes it. `PRIMARY KEY` and `UNIQUE`, on a column or the table, make
   indexes.
-- **Refused:** `NOT NULL` and `DEFAULT` (Access keeps them as properties, which are not
-  written), `REFERENCES` and `FOREIGN KEY`, `ALTER TABLE`, `CREATE INDEX` on a table that
-  exists, a definition over one page, a name Access does not take or one in use, DDL inside a
-  transaction. A table a relationship names is not dropped.
+- **Indexes added** (`CREATE [UNIQUE] INDEX name ON table (…) [WITH PRIMARY | DISALLOW NULL |
+  IGNORE NULL]`), as Jackcess' `TableUpdater` adds one: the definition gets a row count, a
+  physical and a logical index block and a name, each after the others of its kind, so that no
+  index, nor a relationship of another table that names one by number, is renumbered; the map
+  of its pages goes on the table's map page, or a new one when that is full; then every row is
+  put in with the key encoder, and a key it refuses, or a value a unique index finds twice,
+  refuses the index and writes nothing.
+- **Columns added** (`ALTER TABLE t ADD [COLUMN] …`), as `TableUpdater` adds one: the next
+  column number, the next variable-length place or the fixed one after the others, its block
+  and name after the others, and for a Memo or OLE column two maps of its LVAL pages. The rows
+  there are not touched: the column is past their end, which the reader takes as Null.
+- **A definition over a page** is read as one run (its first page whole, the others after their
+  8-byte header) and written back over its pages, new ones added as it grows.
+- **Properties.** `NOT NULL` and `DEFAULT` are what Access keeps as a column's `Required` and
+  `DefaultValue` properties, in the `LvProp` of the table's catalog row (`JetPropertyMaps`,
+  after Jackcess' `PropertyMaps`): a magic word, the list of property names, then a block of
+  values per object and column, each value with its flags (1, as Access sets them by DDL), its
+  DAO type (Yes/No, Memo), the index of its name and its bytes. What is not changed is written
+  back byte for byte: every property map of the test files, read and written again, is the
+  bytes Access wrote. `DefaultValue` is an Access expression (`"M"`, `7`, `Date()`), a string
+  in double quotes as Access writes one; the copy makes it the column's SQLite `DEFAULT`, so
+  that an insert that names no value gets it, as Jet gives it. A column added with `NOT NULL`
+  is refused on a table that has rows.
+- **Refused:** `REFERENCES` and `FOREIGN KEY`, an AutoNumber added to a table that has rows,
+  dropping or changing a column (it rewrites every row, as Access does in a compact),
+  `DROP INDEX` (the indexes after it would be renumbered), a name Access does not take or one in
+  use, DDL inside a transaction. A table a relationship names is not dropped.
+- **Made by a query:** `SELECT … INTO name FROM …` (typed, or a saved make-table query run
+  with `EXECUTE`) runs its SELECT in the copy, then creates the table and writes the rows in one
+  change. The columns are typed by their values, as Access types an expression's: whole numbers
+  `LONG` (`DOUBLE` past 32 bits), other numbers `DOUBLE`, the copy's dates `DATETIME`, text
+  `TEXT(255)` or `MEMO` past 255 characters, bytes `LONGBINARY`, a column of Nulls `TEXT(255)`.
+  A Currency or Decimal of the source becomes a `DOUBLE`: the copy holds them as REAL. A table
+  of that name already there is refused, not replaced.
 - **Dropped:** the catalog row and permissions go, and every page the table had (definition,
   rows, LVAL, index and map pages) is freed in the global map.
 - The connection then reads the file's catalog again (`JetDatabase.forgetAll`, the copy's `jet`
