@@ -2531,4 +2531,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get confirmSubmitWarning => '변경 사항이 데이터베이스에 기록됩니다.';
+
+  @override
+  String get menuFile => '파일';
+
+  @override
+  String get menuEdit => '편집';
+
+  @override
+  String get menuView => '보기';
+
+  @override
+  String get menuQuery => '쿼리';
+
+  @override
+  String get menuWindow => '창';
 }

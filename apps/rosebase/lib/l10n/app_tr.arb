@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Bir tablonun değişikliklerini yazan ifadeleri çalışmadan önce gösterir.",
   "settingConfirmSubmitKeywords": "kaydet,commit,sql,önizleme,onayla",
   "confirmSubmitTitle": "{count} ifade çalıştırılsın mı?",
-  "confirmSubmitWarning": "Değişiklikleri veritabanına yazarlar."
+  "confirmSubmitWarning": "Değişiklikleri veritabanına yazarlar.",
+  "menuFile": "Dosya",
+  "menuEdit": "Düzen",
+  "menuView": "Görünüm",
+  "menuQuery": "Sorgu",
+  "menuWindow": "Pencere"
 }

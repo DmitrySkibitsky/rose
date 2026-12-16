@@ -18,6 +18,7 @@ import '../state/workspace.dart';
 import 'branding.dart';
 import 'file_dialogs.dart';
 import 'global_search.dart';
+import 'menu_bar.dart';
 import 'pane_toggle.dart';
 import 'workspace_status.dart';
 import 'workspace_tabs.dart';
@@ -224,7 +225,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
 
   Widget _titleBar(BuildContext context) => ShellTitleBar(
     icon: Image.asset(appIconAsset, excludeFromSemantics: true),
-    start: const [SettingsButton()],
+    start: const [AppMenuBar(), SettingsButton()],
     center: CommandField(
       hint: context.l10n.commandFieldHint,
       keys: ref.watch(

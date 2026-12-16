@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Pokazuje instrukcje zapisujące zmiany tabeli, zanim zostaną wykonane.",
   "settingConfirmSubmitKeywords": "zapisz,commit,sql,podgląd,potwierdź",
   "confirmSubmitTitle": "{count, plural, =1{Wykonać 1 instrukcję?} few{Wykonać {count} instrukcje?} other{Wykonać {count} instrukcji?}}",
-  "confirmSubmitWarning": "Zapisują zmiany w bazie danych."
+  "confirmSubmitWarning": "Zapisują zmiany w bazie danych.",
+  "menuFile": "Plik",
+  "menuEdit": "Edycja",
+  "menuView": "Widok",
+  "menuQuery": "Zapytanie",
+  "menuWindow": "Okno"
 }

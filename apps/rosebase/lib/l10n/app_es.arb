@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Muestra las sentencias que escriben los cambios de una tabla antes de ejecutarlas.",
   "settingConfirmSubmitKeywords": "guardar,commit,sql,vista previa,confirmar",
   "confirmSubmitTitle": "{count, plural, =1{¿Ejecutar 1 sentencia?} other{¿Ejecutar {count} sentencias?}}",
-  "confirmSubmitWarning": "Escriben los cambios en la base de datos."
+  "confirmSubmitWarning": "Escriben los cambios en la base de datos.",
+  "menuFile": "Archivo",
+  "menuEdit": "Editar",
+  "menuView": "Ver",
+  "menuQuery": "Consulta",
+  "menuWindow": "Ventana"
 }

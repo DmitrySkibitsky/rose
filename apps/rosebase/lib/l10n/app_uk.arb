@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Показує оператори, що запишуть зміни таблиці, перед їх виконанням.",
   "settingConfirmSubmitKeywords": "зберегти,commit,sql,попередній перегляд,підтвердити",
   "confirmSubmitTitle": "{count, plural, one{Виконати {count} оператор?} few{Виконати {count} оператори?} other{Виконати {count} операторів?}}",
-  "confirmSubmitWarning": "Вони запишуть зміни в базу даних."
+  "confirmSubmitWarning": "Вони запишуть зміни в базу даних.",
+  "menuFile": "Файл",
+  "menuEdit": "Редагування",
+  "menuView": "Вигляд",
+  "menuQuery": "Запит",
+  "menuWindow": "Вікно"
 }

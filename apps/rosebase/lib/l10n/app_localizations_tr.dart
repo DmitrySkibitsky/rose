@@ -2617,4 +2617,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get confirmSubmitWarning => 'Değişiklikleri veritabanına yazarlar.';
+
+  @override
+  String get menuFile => 'Dosya';
+
+  @override
+  String get menuEdit => 'Düzen';
+
+  @override
+  String get menuView => 'Görünüm';
+
+  @override
+  String get menuQuery => 'Sorgu';
+
+  @override
+  String get menuWindow => 'Pencere';
 }

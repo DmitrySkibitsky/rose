@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Zeigt die Anweisungen, die die Änderungen einer Tabelle schreiben, bevor sie laufen.",
   "settingConfirmSubmitKeywords": "speichern,commit,sql,vorschau,bestätigen",
   "confirmSubmitTitle": "{count, plural, =1{1 Anweisung ausführen?} other{{count} Anweisungen ausführen?}}",
-  "confirmSubmitWarning": "Sie schreiben die Änderungen in die Datenbank."
+  "confirmSubmitWarning": "Sie schreiben die Änderungen in die Datenbank.",
+  "menuFile": "Datei",
+  "menuEdit": "Bearbeiten",
+  "menuView": "Ansicht",
+  "menuQuery": "Abfrage",
+  "menuWindow": "Fenster"
 }

@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Montre les instructions qui écrivent les modifications d’une table avant de les exécuter.",
   "settingConfirmSubmitKeywords": "enregistrer,commit,sql,aperçu,confirmer",
   "confirmSubmitTitle": "{count, plural, =1{Exécuter 1 instruction ?} other{Exécuter {count} instructions ?}}",
-  "confirmSubmitWarning": "Elles écrivent les modifications dans la base."
+  "confirmSubmitWarning": "Elles écrivent les modifications dans la base.",
+  "menuFile": "Fichier",
+  "menuEdit": "Édition",
+  "menuView": "Affichage",
+  "menuQuery": "Requête",
+  "menuWindow": "Fenêtre"
 }

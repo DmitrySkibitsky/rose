@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "テーブルの変更を書き込む文を、実行前に表示します。",
   "settingConfirmSubmitKeywords": "保存,commit,sql,プレビュー,確認",
   "confirmSubmitTitle": "{count} 個の文を実行しますか?",
-  "confirmSubmitWarning": "変更がデータベースに書き込まれます。"
+  "confirmSubmitWarning": "変更がデータベースに書き込まれます。",
+  "menuFile": "ファイル",
+  "menuEdit": "編集",
+  "menuView": "表示",
+  "menuQuery": "クエリ",
+  "menuWindow": "ウィンドウ"
 }

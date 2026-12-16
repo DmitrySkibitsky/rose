@@ -2683,4 +2683,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get confirmSubmitWarning =>
       'Escriben los cambios en la base de datos.';
+
+  @override
+  String get menuFile => 'Archivo';
+
+  @override
+  String get menuEdit => 'Editar';
+
+  @override
+  String get menuView => 'Ver';
+
+  @override
+  String get menuQuery => 'Consulta';
+
+  @override
+  String get menuWindow => 'Ventana';
 }

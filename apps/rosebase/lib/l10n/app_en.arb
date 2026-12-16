@@ -2642,5 +2642,25 @@
   "confirmSubmitWarning": "They write the changes to the database.",
   "@confirmSubmitWarning": {
     "description": "Warning of the dialog that shows the statements of a table's changes."
+  },
+  "menuFile": "File",
+  "@menuFile": {
+    "description": "A menu of the title bar."
+  },
+  "menuEdit": "Edit",
+  "@menuEdit": {
+    "description": "A menu of the title bar."
+  },
+  "menuView": "View",
+  "@menuView": {
+    "description": "A menu of the title bar."
+  },
+  "menuQuery": "Query",
+  "@menuQuery": {
+    "description": "A menu of the title bar."
+  },
+  "menuWindow": "Window",
+  "@menuWindow": {
+    "description": "A menu of the title bar."
   }
 }

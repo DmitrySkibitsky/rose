@@ -1,9 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/global_search.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/state/profiles.dart';
+import 'package:rosebase/state/workspace.dart';
 
 import '../../support/fake_connection.dart';
 import '../../support/workspace.dart';
@@ -45,6 +47,51 @@ void main() {
       await pressCtrl(tester, LogicalKeyboardKey.keyK);
       await tester.pumpAndSettle();
       expect(find.byType(GlobalSearch), findsOneWidget);
+    });
+
+    testDesktop('its menus run commands, each with its icon and keys', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      final before = container.read(workspaceProvider).tabs.length;
+      await tester.tap(find.text('File'));
+      await tester.pumpAndSettle();
+      final item = find.ancestor(
+        of: find.text('New console'),
+        matching: find.byType(ChoiceRow),
+      );
+      expect(
+        find.descendant(of: item, matching: find.text('Ctrl+T')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: item, matching: find.byIcon(Icons.terminal)),
+        findsOneWidget,
+      );
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+      expect(container.read(workspaceProvider).tabs.length, before + 1);
+    });
+
+    testDesktop('a menu offers only what can run where the keyboard is', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      container.read(workspaceProvider.notifier).openSettings();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      ChoiceRow row(String label) => tester.widget<ChoiceRow>(
+        find.ancestor(of: find.text(label), matching: find.byType(ChoiceRow)),
+      );
+      // No grid in the settings.
+      expect(row('Add row').enabled, isFalse);
+      expect(row('Copy cells').enabled, isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('File'));
+      await tester.pumpAndSettle();
+      expect(row('New console').enabled, isTrue);
     });
 
     testDesktop('has no window buttons where the desktop draws them', (

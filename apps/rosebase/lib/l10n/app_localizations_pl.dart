@@ -2688,4 +2688,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get confirmSubmitWarning => 'Zapisują zmiany w bazie danych.';
+
+  @override
+  String get menuFile => 'Plik';
+
+  @override
+  String get menuEdit => 'Edycja';
+
+  @override
+  String get menuView => 'Widok';
+
+  @override
+  String get menuQuery => 'Zapytanie';
+
+  @override
+  String get menuWindow => 'Okno';
 }
