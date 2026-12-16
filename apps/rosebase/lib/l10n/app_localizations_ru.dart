@@ -2624,4 +2624,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsResetAllWarning => 'Выбранные значения будут потеряны.';
+
+  @override
+  String columnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count колонок',
+      few: '$count колонки',
+      one: '$count колонка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get primaryKeyTooltip => 'Первичный ключ';
+
+  @override
+  String get foreignKeyTooltip => 'Внешний ключ';
+
+  @override
+  String get noForeignKeys => 'Таблица не ссылается на другие таблицы.';
+
+  @override
+  String get referencesTitle => 'Ссылается на';
+
+  @override
+  String get structureTitle => 'Структура';
+
+  @override
+  String get relationsTitle => 'Связи';
 }

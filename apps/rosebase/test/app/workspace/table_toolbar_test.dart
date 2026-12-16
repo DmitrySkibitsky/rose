@@ -91,6 +91,59 @@ void main() {
       expect(count(), findsNothing);
     });
 
+    testDesktop('the side panel shows the table\'s structure and the '
+        'tables it refers to', (tester) async {
+      fake.structures = const {
+        'people': TableStructure(
+          name: 'people',
+          columns: [
+            ColumnDef(name: 'id', type: 'INTEGER', notNull: true),
+            ColumnDef(name: 'team_id', type: 'INTEGER'),
+          ],
+          keys: [
+            KeyDef(name: 'pk', columns: ['id'], primary: true),
+          ],
+          foreignKeys: [
+            ForeignKeyDef(
+              name: 'fk_team',
+              columns: ['team_id'],
+              targetTable: 'teams',
+              targetColumns: ['id'],
+              onDelete: .cascade,
+            ),
+          ],
+        ),
+      };
+      await openPeople(tester);
+      await tester.tap(find.byTooltip(RegExp('^Value panel')));
+      await tester.pumpAndSettle();
+      final panel = find.byType(ResultSidePanel);
+      await tester.tap(
+        find.descendant(of: panel, matching: find.text('Structure')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: panel, matching: find.text('2 columns')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: panel, matching: find.text('team_id')),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Primary key'), findsOneWidget);
+      expect(find.byTooltip('Foreign key'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(of: panel, matching: find.text('Relations')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('team_id → teams(id)'), findsOneWidget);
+      expect(
+        find.text('ON DELETE CASCADE · ON UPDATE NO ACTION'),
+        findsOneWidget,
+      );
+    });
+
     testDesktop('the table\'s heading shows its row count once counted', (
       tester,
     ) async {

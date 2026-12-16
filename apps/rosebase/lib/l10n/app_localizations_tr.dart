@@ -2560,4 +2560,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsResetAllWarning => 'Seçtiğiniz değerler kaybolur.';
+
+  @override
+  String columnCount(int count) {
+    return '$count sütun';
+  }
+
+  @override
+  String get primaryKeyTooltip => 'Birincil anahtar';
+
+  @override
+  String get foreignKeyTooltip => 'Yabancı anahtar';
+
+  @override
+  String get noForeignKeys => 'Tablo başka bir tabloya başvurmuyor.';
+
+  @override
+  String get referencesTitle => 'Başvurduğu tablolar';
+
+  @override
+  String get structureTitle => 'Yapı';
+
+  @override
+  String get relationsTitle => 'İlişkiler';
 }

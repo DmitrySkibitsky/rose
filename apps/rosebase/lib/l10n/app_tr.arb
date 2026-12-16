@@ -700,5 +700,12 @@
   "settingsChangedNote": "Değişen ayarlar işaretlidir; her işaret varsayılanı geri getirir.",
   "settingsResetAll": "Tümünü sıfırla",
   "settingsResetAllTitle": "{count} ayar varsayılana döndürülsün mü?",
-  "settingsResetAllWarning": "Seçtiğiniz değerler kaybolur."
+  "settingsResetAllWarning": "Seçtiğiniz değerler kaybolur.",
+  "columnCount": "{count} sütun",
+  "primaryKeyTooltip": "Birincil anahtar",
+  "foreignKeyTooltip": "Yabancı anahtar",
+  "noForeignKeys": "Tablo başka bir tabloya başvurmuyor.",
+  "referencesTitle": "Başvurduğu tablolar",
+  "structureTitle": "Yapı",
+  "relationsTitle": "İlişkiler"
 }

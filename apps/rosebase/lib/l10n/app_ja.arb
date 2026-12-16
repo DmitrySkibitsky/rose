@@ -700,5 +700,12 @@
   "settingsChangedNote": "変更した設定には印が付き、印から既定値に戻せます。",
   "settingsResetAll": "すべてリセット",
   "settingsResetAllTitle": "{count} 件の設定を既定値に戻しますか?",
-  "settingsResetAllWarning": "選んだ値は失われます。"
+  "settingsResetAllWarning": "選んだ値は失われます。",
+  "columnCount": "{count} 列",
+  "primaryKeyTooltip": "主キー",
+  "foreignKeyTooltip": "外部キー",
+  "noForeignKeys": "このテーブルは他のテーブルを参照していません。",
+  "referencesTitle": "参照先",
+  "structureTitle": "構造",
+  "relationsTitle": "リレーション"
 }

@@ -8,6 +8,7 @@ import '../../grid/column_fitting.dart';
 import '../../grid/grid_selection.dart';
 import '../../grid/grid_style.dart';
 import '../../l10n/l10n.dart';
+import 'table_inspector.dart';
 import 'value_presentation.dart';
 import 'value_viewer.dart';
 
@@ -17,11 +18,19 @@ enum SidePanelTab() {
   record,
 
   /// The current cell's full value.
-  value;
+  value,
+
+  /// A table's columns and indexes.
+  structure,
+
+  /// The tables a table's foreign keys point to.
+  relations;
 
   String label(AppLocalizations l) => switch (this) {
     record => l.recordTitle,
     value => l.valueTitle,
+    structure => l.structureTitle,
+    relations => l.relationsTitle,
   };
 }
 
@@ -52,10 +61,20 @@ class const ResultSidePanel({
   /// The grid's header height beside the panel, in logical pixels, so
   /// that both lines meet ([Panel.headerHeight]).
   final double? headerHeight,
+
+  /// The table the rows are of, for the Structure and Relations tabs; null
+  /// for a query's result, which has neither.
+  final InspectedTable? table,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final table = this.table;
+    final tabs = [
+      for (final t in SidePanelTab.values)
+        if (table != null || (t != .structure && t != .relations)) t,
+    ];
+    final tab = tabs.contains(this.tab) ? this.tab : SidePanelTab.record;
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: Panel(
@@ -66,7 +85,7 @@ class const ResultSidePanel({
             Expanded(
               child: Row(
                 children: [
-                  for (final t in SidePanelTab.values)
+                  for (final t in tabs)
                     Flexible(
                       child: PanelTab(
                         label: t.label(l),
@@ -97,6 +116,8 @@ class const ResultSidePanel({
             onOpenValue: () => onTab(.value),
           ),
           .value => ValueViewer(data: data, cell: cell),
+          .structure => TableStructureSummary(table!),
+          .relations => TableRelations(table!),
         },
       ),
     );

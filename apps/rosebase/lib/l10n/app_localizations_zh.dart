@@ -2448,4 +2448,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsResetAllWarning => '你选择的值将丢失。';
+
+  @override
+  String columnCount(int count) {
+    return '$count 列';
+  }
+
+  @override
+  String get primaryKeyTooltip => '主键';
+
+  @override
+  String get foreignKeyTooltip => '外键';
+
+  @override
+  String get noForeignKeys => '此表不引用其他表。';
+
+  @override
+  String get referencesTitle => '引用';
+
+  @override
+  String get structureTitle => '结构';
+
+  @override
+  String get relationsTitle => '关系';
 }

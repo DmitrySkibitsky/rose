@@ -982,6 +982,14 @@ class _ResultPanelState()
         change: change,
         onClose: toggleValue,
         headerHeight: GridStyle.headerHeightFor(fontSize),
+        table: switch (widget.editor) {
+          final key? => (
+            profileId: key.profileId,
+            schema: key.schema,
+            table: key.table,
+          ),
+          null => null,
+        },
       ),
     );
   }

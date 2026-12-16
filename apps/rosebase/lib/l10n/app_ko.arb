@@ -700,5 +700,12 @@
   "settingsChangedNote": "변경된 설정에는 표시가 있으며, 표시를 누르면 기본값으로 돌아갑니다.",
   "settingsResetAll": "모두 초기화",
   "settingsResetAllTitle": "설정 {count}개를 기본값으로 되돌릴까요?",
-  "settingsResetAllWarning": "선택한 값이 사라집니다."
+  "settingsResetAllWarning": "선택한 값이 사라집니다.",
+  "columnCount": "열 {count}개",
+  "primaryKeyTooltip": "기본 키",
+  "foreignKeyTooltip": "외래 키",
+  "noForeignKeys": "이 테이블은 다른 테이블을 참조하지 않습니다.",
+  "referencesTitle": "참조 대상",
+  "structureTitle": "구조",
+  "relationsTitle": "관계"
 }

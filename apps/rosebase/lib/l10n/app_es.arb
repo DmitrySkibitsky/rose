@@ -700,5 +700,12 @@
   "settingsChangedNote": "Los ajustes cambiados están marcados; cada marca devuelve el valor predeterminado.",
   "settingsResetAll": "Restablecer todo",
   "settingsResetAllTitle": "{count, plural, =1{¿Restablecer 1 ajuste a su valor predeterminado?} other{¿Restablecer {count} ajustes a sus valores predeterminados?}}",
-  "settingsResetAllWarning": "Se pierden los valores que eligió."
+  "settingsResetAllWarning": "Se pierden los valores que eligió.",
+  "columnCount": "{count, plural, =1{1 columna} other{{count} columnas}}",
+  "primaryKeyTooltip": "Clave primaria",
+  "foreignKeyTooltip": "Clave foránea",
+  "noForeignKeys": "La tabla no hace referencia a otra tabla.",
+  "referencesTitle": "Hace referencia a",
+  "structureTitle": "Estructura",
+  "relationsTitle": "Relaciones"
 }

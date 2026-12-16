@@ -2481,4 +2481,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsResetAllWarning => '選んだ値は失われます。';
+
+  @override
+  String columnCount(int count) {
+    return '$count 列';
+  }
+
+  @override
+  String get primaryKeyTooltip => '主キー';
+
+  @override
+  String get foreignKeyTooltip => '外部キー';
+
+  @override
+  String get noForeignKeys => 'このテーブルは他のテーブルを参照していません。';
+
+  @override
+  String get referencesTitle => '参照先';
+
+  @override
+  String get structureTitle => '構造';
+
+  @override
+  String get relationsTitle => 'リレーション';
 }

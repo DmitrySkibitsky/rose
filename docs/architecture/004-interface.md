@@ -26,7 +26,11 @@ tab and the one under the pointer. Bands of panes (`PanelHeader`) are in the con
 tab and the band under it make one surface. A table tab opens with the table's name and its
 row count once counted, its toolbar, WHERE and ORDER BY in one frame, each after its keyword, and,
 while changes wait, a band that counts them with buttons that show their SQL, revert and submit
-them (`PendingChangesBar`). The settings of a category sit in one bordered group, a row per setting, as
+them (`PendingChangesBar`). The panel beside a table's rows (the value panel) has, besides the
+current row and the current value, the table's structure (its columns with their types, the
+primary key and foreign key columns marked, and its indexes) and its relations (the tables its
+foreign keys point to, with what a delete or an update there does), read with
+`tableStructureProvider` (`lib/features/results/table_inspector.dart`). The settings of a category sit in one bordered group, a row per setting, as
 wide as their pane.
 
 Every list that drops down or pops up is a `showChoiceMenu` (`packages/rose_ui/lib/src/choice_menu.dart`), not
