@@ -96,25 +96,6 @@ class const TableDetails({
 /// Why the rows of a table cannot be written, when the data source can be:
 /// what the Access writer does not do (docs/architecture/008-access.md#safety).
 enum TableWriteBlock() {
-  /// An index over text sorted in an order other than General.
-  sortOrder,
-
-  /// An index over a type whose keys are not known (OLE, binary over 255
-  /// bytes and such).
-  indexType,
-
-  /// A Decimal in a descending index of an ACCDB file, whose encoding
-  /// sources disagree on.
-  descendingDecimal,
-
-  /// A key over 510 bytes, which Access shortens with a checksum whose
-  /// exact form is not known.
-  longKey,
-
-  /// Text whose key would depend on how Access weighs letters such as ß
-  /// and Æ before accented or unprintable characters.
-  textWeights,
-
   /// A calculated column, whose value Access computes.
   calculatedColumns,
 

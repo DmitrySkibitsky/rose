@@ -199,7 +199,7 @@ class _Copy(
         name: name,
         block: path == null && fileBlock == null
             ? null
-            : accessTableWriteBlock(table, jet, fileBlock),
+            : accessTableWriteBlock(table, fileBlock),
       );
     }
     final found = resolveLinkedFile(jet.file.path, link.linkedFile!);
@@ -224,11 +224,7 @@ class _Copy(
       name: foreign,
       block: path == null
           ? null
-          : accessTableWriteBlock(
-              table,
-              linked,
-              accessFileWriteBlock(found, linked),
-            ),
+          : accessTableWriteBlock(table, accessFileWriteBlock(found, linked)),
     );
   }
 

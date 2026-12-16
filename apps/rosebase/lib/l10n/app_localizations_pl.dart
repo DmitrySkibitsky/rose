@@ -2260,11 +2260,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'sortOrder': 'Indeks tej tabeli sortuje tekst według innego języka, czego tu się nie zapisuje.',
-      'indexType': 'Indeks tej tabeli obejmuje kolumnę, której klucze nie są tu zapisywane.',
-      'descendingDecimal': 'Kolumna Decimal tej tabeli jest w indeksie malejącym, czego tu się nie zapisuje.',
-      'longKey': 'Klucz indeksu tej tabeli jest zbyt długi, by go tu zapisać.',
-      'textWeights': 'Tekstu w indeksie tej tabeli nie da się tu zapisać tak, jak posortowałby go Access.',
       'calculatedColumns':
           'Ta tabela ma kolumny obliczeniowe, których tu się nie zapisuje.',
       'complexColumns': 'Ta tabela ma kolumny załączników, wielowartościowe lub historii, których tu się nie zapisuje.',

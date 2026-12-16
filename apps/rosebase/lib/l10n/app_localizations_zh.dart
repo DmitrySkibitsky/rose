@@ -2145,11 +2145,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'sortOrder': '此表的某个索引按其他语言的顺序排序文本，此处不写入。',
-      'indexType': '此表的某个索引包含一列，其键此处不写入。',
-      'descendingDecimal': '此表的 Decimal 列位于降序索引中，此处不写入。',
-      'longKey': '此表的某个索引键过长，无法在此处写入。',
-      'textWeights': '此表索引中的文本无法按 Access 的排序方式在此处写入。',
       'calculatedColumns': '此表有计算列，此处不写入。',
       'complexColumns': '此表有附件、多值或历史记录列，此处不写入。',
       'oldFormat': '此处不更改 Access 97 文件。',

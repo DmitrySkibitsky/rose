@@ -2171,11 +2171,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'sortOrder': '이 테이블의 인덱스가 다른 언어 순서로 텍스트를 정렬하므로 여기서는 쓰지 않습니다.',
-      'indexType': '이 테이블의 인덱스에 여기서 키를 쓰지 않는 열이 포함되어 있습니다.',
-      'descendingDecimal': '이 테이블의 Decimal 열이 내림차순 인덱스에 있어 여기서는 쓰지 않습니다.',
-      'longKey': '이 테이블의 인덱스 키가 너무 길어 여기서 쓸 수 없습니다.',
-      'textWeights': '이 테이블 인덱스의 텍스트를 Access가 정렬하는 방식대로 여기서 쓸 수 없습니다.',
       'calculatedColumns': '이 테이블에는 여기서 쓰지 않는 계산 열이 있습니다.',
       'complexColumns': '이 테이블에는 여기서 쓰지 않는 첨부 파일, 다중 값 또는 기록 열이 있습니다.',
       'oldFormat': 'Access 97 파일은 여기서 변경하지 않습니다.',

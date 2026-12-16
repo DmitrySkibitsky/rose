@@ -202,7 +202,7 @@ class AccessWrites(
         final source = sources[name]!;
         final jet = source.jet;
         final table = jet.table(source.name)!;
-        if (jetTableWriteSupport(table, jet.version) case final reason?) {
+        if (jetTableWriteSupport(table) case final reason?) {
           throw SqlException(
             'Table $name cannot be changed here (${reason.name})',
           );
@@ -349,9 +349,8 @@ class AccessWrites(
 /// cannot be written; [fileBlock] is the whole file's.
 TableWriteBlock? accessTableWriteBlock(
   JetTable table,
-  JetDatabase jet,
   TableWriteBlock? fileBlock,
-) => fileBlock ?? jetTableWriteSupport(table, jet.version);
+) => fileBlock ?? jetTableWriteSupport(table);
 
 /// The file a linked table names, [linked], as the computer that linked it
 /// wrote it (often a Windows path), found from the file at [linkingFile]:
