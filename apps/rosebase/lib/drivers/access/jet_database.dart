@@ -118,6 +118,13 @@ class JetDatabase._(final JetFile file, List<JetObject> catalog) {
     _objects = _readCatalog(file);
   }
 
+  /// Reads the catalog again from the pages as they are, changes not yet
+  /// written included: this connection changed an object's row.
+  void forgetCatalog() {
+    _tables.clear();
+    _objects = _readCatalog(file);
+  }
+
   void close() => file.close();
 }
 

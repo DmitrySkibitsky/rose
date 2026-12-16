@@ -16,6 +16,94 @@ final class const CreateTable(
 
 final class const DropTable(final String name) extends AccessDdl;
 
+/// A column added to table [table].
+final class const AddColumn(final String table, final JetNewColumn column)
+    extends AccessDdl;
+
+/// An index added to table [table].
+final class const CreateIndex(final String table, final JetNewIndex index)
+    extends AccessDdl;
+
+/// A make-table query: table [name] of [columns], with [rows] in it.
+final class const MakeTable(
+  final String name,
+  final List<JetNewColumn> columns,
+  final List<List<Object?>> rows,
+) extends AccessDdl;
+
+/// The table `SELECT … INTO name FROM …` makes, and the statement without
+/// its INTO; null for any other statement.
+({String table, String select})? makeTableOf(String sql) {
+  final tokens = _tokens(sql);
+  if (tokens.isEmpty || !tokens.first.isWord('SELECT')) return null;
+  var depth = 0;
+  for (var i = 1; i + 1 < tokens.length; i++) {
+    final t = tokens[i];
+    if (t.text == '(' && !t.quoted) depth++;
+    if (t.text == ')' && !t.quoted) depth--;
+    if (depth == 0 && t.isWord('FROM')) return null;
+    if (depth == 0 && t.isWord('INTO')) {
+      final name = tokens[i + 1];
+      final end = i + 2 < tokens.length ? tokens[i + 2].start : sql.length;
+      return (
+        table: name.text,
+        select: '${sql.substring(0, t.start)}${sql.substring(end)}',
+      );
+    }
+  }
+  return null;
+}
+
+/// Columns for [rows] of a query whose columns are [names], typed as
+/// Access types a make-table query's: by the values (a whole number is a
+/// LONG, or a DOUBLE past one; a date of the copy's text a DATETIME; text
+/// up to 255 characters a TEXT(255), longer a MEMO; bytes a LONGBINARY;
+/// a column of Nulls a TEXT(255)); names made unique as Access makes them.
+List<JetNewColumn> makeTableColumns(
+  List<String> names,
+  List<List<Object?>> rows,
+) {
+  final taken = <String>{};
+  final date = RegExp(r'^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?$');
+  return [
+    for (final (i, raw) in names.indexed)
+      () {
+        var name = raw.replaceAll(RegExp(r'[.!`\[\]]'), '_');
+        if (name.isEmpty) name = 'Expr${1000 + i}';
+        var unique = name;
+        for (var n = 1; !taken.add(unique.toLowerCase()); n++) {
+          unique = '$name$n';
+        }
+        final values = [
+          for (final r in rows)
+            if (r[i] != null) r[i],
+        ];
+        final JetColumnType type;
+        var length = 0;
+        if (values.isEmpty) {
+          type = .text;
+          length = 255;
+        } else if (values.every((v) => v is int)) {
+          type = values.every((v) => (v as int).bitLength < 32)
+              ? .long
+              : .double;
+        } else if (values.every((v) => v is num)) {
+          type = .double;
+        } else if (values.every((v) => v is String && date.hasMatch(v))) {
+          type = .dateTime;
+        } else if (values.any((v) => v is List<int>)) {
+          type = .ole;
+        } else if (values.every((v) => '$v'.length <= 255)) {
+          type = .text;
+          length = 255;
+        } else {
+          type = .memo;
+        }
+        return JetNewColumn(name: unique, type: type, length: length);
+      }(),
+  ];
+}
+
 /// [sql] as a change to the file's tables; null when it is no such
 /// statement. Throws [SqlException] for one it cannot write.
 AccessDdl? parseAccessDdl(String sql) {
@@ -68,6 +156,20 @@ List<_Token> _tokens(String sql) {
     final c = sql[i];
     if (c.trim().isEmpty) {
       i++;
+    } else if (c == "'") {
+      // A string: one token, its quotes kept, '' inside it.
+      var end = i + 1;
+      while (true) {
+        end = sql.indexOf("'", end);
+        if (end < 0) throw SqlException('Unclosed string', offset: i);
+        if (end + 1 < sql.length && sql[end + 1] == "'") {
+          end += 2;
+          continue;
+        }
+        break;
+      }
+      out.add(_Token(sql.substring(i, end + 1), i));
+      i = end + 1;
     } else if (c == '[' || c == '`' || c == '"') {
       final close = c == '[' ? ']' : c;
       final end = sql.indexOf(close, i + 1);
@@ -141,9 +243,31 @@ class _Reader(final String sql, final List<_Token> tokens) {
   AccessDdl statement() {
     final verb = _next();
     final what = _next();
-    if (verb.isWord('ALTER')) _unsupported(verb, 'ALTER TABLE');
+    if (verb.isWord('ALTER')) {
+      if (!what.isWord('TABLE')) _unsupported(what, 'ALTER ${what.text}');
+      final table = _name();
+      final action = _next();
+      if (!action.isWord('ADD')) {
+        // Dropping or changing a column rewrites every row, which Access
+        // does in a compact.
+        _unsupported(action, 'ALTER TABLE … ${action.text}');
+      }
+      _accept('COLUMN');
+      final indexes = <JetNewIndex>[];
+      final column = _column(indexes);
+      if (indexes.isNotEmpty) {
+        _unsupported(action, 'A key or index with the new column');
+      }
+      _end();
+      return AddColumn(table, column);
+    }
+    if (verb.isWord('DROP') && what.isWord('INDEX')) {
+      // The indexes after it would change number, which relationships of
+      // other tables name them by.
+      _unsupported(what, 'Dropping an index');
+    }
     if (what.isWord('INDEX') || what.isWord('UNIQUE')) {
-      _unsupported(what, 'An index of a table that exists');
+      return _createIndex(unique: what.isWord('UNIQUE'));
     }
     if (what.isWord('VIEW') || what.isWord('PROCEDURE')) {
       _unsupported(what, 'A saved query');
@@ -204,6 +328,8 @@ class _Reader(final String sql, final List<_Token> tokens) {
     };
     var precision = 18;
     var scale = 0;
+    var required = false;
+    String? defaultValue;
     if (_accept('(')) {
       final first = _number();
       if (type == .numeric) {
@@ -258,12 +384,10 @@ class _Reader(final String sql, final List<_Token> tokens) {
       } else if (word.isWord('NULL')) {
         // Nulls are allowed anyway.
       } else if (word.isWord('NOT')) {
-        _unsupported(word, 'NOT NULL, which Access keeps as a property,');
+        _expect('NULL');
+        required = true;
       } else if (word.isWord('DEFAULT')) {
-        _unsupported(
-          word,
-          'A default value, which Access keeps as a property,',
-        );
+        defaultValue = _defaultValue();
       } else if (word.isWord('REFERENCES')) {
         _unsupported(word, 'A relationship');
       } else if (word.isWord('WITH') || word.isWord('COMPRESSION')) {
@@ -280,6 +404,100 @@ class _Reader(final String sql, final List<_Token> tokens) {
       precision: precision,
       scale: scale,
       autoNumber: autoNumber,
+      required: required,
+      defaultValue: defaultValue,
+    );
+  }
+
+  /// The expression after DEFAULT, as Access keeps it: up to the column's
+  /// end or its next constraint, a string in double quotes.
+  String _defaultValue() {
+    final first = _at;
+    var depth = 0;
+    var end = sql.length;
+    for (var t = _peek; t != null; t = _peek) {
+      if (!t.quoted && t.text == '(') depth++;
+      if (!t.quoted && t.text == ')') {
+        if (depth == 0) {
+          end = t.start;
+          break;
+        }
+        depth--;
+      }
+      if (depth == 0 &&
+          ((!t.quoted && t.text == ',') ||
+              (_at > first &&
+                  const [
+                    'NOT', 'NULL', 'PRIMARY', 'UNIQUE', 'CONSTRAINT', //
+                    'REFERENCES', 'WITH',
+                  ].any(t.isWord)))) {
+        end = t.start;
+        break;
+      }
+      _at++;
+    }
+    if (_at == first) {
+      throw SqlException('Expected a value', offset: end);
+    }
+    final text = sql.substring(tokens[first].start, end).trim();
+    // Access writes a string in double quotes.
+    if (text.length >= 2 && text.startsWith("'") && text.endsWith("'")) {
+      final inner = text.substring(1, text.length - 1).replaceAll("''", "'");
+      return '"${inner.replaceAll('"', '""')}"';
+    }
+    return text;
+  }
+
+  /// `CREATE (UNIQUE) INDEX name ON table (column ASC|DESC, …)`, perhaps
+  /// `WITH PRIMARY`, `DISALLOW NULL` or `IGNORE NULL`.
+  CreateIndex _createIndex({required bool unique}) {
+    if (unique) _expect('INDEX');
+    final name = _name();
+    _expect('ON');
+    final table = _name();
+    _expect('(');
+    final columns = <(String, bool)>[];
+    do {
+      final column = _name();
+      var ascending = true;
+      if (_accept('DESC')) {
+        ascending = false;
+      } else {
+        _accept('ASC');
+      }
+      columns.add((column, ascending));
+    } while (_accept(','));
+    _expect(')');
+    var primary = false;
+    var required = false;
+    var ignoresNulls = false;
+    if (_accept('WITH')) {
+      do {
+        if (_accept('PRIMARY')) {
+          primary = true;
+        } else if (_accept('DISALLOW')) {
+          _expect('NULL');
+          required = true;
+        } else if (_accept('IGNORE')) {
+          _expect('NULL');
+          ignoresNulls = true;
+        } else {
+          final t = _next();
+          throw SqlException('Unexpected ${t.text}', offset: t.start);
+        }
+      } while (_peek != null);
+    }
+    _end();
+    return CreateIndex(
+      table,
+      JetNewIndex(
+        name: name,
+        columns: columns,
+        primary: primary,
+        unique: unique,
+        required: required,
+        ignoresNulls: ignoresNulls,
+      ),
     );
   }
 

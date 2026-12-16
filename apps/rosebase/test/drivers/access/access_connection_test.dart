@@ -191,14 +191,14 @@ void main() {
       expect(await queries.actionQuery('SelectQuery'), isNull);
     });
 
-    test('a make-table query is not run', () async {
+    test('a make-table query changes no file open read-only', () async {
       await expectLater(
         queryAll(queries, 'EXECUTE MakeTableQuery'),
         throwsA(
           isA<SqlException>().having(
             (e) => e.message,
             'message',
-            contains('makes a table'),
+            contains('read-only'),
           ),
         ),
       );
@@ -354,6 +354,120 @@ void main() {
       ]);
     });
 
+    test('SELECT INTO makes a table of the rows', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(
+        writer,
+        'SELECT A, C AS Small, E * 2 AS Twice, G, F INTO Copied FROM Table1',
+      );
+      await writer.close();
+      final reader = await AccessConnection.open(path, readOnly: true);
+      addTearDown(reader.close);
+      final details = await reader.describeTable('Copied');
+      expect(
+        [for (final c in details.columns) '${c.name} ${c.declaredType}'],
+        ['A TEXT(255)', 'Small LONG', 'Twice LONG', 'G DATETIME', 'F DOUBLE'],
+      );
+      expect(
+        (await queryAll(
+          reader,
+          'SELECT A, Twice FROM Copied ORDER BY A',
+        )).rowCount,
+        2,
+      );
+    });
+
+    test(
+      'CREATE INDEX indexes the rows a table has, ADD COLUMN adds one',
+      () async {
+        final writer = await AccessConnection.open(path, readOnly: false);
+        await queryAll(writer, 'CREATE UNIQUE INDEX ByC ON Table1 (C DESC)');
+        await queryAll(writer, 'ALTER TABLE Table1 ADD COLUMN Remark MEMO');
+        await queryAll(
+          writer,
+          "UPDATE Table1 SET Remark = 'kept' WHERE A = 'a'",
+        );
+        await queryAll(
+          writer,
+          "INSERT INTO Table1 (A, B, C) VALUES ('new', 'row', 7)",
+        );
+        await expectLater(
+          queryAll(writer, "INSERT INTO Table1 (A, B, C) VALUES ('x', 'y', 7)"),
+          throwsA(isA<SqlException>()),
+        );
+        await expectLater(
+          queryAll(writer, 'DROP INDEX ByC ON Table1'),
+          throwsA(isA<SqlException>()),
+        );
+        await writer.close();
+        final reader = await AccessConnection.open(path, readOnly: true);
+        addTearDown(reader.close);
+        final details = await reader.describeTable('Table1');
+        expect(
+          [for (final i in details.indexes) i.name],
+          ['B', 'ByC', 'PrimaryKey'],
+        );
+        expect(
+          (await queryAll(reader, 'SELECT COUNT(*) FROM Table1')).format(0, 0),
+          '3',
+        );
+        expect(
+          (await queryAll(
+            reader,
+            "SELECT A, Remark FROM Table1 WHERE Remark IS NOT NULL",
+          )).format(0, 1),
+          'kept',
+        );
+      },
+    );
+
+    test('NOT NULL and DEFAULT are kept as Access keeps them', () async {
+      final writer = await AccessConnection.open(path, readOnly: false);
+      await queryAll(
+        writer,
+        "CREATE TABLE Kept (a TEXT(10) NOT NULL, b TEXT(5) DEFAULT 'M', "
+        'n LONG DEFAULT 7)',
+      );
+      await queryAll(writer, "INSERT INTO Kept (a) VALUES ('x')");
+      await expectLater(
+        queryAll(writer, "INSERT INTO Kept (b) VALUES ('y')"),
+        throwsA(
+          isA<SqlException>().having(
+            (e) => e.message,
+            'message',
+            contains('a'),
+          ),
+        ),
+      );
+      await queryAll(writer, 'ALTER TABLE Kept ADD COLUMN c SHORT DEFAULT 3');
+      await queryAll(writer, "INSERT INTO Kept (a) VALUES ('z')");
+      await writer.close();
+
+      final reader = await AccessConnection.open(path, readOnly: true);
+      addTearDown(reader.close);
+      final rows = await queryAll(
+        reader,
+        'SELECT a, b, n, c FROM Kept ORDER BY a',
+      );
+      expect(
+        [
+          for (var r = 0; r < rows.rowCount; r++)
+            [for (var c = 0; c < 4; c++) rows.format(r, c)],
+        ],
+        [
+          ['x', 'M', '7', '0'],
+          ['z', 'M', '7', '3'],
+        ],
+      );
+      // The row there before the column has none in it, as in Access.
+      expect(rows.isNull(0, 3), isTrue);
+      final details = await reader.describeTable('Kept');
+      expect(
+        [for (final c in details.columns) c.notNull],
+        [true, false, false, false],
+      );
+    });
+
     test('what a table definition cannot take here is refused', () async {
       final writer = await AccessConnection.open(path, readOnly: false);
       addTearDown(writer.close);
@@ -367,9 +481,8 @@ void main() {
           ),
         ),
       );
-      await refused('CREATE TABLE t (a TEXT NOT NULL)', 'NOT NULL');
       await refused('CREATE TABLE Table1 (a TEXT)', 'already');
-      await refused('ALTER TABLE Table1 ADD COLUMN x TEXT', 'ALTER TABLE');
+      await refused('ALTER TABLE Table1 DROP COLUMN B', 'ALTER TABLE');
       await refused('CREATE TABLE t (a WHATEVER)', 'no type');
       await queryAll(writer, 'BEGIN');
       await refused('CREATE TABLE t (a TEXT)', 'transaction');

@@ -28,6 +28,7 @@ import 'jet_queries.dart';
 import 'jet_relationships.dart';
 import 'jet_table.dart';
 import 'jet_table_creator.dart';
+import 'jet_table_writer.dart';
 
 /// The schema of the copy that describes the file's tables: what the
 /// connection's schema methods read (`docs/architecture/008-access.md`).
@@ -517,6 +518,33 @@ class _Copy(
       switch (ddl) {
         case CreateTable(:final name, :final columns, :final indexes):
           jetCreateTable(jet, name, columns, indexes, now: stamp);
+        case MakeTable(:final name, :final columns, :final rows):
+          final table = jetCreateTable(
+            jet,
+            name,
+            columns,
+            const [],
+            now: stamp,
+          );
+          final writer = JetTableWriter(jet.file, table);
+          for (final row in rows) {
+            writer.insert(row);
+          }
+          writer.finish();
+        case AddColumn(:final table, :final column):
+          if (_links.containsKey(table.toLowerCase())) {
+            throw SqlException(
+              'Table $table is linked from another file: change it there',
+            );
+          }
+          jetAddColumn(jet, table, column);
+        case CreateIndex(:final table, :final index):
+          if (_links.containsKey(table.toLowerCase())) {
+            throw SqlException(
+              'Table $table is linked from another file: change it there',
+            );
+          }
+          jetCreateIndex(jet, table, index);
         case DropTable(:final name):
           if (_links.containsKey(name.toLowerCase())) {
             throw SqlException(
@@ -675,11 +703,6 @@ class _Copy(
     var sql = statement;
     if (_executed(statement) case final query?) {
       switch (query.type) {
-        case .makeTable:
-          throw SqlException(
-            'Query ${query.name} makes a table of its rows, which is not '
-            'done here: create the table, then append to it',
-          );
         case .passThrough:
           throw SqlException(
             'Query ${query.name} is passed through to another server',
@@ -690,9 +713,28 @@ class _Copy(
             .append ||
             .update ||
             .delete ||
-            .dataDefinition:
+            .dataDefinition ||
+            .makeTable:
           sql = query.sql;
       }
+    }
+    if (makeTableOf(sql) case (:final table, :final select)?) {
+      // The rows first, in the copy: the table is made of what they hold.
+      final ResultSet rows;
+      try {
+        rows = db.select(
+          translateAccessSql(expandCrosstabs(select, _crosstab)),
+        );
+      } on SqliteException catch (e) {
+        throw SqlException(e.message);
+      }
+      final values = [for (final r in rows.rows) r];
+      _ddl = MakeTable(
+        table,
+        makeTableColumns(rows.columnNames, values),
+        values,
+      );
+      return _ddlStatement;
     }
     if (parseAccessDdl(sql) case final ddl?) {
       _ddl = ddl;
@@ -899,10 +941,15 @@ class _Copy(
     // transaction.
     db.execute('SAVEPOINT access_copy');
     try {
-      db.execute(
-        'CREATE TABLE ${q(name)} '
-        '(${[for (final c in columns) '${q(c.name)} ${_columnType(c)}'].join(', ')})',
-      );
+      String create({required bool defaults}) =>
+          'CREATE TABLE ${q(name)} (${[for (final c in columns) '${q(c.name)} ${_columnType(c)}'
+                '${defaults ? _defaultOf(c) : ''}'].join(', ')})';
+      try {
+        db.execute(create(defaults: true));
+      } on SqliteException {
+        // A default SQLite does not take as one: rows get none here.
+        db.execute(create(defaults: false));
+      }
       final insert = db.prepare(
         'INSERT INTO ${q(name)} (rowid, '
         '${[for (final c in columns) q(c.name)].join(', ')}) VALUES '
@@ -944,6 +991,19 @@ class _Copy(
       rethrow;
     } finally {
       if (readOnly) db.execute('PRAGMA query_only = ON');
+    }
+  }
+
+  /// A column's default as SQLite's DEFAULT: the `DefaultValue` Access
+  /// gives a row that names no value for it, as the copy then does.
+  String _defaultOf(JetColumn c) {
+    final value = c.defaultValue;
+    if (value == null) return '';
+    try {
+      final select = translateAccessSql('SELECT $value');
+      return ' DEFAULT (${select.substring('SELECT '.length)})';
+    } on SqlException {
+      return '';
     }
   }
 

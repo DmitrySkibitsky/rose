@@ -7,6 +7,7 @@ import 'jet_database.dart';
 import 'jet_file.dart';
 import 'jet_format.dart';
 import 'jet_index.dart';
+import 'jet_properties.dart';
 import 'jet_relationships.dart';
 import 'jet_row_writer.dart';
 import 'jet_table.dart';
@@ -22,8 +23,62 @@ final class const JetNewColumn({
   final int precision = 18,
   final int scale = 0,
   final bool autoNumber = false,
+
+  /// Access' `Required` property: a row must give it a value.
   final bool required = false,
+
+  /// Access' `DefaultValue` property, an Access expression such as `"M"`,
+  /// `0` or `Date()`; null for none.
+  final String? defaultValue,
 });
+
+/// The properties Access keeps of [column]: written into [maps].
+void _columnProperties(JetPropertyMaps maps, JetNewColumn column) {
+  if (column.required) {
+    maps.set(column.name, 'Required', .boolean, Uint8List.fromList([1]));
+  }
+  if (column.defaultValue case final value?) {
+    maps.set(column.name, 'DefaultValue', .memo, _utf16(value));
+  }
+}
+
+Uint8List _utf16(String text) {
+  final out = Uint8List(text.length * 2);
+  for (final (i, u) in text.codeUnits.indexed) {
+    out[i * 2] = u & 0xFF;
+    out[i * 2 + 1] = u >> 8;
+  }
+  return out;
+}
+
+/// The catalog row of the table whose definition is on [page], to change.
+({JetTable catalog, JetStoredRow row}) _catalogRow(JetDatabase db, int page) {
+  final catalog = db.table('MSysObjects')!;
+  final id = catalog.columns.indexWhere((c) => c.name == 'Id');
+  for (final row in catalog.storedRows(db.file)) {
+    if (row.values[id] == page) return (catalog: catalog, row: row);
+  }
+  throw const JetFormatException('A table is missing from the catalog');
+}
+
+/// Writes [change] to the property maps of table [table]'s catalog row.
+void _changeProperties(
+  JetDatabase db,
+  JetTable table,
+  void Function(JetPropertyMaps maps) change,
+) {
+  final (:catalog, :row) = _catalogRow(db, table.definitionPage);
+  final at = catalog.columns.indexWhere((c) => c.name == 'LvProp');
+  if (at < 0) throw const JetFormatException('The catalog keeps no properties');
+  final maps = JetPropertyMaps.read(db.file, row.values[at] as Uint8List?);
+  change(maps);
+  final values = [...row.values];
+  values[at] = maps.encode();
+  final writer = JetTableWriter(db.file, catalog);
+  writer.update((page: row.page, row: row.row), row, values);
+  writer.finish();
+  db.forgetCatalog();
+}
 
 /// An index of a table to create: its columns, each ascending or not.
 final class const JetNewIndex({
@@ -62,8 +117,9 @@ const _databaseParent = 0xF000000;
 
 /// Adds table [name] with [columns] and [indexes] to [db]'s file, in its
 /// current change; [now] is when, in the copy's text of a date. The
-/// file's [JetFile.commit] writes it.
-void jetCreateTable(
+/// file's [JetFile.commit] writes it. Its definition: [JetTable.read]
+/// reads it before the catalog does.
+JetTable jetCreateTable(
   JetDatabase db,
   String name,
   List<JetNewColumn> columns,
@@ -248,25 +304,23 @@ void jetCreateTable(
   }
   out.add(const [0xFF, 0xFF]);
   final definition = out.takeBytes();
-  if (definition.length > file.pageSize) {
-    throw const JetValueException(
-      'The table has more columns than one definition page takes',
-    );
-  }
-  ByteData.sublistView(definition)
-    ..setUint32(8, definition.length, .little)
-    ..setUint16(
-      2,
-      file.pageSize - definition.length - 8 < 0
-          ? 0
-          : file.pageSize - definition.length - 8,
-      .little,
-    );
-  file.edit(definitionPage)
-    ..fillRange(0, file.pageSize, 0)
-    ..setAll(0, definition);
+  ByteData.sublistView(definition).setUint32(8, definition.length, .little);
+  _writeDefinition(file, [definitionPage], definition);
 
-  _addToCatalog(db, name, definitionPage, now);
+  final properties = JetPropertyMaps.read(file, null);
+  for (final c in columns) {
+    _columnProperties(properties, c);
+  }
+  _addToCatalog(
+    db,
+    name,
+    definitionPage,
+    now,
+    columns.any((c) => c.required || c.defaultValue != null)
+        ? properties.encode()
+        : null,
+  );
+  return JetTable.read(file, name, definitionPage);
 }
 
 /// Removes table [name] from [db]'s file, in its current change: its
@@ -321,6 +375,306 @@ void jetDropTable(JetDatabase db, String name) {
   }
 }
 
+/// Adds [index] to table [tableName] of [db], in the file's current
+/// change, and puts the table's rows into it, as Jackcess' TableUpdater
+/// adds one: its blocks after the definition's others, so that no index
+/// already there, nor a relationship that names one, changes number.
+void jetCreateIndex(JetDatabase db, String tableName, JetNewIndex index) {
+  final file = db.file;
+  if (file.layout == .jet3) {
+    throw const JetValueException('Access 97 files are not changed here');
+  }
+  final table = db.table(tableName);
+  if (table == null) throw JetValueException('No table named $tableName');
+  _checkName(index.name, 'index');
+  if (table.indexes.any(
+    (i) => i.name.toLowerCase() == index.name.toLowerCase(),
+  )) {
+    throw JetValueException('Table $tableName has an index ${index.name}');
+  }
+  if (index.primary && table.indexes.any((i) => i.primary)) {
+    throw JetValueException('Table $tableName has a primary key already');
+  }
+  final numbers = [
+    for (final (column, _) in index.columns)
+      table.columns
+              .where((c) => c.name.toLowerCase() == column.toLowerCase())
+              .firstOrNull
+              ?.number ??
+          (throw JetValueException('Table $tableName has no column $column')),
+  ];
+  final (page, pages) = _readDefinition(file, table.definitionPage);
+  final data = ByteData.sublistView(page);
+  final length = page.length;
+  final columnCount = data.getUint16(45, .little);
+  final logicalCount = data.getUint32(47, .little);
+  final realCount = data.getUint32(51, .little);
+
+  // Where each part of the definition ends.
+  final countsEnd = _headerSize + _realIndexCountSize * realCount;
+  var at = countsEnd + _columnSize * columnCount;
+  for (var i = 0; i < columnCount; i++) {
+    at += 2 + data.getUint16(at, .little);
+  }
+  final realEnd = at + _realIndexSize * realCount;
+  final logicalEnd = realEnd + _logicalIndexSize * logicalCount;
+  at = logicalEnd;
+  for (var i = 0; i < logicalCount; i++) {
+    at += 2 + data.getUint16(at, .little);
+  }
+  final namesEnd = at;
+
+  // Its pages: an empty root, in a map on a page with room for one.
+  final root = allocatePage(file);
+  _writeEmptyLeaf(file, root, table.definitionPage);
+  final mapRow = Uint8List(_mapRowSize);
+  ByteData.sublistView(mapRow).setUint32(1, root, .little);
+  mapRow[5] = 1;
+  var mapPage = table.ownedPagesMap.page;
+  if (!jetRowFits(file.page(mapPage), _mapRowSize)) {
+    mapPage = allocatePage(file);
+    final map = file.edit(mapPage)..fillRange(0, file.pageSize, 0);
+    map[0] = 0x01;
+    map[1] = 0x01;
+    ByteData.sublistView(map).setUint16(2, file.pageSize - 14, .little);
+  }
+  final mapNumber = jetAddRow(file, mapPage, mapRow);
+
+  final real = ByteData(_realIndexSize);
+  real.setUint32(0, _indexMagic, .little);
+  for (var k = 0; k < 10; k++) {
+    final pos = 4 + k * 3;
+    if (k < numbers.length) {
+      real.setUint16(pos, numbers[k], .little);
+      real.setUint8(pos + 2, index.columns[k].$2 ? 1 : 0);
+    } else {
+      real.setUint16(pos, 0xFFFF, .little);
+    }
+  }
+  real.setUint32(34, mapNumber | mapPage << 8, .little);
+  real.setUint32(38, root, .little);
+  var flags = 0x80;
+  if (index.primary || index.unique) flags |= 0x01;
+  if (index.ignoresNulls) flags |= 0x02;
+  if (index.primary || index.required) flags |= 0x08;
+  real.setUint8(46, flags);
+  final logical = ByteData(_logicalIndexSize);
+  logical.setUint32(0, _tableMagic, .little);
+  logical.setUint32(4, logicalCount, .little);
+  logical.setUint32(8, realCount, .little);
+  logical.setInt32(13, -1, .little);
+  logical.setUint8(23, index.primary ? 1 : 0);
+
+  final old = Uint8List.sublistView(page, 0, length);
+  final definition = Uint8List.fromList([
+    ...old.sublist(0, countsEnd),
+    ...Uint8List(_realIndexCountSize),
+    ...old.sublist(countsEnd, realEnd),
+    ...real.buffer.asUint8List(),
+    ...old.sublist(realEnd, logicalEnd),
+    ...logical.buffer.asUint8List(),
+    ...old.sublist(logicalEnd, namesEnd),
+    ..._name(index.name),
+    ...old.sublist(namesEnd),
+  ]);
+  ByteData.sublistView(definition)
+    ..setUint32(8, definition.length, .little)
+    ..setUint32(47, logicalCount + 1, .little)
+    ..setUint32(51, realCount + 1, .little);
+  _writeDefinition(file, pages, definition);
+
+  db.forget(tableName);
+  final changed = db.table(tableName)!;
+  final writer = JetTableWriter(file, changed);
+  writer.indexAllRows(realCount);
+  writer.finish();
+  db.forget(tableName);
+}
+
+/// Adds [column] to table [tableName] of [db], in the file's current
+/// change, as Jackcess' TableUpdater adds one: the next column number, the
+/// next variable-length place or the fixed one after the others, its block
+/// and name after the others, and the maps of a long value's pages. The
+/// rows already there are not touched: the column is past their end, and
+/// Null in each.
+void jetAddColumn(JetDatabase db, String tableName, JetNewColumn column) {
+  final file = db.file;
+  if (file.layout == .jet3) {
+    throw const JetValueException('Access 97 files are not changed here');
+  }
+  final table = db.table(tableName);
+  if (table == null) throw JetValueException('No table named $tableName');
+  _checkName(column.name, 'column');
+  if (table.columns.any(
+    (c) => c.name.toLowerCase() == column.name.toLowerCase(),
+  )) {
+    throw JetValueException('Table $tableName has a column ${column.name}');
+  }
+  if (column.autoNumber) {
+    throw const JetValueException(
+      'An AutoNumber is not added to a table that exists: its rows would '
+      'need numbers',
+    );
+  }
+  if (column.required && table.rowCount > 0) {
+    throw const JetValueException(
+      'A required column is not added to a table that has rows: they have '
+      'no value in it',
+    );
+  }
+  final (page, pages) = _readDefinition(file, table.definitionPage);
+  final data = ByteData.sublistView(page);
+  final length = page.length;
+  final maxColumns = data.getUint16(41, .little);
+  final varColumns = data.getUint16(43, .little);
+  final columnCount = data.getUint16(45, .little);
+  final logicalCount = data.getUint32(47, .little);
+  final realCount = data.getUint32(51, .little);
+
+  final blocksEnd =
+      _headerSize + _realIndexCountSize * realCount + _columnSize * columnCount;
+  var at = blocksEnd;
+  for (var i = 0; i < columnCount; i++) {
+    at += 2 + data.getUint16(at, .little);
+  }
+  final namesEnd = at;
+  at += _realIndexSize * realCount + _logicalIndexSize * logicalCount;
+  for (var i = 0; i < logicalCount; i++) {
+    at += 2 + data.getUint16(at, .little);
+  }
+  // The long values' maps run up to an unused column number.
+  while (at + 2 <= length && data.getUint16(at, .little) != 0xFFFF) {
+    at += _longValueMapSize;
+  }
+  final mapsEnd = at;
+
+  final variable = _variable(column.type);
+  var varIndex = 0;
+  var fixedOffset = 0;
+  for (final c in table.columns) {
+    if (!c.isFixed && c.varIndex >= varIndex) varIndex = c.varIndex + 1;
+    if (c.isFixed && c.type != .boolean) {
+      final end =
+          c.fixedOffset + (c.type.fixedSize > 0 ? c.type.fixedSize : c.length);
+      if (end > fixedOffset) fixedOffset = end;
+    }
+  }
+  final number = maxColumns;
+  final block = ByteData(_columnSize);
+  block.setUint8(0, column.type.code);
+  block.setUint32(1, _tableMagic, .little);
+  block.setUint16(5, number, .little);
+  block.setUint16(7, varIndex, .little);
+  block.setUint16(9, columnCount, .little);
+  if (column.type == .text || column.type == .memo) {
+    block.setUint16(11, 1033, .little);
+    block.setUint8(14, file.version.code >= JetVersion.ace14.code ? 1 : 0);
+    block.setUint8(16, 0x01);
+  } else if (column.type == .numeric) {
+    block.setUint8(11, column.precision);
+    block.setUint8(12, column.scale);
+  }
+  block.setUint8(15, variable ? 0x02 : 0x03);
+  if (!variable && column.type != .boolean) {
+    block.setUint16(21, fixedOffset, .little);
+  }
+  block.setUint16(23, _length(column), .little);
+
+  Uint8List longMaps = Uint8List(0);
+  if (column.type.isLong) {
+    var mapPage = table.ownedPagesMap.page;
+    if (!jetRowFits(file.page(mapPage), 2 * (_mapRowSize + 2))) {
+      mapPage = allocatePage(file);
+      final map = file.edit(mapPage)..fillRange(0, file.pageSize, 0);
+      map[0] = 0x01;
+      map[1] = 0x01;
+      ByteData.sublistView(map).setUint16(2, file.pageSize - 14, .little);
+    }
+    final owned = jetAddRow(file, mapPage, Uint8List(_mapRowSize));
+    final free = jetAddRow(file, mapPage, Uint8List(_mapRowSize));
+    final maps = ByteData(_longValueMapSize)
+      ..setUint16(0, number, .little)
+      ..setUint32(2, owned | mapPage << 8, .little)
+      ..setUint32(6, free | mapPage << 8, .little);
+    longMaps = maps.buffer.asUint8List();
+  }
+
+  final old = Uint8List.sublistView(page, 0, length);
+  final definition = Uint8List.fromList([
+    ...old.sublist(0, blocksEnd),
+    ...block.buffer.asUint8List(),
+    ...old.sublist(blocksEnd, namesEnd),
+    ..._name(column.name),
+    ...old.sublist(namesEnd, mapsEnd),
+    ...longMaps,
+    ...old.sublist(mapsEnd),
+  ]);
+  ByteData.sublistView(definition)
+    ..setUint32(8, definition.length, .little)
+    ..setUint16(41, maxColumns + 1, .little)
+    ..setUint16(43, varColumns + (variable ? 1 : 0), .little)
+    ..setUint16(45, columnCount + 1, .little);
+  _writeDefinition(file, pages, definition);
+  db.forget(tableName);
+  if (column.required || column.defaultValue != null) {
+    _changeProperties(db, table, (maps) => _columnProperties(maps, column));
+  }
+}
+
+/// A table's definition as one run of bytes (its first page whole, the
+/// others after their 8-byte header, as the reader joins them), and its
+/// pages.
+(Uint8List, List<int>) _readDefinition(JetFile file, int first) {
+  final pages = _definitionPages(file, first).toList();
+  final out = BytesBuilder(copy: false);
+  for (final (i, number) in pages.indexed) {
+    final page = file.page(number);
+    out.add(i == 0 ? page : Uint8List.sublistView(page, 8));
+  }
+  final bytes = out.takeBytes();
+  final length = ByteData.sublistView(bytes).getUint32(8, .little);
+  return (Uint8List.sublistView(bytes, 0, length), pages);
+}
+
+/// Writes [definition] over [pages], a definition's, as Jackcess splits
+/// one: the first page whole, each next after a header naming no next
+/// page; pages added as it grows, freed as it shrinks.
+void _writeDefinition(JetFile file, List<int> pages, Uint8List definition) {
+  final size = file.pageSize;
+  final chunks = <Uint8List>[
+    Uint8List.sublistView(definition, 0, definition.length.clamp(0, size)),
+    for (var at = size; at < definition.length; at += size - 8)
+      Uint8List.sublistView(
+        definition,
+        at,
+        at + size - 8 < definition.length ? at + size - 8 : definition.length,
+      ),
+  ];
+  final numbers = [
+    for (var i = 0; i < chunks.length; i++)
+      i < pages.length ? pages[i] : allocatePage(file),
+  ];
+  for (final (i, chunk) in chunks.indexed) {
+    final page = file.edit(numbers[i])..fillRange(0, size, 0);
+    final used = i == 0 ? chunk.length : 8 + chunk.length;
+    if (i == 0) {
+      page.setAll(0, chunk);
+    } else {
+      page[0] = 0x02;
+      page[1] = 0x01;
+      page.setAll(8, chunk);
+    }
+    ByteData.sublistView(page)
+      ..setUint32(4, i + 1 < numbers.length ? numbers[i + 1] : 0, .little)
+      ..setUint16(2, size - used - 8 < 0 ? 0 : size - used - 8, .little);
+  }
+  final global = JetUsageMap.global(file);
+  for (final number in pages.skip(chunks.length)) {
+    file.edit(number).fillRange(0, size, 0);
+    global.markFree(number);
+  }
+}
+
 bool _variable(JetColumnType type) => switch (type) {
   .text || .memo || .binary || .ole || .bigBinary => true,
   _ => false,
@@ -369,7 +723,13 @@ void _writeEmptyLeaf(JetFile file, int number, int definitionPage) {
 /// The catalog row and permissions of a new table, as Jackcess adds them:
 /// under the `Tables` container, owned as the database's properties are,
 /// with the permissions the container's entries give.
-void _addToCatalog(JetDatabase db, String name, int id, String now) {
+void _addToCatalog(
+  JetDatabase db,
+  String name,
+  int id,
+  String now,
+  Uint8List? properties,
+) {
   final file = db.file;
   final catalog = db.table('MSysObjects')!;
   int at(String column) => catalog.columns.indexWhere((c) => c.name == column);
@@ -399,6 +759,7 @@ void _addToCatalog(JetDatabase db, String name, int id, String now) {
   put('DateUpdate', now);
   put('Flags', 0);
   put('Owner', owner == null || owner.isEmpty ? _defaultSid : owner);
+  put('LvProp', properties);
   final writer = JetTableWriter(file, catalog);
   writer.insert(values);
   writer.finish();

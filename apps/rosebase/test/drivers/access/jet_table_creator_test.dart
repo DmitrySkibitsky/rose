@@ -40,6 +40,9 @@ void main() {
         try {
           work(db);
           db.file.commit();
+        } on Object {
+          db.file.discard();
+          rethrow;
         } finally {
           db.close();
         }
@@ -113,6 +116,199 @@ void main() {
           after.table(o.name)!.rows(after.file).toList();
         }
         expect(after.userTables, isNotEmpty);
+      });
+
+      test('an index added to a table holds each of its rows', () {
+        change(
+          (db) => jetCreateTable(
+            db,
+            'People',
+            _columns,
+            _indexes,
+            now: '2026-12-16 10:00:00',
+          ),
+        );
+        change((db) {
+          final w = JetTableWriter(db.file, db.table('People')!);
+          for (var i = 0; i < 2000; i++) {
+            w.insert([
+              w.nextAutoNumber(),
+              'person ${i % 700}',
+              null,
+              null,
+              '${i % 13}',
+              0,
+              null,
+            ]);
+          }
+          w.finish();
+        });
+        change(
+          (db) => jetCreateIndex(
+            db,
+            'People',
+            const JetNewIndex(name: 'ByPaid', columns: [('Paid', false)]),
+          ),
+        );
+        final db = JetDatabase.open(path);
+        addTearDown(db.close);
+        final t = db.table('People')!;
+        expect(t.indexes.map((i) => i.name), contains('ByPaid'));
+        final index = t.physicalIndexes.last;
+        final entries = readIndexEntries(db.file, index.rootPage);
+        expect(entries, hasLength(2000));
+        final rows = {
+          for (final r in t.storedRows(db.file)) (r.page, r.row): r,
+        };
+        for (final e in entries) {
+          final row = rows[(e.page, e.row)]!;
+          expect(e.key, jetIndexKey(index, [row.raw[4]], db.version));
+        }
+        // The other indexes, and the rows, are as they were.
+        expect(t.rows(db.file), hasLength(2000));
+        expect(
+          readIndexEntries(db.file, t.physicalIndexes.first.rootPage),
+          hasLength(2000),
+        );
+      });
+
+      test('a unique index over values found twice is refused', () {
+        change(
+          (db) => jetCreateTable(
+            db,
+            'People',
+            _columns,
+            _indexes,
+            now: '2026-12-16 10:00:00',
+          ),
+        );
+        change((db) {
+          final w = JetTableWriter(db.file, db.table('People')!);
+          for (var i = 0; i < 3; i++) {
+            w.insert([w.nextAutoNumber(), 'same', null, null, '1', 0, null]);
+          }
+          w.finish();
+        });
+        final before = File(path).readAsBytesSync();
+        expect(
+          () => change(
+            (db) => jetCreateIndex(
+              db,
+              'People',
+              const JetNewIndex(
+                name: 'Once',
+                columns: [('Name', true)],
+                unique: true,
+              ),
+            ),
+          ),
+          throwsA(isA<Exception>()),
+        );
+        expect(File(path).readAsBytesSync(), before);
+      });
+
+      test('a column added is Null in the rows there, and takes values', () {
+        final accdb = file == 'common1V2010.accdb';
+        final table = accdb ? 'Table1' : 'MSP_PROJECTS';
+        change((db) {
+          jetAddColumn(
+            db,
+            table,
+            const JetNewColumn(name: 'Extra', type: .text, length: 20),
+          );
+          jetAddColumn(
+            db,
+            table,
+            const JetNewColumn(name: 'Notes', type: .memo),
+          );
+          jetAddColumn(
+            db,
+            table,
+            const JetNewColumn(name: 'Count', type: .long),
+          );
+        });
+        late int before;
+        change((db) {
+          final t = db.table(table)!;
+          final rows = t.storedRows(db.file).toList();
+          before = rows.length;
+          for (final r in rows) {
+            expect(r.values.sublist(r.values.length - 3), [null, null, null]);
+          }
+          final w = JetTableWriter(db.file, t);
+          final values = List<Object?>.filled(t.columns.length, null);
+          for (final (i, c) in t.columns.indexed) {
+            if (c.autoNumber) values[i] = w.nextAutoNumber();
+          }
+          values[0] = accdb ? 'zz-added' : 999;
+          values[t.columns.length - 3] = 'new text';
+          values[t.columns.length - 2] = 'note ' * 30;
+          values[t.columns.length - 1] = 42;
+          w.insert(values);
+          w.update(
+            (page: rows.first.page, row: rows.first.row),
+            rows.first,
+            [
+              ...rows.first.values.sublist(0, t.columns.length - 3),
+              'x',
+              'y',
+              1,
+            ],
+          );
+          w.finish();
+        });
+        final db = JetDatabase.open(path);
+        addTearDown(db.close);
+        final t = db.table(table)!;
+        expect(
+          t.columns.map((c) => c.name).toList().sublist(t.columns.length - 3),
+          ['Extra', 'Notes', 'Count'],
+        );
+        final rows = t.rows(db.file).toList();
+        expect(rows, hasLength(before + 1));
+        expect(
+          rows.map((r) => r.sublist(r.length - 3)),
+          containsAll([
+            ['new text', 'note ' * 30, 42],
+            ['x', 'y', 1],
+          ]),
+        );
+      });
+
+      test('a definition wider than a page spans pages', () {
+        final columns = [
+          for (var i = 0; i < 150; i++)
+            JetNewColumn(
+              name: 'A rather long column name $i',
+              type: .text,
+              length: 10,
+            ),
+        ];
+        change(
+          (db) => jetCreateTable(
+            db,
+            'Wide',
+            columns,
+            const [],
+            now: '2026-12-16 10:00:00',
+          ),
+        );
+        change(
+          (db) => jetCreateIndex(
+            db,
+            'Wide',
+            const JetNewIndex(
+              name: 'First',
+              columns: [('A rather long column name 0', true)],
+            ),
+          ),
+        );
+        final db = JetDatabase.open(path);
+        addTearDown(db.close);
+        final t = db.table('Wide')!;
+        expect(t.columns, hasLength(150));
+        expect(t.columns.last.name, 'A rather long column name 149');
+        expect(t.indexes.single.name, 'First');
       });
 
       test('a name Access refuses, or one taken, is refused', () {
