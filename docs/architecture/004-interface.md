@@ -86,7 +86,12 @@ need none.
 The window of every app of the family is a `WindowFrame` (`packages/rose_ui/lib/src/panel.dart`):
 a title bar, the content edge to edge, and a status bar. The title bar (`TitleBar`,
 `packages/rose_ui/lib/src/window_bars.dart`; `ShellTitleBar` in `rose_shell` gives it the app's
-mark and the window's buttons) has the app's icon, name and release stage at the start and, in
+mark and the window's buttons) has the app's icon, name and release stage at the start, then the
+menus File, Edit, View, Query and Window (`AppMenuBar`, `lib/app/menu_bar.dart`: every command
+the keymap has, in the menu `menuItemOf` gives it, with its icon and keys, run from the widget
+that has the keyboard as its keys would, and greyed out where nothing there acts on it, as a
+grid's commands in the settings; left out in a window narrower than 900) and the
+settings button, and, in
 the middle of the window, the field that opens the global search with its keys (Ctrl+K, or Shift
 twice). On Linux the app draws the title bar itself: the runner gives the window a header bar it
 never shows (`my_application.cc`), which hides the desktop's while GTK keeps drawing the frame,

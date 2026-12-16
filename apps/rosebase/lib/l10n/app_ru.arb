@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Показывает операторы, которые запишут изменения таблицы, перед их выполнением.",
   "settingConfirmSubmitKeywords": "сохранить,commit,sql,предпросмотр,подтвердить",
   "confirmSubmitTitle": "{count, plural, one{Выполнить {count} оператор?} few{Выполнить {count} оператора?} other{Выполнить {count} операторов?}}",
-  "confirmSubmitWarning": "Они запишут изменения в базу данных."
+  "confirmSubmitWarning": "Они запишут изменения в базу данных.",
+  "menuFile": "Файл",
+  "menuEdit": "Правка",
+  "menuView": "Вид",
+  "menuQuery": "Запрос",
+  "menuWindow": "Окно"
 }

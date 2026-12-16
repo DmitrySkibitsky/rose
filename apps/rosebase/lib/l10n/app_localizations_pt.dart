@@ -2670,4 +2670,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get confirmSubmitWarning =>
       'Elas gravam as alterações no banco de dados.';
+
+  @override
+  String get menuFile => 'Arquivo';
+
+  @override
+  String get menuEdit => 'Editar';
+
+  @override
+  String get menuView => 'Exibir';
+
+  @override
+  String get menuQuery => 'Consulta';
+
+  @override
+  String get menuWindow => 'Janela';
 }

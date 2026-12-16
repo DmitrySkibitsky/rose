@@ -2681,4 +2681,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get confirmSubmitWarning =>
       'Sie schreiben die Änderungen in die Datenbank.';
+
+  @override
+  String get menuFile => 'Datei';
+
+  @override
+  String get menuEdit => 'Bearbeiten';
+
+  @override
+  String get menuView => 'Ansicht';
+
+  @override
+  String get menuQuery => 'Abfrage';
+
+  @override
+  String get menuWindow => 'Fenster';
 }

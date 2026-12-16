@@ -2503,4 +2503,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirmSubmitWarning => '它们会把更改写入数据库。';
+
+  @override
+  String get menuFile => '文件';
+
+  @override
+  String get menuEdit => '编辑';
+
+  @override
+  String get menuView => '视图';
+
+  @override
+  String get menuQuery => '查询';
+
+  @override
+  String get menuWindow => '窗口';
 }

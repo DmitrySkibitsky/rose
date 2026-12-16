@@ -2682,4 +2682,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get confirmSubmitWarning =>
       'Elles écrivent les modifications dans la base.';
+
+  @override
+  String get menuFile => 'Fichier';
+
+  @override
+  String get menuEdit => 'Édition';
+
+  @override
+  String get menuView => 'Affichage';
+
+  @override
+  String get menuQuery => 'Requête';
+
+  @override
+  String get menuWindow => 'Fenêtre';
 }

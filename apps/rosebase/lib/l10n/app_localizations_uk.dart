@@ -2692,4 +2692,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get confirmSubmitWarning => 'Вони запишуть зміни в базу даних.';
+
+  @override
+  String get menuFile => 'Файл';
+
+  @override
+  String get menuEdit => 'Редагування';
+
+  @override
+  String get menuView => 'Вигляд';
+
+  @override
+  String get menuQuery => 'Запит';
+
+  @override
+  String get menuWindow => 'Вікно';
 }

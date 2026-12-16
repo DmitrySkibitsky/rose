@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "在执行前显示写入表更改的语句。",
   "settingConfirmSubmitKeywords": "保存,commit,sql,预览,确认",
   "confirmSubmitTitle": "执行 {count} 条语句？",
-  "confirmSubmitWarning": "它们会把更改写入数据库。"
+  "confirmSubmitWarning": "它们会把更改写入数据库。",
+  "menuFile": "文件",
+  "menuEdit": "编辑",
+  "menuView": "视图",
+  "menuQuery": "查询",
+  "menuWindow": "窗口"
 }

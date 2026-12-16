@@ -717,5 +717,10 @@
   "settingConfirmSubmitDescription": "Mostra le istruzioni che scrivono le modifiche di una tabella prima di eseguirle.",
   "settingConfirmSubmitKeywords": "salva,commit,sql,anteprima,conferma",
   "confirmSubmitTitle": "{count, plural, =1{Eseguire 1 istruzione?} other{Eseguire {count} istruzioni?}}",
-  "confirmSubmitWarning": "Scrivono le modifiche nel database."
+  "confirmSubmitWarning": "Scrivono le modifiche nel database.",
+  "menuFile": "File",
+  "menuEdit": "Modifica",
+  "menuView": "Visualizza",
+  "menuQuery": "Query",
+  "menuWindow": "Finestra"
 }

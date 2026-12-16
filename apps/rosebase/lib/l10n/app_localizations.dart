@@ -4436,6 +4436,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They write the changes to the database.'**
   String get confirmSubmitWarning;
+
+  /// A menu of the title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get menuFile;
+
+  /// A menu of the title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get menuEdit;
+
+  /// A menu of the title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get menuView;
+
+  /// A menu of the title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Query'**
+  String get menuQuery;
+
+  /// A menu of the title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get menuWindow;
 }
 
 class _AppLocalizationsDelegate

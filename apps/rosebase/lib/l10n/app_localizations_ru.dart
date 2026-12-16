@@ -2695,4 +2695,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get confirmSubmitWarning => 'Они запишут изменения в базу данных.';
+
+  @override
+  String get menuFile => 'Файл';
+
+  @override
+  String get menuEdit => 'Правка';
+
+  @override
+  String get menuView => 'Вид';
+
+  @override
+  String get menuQuery => 'Запрос';
+
+  @override
+  String get menuWindow => 'Окно';
 }
