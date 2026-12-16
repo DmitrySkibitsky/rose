@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosebase/drivers/access/jet_crypto.dart';
 import 'package:rosebase/drivers/access/jet_database.dart';
+import 'package:rosebase/drivers/access/jet_table_writer.dart';
 
 const _data = 'test/drivers/access/data/encrypted';
 
@@ -63,6 +66,62 @@ void main() {
             isA<JetPasswordException>().having((e) => e.given, 'given', true),
           ),
         );
+      });
+    });
+  }
+
+  for (final (file, password) in [
+    ('db2007-oldenc.accdb', 'Test123'),
+    ('db2007-enc.accdb', 'Test123'),
+    ('db2013-enc.accdb', '1234'),
+    ('db-nonstandard.accdb', 'password'),
+    ('db-enc.mdb', null),
+  ]) {
+    group(file, () {
+      test('each page encrypted again is the bytes Access wrote', () {
+        final db = JetDatabase.open('$_data/$file', password: password);
+        addTearDown(db.close);
+        final raw = File('$_data/$file').readAsBytesSync();
+        final size = db.file.pageSize;
+        for (var n = 1; n < db.file.pageCount; n++) {
+          expect(
+            db.file.stored(n, db.file.page(n)),
+            raw.sublist(n * size, (n + 1) * size),
+            reason: 'page $n',
+          );
+        }
+      });
+
+      test('a row written is read back with the password', () {
+        final dir = Directory.systemTemp.createTempSync('rosebase_crypt_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final path = File('$_data/$file').copySync('${dir.path}/$file').path;
+        final writer = JetDatabase.open(
+          path,
+          writable: true,
+          password: password,
+        );
+        final name = writer.userTables.first.name;
+        final table = writer.table(name)!;
+        final before = table.rows(writer.file).length;
+        final w = JetTableWriter(writer.file, table);
+        w.insert([
+          for (final c in table.columns)
+            c.autoNumber
+                ? w.nextAutoNumber()
+                : c.type == .text || c.type == .memo
+                ? 'written here'
+                : null,
+        ]);
+        w.finish();
+        writer.file.commit();
+        writer.close();
+
+        final reader = JetDatabase.open(path, password: password);
+        addTearDown(reader.close);
+        final rows = reader.table(name)!.rows(reader.file).toList();
+        expect(rows, hasLength(before + 1));
+        expect(rows.last, contains('written here'));
       });
     });
   }

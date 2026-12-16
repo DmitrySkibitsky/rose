@@ -29,7 +29,6 @@ const _savepoint = 'access_write';
 /// when it can.
 TableWriteBlock? accessFileWriteBlock(String path, JetDatabase jet) {
   if (jet.version.layout == .jet3) return .oldFormat;
-  if (jet.file.encrypted) return .encrypted;
   if (_lockFileOf(path) != null) return .openInAccess;
   return null;
 }

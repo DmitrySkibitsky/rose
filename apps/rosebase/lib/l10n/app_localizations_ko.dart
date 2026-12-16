@@ -2174,7 +2174,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'calculatedColumns': '이 테이블에는 여기서 쓰지 않는 계산 열이 있습니다.',
       'columnType': '이 테이블에는 여기서 쓰지 않는 형식의 열이 있습니다.',
       'oldFormat': 'Access 97 파일은 여기서 변경하지 않습니다.',
-      'encrypted': '암호화된 Access 파일은 여기서 변경하지 않습니다.',
       'openInAccess': '이 파일이 Access에서 열려 있습니다. 여기서 변경하려면 Access에서 닫으세요.',
       'linkedTable': '이 테이블은 다른 파일에서 연결되어 있어 여기서는 읽기만 하고 변경하지 않습니다.',
       'other': 'Access 97 파일은 여기서 변경하지 않습니다.',

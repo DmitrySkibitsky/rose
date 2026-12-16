@@ -261,8 +261,9 @@ and a non-zero encoding key in its masked header; every other page is encrypted
   opener then asks the user (`passwordQuestionsProvider`, `PasswordPrompt`) and opens again,
   until the file opens or the user cancels; ticked, "Remember" keeps the password in the keyring
   under the profile's password key, where the opener looks first.
-- An encrypted file is read, not written (`TableWriteBlock.encrypted`): writing would need each
-  changed page encrypted again, which is not done yet.
+- An encrypted file is written as any other: each changed page is encrypted again as it is
+  written (`JetFile.stored`), page 0 never; a Jet 4 file encrypted with its database key too.
+  Every page of each encrypted test file, encrypted again, is the bytes Access wrote.
 - Checked against the encrypted test databases of Jackcess Encrypt, one per scheme, with the
   passwords and rows its own tests use (`jet_crypto_test.dart`).
 

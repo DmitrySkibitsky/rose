@@ -2270,7 +2270,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'columnType':
           'В таблице есть колонка типа, который здесь не записывается.',
       'oldFormat': 'Файлы Access 97 здесь не меняются.',
-      'encrypted': 'Зашифрованные файлы Access здесь не меняются.',
       'openInAccess':
           'Файл открыт в Access; закройте его там, чтобы менять здесь.',
       'linkedTable': 'Эта таблица связана из другого файла: здесь она читается, но не меняется.',

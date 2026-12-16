@@ -2246,7 +2246,6 @@ class AppLocalizationsTr extends AppLocalizations {
           'Bu tabloda burada yazılmayan hesaplanan sütunlar var.',
       'columnType': 'Bu tabloda burada yazılmayan türde bir sütun var.',
       'oldFormat': 'Access 97 dosyaları burada değiştirilmez.',
-      'encrypted': 'Şifreli Access dosyaları burada değiştirilmez.',
       'openInAccess':
           'Bu dosya Access\'te açık; burada değiştirmek için orada kapatın.',
       'linkedTable':

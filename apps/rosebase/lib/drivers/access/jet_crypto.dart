@@ -26,6 +26,9 @@ const _infoAt = 0x299;
 /// Decrypts the pages of one file; page 0 is never encrypted.
 sealed class JetPageCipher() {
   void decrypt(Uint8List page, int number);
+
+  /// [page] as the file keeps it: [decrypt] undone.
+  Uint8List encrypt(Uint8List page, int number);
 }
 
 /// The cipher of an ACE file whose page 0 is [header] and whose encoding
@@ -118,6 +121,25 @@ Uint8List _aesCbc(Uint8List key, Uint8List iv, Uint8List data) {
     ..init(false, ParametersWithIV(KeyParameter(key), _fit(iv, 16)));
   final out = Uint8List(data.length - data.length % 16);
   for (var at = 0; at < out.length; at += 16) {
+    cipher.processBlock(data, at, out, at);
+  }
+  return out;
+}
+
+Uint8List _aesCbcEncrypt(Uint8List key, Uint8List iv, Uint8List data) {
+  final cipher = CBCBlockCipher(AESEngine())
+    ..init(true, ParametersWithIV(KeyParameter(key), _fit(iv, 16)));
+  final out = Uint8List.fromList(data);
+  for (var at = 0; at + 16 <= out.length; at += 16) {
+    cipher.processBlock(data, at, out, at);
+  }
+  return out;
+}
+
+Uint8List _aesEcbEncrypt(Uint8List key, Uint8List data) {
+  final cipher = AESEngine()..init(true, KeyParameter(key));
+  final out = Uint8List.fromList(data);
+  for (var at = 0; at + 16 <= out.length; at += 16) {
     cipher.processBlock(data, at, out, at);
   }
   return out;
@@ -228,15 +250,19 @@ final class _Agile(
     );
   }
 
+  Uint8List _iv(int number) => _fit(
+    _hash.of(_concat([_salt, _page(_encoding, number)])),
+    _blockSize,
+    0x36,
+  );
+
   @override
-  void decrypt(Uint8List page, int number) {
-    final iv = _fit(
-      _hash.of(_concat([_salt, _page(_encoding, number)])),
-      _blockSize,
-      0x36,
-    );
-    page.setAll(0, _aesCbc(_key, iv, page));
-  }
+  void decrypt(Uint8List page, int number) =>
+      page.setAll(0, _aesCbc(_key, _iv(number), page));
+
+  @override
+  Uint8List encrypt(Uint8List page, int number) =>
+      _aesCbcEncrypt(_key, _iv(number), page);
 }
 
 /// RC4 CryptoAPI (2.3.5.1) and, when the algorithm is AES, Access' own
@@ -319,6 +345,13 @@ final class _Rc4CryptoApi(
   @override
   void decrypt(Uint8List page, int number) =>
       rc4(_keyFor(_block(_encodingKey, number)), page);
+
+  @override
+  Uint8List encrypt(Uint8List page, int number) {
+    final out = Uint8List.fromList(page);
+    rc4(_keyFor(_block(_encodingKey, number)), out);
+    return out;
+  }
 }
 
 final class _AesEcb(
@@ -341,6 +374,10 @@ final class _AesEcb(
   @override
   void decrypt(Uint8List page, int number) =>
       page.setAll(0, _aesEcb(_keyFor(_block(_encodingKey, number)), page));
+
+  @override
+  Uint8List encrypt(Uint8List page, int number) =>
+      _aesEcbEncrypt(_keyFor(_block(_encodingKey, number)), page);
 }
 
 /// The encoding key with the page number laid over it.

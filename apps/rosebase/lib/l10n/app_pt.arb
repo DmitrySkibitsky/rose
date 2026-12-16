@@ -623,7 +623,7 @@
   "truncateSeveralWarning": "As tabelas mantêm-se, todas as suas linhas são eliminadas. Não é possível anular.",
   "removeSourcesWarning": "As fontes de dados são removidas da lista com as definições de ligação e as palavras-passe guardadas. As bases de dados não são alteradas.",
   "changePartlyMade": "Concluído: {done} de {total}. As instruções restantes são mostradas aqui.",
-  "tableNotWritable": "{reason, select, calculatedColumns{Esta tabela tem colunas calculadas, que não são gravadas aqui.} columnType{Esta tabela tem uma coluna de um tipo que não é gravado aqui.} oldFormat{Os ficheiros do Access 97 não são alterados aqui.} encrypted{Os ficheiros do Access encriptados não são alterados aqui.} openInAccess{O Access tem este ficheiro aberto; feche-o lá para o alterar aqui.} linkedTable{Esta tabela está ligada a partir de outro ficheiro, que aqui é lido mas não alterado.} other{Os ficheiros do Access 97 não são alterados aqui.}}",
+  "tableNotWritable": "{reason, select, calculatedColumns{Esta tabela tem colunas calculadas, que não são gravadas aqui.} columnType{Esta tabela tem uma coluna de um tipo que não é gravado aqui.} oldFormat{Os ficheiros do Access 97 não são alterados aqui.} openInAccess{O Access tem este ficheiro aberto; feche-o lá para o alterar aqui.} linkedTable{Esta tabela está ligada a partir de outro ficheiro, que aqui é lido mas não alterado.} other{Os ficheiros do Access 97 não são alterados aqui.}}",
   "structureNotAltered": "As definições de tabelas dos ficheiros {driver} não são alteradas aqui: as alterações podem ser preparadas e abertas numa consola.",
   "treeForms": "Formulários",
   "formFirstRecord": "Primeiro registo",

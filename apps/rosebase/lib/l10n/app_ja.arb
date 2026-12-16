@@ -623,7 +623,7 @@
   "truncateSeveralWarning": "テーブルは残り、すべての行が削除されます。元に戻せません。",
   "removeSourcesWarning": "データソースが、接続設定と保存されたパスワードとともに一覧から削除されます。データベース自体は変更されません。",
   "changePartlyMade": "{total} 件中 {done} 件が完了しました。残りの文をここに表示しています。",
-  "tableNotWritable": "{reason, select, calculatedColumns{このテーブルには集計列があり、ここでは書き込みません。} columnType{このテーブルには、ここでは書き込まない型の列があります。} oldFormat{Access 97 のファイルはここでは変更しません。} encrypted{暗号化された Access ファイルはここでは変更しません。} openInAccess{このファイルは Access で開かれています。ここで変更するには、Access で閉じてください。} linkedTable{このテーブルは別のファイルからリンクされています。ここでは読み取るだけで変更しません。} other{Access 97 のファイルはここでは変更しません。}}",
+  "tableNotWritable": "{reason, select, calculatedColumns{このテーブルには集計列があり、ここでは書き込みません。} columnType{このテーブルには、ここでは書き込まない型の列があります。} oldFormat{Access 97 のファイルはここでは変更しません。} openInAccess{このファイルは Access で開かれています。ここで変更するには、Access で閉じてください。} linkedTable{このテーブルは別のファイルからリンクされています。ここでは読み取るだけで変更しません。} other{Access 97 のファイルはここでは変更しません。}}",
   "structureNotAltered": "{driver} ファイルのテーブル定義はここでは変更しません。変更を準備してコンソールで開くことはできます。",
   "treeForms": "フォーム",
   "formFirstRecord": "最初のレコード",

@@ -2247,7 +2247,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'columnType':
           'This table has a column of a type that is not written here.',
       'oldFormat': 'Access 97 files are not changed here.',
-      'encrypted': 'Encrypted Access files are not changed here.',
       'openInAccess':
           'Access has this file open; close it there to change it here.',
       'linkedTable': 'This table is linked from another file, which is read here, not changed.',

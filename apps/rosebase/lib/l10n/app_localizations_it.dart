@@ -2264,7 +2264,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'columnType':
           'Questa tabella ha una colonna di un tipo che qui non viene scritto.',
       'oldFormat': 'I file di Access 97 non vengono modificati qui.',
-      'encrypted': 'I file di Access crittografati non vengono modificati qui.',
       'openInAccess':
           'Access ha questo file aperto; chiudilo lì per modificarlo qui.',
       'linkedTable': 'Questa tabella è collegata da un altro file, che qui viene letto ma non modificato.',
