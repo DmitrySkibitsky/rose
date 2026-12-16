@@ -395,8 +395,9 @@ String? _entryIgnoringCase(String directory, String name) {
 /// Refuses [changes] to tables of [jet] that break a relationship it
 /// enforces, as its pages are now, the changes made: a row that refers to
 /// no row of the table it references, or a row others still refer to that
-/// is deleted or has its key changed. A cascade is not done: the change is
-/// refused when it would cascade.
+/// is deleted or has its key changed. The copy has done the cascades by
+/// then (`_makeCascades` in the worker): what still refers is a table this
+/// file does not have.
 void checkRelationships(
   JetDatabase jet,
   List<({JetTable table, List<Object?>? before, List<Object?>? after})> changes,
@@ -440,8 +441,8 @@ void checkRelationships(
           throw SqlException(
             r.cascades
                 ? 'Rows of ${r.table} refer to this row of '
-                      '${r.referencedTable}, and changing them with it '
-                      '(relationship ${r.name}) is not done here'
+                      '${r.referencedTable}, and ${r.table} is not in this '
+                      'file to be changed with it (relationship ${r.name})'
                 : 'Rows of ${r.table} still refer to this row of '
                       '${r.referencedTable} (relationship ${r.name})',
           );

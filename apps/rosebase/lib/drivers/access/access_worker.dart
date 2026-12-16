@@ -20,6 +20,7 @@ import 'jet_forms.dart';
 import 'jet_macros.dart';
 import 'jet_vba.dart';
 import 'jet_queries.dart';
+import 'jet_relationships.dart';
 import 'jet_table.dart';
 
 /// The schema of the copy that describes the file's tables: what the
@@ -153,6 +154,7 @@ class _Copy(
       );
     }
     _ready.clear();
+    _forgetCascades(null);
     writes?.forgetAll();
     jet.forgetAll();
     for (final linked in _linkedFiles.values) {
@@ -429,6 +431,7 @@ class _Copy(
       for (final name in _ready.toList()) {
         if (present.contains(name)) continue;
         _ready.remove(name);
+        _forgetCascades(name);
         writes?.forgetTable(name);
       }
     }
@@ -439,6 +442,7 @@ class _Copy(
   void _reload(String table) {
     db.execute('DROP TABLE IF EXISTS main.${_quote(table)}');
     _ready.remove(table.toLowerCase());
+    _forgetCascades(table);
     writes?.forgetTable(table);
   }
 
@@ -448,8 +452,13 @@ class _Copy(
     // Another connection or program wrote the file: read it again, unless
     // a transaction holds the copy.
     if (db.autocommit && _changedElsewhere()) _refresh();
+    final wanted = _withCascades({
+      for (final name in _tables)
+        if (_names(sql, name)) name.toLowerCase(),
+    });
     for (final name in _tables) {
-      if (_ready.contains(name.toLowerCase()) || !_names(sql, name)) {
+      if (_ready.contains(name.toLowerCase()) ||
+          !wanted.contains(name.toLowerCase())) {
         continue;
       }
       try {
@@ -466,6 +475,7 @@ class _Copy(
       }
       if (cancelled()) return;
     }
+    _makeCascades();
     for (final MapEntry(key: key, value: query) in _views.entries) {
       if (_ready.contains(key) ||
           _making.contains(key) ||
@@ -499,6 +509,133 @@ class _Copy(
       throw SqlException('Query ${query.name}: ${e.message}');
     } finally {
       if (readOnly) db.execute('PRAGMA query_only = ON');
+    }
+  }
+
+  /// The relationships that change other tables' rows with a row's, in
+  /// the copy's names: those of each file whose tables this one has,
+  /// its own or linked (docs/architecture/008-access.md#relationships).
+  late final List<_Cascade> _cascades = () {
+    final out = <_Cascade>[];
+    // Each file's tables by their name there, and the copy's name for each.
+    final files = <JetDatabase, Map<String, String>>{};
+    for (final name in _tables) {
+      try {
+        final source = _source(name);
+        (files[source.jet] ??= {})[source.name.toLowerCase()] = name;
+      } on SqlException {
+        // A link whose file is not found has no relationships here.
+      }
+    }
+    for (final MapEntry(key: file, value: names) in files.entries) {
+      for (final r in readRelationships(file)) {
+        if (!r.enforced || !r.cascades) continue;
+        final parent = names[r.referencedTable.toLowerCase()];
+        final child = names[r.table.toLowerCase()];
+        if (parent == null || child == null) continue;
+        out.add((
+          relationship: r,
+          parent: parent,
+          child: child,
+          trigger: 'access_cascade_${out.length}',
+        ));
+      }
+    }
+    return out;
+  }();
+
+  /// The cascades whose triggers are in the copy, by trigger name.
+  final _madeCascades = <String>{};
+
+  /// [tables] (lower case) and the tables their rows cascade into, so that
+  /// a statement on a parent has its children in the copy to change.
+  Set<String> _withCascades(Set<String> tables) {
+    // A copy that only reads changes nothing to cascade.
+    if (writes == null) return tables;
+    final out = {...tables};
+    var grew = true;
+    while (grew) {
+      grew = false;
+      for (final c in _cascades) {
+        if (out.contains(c.parent.toLowerCase()) &&
+            out.add(c.child.toLowerCase())) {
+          grew = true;
+        }
+      }
+    }
+    return out;
+  }
+
+  /// Triggers that change a child's rows with its parent's, as Access
+  /// does, for each cascade whose tables are both in the copy. A child the
+  /// writer cannot change refuses the change instead.
+  void _makeCascades() {
+    final writes = this.writes;
+    if (writes == null) return;
+    for (final c in _cascades) {
+      if (_madeCascades.contains(c.trigger) ||
+          !_ready.contains(c.parent.toLowerCase()) ||
+          !_ready.contains(c.child.toLowerCase())) {
+        continue;
+      }
+      final r = c.relationship;
+      final parent = _quote(c.parent);
+      final child = _quote(c.child);
+      final match = [
+        for (final (i, column) in r.columns.indexed)
+          '${_quote(column)} = OLD.${_quote(r.referencedColumns[i])}',
+      ].join(' AND ');
+      final blocked = _source(c.child).block != null;
+      String body(String change) => blocked
+          ? "SELECT RAISE(ABORT, 'Rows of ${c.child.replaceAll("'", "''")} "
+                "would change with this row, and they cannot be written "
+                "here');"
+          : '$change;';
+      if (r.flags & 0x1000 != 0 || r.flags & 0x2000 != 0) {
+        final change = r.flags & 0x1000 != 0
+            ? 'DELETE FROM main.$child WHERE $match'
+            : 'UPDATE main.$child SET '
+                  '${[for (final column in r.columns) '${_quote(column)} = NULL'].join(', ')} '
+                  'WHERE $match';
+        db.execute(
+          'CREATE TEMP TRIGGER "${c.trigger}_d" AFTER DELETE ON main.$parent '
+          'WHEN EXISTS (SELECT 1 FROM main.$child WHERE $match) '
+          'BEGIN ${body(change)} END',
+        );
+      }
+      if (r.flags & 0x100 != 0) {
+        final changed = [
+          for (final column in r.referencedColumns)
+            'OLD.${_quote(column)} IS NOT NEW.${_quote(column)}',
+        ].join(' OR ');
+        final set = [
+          for (final (i, column) in r.columns.indexed)
+            '${_quote(column)} = NEW.${_quote(r.referencedColumns[i])}',
+        ].join(', ');
+        db.execute(
+          'CREATE TEMP TRIGGER "${c.trigger}_u" AFTER UPDATE '
+          'ON main.$parent WHEN ($changed) AND '
+          'EXISTS (SELECT 1 FROM main.$child WHERE $match) '
+          'BEGIN ${body('UPDATE main.$child SET $set WHERE $match')} END',
+        );
+      }
+      _madeCascades.add(c.trigger);
+    }
+  }
+
+  /// Drops the cascades of [table], or of every table for null: their
+  /// triggers name tables the copy no longer has.
+  void _forgetCascades(String? table) {
+    for (final c in _cascades) {
+      if (!_madeCascades.contains(c.trigger)) continue;
+      if (table != null &&
+          c.parent.toLowerCase() != table.toLowerCase() &&
+          c.child.toLowerCase() != table.toLowerCase()) {
+        continue;
+      }
+      db.execute('DROP TRIGGER IF EXISTS temp."${c.trigger}_d"');
+      db.execute('DROP TRIGGER IF EXISTS temp."${c.trigger}_u"');
+      _madeCascades.remove(c.trigger);
     }
   }
 
@@ -602,3 +739,12 @@ bool _names(String sql, String name) {
 
 bool _isWordChar(String c) =>
     c.isNotEmpty && RegExp(r'[\p{L}\p{N}_$]', unicode: true).hasMatch(c);
+
+/// A relationship that changes the rows of its child table with its
+/// parent's, both in the copy's names, and the triggers that do it there.
+typedef _Cascade = ({
+  JetRelationship relationship,
+  String parent,
+  String child,
+  String trigger,
+});

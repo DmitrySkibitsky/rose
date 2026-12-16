@@ -317,9 +317,16 @@ they are once its rows are written, so a parent and its children added together 
 
 - a row of a referring table whose columns of the relationship are all set must match a row of
   the referenced table;
-- a row others still refer to cannot be deleted or have its key changed. A cascade is not done:
-  when the change would cascade, it is refused and says so, rather than changing the other
-  table's rows behind the copy's back.
+- a row others still refer to cannot be deleted or have its key changed, unless the relationship
+  cascades.
+
+A cascade is done in the copy, as part of the statement: when a statement names a parent table,
+the tables its relationships cascade into are copied with it, and temporary triggers on the parent
+delete the child's rows with it (0x1000), set their columns to Null (0x2000), or give them the
+parent's new key (0x100). The child's rows change in the copy like any other, so they are written
+into the file and checked with the rest. A cascade into a table the writer cannot change refuses
+the statement; one into a table the file does not have (a data file's relationship to a table
+not linked here) cannot be done, and the change is refused as a row still referred to.
 
 The indexes Access keeps for a relationship are physical indexes of the tables, rebuilt with
 the others.
