@@ -712,5 +712,10 @@
   "searchKeyOpen": "apri",
   "searchKeyNextCategory": "categoria successiva",
   "actionPinTable": "Fissa in alto",
-  "actionUnpinTable": "Sblocca"
+  "actionUnpinTable": "Sblocca",
+  "settingConfirmSubmitTitle": "Conferma prima di inviare",
+  "settingConfirmSubmitDescription": "Mostra le istruzioni che scrivono le modifiche di una tabella prima di eseguirle.",
+  "settingConfirmSubmitKeywords": "salva,commit,sql,anteprima,conferma",
+  "confirmSubmitTitle": "{count, plural, =1{Eseguire 1 istruzione?} other{Eseguire {count} istruzioni?}}",
+  "confirmSubmitWarning": "Scrivono le modifiche nel database."
 }

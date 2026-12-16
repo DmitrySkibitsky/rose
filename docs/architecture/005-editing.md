@@ -121,6 +121,9 @@ A table tab has one toolbar over the grid, then a WHERE and an ORDER BY field:
   blob exports as its preview.
 - **Import** reads CSV or TSV with a header naming the columns and adds the rows as pending
   inserts: they are checked and written by Submit like rows added by hand.
+- With **Confirm before submitting** on (Data views, `DbSettings.confirmSubmit`, off by
+  default), Submit first shows the statements it is about to run in a `ConfirmDialog`; they run
+  once confirmed, Cancel leaves the changes pending.
 - The toolbar and the filter fields are `RowsToolbar` and `FilterBar`
   (`lib/features/query/rows_toolbar.dart`), shared with a console's result; the editing controls,
   the DDL and Import are the table tab's (`RowsEditing`).

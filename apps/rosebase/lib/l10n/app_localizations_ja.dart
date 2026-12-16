@@ -2519,4 +2519,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionUnpinTable => '固定を解除';
+
+  @override
+  String get settingConfirmSubmitTitle => '送信前に確認';
+
+  @override
+  String get settingConfirmSubmitDescription => 'テーブルの変更を書き込む文を、実行前に表示します。';
+
+  @override
+  String get settingConfirmSubmitKeywords => '保存,commit,sql,プレビュー,確認';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    return '$count 個の文を実行しますか?';
+  }
+
+  @override
+  String get confirmSubmitWarning => '変更がデータベースに書き込まれます。';
 }

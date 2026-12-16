@@ -164,6 +164,7 @@ String portableSettingTitle(AppLocalizations l, PortableSetting setting) =>
         .fontSize => l.settingGridFontSizeTitle,
         .rowHeight => l.settingRowHeightTitle,
         .pageSize => l.settingPageSizeTitle,
+        .confirmSubmit => l.settingConfirmSubmitTitle,
       },
       // Only the shell's and the app's settings are portable (rosebaseSpec).
       _ => throw ArgumentError.value(setting, 'setting'),

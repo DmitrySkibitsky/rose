@@ -144,6 +144,27 @@ void main() {
       );
     });
 
+    testDesktop('with the setting on, submitting first shows the '
+        'statements and writes them once confirmed', (tester) async {
+      db.setSetting('confirm_submit', 'true');
+      final container = await openPeople(tester);
+      final tab = container.read(workspaceProvider).active! as TableTab;
+      final editor = tableEditorProvider(tableEditorKeyOf(tab));
+      container.read(editor.notifier).setValue(0, 1, 'Ann B');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Run 1 statement?'), findsOneWidget);
+      expect(find.textContaining("'Ann B'"), findsOneWidget);
+      expect(container.read(editor).hasChanges, isTrue, reason: 'not yet');
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Submit').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Run 1 statement?'), findsNothing);
+      // The write begins: its transaction first.
+      expect(fake.lastSql, 'BEGIN');
+    });
+
     testDesktop('the table\'s heading shows its row count once counted', (
       tester,
     ) async {

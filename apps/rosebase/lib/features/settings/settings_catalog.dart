@@ -488,6 +488,21 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
+    category: .dataViews,
+    title: l.settingConfirmSubmitTitle,
+    description: l.settingConfirmSubmitDescription,
+    options: const [],
+    keywords: _words(l.settingConfirmSubmitKeywords),
+    changed: _dbChanged((s) => s.confirmSubmit),
+    reset: _dbReset((s, d) => s.copyWith(confirmSubmit: d.confirmSubmit)),
+    control: _db(
+      (settings, update) => Switch(
+        value: settings.confirmSubmit,
+        onChanged: (v) => update(settings.copyWith(confirmSubmit: v)),
+      ),
+    ),
+  ),
+  SettingEntry(
     category: .editor,
     title: l.settingEditorFontTitle,
     description: l.settingEditorFontDescription,

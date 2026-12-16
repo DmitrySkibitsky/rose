@@ -712,5 +712,10 @@
   "searchKeyOpen": "ouvrir",
   "searchKeyNextCategory": "catégorie suivante",
   "actionPinTable": "Épingler en haut",
-  "actionUnpinTable": "Désépingler"
+  "actionUnpinTable": "Désépingler",
+  "settingConfirmSubmitTitle": "Confirmer avant d’envoyer",
+  "settingConfirmSubmitDescription": "Montre les instructions qui écrivent les modifications d’une table avant de les exécuter.",
+  "settingConfirmSubmitKeywords": "enregistrer,commit,sql,aperçu,confirmer",
+  "confirmSubmitTitle": "{count, plural, =1{Exécuter 1 instruction ?} other{Exécuter {count} instructions ?}}",
+  "confirmSubmitWarning": "Elles écrivent les modifications dans la base."
 }

@@ -712,5 +712,10 @@
   "searchKeyOpen": "打开",
   "searchKeyNextCategory": "下一类别",
   "actionPinTable": "固定到顶部",
-  "actionUnpinTable": "取消固定"
+  "actionUnpinTable": "取消固定",
+  "settingConfirmSubmitTitle": "提交前确认",
+  "settingConfirmSubmitDescription": "在执行前显示写入表更改的语句。",
+  "settingConfirmSubmitKeywords": "保存,commit,sql,预览,确认",
+  "confirmSubmitTitle": "执行 {count} 条语句？",
+  "confirmSubmitWarning": "它们会把更改写入数据库。"
 }

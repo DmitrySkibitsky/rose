@@ -28,6 +28,10 @@ class const DbSettings({
   /// Rows a query fetches before it pauses, and per **Fetch more**; null
   /// fetches every row. A table tab can pick its own.
   final int? pageSize = defaultPageSize,
+
+  /// Whether submitting a table's changes first shows their statements to
+  /// confirm.
+  final bool confirmSubmit = false,
 }) {
   static const defaultFontSize = 13.0;
   static const defaultRowHeight = 28.0;
@@ -53,6 +57,7 @@ class const DbSettings({
         _everyRow => null,
         final rows => int.tryParse(rows ?? '') ?? defaultPageSize,
       },
+      confirmSubmit: of(.confirmSubmit) == 'true',
     );
   }
 
@@ -65,6 +70,7 @@ class const DbSettings({
         .fontSize => '$fontSize',
         .rowHeight => '$rowHeight',
         .pageSize => '${pageSize ?? _everyRow}',
+        .confirmSubmit => '$confirmSubmit',
       },
   };
 
@@ -74,12 +80,14 @@ class const DbSettings({
     double? fontSize,
     double? rowHeight,
     int? Function()? pageSize,
+    bool? confirmSubmit,
   }) => DbSettings(
     gridFont: gridFont == null ? this.gridFont : gridFont(),
     editorFont: editorFont == null ? this.editorFont : editorFont(),
     fontSize: fontSize ?? this.fontSize,
     rowHeight: rowHeight ?? this.rowHeight,
     pageSize: pageSize == null ? this.pageSize : pageSize(),
+    confirmSubmit: confirmSubmit ?? this.confirmSubmit,
   );
 }
 
@@ -90,7 +98,8 @@ enum DbSetting(@override final String storageKey) implements PortableSetting {
   editorFont('editor_font'),
   fontSize('font_size'),
   rowHeight('row_height'),
-  pageSize('page_size');
+  pageSize('page_size'),
+  confirmSubmit('confirm_submit');
 
   @override
   bool get isJson => false;

@@ -2598,4 +2598,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get actionUnpinTable => 'Sabitlemeyi kaldır';
+
+  @override
+  String get settingConfirmSubmitTitle => 'Göndermeden önce onayla';
+
+  @override
+  String get settingConfirmSubmitDescription =>
+      'Bir tablonun değişikliklerini yazan ifadeleri çalışmadan önce gösterir.';
+
+  @override
+  String get settingConfirmSubmitKeywords =>
+      'kaydet,commit,sql,önizleme,onayla';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    return '$count ifade çalıştırılsın mı?';
+  }
+
+  @override
+  String get confirmSubmitWarning => 'Değişiklikleri veritabanına yazarlar.';
 }

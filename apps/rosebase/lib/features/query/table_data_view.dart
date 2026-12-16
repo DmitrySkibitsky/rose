@@ -23,6 +23,7 @@ import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
 import '../../state/requests.dart';
 import '../../state/schema_providers.dart';
+import '../../state/settings.dart';
 import '../../state/table_editor.dart';
 import '../../state/workspace.dart';
 import '../editor/sql_completion.dart';
@@ -197,10 +198,42 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
   /// Ctrl+Enter writes pending changes; without any it reloads.
   void _submitOrReload() {
     if (ref.read(tableEditorProvider(_editorKey)).hasChanges) {
-      unawaited(_editor.submit());
+      _submit();
     } else {
       unawaited(_reload());
     }
+  }
+
+  /// Writes the pending changes, first showing their statements to confirm
+  /// when the settings ask for it.
+  void _submit() {
+    if (!ref.read(dbSettingsProvider).confirmSubmit) {
+      unawaited(_editor.submit());
+      return;
+    }
+    final l = context.l10n;
+    final statements = _editor.statements();
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (dialog) => ConfirmDialog(
+          title: l.confirmSubmitTitle(statements.length),
+          warning: l.confirmSubmitWarning,
+          content: SelectableText(
+            statements.map((s) => '$s;').join('\n'),
+            style: TextStyle(
+              fontFamily: AppFonts.of(dialog).code,
+              fontSize: UiFont.of(dialog).text(12.5),
+            ),
+          ),
+          confirmLabel: l.submitTooltip,
+          onConfirm: () {
+            Navigator.of(dialog).pop();
+            unawaited(_editor.submit());
+          },
+        ),
+      ),
+    );
   }
 
   /// A new page size keeps the first shown row on the shown page.
@@ -603,7 +636,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
           final editing = RowsEditing(
             state: ref.watch(tableEditorProvider(_editorKey)),
             onRevert: _editor.revert,
-            onSubmit: _editor.submit,
+            onSubmit: _submit,
             onMode: _editor.setMode,
             onFinish: _editor.finishTransaction,
             onPreview: _previewChanges,

@@ -712,5 +712,10 @@
   "searchKeyOpen": "開く",
   "searchKeyNextCategory": "次のカテゴリー",
   "actionPinTable": "上部に固定",
-  "actionUnpinTable": "固定を解除"
+  "actionUnpinTable": "固定を解除",
+  "settingConfirmSubmitTitle": "送信前に確認",
+  "settingConfirmSubmitDescription": "テーブルの変更を書き込む文を、実行前に表示します。",
+  "settingConfirmSubmitKeywords": "保存,commit,sql,プレビュー,確認",
+  "confirmSubmitTitle": "{count} 個の文を実行しますか?",
+  "confirmSubmitWarning": "変更がデータベースに書き込まれます。"
 }

@@ -51,6 +51,7 @@ void main() {
       'Font size',
       'Row height',
       'Page size',
+      'Confirm before submitting',
     ]);
   });
 

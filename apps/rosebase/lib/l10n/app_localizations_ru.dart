@@ -2669,4 +2669,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionUnpinTable => 'Открепить';
+
+  @override
+  String get settingConfirmSubmitTitle => 'Подтверждать отправку';
+
+  @override
+  String get settingConfirmSubmitDescription =>
+      'Показывает операторы, которые запишут изменения таблицы, перед их выполнением.';
+
+  @override
+  String get settingConfirmSubmitKeywords =>
+      'сохранить,commit,sql,предпросмотр,подтвердить';
+
+  @override
+  String confirmSubmitTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выполнить $count операторов?',
+      few: 'Выполнить $count оператора?',
+      one: 'Выполнить $count оператор?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmSubmitWarning => 'Они запишут изменения в базу данных.';
 }
