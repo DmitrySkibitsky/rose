@@ -349,6 +349,7 @@ class const _CategoryView({
 
     Widget row(SettingEntry entry) {
       final changed = entry.changed?.call(ref) ?? false;
+      final disabled = entry.disabledBecause?.call(ref);
       final text = Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
@@ -377,8 +378,18 @@ class const _CategoryView({
               color: shades.secondary,
             ),
           ),
+          if (disabled case final reason?) ...[
+            const SizedBox(height: 6),
+            Alert(kind: .info, message: reason, dense: true),
+          ],
         ],
       );
+      // Shown but off while it does not apply, the reason under its text.
+      final control = disabled == null
+          ? entry.control(ref)
+          : IgnorePointer(
+              child: Opacity(opacity: 0.45, child: entry.control(ref)),
+            );
       return Padding(
         // Keeps a command's recording with it when a search moves rows.
         key: ValueKey((entry.category, entry.title)),
@@ -387,12 +398,12 @@ class const _CategoryView({
             ? Column(
                 crossAxisAlignment: .stretch,
                 spacing: 12,
-                children: [text, entry.control(ref)],
+                children: [text, control],
               )
             : _SettingLayout(
                 minTextWidth: font.scale(200),
                 text: text,
-                control: entry.control(ref),
+                control: control,
               ),
       );
     }

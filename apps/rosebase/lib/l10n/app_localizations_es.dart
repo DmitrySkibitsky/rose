@@ -2698,4 +2698,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get menuWindow => 'Ventana';
+
+  @override
+  String get settingsCategoryExplorer => 'Árbol de la base de datos';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Cómo muestra el árbol de la izquierda las fuentes de datos y su contenido.';
+
+  @override
+  String get settingGroupTablesTitle => 'Agrupar tablas por prefijo';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Una carpeta de 30 tablas o más agrupa las que empiezan igual, como members_….';
+
+  @override
+  String get settingGroupTablesKeywords => 'prefijo,grupo,carpeta,árbol,tablas';
+
+  @override
+  String get settingGroupTabsTitle => 'Agrupar pestañas por fuente de datos';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Las pestañas de cada fuente de datos en la columna llevan su nombre encima.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'grupo,fuente de datos,conexión,pestañas,columna,título';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Solo para pestañas en una columna a la derecha: ponga la posición de las pestañas en «Derecha».';
 }

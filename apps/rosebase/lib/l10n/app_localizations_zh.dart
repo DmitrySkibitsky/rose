@@ -2518,4 +2518,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get menuWindow => '窗口';
+
+  @override
+  String get settingsCategoryExplorer => '数据库树';
+
+  @override
+  String get settingsExplorerDescription => '左侧树如何显示数据源及其内容。';
+
+  @override
+  String get settingGroupTablesTitle => '按前缀分组表';
+
+  @override
+  String get settingGroupTablesDescription =>
+      '包含 30 个及以上表的文件夹会把名称开头相同的表（如 members_…）分为一组。';
+
+  @override
+  String get settingGroupTablesKeywords => '前缀,分组,文件夹,树,表';
+
+  @override
+  String get settingGroupTabsTitle => '按数据源分组标签页';
+
+  @override
+  String get settingGroupTabsDescription => '右侧列中每个数据源的标签页上方显示其名称。';
+
+  @override
+  String get settingGroupTabsKeywords => '分组,数据源,连接,标签页,列,标题';
+
+  @override
+  String get settingGroupTabsOnlyInColumn => '仅适用于右侧列中的标签页：请将标签页位置设为“右侧”。';
 }

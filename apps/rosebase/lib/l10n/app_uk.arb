@@ -722,5 +722,14 @@
   "menuEdit": "Редагування",
   "menuView": "Вигляд",
   "menuQuery": "Запит",
-  "menuWindow": "Вікно"
+  "menuWindow": "Вікно",
+  "settingsCategoryExplorer": "Дерево бази даних",
+  "settingsExplorerDescription": "Як дерево ліворуч показує джерела даних та їх вміст.",
+  "settingGroupTablesTitle": "Групувати таблиці за префіксом",
+  "settingGroupTablesDescription": "Тека з 30 таблиць і більше збирає в групи таблиці з однаковим початком імені, наприклад members_….",
+  "settingGroupTablesKeywords": "префікс,група,тека,дерево,таблиці",
+  "settingGroupTabsTitle": "Групувати вкладки за джерелом",
+  "settingGroupTabsDescription": "Над вкладками кожного джерела в колонці стоїть його ім’я.",
+  "settingGroupTabsKeywords": "група,джерело,підключення,вкладки,колонка,заголовок",
+  "settingGroupTabsOnlyInColumn": "Лише для вкладок у колонці праворуч: виберіть розташування вкладок «Праворуч»."
 }

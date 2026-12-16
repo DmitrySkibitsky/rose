@@ -722,5 +722,14 @@
   "menuEdit": "Editar",
   "menuView": "Ver",
   "menuQuery": "Consulta",
-  "menuWindow": "Ventana"
+  "menuWindow": "Ventana",
+  "settingsCategoryExplorer": "Árbol de la base de datos",
+  "settingsExplorerDescription": "Cómo muestra el árbol de la izquierda las fuentes de datos y su contenido.",
+  "settingGroupTablesTitle": "Agrupar tablas por prefijo",
+  "settingGroupTablesDescription": "Una carpeta de 30 tablas o más agrupa las que empiezan igual, como members_….",
+  "settingGroupTablesKeywords": "prefijo,grupo,carpeta,árbol,tablas",
+  "settingGroupTabsTitle": "Agrupar pestañas por fuente de datos",
+  "settingGroupTabsDescription": "Las pestañas de cada fuente de datos en la columna llevan su nombre encima.",
+  "settingGroupTabsKeywords": "grupo,fuente de datos,conexión,pestañas,columna,título",
+  "settingGroupTabsOnlyInColumn": "Solo para pestañas en una columna a la derecha: ponga la posición de las pestañas en «Derecha»."
 }

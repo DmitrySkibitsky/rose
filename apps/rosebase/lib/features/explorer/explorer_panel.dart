@@ -16,10 +16,11 @@ import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/pinned_tables.dart';
 import '../../state/profiles.dart';
-import '../../state/requests.dart';
 import '../../state/query_tab.dart';
+import '../../state/requests.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
+import '../../state/settings.dart';
 import '../../state/workspace.dart';
 import '../structure/structure_view.dart';
 import 'object_change_dialog.dart';
@@ -1087,7 +1088,9 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
       ),
     );
     if (!expanded) return;
-    final prefixes = tablePrefixes(objects);
+    final prefixes = ref.watch(dbSettingsProvider.select((s) => s.groupTables))
+        ? tablePrefixes(objects)
+        : const <SchemaObject, String>{};
     final shownPrefixes = <String>{};
     for (final object in objects) {
       switch (object.kind) {

@@ -722,5 +722,14 @@
   "menuEdit": "Modifica",
   "menuView": "Visualizza",
   "menuQuery": "Query",
-  "menuWindow": "Finestra"
+  "menuWindow": "Finestra",
+  "settingsCategoryExplorer": "Albero del database",
+  "settingsExplorerDescription": "Come l’albero a sinistra mostra le origini dati e il loro contenuto.",
+  "settingGroupTablesTitle": "Raggruppa le tabelle per prefisso",
+  "settingGroupTablesDescription": "Una cartella di 30 tabelle o più raggruppa quelle con lo stesso inizio di nome, come members_….",
+  "settingGroupTablesKeywords": "prefisso,gruppo,cartella,albero,tabelle",
+  "settingGroupTabsTitle": "Raggruppa le schede per origine dati",
+  "settingGroupTabsDescription": "Le schede di ogni origine dati nella colonna hanno il suo nome sopra.",
+  "settingGroupTabsKeywords": "gruppo,origine dati,connessione,schede,colonna,titolo",
+  "settingGroupTabsOnlyInColumn": "Solo per le schede in una colonna a destra: imposta la posizione delle schede su Destra."
 }

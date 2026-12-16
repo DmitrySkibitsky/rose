@@ -722,5 +722,14 @@
   "menuEdit": "Edycja",
   "menuView": "Widok",
   "menuQuery": "Zapytanie",
-  "menuWindow": "Okno"
+  "menuWindow": "Okno",
+  "settingsCategoryExplorer": "Drzewo bazy danych",
+  "settingsExplorerDescription": "Jak drzewo po lewej pokazuje źródła danych i ich zawartość.",
+  "settingGroupTablesTitle": "Grupuj tabele według prefiksu",
+  "settingGroupTablesDescription": "Folder z 30 lub więcej tabelami grupuje te o podobnym początku nazwy, np. members_….",
+  "settingGroupTablesKeywords": "prefiks,grupa,folder,drzewo,tabele",
+  "settingGroupTabsTitle": "Grupuj karty według źródła danych",
+  "settingGroupTabsDescription": "Karty każdego źródła danych w kolumnie mają nad sobą jego nazwę.",
+  "settingGroupTabsKeywords": "grupa,źródło danych,połączenie,karty,kolumna,tytuł",
+  "settingGroupTabsOnlyInColumn": "Tylko dla kart w kolumnie po prawej: ustaw położenie kart na „Po prawej”."
 }

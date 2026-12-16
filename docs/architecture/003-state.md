@@ -62,7 +62,8 @@ scrolls with the mouse wheel, brings the active tab into view and ends in a butt
 console and a menu of every tab, which tabs that do not fit pass under; it builds every tile,
 so any tab can be scrolled to. The column has no band over it: its search field, with the keys
 that reach the tabs, is its top row, level with the tree's. A run of tabs of one data source is
-titled with its name and its colour's bar at the column's right edge, apart from the tabs' titles
+titled (unless **Group tabs by data source** is off) with its name and its colour's bar at the
+column's right edge, apart from the tabs' titles
 (a secondary click on it opens the data source's menu of the tree, asked through
 `sourceMenuRequestProvider`), a title too long for the column is cut in its middle (tables named alike
 differ at their ends), and a table tab with changes not submitted shows a dot. The settings button is in the window's title bar. The column is as wide as the explorer until the user resizes it, then keeps the width
@@ -197,6 +198,8 @@ column, the chosen category's title, what it holds, and its settings in one fram
 that differs from its default says so in a chip beside its title, which gives the default
 back (`SettingEntry.changed` and `reset`); the colour schemes are cards with a sample of their
 colours. Folded in a narrow window, the categories leave a strip with their icons.
+A setting that does not apply now (`SettingEntry.disabledBecause`, such as grouping the tabs
+by data source while they are on top) is shown off, with the reason under its text.
 Every change applies and is saved at once. Each setting is a `SettingEntry` in
 `lib/features/settings/settings_catalog.dart`: its category, title, description, the values its
 control offers and keywords it never shows, all in the interface language. A search keeps the

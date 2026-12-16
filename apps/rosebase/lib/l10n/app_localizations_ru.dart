@@ -2710,4 +2710,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get menuWindow => 'Окно';
+
+  @override
+  String get settingsCategoryExplorer => 'Дерево базы данных';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Как дерево слева показывает источники данных и их содержимое.';
+
+  @override
+  String get settingGroupTablesTitle => 'Группировать таблицы по префиксу';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Папка из 30 таблиц и больше собирает в группы таблицы с одинаковым началом имени, например members_….';
+
+  @override
+  String get settingGroupTablesKeywords =>
+      'префикс,группа,папка,дерево,таблицы';
+
+  @override
+  String get settingGroupTabsTitle => 'Группировать вкладки по источнику';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Над вкладками каждого источника в колонке стоит его имя.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'группа,источник,подключение,вкладки,колонка,заголовок';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Только для вкладок в колонке справа: выберите расположение вкладок «Справа».';
 }

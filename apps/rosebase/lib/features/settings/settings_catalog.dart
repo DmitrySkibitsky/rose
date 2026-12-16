@@ -21,6 +21,7 @@ import 'updates.dart';
 enum SettingsCategory(final IconData icon) {
   appearance(Icons.palette_outlined),
   tabs(Icons.tab_outlined),
+  explorer(Icons.account_tree_outlined),
   dataViews(Icons.grid_on_outlined),
   editor(Icons.code),
   keymap(Icons.keyboard_outlined),
@@ -31,6 +32,7 @@ enum SettingsCategory(final IconData icon) {
   String label(AppLocalizations l) => switch (this) {
     appearance => l.settingsCategoryAppearance,
     tabs => l.settingsCategoryTabs,
+    explorer => l.settingsCategoryExplorer,
     dataViews => l.settingsCategoryDataViews,
     editor => l.settingsCategoryEditor,
     keymap => l.settingsCategoryKeymap,
@@ -43,6 +45,7 @@ enum SettingsCategory(final IconData icon) {
   String description(AppLocalizations l) => switch (this) {
     appearance => l.settingsAppearanceDescription,
     tabs => l.settingsTabsDescription,
+    explorer => l.settingsExplorerDescription,
     dataViews => l.settingsDataViewsDescription,
     editor => l.settingsEditorDescription,
     keymap => l.settingsKeymapDescription,
@@ -82,6 +85,10 @@ class const SettingEntry({
   /// The control takes the row's width under the text, such as the colour
   /// schemes' cards.
   final bool wide = false,
+
+  /// Why the setting does not apply now, which leaves its control shown
+  /// but off with the reason under it; null while it applies.
+  final String? Function(WidgetRef ref)? disabledBecause,
 }) {
   /// Whether every word of [query] occurs in the category, title,
   /// description, options or keywords of this entry or of [alsoIn] (the
@@ -409,6 +416,40 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
         selected: {settings.tabPlacement},
         onSelectionChanged: (s) =>
             update(settings.copyWith(tabPlacement: s.single)),
+      ),
+    ),
+  ),
+  SettingEntry(
+    category: .tabs,
+    title: l.settingGroupTabsTitle,
+    description: l.settingGroupTabsDescription,
+    options: const [],
+    keywords: _words(l.settingGroupTabsKeywords),
+    changed: _dbChanged((s) => s.groupTabs),
+    reset: _dbReset((s, d) => s.copyWith(groupTabs: d.groupTabs)),
+    disabledBecause: (ref) =>
+        ref.watch(shellSettingsProvider.select((s) => s.tabPlacement)) == .right
+        ? null
+        : l.settingGroupTabsOnlyInColumn,
+    control: _db(
+      (settings, update) => Switch(
+        value: settings.groupTabs,
+        onChanged: (v) => update(settings.copyWith(groupTabs: v)),
+      ),
+    ),
+  ),
+  SettingEntry(
+    category: .explorer,
+    title: l.settingGroupTablesTitle,
+    description: l.settingGroupTablesDescription,
+    options: const [],
+    keywords: _words(l.settingGroupTablesKeywords),
+    changed: _dbChanged((s) => s.groupTables),
+    reset: _dbReset((s, d) => s.copyWith(groupTables: d.groupTables)),
+    control: _db(
+      (settings, update) => Switch(
+        value: settings.groupTables,
+        onChanged: (v) => update(settings.copyWith(groupTables: v)),
       ),
     ),
   ),

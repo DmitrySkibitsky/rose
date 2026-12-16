@@ -32,6 +32,13 @@ class const DbSettings({
   /// Whether submitting a table's changes first shows their statements to
   /// confirm.
   final bool confirmSubmit = false,
+
+  /// Whether a large folder of the tree groups tables whose names start
+  /// alike (`tablePrefixes`).
+  final bool groupTables = true,
+
+  /// Whether the tab column titles each data source's run of tabs.
+  final bool groupTabs = true,
 }) {
   static const defaultFontSize = 13.0;
   static const defaultRowHeight = 28.0;
@@ -58,6 +65,8 @@ class const DbSettings({
         final rows => int.tryParse(rows ?? '') ?? defaultPageSize,
       },
       confirmSubmit: of(.confirmSubmit) == 'true',
+      groupTables: of(.groupTables) != 'false',
+      groupTabs: of(.groupTabs) != 'false',
     );
   }
 
@@ -71,6 +80,8 @@ class const DbSettings({
         .rowHeight => '$rowHeight',
         .pageSize => '${pageSize ?? _everyRow}',
         .confirmSubmit => '$confirmSubmit',
+        .groupTables => '$groupTables',
+        .groupTabs => '$groupTabs',
       },
   };
 
@@ -81,6 +92,8 @@ class const DbSettings({
     double? rowHeight,
     int? Function()? pageSize,
     bool? confirmSubmit,
+    bool? groupTables,
+    bool? groupTabs,
   }) => DbSettings(
     gridFont: gridFont == null ? this.gridFont : gridFont(),
     editorFont: editorFont == null ? this.editorFont : editorFont(),
@@ -88,6 +101,8 @@ class const DbSettings({
     rowHeight: rowHeight ?? this.rowHeight,
     pageSize: pageSize == null ? this.pageSize : pageSize(),
     confirmSubmit: confirmSubmit ?? this.confirmSubmit,
+    groupTables: groupTables ?? this.groupTables,
+    groupTabs: groupTabs ?? this.groupTabs,
   );
 }
 
@@ -99,7 +114,9 @@ enum DbSetting(@override final String storageKey) implements PortableSetting {
   fontSize('font_size'),
   rowHeight('row_height'),
   pageSize('page_size'),
-  confirmSubmit('confirm_submit');
+  confirmSubmit('confirm_submit'),
+  groupTables('group_tables'),
+  groupTabs('group_tabs');
 
   @override
   bool get isJson => false;

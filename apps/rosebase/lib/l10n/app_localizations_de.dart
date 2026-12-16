@@ -2696,4 +2696,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get menuWindow => 'Fenster';
+
+  @override
+  String get settingsCategoryExplorer => 'Datenbankbaum';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Wie der Baum links die Datenquellen und ihren Inhalt zeigt.';
+
+  @override
+  String get settingGroupTablesTitle => 'Tabellen nach Präfix gruppieren';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Ein Ordner mit 30 oder mehr Tabellen fasst die zusammen, deren Namen gleich beginnen, etwa members_….';
+
+  @override
+  String get settingGroupTablesKeywords => 'präfix,gruppe,ordner,baum,tabellen';
+
+  @override
+  String get settingGroupTabsTitle => 'Tabs nach Datenquelle gruppieren';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Über den Tabs jeder Datenquelle in der Spalte steht ihr Name.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'gruppe,datenquelle,verbindung,tabs,spalte,titel';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Nur für Tabs in einer Spalte rechts: Tab-Platzierung auf „Rechts“ stellen.';
 }

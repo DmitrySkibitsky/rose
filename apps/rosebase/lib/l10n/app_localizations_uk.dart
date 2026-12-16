@@ -2707,4 +2707,36 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get menuWindow => 'Вікно';
+
+  @override
+  String get settingsCategoryExplorer => 'Дерево бази даних';
+
+  @override
+  String get settingsExplorerDescription =>
+      'Як дерево ліворуч показує джерела даних та їх вміст.';
+
+  @override
+  String get settingGroupTablesTitle => 'Групувати таблиці за префіксом';
+
+  @override
+  String get settingGroupTablesDescription =>
+      'Тека з 30 таблиць і більше збирає в групи таблиці з однаковим початком імені, наприклад members_….';
+
+  @override
+  String get settingGroupTablesKeywords => 'префікс,група,тека,дерево,таблиці';
+
+  @override
+  String get settingGroupTabsTitle => 'Групувати вкладки за джерелом';
+
+  @override
+  String get settingGroupTabsDescription =>
+      'Над вкладками кожного джерела в колонці стоїть його ім’я.';
+
+  @override
+  String get settingGroupTabsKeywords =>
+      'група,джерело,підключення,вкладки,колонка,заголовок';
+
+  @override
+  String get settingGroupTabsOnlyInColumn =>
+      'Лише для вкладок у колонці праворуч: виберіть розташування вкладок «Праворуч».';
 }

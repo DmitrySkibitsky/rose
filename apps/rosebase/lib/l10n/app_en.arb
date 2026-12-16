@@ -2662,5 +2662,41 @@
   "menuWindow": "Window",
   "@menuWindow": {
     "description": "A menu of the title bar."
+  },
+  "settingsCategoryExplorer": "Database tree",
+  "@settingsCategoryExplorer": {
+    "description": "A category of the settings: the database tree."
+  },
+  "settingsExplorerDescription": "How the tree on the left shows the data sources and what they hold.",
+  "@settingsExplorerDescription": {
+    "description": "Under the title of the settings category Database tree."
+  },
+  "settingGroupTablesTitle": "Group tables by prefix",
+  "@settingGroupTablesTitle": {
+    "description": "Title of the setting that groups the tree's tables by the start of their names."
+  },
+  "settingGroupTablesDescription": "A folder of 30 tables or more groups those whose names start alike, such as members_….",
+  "@settingGroupTablesDescription": {
+    "description": "Description of the setting that groups the tree's tables by the start of their names."
+  },
+  "settingGroupTablesKeywords": "prefix,group,folder,tree,tables",
+  "@settingGroupTablesKeywords": {
+    "description": "Comma-separated words that find the setting; never shown."
+  },
+  "settingGroupTabsTitle": "Group tabs by data source",
+  "@settingGroupTabsTitle": {
+    "description": "Title of the setting that titles each data source's tabs in the tab column."
+  },
+  "settingGroupTabsDescription": "Each data source's run of tabs in the column has its name over it.",
+  "@settingGroupTabsDescription": {
+    "description": "Description of the setting that titles each data source's tabs in the tab column."
+  },
+  "settingGroupTabsKeywords": "group,data source,connection,tabs,column,title",
+  "@settingGroupTabsKeywords": {
+    "description": "Comma-separated words that find the setting; never shown."
+  },
+  "settingGroupTabsOnlyInColumn": "Only for tabs in a column on the right: set Tab placement to Right.",
+  "@settingGroupTabsOnlyInColumn": {
+    "description": "Why the setting of grouping tabs by data source is off: the tabs are on top."
   }
 }

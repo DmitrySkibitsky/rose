@@ -722,5 +722,14 @@
   "menuEdit": "编辑",
   "menuView": "视图",
   "menuQuery": "查询",
-  "menuWindow": "窗口"
+  "menuWindow": "窗口",
+  "settingsCategoryExplorer": "数据库树",
+  "settingsExplorerDescription": "左侧树如何显示数据源及其内容。",
+  "settingGroupTablesTitle": "按前缀分组表",
+  "settingGroupTablesDescription": "包含 30 个及以上表的文件夹会把名称开头相同的表（如 members_…）分为一组。",
+  "settingGroupTablesKeywords": "前缀,分组,文件夹,树,表",
+  "settingGroupTabsTitle": "按数据源分组标签页",
+  "settingGroupTabsDescription": "右侧列中每个数据源的标签页上方显示其名称。",
+  "settingGroupTabsKeywords": "分组,数据源,连接,标签页,列,标题",
+  "settingGroupTabsOnlyInColumn": "仅适用于右侧列中的标签页：请将标签页位置设为“右侧”。"
 }
