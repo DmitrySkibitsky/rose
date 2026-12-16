@@ -50,8 +50,18 @@ ThemeData _build(
         onPrimary: p.onAccent ?? _onColor(p.accent),
         primaryContainer: mix(p.background, p.accent, 0.3),
         onPrimaryContainer: p.foreground,
+        // Every role a widget may ask for comes from the palette: Material
+        // would derive the rest from the seed, in colours the scheme has
+        // not got.
+        secondary: p.accent,
+        onSecondary: p.onAccent ?? _onColor(p.accent),
         secondaryContainer: mix(p.background, p.accent, 0.2),
         onSecondaryContainer: p.foreground,
+        // Strings outside the editor (a VBA module) take the scheme's.
+        tertiary: p.string,
+        onTertiary: _onColor(p.string),
+        tertiaryContainer: mix(p.background, p.string, 0.2),
+        onTertiaryContainer: p.foreground,
         error: p.error,
         onError: _onColor(p.error),
         errorContainer: mix(p.background, p.error, 0.2),

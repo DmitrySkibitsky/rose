@@ -41,9 +41,12 @@ TextSpan highlightMatches(
   ColorScheme colors,
 ) {
   if (positions == null || positions.isEmpty) return TextSpan(text: text);
+  // Bold on a wash of the scheme's accent, stronger than the chosen row's
+  // fill (`chosenItem`), so that the letters stand out on it too.
   final marked = TextStyle(
-    backgroundColor: colors.tertiaryContainer,
-    color: colors.onTertiaryContainer,
+    backgroundColor: Color.lerp(colors.surface, colors.primary, 0.45),
+    color: colors.onSurface,
+    fontWeight: FontWeight.w700,
   );
   final at = positions.toSet();
   final spans = <TextSpan>[];
