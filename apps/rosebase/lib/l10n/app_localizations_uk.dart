@@ -2266,7 +2266,7 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns':
           'У таблиці є обчислювані колонки, вони тут не записуються.',
-      'complexColumns': 'У таблиці є колонки вкладень, багатозначні або з історією, вони тут не записуються.',
+      'columnType': 'У таблиці є колонка типу, який тут не записується.',
       'oldFormat': 'Файли Access 97 тут не змінюються.',
       'encrypted': 'Зашифровані файли Access тут не змінюються.',
       'openInAccess':

@@ -2263,7 +2263,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns':
           'Cette table a des colonnes calculées, qui ne sont pas écrites ici.',
-      'complexColumns': 'Cette table a des colonnes de pièces jointes, à valeurs multiples ou d\'historique, qui ne sont pas écrites ici.',
+      'columnType':
+          'Cette table a une colonne d\'un type qui n\'est pas écrit ici.',
       'oldFormat': 'Les fichiers Access 97 ne sont pas modifiés ici.',
       'encrypted': 'Les fichiers Access chiffrés ne sont pas modifiés ici.',
       'openInAccess':

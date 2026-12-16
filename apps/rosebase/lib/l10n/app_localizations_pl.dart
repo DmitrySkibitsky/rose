@@ -2262,7 +2262,7 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns':
           'Ta tabela ma kolumny obliczeniowe, których tu się nie zapisuje.',
-      'complexColumns': 'Ta tabela ma kolumny załączników, wielowartościowe lub historii, których tu się nie zapisuje.',
+      'columnType': 'Ta tabela ma kolumnę typu, którego tu się nie zapisuje.',
       'oldFormat': 'Pliki Access 97 nie są tu zmieniane.',
       'encrypted': 'Zaszyfrowane pliki Access nie są tu zmieniane.',
       'openInAccess':

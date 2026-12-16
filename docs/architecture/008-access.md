@@ -48,7 +48,7 @@ forms would still be ours to parse.
   Single and Double as REAL, Currency and Decimal as exact decimal TEXT with NUMERIC
   affinity, Date/Time as `YYYY-MM-DD HH:MM:SS` text, GUIDs as `{…}` text, OLE and binary as
   BLOB. Date/Time Extended keeps its seven digits of fractional seconds. A complex column
-  (attachments, multi-valued fields) shows its key in stage 1; its values come with the forms.
+  shows its values as text ([Complex columns](#complex-columns)).
 
 ## Queries run in SQLite
 
@@ -193,9 +193,9 @@ writer puts finished rows into pages (`access_writes.dart`, `jet_table_writer.da
 - **Auto numbers.** A new row's AutoNumber comes from the definition's counter, as Access gives
   it, a GUID AutoNumber is a new random one; both are written back into the copy.
 - **Not written**, and so the table read-only with a `TableWriteBlock` the grid's lock tells:
-  calculated columns, and
-  attachment, multi-valued and history columns. An index the key encoder refuses (below) does not
-  make a table read-only: only a change that needs a new key from it is refused.
+  calculated columns and columns of the unknown type 0x11. An index the key encoder refuses
+  (below) does not make a table read-only: only a change that needs a new key from it is
+  refused; nor does a complex column ([Complex columns](#complex-columns)).
   Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused); action queries are
   only in `jet.queries`.
 
@@ -230,6 +230,26 @@ its source before any code.
   row's entry, bytes as Access wrote them; a delete takes the row's entries out by that place.
   An insert or an update that needs a key the encoder refuses fails, naming the column and
   why; a row whose indexed columns are all Null needs no text key and is written.
+
+### Complex columns
+
+Attachment, multi-valued and version-history columns (`jet_complex.dart`, after Jackcess'
+`ComplexColumnSupport`) keep a number in the row; the values are rows of a hidden table
+(`f_…`) whose foreign key holds that number. `MSysComplexColumns` names, per table and column,
+the hidden table and a type table, whose name tells the kind: `MSysComplexType_Attachment`,
+`MSysComplexTypeVH_…` for a history, another `MSysComplexType_…` for multiple values.
+
+- **Read.** The copy's cell is text: multiple values and attachments' file names joined by
+  commas, a history's versions one per line with their time, oldest first. The number is not
+  shown: it means nothing to the user, and the writer takes it from the file.
+- **Written.** A changed row keeps its number; a cell whose text differs from what the file
+  gives is refused, as the values themselves are not written. A new row gets the next number
+  from the definition's counter (offset 28 of an ACCDB's), one for all its complex columns,
+  as Access and Jackcess give it; its cells must be empty. A deleted row's values are deleted
+  from the hidden tables.
+- **History.** A version-history column keeps the earlier texts of an append-only Memo, the
+  hidden table's text column named after it. A new or changed text of that Memo adds a version
+  with the time, as Access does, and the copy's history cell shows it.
 
 ### Safety
 

@@ -15,6 +15,7 @@ import 'access_forms.dart';
 import 'access_functions.dart';
 import 'access_sql.dart';
 import 'access_writes.dart';
+import 'jet_complex.dart';
 import 'jet_database.dart';
 import 'jet_file.dart';
 import 'jet_forms.dart';
@@ -463,7 +464,7 @@ class _Copy(
         final source = _source(name);
         await _copyTable(
           source.table,
-          source.jet.file,
+          source.jet,
           name,
           writable: source.block == null,
           cancelled,
@@ -677,16 +678,23 @@ class _Copy(
     }
   }
 
-  /// Copies [table] of [file] as [name]; the changes to a [writable] one
+  /// Copies [table] of [jet] as [name]; the changes to a [writable] one
   /// are tracked to be written.
   Future<void> _copyTable(
     JetTable table,
-    JetFile file,
+    JetDatabase jet,
     String name,
     bool Function() cancelled, {
     required bool writable,
   }) async {
+    final file = jet.file;
     final columns = table.columns;
+    // A complex column's cells show its values, not their number.
+    final complexColumns = jetComplexColumns(jet, table);
+    final complex = [
+      for (final (i, c) in columns.indexed)
+        if (complexColumns[c] case final complex?) (i, complex.texts(jet)),
+    ];
     final q = _quote;
     final readOnly = writes == null;
     if (readOnly) db.execute('PRAGMA query_only = OFF');
@@ -706,7 +714,11 @@ class _Copy(
       try {
         var rowid = 0;
         for (final row in table.storedRows(file)) {
-          insert.execute([++rowid, ...row.values]);
+          final values = [...row.values];
+          for (final (i, texts) in complex) {
+            values[i] = texts[values[i]];
+          }
+          insert.execute([++rowid, ...values]);
           writes?.placed(name, rowid, (page: row.page, row: row.row));
           if (rowid % _rowsPerStep == 0) {
             // Lets a cancel in.

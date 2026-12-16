@@ -99,9 +99,8 @@ enum TableWriteBlock() {
   /// A calculated column, whose value Access computes.
   calculatedColumns,
 
-  /// Attachments, multi-valued or version-history columns, whose values
-  /// live in hidden tables.
-  complexColumns,
+  /// A column of a type whose bytes are not known (type 0x11).
+  columnType,
 
   /// An Access 97 file, which the writer does not write.
   oldFormat,

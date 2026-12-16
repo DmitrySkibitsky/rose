@@ -2265,7 +2265,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'calculatedColumns': 'Diese Tabelle hat berechnete Spalten, die hier nicht geschrieben werden.',
-      'complexColumns': 'Diese Tabelle hat Anlage-, mehrwertige oder Verlaufsspalten, die hier nicht geschrieben werden.',
+      'columnType': 'Diese Tabelle hat eine Spalte eines Typs, der hier nicht geschrieben wird.',
       'oldFormat': 'Access-97-Dateien werden hier nicht geändert.',
       'encrypted': 'Verschlüsselte Access-Dateien werden hier nicht geändert.',
       'openInAccess': 'Access hat diese Datei geöffnet; schließen Sie sie dort, um sie hier zu ändern.',

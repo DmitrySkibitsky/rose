@@ -31,7 +31,7 @@ enum JetColumnType(
   guid(0x0F, 'GUID', fixedSize: 16),
   numeric(0x10, 'DECIMAL', fixedSize: 17),
   bigBinary(0x11, 'BINARY'),
-  complex(0x12, 'LONG', fixedSize: 4),
+  complex(0x12, 'TEXT', fixedSize: 4),
   bigInt(0x13, 'BIGINT', fixedSize: 8),
   extDateTime(0x14, 'DATETIME2', fixedSize: 42);
 
