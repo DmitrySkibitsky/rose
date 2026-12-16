@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/drivers/access/access_connection.dart';
 import 'package:rosebase/drivers/access/access_writes.dart';
 import 'package:rosebase/drivers/database_connection.dart';
@@ -191,27 +192,82 @@ void main() {
           ),
         ),
       );
-      // A competitor with results, which Access would delete with them.
-      await expectLater(
-        queryAll(writer, 'DELETE FROM Competitors WHERE PIN = $pin'),
-        throwsA(
-          isA<SqlException>().having(
-            (e) => e.message,
-            'message',
-            contains('not done here'),
-          ),
-        ),
-      );
       expect(back.readAsBytesSync(), original);
-      expect(
-        (await queryAll(
-          writer,
-          'SELECT COUNT(*) FROM Competitors WHERE PIN = $pin',
-        )).format(0, 0),
-        '1',
-      );
     },
   );
+
+  test('a change cascades into the rows that refer to it, as Access '
+      'does', () async {
+    final dir = Directory.systemTemp.createTempSync('rosebase_cascade_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    Directory(p.join(dir.path, 'carnival')).createSync();
+    final front = File(_sports).copySync(p.join(dir.path, 'Sports.accdb')).path;
+    const data = 'carnival/Demo-Sec Athletics.accdb';
+    File('test/drivers/access/data/SportsAdmin/$data')
+        .copySync(p.join(dir.path, data));
+
+    final writer = await AccessConnection.open(front, readOnly: false);
+    final entered = await queryAll(
+      writer,
+      'SELECT PIN, E_Code, F_Lev, Heat FROM CompEvents',
+    );
+    final pin = entered.format(0, 0);
+    final (event, level, heat) = (
+      entered.format(0, 1),
+      entered.format(0, 2),
+      entered.format(0, 3),
+    );
+    int count(TableData rows) => int.parse(rows.format(0, 0));
+    final results = count(
+      await queryAll(
+        writer,
+        "SELECT COUNT(*) FROM CompEvents WHERE E_Code = '$event' "
+        "AND F_Lev = $level AND Heat = $heat",
+      ),
+    );
+    expect(results, greaterThan(0));
+    // Heats-CompEvents cascades updates: the heat's results follow it.
+    await queryAll(
+      writer,
+      "UPDATE Heats SET Heat = 9999 WHERE E_Code = '$event' "
+      'AND F_Lev = $level AND Heat = $heat',
+    );
+    // Competitors cascades deletes: the competitor's results go with them.
+    await queryAll(writer, 'DELETE FROM Competitors WHERE PIN = $pin');
+    await writer.close();
+
+    final reader = await AccessConnection.open(front, readOnly: true);
+    addTearDown(reader.close);
+    expect(
+      count(
+        await queryAll(
+          reader,
+          "SELECT COUNT(*) FROM CompEvents WHERE E_Code = '$event' "
+          'AND F_Lev = $level AND Heat = 9999',
+        ),
+      ),
+      greaterThanOrEqualTo(results - 1),
+    );
+    expect(
+      count(
+        await queryAll(
+          reader,
+          "SELECT COUNT(*) FROM CompEvents WHERE E_Code = '$event' "
+          'AND F_Lev = $level AND Heat = $heat',
+        ),
+      ),
+      0,
+    );
+    expect(
+      count(
+        await queryAll(
+          reader,
+          'SELECT COUNT(*) FROM CompEvents WHERE PIN = $pin',
+        ),
+      ),
+      0,
+    );
+  });
 
   test('a link is found by the last parts of its path', () {
     final dir = Directory.systemTemp.createTempSync('rosebase_link_');
