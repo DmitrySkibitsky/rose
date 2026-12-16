@@ -2175,11 +2175,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'sortOrder': 'このテーブルのインデックスは別の言語の順序でテキストを並べ替えるため、ここでは書き込みません。',
-      'indexType': 'このテーブルのインデックスには、ここではキーを書き込まない列が含まれています。',
-      'descendingDecimal': 'このテーブルの Decimal 列が降順インデックスに含まれているため、ここでは書き込みません。',
-      'longKey': 'このテーブルのインデックス キーが長すぎるため、ここでは書き込めません。',
-      'textWeights': 'このテーブルのインデックス内のテキストは、Access と同じ並べ替えでここに書き込めません。',
       'calculatedColumns': 'このテーブルには集計列があり、ここでは書き込みません。',
       'complexColumns': 'このテーブルには添付ファイル、複数値、または履歴の列があり、ここでは書き込みません。',
       'oldFormat': 'Access 97 のファイルはここでは変更しません。',

@@ -7,7 +7,6 @@ import 'dart:typed_data';
 
 import '../schema.dart';
 import 'jet_file.dart';
-import 'jet_format.dart';
 import 'jet_index.dart';
 import 'jet_index_writer.dart';
 import 'jet_row_writer.dart';
@@ -18,14 +17,13 @@ import 'jet_usage_map.dart';
 typedef JetRowId = ({int page, int row});
 
 /// Why a table's rows cannot be written, before any change is tried; null
-/// when they can.
-TableWriteBlock? jetTableWriteSupport(JetTable table, JetVersion version) {
+/// when they can. An index whose keys cannot be made is no reason: its
+/// entries are kept as Access wrote them, and only a change that needs a
+/// new key is refused ([JetTableWriter.update]).
+TableWriteBlock? jetTableWriteSupport(JetTable table) {
   for (final c in table.columns) {
     if (c.calculated) return .calculatedColumns;
     if (c.type == .complex || c.type == .bigBinary) return .complexColumns;
-  }
-  for (final index in table.physicalIndexes) {
-    if (jetIndexSupport(index, version) case final reason?) return reason;
   }
   return null;
 }
@@ -81,7 +79,9 @@ class JetTableWriter(final JetFile file, final JetTable table) {
   }
 
   /// Replaces the row first placed at [id], which held [old], with
-  /// [values].
+  /// [values]. An index none of whose columns change keeps the row's entry
+  /// as it is: entries point to a row's first place, which stays, so a key
+  /// this writer could not make is never needed for it.
   void update(JetRowId id, JetStoredRow old, List<Object?> values) {
     final place = table.finalPlaceOf(file, id.page, id.row);
     if (place == null) {
@@ -104,10 +104,20 @@ class JetTableWriter(final JetFile file, final JetTable table) {
           .setUint32(first.start, moved | page << 8, .little);
       _orFlags(id, 0x4000);
     }
-    for (final set in _removed) {
-      set.add(id);
+    final changed = {
+      for (final (i, index) in table.physicalIndexes.indexed)
+        if (index.columns.any((c) {
+          final at = table.columns.indexOf(c.column);
+          return c.column.type == .boolean
+              ? _truthy(old.values[at]) != _truthy(values[at])
+              : !_same(old.values[at], values[at]);
+        }))
+          i,
+    };
+    for (final i in changed) {
+      _removed[i].add(id);
     }
-    _addEntries(id, values, bytes);
+    _addEntries(id, values, bytes, only: changed);
   }
 
   /// Deletes the row first placed at [id].
@@ -199,9 +209,11 @@ class JetTableWriter(final JetFile file, final JetTable table) {
   void _addEntries(
     JetRowId id,
     List<Object?> values,
-    List<JetColumnBytes?> bytes,
-  ) {
+    List<JetColumnBytes?> bytes, {
+    Set<int>? only,
+  }) {
     for (final (i, index) in table.physicalIndexes.indexed) {
+      if (only != null && !only.contains(i)) continue;
       final keyValues = <JetKeyValue>[];
       var nulls = 0;
       for (final c in index.columns) {
@@ -228,9 +240,11 @@ class JetTableWriter(final JetFile file, final JetTable table) {
       try {
         key = jetIndexKey(index, keyValues, file.version);
       } on JetUnsupported catch (e) {
+        final columns = [for (final c in index.columns) c.column.name];
         throw JetValueException(
-          'A value of table ${table.name} cannot be indexed as Access would '
-          '(${e.reason.name})',
+          'The value of ${columns.join(', ')} in table ${table.name} cannot '
+          'be put into its index as Access would: ${e.reason.description}. '
+          'Rows can still be deleted, and their other columns changed',
         );
       }
       _added[i].add(JetIndexEntry(key, id.page, id.row));

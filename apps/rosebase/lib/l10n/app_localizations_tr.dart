@@ -2242,12 +2242,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'sortOrder': 'Bu tablonun bir dizini metni başka bir dilin sırasına göre sıralıyor; bu burada yazılmaz.',
-      'indexType': 'Bu tablonun bir dizini, anahtarları burada yazılmayan bir sütunu kapsıyor.',
-      'descendingDecimal': 'Bu tablonun bir Decimal sütunu azalan bir dizinde; bu burada yazılmaz.',
-      'longKey':
-          'Bu tablonun bir dizin anahtarı burada yazılamayacak kadar uzun.',
-      'textWeights': 'Bu tablonun bir dizinindeki metin, Access\'in sıralayacağı gibi burada yazılamaz.',
       'calculatedColumns':
           'Bu tabloda burada yazılmayan hesaplanan sütunlar var.',
       'complexColumns': 'Bu tabloda burada yazılmayan ek, çok değerli veya geçmiş sütunları var.',

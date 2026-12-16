@@ -2264,12 +2264,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String tableNotWritable(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'sortOrder': 'Індекс цієї таблиці сортує текст у порядку іншої мови, такий запис тут не підтримується.',
-      'indexType':
-          'Індекс цієї таблиці містить колонку, ключі якої тут не записуються.',
-      'descendingDecimal': 'Колонка Decimal цієї таблиці входить у спадний індекс, такий запис тут не підтримується.',
-      'longKey': 'Ключ індексу цієї таблиці задовгий для запису тут.',
-      'textWeights': 'Текст в індексі цієї таблиці не можна записати тут так, як його відсортував би Access.',
       'calculatedColumns':
           'У таблиці є обчислювані колонки, вони тут не записуються.',
       'complexColumns': 'У таблиці є колонки вкладень, багатозначні або з історією, вони тут не записуються.',

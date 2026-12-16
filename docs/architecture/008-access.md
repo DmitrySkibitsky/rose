@@ -193,8 +193,9 @@ writer puts finished rows into pages (`access_writes.dart`, `jet_table_writer.da
 - **Auto numbers.** A new row's AutoNumber comes from the definition's counter, as Access gives
   it, a GUID AutoNumber is a new random one; both are written back into the copy.
 - **Not written**, and so the table read-only with a `TableWriteBlock` the grid's lock tells:
-  calculated columns,
-  attachment, multi-valued and history columns, and indexes the key encoder refuses (below).
+  calculated columns, and
+  attachment, multi-valued and history columns. An index the key encoder refuses (below) does not
+  make a table read-only: only a change that needs a new key from it is refused.
   Table definitions are not changed (`CREATE`, `ALTER`, `DROP` are refused); action queries are
   only in `jet.queries`.
 
@@ -220,9 +221,15 @@ its source before any code.
 - The encoder is checked against Access itself: for every row of every index in every Jet 4 and
   ACE test file (about 3,600 keys, text in both orders, numbers, dates, Decimal, GUID, Date/Time
   Extended), the key it makes equals the one Access wrote.
-- What the sources disagree on is refused, not guessed: keys over 510 bytes (Access shortens
-  them with a checksum), letters that weigh as two (ß, Æ) before accented or unprintable ones,
-  descending Decimal in an ACCDB, text sorted in another language's order, indexes over OLE.
+- What the sources disagree on is refused, not guessed (`JetKeyRefusal`): keys over 510 bytes
+  (Access shortens them with a checksum), letters that weigh as two (ß, Æ) before accented or
+  unprintable ones, descending Decimal in an ACCDB, text sorted in another language's order,
+  indexes over OLE.
+- Such an index still takes the changes that need no new key from it. An entry points to a
+  row's first place, which an update keeps, so an index none of whose columns change keeps the
+  row's entry, bytes as Access wrote them; a delete takes the row's entries out by that place.
+  An insert or an update that needs a key the encoder refuses fails, naming the column and
+  why; a row whose indexed columns are all Null needs no text key and is written.
 
 ### Safety
 

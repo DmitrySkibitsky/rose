@@ -5,15 +5,26 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../schema.dart';
 import 'jet_file.dart';
 import 'jet_format.dart';
 import 'jet_index_codes.g.dart';
 import 'jet_table.dart';
 
-/// An index key cannot be written as Access would write it: the table
-/// stays read-only, or the change is refused, with [reason].
-final class const JetUnsupported(final TableWriteBlock reason)
+/// Why a key cannot be made as Access would make it: what the sources
+/// disagree on, or do not say (docs/architecture/008-access.md#indexes).
+enum JetKeyRefusal(final String description) {
+  sortOrder("the index sorts text in another language's order"),
+  indexType('keys of this type are not known'),
+  descendingDecimal(
+    'how an ACCDB file keys a descending Decimal is not known for sure',
+  ),
+  longKey('the key would be over 510 bytes, which Access shortens'),
+  textWeights('Access weighs letters such as ß and Æ in it differently'),
+}
+
+/// A key cannot be made as Access would make it, for [reason]. Entries
+/// already in the file stay valid: only a new key is refused.
+final class const JetUnsupported(final JetKeyRefusal reason)
     implements Exception {
   @override
   String toString() => 'JetUnsupported(${reason.name})';
@@ -156,7 +167,7 @@ Uint8List jetIndexKey(
 
 /// Whether every column of [index] can be encoded in a file of [version];
 /// the reason when one cannot.
-TableWriteBlock? jetIndexSupport(JetPhysicalIndex index, JetVersion version) {
+JetKeyRefusal? jetIndexSupport(JetPhysicalIndex index, JetVersion version) {
   for (final c in index.columns) {
     final column = c.column;
     switch (column.type) {

@@ -220,4 +220,121 @@ void main() {
       });
     });
   }
+
+  group('an index whose keys cannot be made', () {
+    late String path;
+    setUp(() {
+      path = _copy('common1V2010.accdb');
+      _sortColumnAs(path, 'Table1', 'B', 1049);
+    });
+
+    test('keeps its entries for a change to other columns and a delete', () {
+      final before = _entries(path, 'Table1', 0);
+      _write(path, 'Table1', (w, t, db) {
+        final rows = t.storedRows(db.file).toList();
+        w.update(
+          (page: rows[1].page, row: rows[1].row),
+          rows[1],
+          [...rows[1].values.sublist(0, 2), 9, ...rows[1].values.sublist(3)],
+        );
+        w.delete((page: rows[0].page, row: rows[0].row));
+      });
+      final db = JetDatabase.open(path);
+      addTearDown(db.close);
+      final rows = db.table('Table1')!.storedRows(db.file).toList();
+      expect(rows.single.values[2], 9);
+      expect(_entries(path, 'Table1', 0), [before.last]);
+      expect(_entries(path, 'Table1', 1), hasLength(1));
+    });
+
+    test('takes a new row whose indexed column is Null', () {
+      _write(path, 'Table1', (w, t, db) {
+        w.insert(['new', null, 0, 0, 0, 0.0, null, 0, 0]);
+      });
+      expect(_entries(path, 'Table1', 0), hasLength(3));
+    });
+
+    test('refuses a new key, and nothing is written', () {
+      final before = File(path).readAsBytesSync();
+      expect(
+        () => _write(path, 'Table1', (w, t, db) {
+          w.insert(['new', 'b', 0, 0, 0, 0.0, null, 0, 0]);
+        }),
+        throwsA(
+          isA<JetValueException>().having(
+            (e) => e.message,
+            'message',
+            contains("another language's order"),
+          ),
+        ),
+      );
+      expect(
+        () => _write(path, 'Table1', (w, t, db) {
+          final row = t.storedRows(db.file).first;
+          w.update(
+            (page: row.page, row: row.row),
+            row,
+            [row.values[0], 'changed', ...row.values.sublist(2)],
+          );
+        }),
+        throwsA(isA<JetValueException>()),
+      );
+      expect(File(path).readAsBytesSync(), before);
+    });
+  });
+
+  test('a row with a key over 510 bytes takes a change to another index', () {
+    final path = _copy('unicodeCompV2003.mdb');
+    final before = _entries(path, 'Table', 1);
+    final ids = _entries(path, 'Table', 0);
+    _write(path, 'Table', (w, t, db) {
+      final row = t.storedRows(db.file).last;
+      w.update((page: row.page, row: row.row), row, [80, row.values[1]]);
+    });
+    final db = JetDatabase.open(path);
+    addTearDown(db.close);
+    expect(db.table('Table')!.storedRows(db.file).last.values[0], 80);
+    expect(_entries(path, 'Table', 1), before);
+    expect(_entries(path, 'Table', 0), isNot(ids));
+  });
+}
+
+/// The entries of physical index [index] of [table], each its key bytes,
+/// page and row.
+List<String> _entries(String path, String table, int index) {
+  final db = JetDatabase.open(path);
+  try {
+    final root = db.table(table)!.physicalIndexes[index].rootPage;
+    return [
+      for (final e in readIndexEntries(db.file, root))
+        '${e.key.join(' ')} @ ${e.page}:${e.row}',
+    ];
+  } finally {
+    db.close();
+  }
+}
+
+/// Marks text column [column] of [table] in the file at [path] as sorted
+/// in the order of [locale], which the key encoder does not have.
+void _sortColumnAs(String path, String table, String column, int locale) {
+  final db = JetDatabase.open(path);
+  final t = db.table(table)!;
+  final c = t.columns.firstWhere((c) => c.name == column);
+  final pageSize = db.file.pageSize;
+  final start = t.definitionPage * pageSize;
+  db.close();
+  final file = File(path);
+  final bytes = file.readAsBytesSync();
+  final data = ByteData.sublistView(bytes);
+  // A Jet 4 column descriptor: type, then the number at 5 and the sort
+  // order's locale at 11.
+  final at = [
+    for (var p = start; p < start + pageSize - 13; p++)
+      if (bytes[p] == 0x0A &&
+          data.getUint16(p + 5, .little) == c.number &&
+          data.getUint16(p + 11, .little) == c.sortLocale)
+        p,
+  ].single;
+  data.setUint16(at + 11, locale, .little);
+  file.writeAsBytesSync(bytes);
 }
