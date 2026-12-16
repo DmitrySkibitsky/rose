@@ -4376,6 +4376,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Relations'**
   String get relationsTitle;
+
+  /// Beside the arrow keys under the global search.
+  ///
+  /// In en, this message translates to:
+  /// **'select'**
+  String get searchKeySelect;
+
+  /// Beside Enter under the global search.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get searchKeyOpen;
+
+  /// Beside Tab under the global search.
+  ///
+  /// In en, this message translates to:
+  /// **'next category'**
+  String get searchKeyNextCategory;
 }
 
 class _AppLocalizationsDelegate

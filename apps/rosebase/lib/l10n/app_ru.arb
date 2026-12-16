@@ -707,5 +707,8 @@
   "noForeignKeys": "Таблица не ссылается на другие таблицы.",
   "referencesTitle": "Ссылается на",
   "structureTitle": "Структура",
-  "relationsTitle": "Связи"
+  "relationsTitle": "Связи",
+  "searchKeySelect": "выбрать",
+  "searchKeyOpen": "открыть",
+  "searchKeyNextCategory": "следующая категория"
 }

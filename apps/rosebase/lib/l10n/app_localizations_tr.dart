@@ -2583,4 +2583,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get relationsTitle => 'İlişkiler';
+
+  @override
+  String get searchKeySelect => 'seç';
+
+  @override
+  String get searchKeyOpen => 'aç';
+
+  @override
+  String get searchKeyNextCategory => 'sonraki kategori';
 }

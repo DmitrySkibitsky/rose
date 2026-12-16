@@ -2629,4 +2629,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get relationsTitle => 'Relações';
+
+  @override
+  String get searchKeySelect => 'escolher';
+
+  @override
+  String get searchKeyOpen => 'abrir';
+
+  @override
+  String get searchKeyNextCategory => 'próxima categoria';
 }

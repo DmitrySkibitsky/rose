@@ -36,6 +36,17 @@ void main() {
       expect(find.byType(GlobalSearch), findsOneWidget);
     });
 
+    testDesktop('Ctrl+K opens the global search from the tree too', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(treeExpanders().first);
+      await tester.pumpAndSettle();
+      await pressCtrl(tester, LogicalKeyboardKey.keyK);
+      await tester.pumpAndSettle();
+      expect(find.byType(GlobalSearch), findsOneWidget);
+    });
+
     testDesktop('has no window buttons where the desktop draws them', (
       tester,
     ) async {

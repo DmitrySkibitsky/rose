@@ -2651,4 +2651,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get relationsTitle => 'Зв’язки';
+
+  @override
+  String get searchKeySelect => 'вибрати';
+
+  @override
+  String get searchKeyOpen => 'відкрити';
+
+  @override
+  String get searchKeyNextCategory => 'наступна категорія';
 }

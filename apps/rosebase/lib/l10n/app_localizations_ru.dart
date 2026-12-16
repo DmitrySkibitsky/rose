@@ -2654,4 +2654,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get relationsTitle => 'Связи';
+
+  @override
+  String get searchKeySelect => 'выбрать';
+
+  @override
+  String get searchKeyOpen => 'открыть';
+
+  @override
+  String get searchKeyNextCategory => 'следующая категория';
 }

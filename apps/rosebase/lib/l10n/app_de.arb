@@ -707,5 +707,8 @@
   "noForeignKeys": "Die Tabelle verweist auf keine andere Tabelle.",
   "referencesTitle": "Verweist auf",
   "structureTitle": "Struktur",
-  "relationsTitle": "Beziehungen"
+  "relationsTitle": "Beziehungen",
+  "searchKeySelect": "auswählen",
+  "searchKeyOpen": "öffnen",
+  "searchKeyNextCategory": "nächste Kategorie"
 }

@@ -707,5 +707,8 @@
   "noForeignKeys": "このテーブルは他のテーブルを参照していません。",
   "referencesTitle": "参照先",
   "structureTitle": "構造",
-  "relationsTitle": "リレーション"
+  "relationsTitle": "リレーション",
+  "searchKeySelect": "選択",
+  "searchKeyOpen": "開く",
+  "searchKeyNextCategory": "次のカテゴリー"
 }

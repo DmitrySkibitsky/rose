@@ -2640,4 +2640,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get relationsTitle => 'Beziehungen';
+
+  @override
+  String get searchKeySelect => 'auswählen';
+
+  @override
+  String get searchKeyOpen => 'öffnen';
+
+  @override
+  String get searchKeyNextCategory => 'nächste Kategorie';
 }

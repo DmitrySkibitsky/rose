@@ -2504,4 +2504,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get relationsTitle => 'リレーション';
+
+  @override
+  String get searchKeySelect => '選択';
+
+  @override
+  String get searchKeyOpen => '開く';
+
+  @override
+  String get searchKeyNextCategory => '次のカテゴリー';
 }
