@@ -45,6 +45,12 @@ class const SplitLayout({
 
   /// Called on a press beside the [floating] pane.
   final VoidCallback? onDismissed,
+
+  /// The handle draws its line at rest; false for a pane that draws its own
+  /// edge, such as one whose chosen item joins the other pane: the panes
+  /// then meet, and the handle lies over the seam. The line shows while the
+  /// handle is pointed at or dragged either way.
+  final bool showsLine = true,
 }) extends StatefulWidget {
   @override
   State<SplitLayout> createState() => _SplitLayoutState();
@@ -113,7 +119,14 @@ class _SplitLayoutState() extends State<SplitLayout> {
           limits.min,
           limits.max,
         );
-        final handleStart = widget.fixedSecond ? total - size - _handle : size;
+        // A pane that draws its own edge meets the other one: the handle
+        // lies over the seam instead of keeping a gap of its own, in which
+        // the window's background would show.
+        final overlap = widget.showsLine ? 0.0 : _handle / 2;
+        final gap = widget.showsLine ? _handle : 0.0;
+        final handleStart = widget.fixedSecond
+            ? total - size - _handle + overlap
+            : size - overlap;
 
         final handle = MouseRegion(
           cursor: horizontal
@@ -135,8 +148,8 @@ class _SplitLayoutState() extends State<SplitLayout> {
               final start = _local(e.position) - grab;
               setState(
                 () => _dragged = widget.fixedSecond
-                    ? total - _handle - start
-                    : start,
+                    ? total - _handle + overlap - start
+                    : start + overlap,
               );
             },
             onPointerUp: (_) => _release(),
@@ -150,7 +163,9 @@ class _SplitLayoutState() extends State<SplitLayout> {
                   height: horizontal ? null : 1,
                   color: _hovered || _grab != null
                       ? colors.primary
-                      : colors.outlineVariant,
+                      : widget.showsLine
+                      ? colors.outlineVariant
+                      : null,
                 ),
               ),
             ),
@@ -175,7 +190,7 @@ class _SplitLayoutState() extends State<SplitLayout> {
           );
         }
 
-        final restStart = strip ?? size + _handle;
+        final restStart = strip ?? size + gap;
         final restExtent = math.max(0.0, total - restStart);
         final (fixed, rest) = widget.fixedSecond
             ? (widget.second, widget.first)
@@ -189,7 +204,7 @@ class _SplitLayoutState() extends State<SplitLayout> {
         );
         final handlePart = place(
           _Part.handle,
-          size,
+          size - overlap,
           _handle,
           // Over the other pane, the handle hides what is under it.
           ColoredBox(
@@ -200,9 +215,12 @@ class _SplitLayoutState() extends State<SplitLayout> {
         return Stack(
           children: strip == null
               // Side by side, in the order they are seen.
-              ? widget.fixedSecond
-                    ? [restPart, handlePart, fixedPart]
-                    : [fixedPart, handlePart, restPart]
+              ? widget.showsLine
+                    ? widget.fixedSecond
+                          ? [restPart, handlePart, fixedPart]
+                          : [fixedPart, handlePart, restPart]
+                    // Over both panes, to be grabbed on the seam.
+                    : [restPart, fixedPart, handlePart]
               : [
                   restPart,
                   if (floating)

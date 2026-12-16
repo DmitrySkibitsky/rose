@@ -38,3 +38,27 @@ class SettingsSearch() extends Notifier<String?> {
     return query;
   }
 }
+
+/// A data source whose menu the tree is asked to open, and where on the
+/// screen (global logical pixels): the tab column's title of the source's
+/// tabs asks it, so that both offer the same menu. Null once taken.
+final sourceMenuRequestProvider =
+    NotifierProvider<
+      SourceMenuRequest,
+      ({String profileId, double x, double y})?
+    >(SourceMenuRequest.new);
+
+class SourceMenuRequest()
+    extends Notifier<({String profileId, double x, double y})?> {
+  @override
+  ({String profileId, double x, double y})? build() => null;
+
+  void request(String profileId, double x, double y) =>
+      state = (profileId: profileId, x: x, y: y);
+
+  ({String profileId, double x, double y})? take() {
+    final request = state;
+    state = null;
+    return request;
+  }
+}

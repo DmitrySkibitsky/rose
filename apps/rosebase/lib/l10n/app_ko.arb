@@ -679,5 +679,12 @@
   "sshTagTooltip": "SSH 터널로 연결합니다",
   "sourceConnected": "연결됨",
   "sourceNotConnected": "연결 안 됨",
-  "sourcesActive": "{count}개 활성"
+  "sourcesActive": "{count}개 활성",
+  "pendingChanges": "저장되지 않은 변경 {count}개",
+  "pendingCells": "셀 {count}개",
+  "pendingAddedRows": "새 행 {count}개",
+  "pendingDeletedRows": "삭제된 행 {count}개",
+  "showSqlButton": "SQL 보기",
+  "revertButton": "되돌리기",
+  "pendingTabTooltip": "아직 제출하지 않은 변경 사항"
 }

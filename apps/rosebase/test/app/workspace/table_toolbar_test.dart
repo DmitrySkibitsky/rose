@@ -17,6 +17,7 @@ import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/features/editor/completion_field.dart';
 import 'package:rosebase/features/editor/completion_list.dart';
 import 'package:rosebase/features/editor/sql_highlight.dart';
+import 'package:rosebase/features/query/pending_changes_bar.dart';
 import 'package:rosebase/features/query/rows_toolbar.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
 import 'package:rosebase/features/query/table_panel.dart';
@@ -69,6 +70,39 @@ void main() {
       await tester.tap(find.text(item).last);
       await tester.pumpAndSettle();
     }
+
+    testDesktop('a band over the rows counts the changes waiting, and '
+        'reverts them', (tester) async {
+      final container = await openPeople(tester);
+      expect(find.byType(PendingChangesBar), findsOneWidget);
+      expect(find.text('Revert'), findsNothing);
+      final tab = container.read(workspaceProvider).active! as TableTab;
+      final editor = tableEditorProvider(tableEditorKeyOf(tab));
+      container.read(editor.notifier).setValue(0, 1, 'Ann B');
+      await tester.pumpAndSettle();
+      Finder count() => find.textContaining(
+        '1 unsaved change  ·  1 cell',
+        findRichText: true,
+      );
+      expect(count(), findsOneWidget);
+      await tester.tap(find.text('Revert'));
+      await tester.pumpAndSettle();
+      expect(container.read(editor).hasChanges, isFalse);
+      expect(count(), findsNothing);
+    });
+
+    testDesktop('the table\'s heading shows its row count once counted', (
+      tester,
+    ) async {
+      await openPeople(tester);
+      expect(
+        find.descendant(
+          of: find.byType(TableDataView),
+          matching: find.text('2 rows'),
+        ),
+        findsOneWidget,
+      );
+    });
 
     testDesktop('WHERE and ORDER BY go into the query on Enter', (
       tester,

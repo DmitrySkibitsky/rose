@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
+import '../../state/requests.dart';
 import '../../state/query_tab.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
@@ -750,8 +753,24 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     ).whenComplete(controller.dispose);
   }
 
+  /// Opens the menu of the data source the tab column asked for.
+  void _openRequestedMenu() {
+    final request = ref.read(sourceMenuRequestProvider.notifier).take();
+    if (request == null) return;
+    final profile = ref
+        .read(profilesProvider)
+        .where((p) => p.id == request.profileId)
+        .firstOrNull;
+    if (profile != null) {
+      unawaited(_profileMenu(Offset(request.x, request.y), profile));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(sourceMenuRequestProvider, (_, request) {
+      if (request != null) _openRequestedMenu();
+    });
     final profiles = ref.watch(profilesProvider);
     final theme = Theme.of(context);
     final rows = _rows = <TreeLine>[];

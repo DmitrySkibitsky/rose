@@ -2510,4 +2510,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String sourcesActive(int count) {
     return 'активных: $count';
   }
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count несохранённых изменений',
+      few: '$count несохранённых изменения',
+      one: '$count несохранённое изменение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingCells(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ячеек',
+      few: '$count ячейки',
+      one: '$count ячейка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingAddedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новых строк',
+      few: '$count новые строки',
+      one: '$count новая строка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingDeletedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count строк удалено',
+      few: '$count строки удалены',
+      one: '$count строка удалена',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showSqlButton => 'Показать SQL';
+
+  @override
+  String get revertButton => 'Откатить';
+
+  @override
+  String get pendingTabTooltip => 'Есть неотправленные изменения';
 }

@@ -29,6 +29,7 @@ import '../editor/sql_completion.dart';
 import '../editor/sql_highlight.dart';
 import '../results/export_result.dart';
 import 'result_panel.dart';
+import 'pending_changes_bar.dart';
 import 'rows_toolbar.dart';
 import 'table_panel.dart';
 
@@ -599,9 +600,20 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
       return Consumer(
         builder: (context, ref, _) {
           final query = ref.watch(queryTabProvider(widget.tab.id));
+          final editing = RowsEditing(
+            state: ref.watch(tableEditorProvider(_editorKey)),
+            onRevert: _editor.revert,
+            onSubmit: _editor.submit,
+            onMode: _editor.setMode,
+            onFinish: _editor.finishTransaction,
+            onPreview: _previewChanges,
+            onDdl: () => _showPanel(.ddl),
+            onImport: _import,
+          );
           return Column(
             crossAxisAlignment: .stretch,
             children: [
+              _TableHeading(tab: widget.tab, total: _total),
               RowsToolbar(
                 query: query,
                 page: (
@@ -626,16 +638,7 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
                 onStop: _query.cancel,
                 onExport: _export,
                 onHistory: _openHistory,
-                editing: RowsEditing(
-                  state: ref.watch(tableEditorProvider(_editorKey)),
-                  onRevert: _editor.revert,
-                  onSubmit: _editor.submit,
-                  onMode: _editor.setMode,
-                  onFinish: _editor.finishTransaction,
-                  onPreview: _previewChanges,
-                  onDdl: () => _showPanel(.ddl),
-                  onImport: _import,
-                ),
+                editing: editing,
               ),
               const Divider(height: 1),
               FilterBar(
@@ -645,10 +648,61 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
                 insertText: _typedColumn,
                 onApply: () => _reload(offset: 0),
               ),
+              PendingChangesBar(editing),
             ],
           );
         },
       );
     },
   );
+}
+
+/// The table's name over its toolbar, with how many rows it has once they
+/// are counted.
+class const _TableHeading({required final TableTab tab, final int? total})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final shades = Shades.of(context);
+    final font = UiFont.of(context);
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    // On the toolbar's band, as part of it.
+    return Container(
+      color: theme.colorScheme.surface,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      child: Row(
+        spacing: 8,
+        children: [
+          Icon(Icons.table_chart_outlined, size: 15, color: shades.accent),
+          Flexible(
+            child: Text(
+              tab.title,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: font.text(14),
+                fontWeight: .w600,
+                color: shades.text,
+              ),
+            ),
+          ),
+          if (total case final total?)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: shades.chrome,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                child: Text(
+                  context.l10n.rowCount(total, '$total'),
+                  style: small?.copyWith(color: shades.secondary),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

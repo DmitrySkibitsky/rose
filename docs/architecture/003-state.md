@@ -58,11 +58,14 @@ Schema providers auto-dispose when their branch of the tree collapses.
 ## Tabs
 
 Tabs sit in a column on the right (the default) or in a row on top (a setting). The row
-scrolls with the mouse wheel, brings the active tab into view and ends in a menu of every tab
-and the settings button, which tabs that do not fit pass under; it builds every tile, so any
-tab can be scrolled to. Over the column, a block as high as a table tab's toolbar, so that
-their lines meet, holds the settings button at its right end; the block stays when no tab is
-open. The column is as wide as the explorer until the user resizes it, then keeps the width
+scrolls with the mouse wheel, brings the active tab into view and ends in a button for a new
+console and a menu of every tab, which tabs that do not fit pass under; it builds every tile,
+so any tab can be scrolled to. The column has no band over it: its search field, with the keys
+that reach the tabs, is its top row, level with the tree's. A run of tabs of one data source is
+titled with its name and its colour's bar at the column's right edge, apart from the tabs' titles
+(a secondary click on it opens the data source's menu of the tree, asked through
+`sourceMenuRequestProvider`), a title too long for the column is cut in its middle (tables named alike
+differ at their ends), and a table tab with changes not submitted shows a dot. The settings button is in the window's title bar. The column is as wide as the explorer until the user resizes it, then keeps the width
 the user gives it ([Pane sizes](#pane-sizes)); the tabs' titles never set it, which would make
 it jump as tabs open and close. Titles longer than it are cut and show in full in a tooltip.
 A table tab names its schema only when its data source shows more than one
@@ -148,12 +151,13 @@ category list and the tab column on the right.
   overwritten.
 - A pane shown in several places at once shares one size: every console's editor takes the
   height dragged in any of them.
-- The explorer and the tab column can also be hidden with a toggle in their band
-  (`PaneToggle`, `lib/app/pane_toggle.dart`) or a command (Alt+1, Alt+2 by default). The set
+- The explorer and the tab column can also be hidden with a toggle (`PaneToggle`,
+  `lib/app/pane_toggle.dart`; the explorer's beside its search field, the tab column's only in
+  the edge a hidden column leaves in sight) or a command (Alt+1, Alt+2 by default). The set
   is saved as `pane_hidden.<name>` (`paneHiddenProvider`). A hidden pane keeps its size and
-  slides under the window's edge: its inner edge stays in sight, toggle included, works as
-  before (tabs can be clicked by their icons), and casts a shadow over its neighbour. The
-  toggle therefore sits at the pane's inner edge of the band.
+  slides under the window's edge: its inner edge stays in sight, toggle included, and casts
+  a shadow over its neighbour; the tab column's edge holds its toggle alone. The toggle
+  therefore sits at the pane's inner edge.
 - In a window too narrow for all panes, the explorer, the tab column and the settings'
   categories fold to the same strip by themselves: each below its `PaneSpec.foldsBelow`, a
   width of the window in scaled logical pixels, the explorer before the tab column because it
@@ -186,7 +190,7 @@ plugin, `packages/rose_shell/linux/`):
 
 ## Settings
 
-The settings open in a tab (`SettingsTab`, at most one; Ctrl+Alt+S or the gear by the tabs):
+The settings open in a tab (`SettingsTab`, at most one; Ctrl+Alt+S or the gear in the title bar):
 the chosen category's settings on the left, a search field over the categories on the right,
 by the tabs and the settings button.
 Every change applies and is saved at once. Each setting is a `SettingEntry` in

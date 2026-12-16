@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/workspace_tabs.dart';
-import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
+import 'package:rosebase/state/keymap.dart';
 import 'package:rosebase/state/pane_sizes.dart';
 import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/state/workspace.dart';
@@ -15,9 +15,12 @@ import 'package:rosebase/state/workspace.dart';
 import '../../support/workspace.dart';
 
 void main() {
-  // Not the status bar's, which names the active table as well.
+  // In the list of tabs: the status bar and a table's heading name the
+  // active table as well.
   Finder tabText(String text) => find.descendant(
-    of: find.byType(WorkspaceTabs),
+    of: find.byWidgetPredicate(
+      (w) => w is FocusBlock && w.kind == WorkspaceBlock.tabs,
+    ),
     matching: find.text(text),
   );
 
@@ -238,13 +241,10 @@ void main() {
       // The first tab is the console opened on start.
       expect(tip('shop.sqlite'), findsNothing);
       expect(tip('people'), findsNothing);
+      // Cut in its middle, it is told whole in its tooltip.
       expect(
-        tester
-            .widget<Tooltip>(
-              tip('a_table_with_a_name_much_longer_than_the_first_one'),
-            )
-            .message,
-        'a_table_with_a_name_much_longer_than_the_first_one',
+        find.byTooltip('a_table_with_a_name_much_longer_than_the_first_one'),
+        findsOneWidget,
       );
     });
 
@@ -319,40 +319,35 @@ void main() {
 
     Finder settingsButton() => find.byTooltip('Settings (Ctrl+Alt+S)');
 
-    testDesktop('tabs on the right have the settings over them, in line with '
-        'the toolbar, and a search field under it', (tester) async {
+    testDesktop('the settings open from the title bar; tabs on the right '
+        'have a search field over them, level with the tree\'s', (
+      tester,
+    ) async {
       db.setSetting('tab_placement', 'right');
       await openTables(tester, ['orders']);
-      final header = tester.getRect(
-        find.ancestor(of: settingsButton(), matching: find.byType(PanelHeader)),
-      );
-      final toolbarLine = tester.getRect(
-        find
-            .descendant(
-              of: find.byType(TableDataView),
-              matching: find.byType(Divider),
-            )
-            .first,
-      );
-      expect(header.bottom, toolbarLine.top);
-      expect(header.right, tester.getRect(find.byType(WorkspaceTabs)).right);
       expect(
-        tester.getRect(settingsButton()).right,
-        greaterThan(header.right - 8),
-        reason: 'at the right end',
+        find.descendant(of: find.byType(TitleBar), matching: settingsButton()),
+        findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byType(ExplorerPanel),
+          of: find.byType(WorkspaceTabs),
           matching: settingsButton(),
         ),
         findsNothing,
       );
-
+      final column = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w is FocusBlock && w.kind == WorkspaceBlock.tabs,
+        ),
+      );
       final field = tester.getRect(tabSearch());
-      expect(field.top, header.bottom + 1 + Panel.inset, reason: 'under it');
-      expect(field.left, header.left + Panel.inset);
-      expect(field.right, header.right - Panel.inset);
+      final treeField = tester.getRect(
+        find.widgetWithText(TextField, 'Search database'),
+      );
+      expect(field.top, treeField.top);
+      expect(field.left, column.left + Panel.inset);
+      expect(field.right, column.right - Panel.inset);
       final tab = tester.getRect(
         find
             .ancestor(
@@ -361,8 +356,22 @@ void main() {
             )
             .first,
       );
-      expect(tab.left, field.left, reason: 'the tiles line up with it');
-      expect(tab.top - field.bottom, Panel.inset);
+      expect(
+        tab.left,
+        column.left,
+        reason:
+            'the tiles start at the column\'s edge, where the active one '
+            'joins the content',
+      );
+      final title = tester.getRect(find.text('SHOP.SQLITE'));
+      expect(title.top, greaterThan(field.bottom));
+      expect(
+        tab.top,
+        greaterThanOrEqualTo(title.bottom),
+        reason:
+            'under its '
+            'data source\'s title',
+      );
       final text = tester.getRect(
         find.descendant(of: tabSearch(), matching: find.byType(EditableText)),
       );
@@ -371,6 +380,67 @@ void main() {
         moreOrLessEquals(field.center.dy, epsilon: 1),
         reason: 'the frame is as high as the field, the text in its middle',
       );
+    });
+
+    testDesktop('the column titles each data source over its tabs, and cuts '
+        'a long title in its middle', (tester) async {
+      db.setSetting('tab_placement', 'right');
+      const long = 'a_table_with_a_name_far_too_long_for_the_column_to_hold';
+      await openTables(tester, [long]);
+      expect(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is FocusBlock && w.kind == WorkspaceBlock.tabs,
+          ),
+          matching: find.text('SHOP.SQLITE'),
+        ),
+        findsOneWidget,
+      );
+      final cut = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byTooltip(long),
+              matching: find.byType(Text),
+            ),
+          )
+          .single
+          .data!;
+      expect(cut, contains('…'));
+      expect(long, startsWith(cut.split('…').first));
+      expect(long, endsWith(cut.split('…').last));
+    });
+
+    testDesktop('a data source\'s title stands outside its first tab, '
+        'which is as high as the others and dragged alone', (tester) async {
+      db.setSetting('tab_placement', 'right');
+      await openTables(tester, ['orders', 'people']);
+      double height(String title) => tester
+          .getSize(
+            find
+                .ancestor(of: tabText(title), matching: find.byType(Material))
+                .first,
+          )
+          .height;
+      // The console is the first tab, under the data source's title.
+      expect(height('shop.sqlite'), height('orders'));
+    });
+
+    testDesktop('a data source\'s title over its tabs opens its menu', (
+      tester,
+    ) async {
+      db.setSetting('tab_placement', 'right');
+      final container = await openTables(tester, ['orders']);
+      final before = container.read(workspaceProvider).tabs.length;
+      await tester.tapAt(
+        tester.getCenter(find.text('SHOP.SQLITE')),
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pumpAndSettle();
+      // The tree's menu of the data source.
+      expect(find.text('Make read-only'), findsOneWidget);
+      await tester.tap(find.text('Open console'));
+      await tester.pumpAndSettle();
+      expect(container.read(workspaceProvider).tabs.length, before + 1);
     });
 
     testDesktop('the search field finds tabs and keeps the keyboard', (

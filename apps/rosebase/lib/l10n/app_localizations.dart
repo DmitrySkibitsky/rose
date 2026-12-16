@@ -4208,6 +4208,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} active'**
   String sourcesActive(int count);
+
+  /// Band over a table's rows: how many changes are not written yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unsaved change} other{{count} unsaved changes}}'**
+  String pendingChanges(int count);
+
+  /// Band over a table's rows: how many cells were changed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cell} other{{count} cells}}'**
+  String pendingCells(int count);
+
+  /// Band over a table's rows: how many rows were added.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new row} other{{count} new rows}}'**
+  String pendingAddedRows(int count);
+
+  /// Band over a table's rows: how many rows are to be deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row deleted} other{{count} rows deleted}}'**
+  String pendingDeletedRows(int count);
+
+  /// Button of the band of unsaved changes that shows the statements that write them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show SQL'**
+  String get showSqlButton;
+
+  /// Button of the band of unsaved changes that throws them away.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get revertButton;
+
+  /// Tooltip of the dot on a tab whose table has changes not submitted yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not submitted yet'**
+  String get pendingTabTooltip;
 }
 
 class _AppLocalizationsDelegate

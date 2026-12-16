@@ -16,9 +16,17 @@ Controls are rounded and flat rather than Material's underlined fields and pill 
 tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups and dialogs).
 `packages/rose_ui/lib/src/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
 that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. The
-chosen item of a list (the active tab, the selected tree node, the settings category shown) is a
-rounded fill in `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has
-the keyboard. The settings of a category sit in one bordered group, a row per setting, as
+chosen item of a list (the selected tree node, the settings category shown) is a rounded fill in
+`chosenItem`, with a `chosenItemBorder` frame where it shows that its list has the keyboard. The
+active tab is not a fill but joins its content: in the content's colour, framed on every side
+but the one towards the content (its bottom in the row on top, its left in the column on the
+right), over the line between them; the row and the column are in the window bars' colour
+(`Shades.chrome`), a table's name in the code font, and a tab's close button shows on the active
+tab and the one under the pointer. Bands of panes (`PanelHeader`) are in the content's colour too, so the active
+tab and the band under it make one surface. A table tab opens with the table's name and its
+row count once counted, its toolbar, WHERE and ORDER BY in one frame, each after its keyword, and,
+while changes wait, a band that counts them with buttons that show their SQL, revert and submit
+them (`PendingChangesBar`). The settings of a category sit in one bordered group, a row per setting, as
 wide as their pane.
 
 Every list that drops down or pops up is a `showChoiceMenu` (`packages/rose_ui/lib/src/choice_menu.dart`), not
@@ -298,7 +306,8 @@ items and their properties) and its grids. Each is a
   that kind that had the keyboard last, or the next one of it when one has it already (a
   table tab's panel has a console of its own).
 - A block says how it takes the keyboard (`FocusBlock.onEnter`): the tree its rows, the tab
-  list itself, the editor its text, the grid its current cell; a toolbar its first button. Tab
+  list itself on top and its search field in the column (whose keys the field names), the editor
+  its text, the grid its current cell; a toolbar its first button. Tab
   goes through a block's controls before it leaves it (each block is a
   `FocusTraversalGroup`).
 - A hidden pane shows when a command sends the keyboard into it (the tree's toggle shortcut

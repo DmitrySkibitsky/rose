@@ -19,12 +19,15 @@ import '../features/results/export_result.dart';
 import '../features/settings/settings_page.dart';
 import '../features/structure/structure_view.dart';
 import '../grid/move_flash.dart';
+import '../drivers/connection_profile.dart';
 import '../l10n/l10n.dart';
 import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/query_tab.dart';
+import '../state/requests.dart';
 import '../state/schema_providers.dart';
+import '../state/table_editor.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
 import 'empty_workspace.dart';
@@ -162,10 +165,15 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   }
 
   /// The tab list takes the keyboard, its column shown first.
+  /// In the column the keyboard goes to the search field over the tabs,
+  /// which names the keys that lead here and walks the tabs too.
   void _enterList() {
-    if (ref.read(shellSettingsProvider).tabPlacement == .right &&
-        !Pane.tabColumn.isShown(context, ref)) {
-      Pane.tabColumn.toggle(context, ref);
+    if (ref.read(shellSettingsProvider).tabPlacement == .right) {
+      if (!Pane.tabColumn.isShown(context, ref)) {
+        Pane.tabColumn.toggle(context, ref);
+      }
+      _searchFocus.requestFocus();
+      return;
     }
     _focus.requestFocus();
   }
@@ -261,6 +269,16 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
                 hint: context.l10n.tabSearchHint,
                 noMatches: _query.isNotEmpty && _matchCount == 0,
                 onChanged: _setQuery,
+                suffix: switch (ref
+                    .watch(keymapProvider)
+                    .primary(DbCommand.goToTabs)
+                    ?.label) {
+                  final keys? => Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Center(widthFactor: 1, child: KeyHint(keys)),
+                  ),
+                  null => null,
+                },
               ),
             ),
           )
@@ -366,7 +384,6 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
               ),
               column: false,
             ),
-            const Divider(height: 1),
             Expanded(child: content),
           ],
         );
@@ -384,28 +401,50 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
           minRestSize: 300,
           first: content,
           hiddenSize: PaneToggle.hiddenWidth,
-          second: ColoredBox(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            child: Panel(
-              headerPadding: const EdgeInsets.symmetric(horizontal: 4),
-              header: const Row(
-                children: [PaneToggle.tabColumn(), Spacer(), _SettingsButton()],
-              ),
-              body: _focusable(
-                _TabColumn(
-                  tabs: _query.isEmpty
-                      ? tabs
-                      : [
-                          for (final (i, tab) in tabs.indexed)
-                            if (_matches(i)) tab,
-                        ],
-                  pinned: workspace.pinned,
-                  activeId: workspace.activeId,
-                  query: _query,
-                  focused: focused,
+          // The column draws its edge: the active tab covers it, and so
+          // joins the content beside it.
+          showsLine: false,
+          second: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Shades.of(context).chrome,
+              border: Border(left: BorderSide(color: Shades.of(context).line)),
+            ),
+            // No band over the tabs: while the column is hidden, the edge it
+            // leaves in sight holds the button that shows it again, over the
+            // column, which stays to take the keyboard from a command.
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: _focusable(
+                    _TabColumn(
+                      tabs: _query.isEmpty
+                          ? tabs
+                          : [
+                              for (final (i, tab) in tabs.indexed)
+                                if (_matches(i)) tab,
+                            ],
+                      pinned: workspace.pinned,
+                      activeId: workspace.activeId,
+                      query: _query,
+                      focused: focused,
+                    ),
+                    column: true,
+                  ),
                 ),
-                column: true,
-              ),
+                if (!Pane.tabColumn.watchShown(context, ref))
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: Shades.of(context).chrome,
+                      child: const Align(
+                        alignment: .topLeft,
+                        child: Padding(
+                          padding: EdgeInsets.all(4),
+                          child: PaneToggle.tabColumn(),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         );
@@ -413,7 +452,8 @@ class _WorkspaceTabsState() extends ConsumerState<WorkspaceTabs> {
   }
 }
 
-class const _SettingsButton() extends ConsumerWidget {
+/// Opens the settings; in the title bar.
+class const SettingsButton({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
     tooltip: context.l10n.withShortcut(
@@ -519,58 +559,79 @@ class _TabRowState() extends ConsumerState<_TabRow> {
         focused: widget.focused,
       ),
     );
-    return SizedBox(
-      // As high as the bands of the panes beside it.
-      height: PanelHeader.height(context),
-      child: Row(
-        children: [
-          Expanded(
-            child: Listener(
-              onPointerSignal: _wheel,
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context)
-                    .copyWith(scrollbars: false),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => Row(
-                    children: [
-                      if (pinned.isNotEmpty)
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth:
-                                constraints.maxWidth * _PinnedSplit.maxShare,
+    final shades = Shades.of(context);
+    // A DecoratedBox, not a Container: the active tab covers the line under
+    // the row, and so joins the content under it.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: shades.chrome,
+        border: Border(bottom: BorderSide(color: shades.line)),
+      ),
+      child: SizedBox(
+        height: _TabTile.rowHeight(context),
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: _TabTile.rowTop, left: 8),
+                child: Listener(
+                  onPointerSignal: _wheel,
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => Row(
+                        children: [
+                          if (pinned.isNotEmpty)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth:
+                                    constraints.maxWidth *
+                                    _PinnedSplit.maxShare,
+                              ),
+                              child: line(pinned, controller: _pinnedScroll),
+                            ),
+                          Expanded(
+                            child: _StuckLine(
+                              scroll: _scroll,
+                              axis: .horizontal,
+                              shown: pinned.isNotEmpty,
+                              child: Scrollbar(
+                                controller: _scroll,
+                                thickness: 3,
+                                child: line(rest, controller: _scroll),
+                              ),
+                            ),
                           ),
-                          child: line(pinned, controller: _pinnedScroll),
-                        ),
-                      Expanded(
-                        child: _StuckLine(
-                          scroll: _scroll,
-                          axis: .horizontal,
-                          shown: pinned.isNotEmpty,
-                          child: Scrollbar(
-                            controller: _scroll,
-                            thickness: 3,
-                            child: line(rest, controller: _scroll),
-                          ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          MenuButton<String>(
-            tooltip: context.l10n.allTabsTooltip,
-            icon: const Icon(Icons.expand_more),
-            selected: widget.activeId,
-            onSelected: workspace.activate,
-            choices: () => [
-              for (final tab in tabs) Choice(tab.id, titles[tab.id]!),
-            ],
-          ),
-          const _SettingsButton(),
-          const SizedBox(width: 4),
-        ],
+            IconButton(
+              tooltip: context.l10n.withShortcut(
+                context.l10n.commandNewConsoleTitle,
+                ref.watch(keymapProvider).primary(DbCommand.newConsole),
+              ),
+              iconSize: 18,
+              onPressed: () =>
+                  Actions.maybeInvoke(context, const NewConsoleIntent()),
+              icon: const Icon(Icons.add),
+            ),
+            MenuButton<String>(
+              tooltip: context.l10n.allTabsTooltip,
+              icon: const Icon(Icons.expand_more),
+              selected: widget.activeId,
+              onSelected: workspace.activate,
+              choices: () => [
+                for (final tab in tabs) Choice(tab.id, titles[tab.id]!),
+              ],
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
       ),
     );
   }
@@ -595,6 +656,7 @@ class const _TabColumn({
 
 class _TabColumnState() extends State<_TabColumn> {
   final _keys = <String, GlobalKey>{};
+  final _titledKeys = <String, GlobalKey>{};
   final _scroll = GlidingScrollController();
   final _pinnedScroll = GlidingScrollController();
   @override
@@ -609,7 +671,10 @@ class _TabColumnState() extends State<_TabColumn> {
     super.didUpdateWidget(old);
     if (old.activeId != widget.activeId) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final context = _keys[widget.activeId]?.currentContext;
+        // With its data source's title when it has one over it.
+        final context =
+            _titledKeys[widget.activeId]?.currentContext ??
+            _keys[widget.activeId]?.currentContext;
         if (!mounted || context == null) return;
         for (final policy in const [
           ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
@@ -625,6 +690,7 @@ class _TabColumnState() extends State<_TabColumn> {
   Widget build(BuildContext context) {
     final tabs = widget.tabs;
     _keys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
+    _titledKeys.removeWhere((id, _) => !tabs.any((t) => t.id == id));
     if (tabs.isEmpty) {
       if (widget.query.isEmpty) return const SizedBox.shrink();
       final theme = Theme.of(context);
@@ -644,9 +710,12 @@ class _TabColumnState() extends State<_TabColumn> {
     Widget line(
       List<WorkspaceTab> tabs, {
       required ScrollController controller,
+      bool titled = false,
     }) => SingleChildScrollView(
       controller: controller,
-      padding: const EdgeInsets.symmetric(horizontal: _TabColumn.padding),
+      // From the column's left edge, where the active tab joins the content;
+      // the tiles keep their own room on the right.
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: _TabLine(
         axis: .vertical,
         tabs: tabs,
@@ -654,9 +723,14 @@ class _TabColumnState() extends State<_TabColumn> {
           for (final tab in tabs)
             tab.id: _keys.putIfAbsent(tab.id, GlobalKey.new),
         },
+        titledKeys: {
+          for (final tab in tabs)
+            tab.id: _titledKeys.putIfAbsent(tab.id, GlobalKey.new),
+        },
         activeId: widget.activeId,
         query: widget.query,
         focused: widget.focused,
+        titled: titled,
       ),
     );
     return LayoutBuilder(
@@ -675,7 +749,7 @@ class _TabColumnState() extends State<_TabColumn> {
               scroll: _scroll,
               axis: .vertical,
               shown: pinned.isNotEmpty,
-              child: line(rest, controller: _scroll),
+              child: line(rest, controller: _scroll, titled: true),
             ),
           ),
         ],
@@ -771,11 +845,19 @@ class const _TabLine({
   /// The key of each tab's tile, by tab id: the owner scrolls tiles into
   /// view with them.
   required final Map<String, GlobalKey> keys,
+
+  /// The key of a tab titled with its data source, around its title and
+  /// tile: the owner scrolls both into view with it.
+  final Map<String, GlobalKey> titledKeys = const {},
   required final String? activeId,
 
   /// See [_TabTile.query] and [_TabTile.focused].
   required final String query,
   required final bool focused,
+
+  /// Runs of one data source's tabs are titled with it: the column's line
+  /// of tabs that are not pinned.
+  final bool titled = false,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<_TabLine> createState() => _TabLineState();
@@ -833,6 +915,18 @@ class _TabLineState() extends ConsumerState<_TabLine> {
       query: widget.query,
       focused: widget.focused,
     );
+  }
+
+  /// In the column, the data source a run of its tabs starts, over the
+  /// first of them.
+  ConnectionTab? _groupAt(int i) {
+    if (!widget.titled) return null;
+    final tab = widget.tabs[i];
+    if (tab is! ConnectionTab) return null;
+    final before = i == 0 ? null : widget.tabs[i - 1];
+    return before is ConnectionTab && before.profile.id == tab.profile.id
+        ? null
+        : tab;
   }
 
   List<Widget> _buildTiles() {
@@ -962,18 +1056,39 @@ class _TabLineState() extends ConsumerState<_TabLine> {
   @override
   Widget build(BuildContext context) {
     final drag = _drag;
+    Widget keyed(int i, WorkspaceTab tab) => KeyedSubtree(
+      key: widget.keys[tab.id],
+      child: Opacity(
+        // The copy above the line shows the dragged tile.
+        opacity: i == drag?.from ? 0 : 1,
+        child: _tiles[i],
+      ),
+    );
+    // A data source's title stands outside the tile under it: the tile
+    // alone is measured, dragged and scrolled to. The title moves with its
+    // tile as the drag makes room, and goes while its own tile is dragged.
     final tiles = [
       for (final (i, tab) in widget.tabs.indexed)
-        KeyedSubtree(
-          key: widget.keys[tab.id],
-          child: Transform.translate(
-            offset: _along(_shift(i)),
-            child: Opacity(
-              // The copy above the line shows the dragged tile.
-              opacity: i == drag?.from ? 0 : 1,
-              child: _tiles[i],
+        Transform.translate(
+          offset: _along(_shift(i)),
+          child: switch (_groupAt(i)) {
+            null => keyed(i, tab),
+            final group => Column(
+              key: widget.titledKeys[tab.id],
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                Opacity(
+                  opacity: i == drag?.from ? 0 : 1,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                    child: _GroupTitle(group.profile),
+                  ),
+                ),
+                keyed(i, tab),
+              ],
             ),
-          ),
+          },
         ),
     ];
     return Stack(
@@ -1048,6 +1163,10 @@ class const _TabFlash({
   required final String tabId,
   required final Color color,
   required final RoundedRectangleBorder shape,
+
+  /// The active tab's line: along every side but its open one, where it
+  /// joins the content.
+  final ({Color color, _OpenSide open})? outline,
   required final Widget child,
 }) extends ConsumerStatefulWidget {
   @override
@@ -1097,9 +1216,62 @@ class _TabFlashState()
           child: child,
         );
       },
-      child: widget.child,
+      child: switch (widget.outline) {
+        final outline? => CustomPaint(
+          foregroundPainter: _OpenOutline(outline.color, outline.open),
+          child: widget.child,
+        ),
+        null => widget.child,
+      },
     );
   }
+}
+
+/// The side of the active tab that joins the content.
+enum _OpenSide() {
+  bottom,
+  left,
+}
+
+/// A tab's outline, rounded away from its [open] side, which is left
+/// without a line.
+final class _OpenOutline(final Color color, final _OpenSide open)
+    extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const r = 7.0;
+    const radius = Radius.circular(r);
+    final right = size.width - 0.5;
+    final bottom = size.height - 0.5;
+    final path = switch (open) {
+      .bottom =>
+        Path()
+          ..moveTo(0.5, size.height)
+          ..lineTo(0.5, r)
+          ..arcToPoint(const Offset(r, 0.5), radius: radius)
+          ..lineTo(right - r + 0.5, 0.5)
+          ..arcToPoint(Offset(right, r), radius: radius)
+          ..lineTo(right, size.height),
+      .left =>
+        Path()
+          ..moveTo(0, 0.5)
+          ..lineTo(right - r + 0.5, 0.5)
+          ..arcToPoint(Offset(right, r), radius: radius)
+          ..lineTo(right, bottom - r + 0.5)
+          ..arcToPoint(Offset(right - r + 0.5, bottom), radius: radius)
+          ..lineTo(0, bottom),
+    };
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = .stroke
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_OpenOutline old) =>
+      old.color != color || old.open != open;
 }
 
 class const _TabTile({
@@ -1127,14 +1299,30 @@ class const _TabTile({
   /// The narrowest tile, in logical pixels.
   static const minWidth = 140.0;
 
+  /// The row of tabs on top: the space above the tabs, in logical pixels,
+  /// and the row's height with the line under it, which the active tab
+  /// covers.
+  static const rowTop = 6.0;
+  static double rowHeight(BuildContext context) =>
+      rowTop + UiFont.of(context).scale(30) + 1;
+
+  /// A tab's title: a table's name in the code font, as the tree shows it.
+  static TextStyle? titleStyle(BuildContext context, WorkspaceTab tab) {
+    final style = Theme.of(context).textTheme.bodyMedium;
+    return switch (tab) {
+      TableTab() || StructureTab() => style?.copyWith(
+        fontFamily: AppFonts.of(context).code,
+        fontSize: UiFont.of(context).text(12),
+      ),
+      _ => style,
+    };
+  }
+
   /// The width a tile needs to show [title] whole, within limits that keep
   /// a long title from taking the window.
-  static double widthFor(BuildContext context, String title) {
+  static double widthFor(BuildContext context, WorkspaceTab tab, String title) {
     final painter = TextPainter(
-      text: TextSpan(
-        text: title,
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
+      text: TextSpan(text: title, style: titleStyle(context, tab)),
       textDirection: .ltr,
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -1149,11 +1337,13 @@ class const _TabTile({
     final workspace = ref.read(workspaceProvider.notifier);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final shades = Shades.of(context);
+    // Rounded away from the content, which the active tab joins: on top
+    // above it, in the column on its right.
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(Corners.item),
-      side: active && focused
-          ? BorderSide(color: colors.chosenItemBorder)
-          : BorderSide.none,
+      borderRadius: vertical
+          ? const BorderRadius.horizontal(right: Radius.circular(7))
+          : const BorderRadius.vertical(top: Radius.circular(7)),
     );
     final pinned = ref.watch(
       workspaceProvider.select((w) => w.isPinned(tab.id)),
@@ -1181,130 +1371,179 @@ class const _TabTile({
       maxLines: 1,
       softWrap: false,
       overflow: vertical ? .ellipsis : .clip,
-      style: theme.textTheme.bodyMedium?.copyWith(
+      style: titleStyle(context, tab)?.copyWith(
         color: active ? colors.onSurface : colors.onSurfaceVariant,
         fontWeight: active ? FontWeight.w600 : null,
       ),
     );
+    // A title too long for the column loses its middle: tables named
+    // alike differ at their ends.
     final Widget label = vertical
         ? Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final cut =
-                    widthFor(context, title) - _chrome > constraints.maxWidth;
-                return cut ? Tooltip(message: title, child: text) : text;
+                    widthFor(context, tab, title) - _chrome >
+                    constraints.maxWidth;
+                if (!cut) return text;
+                return Tooltip(
+                  message: title,
+                  child: query.isEmpty
+                      ? Text(
+                          _middleCut(
+                            title,
+                            text.style,
+                            constraints.maxWidth,
+                            MediaQuery.textScalerOf(context),
+                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: text.style,
+                        )
+                      : text,
+                );
               },
             ),
           )
         : text;
+    final pending = switch (tab) {
+      final TableTab table => ref.watch(
+        tableEditorProvider(tableEditorKeyOf(table))
+            .select((e) => e.hasChanges),
+      ),
+      _ => false,
+    };
     // One node for a screen reader: the title and whether it is the tab
-    // shown.
-    return Semantics(
-      container: true,
-      button: true,
-      selected: active,
-      child: Listener(
-        // Middle click closes a tab, as its close button would: a pinned tab
-        // has none.
-        onPointerDown: (e) {
-          if (e.buttons == kMiddleMouseButton && !pinned) {
-            workspace.close(tab.id);
-          }
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(_gap),
-          child: _TabFlash(
-            tabId: tab.id,
-            color: switch ((active, mark)) {
-              (true, null) => colors.chosenItem,
-              (true, final mark?) => Color.alphaBlend(
-                colors.chosenItem,
-                sourceWash(context, mark),
-              ),
-              (false, final mark?) => sourceWash(context, mark),
-              (false, null) => Colors.transparent,
-            },
-            shape: shape,
-            child: InkWell(
-              customBorder: shape,
-              onTap: () {
-                ref.read(floatingPaneProvider.notifier).close();
-                workspace.activate(tab.id);
+    // shown. The close button shows on the active tab and the one the
+    // pointer is over; the others keep its room, so nothing moves.
+    final tile = _Hovered(
+      builder: (hovered) => Semantics(
+        container: true,
+        button: true,
+        selected: active,
+        child: Listener(
+          // Middle click closes a tab, as its close button would: a pinned tab
+          // has none.
+          onPointerDown: (e) {
+            if (e.buttons == kMiddleMouseButton && !pinned) {
+              workspace.close(tab.id);
+            }
+          },
+          child: Padding(
+            padding: vertical
+                ? const EdgeInsets.fromLTRB(0, 1, 8, 1)
+                : const EdgeInsets.only(right: 2),
+            child: _TabFlash(
+              tabId: tab.id,
+              color: switch ((active, mark)) {
+                // The colour of the content it joins: the settings stand on
+                // the side panels' colour, every other tab on the content's.
+                (true, _) => switch (tab) {
+                  SettingsTab() => shades.panel,
+                  ConnectionTab() => shades.background,
+                },
+                (false, final mark?) => sourceWash(context, mark),
+                (false, null) => Colors.transparent,
               },
-              onSecondaryTapUp: (d) => showTabMenu(
-                context,
-                ref,
-                tab,
-                d.globalPosition,
-                vertical: vertical,
-              ),
-              child: Container(
-                height: vertical
-                    ? UiFont.of(context).scale(30) - 2 * _gap
-                    : null,
-                padding: const EdgeInsets.only(left: _leftPadding, right: 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      switch (tab) {
-                        ConsoleTab() => Icons.terminal,
-                        TableTab() => Icons.table_chart_outlined,
-                        StructureTab() => Icons.edit_note,
-                        FormTab() => Icons.dynamic_form_outlined,
-                        ModuleTab() => Icons.code,
-                        ReportTab() => Icons.summarize_outlined,
-                        SettingsTab() => Icons.settings_outlined,
-                      },
-                      size: 15,
-                      color: mark == null
-                          ? colors.onSurfaceVariant
-                          : sourceColor(context, mark),
-                    ),
-                    if (readOnly)
-                      Tooltip(
-                        message: context.l10n.readOnlySourceTooltip,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 2),
-                          child: Icon(
-                            Icons.lock_outline,
-                            size: 13,
-                            color: colors.onSurfaceVariant,
+              shape: shape,
+              outline: active
+                  ? (
+                      color: focused ? colors.chosenItemBorder : shades.line,
+                      open: vertical ? _OpenSide.left : _OpenSide.bottom,
+                    )
+                  : null,
+              child: InkWell(
+                customBorder: shape,
+                onTap: () {
+                  ref.read(floatingPaneProvider.notifier).close();
+                  workspace.activate(tab.id);
+                },
+                onSecondaryTapUp: (d) => showTabMenu(
+                  context,
+                  ref,
+                  tab,
+                  d.globalPosition,
+                  vertical: vertical,
+                ),
+                child: Container(
+                  height: vertical ? UiFont.of(context).scale(30) : null,
+                  padding: const EdgeInsets.only(left: _leftPadding, right: 4),
+                  child: Row(
+                    children: [
+                      Icon(
+                        switch (tab) {
+                          ConsoleTab() => Icons.terminal,
+                          TableTab() => Icons.table_chart_outlined,
+                          StructureTab() => Icons.edit_note,
+                          FormTab() => Icons.dynamic_form_outlined,
+                          ModuleTab() => Icons.code,
+                          ReportTab() => Icons.summarize_outlined,
+                          SettingsTab() => Icons.settings_outlined,
+                        },
+                        size: 15,
+                        color: switch (mark) {
+                          final mark? => sourceColor(context, mark),
+                          null when active => shades.accent,
+                          null => shades.muted,
+                        },
+                      ),
+                      if (readOnly)
+                        Tooltip(
+                          message: context.l10n.readOnlySourceTooltip,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 2),
+                            child: Icon(
+                              Icons.lock_outline,
+                              size: 13,
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
                         ),
-                      ),
-                    const SizedBox(width: 6),
-                    label,
-                    const SizedBox(width: 4),
-                    if (pinned)
-                      IconButton(
-                        tooltip: context.l10n.unpinTabTooltip,
-                        iconSize: 14,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 24,
-                          height: 24,
+                      const SizedBox(width: 6),
+                      label,
+                      if (pending) ...[
+                        const SizedBox(width: 6),
+                        Tooltip(
+                          message: context.l10n.pendingTabTooltip,
+                          child: StatusDot(shades.warning),
                         ),
-                        onPressed: () => setPinned(ref, tab.id, pinned: false),
-                        icon: const Icon(Icons.push_pin),
-                      )
-                    else
-                      IconButton(
-                        tooltip: context.l10n.withShortcut(
-                          context.l10n.closeTabTooltip,
-                          ref
-                              .watch(keymapProvider)
-                              .primary(CommonCommand.closeTab),
+                      ],
+                      const SizedBox(width: 4),
+                      if (pinned)
+                        IconButton(
+                          tooltip: context.l10n.unpinTabTooltip,
+                          iconSize: 14,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 24,
+                            height: 24,
+                          ),
+                          onPressed: () =>
+                              setPinned(ref, tab.id, pinned: false),
+                          icon: const Icon(Icons.push_pin),
+                        )
+                      else
+                        Opacity(
+                          opacity: active || hovered ? 1 : 0,
+                          child: IconButton(
+                            tooltip: context.l10n.withShortcut(
+                              context.l10n.closeTabTooltip,
+                              ref
+                                  .watch(keymapProvider)
+                                  .primary(CommonCommand.closeTab),
+                            ),
+                            iconSize: 14,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 24,
+                              height: 24,
+                            ),
+                            onPressed: () => workspace.close(tab.id),
+                            icon: const Icon(Icons.close),
+                          ),
                         ),
-                        iconSize: 14,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 24,
-                          height: 24,
-                        ),
-                        onPressed: () => workspace.close(tab.id),
-                        icon: const Icon(Icons.close),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1312,7 +1551,66 @@ class const _TabTile({
         ),
       ),
     );
+    return tile;
   }
+}
+
+/// [text] cut in the middle, as much of its ends kept as [maxWidth] holds
+/// in [style].
+String _middleCut(
+  String text,
+  TextStyle? style,
+  double maxWidth,
+  TextScaler scaler,
+) {
+  final painter = TextPainter(
+    textDirection: .ltr,
+    textScaler: scaler,
+    maxLines: 1,
+  );
+  bool fits(String candidate) {
+    painter
+      ..text = TextSpan(text: candidate, style: style)
+      ..layout();
+    return painter.width <= maxWidth;
+  }
+
+  String cut(int keep) {
+    final head = (keep + 1) ~/ 2;
+    return '${text.substring(0, head)}…'
+        '${text.substring(text.length - (keep - head))}';
+  }
+
+  var low = 0;
+  var high = text.length - 1;
+  while (low < high) {
+    final middle = (low + high + 1) ~/ 2;
+    if (fits(cut(middle))) {
+      low = middle;
+    } else {
+      high = middle - 1;
+    }
+  }
+  painter.dispose();
+  return cut(low);
+}
+
+/// Builds its child again as the pointer comes over it and leaves.
+class const _Hovered({required final Widget Function(bool hovered) builder})
+    extends StatefulWidget {
+  @override
+  State<_Hovered> createState() => _HoveredState();
+}
+
+class _HoveredState() extends State<_Hovered> {
+  var _hovered = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _hovered = true),
+    onExit: (_) => setState(() => _hovered = false),
+    child: widget.builder(_hovered),
+  );
 }
 
 /// What a tab's context menu does.
@@ -1483,5 +1781,43 @@ Future<void> showTabMenu(
       );
       if (format == null || !context.mounted) return;
       await exportTabResult(context, ref, tab, format.value);
+  }
+}
+
+/// The title over a data source's tabs in the column: its name, then its
+/// colour as a short bar, as the tree marks it, at the column's right edge.
+class const _GroupTitle(final ConnectionProfile profile)
+    extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mark = ref.watch(profileColorProvider(profile.id));
+    final shades = Shades.of(context);
+    // At the column's right edge, apart from the tabs' titles on the left.
+    // A secondary click opens the data source's menu, as in the tree.
+    return GestureDetector(
+      behavior: .opaque,
+      onSecondaryTapUp: (d) => ref
+          .read(sourceMenuRequestProvider.notifier)
+          .request(profile.id, d.globalPosition.dx, d.globalPosition.dy),
+      child: Row(
+        spacing: 6,
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: SectionTitle(profile.name),
+            ),
+          ),
+          Container(
+            width: 3,
+            height: UiFont.of(context).scale(12),
+            decoration: BoxDecoration(
+              color: mark == null ? shades.muted : sourceColor(context, mark),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

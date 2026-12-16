@@ -38,6 +38,9 @@ class const Panel({
   /// stands beside something else, such as the grid's header; null for
   /// the height every pane shares.
   final double? headerHeight,
+
+  /// The band's colour; null for the content's.
+  final Color? headerColor,
 }) extends StatelessWidget {
   /// Space between a pane's edges (or its line) and the content of its
   /// body, and between cards in it, in logical pixels. Content that scrolls
@@ -60,6 +63,7 @@ class const Panel({
           final height? => height - 1,
           null => null,
         },
+        color: headerColor,
         child: header,
       ),
       const Divider(height: 1),
@@ -77,6 +81,9 @@ class const PanelHeader({
 
   /// Logical pixels, the line not included; null for [height]'s.
   final double? bandHeight,
+
+  /// Null for the content's colour.
+  final Color? color,
 }) extends StatelessWidget {
   /// Text from the left edge, buttons from the right one.
   static const titlePadding = EdgeInsets.only(left: 12, right: 4);
@@ -100,7 +107,8 @@ class const PanelHeader({
   @override
   Widget build(BuildContext context) => Container(
     height: bandHeight ?? height(context),
-    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    // The content's colour: the active tab over a pane joins it.
+    color: color ?? Theme.of(context).colorScheme.surface,
     padding: padding,
     alignment: Alignment.centerLeft,
     child: child,

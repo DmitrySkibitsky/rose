@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/rose_ui.dart';
-import 'package:rosebase/app/workspace_tabs.dart';
 import 'package:rosebase/core/chunk_builder.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/database_connection.dart';
@@ -20,6 +19,7 @@ import 'package:rosebase/features/query/table_data_view.dart';
 import 'package:rosebase/features/structure/structure_view.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/temporal_picker.dart';
+import 'package:rosebase/state/keymap.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/query_tab.dart';
 import 'package:rosebase/state/structure_editor.dart';
@@ -1682,8 +1682,11 @@ void main() {
             .read(workspaceProvider.notifier)
             .openTable(db.profiles().single, 'orders', schema: 'shop');
         await tester.pumpAndSettle();
+        // In the list of tabs, not the table's heading.
         Finder tabText(String text) => find.descendant(
-          of: find.byType(WorkspaceTabs),
+          of: find.byWidgetPredicate(
+            (w) => w is FocusBlock && w.kind == WorkspaceBlock.tabs,
+          ),
           matching: find.text(text),
         );
         expect(tabText('orders'), findsOneWidget);

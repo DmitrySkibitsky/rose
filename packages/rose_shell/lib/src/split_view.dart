@@ -33,6 +33,9 @@ class const SplitView({
   /// ([PaneSpec.foldsBelow]), in logical pixels; null for a pane that can be
   /// neither.
   final double? hiddenSize,
+
+  /// See [SplitLayout.showsLine].
+  final bool showsLine = true,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,6 +63,7 @@ class const SplitView({
       collapsedSize: hidden ? hiddenSize : null,
       floating: folds && floating,
       onDismissed: floatingPane.close,
+      showsLine: showsLine,
     );
   }
 }

@@ -17,6 +17,9 @@ class const ShellTitleBar({
 
   /// The app's icon, shown before its name; null for none.
   final Widget? icon,
+
+  /// Buttons right after the app's name, such as the settings'.
+  final List<Widget> start = const [],
   final Widget? center,
   final List<Widget> trailing = const [],
 }) extends ConsumerWidget {
@@ -24,7 +27,14 @@ class const ShellTitleBar({
   Widget build(BuildContext context, WidgetRef ref) {
     final own = ref.watch(ownTitleBarProvider);
     return TitleBar(
-      leading: _AppMark(icon: icon),
+      leading: Row(
+        mainAxisSize: .min,
+        spacing: 6,
+        children: [
+          _AppMark(icon: icon),
+          ...start,
+        ],
+      ),
       center: center,
       trailing: trailing,
       onMove: own ? WindowControls.startMove : null,

@@ -2405,4 +2405,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String sourcesActive(int count) {
     return '$count 件接続中';
   }
+
+  @override
+  String pendingChanges(int count) {
+    return '$count 件の未保存の変更';
+  }
+
+  @override
+  String pendingCells(int count) {
+    return '$count セル';
+  }
+
+  @override
+  String pendingAddedRows(int count) {
+    return '$count 行追加';
+  }
+
+  @override
+  String pendingDeletedRows(int count) {
+    return '$count 行削除';
+  }
+
+  @override
+  String get showSqlButton => 'SQL を表示';
+
+  @override
+  String get revertButton => '元に戻す';
+
+  @override
+  String get pendingTabTooltip => '未送信の変更があります';
 }

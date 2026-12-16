@@ -165,7 +165,7 @@ void main() {
     });
 
     testDesktop('with the tabs on the right, their column comes last and '
-        'shows to take the keyboard', (tester) async {
+        'shows, its search field taking the keyboard', (tester) async {
       db.setSetting('tab_placement', TabPlacement.right.name);
       final container = await pumpApp(tester);
       await press(tester, LogicalKeyboardKey.digit2, alt: true);
@@ -173,11 +173,12 @@ void main() {
 
       await goTo(tester, LogicalKeyboardKey.digit2);
       expect(container.read(paneHiddenProvider(Pane.tabColumn)), isFalse);
-      expect(focusLabel(), 'workspace tabs');
+      // The search field over the tabs, which names these keys.
+      expect(focusLabel(), 'tab search');
       await press(tester, LogicalKeyboardKey.f6);
       expect(focusLabel(), 'tree');
       await press(tester, LogicalKeyboardKey.f6, shift: true);
-      expect(focusLabel(), 'workspace tabs');
+      expect(focusLabel(), 'tab search');
     });
 
     testDesktop('the tree selects a row as a command gives it the keyboard', (
