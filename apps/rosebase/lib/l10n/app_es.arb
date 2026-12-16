@@ -673,5 +673,11 @@
   "commandFieldHint": "Ir a una tabla, pestaña o ajuste…",
   "statusCommands": "Comandos",
   "statusTransactionOpen": "Transacción abierta",
-  "explorerTitle": "Fuentes de datos"
+  "explorerTitle": "Fuentes de datos",
+  "readOnlyTag": "RO",
+  "sshTag": "SSH",
+  "sshTagTooltip": "Se conecta a través de un túnel SSH",
+  "sourceConnected": "Conectado",
+  "sourceNotConnected": "Sin conectar",
+  "sourcesActive": "{count} activas"
 }

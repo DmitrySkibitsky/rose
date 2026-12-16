@@ -11,8 +11,6 @@ import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/branding.dart';
 import 'package:rosebase/app/workspace_page.dart';
 import 'package:rosebase/drivers/database_connection.dart';
-import 'package:rosebase/features/explorer/explorer_panel.dart';
-import 'package:rosebase/features/query/console_view.dart';
 import 'package:rosebase/features/settings/font_choice.dart';
 import 'package:rosebase/features/settings/report_problem.dart';
 import 'package:rosebase/features/settings/settings_catalog.dart';
@@ -150,8 +148,8 @@ void main() {
         for (final element in find.byType(PanelHeader).evaluate())
           tester.getRect(find.byElementPredicate((e) => e == element)),
       ];
-      // The tree, the settings' title and search, the tab column.
-      expect(headers, hasLength(4));
+      // The settings' title and search, the tab column.
+      expect(headers, hasLength(3));
       for (final header in headers) {
         expect(
           (header.top, header.bottom),
@@ -193,29 +191,6 @@ void main() {
         title.right - Panel.inset,
         reason: 'the full width',
       );
-    });
-
-    testDesktop('the row of tabs ends level with the tree\'s band', (
-      tester,
-    ) async {
-      db.setSetting('tab_placement', 'top');
-      await pumpApp(tester);
-      final tree = tester.getRect(
-        find.descendant(
-          of: find.byType(ExplorerPanel),
-          matching: find.byType(PanelHeader),
-        ),
-      );
-      final console = tester.getRect(
-        find
-            .descendant(
-              of: find.byType(ConsoleView),
-              matching: find.byType(PanelHeader),
-            )
-            .first,
-      );
-      expect(console.top, tree.bottom + 1);
-      expect(console.height, tree.height);
     });
 
     testDesktop('a narrow page puts the controls under their text', (

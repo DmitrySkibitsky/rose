@@ -4172,6 +4172,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data sources'**
   String get explorerTitle;
+
+  /// Tag beside a read-only data source in the tree; keep it as short.
+  ///
+  /// In en, this message translates to:
+  /// **'RO'**
+  String get readOnlyTag;
+
+  /// Tag beside a data source that connects through an SSH tunnel; keep it as short.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH'**
+  String get sshTag;
+
+  /// Tooltip of the SSH tag of a data source.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects through an SSH tunnel'**
+  String get sshTagTooltip;
+
+  /// Tooltip of the dot of a data source with an open connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get sourceConnected;
+
+  /// Tooltip of the dot of a data source without an open connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get sourceNotConnected;
+
+  /// Beside the title of the data sources: how many have an open connection.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String sourcesActive(int count);
 }
 
 class _AppLocalizationsDelegate

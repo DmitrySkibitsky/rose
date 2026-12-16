@@ -2460,4 +2460,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get explorerTitle => 'Veri kaynakları';
+
+  @override
+  String get readOnlyTag => 'RO';
+
+  @override
+  String get sshTag => 'SSH';
+
+  @override
+  String get sshTagTooltip => 'SSH tüneli üzerinden bağlanır';
+
+  @override
+  String get sourceConnected => 'Bağlı';
+
+  @override
+  String get sourceNotConnected => 'Bağlı değil';
+
+  @override
+  String sourcesActive(int count) {
+    return '$count etkin';
+  }
 }

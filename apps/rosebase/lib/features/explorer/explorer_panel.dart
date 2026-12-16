@@ -13,6 +13,7 @@ import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/pane_sizes.dart';
 import '../../state/profiles.dart';
+import '../../state/query_tab.dart';
 import '../../state/schema_providers.dart';
 import '../../state/session.dart';
 import '../../state/workspace.dart';
@@ -755,6 +756,15 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     final theme = Theme.of(context);
     final rows = _rows = <TreeLine>[];
     _selectable.clear();
+    _activeCount = 0;
+    _connectedByTabs = {
+      for (final tab in ref.watch(workspaceProvider.select((w) => w.tabs)))
+        if (tab
+            case ConsoleTab(profile: ConnectionProfile(:final id)) ||
+                TableTab(profile: ConnectionProfile(:final id))
+            when ref.watch(queryTabProvider(tab.id).select((q) => q.connected)))
+          id,
+    };
     for (final profile in profiles) {
       _addProfile(rows, profile);
     }
@@ -762,79 +772,109 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
     if (_pendingScroll != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
     }
+    final add = MenuButton<DriverKind>(
+      tooltip: context.l10n.addDataSourceTooltip,
+      icon: const Icon(Icons.add),
+      onSelected: (driver) => driver.isServer
+          ? showServerSourceDialog(context, driver: driver)
+          : widget.onOpenFile(),
+      choices: () => [
+        for (final driver in DriverKind.values)
+          Choice(
+            driver,
+            driver.isServer
+                ? context.l10n.addServerSource(driver.label)
+                : context.l10n.addFileSource(driver.label),
+            detail: driver.isServer
+                ? null
+                : ref.read(keymapProvider).primary(DbCommand.openFile)?.label,
+          ),
+      ],
+    );
     return FocusBlock(
       kind: WorkspaceBlock.explorer,
       onEnter: _enter,
       child: ColoredBox(
         color: theme.colorScheme.surfaceContainerLow,
-        child: Panel(
-          header: Row(
-            children: [
-              Expanded(child: SectionTitle(context.l10n.explorerTitle)),
-              MenuButton<DriverKind>(
-                tooltip: context.l10n.addDataSourceTooltip,
-                icon: const Icon(Icons.add),
-                onSelected: (driver) => driver.isServer
-                    ? showServerSourceDialog(context, driver: driver)
-                    : widget.onOpenFile(),
-                choices: () => [
-                  for (final driver in DriverKind.values)
-                    Choice(
-                      driver,
-                      driver.isServer
-                          ? context.l10n.addServerSource(driver.label)
-                          : context.l10n.addFileSource(driver.label),
-                      detail: driver.isServer
-                          ? null
-                          : ref
-                                .read(keymapProvider)
-                                .primary(DbCommand.openFile)
-                                ?.label,
+        child: profiles.isEmpty
+            ? Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Panel.inset + 6,
+                      Panel.inset,
+                      Panel.inset,
+                      0,
                     ),
-                ],
-              ),
-              const PaneToggle.explorer(),
-            ],
-          ),
-          body: profiles.isEmpty
-              ? Center(
-                  child: TextButton(
-                    focusNode: _openFileFocus,
-                    onPressed: widget.onOpenFile,
-                    child: Text(context.l10n.openSqliteFile),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SectionTitle(context.l10n.explorerTitle),
+                        ),
+                        add,
+                        const PaneToggle.explorer(),
+                      ],
+                    ),
                   ),
-                )
-              : TreeView(
-                  key: _tree,
-                  rows: rows,
-                  selected: _selected,
-                  alsoSelected: _alsoSelected,
-                  onSelected: (key) => setState(() {
-                    _selected = key;
-                    _alsoSelected = const {};
-                  }),
-                  onToggleSelected: _toggleSelected,
-                  searchHint: context.l10n.treeSearchHint,
-                  background: theme.colorScheme.surfaceContainerLow,
-                  cards: true,
-                  controller: _scroll,
-                  focusNode: _treeFocus,
-                  onUserMove: () => _pendingScroll = null,
-                  onMoveRoot: (key, index) {
-                    final profile = profiles
-                        .where((p) => _profileKey(p) == key)
-                        .firstOrNull;
-                    if (profile == null) return;
-                    ref.read(profilesProvider.notifier).move(profile.id, index);
-                  },
+                  Expanded(
+                    child: Center(
+                      child: TextButton(
+                        focusNode: _openFileFocus,
+                        onPressed: widget.onOpenFile,
+                        child: Text(context.l10n.openSqliteFile),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : TreeView(
+                key: _tree,
+                rows: rows,
+                selected: _selected,
+                alsoSelected: _alsoSelected,
+                onSelected: (key) => setState(() {
+                  _selected = key;
+                  _alsoSelected = const {};
+                }),
+                onToggleSelected: _toggleSelected,
+                searchHint: context.l10n.treeSearchHint,
+                searchActions: [add, const PaneToggle.explorer()],
+                header: _SourcesTitle(
+                  count: profiles.length,
+                  active: _activeCount,
                 ),
-        ),
+                background: theme.colorScheme.surfaceContainerLow,
+                controller: _scroll,
+                focusNode: _treeFocus,
+                onUserMove: () => _pendingScroll = null,
+                onMoveRoot: (key, index) {
+                  final profile = profiles
+                      .where((p) => _profileKey(p) == key)
+                      .firstOrNull;
+                  if (profile == null) return;
+                  ref.read(profilesProvider.notifier).move(profile.id, index);
+                },
+              ),
       ),
     );
   }
 
   static String _profileKey(ConnectionProfile profile) =>
       'p:${_segment(profile.id)}';
+
+  /// Data sources connected in the last build, for the tree's title.
+  int _activeCount = 0;
+
+  /// The data sources a tab of which is connected, as of the last build.
+  Set<ProfileId> _connectedByTabs = const {};
+
+  /// Whether a connection of [profile] is open: the tree's, for the
+  /// schemas it read, or one of its tabs'.
+  bool _isActive(
+    ConnectionProfile profile,
+    AsyncValue<List<String>>? schemas,
+  ) => schemas is AsyncData || _connectedByTabs.contains(profile.id);
 
   void _addProfile(List<TreeLine> rows, ConnectionProfile profile) {
     final key = _profileKey(profile);
@@ -854,35 +894,39 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             shown: visible!.length,
             choices: choices,
           );
-    final lock = profile.readOnly
-        ? Tooltip(
-            message: context.l10n.readOnlySourceTooltip,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _menuIcon(Icons.lock_outline),
-            ),
-          )
-        : null;
+    final l = context.l10n;
+    final tags = [
+      if (profile.readOnly)
+        TagLabel(l.readOnlyTag, tooltip: l.readOnlySourceTooltip),
+      if (profile.ssh != null) TagLabel(l.sshTag, tooltip: l.sshTagTooltip),
+    ];
+    final active = _isActive(profile, schemas);
+    if (active) _activeCount++;
+    final shades = Shades.of(context);
     final color = profile.color;
     _selectable[key] = _SelectableSource(profile);
     rows.add(
       TreeNode(
         level: 0,
         expanded: expanded,
-        icon: profile.driver.isServer
-            ? Icons.dns_outlined
-            : Icons.storage_outlined,
-        iconColor: color == null ? null : sourceColor(context, color),
-        wash: color == null ? null : sourceWash(context, color),
+        mark: color == null ? null : sourceColor(context, color),
         label: profile.name,
-        trailing: switch ((lock, count)) {
-          (final lock?, final count?) => Row(
-            mainAxisSize: .min,
-            children: [lock, count],
-          ),
-          (final lock, final count) => lock ?? count,
-        },
+        trailing: tags.isEmpty
+            ? null
+            : Row(mainAxisSize: .min, spacing: 4, children: tags),
+        end: Row(
+          mainAxisSize: .min,
+          spacing: 6,
+          children: [
+            ?count,
+            Tooltip(
+              message: active ? l.sourceConnected : l.sourceNotConnected,
+              child: StatusDot(active ? shades.accent : shades.muted),
+            ),
+          ],
+        ),
         detail: profile.description,
+        codeDetail: true,
         nodeKey: key,
         onToggle: () => _toggle(key),
         onOpen: () => _goTo((w) => w.openConsole(profile)),
@@ -905,6 +949,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
               expanded: schemaExpanded,
               icon: Icons.account_tree_outlined,
               label: schema,
+              codeLabel: true,
               detail: schema == profile.defaultSchema
                   ? context.l10n.defaultSchemaTag
                   : null,
@@ -997,6 +1042,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
               level: level + 1,
               icon: Icons.dynamic_form_outlined,
               label: object.name,
+              codeLabel: true,
               nodeKey: '$key/f:${_segment(object.name)}',
               onOpen: () => _goTo((w) => w.openForm(profile, object.name)),
             ),
@@ -1007,6 +1053,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
               level: level + 1,
               icon: Icons.summarize_outlined,
               label: object.name,
+              codeLabel: true,
               nodeKey: '$key/p:${_segment(object.name)}',
               onOpen: () => _goTo((w) => w.openReport(profile, object.name)),
             ),
@@ -1017,6 +1064,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
               level: level + 1,
               icon: Icons.code,
               label: object.name,
+              codeLabel: true,
               nodeKey: '$key/m:${_segment(object.name)}',
               onOpen: () => _goTo((w) => w.openModule(profile, object.name)),
             ),
@@ -1040,6 +1088,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
         level: level,
         icon: Icons.functions,
         label: routine.name,
+        codeLabel: true,
         detail: routine.detail,
         nodeKey: key,
         onOpen: () => _openRoutine(profile, routine),
@@ -1083,6 +1132,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
             ? Icons.visibility_outlined
             : Icons.table_chart_outlined,
         label: object.name,
+        codeLabel: true,
         nodeKey: key,
         onToggle: () => _toggle(key),
         onOpen: () => _goTo(
@@ -1111,6 +1161,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
                   ? Icons.key
                   : Icons.view_column_outlined,
               label: column.name,
+              codeLabel: true,
               detail: [
                 if (column.declaredType.isNotEmpty) column.declaredType,
                 if (column.notNull) context.l10n.treeNotNull,
@@ -1168,6 +1219,7 @@ class _ExplorerPanelState() extends ConsumerState<ExplorerPanel> {
           level: level + 1,
           icon: Icons.bolt_outlined,
           label: index.name,
+          codeLabel: true,
           detail:
               '(${index.columns.join(', ')})'
               '${index.unique ? ' ${context.l10n.treeUniqueIndex}' : ''}',
@@ -1205,6 +1257,39 @@ final class const _SelectableSchema(super.profile, final String schema)
 
 final class const _SelectableObject(super.profile, final SchemaObject object)
     extends _Selectable;
+
+/// The title over the data sources: how many there are, and how many are
+/// connected.
+class const _SourcesTitle({required final int count, required final int active})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final shades = Shades.of(context);
+    final font = UiFont.of(context);
+    final small = TextStyle(fontSize: font.text(10.5), color: shades.muted);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Panel.inset + 6,
+        Panel.inset + 4,
+        Panel.inset + 6,
+        2,
+      ),
+      child: Row(
+        children: [
+          Flexible(child: SectionTitle(context.l10n.explorerTitle)),
+          const SizedBox(width: 6),
+          Text('$count', style: small.copyWith(fontWeight: .w600)),
+          const Spacer(),
+          if (active > 0)
+            Text(
+              context.l10n.sourcesActive(active),
+              style: small.copyWith(fontWeight: .w500),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 /// "shown of all" schemas next to a data source; a click opens the picker.
 class const _SchemaCount({

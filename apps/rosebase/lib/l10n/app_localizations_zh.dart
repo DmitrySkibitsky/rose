@@ -2355,4 +2355,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get explorerTitle => '数据源';
+
+  @override
+  String get readOnlyTag => 'RO';
+
+  @override
+  String get sshTag => 'SSH';
+
+  @override
+  String get sshTagTooltip => '通过 SSH 隧道连接';
+
+  @override
+  String get sourceConnected => '已连接';
+
+  @override
+  String get sourceNotConnected => '未连接';
+
+  @override
+  String sourcesActive(int count) {
+    return '$count 个活动';
+  }
 }

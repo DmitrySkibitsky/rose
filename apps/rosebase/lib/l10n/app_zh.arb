@@ -673,5 +673,11 @@
   "commandFieldHint": "转到表、标签页或设置…",
   "statusCommands": "命令",
   "statusTransactionOpen": "事务进行中",
-  "explorerTitle": "数据源"
+  "explorerTitle": "数据源",
+  "readOnlyTag": "RO",
+  "sshTag": "SSH",
+  "sshTagTooltip": "通过 SSH 隧道连接",
+  "sourceConnected": "已连接",
+  "sourceNotConnected": "未连接",
+  "sourcesActive": "{count} 个活动"
 }

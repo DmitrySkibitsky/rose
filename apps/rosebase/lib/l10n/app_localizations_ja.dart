@@ -2385,4 +2385,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get explorerTitle => 'データソース';
+
+  @override
+  String get readOnlyTag => 'RO';
+
+  @override
+  String get sshTag => 'SSH';
+
+  @override
+  String get sshTagTooltip => 'SSH トンネル経由で接続します';
+
+  @override
+  String get sourceConnected => '接続中';
+
+  @override
+  String get sourceNotConnected => '未接続';
+
+  @override
+  String sourcesActive(int count) {
+    return '$count 件接続中';
+  }
 }

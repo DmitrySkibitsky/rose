@@ -2381,4 +2381,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get explorerTitle => '데이터 소스';
+
+  @override
+  String get readOnlyTag => 'RO';
+
+  @override
+  String get sshTag => 'SSH';
+
+  @override
+  String get sshTagTooltip => 'SSH 터널로 연결합니다';
+
+  @override
+  String get sourceConnected => '연결됨';
+
+  @override
+  String get sourceNotConnected => '연결 안 됨';
+
+  @override
+  String sourcesActive(int count) {
+    return '$count개 활성';
+  }
 }

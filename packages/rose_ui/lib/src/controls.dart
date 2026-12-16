@@ -360,24 +360,12 @@ class const SearchField({
 
   /// At the field's end, such as a button that clears it.
   final Widget? suffix,
-
-  /// Square bottom corners, for rows that stick under the field and join
-  /// it.
-  final bool squareBottom = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final text = theme.textTheme.bodyMedium;
-    OutlineInputBorder? frame(Color color, [double width = 1]) => squareBottom
-        ? OutlineInputBorder(
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(Corners.control),
-            ),
-            borderSide: BorderSide(color: color, width: width),
-          )
-        : null;
     // Expanding: a decorator under a taller constraint draws its frame only
     // as high as the text, at the top.
     return TextField(
@@ -406,9 +394,6 @@ class const SearchField({
         prefixIconConstraints: const BoxConstraints(minWidth: 30),
         suffixIcon: suffix,
         suffixIconConstraints: const BoxConstraints(minWidth: 30),
-        // The theme's frames, with the corners changed.
-        enabledBorder: frame(colors.outlineVariant),
-        focusedBorder: frame(colors.primary, 1.5),
       ),
     );
   }
@@ -430,6 +415,41 @@ class const SectionTitle(final String text, {super.key})
         fontWeight: .w600,
         letterSpacing: size * 0.06,
         color: Shades.of(context).muted,
+      ),
+    );
+  }
+}
+
+/// A short tag in a frame beside a name, such as RO for a read-only data
+/// source; [tooltip] says what it means.
+class const TagLabel(
+  final String text, {
+  super.key,
+  required final String tooltip,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final shades = Shades.of(context);
+    final size = UiFont.of(context).text(9.5);
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          border: Border.all(color: shades.line),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: size,
+            height: 14 / 9.5,
+            fontWeight: .w700,
+            letterSpacing: size * 0.04,
+            color: shades.secondary,
+          ),
+        ),
       ),
     );
   }
