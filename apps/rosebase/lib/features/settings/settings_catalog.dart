@@ -255,12 +255,13 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     category: .appearance,
     title: l.settingInterfaceFontTitle,
     description: l.settingInterfaceFontDescription,
-    options: [l.systemDefault],
+    options: [l.fontBuiltIn, l.fontDesktop],
     keywords: _words(l.settingFontKeywords),
     control: _shell(
       (settings, update) => _FontSetting(
         value: settings.interfaceFont,
-        system: (fonts) => fonts.interface,
+        builtIn: AppFonts.inter,
+        desktop: (fonts) => fonts.interface,
         onChanged: (f) => update(settings.copyWith(interfaceFont: () => f)),
       ),
     ),
@@ -334,7 +335,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     category: .dataViews,
     title: l.settingGridFontTitle,
     description: l.settingGridFontDescription,
-    options: [l.systemDefault],
+    options: [l.fontBuiltIn, l.fontDesktop],
     keywords: [
       ..._words(l.settingFontKeywords),
       ..._words(l.settingGridFontKeywords),
@@ -342,7 +343,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     control: _db(
       (settings, update) => _FontSetting(
         value: settings.gridFont,
-        system: (fonts) => fonts.interface,
+        builtIn: AppFonts.jetBrainsMono,
+        desktop: (fonts) => fonts.monospace,
         onChanged: (f) => update(settings.copyWith(gridFont: () => f)),
       ),
     ),
@@ -400,7 +402,7 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     category: .editor,
     title: l.settingEditorFontTitle,
     description: l.settingEditorFontDescription,
-    options: [l.systemDefault],
+    options: [l.fontBuiltIn, l.fontDesktop],
     keywords: [
       ..._words(l.settingFontKeywords),
       ..._words(l.settingEditorFontKeywords),
@@ -408,7 +410,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     control: _db(
       (settings, update) => _FontSetting(
         value: settings.editorFont,
-        system: (fonts) => fonts.monospace ?? AppFonts.monospace,
+        builtIn: AppFonts.jetBrainsMono,
+        desktop: (fonts) => fonts.monospace,
         onChanged: (f) => update(settings.copyWith(editorFont: () => f)),
       ),
     ),
@@ -514,16 +517,18 @@ SettingEntry _privacyPolicy(AppLocalizations l, SettingsCategory category) =>
       control: (_) => const ReadPrivacyPolicyButton(),
     );
 
-/// A [FontChoice] that names the family the system's stands for.
+/// A [FontChoice] that offers the desktop's family for its use.
 class const _FontSetting({
   required final String? value,
-  required final String? Function(SystemFonts fonts) system,
+  required final String builtIn,
+  required final String? Function(SystemFonts fonts) desktop,
   required final ValueChanged<String?> onChanged,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => FontChoice(
     value: value,
-    system: system(ref.watch(systemFontsProvider)),
+    builtIn: builtIn,
+    desktop: desktop(ref.watch(systemFontsProvider)),
     onChanged: onChanged,
   );
 }

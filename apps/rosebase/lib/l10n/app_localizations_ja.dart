@@ -84,7 +84,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'パネル、タブ、メニュー、ダイアログ。「システムのデフォルト」はデスクトップのインターフェースフォントです。';
+      'パネル、タブ、メニュー、ダイアログ。既定はアプリに同梱の Inter です。';
 
   @override
   String get settingFontKeywords => 'フォント, 書体, 文字, テキスト';
@@ -139,7 +139,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'データグリッドのテキスト。「システムのデフォルト」はデスクトップのインターフェースフォントです。';
+      'データグリッドのテキスト。既定はアプリに同梱の JetBrains Mono です。';
 
   @override
   String get settingGridFontKeywords => 'グリッド, テーブル, 表';
@@ -180,7 +180,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'SQL エディターとその他の SQL（フィルター、DDL、値）。「システムのデフォルト」はデスクトップの等幅フォントです。';
+      'SQL エディターとその他の場所の SQL（フィルター、DDL、値）。既定はアプリに同梱の JetBrains Mono です。';
 
   @override
   String get settingEditorFontKeywords => 'コンソール, コード, 等幅';
@@ -2367,4 +2367,10 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => '同梱';
+
+  @override
+  String get fontDesktop => 'デスクトップのフォント';
 }

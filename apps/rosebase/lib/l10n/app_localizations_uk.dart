@@ -89,7 +89,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Панелі, вкладки, меню та діалоги. «Як у системі» — шрифт інтерфейсу робочого столу.';
+      'Панелі, вкладки, меню й діалоги. Типово — Inter, вбудований у застосунок.';
 
   @override
   String get settingFontKeywords => 'шрифт, гарнітура, текст, накреслення';
@@ -147,7 +147,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Текст у таблиці даних. «Як у системі» — шрифт інтерфейсу робочого столу.';
+      'Текст у таблиці даних. Типово — JetBrains Mono, вбудований у застосунок.';
 
   @override
   String get settingGridFontKeywords => 'таблиця, сітка, дані, грід';
@@ -190,7 +190,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'Редактор SQL і SQL в інших місцях: фільтри, DDL, значення. «Як у системі» — моноширинний шрифт робочого столу.';
+      'Редактор SQL і SQL в інших місцях: фільтри, DDL, значення. Типово — JetBrains Mono, вбудований у застосунок.';
 
   @override
   String get settingEditorFontKeywords =>
@@ -2469,4 +2469,10 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'вбудований';
+
+  @override
+  String get fontDesktop => 'шрифт робочого столу';
 }

@@ -88,7 +88,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Painéis, abas, menus e diálogos. Padrão do sistema é a fonte da interface do desktop.';
+      'Painéis, separadores, menus e caixas de diálogo. Por omissão Inter, incluído na aplicação.';
 
   @override
   String get settingFontKeywords => 'fonte, tipo de letra, família, texto';
@@ -147,7 +147,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Texto na grade de dados. Padrão do sistema é a fonte da interface do desktop.';
+      'Texto da grelha de dados. Por omissão JetBrains Mono, incluído na aplicação.';
 
   @override
   String get settingGridFontKeywords => 'grade, tabela, dados';
@@ -190,7 +190,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'O editor SQL e o SQL em outros lugares: filtros, DDL, valores. Padrão do sistema é a fonte monoespaçada do desktop.';
+      'O editor SQL e o SQL noutros sítios: filtros, DDL, valores. Por omissão JetBrains Mono, incluído na aplicação.';
 
   @override
   String get settingEditorFontKeywords => 'console, código, monoespaçada';
@@ -2453,4 +2453,10 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'incluído';
+
+  @override
+  String get fontDesktop => 'tipo de letra do ambiente de trabalho';
 }

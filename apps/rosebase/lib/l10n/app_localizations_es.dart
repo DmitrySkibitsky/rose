@@ -89,7 +89,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      'Paneles, pestañas, menús y diálogos. Predeterminado del sistema es la fuente de interfaz del escritorio.';
+      'Paneles, pestañas, menús y diálogos. Por defecto Inter, que viene con la aplicación.';
 
   @override
   String get settingFontKeywords =>
@@ -149,7 +149,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingGridFontDescription =>
-      'Texto de la cuadrícula de datos. Predeterminado del sistema es la fuente de interfaz del escritorio.';
+      'Texto de la cuadrícula de datos. Por defecto JetBrains Mono, que viene con la aplicación.';
 
   @override
   String get settingGridFontKeywords => 'cuadrícula, tabla, rejilla, datos';
@@ -192,7 +192,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'El editor SQL y el SQL en otros lugares: filtros, DDL, valores. Predeterminado del sistema es la fuente monoespaciada del escritorio.';
+      'El editor SQL y el SQL en otros lugares: filtros, DDL, valores. Por defecto JetBrains Mono, que viene con la aplicación.';
 
   @override
   String get settingEditorFontKeywords =>
@@ -2465,4 +2465,10 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => 'integrada';
+
+  @override
+  String get fontDesktop => 'fuente del escritorio';
 }

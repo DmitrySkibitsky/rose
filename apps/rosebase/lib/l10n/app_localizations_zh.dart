@@ -80,7 +80,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingInterfaceFontDescription =>
-      '面板、标签页、菜单和对话框。“跟随系统”使用桌面的界面字体。';
+      '面板、标签页、菜单和对话框。默认使用应用自带的 Inter。';
 
   @override
   String get settingFontKeywords => '字体, 字型, 文字, 文本';
@@ -134,7 +134,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingGridFontTitle => '字体';
 
   @override
-  String get settingGridFontDescription => '数据网格中的文本。“跟随系统”使用桌面的界面字体。';
+  String get settingGridFontDescription => '数据网格中的文本。默认使用应用自带的 JetBrains Mono。';
 
   @override
   String get settingGridFontKeywords => '网格, 表格, 数据';
@@ -173,7 +173,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingEditorFontDescription =>
-      'SQL 编辑器以及其他位置的 SQL：筛选器、DDL、值。“跟随系统”使用桌面的等宽字体。';
+      'SQL 编辑器及其他位置的 SQL：筛选、DDL、值。默认使用应用自带的 JetBrains Mono。';
 
   @override
   String get settingEditorFontKeywords => '控制台, 代码, 等宽';
@@ -2337,4 +2337,10 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fontBuiltIn => '内置';
+
+  @override
+  String get fontDesktop => '桌面字体';
 }

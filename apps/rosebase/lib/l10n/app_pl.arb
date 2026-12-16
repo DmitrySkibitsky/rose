@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Zwiększa kontrast tekstu, linii i kolorów składni w dowolnym schemacie kolorów.",
   "settingHighContrastKeywords": "kontrast, dostępność, czytelność, kolor",
   "settingInterfaceFontTitle": "Czcionka interfejsu",
-  "settingInterfaceFontDescription": "Panele, karty, menu i okna dialogowe. „Domyślne systemowe” to czcionka interfejsu pulpitu.",
+  "settingInterfaceFontDescription": "Panele, karty, menu i okna dialogowe. Domyślnie Inter, dołączony do aplikacji.",
   "settingFontKeywords": "czcionka, krój, font, tekst",
   "settingInterfaceFontSizeTitle": "Rozmiar czcionki interfejsu",
   "settingInterfaceFontSizeDescription": "Panele, karty, menu i okna dialogowe, od {min} do {max}; tabele i edytor SQL mają własny rozmiar.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "U góry",
   "tabPlacementRight": "Po prawej",
   "settingGridFontTitle": "Czcionka",
-  "settingGridFontDescription": "Tekst w siatce danych. „Domyślne systemowe” to czcionka interfejsu pulpitu.",
+  "settingGridFontDescription": "Tekst w siatce danych. Domyślnie JetBrains Mono, dołączony do aplikacji.",
   "settingGridFontKeywords": "siatka, tabela, dane",
   "settingGridFontSizeTitle": "Rozmiar czcionki",
   "settingGridFontSizeDescription": "Tekst w siatce danych, od {min} do {max}; edytor SQL używa o jeden punkt większej.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "limit, pobieranie, paginacja, stronicowanie, wyniki",
   "pageSizeAll": "Wszystkie",
   "settingEditorFontTitle": "Czcionka",
-  "settingEditorFontDescription": "Edytor SQL i SQL w innych miejscach: filtry, DDL, wartości. „Domyślne systemowe” to czcionka o stałej szerokości pulpitu.",
+  "settingEditorFontDescription": "Edytor SQL i SQL w innych miejscach: filtry, DDL, wartości. Domyślnie JetBrains Mono, dołączony do aplikacji.",
   "settingEditorFontKeywords": "konsola, kod, stała szerokość, edytor",
   "settingsNoMatch": "Brak ustawień pasujących do „{query}”",
   "settingsSearchHint": "Szukaj ustawień",
@@ -667,5 +667,7 @@
   "passwordOpen": "Otwórz",
   "cellMenuAttachFile": "Dołącz plik…",
   "cellMenuSaveAttachments": "Zapisz załączniki…",
-  "attachmentsSaved": "{count, plural, =1{1 plik zapisano w {folder}} few{{count} pliki zapisano w {folder}} many{{count} plików zapisano w {folder}} other{{count} pliku zapisano w {folder}}}"
+  "attachmentsSaved": "{count, plural, =1{1 plik zapisano w {folder}} few{{count} pliki zapisano w {folder}} many{{count} plików zapisano w {folder}} other{{count} pliku zapisano w {folder}}}",
+  "fontBuiltIn": "wbudowana",
+  "fontDesktop": "czcionka pulpitu"
 }

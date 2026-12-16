@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Aumenta il contrasto di testo, linee e colori della sintassi in entrambi gli schemi di colori.",
   "settingHighContrastKeywords": "contrasto, accessibilità, leggibilità, colore, ipovedenti",
   "settingInterfaceFontTitle": "Carattere dell'interfaccia",
-  "settingInterfaceFontDescription": "Pannelli, schede, menu e finestre di dialogo. Predefinito di sistema è il carattere dell'interfaccia del desktop.",
+  "settingInterfaceFontDescription": "Pannelli, schede, menu e finestre di dialogo. Predefinito: Inter, incluso nell'app.",
   "settingFontKeywords": "carattere, font, tipo di carattere, famiglia, testo",
   "settingInterfaceFontSizeTitle": "Dimensione del carattere dell'interfaccia",
   "settingInterfaceFontSizeDescription": "Pannelli, schede, menu e finestre di dialogo, da {min} a {max}; le tabelle e l'editor SQL hanno la propria.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "In alto",
   "tabPlacementRight": "A destra",
   "settingGridFontTitle": "Carattere",
-  "settingGridFontDescription": "Testo nella griglia dati. Predefinito di sistema è il carattere dell'interfaccia del desktop.",
+  "settingGridFontDescription": "Testo della griglia dei dati. Predefinito: JetBrains Mono, incluso nell'app.",
   "settingGridFontKeywords": "griglia, tabella, dati",
   "settingGridFontSizeTitle": "Dimensione del carattere",
   "settingGridFontSizeDescription": "Testo nella griglia dati, da {min} a {max}; l'editor SQL usa un punto in più.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "limite, recupero, paginazione, pagine, risultati",
   "pageSizeAll": "Tutte",
   "settingEditorFontTitle": "Carattere",
-  "settingEditorFontDescription": "L'editor SQL e l'SQL altrove: filtri, DDL, valori. Predefinito di sistema è il carattere a spaziatura fissa del desktop.",
+  "settingEditorFontDescription": "L'editor SQL e l'SQL altrove: filtri, DDL, valori. Predefinito: JetBrains Mono, incluso nell'app.",
   "settingEditorFontKeywords": "console, codice, spaziatura fissa, monospazio",
   "settingsNoMatch": "Nessuna impostazione corrisponde a \"{query}\"",
   "settingsSearchHint": "Cerca nelle impostazioni",
@@ -667,5 +667,7 @@
   "passwordOpen": "Apri",
   "cellMenuAttachFile": "Allega un file…",
   "cellMenuSaveAttachments": "Salva gli allegati…",
-  "attachmentsSaved": "{count, plural, =1{1 file salvato in {folder}} other{{count} file salvati in {folder}}}"
+  "attachmentsSaved": "{count, plural, =1{1 file salvato in {folder}} other{{count} file salvati in {folder}}}",
+  "fontBuiltIn": "integrato",
+  "fontDesktop": "font del desktop"
 }

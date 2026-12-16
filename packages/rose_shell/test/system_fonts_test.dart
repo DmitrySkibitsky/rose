@@ -54,20 +54,20 @@ void main() {
     );
   });
 
-  test('a chosen family wins over the system one', () {
-    const system = SystemFonts(interface: 'Inter', monospace: 'Fira Code');
+  test('a chosen family wins over the bundled one', () {
+    const system = SystemFonts(interface: 'Cantarell', monospace: 'Fira Code');
     expect(
       system.resolve(),
-      const AppFonts(interface: 'Inter', grid: 'Inter', code: 'Fira Code'),
+      const AppFonts(
+        interface: AppFonts.inter,
+        grid: AppFonts.jetBrainsMono,
+        code: AppFonts.jetBrainsMono,
+      ),
+      reason: 'the desktop\'s families are picked by name, not by default',
     );
     expect(
       system.resolve(interface: 'Ubuntu', grid: 'Iosevka', code: 'Hack'),
       const AppFonts(interface: 'Ubuntu', grid: 'Iosevka', code: 'Hack'),
     );
-  });
-
-  test('the editor falls back to the monospace alias, the rest to Flutter', () {
-    expect(const SystemFonts().resolve(), const AppFonts());
-    expect(const AppFonts().code, AppFonts.monospace);
   });
 }

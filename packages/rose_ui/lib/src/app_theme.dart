@@ -47,7 +47,7 @@ ThemeData _build(
         dynamicSchemeVariant: .fidelity,
       ).copyWith(
         primary: p.accent,
-        onPrimary: _onColor(p.accent),
+        onPrimary: p.onAccent ?? _onColor(p.accent),
         primaryContainer: mix(p.background, p.accent, 0.3),
         onPrimaryContainer: p.foreground,
         secondaryContainer: mix(p.background, p.accent, 0.2),
@@ -64,8 +64,9 @@ ThemeData _build(
         surfaceContainerLowest: p.background,
         surfaceContainerLow: mix(p.background, p.panel, 0.5),
         surfaceContainer: p.panel,
-        surfaceContainerHigh: mix(p.panel, p.foreground, step),
-        surfaceContainerHighest: mix(p.panel, p.foreground, step * 2),
+        surfaceContainerHigh: p.chrome ?? mix(p.panel, p.foreground, step),
+        surfaceContainerHighest:
+            p.hover ?? mix(p.panel, p.foreground, step * 2),
         outline: mix(p.muted, p.background, 0.3),
         outlineVariant: p.border,
         inverseSurface: p.foreground,
@@ -174,7 +175,13 @@ ThemeData _build(
       ),
     ),
     dividerTheme: DividerThemeData(color: colors.outlineVariant),
-    extensions: [CodeColors.of(p), StatusColors.of(p), UiFont(fontSize), fonts],
+    extensions: [
+      CodeColors.of(p),
+      StatusColors.of(p),
+      Shades.from(p, brightness),
+      UiFont(fontSize),
+      fonts,
+    ],
   );
   // A theme's text styles get their sizes only in Theme.of, merged from the
   // typography's geometry; merged here first, they can be scaled.
@@ -232,6 +239,17 @@ final class const AppFonts({
   /// Fontconfig's alias of the system's default monospace family.
   static const monospace = 'monospace';
 
+  /// The families bundled with the apps (`packages/rose_ui/fonts/`): the
+  /// interface's and the data's and code's by default.
+  static const inter = 'packages/rose_ui/Inter';
+  static const jetBrainsMono = 'packages/rose_ui/JetBrains Mono';
+
+  /// [family] as the user knows it: a bundled one without its package.
+  static String displayName(String family) =>
+      family.startsWith('packages/rose_ui/')
+      ? family.substring('packages/rose_ui/'.length)
+      : family;
+
   /// The families in [context]'s theme; a theme without them (a test's)
   /// has the defaults.
   static AppFonts of(BuildContext context) =>
@@ -258,6 +276,81 @@ final class const AppFonts({
 
   @override
   int get hashCode => Object.hash(interface, grid, code);
+}
+
+/// Every colour of the apps' design, by role, for the widgets drawn after
+/// it: a scheme's own where its palette gives them (`Palette.chrome` and
+/// the rest), derived from its other colours where not.
+@immutable
+final class const Shades({
+  /// The content: the grid, the editor, dialogs.
+  required final Color background,
+
+  /// Side panels, the grid's header and row numbers.
+  required final Color panel,
+
+  /// The window's bars: title, tabs, status.
+  required final Color chrome,
+
+  /// Behind what the pointer is over.
+  required final Color hover,
+  required final Color line,
+  required final Color text,
+  required final Color secondary,
+  required final Color muted,
+  required final Color accent,
+  required final Color onAccent,
+  required final Color accentSoft,
+  required final Color warning,
+  required final Color warningSoft,
+  required final Color danger,
+  required final Color link,
+
+  /// SQL words in the interface (WHERE, ORDER BY).
+  required final Color keyword,
+  required final Color selection,
+  required final Color alternateRow,
+}) extends ThemeExtension<Shades> {
+  factory from(Palette p, Brightness brightness) {
+    Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
+    final step = switch (brightness) {
+      .light => 0.025,
+      .dark => 0.05,
+    };
+    return Shades(
+      background: p.background,
+      panel: p.panel,
+      chrome: p.chrome ?? mix(p.panel, p.foreground, step),
+      hover: p.hover ?? mix(p.panel, p.foreground, step * 2),
+      line: p.border,
+      text: p.foreground,
+      secondary: p.secondary ?? mix(p.foreground, p.muted, 0.5),
+      muted: p.muted,
+      accent: p.accent,
+      onAccent: p.onAccent ?? _onColor(p.accent),
+      accentSoft: p.accentSoft ?? mix(p.background, p.accent, 0.18),
+      warning: p.warning,
+      warningSoft: p.warningSoft ?? mix(p.background, p.warning, 0.2),
+      danger: p.error,
+      link: p.link ?? p.function,
+      keyword: p.keyword,
+      selection: p.selection,
+      alternateRow: p.alternateRow ?? mix(p.background, p.panel, 0.4),
+    );
+  }
+
+  /// The theme's; a theme without them (a test's) gets those of the
+  /// default light scheme.
+  static Shades of(BuildContext context) =>
+      Theme.of(context).extension<Shades>() ??
+      Shades.from(ColorTheme.everforestLight.palette, .light);
+
+  @override
+  Shades copyWith() => this;
+
+  @override
+  Shades lerp(Shades? other, double t) =>
+      other == null || t < 0.5 ? this : other;
 }
 
 /// Corner radii of the interface, in logical pixels.

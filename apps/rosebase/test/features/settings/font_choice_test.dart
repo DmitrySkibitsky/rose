@@ -36,7 +36,8 @@ void main() {
               child: StatefulBuilder(
                 builder: (context, setState) => FontChoice(
                   value: value,
-                  system: 'Inter',
+                  builtIn: AppFonts.jetBrainsMono,
+                  desktop: 'Inter',
                   onChanged: (f) => setState(() {
                     picked.add(f);
                     value = f;
@@ -61,11 +62,12 @@ void main() {
     matching: find.byType(TextField),
   );
 
-  testWidgets('the button names the chosen family, or the system default', (
+  testWidgets('the button names the chosen family, or the built-in one', (
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('System default'), findsOneWidget);
+    final builtIn = tester.widget<Text>(find.text('JetBrains Mono'));
+    expect(builtIn.style!.fontFamily, AppFonts.jetBrainsMono);
     await pump(tester, value: 'Fira Code');
     final label = tester.widget<Text>(find.text('Fira Code'));
     expect(label.style!.fontFamily, 'Fira Code', reason: 'shown in itself');
@@ -91,25 +93,30 @@ void main() {
   testWidgets('Up and Down move through the list from the chosen family', (
     tester,
   ) async {
-    await pump(tester, value: 'Fira Code');
+    await pump(tester, value: 'DejaVu Sans');
     await open(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.testTextInput.receiveAction(.done);
     await tester.pumpAndSettle();
-    expect(picked, ['Inter']);
+    expect(picked, ['Fira Code']);
   });
 
-  testWidgets('the system default is picked as null', (tester) async {
-    await pump(tester, value: 'Inter');
+  testWidgets('the built-in family is picked as null, the desktop\'s by '
+      'name', (tester) async {
+    await pump(tester, value: 'Fira Code');
     await open(tester);
+    expect(find.text('desktop font'), findsOneWidget);
     await tester.tap(
-      find.textContaining('System default', findRichText: true).last,
+      find.textContaining('JetBrains Mono', findRichText: true).last,
     );
     await tester.pumpAndSettle();
     expect(picked, [null]);
-    expect(find.text('System default'), findsOneWidget);
+    await open(tester);
+    await tester.tap(find.textContaining('Inter', findRichText: true).last);
+    await tester.pumpAndSettle();
+    expect(picked, [null, 'Inter']);
   });
 
   testWidgets('Escape and a click outside close the list unchanged', (

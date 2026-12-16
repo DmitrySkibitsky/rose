@@ -41,7 +41,7 @@
     "description": "Comma-separated search words, see settingLanguageKeywords."
   },
   "settingInterfaceFontTitle": "Interface font",
-  "settingInterfaceFontDescription": "Panels, tabs, menus and dialogs. System default is the desktop's interface font.",
+  "settingInterfaceFontDescription": "Panels, tabs, menus and dialogs. By default Inter, which comes with the app.",
   "settingFontKeywords": "typeface, family, text",
   "@settingFontKeywords": {
     "description": "Comma-separated search words of every font setting, see settingLanguageKeywords."
@@ -95,7 +95,7 @@
   "@settingGridFontTitle": {
     "description": "The data grid's font, in the Data views category."
   },
-  "settingGridFontDescription": "Text in the data grid. System default is the desktop's interface font.",
+  "settingGridFontDescription": "Text in the data grid. By default JetBrains Mono, which comes with the app.",
   "settingGridFontKeywords": "grid, table",
   "@settingGridFontKeywords": {
     "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
@@ -132,7 +132,7 @@
   "@settingEditorFontTitle": {
     "description": "The SQL editor's font, in the SQL editor category."
   },
-  "settingEditorFontDescription": "The SQL editor and SQL elsewhere: filters, DDL, values. System default is the desktop's monospace font.",
+  "settingEditorFontDescription": "The SQL editor and SQL elsewhere: filters, DDL, values. By default JetBrains Mono, which comes with the app.",
   "settingEditorFontKeywords": "console, code, monospace",
   "@settingEditorFontKeywords": {
     "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
@@ -2405,5 +2405,10 @@
         "type": "String"
       }
     }
+  },
+  "fontBuiltIn": "built-in",
+  "fontDesktop": "desktop font",
+  "@fontBuiltIn": {
+    "description": "Beside a font family that comes with the app, in a font picker."
   }
 }

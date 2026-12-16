@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "어느 색 구성표에서든 텍스트, 선, 구문 색상의 대비를 높입니다.",
   "settingHighContrastKeywords": "대비, 접근성, 가독성, 색상",
   "settingInterfaceFontTitle": "인터페이스 글꼴",
-  "settingInterfaceFontDescription": "패널, 탭, 메뉴, 대화 상자. 시스템 기본값은 데스크톱의 인터페이스 글꼴입니다.",
+  "settingInterfaceFontDescription": "패널, 탭, 메뉴, 대화상자. 기본값은 앱에 포함된 Inter입니다.",
   "settingFontKeywords": "글꼴, 폰트, 서체, 텍스트",
   "settingInterfaceFontSizeTitle": "인터페이스 글꼴 크기",
   "settingInterfaceFontSizeDescription": "패널, 탭, 메뉴, 대화 상자({min}~{max}). 테이블과 SQL 편집기는 따로 설정합니다.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "위쪽",
   "tabPlacementRight": "오른쪽",
   "settingGridFontTitle": "글꼴",
-  "settingGridFontDescription": "데이터 그리드의 텍스트. 시스템 기본값은 데스크톱의 인터페이스 글꼴입니다.",
+  "settingGridFontDescription": "데이터 그리드의 텍스트. 기본값은 앱에 포함된 JetBrains Mono입니다.",
   "settingGridFontKeywords": "그리드, 테이블, 표",
   "settingGridFontSizeTitle": "글꼴 크기",
   "settingGridFontSizeDescription": "데이터 그리드의 텍스트({min}~{max}). SQL 편집기는 1포인트 더 큽니다.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "제한, 가져오기, 페이지, 페이징, 결과",
   "pageSizeAll": "전체",
   "settingEditorFontTitle": "글꼴",
-  "settingEditorFontDescription": "SQL 편집기 및 다른 곳의 SQL(필터, DDL, 값). 시스템 기본값은 데스크톱의 고정폭 글꼴입니다.",
+  "settingEditorFontDescription": "SQL 편집기와 다른 곳의 SQL: 필터, DDL, 값. 기본값은 앱에 포함된 JetBrains Mono입니다.",
   "settingEditorFontKeywords": "콘솔, 코드, 고정폭, 모노스페이스",
   "settingsNoMatch": "\"{query}\"와(과) 일치하는 설정이 없습니다",
   "settingsSearchHint": "설정 검색",
@@ -667,5 +667,7 @@
   "passwordOpen": "열기",
   "cellMenuAttachFile": "파일 첨부…",
   "cellMenuSaveAttachments": "첨부 파일 저장…",
-  "attachmentsSaved": "{count, plural, other{파일 {count}개를 {folder}에 저장했습니다}}"
+  "attachmentsSaved": "{count, plural, other{파일 {count}개를 {folder}에 저장했습니다}}",
+  "fontBuiltIn": "내장",
+  "fontDesktop": "데스크톱 글꼴"
 }

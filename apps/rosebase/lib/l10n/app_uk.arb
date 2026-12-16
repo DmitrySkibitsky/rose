@@ -23,7 +23,7 @@
   "settingHighContrastDescription": "Підвищує контрастність тексту, ліній і кольорів синтаксису в будь-якій колірній схемі.",
   "settingHighContrastKeywords": "контраст, контрастність, доступність, читабельність, колір",
   "settingInterfaceFontTitle": "Шрифт інтерфейсу",
-  "settingInterfaceFontDescription": "Панелі, вкладки, меню та діалоги. «Як у системі» — шрифт інтерфейсу робочого столу.",
+  "settingInterfaceFontDescription": "Панелі, вкладки, меню й діалоги. Типово — Inter, вбудований у застосунок.",
   "settingFontKeywords": "шрифт, гарнітура, текст, накреслення",
   "settingInterfaceFontSizeTitle": "Розмір шрифту інтерфейсу",
   "settingInterfaceFontSizeDescription": "Панелі, вкладки, меню та діалоги, від {min} до {max}; у таблиць і редактора SQL свій розмір.",
@@ -38,7 +38,7 @@
   "tabPlacementTop": "Згори",
   "tabPlacementRight": "Праворуч",
   "settingGridFontTitle": "Шрифт",
-  "settingGridFontDescription": "Текст у таблиці даних. «Як у системі» — шрифт інтерфейсу робочого столу.",
+  "settingGridFontDescription": "Текст у таблиці даних. Типово — JetBrains Mono, вбудований у застосунок.",
   "settingGridFontKeywords": "таблиця, сітка, дані, грід",
   "settingGridFontSizeTitle": "Розмір шрифту",
   "settingGridFontSizeDescription": "Текст у таблиці даних, від {min} до {max}; у редакторі SQL на один пункт більше.",
@@ -50,7 +50,7 @@
   "settingPageSizeKeywords": "ліміт, вибірка, пагінація, сторінки, результати",
   "pageSizeAll": "Усі",
   "settingEditorFontTitle": "Шрифт",
-  "settingEditorFontDescription": "Редактор SQL і SQL в інших місцях: фільтри, DDL, значення. «Як у системі» — моноширинний шрифт робочого столу.",
+  "settingEditorFontDescription": "Редактор SQL і SQL в інших місцях: фільтри, DDL, значення. Типово — JetBrains Mono, вбудований у застосунок.",
   "settingEditorFontKeywords": "консоль, код, моноширинний, редактор",
   "settingsNoMatch": "Немає налаштувань за запитом «{query}»",
   "settingsSearchHint": "Пошук налаштувань",
@@ -667,5 +667,7 @@
   "passwordOpen": "Відкрити",
   "cellMenuAttachFile": "Прикласти файл…",
   "cellMenuSaveAttachments": "Зберегти вкладення…",
-  "attachmentsSaved": "{count, plural, one{{count} файл збережено в {folder}} few{{count} файли збережено в {folder}} other{{count} файлів збережено в {folder}}}"
+  "attachmentsSaved": "{count, plural, one{{count} файл збережено в {folder}} few{{count} файли збережено в {folder}} other{{count} файлів збережено в {folder}}}",
+  "fontBuiltIn": "вбудований",
+  "fontDesktop": "шрифт робочого столу"
 }

@@ -4,6 +4,13 @@ Part of the [architecture notes](README.md).
 
 ## Visual style
 
+The interface's colours are roles of `Shades`, a theme extension
+(`packages/rose_ui/lib/src/app_theme.dart`): the content, the side panels, the window's bars
+(chrome), what the pointer is over, the line, three steps of text, the accent and its soft
+background, the warning and its soft background, links, SQL words, the selection and every other
+row of the grid. The default schemes, Everforest Light and Everforest Dark, give each role
+exactly; the other schemes' are derived from their palettes.
+
 Controls are rounded and flat rather than Material's underlined fields and pill buttons:
 `appTheme` (`packages/rose_ui/lib/src/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
 tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups and dialogs).
@@ -106,7 +113,10 @@ with the text; icons keep their size. A grid row is never lower than its font ne
 ### Fonts
 
 The interface, the data grid and the SQL editor each have a font family setting; null, the
-default, is the system's. Flutter's own default on Linux is a fixed list (Roboto, then Ubuntu,
+default, is a family bundled with the apps (`packages/rose_ui/fonts/`, under the SIL Open Font
+License, registered with the licence page by `registerBundledFontLicenses`): Inter for the
+interface, JetBrains Mono for the grid's data and for SQL, so the apps look the same on every desktop. The desktop's own families are offered by name, the first after
+the bundled one. Flutter's own default on Linux is a fixed list (Roboto, then Ubuntu,
 Cantarell, DejaVu Sans…), not the desktop's font, so the shell's Linux plugin answers
 `FontsApi` (`packages/rose_shell/linux/system_fonts.cc`): `defaults` reads the
 `font-name` and `monospace-font-name` keys of `org.gnome.desktop.interface`, which desktops
@@ -116,10 +126,9 @@ other than GNOME fill in too, falling back to GTK's `gtk-font-name` for the inte
 the families are listed when the settings first show.
 
 `SystemFonts.resolve` (`packages/rose_shell/lib/src/system_fonts.dart`) turns the settings into `AppFonts`, a theme
-extension: the system default is the desktop's interface font for the interface and the grid,
-and its monospace font for the editor and other SQL text (filters, DDL, value viewer). Without a
-desktop font the interface and the grid keep Flutter's default and SQL text uses fontconfig's
-`monospace` alias. Families are passed to Flutter by name: the engine finds installed fonts
+extension: a setting left at its default is the bundled family (`AppFonts.inter`,
+`AppFonts.jetBrainsMono`, named `packages/rose_ui/…` as Flutter names a package's fonts, and
+shown without the prefix). Families are passed to Flutter by name: the engine finds installed fonts
 through fontconfig, and characters a family lacks fall back to other installed fonts. The grid
 takes its family as `GridStyle.fontFamily`, which its glyph atlas and column fitter use.
 `FontChoice` is the picker: a button with the family's name in that family, and a list under it
