@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count, plural, =1{1 linha excluída} other{{count} linhas excluídas}}",
   "showSqlButton": "Ver SQL",
   "revertButton": "Reverter",
-  "pendingTabTooltip": "Alterações ainda não enviadas"
+  "pendingTabTooltip": "Alterações ainda não enviadas",
+  "settingsAppearanceDescription": "Tema, cores, fontes e tamanho da interface. As alterações valem na hora.",
+  "settingsTabsDescription": "Onde ficam as abas.",
+  "settingsDataViewsDescription": "Como a grade mostra as linhas.",
+  "settingsEditorDescription": "Fonte do editor SQL.",
+  "settingsKeymapDescription": "As teclas de cada comando. Um comando pode ter várias; pressione uma na busca para achar seu comando.",
+  "settingsBackupDescription": "Suas configurações num arquivo próprio, para guardar ou levar a outro computador.",
+  "settingsPrivacyDescription": "O que o app guarda no seu computador e o que envia.",
+  "settingsAboutDescription": "A versão, suas atualizações e onde relatar um problema.",
+  "settingChanged": "alterada",
+  "settingResetTooltip": "Voltar ao padrão",
+  "settingsChangedNote": "Configurações alteradas ficam marcadas; cada marca volta ao padrão.",
+  "settingsResetAll": "Redefinir tudo",
+  "settingsResetAllTitle": "{count, plural, =1{Redefinir 1 configuração ao padrão?} other{Redefinir {count} configurações ao padrão?}}",
+  "settingsResetAllWarning": "Os valores escolhidos são perdidos."
 }

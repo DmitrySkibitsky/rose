@@ -2404,4 +2404,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => '有尚未提交的更改';
+
+  @override
+  String get settingsAppearanceDescription => '主题、颜色、字体与界面大小。更改立即生效。';
+
+  @override
+  String get settingsTabsDescription => '标签页的位置。';
+
+  @override
+  String get settingsDataViewsDescription => '数据网格如何显示行。';
+
+  @override
+  String get settingsEditorDescription => 'SQL 编辑器的字体。';
+
+  @override
+  String get settingsKeymapDescription => '每个命令的按键。一个命令可有多个按键；在搜索中按下按键即可找到其命令。';
+
+  @override
+  String get settingsBackupDescription => '把设置单独存成文件，用于保存或带到另一台电脑。';
+
+  @override
+  String get settingsPrivacyDescription => '应用在电脑上保存什么、发送什么。';
+
+  @override
+  String get settingsAboutDescription => '版本、更新以及报告问题的地方。';
+
+  @override
+  String get settingChanged => '已更改';
+
+  @override
+  String get settingResetTooltip => '恢复默认值';
+
+  @override
+  String get settingsChangedNote => '已更改的设置会有标记；点击标记即可恢复默认值。';
+
+  @override
+  String get settingsResetAll => '全部重置';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    return '将 $count 项设置恢复为默认值？';
+  }
+
+  @override
+  String get settingsResetAllWarning => '你选择的值将丢失。';
 }

@@ -2554,4 +2554,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Modifications pas encore envoyées';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Thème, couleurs, polices et taille de l’interface. Les changements s’appliquent aussitôt.';
+
+  @override
+  String get settingsTabsDescription => 'Où se placent les onglets.';
+
+  @override
+  String get settingsDataViewsDescription =>
+      'Comment la grille affiche les lignes.';
+
+  @override
+  String get settingsEditorDescription => 'Police de l’éditeur SQL.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'Les touches de chaque commande. Une commande peut en avoir plusieurs ; appuyez sur une dans la recherche pour trouver sa commande.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Vos réglages dans un fichier à part, à garder ou à emporter sur un autre ordinateur.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Ce que l’application garde sur votre ordinateur et ce qu’elle envoie.';
+
+  @override
+  String get settingsAboutDescription =>
+      'La version, ses mises à jour et où signaler un problème.';
+
+  @override
+  String get settingChanged => 'modifié';
+
+  @override
+  String get settingResetTooltip => 'Revenir à la valeur par défaut';
+
+  @override
+  String get settingsChangedNote =>
+      'Les réglages modifiés sont marqués ; chaque marque rétablit la valeur par défaut.';
+
+  @override
+  String get settingsResetAll => 'Tout réinitialiser';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Réinitialiser $count réglages ?',
+      one: 'Réinitialiser 1 réglage ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Les valeurs choisies sont perdues.';
 }

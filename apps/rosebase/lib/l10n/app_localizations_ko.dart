@@ -2430,4 +2430,50 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => '아직 제출하지 않은 변경 사항';
+
+  @override
+  String get settingsAppearanceDescription =>
+      '테마, 색, 글꼴, 인터페이스 크기. 변경 사항은 바로 적용됩니다.';
+
+  @override
+  String get settingsTabsDescription => '탭의 위치.';
+
+  @override
+  String get settingsDataViewsDescription => '데이터 그리드가 행을 보여 주는 방식.';
+
+  @override
+  String get settingsEditorDescription => 'SQL 편집기 글꼴.';
+
+  @override
+  String get settingsKeymapDescription =>
+      '각 명령의 키. 명령에는 여러 키를 지정할 수 있으며, 검색에서 키를 누르면 해당 명령을 찾습니다.';
+
+  @override
+  String get settingsBackupDescription => '설정을 별도 파일로 보관하거나 다른 컴퓨터로 옮깁니다.';
+
+  @override
+  String get settingsPrivacyDescription => '앱이 컴퓨터에 저장하는 것과 보내는 것.';
+
+  @override
+  String get settingsAboutDescription => '버전, 업데이트, 문제를 알리는 곳.';
+
+  @override
+  String get settingChanged => '변경됨';
+
+  @override
+  String get settingResetTooltip => '기본값으로 되돌리기';
+
+  @override
+  String get settingsChangedNote => '변경된 설정에는 표시가 있으며, 표시를 누르면 기본값으로 돌아갑니다.';
+
+  @override
+  String get settingsResetAll => '모두 초기화';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    return '설정 $count개를 기본값으로 되돌릴까요?';
+  }
+
+  @override
+  String get settingsResetAllWarning => '선택한 값이 사라집니다.';
 }

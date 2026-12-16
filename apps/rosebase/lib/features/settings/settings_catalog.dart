@@ -38,6 +38,18 @@ enum SettingsCategory(final IconData icon) {
     privacy => l.settingsCategoryPrivacy,
     about => l.settingsCategoryAbout,
   };
+
+  /// Under the category's title on its page.
+  String description(AppLocalizations l) => switch (this) {
+    appearance => l.settingsAppearanceDescription,
+    tabs => l.settingsTabsDescription,
+    dataViews => l.settingsDataViewsDescription,
+    editor => l.settingsEditorDescription,
+    keymap => l.settingsKeymapDescription,
+    backup => l.settingsBackupDescription,
+    privacy => l.settingsPrivacyDescription,
+    about => l.settingsAboutDescription,
+  };
 }
 
 /// One setting as the settings page shows and finds it, in one language.
@@ -59,6 +71,17 @@ class const SettingEntry({
 
   /// The command whose shortcuts the entry edits.
   final CommandSpec? command,
+
+  /// Whether the setting differs from its default; null for an entry that
+  /// has none (a button, a link).
+  final bool Function(WidgetRef ref)? changed,
+
+  /// Gives the setting its default back.
+  final void Function(WidgetRef ref)? reset,
+
+  /// The control takes the row's width under the text, such as the colour
+  /// schemes' cards.
+  final bool wide = false,
 }) {
   /// Whether every word of [query] occurs in the category, title,
   /// description, options or keywords of this entry or of [alsoIn] (the
@@ -157,6 +180,35 @@ Widget Function(WidgetRef) _shell(
       ref.read(shellSettingsProvider.notifier).update,
     );
 
+/// Whether a shell setting, as [value] reads it, differs from its default.
+bool Function(WidgetRef) _shellChanged(Object? Function(ShellSettings) value) =>
+    (ref) {
+      final settings = ref.watch(shellSettingsProvider);
+      return value(settings) != value(ShellSettings(keymap: settings.keymap));
+    };
+
+/// Gives a shell setting its default back: [restore] copies it from the
+/// defaults into the settings.
+void Function(WidgetRef) _shellReset(
+  ShellSettings Function(ShellSettings settings, ShellSettings defaults)
+  restore,
+) => (ref) {
+  final settings = ref.read(shellSettingsProvider);
+  ref
+      .read(shellSettingsProvider.notifier)
+      .update(restore(settings, ShellSettings(keymap: settings.keymap)));
+};
+
+bool Function(WidgetRef) _dbChanged(Object? Function(DbSettings) value) =>
+    (ref) => value(ref.watch(dbSettingsProvider)) != value(const DbSettings());
+
+void Function(WidgetRef) _dbReset(
+  DbSettings Function(DbSettings settings, DbSettings defaults) restore,
+) =>
+    (ref) => ref
+        .read(dbSettingsProvider.notifier)
+        .update(restore(ref.read(dbSettingsProvider), const DbSettings()));
+
 /// A control of a rosebase setting ([DbSettings]).
 Widget Function(WidgetRef) _db(
   Widget Function(DbSettings settings, ValueChanged<DbSettings> update) build,
@@ -176,6 +228,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
         language.nativeName ?? l.systemDefault,
     ],
     keywords: _words(l.settingLanguageKeywords),
+    changed: _shellChanged((s) => s.language),
+    reset: _shellReset((s, d) => s.copyWith(language: d.language)),
     control: _shell(
       (settings, update) => SelectBox<AppLanguage>(
         value: settings.language,
@@ -198,6 +252,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingThemeDescription,
     options: [for (final mode in ThemeMode.values) _themeLabel(l, mode)],
     keywords: _words(l.settingThemeKeywords),
+    changed: _shellChanged((s) => s.themeMode),
+    reset: _shellReset((s, d) => s.copyWith(themeMode: d.themeMode)),
     control: _shell(
       (settings, update) => SegmentedButton<ThemeMode>(
         showSelectedIcon: false,
@@ -224,6 +280,19 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       },
       options: [for (final t in ColorTheme.of(brightness)) t.label],
       keywords: _words(l.settingSchemeKeywords),
+      wide: true,
+      changed: _shellChanged(
+        (s) => switch (brightness) {
+          Brightness.light => s.lightColorTheme,
+          Brightness.dark => s.darkColorTheme,
+        },
+      ),
+      reset: _shellReset(
+        (s, d) => switch (brightness) {
+          Brightness.light => s.copyWith(lightColorTheme: d.lightColorTheme),
+          Brightness.dark => s.copyWith(darkColorTheme: d.darkColorTheme),
+        },
+      ),
       control: _shell(
         (settings, update) => _ColorThemeChoice(
           brightness: brightness,
@@ -244,6 +313,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingHighContrastDescription,
     options: const [],
     keywords: _words(l.settingHighContrastKeywords),
+    changed: _shellChanged((s) => s.highContrast),
+    reset: _shellReset((s, d) => s.copyWith(highContrast: d.highContrast)),
     control: _shell(
       (settings, update) => Switch(
         value: settings.highContrast,
@@ -257,6 +328,10 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingInterfaceFontDescription,
     options: [l.fontBuiltIn, l.fontDesktop],
     keywords: _words(l.settingFontKeywords),
+    changed: _shellChanged((s) => s.interfaceFont),
+    reset: _shellReset(
+      (s, d) => s.copyWith(interfaceFont: () => d.interfaceFont),
+    ),
     control: _shell(
       (settings, update) => _FontSetting(
         value: settings.interfaceFont,
@@ -275,6 +350,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
     options: const [],
     keywords: _words(l.settingFontSizeKeywords),
+    changed: _shellChanged((s) => s.uiFontSize),
+    reset: _shellReset((s, d) => s.copyWith(uiFontSize: d.uiFontSize)),
     control: _shell(
       (settings, update) => NumberBox(
         value: settings.uiFontSize.round(),
@@ -302,6 +379,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     },
     options: [for (final s in UiScale.steps) _percent(s)],
     keywords: _words(l.settingInterfaceScaleKeywords),
+    changed: _shellChanged((s) => s.uiScale),
+    reset: _shellReset((s, d) => s.copyWith(uiScale: d.uiScale)),
     control: _shell(
       (settings, update) => SelectBox<double>(
         value: UiScale.steps.contains(settings.uiScale)
@@ -318,6 +397,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingTabPlacementDescription,
     options: [for (final p in TabPlacement.values) _placementLabel(l, p)],
     keywords: _words(l.settingTabPlacementKeywords),
+    changed: _shellChanged((s) => s.tabPlacement),
+    reset: _shellReset((s, d) => s.copyWith(tabPlacement: d.tabPlacement)),
     control: _shell(
       (settings, update) => SegmentedButton<TabPlacement>(
         showSelectedIcon: false,
@@ -340,6 +421,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ..._words(l.settingFontKeywords),
       ..._words(l.settingGridFontKeywords),
     ],
+    changed: _dbChanged((s) => s.gridFont),
+    reset: _dbReset((s, d) => s.copyWith(gridFont: () => d.gridFont)),
     control: _db(
       (settings, update) => _FontSetting(
         value: settings.gridFont,
@@ -358,6 +441,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
     options: const [],
     keywords: _words(l.settingFontSizeKeywords),
+    changed: _dbChanged((s) => s.fontSize),
+    reset: _dbReset((s, d) => s.copyWith(fontSize: d.fontSize)),
     control: _db(
       (settings, update) => NumberBox(
         value: settings.fontSize.round(),
@@ -373,6 +458,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingRowHeightDescription,
     options: [for (final v in rowHeights) '${v.round()}'],
     keywords: _words(l.settingRowHeightKeywords),
+    changed: _dbChanged((s) => s.rowHeight),
+    reset: _dbReset((s, d) => s.copyWith(rowHeight: d.rowHeight)),
     control: _db(
       (settings, update) => _NumberChoice(
         value: settings.rowHeight,
@@ -387,6 +474,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingPageSizeDescription,
     options: [for (final rows in DbSettings.pageSizes) _pageSize(l, rows)],
     keywords: _words(l.settingPageSizeKeywords),
+    changed: _dbChanged((s) => s.pageSize),
+    reset: _dbReset((s, d) => s.copyWith(pageSize: () => d.pageSize)),
     control: _db(
       (settings, update) => SelectBox<int?>(
         value: settings.pageSize,
@@ -407,6 +496,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ..._words(l.settingFontKeywords),
       ..._words(l.settingEditorFontKeywords),
     ],
+    changed: _dbChanged((s) => s.editorFont),
+    reset: _dbReset((s, d) => s.copyWith(editorFont: () => d.editorFont)),
     control: _db(
       (settings, update) => _FontSetting(
         value: settings.editorFont,
@@ -424,6 +515,15 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       options: [for (final combo in keymap.of(command)) combo.label],
       keywords: _words(l.keymapKeywords),
       command: command,
+      changed: (ref) => ref.watch(
+        shellSettingsProvider.select((s) => s.keymap.isChanged(command)),
+      ),
+      reset: (ref) {
+        final settings = ref.read(shellSettingsProvider);
+        ref
+            .read(shellSettingsProvider.notifier)
+            .update(settings.copyWith(keymap: settings.keymap.reset(command)));
+      },
       control: _shell(
         (settings, update) => CommandShortcuts(
           command: command,
@@ -464,6 +564,10 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     description: l.settingUpdatesDescription,
     options: const [],
     keywords: _words(l.settingUpdatesKeywords),
+    changed: _shellChanged((s) => s.checkForUpdates),
+    reset: _shellReset(
+      (s, d) => s.copyWith(checkForUpdates: d.checkForUpdates),
+    ),
     control: _shell(
       (settings, update) => UpdateSetting(
         enabled: settings.checkForUpdates,
@@ -545,51 +649,141 @@ String _placementLabel(AppLocalizations l, TabPlacement placement) =>
       .right => l.tabPlacementRight,
     };
 
-/// The colour schemes for [brightness], each with a sample of its colours.
+/// The colour schemes for [brightness], each a card with a sample of its
+/// colours; the chosen one ringed in the accent colour.
 class const _ColorThemeChoice({
   required final Brightness brightness,
   required final ColorTheme value,
   required final ValueChanged<ColorTheme> onChanged,
 }) extends StatelessWidget {
+  static const _columns = 3;
+  static const _gap = 10.0;
+
   @override
-  Widget build(BuildContext context) => SelectBox<ColorTheme>(
-    value: value,
-    choices: [
-      for (final t in ColorTheme.of(brightness))
-        Choice(t, t.label, leading: _PaletteSample(t.palette)),
-    ],
-    onChanged: onChanged,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = (constraints.maxWidth - (_columns - 1) * _gap) / _columns;
+      return Wrap(
+        spacing: _gap,
+        runSpacing: _gap,
+        children: [
+          for (final t in ColorTheme.of(brightness))
+            SizedBox(
+              width: width,
+              child: _SchemeCard(
+                theme: t,
+                chosen: t == value,
+                onTap: () => onChanged(t),
+              ),
+            ),
+        ],
+      );
+    },
   );
 }
 
-/// A scheme's background with dots of its accent and syntax colours.
-class const _PaletteSample(final Palette palette) extends StatelessWidget {
+/// A scheme as a small window: its side panel, lines of its text and
+/// accent colours, and its name under it.
+class const _SchemeCard({
+  required final ColorTheme theme,
+  required final bool chosen,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-    decoration: BoxDecoration(
-      color: palette.background,
-      border: Border.all(color: palette.border),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Row(
-      mainAxisSize: .min,
-      spacing: 3,
-      children: [
-        for (final color in [
-          palette.accent,
-          palette.keyword,
-          palette.string,
-          palette.number,
-        ])
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: color, shape: .circle),
+  Widget build(BuildContext context) {
+    final shades = Shades.of(context);
+    final p = theme.palette;
+    Widget bar(Color color, double share) => FractionallySizedBox(
+      widthFactor: share,
+      alignment: Alignment.centerLeft,
+      child: Container(
+        height: 6,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(3),
+        ),
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: chosen,
+      label: theme.label,
+      excludeSemantics: true,
+      child: Material(
+        color: shades.panel,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(9),
+          side: chosen
+              ? BorderSide(color: shades.accent, width: 2)
+              : BorderSide(color: shades.line),
+        ),
+        clipBehavior: .antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Container(
+                  height: 64,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: p.background,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: p.border),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: .stretch,
+                    spacing: 6,
+                    children: [
+                      Expanded(
+                        flex: 26,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: p.panel,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 74,
+                        child: Column(
+                          spacing: 5,
+                          children: [
+                            bar(p.foreground, 0.7),
+                            bar(p.accent, 0.45),
+                            bar(p.function, 0.6),
+                            bar(p.keyword, 0.35),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        theme.label,
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontWeight: .w500, color: shades.text),
+                      ),
+                    ),
+                    if (chosen)
+                      Icon(Icons.check, size: 15, color: shades.accent),
+                  ],
+                ),
+              ],
+            ),
           ),
-      ],
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }
 
 class const _NumberChoice({

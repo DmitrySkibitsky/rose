@@ -2509,4 +2509,55 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Henüz gönderilmemiş değişiklikler';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Tema, renkler, yazı tipleri ve arayüz boyutu. Değişiklikler hemen uygulanır.';
+
+  @override
+  String get settingsTabsDescription => 'Sekmelerin yeri.';
+
+  @override
+  String get settingsDataViewsDescription =>
+      'Veri tablosunun satırları gösterişi.';
+
+  @override
+  String get settingsEditorDescription => 'SQL düzenleyicisinin yazı tipi.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'Her komutun tuşları. Bir komutun birden çok tuşu olabilir; aramada birine basarak komutunu bulun.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Ayarlarınız ayrı bir dosyada, saklamak ya da başka bir bilgisayara taşımak için.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Uygulamanın bilgisayarınızda sakladıkları ve gönderdikleri.';
+
+  @override
+  String get settingsAboutDescription =>
+      'Sürüm, güncellemeleri ve sorun bildirme yeri.';
+
+  @override
+  String get settingChanged => 'değişti';
+
+  @override
+  String get settingResetTooltip => 'Varsayılana dön';
+
+  @override
+  String get settingsChangedNote =>
+      'Değişen ayarlar işaretlidir; her işaret varsayılanı geri getirir.';
+
+  @override
+  String get settingsResetAll => 'Tümünü sıfırla';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    return '$count ayar varsayılana döndürülsün mü?';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Seçtiğiniz değerler kaybolur.';
 }

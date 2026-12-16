@@ -4250,6 +4250,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changes not submitted yet'**
   String get pendingTabTooltip;
+
+  /// Under the title of the settings category Appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, colours, fonts and the size of the interface. Changes apply at once.'**
+  String get settingsAppearanceDescription;
+
+  /// Under the title of the settings category Tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the tabs stand.'**
+  String get settingsTabsDescription;
+
+  /// Under the title of the settings category Data views.
+  ///
+  /// In en, this message translates to:
+  /// **'How the data grid shows rows.'**
+  String get settingsDataViewsDescription;
+
+  /// Under the title of the settings category SQL editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Font of the SQL editor.'**
+  String get settingsEditorDescription;
+
+  /// Under the title of the settings category Keymap.
+  ///
+  /// In en, this message translates to:
+  /// **'The keys of every command. A command can have several; press one in the search to find its command.'**
+  String get settingsKeymapDescription;
+
+  /// Under the title of the settings category Backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings in a file of their own, to keep or to take to another computer.'**
+  String get settingsBackupDescription;
+
+  /// Under the title of the settings category Privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app keeps on your computer and what it sends.'**
+  String get settingsPrivacyDescription;
+
+  /// Under the title of the settings category About.
+  ///
+  /// In en, this message translates to:
+  /// **'The version, its updates and where to tell about a problem.'**
+  String get settingsAboutDescription;
+
+  /// Chip beside a setting whose value differs from its default; a click resets it.
+  ///
+  /// In en, this message translates to:
+  /// **'changed'**
+  String get settingChanged;
+
+  /// Tooltip of the chip of a changed setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the default'**
+  String get settingResetTooltip;
+
+  /// Note at the bottom of the settings categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed settings are marked; each mark gives the default back.'**
+  String get settingsChangedNote;
+
+  /// Button that resets every changed setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get settingsResetAll;
+
+  /// Title of the dialog that confirms resetting the changed settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reset 1 setting to its default?} other{Reset {count} settings to their defaults?}}'**
+  String settingsResetAllTitle(int count);
+
+  /// Warning of the dialog that confirms resetting the changed settings.
+  ///
+  /// In en, this message translates to:
+  /// **'The values you chose for them are lost.'**
+  String get settingsResetAllWarning;
 }
 
 class _AppLocalizationsDelegate

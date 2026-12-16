@@ -2554,4 +2554,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => 'Noch nicht übermittelte Änderungen';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Design, Farben, Schriften und Größe der Oberfläche. Änderungen gelten sofort.';
+
+  @override
+  String get settingsTabsDescription => 'Wo die Tabs stehen.';
+
+  @override
+  String get settingsDataViewsDescription =>
+      'Wie das Datenraster Zeilen zeigt.';
+
+  @override
+  String get settingsEditorDescription => 'Schrift des SQL-Editors.';
+
+  @override
+  String get settingsKeymapDescription =>
+      'Die Tasten jedes Befehls. Ein Befehl kann mehrere haben; drücken Sie eine in der Suche, um ihren Befehl zu finden.';
+
+  @override
+  String get settingsBackupDescription =>
+      'Ihre Einstellungen in einer eigenen Datei, zum Aufbewahren oder für einen anderen Computer.';
+
+  @override
+  String get settingsPrivacyDescription =>
+      'Was die App auf Ihrem Computer speichert und was sie sendet.';
+
+  @override
+  String get settingsAboutDescription =>
+      'Die Version, ihre Updates und wo man ein Problem meldet.';
+
+  @override
+  String get settingChanged => 'geändert';
+
+  @override
+  String get settingResetTooltip => 'Auf den Standard zurücksetzen';
+
+  @override
+  String get settingsChangedNote =>
+      'Geänderte Einstellungen sind markiert; jede Markierung setzt den Standard zurück.';
+
+  @override
+  String get settingsResetAll => 'Alles zurücksetzen';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einstellungen auf den Standard zurücksetzen?',
+      one: '1 Einstellung auf den Standard zurücksetzen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsResetAllWarning => 'Die gewählten Werte gehen verloren.';
 }

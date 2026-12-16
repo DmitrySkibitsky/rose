@@ -191,8 +191,12 @@ plugin, `packages/rose_shell/linux/`):
 ## Settings
 
 The settings open in a tab (`SettingsTab`, at most one; Ctrl+Alt+S or the gear in the title bar):
-the chosen category's settings on the left, a search field over the categories on the right,
-by the tabs and the settings button.
+the categories on the left with a search field over them, each with how many of its settings
+differ from their defaults, and a button that resets them all after asking; on the right, in a
+column, the chosen category's title, what it holds, and its settings in one frame. A setting
+that differs from its default says so in a chip beside its title, which gives the default
+back (`SettingEntry.changed` and `reset`); the colour schemes are cards with a sample of their
+colours. Folded in a narrow window, the categories leave a strip with their icons.
 Every change applies and is saved at once. Each setting is a `SettingEntry` in
 `lib/features/settings/settings_catalog.dart`: its category, title, description, the values its
 control offers and keywords it never shows, all in the interface language. A search keeps the

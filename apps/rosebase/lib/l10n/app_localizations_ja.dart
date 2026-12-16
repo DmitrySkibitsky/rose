@@ -2434,4 +2434,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pendingTabTooltip => '未送信の変更があります';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'テーマ、色、フォント、インターフェースのサイズ。変更はすぐに反映されます。';
+
+  @override
+  String get settingsTabsDescription => 'タブの位置。';
+
+  @override
+  String get settingsDataViewsDescription => 'データグリッドでの行の表示。';
+
+  @override
+  String get settingsEditorDescription => 'SQL エディターのフォント。';
+
+  @override
+  String get settingsKeymapDescription =>
+      '各コマンドのキー。コマンドには複数のキーを割り当てられます。検索でキーを押すとそのコマンドが見つかります。';
+
+  @override
+  String get settingsBackupDescription =>
+      '設定を専用のファイルにまとめ、保存したり別のコンピューターへ移したりします。';
+
+  @override
+  String get settingsPrivacyDescription => 'アプリがコンピューターに保存するものと送信するもの。';
+
+  @override
+  String get settingsAboutDescription => 'バージョン、アップデート、問題の報告先。';
+
+  @override
+  String get settingChanged => '変更済み';
+
+  @override
+  String get settingResetTooltip => '既定値に戻す';
+
+  @override
+  String get settingsChangedNote => '変更した設定には印が付き、印から既定値に戻せます。';
+
+  @override
+  String get settingsResetAll => 'すべてリセット';
+
+  @override
+  String settingsResetAllTitle(int count) {
+    return '$count 件の設定を既定値に戻しますか?';
+  }
+
+  @override
+  String get settingsResetAllWarning => '選んだ値は失われます。';
 }

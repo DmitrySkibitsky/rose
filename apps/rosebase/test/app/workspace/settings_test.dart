@@ -74,7 +74,7 @@ void main() {
     });
 
     testDesktop(
-      'the categories are on the right, and the divider resizes them',
+      'the categories are on the left, and the divider resizes them',
       (tester) async {
         await pumpApp(tester);
         await openSettings(tester);
@@ -92,14 +92,14 @@ void main() {
           tester.getCenter(handle),
           kind: .mouse,
         );
-        await drag.moveBy(const Offset(-80, 0));
+        await drag.moveBy(const Offset(80, 0));
         await drag.up();
         await tester.pumpAndSettle();
         expect(categories(), before + 80);
         expect(
-          tester.getRect(find.widgetWithText(NavItem, 'Appearance')).left,
-          greaterThan(tester.getRect(find.text('Theme')).right),
-          reason: 'the categories are right of their settings',
+          tester.getRect(find.widgetWithText(NavItem, 'Appearance')).right,
+          lessThan(tester.getRect(find.text('Theme')).left),
+          reason: 'the categories are left of their settings',
         );
       },
     );
@@ -138,55 +138,73 @@ void main() {
       }
     });
 
-    testDesktop('the panes share their header height and inset', (
-      tester,
-    ) async {
-      db.setSetting('tab_placement', 'right');
+    testDesktop('a category\'s page has its title, what it holds and its '
+        'settings in one frame', (tester) async {
       await pumpApp(tester);
       await openSettings(tester);
-      final headers = [
-        for (final element in find.byType(PanelHeader).evaluate())
-          tester.getRect(find.byElementPredicate((e) => e == element)),
-      ];
-      // The settings' title and search.
-      expect(headers, hasLength(2));
-      for (final header in headers) {
-        expect(
-          (header.top, header.bottom),
-          (headers[0].top, headers[0].bottom),
-        );
-      }
-      final body = headers[0].bottom + 1 + Panel.inset;
-      Rect card(Finder content) => tester.getRect(
-        find.ancestor(
-          of: content,
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is DecoratedBox &&
-                (w.decoration as BoxDecoration?)?.border != null,
-          ),
-        ),
+      final page = find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.text('Appearance'),
       );
-      expect(card(find.widgetWithText(NavItem, 'Appearance')).top, body);
-      final settings = card(find.text('Theme'));
-      expect(settings.top, body);
-      final title = tester.getRect(
-        find.ancestor(
-          of: find
-              .descendant(
-                of: find.byType(SettingsPage),
-                matching: find.text('Appearance'),
-              )
-              .first,
-          matching: find.byType(PanelHeader),
-        ),
-      );
-      expect(settings.left, title.left + Panel.inset);
+      // The category in the list and the page's title.
+      expect(page, findsNWidgets(2));
       expect(
-        settings.right,
-        title.right - Panel.inset,
-        reason: 'the full width',
+        find.text(
+          'Theme, colours, fonts and the size of the interface. Changes apply '
+          'at once.',
+        ),
+        findsOneWidget,
       );
+      Rect card(Finder content) => tester.getRect(
+        find
+            .ancestor(
+              of: content,
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is DecoratedBox &&
+                    (w.decoration as BoxDecoration?)?.border != null,
+              ),
+            )
+            .first,
+      );
+      expect(card(find.text('Theme')), card(find.text('Language')));
+    });
+
+    testDesktop('a changed setting says so, and goes back to its default '
+        'from there or with every other one', (tester) async {
+      final container = await pumpApp(tester);
+      await openSettings(tester);
+      Finder chips() => find.text('changed');
+      expect(chips(), findsNothing);
+      container
+          .read(shellSettingsProvider.notifier)
+          .update(
+            container
+                .read(shellSettingsProvider)
+                .copyWith(themeMode: ThemeMode.dark),
+          );
+      await tester.pumpAndSettle();
+      expect(chips(), findsOneWidget);
+      await tester.tap(chips());
+      await tester.pumpAndSettle();
+      expect(container.read(shellSettingsProvider).themeMode, ThemeMode.system);
+      expect(chips(), findsNothing);
+
+      container
+          .read(shellSettingsProvider.notifier)
+          .update(
+            container
+                .read(shellSettingsProvider)
+                .copyWith(highContrast: false, uiScale: 1.25),
+          );
+      await tester.pumpAndSettle();
+      expect(chips(), findsNWidgets(2));
+      await tester.tap(find.text('Reset all'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Reset all'));
+      await tester.pumpAndSettle();
+      final settings = container.read(shellSettingsProvider);
+      expect((settings.highContrast, settings.uiScale), (true, 1.0));
     });
 
     testDesktop('a narrow page puts the controls under their text', (
@@ -217,7 +235,8 @@ void main() {
         ),
         kind: .mouse,
       );
-      await drag.moveBy(const Offset(-2000, 0));
+      // The categories, on the left, take what the page leaves.
+      await drag.moveBy(const Offset(2000, 0));
       await drag.up();
       await tester.pumpAndSettle();
       expect(rect('System').top, greaterThan(rect(description).bottom));
@@ -462,7 +481,8 @@ void main() {
         find.textContaining('Interface scale', findRichText: true),
         findsOneWidget,
       );
-      expect(find.textContaining('Theme', findRichText: true), findsNothing);
+      // The setting, not the category's description.
+      expect(find.text('Theme', findRichText: true), findsNothing);
 
       // An option of a setting in another category than the chosen one.
       await tester.enterText(settingsSearch(), 'Right');
@@ -479,7 +499,7 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Theme', findRichText: true), findsOneWidget);
+      expect(find.text('Theme', findRichText: true), findsOneWidget);
     });
 
     testDesktop('a table tab starts at the page size from the settings and '
@@ -777,21 +797,16 @@ void main() {
         'only and saves the choice', (tester) async {
       await pumpApp(tester);
       await openSettings(tester);
-      final latte = find.text('Catppuccin Latte').evaluate().length;
-      final dracula = find.text('Dracula').evaluate().length;
-      await tester.tap(find.text('Everforest Light'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Catppuccin Latte').evaluate().length,
-        greaterThan(latte),
+      Finder schemesOf(String chosen) =>
+          find.ancestor(of: find.text(chosen), matching: find.byType(Wrap));
+      Finder inLight(String name) => find.descendant(
+        of: schemesOf('Everforest Light'),
+        matching: find.text(name),
       );
-      expect(
-        find.text('Dracula').evaluate().length,
-        dracula,
-        reason: 'the open menu adds no dark scheme',
-      );
+      expect(inLight('Catppuccin Latte'), findsOneWidget);
+      expect(inLight('Dracula'), findsNothing, reason: 'no dark scheme');
 
-      await tester.tap(find.text('Catppuccin Latte').last);
+      await tester.tap(inLight('Catppuccin Latte'));
       await tester.pumpAndSettle();
       expect(db.setting('light_color_theme'), 'catppuccinLatte');
       expect(db.setting('dark_color_theme'), 'everforestDark');
@@ -856,12 +871,13 @@ void main() {
       }
 
       Future<void> record(WidgetTester tester, String command) async {
-        await tester.tap(
-          find.descendant(
-            of: row(command),
-            matching: find.byTooltip('Add a shortcut'),
-          ),
+        final add = find.descendant(
+          of: row(command),
+          matching: find.byTooltip('Add a shortcut'),
         );
+        await tester.ensureVisible(add);
+        await tester.pumpAndSettle();
+        await tester.tap(add);
         await tester.pumpAndSettle();
       }
 
@@ -888,6 +904,13 @@ void main() {
           DbCommand.openHistory,
         );
 
+        await tester.ensureVisible(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.byTooltip('Remove Ctrl+H'),
+          ),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(
           find.descendant(
             of: row('Query history'),
@@ -898,6 +921,13 @@ void main() {
         expect(container.read(keymapProvider).of(DbCommand.openHistory), [
           const KeyCombo(.k, control: true, shift: true),
         ]);
+        await tester.ensureVisible(
+          find.descendant(
+            of: row('Query history'),
+            matching: find.byTooltip('Restore the default shortcuts'),
+          ),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(
           find.descendant(
             of: row('Query history'),

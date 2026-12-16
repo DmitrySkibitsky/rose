@@ -298,6 +298,9 @@ class const NavItem({
   required final String label,
   required final bool selected,
   required final VoidCallback onTap,
+
+  /// At the row's end, such as a count.
+  final Widget? trailing,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -305,12 +308,9 @@ class const NavItem({
     final colors = theme.colorScheme;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Corners.item),
-      side: selected
-          ? BorderSide(color: colors.chosenItemBorder)
-          : BorderSide.none,
     );
     return Material(
-      color: selected ? colors.chosenItem : Colors.transparent,
+      color: selected ? Shades.of(context).selection : Colors.transparent,
       shape: shape,
       child: InkWell(
         customBorder: shape,
@@ -338,6 +338,7 @@ class const NavItem({
                   ),
                 ),
               ),
+              ?trailing,
             ],
           ),
         ),

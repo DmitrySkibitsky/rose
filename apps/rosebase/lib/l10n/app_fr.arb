@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count, plural, =1{1 ligne supprimée} other{{count} lignes supprimées}}",
   "showSqlButton": "Voir le SQL",
   "revertButton": "Annuler",
-  "pendingTabTooltip": "Modifications pas encore envoyées"
+  "pendingTabTooltip": "Modifications pas encore envoyées",
+  "settingsAppearanceDescription": "Thème, couleurs, polices et taille de l’interface. Les changements s’appliquent aussitôt.",
+  "settingsTabsDescription": "Où se placent les onglets.",
+  "settingsDataViewsDescription": "Comment la grille affiche les lignes.",
+  "settingsEditorDescription": "Police de l’éditeur SQL.",
+  "settingsKeymapDescription": "Les touches de chaque commande. Une commande peut en avoir plusieurs ; appuyez sur une dans la recherche pour trouver sa commande.",
+  "settingsBackupDescription": "Vos réglages dans un fichier à part, à garder ou à emporter sur un autre ordinateur.",
+  "settingsPrivacyDescription": "Ce que l’application garde sur votre ordinateur et ce qu’elle envoie.",
+  "settingsAboutDescription": "La version, ses mises à jour et où signaler un problème.",
+  "settingChanged": "modifié",
+  "settingResetTooltip": "Revenir à la valeur par défaut",
+  "settingsChangedNote": "Les réglages modifiés sont marqués ; chaque marque rétablit la valeur par défaut.",
+  "settingsResetAll": "Tout réinitialiser",
+  "settingsResetAllTitle": "{count, plural, =1{Réinitialiser 1 réglage ?} other{Réinitialiser {count} réglages ?}}",
+  "settingsResetAllWarning": "Les valeurs choisies sont perdues."
 }

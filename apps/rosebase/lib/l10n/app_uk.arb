@@ -686,5 +686,19 @@
   "pendingDeletedRows": "{count, plural, one{{count} рядок видалено} few{{count} рядки видалено} other{{count} рядків видалено}}",
   "showSqlButton": "Показати SQL",
   "revertButton": "Відкотити",
-  "pendingTabTooltip": "Є невідправлені зміни"
+  "pendingTabTooltip": "Є невідправлені зміни",
+  "settingsAppearanceDescription": "Тема, кольори, шрифти й розмір інтерфейсу. Зміни застосовуються одразу.",
+  "settingsTabsDescription": "Де стоять вкладки.",
+  "settingsDataViewsDescription": "Як таблиця показує рядки.",
+  "settingsEditorDescription": "Шрифт редактора SQL.",
+  "settingsKeymapDescription": "Клавіші кожної команди. Команда може мати кілька; натисніть сполучення в пошуку, щоб знайти його команду.",
+  "settingsBackupDescription": "Налаштування в окремому файлі — щоб зберегти їх або перенести на інший комп’ютер.",
+  "settingsPrivacyDescription": "Що застосунок зберігає на комп’ютері й що надсилає.",
+  "settingsAboutDescription": "Версія, оновлення та куди повідомити про проблему.",
+  "settingChanged": "змінено",
+  "settingResetTooltip": "Повернути типове значення",
+  "settingsChangedNote": "Змінені налаштування позначено; позначка повертає типове значення.",
+  "settingsResetAll": "Скинути все",
+  "settingsResetAllTitle": "{count, plural, one{Скинути {count} налаштування до типового?} few{Скинути {count} налаштування до типових?} other{Скинути {count} налаштувань до типових?}}",
+  "settingsResetAllWarning": "Вибрані значення буде втрачено."
 }

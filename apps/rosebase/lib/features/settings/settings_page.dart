@@ -15,8 +15,8 @@ import '../../state/workspace.dart';
 import 'keymap_settings.dart';
 import 'settings_catalog.dart';
 
-/// The settings tab: a search field over the categories on the left, the
-/// chosen category's settings on the right. Every change applies and is
+/// The settings tab: the categories with a search field over them on the
+/// left, the chosen category's settings on the right. Every change applies and is
 /// saved at once. The search can instead take a pressed shortcut and show
 /// the command it is bound to.
 class const SettingsPage({super.key, required final SettingsTab tab})
@@ -140,23 +140,57 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
     final shown = categories.contains(_category)
         ? _category
         : categories.firstOrNull;
-    final theme = Theme.of(context);
     final folds = Pane.settingsCategories.foldsIn(context);
+    final search = Row(
+      spacing: 4,
+      children: [
+        Expanded(
+          key: const ValueKey('search'),
+          child: SizedBox(
+            height: Panel.fieldHeight(context),
+            child: _byShortcut
+                ? ShortcutSearchBox(
+                    focusNode: _shortcutFocus,
+                    combo: shortcut,
+                    onCombo: (c) => setState(() => _shortcut = c),
+                    onCancel: () => _searchByShortcut(false),
+                  )
+                : _SearchField(controller: _search, focusNode: _searchFocus),
+          ),
+        ),
+        IconButton(
+          tooltip: l.findByShortcutTooltip,
+          iconSize: 18,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+          isSelected: _byShortcut,
+          onPressed: () => _searchByShortcut(!_byShortcut),
+          icon: const Icon(Icons.keyboard_outlined),
+        ),
+        if (folds) const PaneToggle.settingsCategories(),
+      ],
+    );
 
     // A Material, not a ColoredBox: the category tiles paint on it.
     return Material(
-      color: theme.colorScheme.surface,
+      color: Shades.of(context).panel,
       child: SplitView(
         pane: Pane.settingsCategories,
         axis: .horizontal,
-        // On the right, by the tabs and their settings button.
-        fixedSecond: true,
-        initialSize: 240,
-        minSize: 160,
+        initialSize: 250,
+        minSize: 180,
         minRestSize: _pageMinWidth(context),
-        // The strip has the categories' icons, which work.
+        // The strip has the search's end and the toggle.
         hiddenSize: PaneToggle.hiddenWidth,
-        first: _CategoryPage(
+        // The categories draw their edge.
+        showsLine: false,
+        first: _CategoryNav(
+          search: search,
+          categories: categories,
+          shown: shown,
+          onChosen: (c) => setState(() => _category = c),
+        ),
+        second: _CategoryPage(
           shown: shown,
           entries: [
             for (final e in found)
@@ -164,48 +198,6 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
           ],
           query: query,
           shortcut: shortcut,
-        ),
-        second: Panel(
-          headerPadding: folds
-              ? PanelHeader.fieldPadding.copyWith(left: 4)
-              : PanelHeader.fieldPadding,
-          header: Row(
-            spacing: 4,
-            children: [
-              if (folds) const PaneToggle.settingsCategories(),
-              Expanded(
-                key: const ValueKey('search'),
-                child: _byShortcut
-                    ? ShortcutSearchBox(
-                        focusNode: _shortcutFocus,
-                        combo: shortcut,
-                        onCombo: (c) => setState(() => _shortcut = c),
-                        onCancel: () => _searchByShortcut(false),
-                      )
-                    : _SearchField(
-                        controller: _search,
-                        focusNode: _searchFocus,
-                      ),
-              ),
-              IconButton(
-                tooltip: l.findByShortcutTooltip,
-                iconSize: 18,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 28,
-                  height: 28,
-                ),
-                isSelected: _byShortcut,
-                onPressed: () => _searchByShortcut(!_byShortcut),
-                icon: const Icon(Icons.keyboard_outlined),
-              ),
-            ],
-          ),
-          body: _CategoryNav(
-            categories: categories,
-            shown: shown,
-            onChosen: (c) => setState(() => _category = c),
-          ),
         ),
       ),
     );
@@ -215,12 +207,15 @@ class _SettingsPageState() extends ConsumerState<SettingsPage> {
 /// The narrowest the categories beside it leave a category's page, in
 /// logical pixels.
 double _pageMinWidth(BuildContext context) =>
-    UiFont.of(context).scale(420) + 2 * Panel.inset;
+    UiFont.of(context).scale(420) + 2 * _pageSide;
 
 /// The width below which a category's page scrolls sideways, in logical
 /// pixels: its card stays wide enough for the widest control.
 double _pageScrollWidth(BuildContext context) =>
-    UiFont.of(context).scale(340) + 2 * Panel.inset;
+    UiFont.of(context).scale(340) + 2 * _pageSide;
+
+/// From the page's sides to its column, in logical pixels.
+const _pageSide = 32.0;
 
 /// A setting's text and its control: side by side while the text keeps at
 /// least [minTextWidth] logical pixels beside the control, and the control
@@ -334,65 +329,117 @@ class const _SearchField({
 }
 
 class const _CategoryView({
+  required final SettingsCategory category,
   required final List<SettingEntry> entries,
   required final String query,
 }) extends ConsumerWidget {
+  /// The page's column at most, in logical pixels at the base text size.
+  static const _maxWidth = 760.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final shades = Shades.of(context);
+    final font = UiFont.of(context);
+    final l = context.l10n;
     final words = searchWords(query);
     TextSpan marked(String text) =>
         highlightMatches(text, _positions(text, words), colors);
 
-    final rows = [
-      for (final entry in entries)
-        Padding(
-          // Keeps a command's recording with it when a search moves rows.
-          key: ValueKey((entry.category, entry.title)),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: _SettingLayout(
-            minTextWidth: UiFont.of(context).scale(200),
-            text: Column(
-              mainAxisSize: .min,
-              crossAxisAlignment: .start,
-              children: [
-                Text.rich(
-                  marked(entry.title),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text.rich(
-                  marked(entry.description),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            control: entry.control(ref),
-          ),
-        ),
-    ];
-    final page = GlidingScroll(
-      builder: (context, scroll) => ListView(
-        controller: scroll,
-        padding: const EdgeInsets.all(Panel.inset),
+    Widget row(SettingEntry entry) {
+      final changed = entry.changed?.call(ref) ?? false;
+      final text = Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .start,
         children: [
-          _Card(
-            child: Column(
-              children: [
-                for (final (i, row) in rows.indexed) ...[
-                  if (i > 0)
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                  row,
-                ],
-              ],
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: .center,
+            children: [
+              Text.rich(
+                marked(entry.title),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: font.text(13.5),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              if (changed) _ChangedChip(onReset: () => entry.reset?.call(ref)),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text.rich(
+            marked(entry.description),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: font.text(12.5),
+              height: 1.45,
+              color: shades.secondary,
             ),
           ),
         ],
+      );
+      return Padding(
+        // Keeps a command's recording with it when a search moves rows.
+        key: ValueKey((entry.category, entry.title)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: entry.wide
+            ? Column(
+                crossAxisAlignment: .stretch,
+                spacing: 12,
+                children: [text, entry.control(ref)],
+              )
+            : _SettingLayout(
+                minTextWidth: font.scale(200),
+                text: text,
+                control: entry.control(ref),
+              ),
+      );
+    }
+
+    final page = GlidingScroll(
+      builder: (context, scroll) => SingleChildScrollView(
+        controller: scroll,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: font.scale(_maxWidth)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(_pageSide, 28, _pageSide, 40),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Text(
+                    category.label(l),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: font.text(22),
+                      fontWeight: FontWeight.w700,
+                      color: shades.text,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    category.description(l),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: font.text(13.5),
+                      color: shades.secondary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  _Card(
+                    child: Column(
+                      children: [
+                        for (final (i, entry) in entries.indexed) ...[
+                          if (i > 0) const Divider(height: 1),
+                          row(entry),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
     // Narrower than the settings stay readable, the page scrolls sideways.
@@ -434,17 +481,63 @@ class const _CategoryView({
   }
 }
 
-/// A group of rows on the panel: the settings of a category, or the
-/// categories.
+/// Says a setting differs from its default; a click gives the default
+/// back.
+class const _ChangedChip({required final VoidCallback onReset})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final shades = Shades.of(context);
+    final l = context.l10n;
+    return Tooltip(
+      message: l.settingResetTooltip,
+      child: Material(
+        color: shades.warningSoft,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onReset,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            child: Row(
+              mainAxisSize: .min,
+              spacing: 5,
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: shades.warning,
+                    shape: .circle,
+                  ),
+                ),
+                Text(
+                  l.settingChanged,
+                  style: TextStyle(
+                    fontSize: UiFont.of(context).text(11),
+                    fontWeight: .w500,
+                    color: shades.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The settings of a category: a frame on the page's background.
 class const _Card({required final Widget child}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final shades = Shades.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
+        color: shades.background,
         borderRadius: BorderRadius.circular(Corners.card),
-        border: Border.all(color: colors.outlineVariant),
+        border: Border.all(color: shades.line),
       ),
       child: child,
     );
@@ -460,34 +553,31 @@ class const _CategoryPage({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l = context.l10n;
     final shortcut = this.shortcut;
-    return Panel(
-      header: Text(
-        shown?.label(l) ?? '',
-        maxLines: 1,
-        overflow: .ellipsis,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
+    return switch (shown) {
+      final shown? => _CategoryView(
+        category: shown,
+        entries: entries,
+        query: query,
+      ),
+      null => Center(
+        child: Text(
+          shortcut != null
+              ? l.shortcutNotBound(shortcut.label)
+              : l.settingsNoMatch(query.trim()),
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
       ),
-      body: shown == null
-          ? Center(
-              child: Text(
-                shortcut != null
-                    ? l.shortcutNotBound(shortcut.label)
-                    : l.settingsNoMatch(query.trim()),
-                style: theme.textTheme.bodyMedium,
-              ),
-            )
-          : _CategoryView(entries: entries, query: query),
-    );
+    };
   }
 }
 
-/// The categories with a match, the one shown selected.
+/// The search over the categories, the categories with a match, each with
+/// how many of its settings differ from their defaults, and a button that
+/// gives every setting its default back.
 class const _CategoryNav({
+  required final Widget search,
   required final List<SettingsCategory> categories,
   required final SettingsCategory? shown,
   required final ValueChanged<SettingsCategory> onChosen,
@@ -495,33 +585,139 @@ class const _CategoryNav({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return GlidingScroll(
-      builder: (context, scroll) => ListView(
-        controller: scroll,
-        padding: const EdgeInsets.all(Panel.inset),
-        children: [
-          if (categories.isNotEmpty)
-            _Card(
-              child: Padding(
-                padding: const EdgeInsets.all(4),
+    final shades = Shades.of(context);
+    if (!Pane.settingsCategories.watchShown(context, ref)) {
+      // Folded, the strip at the pane's inner edge holds the toggle and the
+      // categories' icons, which work.
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: shades.panel,
+          border: Border(right: BorderSide(color: shades.line)),
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.topEnd,
+          child: SizedBox(
+            width: PaneToggle.hiddenWidth,
+            child: GlidingScroll(
+              builder: (context, scroll) => SingleChildScrollView(
+                controller: scroll,
                 child: Column(
-                  spacing: 2,
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4),
+                      child: PaneToggle.settingsCategories(),
+                    ),
                     for (final c in categories)
-                      NavItem(
-                        icon: c.icon,
-                        label: c.label(l),
-                        selected: c == shown,
-                        onTap: () {
-                          ref.read(floatingPaneProvider.notifier).close();
-                          onChosen(c);
-                        },
+                      IconButton(
+                        tooltip: c.label(l),
+                        iconSize: 18,
+                        isSelected: c == shown,
+                        onPressed: () => onChosen(c),
+                        icon: Icon(c.icon),
                       ),
                   ],
                 ),
               ),
             ),
-        ],
+          ),
+        ),
+      );
+    }
+    final keymap = ref.watch(keymapProvider);
+    final changed = <SettingsCategory, List<SettingEntry>>{};
+    for (final entry in settingEntries(l, keymap)) {
+      if (entry.changed?.call(ref) ?? false) {
+        (changed[entry.category] ??= []).add(entry);
+      }
+    }
+    final small = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: shades.muted, height: 1.5);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: shades.panel,
+        border: Border(right: BorderSide(color: shades.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            search,
+            const SizedBox(height: 10),
+            Expanded(
+              child: GlidingScroll(
+                builder: (context, scroll) => ListView(
+                  controller: scroll,
+                  children: [
+                    for (final c in categories)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: NavItem(
+                          icon: c.icon,
+                          label: c.label(l),
+                          selected: c == shown,
+                          trailing: switch (changed[c]?.length) {
+                            final n? => Text(
+                              '$n',
+                              style: TextStyle(
+                                fontFamily: AppFonts.of(context).code,
+                                fontSize: UiFont.of(context).text(11),
+                                color: shades.warning,
+                              ),
+                            ),
+                            null => null,
+                          },
+                          onTap: () {
+                            ref.read(floatingPaneProvider.notifier).close();
+                            onChosen(c);
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Divider(height: 1, color: shades.line),
+            const SizedBox(height: 10),
+            Text(l.settingsChangedNote, style: small),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(
+                style: const ButtonStyle(visualDensity: .compact),
+                onPressed: changed.isEmpty
+                    ? null
+                    : () => _resetAll(context, ref, [
+                        for (final list in changed.values) ...list,
+                      ]),
+                child: Text(l.settingsResetAll),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Future<void> _resetAll(
+    BuildContext context,
+    WidgetRef ref,
+    List<SettingEntry> entries,
+  ) {
+    final l = context.l10n;
+    return showDialog<void>(
+      context: context,
+      builder: (dialog) => ConfirmDialog(
+        title: l.settingsResetAllTitle(entries.length),
+        warning: l.settingsResetAllWarning,
+        content: Text(entries.map((e) => e.title).join('\n')),
+        confirmLabel: l.settingsResetAll,
+        onConfirm: () {
+          for (final entry in entries) {
+            entry.reset?.call(ref);
+          }
+          Navigator.of(dialog).pop();
+        },
       ),
     );
   }

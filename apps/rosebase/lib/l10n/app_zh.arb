@@ -686,5 +686,19 @@
   "pendingDeletedRows": "已删除 {count} 行",
   "showSqlButton": "显示 SQL",
   "revertButton": "撤销",
-  "pendingTabTooltip": "有尚未提交的更改"
+  "pendingTabTooltip": "有尚未提交的更改",
+  "settingsAppearanceDescription": "主题、颜色、字体与界面大小。更改立即生效。",
+  "settingsTabsDescription": "标签页的位置。",
+  "settingsDataViewsDescription": "数据网格如何显示行。",
+  "settingsEditorDescription": "SQL 编辑器的字体。",
+  "settingsKeymapDescription": "每个命令的按键。一个命令可有多个按键；在搜索中按下按键即可找到其命令。",
+  "settingsBackupDescription": "把设置单独存成文件，用于保存或带到另一台电脑。",
+  "settingsPrivacyDescription": "应用在电脑上保存什么、发送什么。",
+  "settingsAboutDescription": "版本、更新以及报告问题的地方。",
+  "settingChanged": "已更改",
+  "settingResetTooltip": "恢复默认值",
+  "settingsChangedNote": "已更改的设置会有标记；点击标记即可恢复默认值。",
+  "settingsResetAll": "全部重置",
+  "settingsResetAllTitle": "将 {count} 项设置恢复为默认值？",
+  "settingsResetAllWarning": "你选择的值将丢失。"
 }
