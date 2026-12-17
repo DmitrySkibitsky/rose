@@ -1468,7 +1468,7 @@
   },
   "updateButton": "Update to {version}",
   "@updateButton": {
-    "description": "Button in the workspace's header while a newer release is out; it opens the release's notes.",
+    "description": "Button while a newer release is out, in the settings and as the tooltip of the title bar's icon; it opens the release's notes.",
     "placeholders": {
       "version": {
         "type": "String"

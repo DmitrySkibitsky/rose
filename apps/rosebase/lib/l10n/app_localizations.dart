@@ -2835,7 +2835,7 @@ abstract class AppLocalizations {
   /// **'version, build, release, about'**
   String get settingVersionKeywords;
 
-  /// Button in the workspace's header while a newer release is out; it opens the release's notes.
+  /// Button while a newer release is out, in the settings and as the tooltip of the title bar's icon; it opens the release's notes.
   ///
   /// In en, this message translates to:
   /// **'Update to {version}'**
