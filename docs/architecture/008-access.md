@@ -36,8 +36,7 @@ forms would still be ours to parse.
   version is the byte at 0x14 of page 0, after the header's fixed RC4 mask is removed.
 - **Encryption.** A Jet 3 / Jet 4 file with a database key has every page RC4-encrypted with
   the key and the page number; the reader decrypts it. An ACCDB encrypted with a password
-  (Office CryptoAPI or AES) is refused with a message that says so: that needs the password and
-  is a later step.
+  (Office CryptoAPI or AES) asks for it ([Passwords](#passwords)).
 - **Catalog.** `MSysObjects`, whose definition is always on page 2, lists the tables (type 1,
   `Id` = their definition page), linked tables (4, 6), queries (5), forms, reports and macros.
   System and hidden objects (`Flags` 0x80000000, 0x2, 0x8) are not shown.
@@ -389,7 +388,7 @@ No Access is at hand to check what is written, so:
   Access opens; the app never deletes it.
 - A file with a lock file beside it (`.laccdb`, `.ldb`) is open in Access, which would not see
   our changes in its cache: it stays read-only while the lock file is there.
-- Access 97 files (Jet 3) and files encrypted with a password stay read-only.
+- Access 97 files (Jet 3) stay read-only.
 - The tests write into copies of the test files and read them back: every row, the row count,
   and every index holding each row once with the key Access would give it, in order. During
   development files written so (3,000 inserts, updates that move rows, deletes, memo chains,
