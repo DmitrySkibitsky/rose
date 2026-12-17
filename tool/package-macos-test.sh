@@ -58,9 +58,11 @@ stop() {
 
 start
 screencapture -x "$screenshots/first-start.png" || true
-# Wider than every app's smallest window (AppSpec.minimumWindowSize, rosebase's 920).
-tell 'set size of window 1 to {960, 600}'
+first=$(place | cut -d, -f3)
+# Wider than every app's smallest window (AppSpec.minimumWindowSize, rosebase's 920), and moved
+# first: macOS cuts the size at the edge of the runner's screen, 1024 wide.
 tell 'set position of window 1 to {60, 70}'
+tell 'set size of window 1 to {960, 600}'
 sleep 1
 moved=$(place)
 check 'the window moves' '60,70,960,600' "$moved"
@@ -72,8 +74,9 @@ screencapture -x "$screenshots/second-start.png" || true
 tell 'set size of window 1 to {100, 100}'
 smallest=$(place | cut -d, -f3)
 check 'the window has a smallest size' yes "$([[ $smallest -ge 360 ]] && echo yes || echo "$smallest")"
-tell 'set size of window 1 to {960, 600}'
+check 'the first window is no smaller' yes "$([[ $first -ge $smallest ]] && echo yes || echo "$first")"
 tell 'set position of window 1 to {60, 70}'
+tell 'set size of window 1 to {960, 600}'
 sleep 1
 tell 'perform action "AXZoomWindow" of (first button of window 1 whose subrole is "AXFullScreenButton")' ||
   echo 'note: the window cannot be zoomed from a script here'
