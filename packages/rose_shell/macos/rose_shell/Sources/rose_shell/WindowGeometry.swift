@@ -11,6 +11,7 @@ final class WindowGeometry: WindowApi {
   private let registrar: FlutterPluginRegistrar
   private let events: WindowEvents
   private var observers: [NSObjectProtocol] = []
+  private var buttonObservers: [NSObjectProtocol] = []
   private var waiting: Timer?
   /// The app's title bar's height, in points; nil until the app says.
   private var titleBarHeight: CGFloat?
@@ -22,7 +23,7 @@ final class WindowGeometry: WindowApi {
 
   deinit {
     waiting?.invalidate()
-    observers.forEach(NotificationCenter.default.removeObserver)
+    (observers + buttonObservers).forEach(NotificationCenter.default.removeObserver)
   }
 
   private var window: NSWindow? { registrar.view?.window }
@@ -46,7 +47,25 @@ final class WindowGeometry: WindowApi {
   }
 
   func setMinimumSize(width: Int64, height: Int64) throws {
-    window?.contentMinSize = NSSize(width: Int(width), height: Int(height))
+    guard let window else { return }
+    let minimum = NSSize(width: Int(width), height: Int(height))
+    window.contentMinSize = minimum
+    // AppKit holds the user's next resize to it, but leaves a window that is
+    // already smaller as it is.
+    guard !window.styleMask.contains(.fullScreen) else { return }
+    let least = window.frameRect(forContentRect: NSRect(origin: .zero, size: minimum)).size
+    let old = window.frame
+    guard old.width < least.width || old.height < least.height else { return }
+    var frame = old
+    frame.size.width = max(old.width, least.width)
+    frame.size.height = max(old.height, least.height)
+    // It grows to the right and down, then is moved back onto its screen.
+    frame.origin.y = old.maxY - frame.height
+    if let screen = window.screen?.visibleFrame {
+      frame.origin.x = max(min(frame.origin.x, screen.maxX - frame.width), screen.minX)
+      frame.origin.y = min(max(frame.origin.y, screen.minY), screen.maxY - frame.height)
+    }
+    window.setFrame(frame, display: true)
   }
 
   /// Hides the window's title and lays the app's view under the title bar,
@@ -112,9 +131,10 @@ final class WindowGeometry: WindowApi {
   /// Places the window's buttons again whenever AppKit lays out the title
   /// bar anew: after a resize and out of full screen.
   private func observeButtons(_ window: NSWindow) {
+    guard buttonObservers.isEmpty else { return }
     let center = NotificationCenter.default
     for name in [NSWindow.didResizeNotification, NSWindow.didExitFullScreenNotification] {
-      observers.append(
+      buttonObservers.append(
         center.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
           self?.placeButtons()
         })
