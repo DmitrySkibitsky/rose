@@ -198,6 +198,7 @@ jobs:
       - name: Tests
         if: always()
         timeout-minutes: 15
+        shell: pwsh
         run: tool/test-windows.ps1
       - name: The installer and screenshots, for a look
         if: always()
