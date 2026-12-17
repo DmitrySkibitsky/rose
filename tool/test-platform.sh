@@ -5,9 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# A package's tests take up to three minutes; a test that blocks its thread is past the test
+# The longest, rosebase on macOS, takes up to seven minutes, and the step has fifteen. A test that blocks its thread is past the test
 # runner's own timeouts, and a job out of time leaves no log.
-limit=${TEST_LIMIT_SECONDS:-480}
+limit=${TEST_LIMIT_SECONDS:-660}
 work=$(mktemp -d)
 # Flutter on Windows does not know Git Bash's paths.
 [[ $(uname) != MINGW* ]] || work=$(cygpath -m "$work")
