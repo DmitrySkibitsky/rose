@@ -1,0 +1,260 @@
+{
+  "version": "0.7.0-alpha.1",
+  "profiles": [
+    {
+      "id": "mariadb:legacy",
+      "name": "Legacy",
+      "driver": "mariadb",
+      "path": null,
+      "host": "maria.example.test",
+      "port": 3307,
+      "database": "legacy",
+      "user": "root",
+      "sslMode": "disable",
+      "searchPath": null,
+      "shownSchemas": null,
+      "readOnly": false,
+      "color": null,
+      "ssh": null
+    },
+    {
+      "id": "sqlite:shop",
+      "name": "Shop",
+      "driver": "sqlite",
+      "path": "/data/shop.sqlite",
+      "host": null,
+      "port": null,
+      "database": null,
+      "user": null,
+      "sslMode": "disable",
+      "searchPath": null,
+      "shownSchemas": null,
+      "readOnly": false,
+      "color": null,
+      "ssh": null
+    },
+    {
+      "id": "pg:orders",
+      "name": "Orders",
+      "driver": "postgres",
+      "path": null,
+      "host": "db.example.test",
+      "port": 5433,
+      "database": "orders",
+      "user": "app",
+      "sslMode": "require",
+      "searchPath": "sales",
+      "shownSchemas": [
+        "public",
+        "sales"
+      ],
+      "readOnly": true,
+      "color": "orange",
+      "ssh": {
+        "host": "bastion.example.test",
+        "port": 2222,
+        "user": "deploy",
+        "auth": "key",
+        "keyPath": "~/.ssh/id_ed25519"
+      }
+    },
+    {
+      "id": "access:club",
+      "name": "Club",
+      "driver": "access",
+      "path": "/data/club.accdb",
+      "host": null,
+      "port": null,
+      "database": null,
+      "user": null,
+      "sslMode": "disable",
+      "searchPath": null,
+      "shownSchemas": null,
+      "readOnly": false,
+      "color": null,
+      "ssh": null
+    }
+  ],
+  "history": [
+    {
+      "profileId": "pg:orders",
+      "sql": "SELECT * FROM sales.orders",
+      "executedAt": "2026-01-02T03:04:05.000Z",
+      "tabId": "console-1",
+      "schema": "sales",
+      "durationMs": 42,
+      "rows": 7,
+      "error": null
+    },
+    {
+      "profileId": "pg:orders",
+      "sql": "DELETE FROM missing",
+      "executedAt": "2026-01-02T03:05:00.000Z",
+      "tabId": "console-1",
+      "schema": "sales",
+      "durationMs": 3,
+      "rows": null,
+      "error": "relation \"missing\" does not exist"
+    },
+    {
+      "profileId": "sqlite:shop",
+      "sql": "SELECT count(*) FROM customers",
+      "executedAt": "2026-01-03T00:00:00.000Z",
+      "tabId": null,
+      "schema": null,
+      "durationMs": 1,
+      "rows": 1,
+      "error": null
+    }
+  ],
+  "sessionTabs": [
+    {
+      "id": "console-1",
+      "kind": "console",
+      "profileId": "pg:orders",
+      "number": 1,
+      "table": null,
+      "schema": null,
+      "target": null,
+      "pinned": false
+    },
+    {
+      "id": "table-1",
+      "kind": "table",
+      "profileId": "sqlite:shop",
+      "number": null,
+      "table": "customers",
+      "schema": null,
+      "target": null,
+      "pinned": true
+    },
+    {
+      "id": "structure-1",
+      "kind": "structure",
+      "profileId": "pg:orders",
+      "number": null,
+      "table": "orders",
+      "schema": "sales",
+      "target": "column:total",
+      "pinned": false
+    },
+    {
+      "id": "form-1",
+      "kind": "form",
+      "profileId": "access:club",
+      "number": null,
+      "table": "Members",
+      "schema": null,
+      "target": null,
+      "pinned": false
+    },
+    {
+      "id": "report-1",
+      "kind": "report",
+      "profileId": "access:club",
+      "number": null,
+      "table": "Results",
+      "schema": null,
+      "target": null,
+      "pinned": false
+    },
+    {
+      "id": "module-1",
+      "kind": "module",
+      "profileId": "access:club",
+      "number": null,
+      "table": "Utilities",
+      "schema": null,
+      "target": "OpenMember",
+      "pinned": false
+    },
+    {
+      "id": "settings",
+      "kind": "settings",
+      "profileId": null,
+      "number": null,
+      "table": null,
+      "schema": null,
+      "target": null,
+      "pinned": false
+    }
+  ],
+  "consoleDrafts": {
+    "console-1": {
+      "sql": "SELECT 1;\nSELECT 2;",
+      "selectionStart": 10,
+      "selectionEnd": 19
+    }
+  },
+  "consoleSchemas": {
+    "console-1": "sales"
+  },
+  "tableFilters": {
+    "table-1": {
+      "where": "city = 'Kyiv'",
+      "orderBy": "id DESC"
+    }
+  },
+  "hostKeys": [
+    {
+      "host": "bastion.example.test",
+      "port": 2222,
+      "type": "ssh-ed25519",
+      "fingerprint": "SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"
+    }
+  ],
+  "settings": {
+    "language": "german",
+    "themeMode": "dark",
+    "lightColorTheme": "githubLight",
+    "darkColorTheme": "classicDark",
+    "highContrast": false,
+    "interfaceFont": "Inter",
+    "uiFontSize": 15,
+    "uiScale": 1.25,
+    "tabPlacement": "top",
+    "checkForUpdates": false,
+    "keymap": {
+      "newConsole": [
+        "control+alt+n"
+      ]
+    },
+    "gridFont": "Iosevka",
+    "editorFont": "JetBrains Mono",
+    "fontSize": 14,
+    "rowHeight": 32,
+    "pageSize": 500,
+    "confirmSubmit": true,
+    "groupTables": false,
+    "groupTabs": false
+  },
+  "pinnedTables": {
+    "pg:orders": [
+      "sales.orders"
+    ],
+    "sqlite:shop": [
+      "customers"
+    ]
+  },
+  "tree": {
+    "expanded": [
+      "pg:orders",
+      "pg:orders/sales"
+    ],
+    "selected": "pg:orders/sales/orders",
+    "topKey": "pg:orders",
+    "topOffset": 4.0,
+    "pixels": 120.0
+  },
+  "activeTab": "console-1",
+  "paneSizes": {
+    "explorer": 310
+  },
+  "stored": {
+    "window_x": "40",
+    "window_y": "30",
+    "window_width": "1280",
+    "window_height": "800",
+    "window_maximized": "false"
+  }
+}

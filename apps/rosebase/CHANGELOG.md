@@ -11,6 +11,62 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.7.0-alpha.1] - 2026-12-17
+
+### Added
+
+- Microsoft Access files, `.accdb` and `.mdb` from Access 97 to 2019, on Linux, Windows and
+  macOS, without Access or a driver: open one like a SQLite file. Its tables and saved queries
+  are in the database tree, and the console runs Access SQL, with crosstab queries
+  and about ninety of Access' functions, such as `IIf`, `Format` and `DLookup`. A file encrypted
+  with a password asks for it and keeps it in the keyring only if you tick "Remember".
+- Changing Access files. Rows are edited in the grid and by SQL, attachments and multi-valued
+  columns included; relationships are enforced and cascade as in Access, and tables, columns and
+  indexes can be created. **This is new and was checked without Access itself:** before its first
+  change to a file Rosebase puts a copy beside it, `<name> (backup <date> <time>)`. Keep it until
+  you have opened the changed file in Access. Files of Access 97, and a file that is open in
+  Access, are read-only.
+- Access forms and reports. A form opens as it was drawn, with its records, subforms, lists and
+  pictures; records are edited, added and deleted in it, and its macros run. Reports are shown page
+  by page. VBA code is shown but never run. The forms of Access 97 and 2000 are not read yet.
+- Menus in the title bar: File, Edit, View, Query and Window, with every command and its shortcut.
+- A status bar: the data source of the tab and its connection, what the last query returned and
+  how long it took.
+- The panel beside a table's rows shows the table's structure and its relations: the tables it
+  refers to and those that refer to it.
+- Pin a table to the top of its data source: "Pin to the top" in its menu.
+- A folder of 30 tables or more groups those whose names start alike, such as `members_…`, and
+  the tab column on the right groups the tabs by data source. Both can be turned off in the
+  settings.
+- "Confirm before submitting" in the settings shows the statements that write a table's changes
+  before they run. It is off by default.
+- Select or deselect all the schemas found by the search in a data source's schema list.
+
+### Changed
+
+- A new look for the whole app: the database tree, the tabs, the grid, the settings and the
+  global search, with the fonts Inter and JetBrains Mono built in. Fonts you chose yourself stay.
+- Rosebase draws the window's title bar itself, with the settings and the search in it. On macOS
+  the window keeps the system's buttons.
+- The global search also opens with Ctrl+K (⌘K on macOS) and from the field in the title bar.
+- The settings mark what you changed and reset it one by one, and a setting that does not apply
+  says why.
+- Toolbar actions that do not fit go into a "More" menu instead of scrolling out of sight.
+- NULL is written as `NULL` in italics instead of `<null>`.
+- The window is never narrower than the database tree, a table's toolbar and the tabs need: 920
+  pixels at the normal scale.
+- The accents of the Gruvbox, Solarized Light and Rosé Pine Dawn schemes fit their colours better.
+
+### Removed
+
+- Hiding the database tree and the tab column, with their buttons and the shortcuts Alt+1 and
+  Alt+2. Ctrl+Alt+1 and Ctrl+Alt+2 still take the keyboard there.
+
+### Fixed
+
+- A connection of the database tree could stay open after its data source was closed while it was
+  still connecting.
+
 ## [0.6.0-alpha.1] - 2026-12-14
 
 ### Added
