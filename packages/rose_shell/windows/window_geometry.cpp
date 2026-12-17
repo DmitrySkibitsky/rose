@@ -86,6 +86,16 @@ std::optional<FlutterError> WindowGeometry::SetMinimumSize(int64_t width,
                                                            int64_t height) {
   min_width_ = static_cast<int>(width);
   min_height_ = static_cast<int>(height);
+  // Windows asks for the smallest size (WM_GETMINMAXINFO) only when the
+  // window is sized: one restored smaller is given its own size again.
+  HWND window = Window();
+  RECT rect = {};
+  if (window != nullptr && !IsZoomed(window) && !IsIconic(window) &&
+      GetWindowRect(window, &rect)) {
+    SetWindowPos(window, nullptr, 0, 0, rect.right - rect.left,
+                 rect.bottom - rect.top,
+                 SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+  }
   return std::nullopt;
 }
 
