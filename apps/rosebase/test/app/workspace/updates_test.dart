@@ -88,7 +88,7 @@ void main() {
 
   Finder updateButton() => find.descendant(
     of: find.byType(TitleBar),
-    matching: find.widgetWithText(FilledButton, 'Update to 0.6.0-alpha.2'),
+    matching: find.byTooltip('Update to 0.6.0-alpha.2'),
   );
 
   testWidgets('a newer release shows in the title bar and opens its notes and '
@@ -242,11 +242,24 @@ void main() {
     );
   });
 
+  testWidgets('the title bar has an icon for a newer release, named by its '
+      'tooltip', (tester) async {
+    await pumpReleased(tester);
+    expect(updateButton(), findsOneWidget);
+    expect(tester.getSize(updateButton()), const Size.square(28));
+    expect(find.textContaining('Update to'), findsNothing);
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer(location: tester.getCenter(updateButton()));
+    addTearDown(mouse.removePointer);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('Update to 0.6.0-alpha.2'), findsOneWidget);
+  });
+
   testWidgets('an app that is up to date shows nothing in the title bar', (
     tester,
   ) async {
     await pumpReleased(tester, releases: [_releases.last]);
-    expect(find.textContaining('Update to'), findsNothing);
+    expect(find.byTooltip(RegExp('Update to')), findsNothing);
   });
 
   testDesktop('the settings turn the checks off, and check at once', (
@@ -282,6 +295,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(shellSettingsProvider).checkForUpdates, isFalse);
     expect(find.textContaining('Update to'), findsNothing);
+    expect(updateButton(), findsNothing);
     expect(find.text('Check now'), findsNothing);
   });
 }

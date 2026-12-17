@@ -200,8 +200,8 @@ How a newer release is installed depends on how the running app was (`InstallKin
 | macOS | the platform: it has one package | by the app: the bundle from the disk image replaces the running one |
 | debug or profile build | `kReleaseMode` | none: it does not check |
 
-The app shows "Update to 0.6.0" in its workspace's header while a release is offered; it opens
-the notes of every release since the running one, says how this installation is updated, and
+The title bar shows an icon while a release is offered, with "Update to 0.6.0" in its tooltip; it
+opens the notes of every release since the running one, says how this installation is updated, and
 downloads its file in the browser.
 
 An installation whose `InstallKind.installsItself` is set installs a release itself, when the

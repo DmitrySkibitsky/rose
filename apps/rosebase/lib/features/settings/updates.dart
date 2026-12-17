@@ -7,6 +7,26 @@ import 'package:rose_ui/rose_ui.dart';
 
 import '../../l10n/l10n.dart';
 
+/// In the title bar while a newer release is offered; opens its notes. An
+/// icon, as the bar has no room for its name, which the tooltip gives:
+/// "Update to 0.6.0".
+class const UpdateIconButton({super.key}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final latest = ref.watch(updatesProvider.select((s) => s.latest));
+    if (latest == null) return const SizedBox.shrink();
+    return IconButton.filledTonal(
+      tooltip: context.l10n.updateButton('${latest.version}'),
+      iconSize: 18,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+      style: const ButtonStyle(tapTargetSize: .shrinkWrap),
+      onPressed: () => showUpdateDialog(context),
+      icon: const Icon(Icons.system_update_alt),
+    );
+  }
+}
+
 /// "Update to 0.6.0", while a newer release is offered; opens its notes.
 class const UpdateButton({super.key}) extends ConsumerWidget {
   @override

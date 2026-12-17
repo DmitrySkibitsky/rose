@@ -172,7 +172,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
     ),
     trailing: [
       if (ref.watch(updatesProvider.select((s) => s.latest != null)))
-        const UpdateButton(),
+        const UpdateIconButton(),
     ],
   );
 
