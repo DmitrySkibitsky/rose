@@ -11,6 +11,7 @@ import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/drivers/ssh/ssh_settings.dart';
 import 'package:rosebase/state/keymap.dart';
 import 'package:rosebase/state/pane_sizes.dart';
+import 'package:rosebase/state/pinned_tables.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/session.dart';
 import 'package:rosebase/state/settings.dart';
@@ -52,6 +53,7 @@ Map<String, Object?> _write(AppDatabase db, ProviderContainer container) {
   const shopId = ProfileId('sqlite:shop');
   const ordersId = ProfileId('pg:orders');
   const legacyId = ProfileId('mariadb:legacy');
+  const clubId = ProfileId('access:club');
   final profiles = [
     const ConnectionProfile(
       id: shopId,
@@ -88,6 +90,12 @@ Map<String, Object?> _write(AppDatabase db, ProviderContainer container) {
       port: 3307,
       database: 'legacy',
       user: 'root',
+    ),
+    const ConnectionProfile(
+      id: clubId,
+      name: 'Club',
+      driver: .access,
+      path: '/data/club.accdb',
     ),
   ];
   profiles.forEach(db.saveProfile);
@@ -140,6 +148,20 @@ Map<String, Object?> _write(AppDatabase db, ProviderContainer container) {
       schema: 'sales',
       target: 'column:total',
     ),
+    SessionTab(id: 'form-1', kind: .form, profileId: clubId, table: 'Members'),
+    SessionTab(
+      id: 'report-1',
+      kind: .report,
+      profileId: clubId,
+      table: 'Results',
+    ),
+    SessionTab(
+      id: 'module-1',
+      kind: .module,
+      profileId: clubId,
+      table: 'Utilities',
+      target: 'OpenMember',
+    ),
     SessionTab(id: 'settings', kind: .settings),
   ];
   db.saveSessionTabs(tabs);
@@ -191,8 +213,14 @@ Map<String, Object?> _write(AppDatabase db, ProviderContainer container) {
           fontSize: 14,
           rowHeight: 32,
           pageSize: () => 500,
+          confirmSubmit: true,
+          groupTables: false,
+          groupTabs: false,
         ),
       );
+  container.read(pinnedTablesProvider.notifier)
+    ..toggle(ordersId, 'sales', 'orders')
+    ..toggle(shopId, null, 'customers');
 
   const tree = TreeSession(
     expanded: {'pg:orders', 'pg:orders/sales'},
@@ -257,6 +285,13 @@ Map<String, Object?> _write(AppDatabase db, ProviderContainer container) {
       'fontSize': 14,
       'rowHeight': 32,
       'pageSize': 500,
+      'confirmSubmit': true,
+      'groupTables': false,
+      'groupTabs': false,
+    },
+    'pinnedTables': {
+      ordersId.value: ['sales.orders'],
+      shopId.value: ['customers'],
     },
     'tree': {
       'expanded': [...tree.expanded],

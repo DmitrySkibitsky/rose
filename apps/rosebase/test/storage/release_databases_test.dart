@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:rose_shell/rose_shell.dart';
 import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/state/pane_sizes.dart';
+import 'package:rosebase/state/pinned_tables.dart';
 import 'package:rosebase/state/profiles.dart';
 import 'package:rosebase/state/session.dart';
 import 'package:rosebase/state/settings.dart';
@@ -134,6 +135,12 @@ void _checkData(
   if (manifest['settings'] case final Map<String, Object?> settings) {
     _expectSome(_settings(container), settings, 'settings');
   }
+  if (manifest['pinnedTables'] case final Map<String, Object?> pinned) {
+    final read = container.read(pinnedTablesProvider);
+    for (final MapEntry(key: id, value: tables) in pinned.entries) {
+      expect(read[ProfileId(id)], tables, reason: 'pinned tables of $id');
+    }
+  }
   if (manifest['tree'] case final Map<String, Object?> tree) {
     final read = TreeSession.load(db);
     _expectSome(
@@ -217,6 +224,9 @@ Map<String, Object?> _settings(ProviderContainer container) {
     'fontSize': db.fontSize,
     'rowHeight': db.rowHeight,
     'pageSize': db.pageSize,
+    'confirmSubmit': db.confirmSubmit,
+    'groupTables': db.groupTables,
+    'groupTabs': db.groupTabs,
   };
 }
 
