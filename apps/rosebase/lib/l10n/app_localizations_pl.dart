@@ -207,6 +207,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'zawijanie, zawijanie wierszy, długie wiersze';
 
   @override
+  String get settingInlineHintsTitle => 'Pokazuj nazwy w instrukcjach';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Pokazuje w edytorze SQL przed wartością kolumnę, do której trafia, a przed literałem parametr, dla którego jest przekazywany.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'podpowiedzi, wskazówki, nazwy parametrów, nazwy kolumn, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Brak ustawień pasujących do „$query”';
   }

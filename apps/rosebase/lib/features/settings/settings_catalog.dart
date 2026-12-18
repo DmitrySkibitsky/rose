@@ -578,6 +578,21 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ),
     ),
   ),
+  SettingEntry(
+    category: .editor,
+    title: l.settingInlineHintsTitle,
+    description: l.settingInlineHintsDescription,
+    options: const [],
+    keywords: _words(l.settingInlineHintsKeywords),
+    changed: _dbChanged((s) => s.inlineHints),
+    reset: _dbReset((s, d) => s.copyWith(inlineHints: d.inlineHints)),
+    control: _db(
+      (settings, update) => Switch(
+        value: settings.inlineHints,
+        onChanged: (v) => update(settings.copyWith(inlineHints: v)),
+      ),
+    ),
+  ),
   for (final command in keymap.commands)
     SettingEntry(
       category: .keymap,

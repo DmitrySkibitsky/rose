@@ -462,6 +462,35 @@ in, of how many, and of what kind (its first word, two for CREATE, ALTER and DRO
 the whole script, so it is worked out once keys rest for 250 ms, in an isolate past 200,000
 characters.
 
+The editor shows names before pieces of its statements, each in a box
+(`lib/features/editor/sql_hints.dart`, `inline_hints.dart`; `DbSettings.inlineHints`, on by
+default): the column each value of an INSERT goes into (from its column list, or the table's
+columns when it has none), and so for the items of an INSERT's SELECT, the rows of
+`(VALUES …) AS t(a, b)` and the body of `WITH t(a, b) AS (…)`; the names of a row compared with
+values (`(a, b) IN ((1, 2), …)`); and the parameter a literal is passed for, by the routines the
+schema reader lists (`SqlDialect.routineParametersQuery`) or the dialect's built-in functions
+(`lib/drivers/sql_functions.dart`). A function's argument gets a name only when it is a literal:
+a column or an expression says what it is, and a name before every argument is noise. A piece
+that ends in its own name (`SELECT a` into column a) gets none. The columns and routines come
+from the console's completion source, loaded on first use; the editor lays its lines out again
+once they arrive.
+
+Text put into a line would move every position the editor and the console count, so the span
+builder gives the character before a piece letter spacing as wide as the name, and a painter
+over the editor draws the name there; a piece at the very start of its line has no character to
+widen and no name. The hints are worked out for the lines around the one laid out (up to 20,000
+characters each way), each statement parsed once while its text stays (a key re-parses one).
+
+A dump's INSERT can run for megabytes below its column list. Once the text rests for 400 ms,
+`HintIndexer` (`hint_index.dart`) indexes every INSERT longer than 16,000 characters: its
+lines, its column list and a row start about every 8,000 characters. A line inside one is read
+from the last indexed row above it. The index is built on the interface isolate between frames,
+4 ms at a time, reading a piece of lines at a time and the last tokens of a piece again with the
+next (`scanSql` keeps no string of its tokens). An isolate was tried: the text has to be copied
+to it, and copying a script of tens of megabytes, as heap or as transferable memory, brought a
+collection of the heap that holds the script, a pause of 30 to 60 ms. An index of as many lines
+as the text stays in use while a line is edited, where its rows still begin as indexed.
+
 The gutter is the line numbers (right-aligned in room for three digits), a gap as wide as the
 two digits left free before short line numbers, and a column for statement outcomes. Times are
 painted over the editor after the text of a statement's last line: `re_editor` reports its

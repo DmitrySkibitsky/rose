@@ -1539,7 +1539,12 @@ void main() {
         await tester.pump();
         await tester.tap(find.byIcon(Icons.fast_forward));
         await tester.pumpAndSettle();
-        expect(fake.executed, ['USE `staging`', 'SELECT 1']);
+        // The fake is the schema reader's connection too, which reads the
+        // routines' parameters for the editor's hints.
+        expect(fake.executed.where((s) => !s.contains('information_schema')), [
+          'USE `staging`',
+          'SELECT 1',
+        ]);
         expect(db.consoleSchema(tab.id), 'staging');
 
         await tester.tap(

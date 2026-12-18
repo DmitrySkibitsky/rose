@@ -27,8 +27,30 @@ List<StatementLines> statementLinesNear(
   int to,
   DriverKind driver,
 ) {
+  final near = textNear(lines, from, to);
+  if (near == null) return const [];
+  final found = <StatementLines>[];
+  for (final (i, s) in splitStatements(driver, near.text).indexed) {
+    // The window may begin inside a statement: its first one is whole only
+    // at the top of the text.
+    if (i == 0 && near.first > 0) continue;
+    final range = (
+      first: near.lineOf(s.start),
+      last: near.lineOf(math.max(s.start, s.end - 1)),
+    );
+    if (range.last < from || range.first > to) continue;
+    found.add(range);
+  }
+  return found;
+}
+
+/// The text of lines [from] to [to] of [lines] and of those within [_reach]
+/// characters of them: what is read around the lines in view, as on every
+/// scroll step and key, since the whole text can be large. Null when
+/// [lines] is empty.
+NearText? textNear(CodeLines lines, int from, int to) {
   final count = lines.length;
-  if (count == 0) return const [];
+  if (count == 0) return null;
   from = from.clamp(0, count - 1);
   to = to.clamp(from, count - 1);
   final near = _linesAround(lines, count, from, to);
@@ -39,6 +61,17 @@ List<StatementLines> statementLinesNear(
     starts.add(text.length);
     text.write(line.text);
   }
+  return NearText(near.first, text.toString(), starts);
+}
+
+/// Lines of an editor read together ([textNear]): [first] is the index of
+/// the first, [starts] where each begins in [text].
+final class const NearText(
+  final int first,
+  final String text,
+  final List<int> starts,
+) {
+  /// The editor's line, from 0, of [offset] in [text].
   int lineOf(int offset) {
     var low = 0;
     var high = starts.length - 1;
@@ -50,22 +83,8 @@ List<StatementLines> statementLinesNear(
         high = mid - 1;
       }
     }
-    return near.first + low;
+    return first + low;
   }
-
-  final found = <StatementLines>[];
-  for (final (i, s) in splitStatements(driver, text.toString()).indexed) {
-    // The window may begin inside a statement: its first one is whole only
-    // at the top of the text.
-    if (i == 0 && near.first > 0) continue;
-    final range = (
-      first: lineOf(s.start),
-      last: lineOf(math.max(s.start, s.end - 1)),
-    );
-    if (range.last < from || range.first > to) continue;
-    found.add(range);
-  }
-  return found;
 }
 
 /// The lines [from] to [to] and those within [_reach] characters of them,

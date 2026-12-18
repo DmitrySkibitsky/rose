@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
+import 'inline_hints.dart';
 import 'completion_list.dart';
 import 'sql_completion.dart';
 import 'sql_highlight.dart';
@@ -37,6 +38,11 @@ class const SqlEditor({
   /// as Run), and after them (such as Format).
   final List<EditorAction> Function()? leadingActions,
   final List<EditorAction> Function()? trailingActions,
+
+  /// Names the columns of values and the parameters of literals; their
+  /// room is made by the controller's span builder
+  /// ([InlineHints.decorate]).
+  final InlineHints? inlineHints,
 
   /// Where the owner reads and sets the line the editor shows at its top.
   final EditorViewport? viewport,
@@ -379,6 +385,19 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
                 ),
                 child: editor,
               ),
+        if (widget.inlineHints case final hints?)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: InlineHintPainter(
+                  lines: _lines,
+                  hints: hints,
+                  gutter: _gutter,
+                  fill: colors.onSurface.withValues(alpha: 0.07),
+                ),
+              ),
+            ),
+          ),
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(

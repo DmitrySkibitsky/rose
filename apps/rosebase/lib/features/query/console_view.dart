@@ -25,6 +25,7 @@ import '../../state/settings.dart';
 import '../../state/unsaved_files.dart';
 import '../../state/workspace.dart';
 import '../../storage/app_database.dart';
+import '../editor/inline_hints.dart';
 import '../editor/sql_editor.dart';
 import '../editor/sql_format.dart';
 import '../settings/keymap_settings.dart' show commandTitle;
@@ -60,7 +61,32 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     repaint: () => _editor.forceRepaint(),
   );
   late final CodeLineEditingController _editor = CodeLineEditingController(
-    spanBuilder: _highlighter.build,
+    spanBuilder:
+        ({
+          required context,
+          required index,
+          required codeLine,
+          required textSpan,
+          required style,
+        }) => _inlineHints.decorate(
+          context,
+          index,
+          _highlighter.build(
+            context: context,
+            index: index,
+            codeLine: codeLine,
+            textSpan: textSpan,
+            style: style,
+          ),
+          style,
+        ),
+  );
+  late final _inlineHints = InlineHints(
+    widget.tab.profile.driver,
+    lines: () => _editor.codeLines,
+    catalog: _completion,
+    repaint: () => _editor.forceRepaint(),
+    enabled: ref.read(dbSettingsProvider).inlineHints,
   );
   final FocusNode _editorFocus = FocusNode(debugLabel: 'SQL editor');
   final _historySearch = FocusNode(debugLabel: 'history search');
@@ -105,6 +131,9 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     ref,
     widget.tab.profile,
     defaultSchema: _schema,
+    onLoaded: () {
+      if (mounted) _inlineHints.refresh();
+    },
   );
   ProviderSubscription<AsyncValue<List<SchemaObject>>>? _tables;
   late final ProviderSubscription<String?> _schemaChoice;
@@ -413,6 +442,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     // The write reads the editor, which goes now.
     _writer.flush((ConsoleView, widget.tab.id));
     _highlighter.dispose();
+    _inlineHints.dispose();
     _editor.dispose();
     _editorFocus.dispose();
     super.dispose();
@@ -646,6 +676,10 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      dbSettingsProvider.select((s) => s.inlineHints),
+      (_, on) => _inlineHints.enable(on),
+    );
     // Not the whole state: it changes with every chunk of rows. The schema
     // is read through _schema.
     final state = ref.watch(
@@ -673,6 +707,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
               child: SqlEditor(
                 controller: _editor,
                 viewport: _viewport,
+                inlineHints: _inlineHints,
                 leadingActions: () => [
                   _menuAction(Icons.play_arrow, DbCommand.runQuery, _run),
                   _menuAction(Icons.fast_forward, DbCommand.runScript, _runAll),

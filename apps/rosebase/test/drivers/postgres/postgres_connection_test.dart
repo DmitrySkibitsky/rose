@@ -7,6 +7,7 @@ import 'package:rosebase/core/chunked_table.dart';
 import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/postgres/postgres_connection.dart';
+import 'package:rosebase/drivers/routine_parameters.dart';
 import 'package:rosebase/drivers/schema.dart';
 
 import '../../support/providers.dart';
@@ -266,6 +267,34 @@ void main() {
       SchemaObject('twice', .routine, schema: schema, detail: '(n integer)'),
       SchemaObject('twice', .routine, schema: schema, detail: '(s text)'),
     ]);
+  }, skip: skip);
+
+  test('reads the parameters calls pass to routines', () async {
+    final created = await run(c, '''
+      CREATE FUNCTION $schema.clip(value integer, low integer, high integer,
+        OUT clipped integer) LANGUAGE sql AS 'SELECT greatest(low, least(high, value))';
+      CREATE FUNCTION $schema.clip(text) RETURNS text LANGUAGE sql AS 'SELECT \$1';
+      CREATE PROCEDURE $schema.store(key text, INOUT result integer)
+        LANGUAGE sql AS 'SELECT 1';
+    ''');
+    expect(created.error, isNull, reason: '${created.error}');
+    addTearDown(
+      () => run(
+        c,
+        'DROP FUNCTION $schema.clip(integer, integer, integer); '
+        'DROP FUNCTION $schema.clip(text); DROP PROCEDURE $schema.store',
+      ),
+    );
+    final routines = await readRoutineParameters(c, schema: schema);
+    expect(routines, {
+      'clip': [
+        ['value', 'low', 'high'],
+      ],
+      'store': [
+        ['key', 'result'],
+      ],
+    }, reason: 'an unnamed parameter gives no list; OUT is not passed');
+    expect(await readRoutineParameters(c), routines, reason: 'search_path');
   }, skip: skip);
 
   test('describes columns and indexes', () async {

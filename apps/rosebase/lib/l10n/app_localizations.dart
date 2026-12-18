@@ -454,6 +454,24 @@ abstract class AppLocalizations {
   /// **'wrap, soft wrap, word wrap, long lines'**
   String get settingSoftWrapKeywords;
 
+  /// No description provided for @settingInlineHintsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show names in statements'**
+  String get settingInlineHintsTitle;
+
+  /// No description provided for @settingInlineHintsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the column a value goes into before it, and the parameter a literal is passed for, in the SQL editor.'**
+  String get settingInlineHintsDescription;
+
+  /// No description provided for @settingInlineHintsKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'hints, inlay hints, parameter names, column names, insert'**
+  String get settingInlineHintsKeywords;
+
   /// No description provided for @settingsNoMatch.
   ///
   /// In en, this message translates to:

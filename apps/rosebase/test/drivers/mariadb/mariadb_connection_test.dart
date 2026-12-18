@@ -8,6 +8,7 @@ import 'package:rosebase/core/table_data.dart';
 import 'package:rosebase/drivers/connection_profile.dart' show SslMode;
 import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/mariadb/mariadb_connection.dart';
+import 'package:rosebase/drivers/routine_parameters.dart';
 import 'package:rosebase/drivers/schema.dart';
 
 import '../../support/providers.dart';
@@ -332,6 +333,24 @@ void main() {
       'touch',
       'touch',
     ], reason: 'the default database');
+  }, skip: skip);
+
+  test('reads the parameters calls pass to routines', () async {
+    final created = await run(c, '''
+      CREATE FUNCTION clip(value int, low int, high int) RETURNS int
+        RETURN greatest(low, least(high, value));
+      CREATE PROCEDURE clip(IN v int, OUT result int) SELECT v INTO result;
+    ''');
+    expect(created.error, isNull, reason: '${created.error}');
+    addTearDown(() => run(c, 'DROP FUNCTION clip; DROP PROCEDURE clip'));
+    final routines = await readRoutineParameters(c, schema: db);
+    expect(routines, {
+      'clip': [
+        ['value', 'low', 'high'],
+        ['v', 'result'],
+      ],
+    });
+    expect(await readRoutineParameters(c), routines, reason: 'the default');
   }, skip: skip);
 
   test('describes columns and indexes', () async {

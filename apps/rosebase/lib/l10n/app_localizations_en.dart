@@ -206,6 +206,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'wrap, soft wrap, word wrap, long lines';
 
   @override
+  String get settingInlineHintsTitle => 'Show names in statements';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Shows the column a value goes into before it, and the parameter a literal is passed for, in the SQL editor.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'hints, inlay hints, parameter names, column names, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'No settings match \"$query\"';
   }

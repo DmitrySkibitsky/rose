@@ -196,6 +196,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingSoftWrapKeywords => '折り返し, ソフトラップ, 長い行';
 
   @override
+  String get settingInlineHintsTitle => '文中に名前を表示';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'SQL エディターで、値の前にその値が入る列を、リテラルの前にそれが渡されるパラメーターを表示します。';
+
+  @override
+  String get settingInlineHintsKeywords => 'ヒント, インレイヒント, パラメーター名, 列名, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return '「$query」に一致する設定はありません';
   }

@@ -208,6 +208,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'kaydırma, satır kaydırma, uzun satırlar';
 
   @override
+  String get settingInlineHintsTitle => 'İfadelerde adları göster';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'SQL düzenleyicisinde bir değerin önünde gittiği sütunu, bir sabitin önünde de geçirildiği parametreyi gösterir.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'ipuçları, satır içi ipuçları, parametre adları, sütun adları, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return '\"$query\" ile eşleşen ayar yok';
   }

@@ -196,6 +196,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingSoftWrapKeywords => '줄바꿈, 자동 줄바꿈, 긴 줄';
 
   @override
+  String get settingInlineHintsTitle => '문에 이름 표시';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'SQL 편집기에서 값 앞에 그 값이 들어가는 열을, 리터럴 앞에 그 값이 전달되는 매개변수를 표시합니다.';
+
+  @override
+  String get settingInlineHintsKeywords => '힌트, 인레이 힌트, 매개변수 이름, 열 이름, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return '\"$query\"와(과) 일치하는 설정이 없습니다';
   }
