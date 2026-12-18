@@ -270,17 +270,42 @@ class const ChoiceRow({
                 const SizedBox(width: 8),
               ],
               Expanded(
-                child: Text.rich(
-                  highlightMatches(label, marks, colors),
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: style,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final text = Text.rich(
+                      highlightMatches(label, marks, colors),
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: style,
+                    );
+                    final detail = this.detail;
+                    if (detail == null) {
+                      return Row(children: [Flexible(child: text)]);
+                    }
+                    // The label is what the item is: it keeps most of a row
+                    // too narrow for both. The detail, often a path, loses
+                    // its start, so its end stays in sight.
+                    return Row(
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * 0.65,
+                          ),
+                          child: text,
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: 12,
+                            ),
+                            child: _StartCutText(detail, _muted(context)),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
-              if (detail case final detail?) ...[
-                const SizedBox(width: 12),
-                Text(detail, style: _muted(context)),
-              ],
               if (submenu) ...[
                 const SizedBox(width: 12),
                 Icon(
@@ -938,4 +963,53 @@ class const SelectField<T>({
       ),
     );
   }
+}
+
+/// One line of [text], end-aligned, its start cut off with an ellipsis when
+/// it does not fit.
+class const _StartCutText(final String text, final TextStyle? style)
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final direction = Directionality.of(context);
+      final textScaler = MediaQuery.textScalerOf(context);
+      final painter = TextPainter(
+        textDirection: direction,
+        textScaler: textScaler,
+        maxLines: 1,
+      );
+      bool fits(String shown) {
+        painter
+          ..text = TextSpan(text: shown, style: style)
+          ..layout();
+        return painter.width <= constraints.maxWidth;
+      }
+
+      var shown = text;
+      if (!fits(text)) {
+        // The fewest characters cut from the start that let the rest fit.
+        var low = 1;
+        var high = text.length;
+        while (low < high) {
+          final mid = (low + high) ~/ 2;
+          if (fits('…${text.substring(mid)}')) {
+            high = mid;
+          } else {
+            low = mid + 1;
+          }
+        }
+        shown = '…${text.substring(low)}';
+      }
+      painter.dispose();
+      return Text(
+        shown,
+        maxLines: 1,
+        softWrap: false,
+        overflow: .clip,
+        textAlign: .end,
+        style: style,
+      );
+    },
+  );
 }
