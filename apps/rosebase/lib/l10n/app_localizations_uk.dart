@@ -1067,6 +1067,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Ставить кожен вираз виділення або всього тексту консолі в один рядок.';
 
   @override
+  String get commandExplainPlanTitle => 'План виконання';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Показує, як база даних виконала б виділення або вираз біля каретки.';
+
+  @override
+  String get consoleNoDatabaseWarning =>
+      'Імена таблиць без схеми не знайдуться';
+
+  @override
   String get commandOpenSettingsTitle => 'Налаштування';
 
   @override

@@ -55,6 +55,7 @@ enum AppMenu() {
         .toggleSoftWrap => (menu: .view, icon: Icons.wrap_text),
         .formatSql => (menu: .query, icon: Icons.format_align_left),
         .compactSql => (menu: .query, icon: Icons.compress),
+        .explainPlan => (menu: .query, icon: Icons.query_stats),
         .goToExplorer => (menu: .window, icon: Icons.account_tree_outlined),
         .goToTabs => (menu: .window, icon: Icons.tab_outlined),
         .goToToolbar => (menu: .window, icon: Icons.build_outlined),

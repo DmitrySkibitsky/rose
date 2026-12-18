@@ -1068,6 +1068,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Pone cada sentencia de la selección, o de todo el texto de la consola, en una línea.';
 
   @override
+  String get commandExplainPlanTitle => 'Plan de ejecución';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Muestra cómo ejecutaría la base de datos la selección o la sentencia en el cursor.';
+
+  @override
+  String get consoleNoDatabaseWarning =>
+      'Los nombres de tabla sin esquema no se resolverán';
+
+  @override
   String get commandOpenSettingsTitle => 'Ajustes';
 
   @override

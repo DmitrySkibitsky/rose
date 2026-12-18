@@ -1053,6 +1053,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Puts each statement of the selection, or of the console\'s whole text, on one line.';
 
   @override
+  String get commandExplainPlanTitle => 'Explain plan';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Shows how the database would run the selection, or the statement at the caret.';
+
+  @override
+  String get consoleNoDatabaseWarning =>
+      'Unqualified table names won\'t resolve';
+
+  @override
   String get commandOpenSettingsTitle => 'Settings';
 
   @override

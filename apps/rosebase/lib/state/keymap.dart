@@ -79,6 +79,9 @@ enum DbCommand(
   compactSql(ShellScope.workspace, [
     KeyCombo(.l, control: true, alt: true, shift: true),
   ], CompactSqlIntent()),
+  explainPlan(ShellScope.workspace, [
+    KeyCombo(.e, control: true),
+  ], ExplainPlanIntent()),
   toggleSoftWrap(ShellScope.workspace, [
     KeyCombo(.z, alt: true),
   ], ToggleSoftWrapIntent()),
@@ -149,6 +152,7 @@ const rosebaseCommands = <CommandSpec>[
   DbCommand.refreshSchema,
   DbCommand.formatSql,
   DbCommand.compactSql,
+  DbCommand.explainPlan,
   DbCommand.toggleSoftWrap,
   CommonCommand.openSettings,
   CommonCommand.nextBlock,
@@ -188,6 +192,9 @@ class const FormatSqlIntent() extends Intent;
 /// Puts each statement of the console's selection, or of its whole text,
 /// on one line.
 class const CompactSqlIntent() extends Intent;
+
+/// Shows how the database would run the statement at the console's caret.
+class const ExplainPlanIntent() extends Intent;
 
 /// Wraps the SQL editor's long lines, or stops wrapping them.
 class const ToggleSoftWrapIntent() extends Intent;

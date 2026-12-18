@@ -1055,6 +1055,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Seçimin ya da konsolun tüm metninin her ifadesini tek satıra koyar.';
 
   @override
+  String get commandExplainPlanTitle => 'Yürütme planı';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Veritabanının seçimi ya da imleçteki ifadeyi nasıl çalıştıracağını gösterir.';
+
+  @override
+  String get consoleNoDatabaseWarning => 'Şemasız tablo adları bulunamaz';
+
+  @override
   String get commandOpenSettingsTitle => 'Ayarlar';
 
   @override

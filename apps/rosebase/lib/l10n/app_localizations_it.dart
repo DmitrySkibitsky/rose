@@ -1065,6 +1065,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mette ogni istruzione della selezione, o di tutto il testo della console, su una riga.';
 
   @override
+  String get commandExplainPlanTitle => 'Piano di esecuzione';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Mostra come il database eseguirebbe la selezione o l\'istruzione al cursore.';
+
+  @override
+  String get consoleNoDatabaseWarning =>
+      'I nomi di tabella senza schema non verranno trovati';
+
+  @override
   String get commandOpenSettingsTitle => 'Impostazioni';
 
   @override

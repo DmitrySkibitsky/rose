@@ -70,6 +70,14 @@ void main() {
     expect(joined.format(0, 0), '0');
   });
 
+  test('explains a query on the tables it names', () async {
+    final plan = await queryAll(
+      connection,
+      connection.dialect.explain('SELECT * FROM Table1 WHERE [B] = \'b\''),
+    );
+    expect(plan.rowCount, greaterThan(0));
+  });
+
   test('the copy refuses changes, which would not reach the file', () async {
     await queryAll(connection, 'SELECT * FROM Table1');
     await expectLater(

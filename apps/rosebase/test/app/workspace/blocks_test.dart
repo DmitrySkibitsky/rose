@@ -82,7 +82,7 @@ void main() {
       expect(focusLabel(), 'workspace tabs');
       await goTo(tester, LogicalKeyboardKey.digit3);
       expect(
-        focusIn(find.widgetWithIcon(IconButton, Icons.play_arrow)),
+        focusIn(find.widgetWithIcon(TextButton, Icons.play_arrow)),
         isTrue,
       );
       await goTo(tester, LogicalKeyboardKey.digit4);
@@ -102,7 +102,7 @@ void main() {
         'workspace tabs' => 'tabs',
         'DataGrid' => 'grid',
         _ when editorFocused(tester) => 'editor',
-        _ when focusIn(find.widgetWithIcon(IconButton, Icons.play_arrow)) =>
+        _ when focusIn(find.widgetWithIcon(TextButton, Icons.play_arrow)) =>
           'console toolbar',
         _ when focusIn(find.byType(FilterBar)) => 'filter',
         _ => 'rows toolbar',

@@ -1068,6 +1068,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'Umieszcza każde polecenie zaznaczenia lub całego tekstu konsoli w jednym wierszu.';
 
   @override
+  String get commandExplainPlanTitle => 'Plan wykonania';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Pokazuje, jak baza danych wykonałaby zaznaczenie lub polecenie przy kursorze.';
+
+  @override
+  String get consoleNoDatabaseWarning =>
+      'Nazwy tabel bez schematu nie zostaną odnalezione';
+
+  @override
   String get commandOpenSettingsTitle => 'Ustawienia';
 
   @override
