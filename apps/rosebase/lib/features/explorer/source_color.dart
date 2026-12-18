@@ -21,11 +21,6 @@ Color sourceColor(BuildContext context, SourceColor color) {
       : swatch.shade700;
 }
 
-/// What a data source's row, tabs and consoles are washed with: faint
-/// enough that text over it reads as on the surface.
-Color sourceWash(BuildContext context, SourceColor color) =>
-    sourceColor(context, color).withValues(alpha: 0.12);
-
 String sourceColorLabel(AppLocalizations l, SourceColor color) =>
     switch (color) {
       .red => l.colourRed,

@@ -693,12 +693,6 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                 driver: widget.tab.profile.driver,
                 completion: _completion,
                 statementRuns: state.statementRuns,
-                wash: switch (ref.watch(
-                  profileColorProvider(widget.tab.profile.id),
-                )) {
-                  final mark? => sourceWash(context, mark),
-                  null => null,
-                },
                 fontSize:
                     ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1,
                 onRunLine: state.connected && !state.isRunning
@@ -1173,53 +1167,40 @@ class const _PlacePill({
     final colors = Theme.of(context).colorScheme;
     final warning = StatusColors.from(context).warning;
     final enabled = onSchemaChanged != null || onSourceChanged != null;
-    final style = Theme.of(context).textTheme.bodyMedium;
-    final radius = BorderRadius.circular(Corners.control);
     final schema = this.schema;
+    // The toolbar's buttons' size and type, framed on a darker ground.
     return Tooltip(
       message: l.consoleWhereTooltip,
-      child: Material(
-        color: colors.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: colors.outlineVariant),
-        ),
-        child: InkWell(
-          mouseCursor: enabled
-              ? WidgetStateMouseCursor.clickable
-              : MouseCursor.defer,
-          borderRadius: radius,
-          onTap: enabled ? () => _open(context, ref) : null,
-          child: Container(
-            height: Panel.fieldHeight(context),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(
-              mainAxisSize: .min,
-              spacing: 7,
-              children: [
-                StatusDot(switch (ref.watch(profileColorProvider(profile.id))) {
-                  final mark? => sourceColor(context, mark),
-                  null => colors.outline,
-                }),
-                Text(profile.name, style: style),
-                if (hasSchemas) ...[
-                  Text('/', style: style?.copyWith(color: colors.outline)),
-                  Text(
-                    schema ?? l.consoleNoDatabase,
-                    style: style?.copyWith(
-                      color: schema == null ? warning : colors.onSurface,
-                    ),
-                  ),
-                ],
-                if (enabled)
-                  Icon(
-                    Icons.expand_more,
-                    size: 18,
-                    color: colors.onSurfaceVariant,
-                  ),
-              ],
-            ),
+      child: TextButton(
+        onPressed: enabled ? () => _open(context, ref) : null,
+        style: _LabelButton.style(context).copyWith(
+          backgroundColor: WidgetStatePropertyAll(
+            colors.surfaceContainerLowest,
           ),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: colors.outlineVariant),
+          ),
+          foregroundColor: WidgetStatePropertyAll(colors.onSurface),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          spacing: 7,
+          children: [
+            StatusDot(switch (ref.watch(profileColorProvider(profile.id))) {
+              final mark? => sourceColor(context, mark),
+              null => colors.outline,
+            }),
+            Text(profile.name),
+            if (hasSchemas) ...[
+              Text('/', style: TextStyle(color: colors.outline)),
+              Text(
+                schema ?? l.consoleNoDatabase,
+                style: TextStyle(color: schema == null ? warning : null),
+              ),
+            ],
+            if (enabled)
+              Icon(Icons.expand_more, size: 18, color: colors.onSurfaceVariant),
+          ],
         ),
       ),
     );
@@ -1236,6 +1217,16 @@ class const _LabelButton({
   final Color? color,
   final bool bold = false,
 }) extends StatelessWidget {
+  /// The size of the band's buttons with words: the place pill takes it too.
+  static ButtonStyle style(BuildContext context) => TextButton.styleFrom(
+    visualDensity: VisualDensity.compact,
+    padding: const EdgeInsets.symmetric(horizontal: 9),
+    minimumSize: const Size(0, 30),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Corners.control),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final keys = this.keys;
@@ -1243,14 +1234,8 @@ class const _LabelButton({
       message: tooltip,
       child: TextButton(
         onPressed: onPressed,
-        style: TextButton.styleFrom(
-          foregroundColor: color,
-          visualDensity: VisualDensity.compact,
-          padding: const EdgeInsets.symmetric(horizontal: 9),
-          minimumSize: const Size(0, 30),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Corners.control),
-          ),
+        style: style(context).copyWith(
+          foregroundColor: color == null ? null : WidgetStatePropertyAll(color),
         ),
         child: Row(
           mainAxisSize: .min,

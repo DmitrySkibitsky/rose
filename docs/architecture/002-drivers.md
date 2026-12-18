@@ -122,8 +122,8 @@ routines list without extension-owned PostgreSQL functions, which belong to the 
 
 A data source can be marked with a colour (`SourceColor`, from its menu in the tree), so that
 production and a test copy do not pass for each other: its row in the tree is marked with a bar
-in it, its tabs' icons take it, and its consoles' editors are washed
-with it. The palette
+in it, its tabs' icons and the dot of its consoles' place pill take it; the editor's background
+stays the theme's, as a wash under code reads as noise. The palette
 is fixed and the shade follows the theme (`lib/features/explorer/source_color.dart`). It says
 nothing about what may be done: that is [read-only](005-editing.md#read-only-data-sources).
 
