@@ -5,6 +5,7 @@
 library;
 
 import '../../drivers/connection_profile.dart';
+import 'sql_tokens.dart';
 
 /// [sql] laid out for reading: each statement on lines of its own, apart
 /// from the next by a blank line; its clauses (SELECT, FROM, JOIN, WHERE…)
@@ -12,7 +13,7 @@ import '../../drivers/connection_profile.dart';
 /// definitions, and the conditions joined by AND and OR, one a line,
 /// indented; a subquery indented further.
 String formatSql(String sql, DriverKind driver) =>
-    _Formatter(_tokenize(sql, driver)).run();
+    _Formatter(tokenizeSql(sql, driver)).run();
 
 /// [sql] with each statement on one line: the line breaks and runs of
 /// spaces in it become one space. A line comment keeps the line break that
@@ -29,7 +30,7 @@ String compactSql(String sql, DriverKind driver) {
   }
 
   String? last;
-  for (final token in _tokenize(sql, driver)) {
+  for (final token in tokenizeSql(sql, driver)) {
     if (token.kind == .space) continue;
     // As formatSql spaces commas and parentheses.
     final space = switch (token.text) {
@@ -60,15 +61,15 @@ int reshapedOffset(String original, String reshaped, int offset) {
   var code = 0;
   final end = offset.clamp(0, original.length);
   for (var i = 0; i < end; i++) {
-    if (!_isSpace(original.codeUnitAt(i))) code++;
+    if (!isSqlSpace(original.codeUnitAt(i))) code++;
   }
   var at = 0;
   while (at < reshaped.length && code > 0) {
-    if (!_isSpace(reshaped.codeUnitAt(at))) code--;
+    if (!isSqlSpace(reshaped.codeUnitAt(at))) code--;
     at++;
   }
   // On to the code itself, past the space before it.
-  while (at < reshaped.length && _isSpace(reshaped.codeUnitAt(at))) {
+  while (at < reshaped.length && isSqlSpace(reshaped.codeUnitAt(at))) {
     at++;
   }
   return at;
@@ -77,178 +78,6 @@ int reshapedOffset(String original, String reshaped, int offset) {
 /// [text] without spaces at the ends of its lines and of the whole.
 String _trimLines(String text) =>
     text.split('\n').map((l) => l.trimRight()).join('\n').trim();
-
-enum _Kind() {
-  space,
-  word,
-  quoted,
-  lineComment,
-  blockComment,
-  symbol,
-}
-
-/// A piece of SQL; [spaced] when space came before it.
-final class const _Token(
-  final _Kind kind,
-  final String text, {
-  final bool spaced = false,
-}) {
-  bool get isWord => kind == .word;
-  String get upper => text.toUpperCase();
-}
-
-/// [sql]'s tokens, space included, by [driver]'s rules for strings, quoted
-/// names and comments.
-List<_Token> _tokenize(String sql, DriverKind driver) {
-  final tokens = <_Token>[];
-  var i = 0;
-  var spaced = false;
-  final n = sql.length;
-  int unit(int at) => at < n ? sql.codeUnitAt(at) : -1;
-  void add(_Kind kind, int start) {
-    tokens.add(_Token(kind, sql.substring(start, i), spaced: spaced));
-    spaced = false;
-  }
-
-  /// To the [close] that ends a quoted token opened at i; [backslash]
-  /// escapes, and a doubled [close] is the character itself.
-  void quoted(int close, {required bool backslash}) {
-    i++;
-    while (i < n) {
-      final c = sql.codeUnitAt(i);
-      if (backslash && c == 0x5C) {
-        i += 2;
-        continue;
-      }
-      i++;
-      if (c == close) {
-        if (unit(i) == close) {
-          i++;
-          continue;
-        }
-        return;
-      }
-    }
-  }
-
-  while (i < n) {
-    final c = sql.codeUnitAt(i);
-    final start = i;
-    if (c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D || c == 0x0C) {
-      while (i < n && _isSpace(sql.codeUnitAt(i))) {
-        i++;
-      }
-      tokens.add(_Token(.space, sql.substring(start, i)));
-      spaced = true;
-      continue;
-    }
-    // -- comment, and # in MariaDB.
-    if ((c == 0x2D && unit(i + 1) == 0x2D) ||
-        (c == 0x23 && driver == .mariadb)) {
-      while (i < n && sql.codeUnitAt(i) != 0x0A) {
-        i++;
-      }
-      // A comment ends where the line does; the \r of a \r\n stays out.
-      var end = i;
-      if (end > start && sql.codeUnitAt(end - 1) == 0x0D) end--;
-      tokens.add(
-        _Token(.lineComment, sql.substring(start, end), spaced: spaced),
-      );
-      spaced = false;
-      i = end;
-      continue;
-    }
-    if (c == 0x2F && unit(i + 1) == 0x2A) {
-      final end = sql.indexOf('*/', i + 2);
-      i = end < 0 ? n : end + 2;
-      add(.blockComment, start);
-      continue;
-    }
-    if (c == 0x27) {
-      // A string; MariaDB escapes with backslashes, PostgreSQL in E'…'.
-      final escaped =
-          driver == .mariadb ||
-          (driver == .postgres &&
-              tokens.isNotEmpty &&
-              !spaced &&
-              tokens.last.isWord &&
-              tokens.last.upper == 'E');
-      quoted(0x27, backslash: escaped);
-      add(.quoted, start);
-      continue;
-    }
-    if (c == 0x22) {
-      quoted(0x22, backslash: driver == .mariadb);
-      add(.quoted, start);
-      continue;
-    }
-    if (c == 0x60) {
-      quoted(0x60, backslash: false);
-      add(.quoted, start);
-      continue;
-    }
-    if (c == 0x5B && (driver == .sqlite || driver == .access)) {
-      final end = sql.indexOf(']', i + 1);
-      i = end < 0 ? n : end + 1;
-      add(.quoted, start);
-      continue;
-    }
-    if (c == 0x23 && driver == .access) {
-      // An Access date literal, #2024-01-31#.
-      final end = sql.indexOf('#', i + 1);
-      final line = sql.indexOf('\n', i + 1);
-      if (end > 0 && (line < 0 || end < line)) {
-        i = end + 1;
-        add(.quoted, start);
-        continue;
-      }
-    }
-    if (c == 0x24 && driver == .postgres) {
-      // $tag$ … $tag$, the body of a function among others.
-      var j = i + 1;
-      while (j < n &&
-          _isWordPart(sql.codeUnitAt(j)) &&
-          sql.codeUnitAt(j) != 0x24) {
-        j++;
-      }
-      if (unit(j) == 0x24 && !_isDigit(unit(i + 1))) {
-        final tag = sql.substring(i, j + 1);
-        final end = sql.indexOf(tag, j + 1);
-        i = end < 0 ? n : end + tag.length;
-        add(.quoted, start);
-        continue;
-      }
-    }
-    if (_isWordPart(c)) {
-      while (i < n && _isWordPart(sql.codeUnitAt(i))) {
-        i++;
-      }
-      add(.word, start);
-      continue;
-    }
-    i++;
-    // Operators of two characters stay together: <=, >=, <>, !=, ||, ::.
-    const pairs = {'<=', '>=', '<>', '!=', '||', '::', '->', '=>', ':='};
-    if (i < n && pairs.contains(sql.substring(start, i + 1))) i++;
-    add(.symbol, start);
-  }
-  return tokens;
-}
-
-bool _isSpace(int c) =>
-    c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D || c == 0x0C;
-
-bool _isDigit(int c) => c >= 0x30 && c <= 0x39;
-
-/// Letters, digits, _, $ and characters past ASCII: names, keywords and
-/// numbers.
-bool _isWordPart(int c) =>
-    (c >= 0x30 && c <= 0x39) ||
-    (c >= 0x41 && c <= 0x5A) ||
-    (c >= 0x61 && c <= 0x7A) ||
-    c == 0x5F ||
-    c == 0x24 ||
-    c > 0x7F;
 
 /// Keywords that begin a clause on a line of its own, the first word of
 /// each; [_clauseWords] says which words go with it.
@@ -320,7 +149,7 @@ final class _Level(
   _List list = .none;
 }
 
-final class _Formatter(final List<_Token> tokens) {
+final class _Formatter(final List<SqlToken> tokens) {
   static const _unit = '  ';
   final _out = StringBuffer();
   final _levels = <_Level>[_Level(0)];
@@ -359,7 +188,7 @@ final class _Formatter(final List<_Token> tokens) {
   /// the last [_newLine] before it decides.
   int _indent = 0;
 
-  void _write(_Token token) {
+  void _write(SqlToken token) {
     if (_lineStart) {
       _out.write(_unit * _indent);
     } else if (_spaceBefore(token)) {
@@ -373,7 +202,7 @@ final class _Formatter(final List<_Token> tokens) {
 
   /// A space after a comma, none before a comma, a semicolon or a closing
   /// parenthesis nor after an opening one; elsewhere as written.
-  bool _spaceBefore(_Token token) {
+  bool _spaceBefore(SqlToken token) {
     if (token.kind == .lineComment || token.kind == .blockComment) {
       return true;
     }
@@ -391,7 +220,7 @@ final class _Formatter(final List<_Token> tokens) {
 
   /// The upper-cased words from [i] on, comments passed over, at most
   /// three.
-  static List<String> _wordsFrom(List<_Token> words, int i) => [
+  static List<String> _wordsFrom(List<SqlToken> words, int i) => [
     for (final t
         in words
             .skip(i)
@@ -400,7 +229,7 @@ final class _Formatter(final List<_Token> tokens) {
       if (t.isWord) t.upper else '',
   ];
 
-  void _emit(List<_Token> words, int i) {
+  void _emit(List<SqlToken> words, int i) {
     final token = words[i];
     final level = _level;
     switch (token.kind) {
@@ -416,7 +245,7 @@ final class _Formatter(final List<_Token> tokens) {
       case .word || .symbol:
     }
     if (token.text == ';') {
-      _write(const _Token(.symbol, ';'));
+      _write(const SqlToken(.symbol, ';'));
       _out.write('\n\n');
       _lineStart = true;
       _indent = 0;
@@ -485,7 +314,7 @@ final class _Formatter(final List<_Token> tokens) {
         final closed = _levels.removeLast();
         if (closed.block) {
           _newLine(closed.closeIndent);
-          _write(const _Token(.symbol, ')'));
+          _write(const SqlToken(.symbol, ')'));
           return;
         }
       }
@@ -556,7 +385,7 @@ final class _Formatter(final List<_Token> tokens) {
       }.contains(_lastWord);
 
   /// The AND of x BETWEEN a AND b, which joins no conditions.
-  static bool _inBetween(List<_Token> words, int i) {
+  static bool _inBetween(List<SqlToken> words, int i) {
     for (var j = i - 1, seen = 0; j >= 0 && seen < 6; j--) {
       final t = words[j];
       if (!t.isWord) continue;

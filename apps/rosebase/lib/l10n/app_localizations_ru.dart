@@ -208,6 +208,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'перенос, мягкий перенос, длинные строки';
 
   @override
+  String get settingInlineHintsTitle => 'Показывать имена в выражениях';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Показывает в SQL-редакторе перед значением колонку, в которую оно попадает, а перед литералом — параметр, которому он передаётся.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'подсказки, inlay, имена параметров, имена колонок, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Нет настроек по запросу «$query»';
   }

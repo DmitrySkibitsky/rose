@@ -137,6 +137,9 @@
   "settingSoftWrapTitle": "Wrap long lines",
   "settingSoftWrapDescription": "A line too long for the SQL editor goes on below; off, the editor scrolls sideways and keeps its scrollbar exact in long scripts.",
   "settingSoftWrapKeywords": "wrap, soft wrap, word wrap, long lines",
+  "settingInlineHintsTitle": "Show names in statements",
+  "settingInlineHintsDescription": "Shows the column a value goes into before it, and the parameter a literal is passed for, in the SQL editor.",
+  "settingInlineHintsKeywords": "hints, inlay hints, parameter names, column names, insert",
   "@settingEditorFontKeywords": {
     "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
   },

@@ -14,6 +14,7 @@ import 'package:rosebase/features/query/console_output.dart';
 import 'package:rosebase/features/editor/statement_marks.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/render_data_grid.dart';
+import 'package:rosebase/state/settings.dart';
 import 'package:rosebase/state/workspace.dart';
 
 import '../../support/fake_connection.dart';
@@ -61,6 +62,44 @@ void main() {
         find.descendant(of: list, matching: find.text('orders')),
         findsNothing,
       );
+    });
+
+    testDesktop('an INSERT without columns names its values by the table, '
+        'unless turned off', (tester) async {
+      fake.details = const {
+        'people': TableDetails(
+          name: 'people',
+          columns: [
+            ColumnInfo(
+              name: 'id',
+              declaredType: 'INTEGER',
+              notNull: true,
+              primaryKeyPosition: 1,
+            ),
+            ColumnInfo(
+              name: 'name',
+              declaredType: 'TEXT',
+              notNull: false,
+              primaryKeyPosition: 0,
+            ),
+          ],
+          indexes: [],
+        ),
+      };
+      final container = await pumpApp(tester);
+      code(tester).text = "insert into people values (1, 'a');";
+      await frames(tester);
+      final hints = tester.widget<SqlEditor>(find.byType(SqlEditor));
+      expect(hints.inlineHints!.at(0), [
+        (column: 27, label: 'id'),
+        (column: 30, label: 'name'),
+      ]);
+      final settings = container.read(dbSettingsProvider.notifier);
+      settings.update(
+        container.read(dbSettingsProvider).copyWith(inlineHints: false),
+      );
+      await frames(tester);
+      expect(hints.inlineHints!.at(0), isEmpty, reason: 'turned off');
     });
 
     testDesktop('completions show in a list as large as they need', (

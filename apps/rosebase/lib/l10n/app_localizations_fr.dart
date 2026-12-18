@@ -209,6 +209,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'retour à la ligne, renvoi, longues lignes';
 
   @override
+  String get settingInlineHintsTitle =>
+      'Afficher les noms dans les instructions';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Affiche dans l’éditeur SQL, devant une valeur, la colonne où elle va, et devant un littéral, le paramètre pour lequel il est passé.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'indications, astuces, noms de paramètres, noms de colonnes, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Aucun paramètre ne correspond à « $query »';
   }

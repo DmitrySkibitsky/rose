@@ -189,6 +189,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingSoftWrapKeywords => '换行, 自动换行, 长行';
 
   @override
+  String get settingInlineHintsTitle => '在语句中显示名称';
+
+  @override
+  String get settingInlineHintsDescription =>
+      '在 SQL 编辑器中，于值前显示它写入的列，于字面量前显示它传入的参数。';
+
+  @override
+  String get settingInlineHintsKeywords => '提示, 内嵌提示, 参数名, 列名, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return '没有与“$query”匹配的设置';
   }

@@ -210,6 +210,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'ajuste, ajuste de línea, líneas largas';
 
   @override
+  String get settingInlineHintsTitle => 'Mostrar nombres en las sentencias';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Muestra en el editor SQL, antes de un valor, la columna a la que va, y antes de un literal, el parámetro para el que se pasa.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'sugerencias, pistas, nombres de parámetros, nombres de columnas, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Ningún ajuste coincide con «$query»';
   }

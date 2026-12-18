@@ -208,6 +208,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'перенесення, м\'яке перенесення, довгі рядки';
 
   @override
+  String get settingInlineHintsTitle => 'Показувати імена у виразах';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Показує в SQL-редакторі перед значенням колонку, до якої воно потрапляє, а перед літералом — параметр, якому його передано.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'підказки, inlay, імена параметрів, імена колонок, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Немає налаштувань за запитом «$query»';
   }

@@ -43,6 +43,10 @@ class const DbSettings({
   /// Whether the SQL editor wraps a line too long for it; otherwise it
   /// scrolls sideways.
   final bool softWrap = true,
+
+  /// Whether the SQL editor shows the names of the columns values go into
+  /// and of the parameters literals are passed for.
+  final bool inlineHints = true,
 }) {
   static const defaultFontSize = 13.0;
   static const defaultRowHeight = 28.0;
@@ -72,6 +76,7 @@ class const DbSettings({
       groupTables: of(.groupTables) != 'false',
       groupTabs: of(.groupTabs) != 'false',
       softWrap: of(.softWrap) != 'false',
+      inlineHints: of(.inlineHints) != 'false',
     );
   }
 
@@ -88,6 +93,7 @@ class const DbSettings({
         .groupTables => '$groupTables',
         .groupTabs => '$groupTabs',
         .softWrap => '$softWrap',
+        .inlineHints => '$inlineHints',
       },
   };
 
@@ -101,6 +107,7 @@ class const DbSettings({
     bool? groupTables,
     bool? groupTabs,
     bool? softWrap,
+    bool? inlineHints,
   }) => DbSettings(
     gridFont: gridFont == null ? this.gridFont : gridFont(),
     editorFont: editorFont == null ? this.editorFont : editorFont(),
@@ -111,6 +118,7 @@ class const DbSettings({
     groupTables: groupTables ?? this.groupTables,
     groupTabs: groupTabs ?? this.groupTabs,
     softWrap: softWrap ?? this.softWrap,
+    inlineHints: inlineHints ?? this.inlineHints,
   );
 }
 
@@ -125,7 +133,8 @@ enum DbSetting(@override final String storageKey) implements PortableSetting {
   confirmSubmit('confirm_submit'),
   groupTables('group_tables'),
   groupTabs('group_tabs'),
-  softWrap('soft_wrap');
+  softWrap('soft_wrap'),
+  inlineHints('inline_hints');
 
   @override
   bool get isJson => false;

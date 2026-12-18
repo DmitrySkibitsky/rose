@@ -7,6 +7,7 @@ import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/form_design.dart';
 import '../drivers/macro.dart';
+import '../drivers/routine_parameters.dart';
 import '../drivers/schema.dart';
 import '../drivers/structure/table_structure.dart';
 import 'connection_providers.dart';
@@ -84,6 +85,13 @@ class SchemaReader(final DatabaseConnection _connection) {
       _serial(
         'references to $schema.$name',
         () => _connection.referencesTo(name, schema: schema),
+      );
+
+  /// The parameters of the routines of [schema] ([readRoutineParameters]).
+  Future<Map<String, List<List<String>>>> routineParameters({String? schema}) =>
+      _serial(
+        'routine parameters of $schema',
+        () => readRoutineParameters(_connection, schema: schema),
       );
 
   Future<String> tableDdl(String name, {String? schema}) => _serial(

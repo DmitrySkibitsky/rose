@@ -208,6 +208,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingSoftWrapKeywords => 'umbruch, zeilenumbruch, lange zeilen';
 
   @override
+  String get settingInlineHintsTitle => 'Namen in Anweisungen zeigen';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Zeigt im SQL-Editor vor einem Wert die Spalte, in die er geht, und vor einem Literal den Parameter, für den es übergeben wird.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'hinweise, inlay-hinweise, parameternamen, spaltennamen, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Keine Einstellungen passen zu „$query“';
   }

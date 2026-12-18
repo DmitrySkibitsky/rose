@@ -6,17 +6,22 @@ import '../../drivers/connection_profile.dart';
 import '../../drivers/schema.dart';
 import '../../state/schema_providers.dart';
 import '../editor/sql_completion.dart';
+import '../editor/sql_hints.dart';
 
 /// Completion data for a console: the tables of the schema its queries run
 /// in, the schemas the tree shows with their tables, and columns
-/// loaded as statements mention their tables.
+/// loaded as statements mention their tables. The editor's hints read the
+/// same columns, and the parameters of the routines that statements call.
 class SchemaCompletionSource(
   final WidgetRef _ref,
   final ConnectionProfile profile, {
 
   /// The schema unqualified names resolve in.
   var String? defaultSchema,
-}) implements CompletionSource {
+
+  /// Columns or parameters asked for have loaded.
+  final void Function()? onLoaded,
+}) implements CompletionSource, HintCatalog {
   final Map<String, List<({String name, String type})>> _columns = {};
   final Set<String> _loading = {};
 
@@ -88,8 +93,45 @@ class SchemaCompletionSource(
             // An unknown table simply has no columns to offer.
             onError: (Object _) => _columns[key] = const [],
           )
-          .whenComplete(() => _loading.remove(key)),
+          .whenComplete(() {
+            _loading.remove(key);
+            onLoaded?.call();
+          }),
     );
+    return null;
+  }
+
+  @override
+  List<String>? columnNames(String table) =>
+      columnsOf(table)?.map((c) => c.name).toList();
+
+  /// By schema, then by routine name in lower case.
+  final Map<String?, Map<String, List<List<String>>>> _routines = {};
+  final Set<String?> _routinesLoading = {};
+
+  @override
+  List<List<String>>? routineParameters(String routine) {
+    final dot = routine.lastIndexOf('.');
+    final schema = dot < 0 ? defaultSchema : routine.substring(0, dot);
+    final name = routine.substring(dot + 1).toLowerCase();
+    final routines = _routines[schema];
+    if (routines != null) return routines[name] ?? const [];
+    if (_routinesLoading.add(schema)) {
+      unawaited(
+        _ref
+            .read(schemaReaderProvider(profile.id).future)
+            .then((reader) => reader.routineParameters(schema: schema))
+            .then(
+              (found) => _routines[schema] = found,
+              // Calls simply show no parameter names.
+              onError: (Object _) => _routines[schema] = const {},
+            )
+            .whenComplete(() {
+              _routinesLoading.remove(schema);
+              onLoaded?.call();
+            }),
+      );
+    }
     return null;
   }
 }

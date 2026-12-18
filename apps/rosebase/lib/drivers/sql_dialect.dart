@@ -98,6 +98,12 @@ abstract class const SqlDialect() {
   /// change it ([useSchema]).
   bool get hasSchemas => false;
 
+  /// A query for the parameters a call passes to the routines of [schema]
+  /// (the session's when null): rows of a routine's key, its name and a
+  /// parameter's name ('' when it has none), each routine's in order. Null
+  /// for databases without routines.
+  String? routineParametersQuery(String? schema) => null;
+
   /// The statement that makes [schema] the session's.
   String useSchema(String schema) =>
       throw UnsupportedError('$runtimeType has no schemas');
@@ -169,6 +175,20 @@ class const PostgresDialect() extends SqlDialect {
   bool get hasSchemas => true;
 
   /// `public` stays on the path, for the extensions installed there.
+  /// A function's OUT parameters are not passed, a procedure's are.
+  @override
+  String routineParametersQuery(String? schema) =>
+      'SELECT p.oid::text, p.proname, a.name '
+      'FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace '
+      'CROSS JOIN LATERAL unnest(p.proargnames, coalesce(p.proargmodes, '
+      "array_fill('i'::\"char\", ARRAY[coalesce(cardinality(p.proargnames), 0)]))) "
+      'WITH ORDINALITY AS a(name, mode, n) '
+      'WHERE ns.nspname = '
+      '${schema == null ? 'current_schema()' : quoteLiteral(schema)} '
+      "AND p.prokind IN ('f', 'p') "
+      "AND (a.mode IN ('i', 'b', 'v') OR (p.prokind = 'p' AND a.mode = 'o')) "
+      'ORDER BY p.oid, a.n';
+
   @override
   String useSchema(String schema) => [
     'SET search_path TO ${quoteIdentifier(schema)}',
@@ -220,6 +240,16 @@ class const MariaDbDialect() extends SqlDialect {
 
   @override
   String useSchema(String schema) => 'USE ${quoteIdentifier(schema)}';
+
+  /// Position 0 is a function's result.
+  @override
+  String routineParametersQuery(String? schema) =>
+      "SELECT CONCAT(ROUTINE_TYPE, ' ', SPECIFIC_NAME), SPECIFIC_NAME, "
+      "COALESCE(PARAMETER_NAME, '') FROM information_schema.PARAMETERS "
+      'WHERE SPECIFIC_SCHEMA = '
+      '${schema == null ? 'DATABASE()' : quoteLiteral(schema)} '
+      'AND ORDINAL_POSITION > 0 '
+      'ORDER BY SPECIFIC_NAME, ROUTINE_TYPE, ORDINAL_POSITION';
 
   @override
   String? usedSchema(String sql) {

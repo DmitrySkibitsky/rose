@@ -211,6 +211,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'a capo, a capo automatico, righe lunghe';
 
   @override
+  String get settingInlineHintsTitle => 'Mostra i nomi nelle istruzioni';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Mostra nell\'editor SQL, prima di un valore, la colonna in cui va e, prima di un letterale, il parametro per cui è passato.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'suggerimenti, nomi dei parametri, nomi delle colonne, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Nessuna impostazione corrisponde a \"$query\"';
   }

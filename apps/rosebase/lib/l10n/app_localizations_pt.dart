@@ -207,6 +207,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'quebra, quebra de linha, linhas longas';
 
   @override
+  String get settingInlineHintsTitle => 'Mostrar nomes nas instruções';
+
+  @override
+  String get settingInlineHintsDescription =>
+      'Mostra no editor SQL, antes de um valor, a coluna para onde ele vai e, antes de um literal, o parâmetro para o qual é passado.';
+
+  @override
+  String get settingInlineHintsKeywords =>
+      'dicas, nomes de parâmetros, nomes de colunas, insert';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Nenhuma configuração corresponde a \"$query\"';
   }
