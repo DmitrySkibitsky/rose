@@ -1375,6 +1375,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Datenquelle wird mit Verbindungseinstellungen und gespeichertem Passwort aus der Liste entfernt. Die Datenbank selbst bleibt unverändert.';
 
   @override
+  String get consoleSourceTooltip => 'Datenquelle, auf der die Abfragen laufen';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Datenbank, in der die Abfragen laufen; USE in einer Abfrage ändert sie';
 

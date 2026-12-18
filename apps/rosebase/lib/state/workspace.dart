@@ -729,6 +729,37 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     return tab;
   }
 
+  /// Moves console [id] to [profile]: a console of its own becomes a new tab
+  /// in its place, with its text. A new tab, since its connection, schema
+  /// and result belong to the data source; nothing else of it carries over.
+  ConsoleTab? changeConsoleSource(String id, ConnectionProfile profile) {
+    final index = state.tabs.indexWhere((t) => t.id == id);
+    if (index < 0) return null;
+    final old = state.tabs[index];
+    if (old is! ConsoleTab || old.target != null) return null;
+    if (old.profile.id == profile.id) return old;
+    // The last keystrokes may still wait to be written to the old row.
+    ref.read(sessionWriterProvider).flush();
+    final draft = _db.consoleDraft(id);
+    final tab = ConsoleTab(
+      id: _nextId(),
+      profile: profile,
+      number: _nextConsoleNumber(profile),
+    );
+    final workspace = state._copyWith(
+      tabs: [...state.tabs]..[index] = tab,
+      activeId: state.activeId == id ? tab.id : null,
+      pinned: state.isPinned(id)
+          ? {...state.pinned.where((p) => p != id), tab.id}
+          : null,
+    );
+    // The row first, which the draft is written into.
+    _save(workspace);
+    if (draft != null) _db.saveConsoleDraft(tab.id, draft);
+    state = workspace;
+    return tab;
+  }
+
   /// Shows the settings, reusing their tab if it is already open.
   SettingsTab openSettings() {
     final existing = state.tabs.whereType<SettingsTab>().firstOrNull;

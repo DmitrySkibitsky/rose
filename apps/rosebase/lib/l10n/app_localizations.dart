@@ -2373,6 +2373,12 @@ abstract class AppLocalizations {
   /// **'The data source is removed from the list with its connection settings and saved password. The database itself is not changed.'**
   String get removeSourceWarning;
 
+  /// No description provided for @consoleSourceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Data source the queries run on'**
+  String get consoleSourceTooltip;
+
   /// No description provided for @consoleDatabaseTooltip.
   ///
   /// In en, this message translates to:

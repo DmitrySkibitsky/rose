@@ -1315,6 +1315,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '데이터 소스가 연결 설정 및 저장된 비밀번호와 함께 목록에서 제거됩니다. 데이터베이스 자체는 변경되지 않습니다.';
 
   @override
+  String get consoleSourceTooltip => '쿼리를 실행할 데이터 소스';
+
+  @override
   String get consoleDatabaseTooltip => '쿼리가 실행되는 데이터베이스. 쿼리의 USE로 변경됩니다';
 
   @override

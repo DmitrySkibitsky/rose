@@ -53,6 +53,37 @@ void main() {
     expect(state().active!.title, 'crm.sqlite');
   });
 
+  group('moving a console to another data source', () {
+    test('puts a console of it in its place, with the text and the pin', () {
+      final console = workspace().openConsole(shop);
+      workspace()
+        ..openConsole(crm)
+        ..pin(console.id)
+        ..activate(console.id);
+      db.saveConsoleDraft(console.id, (
+        sql: 'SELECT 1;',
+        selectionStart: 0,
+        selectionEnd: 9,
+      ));
+      final moved = workspace().changeConsoleSource(console.id, crm)!;
+      expect(moved.id, isNot(console.id));
+      expect(state().tabs.map((t) => t.title), [
+        'crm.sqlite (2)',
+        'crm.sqlite',
+      ]);
+      expect(state().activeId, moved.id);
+      expect(state().isPinned(moved.id), isTrue);
+      expect(db.consoleDraft(moved.id)?.sql, 'SELECT 1;');
+      expect(db.consoleDraft(console.id), isNull);
+    });
+
+    test("leaves a table's console on its table", () {
+      final console = workspace().openTableConsole(shop, 'orders');
+      expect(workspace().changeConsoleSource(console.id, crm), isNull);
+      expect(state().tabs.single, same(console));
+    });
+  });
+
   test('a table opens once per data source', () {
     final first = workspace().openTable(shop, 'orders');
     workspace().openConsole(shop);

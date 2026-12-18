@@ -1358,6 +1358,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The data source is removed from the list with its connection settings and saved password. The database itself is not changed.';
 
   @override
+  String get consoleSourceTooltip => 'Data source the queries run on';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Database the queries run in; USE in a query changes it';
 

@@ -449,6 +449,12 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                 _query.setSchema(schema);
                 _editorFocus.requestFocus();
               },
+              // A table's console stays with its table.
+              onSourceChanged: widget.embedded || widget.tab.target != null
+                  ? null
+                  : (profile) => ref
+                        .read(workspaceProvider.notifier)
+                        .changeConsoleSource(widget.tab.id, profile),
             ),
           ),
           const Divider(height: 1),
@@ -558,6 +564,12 @@ class const _SchemaSelect({
       },
       child: SelectBox<String?>(
         height: Panel.fieldHeight(context),
+        // The tree's icon of a schema.
+        prefix: Icon(
+          Icons.account_tree_outlined,
+          size: 16,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         value: schema,
         choices: [
           if (schema == null) Choice(null, l.consoleNoDatabase),
@@ -575,6 +587,46 @@ class const _SchemaSelect({
             ? null
             : (schema) {
                 if (schema != null) onChanged(schema);
+              },
+      ),
+    );
+  }
+}
+
+/// Picks the data source a console's queries run on.
+class const _SourceSelect({
+  required final ConnectionProfile profile,
+  required final ValueChanged<ConnectionProfile>? onChanged,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profiles = ref.watch(profilesProvider);
+    final onChanged = this.onChanged;
+    return Tooltip(
+      message: context.l10n.consoleSourceTooltip,
+      child: SelectBox<ProfileId>(
+        height: Panel.fieldHeight(context),
+        // The mark the tree and the tabs show the data source with.
+        prefix: Icon(
+          switch (profile.driver) {
+            .sqlite || .access => Icons.description_outlined,
+            .postgres || .mariadb => Icons.dns_outlined,
+          },
+          size: 16,
+          color: switch (ref.watch(profileColorProvider(profile.id))) {
+            final mark? => sourceColor(context, mark),
+            null => Theme.of(context).colorScheme.onSurfaceVariant,
+          },
+        ),
+        value: profile.id,
+        choices: [
+          for (final p in profiles) Choice(p.id, p.name, detail: p.description),
+        ],
+        onChanged: onChanged == null
+            ? null
+            : (id) {
+                final chosen = profiles.where((p) => p.id == id).firstOrNull;
+                if (chosen != null) onChanged(chosen);
               },
       ),
     );
@@ -602,6 +654,9 @@ class const _ConsoleToolbar({
   required final VoidCallback onStop,
   required final VoidCallback onHistory,
   required final ValueChanged<String> onSchemaChanged,
+
+  /// Null when the console cannot move to another data source.
+  required final ValueChanged<ConnectionProfile>? onSourceChanged,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -657,12 +712,21 @@ class const _ConsoleToolbar({
             ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              profile.name,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: switch (onSourceChanged) {
+              final onChanged? => Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _SourceSelect(
+                  profile: profile,
+                  onChanged: isRunning ? null : onChanged,
+                ),
+              ),
+              null => Text(
+                profile.name,
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            },
           ),
           if (profile.driver.structure.sql.hasSchemas)
             Expanded(

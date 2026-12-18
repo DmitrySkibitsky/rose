@@ -1378,6 +1378,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Джерело даних буде прибрано зі списку разом із налаштуваннями підключення та збереженим паролем. Сама база даних не зміниться.';
 
   @override
+  String get consoleSourceTooltip =>
+      'Джерело даних, на якому виконуються запити';
+
+  @override
   String get consoleDatabaseTooltip =>
       'База даних, у якій виконуються запити; USE у запиті змінює її';
 

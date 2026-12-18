@@ -374,6 +374,7 @@
   "truncateConfirm": "Opróżnij",
   "removeSourceTitle": "Usunąć {name}?",
   "removeSourceWarning": "Źródło danych zostanie usunięte z listy wraz z ustawieniami połączenia i zapisanym hasłem. Sama baza danych się nie zmieni.",
+  "consoleSourceTooltip": "Źródło danych, na którym działają zapytania",
   "consoleDatabaseTooltip": "Baza danych, w której działają zapytania; USE w zapytaniu ją zmienia",
   "consoleSchemaTooltip": "Schemat, w którym działają zapytania; SET search_path w zapytaniu go zmienia",
   "consoleNoDatabase": "Brak bazy danych",

@@ -1358,6 +1358,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Veri kaynağı, bağlantı ayarları ve kayıtlı parolasıyla birlikte listeden kaldırılır. Veritabanının kendisi değişmez.';
 
   @override
+  String get consoleSourceTooltip => 'Sorguların çalıştığı veri kaynağı';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Sorguların çalıştığı veritabanı; sorgudaki USE bunu değiştirir';
 
