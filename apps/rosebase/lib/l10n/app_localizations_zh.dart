@@ -985,6 +985,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commandToggleSoftWrapDescription => '让 SQL 编辑器的长行自动换行，或改为横向滚动。';
 
   @override
+  String get commandFormatSqlTitle => '格式化 SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      '将选中内容或控制台全部文本排版以便阅读：子句各占一行，列表每行一项。';
+
+  @override
+  String get commandCompactSqlTitle => '压缩 SQL';
+
+  @override
+  String get commandCompactSqlDescription => '将选中内容或控制台全部文本的每条语句放在一行。';
+
+  @override
   String get commandOpenSettingsTitle => '设置';
 
   @override

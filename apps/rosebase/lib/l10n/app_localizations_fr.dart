@@ -1041,6 +1041,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Renvoie à la ligne les longues lignes de l’éditeur SQL, ou le fait défiler horizontalement.';
 
   @override
+  String get commandFormatSqlTitle => 'Mettre en forme le SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Met en page la sélection, ou tout le texte de la console, pour la lecture : clauses sur leurs propres lignes, listes à un élément par ligne.';
+
+  @override
+  String get commandCompactSqlTitle => 'Compacter le SQL';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Met chaque instruction de la sélection, ou de tout le texte de la console, sur une ligne.';
+
+  @override
   String get commandOpenSettingsTitle => 'Paramètres';
 
   @override

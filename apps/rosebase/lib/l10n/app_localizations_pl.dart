@@ -1042,6 +1042,20 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zawija długie wiersze edytora SQL albo przewija go w bok.';
 
   @override
+  String get commandFormatSqlTitle => 'Formatuj SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Układa zaznaczenie lub cały tekst konsoli do czytania: klauzule w osobnych wierszach, listy po jednym elemencie w wierszu.';
+
+  @override
+  String get commandCompactSqlTitle => 'Kompaktuj SQL';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Umieszcza każde polecenie zaznaczenia lub całego tekstu konsoli w jednym wierszu.';
+
+  @override
   String get commandOpenSettingsTitle => 'Ustawienia';
 
   @override

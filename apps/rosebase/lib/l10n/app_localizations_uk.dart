@@ -1041,6 +1041,20 @@ class AppLocalizationsUk extends AppLocalizations {
       'Переносить довгі рядки SQL-редактора або прокручує його вбік.';
 
   @override
+  String get commandFormatSqlTitle => 'Форматувати SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Розкладає виділення або весь текст консолі для читання: речення з нового рядка, елементи списків по одному на рядок.';
+
+  @override
+  String get commandCompactSqlTitle => 'Стиснути SQL';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Ставить кожен вираз виділення або всього тексту консолі в один рядок.';
+
+  @override
   String get commandOpenSettingsTitle => 'Налаштування';
 
   @override

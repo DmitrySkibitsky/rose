@@ -264,6 +264,36 @@ void main() {
       expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
     });
 
+    testDesktop('the SQL is formatted and compacted, one edit to undo each', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      const sql = 'select a, b from people where id = 1 and name = 2;';
+      await typeSql(tester, sql);
+      await tester.tap(find.byTooltip('Format SQL (Ctrl+Alt+L)'));
+      await tester.pumpAndSettle();
+      expect(
+        code(tester).text,
+        'select\n  a,\n  b\nfrom people\nwhere id = 1\n  and name = 2;',
+      );
+
+      await pressCtrl(tester, LogicalKeyboardKey.keyZ);
+      await tester.pumpAndSettle();
+      expect(code(tester).text, sql);
+
+      await tester.tap(find.byTooltip('Format SQL (Ctrl+Alt+L)'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyL);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(code(tester).text, sql);
+    });
+
     testDesktop('Alt+Z turns the wrapping of long lines off and on', (
       tester,
     ) async {

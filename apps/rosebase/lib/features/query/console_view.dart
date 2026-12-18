@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,7 @@ import '../../state/unsaved_files.dart';
 import '../../state/workspace.dart';
 import '../../storage/app_database.dart';
 import '../editor/sql_editor.dart';
+import '../editor/sql_format.dart';
 import '../editor/sql_highlight.dart';
 import '../editor/text_positions.dart';
 import '../explorer/source_color.dart';
@@ -512,6 +514,36 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     _editorFocus.requestFocus();
   }
 
+  /// Replaces the selection, or the whole text, with what [reshape] makes
+  /// of it, as one edit to undo. A large text is reshaped in an isolate:
+  /// the window keeps drawing meanwhile, and a text typed into meanwhile is
+  /// left alone.
+  Future<void> _reshape(
+    String Function(String sql, DriverKind driver) reshape,
+  ) async {
+    final text = _editor.text;
+    final range = _editor.selectedRange ?? (start: 0, end: text.length);
+    final sql = text.substring(range.start, range.end);
+    if (sql.trim().isEmpty) return;
+    final driver = widget.tab.profile.driver;
+    final codeLines = _editor.codeLines;
+    final shaped = sql.length < _reshapeInPlace
+        ? reshape(sql, driver)
+        : await Isolate.run(() => reshape(sql, driver));
+    if (!mounted || !identical(_editor.codeLines, codeLines)) return;
+    if (shaped == sql) return;
+    _editor
+      ..selectRange(range.start, range.end)
+      ..replaceSelection(shaped);
+    _editor
+      ..selectRange(range.start, range.start)
+      ..makeCursorVisible();
+    _editorFocus.requestFocus();
+  }
+
+  /// Characters reshaped on the UI thread; more go to an isolate.
+  static const _reshapeInPlace = 100000;
+
   /// Runs every statement in the editor.
   void _runAll() => _execute(_editor.text, 0);
 
@@ -639,6 +671,12 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     return Actions(
       actions: {
         RunQueryIntent: CallbackAction<RunQueryIntent>(onInvoke: (_) => _run()),
+        FormatSqlIntent: CallbackAction<FormatSqlIntent>(
+          onInvoke: (_) => _reshape(formatSql),
+        ),
+        CompactSqlIntent: CallbackAction<CompactSqlIntent>(
+          onInvoke: (_) => _reshape(compactSql),
+        ),
         if (!widget.embedded && widget.tab.target == null) ...{
           SaveFileIntent: CallbackAction<SaveFileIntent>(
             onInvoke: (_) => _save(),
@@ -683,6 +721,8 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                 _query.setSchema(schema);
                 _editorFocus.requestFocus();
               },
+              onFormat: () => _reshape(formatSql),
+              onCompact: () => _reshape(compactSql),
               onSave: widget.embedded || widget.tab.target != null
                   ? null
                   : _save,
@@ -870,6 +910,9 @@ class const _ConsoleToolbar({
   /// Null when the console cannot move to another data source.
   required final ValueChanged<ConnectionProfile>? onSourceChanged,
 
+  required final VoidCallback onFormat,
+  required final VoidCallback onCompact,
+
   /// Null for a console with no text of its own to save.
   required final VoidCallback? onSave,
   required final bool unsaved,
@@ -927,6 +970,26 @@ class const _ConsoleToolbar({
               isSelected: historyShown,
               icon: const Icon(Icons.history),
             ),
+          IconButton(
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            tooltip: l.withShortcut(
+              l.commandFormatSqlTitle,
+              keymap.primary(DbCommand.formatSql),
+            ),
+            onPressed: onFormat,
+            icon: const Icon(Icons.format_align_left),
+          ),
+          IconButton(
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            tooltip: l.withShortcut(
+              l.commandCompactSqlTitle,
+              keymap.primary(DbCommand.compactSql),
+            ),
+            onPressed: onCompact,
+            icon: const Icon(Icons.compress),
+          ),
           if (onSave case final onSave?)
             IconButton(
               iconSize: 18,

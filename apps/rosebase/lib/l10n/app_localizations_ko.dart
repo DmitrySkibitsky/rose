@@ -1000,6 +1000,20 @@ class AppLocalizationsKo extends AppLocalizations {
       'SQL 편집기의 긴 줄을 줄바꿈하거나 가로로 스크롤합니다.';
 
   @override
+  String get commandFormatSqlTitle => 'SQL 서식 지정';
+
+  @override
+  String get commandFormatSqlDescription =>
+      '선택 영역 또는 콘솔 전체 텍스트를 읽기 쉽게 배치합니다. 절은 새 줄에, 목록은 한 줄에 한 항목씩.';
+
+  @override
+  String get commandCompactSqlTitle => 'SQL 압축';
+
+  @override
+  String get commandCompactSqlDescription =>
+      '선택 영역 또는 콘솔 전체 텍스트의 각 문을 한 줄로 만듭니다.';
+
+  @override
   String get commandOpenSettingsTitle => '설정';
 
   @override

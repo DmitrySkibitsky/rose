@@ -1000,6 +1000,20 @@ class AppLocalizationsJa extends AppLocalizations {
       'SQL エディターの長い行を折り返すか、横スクロールにします。';
 
   @override
+  String get commandFormatSqlTitle => 'SQL を整形';
+
+  @override
+  String get commandFormatSqlDescription =>
+      '選択範囲、またはコンソールの全テキストを読みやすく整えます。句は行頭に、リストは 1 行に 1 項目。';
+
+  @override
+  String get commandCompactSqlTitle => 'SQL を圧縮';
+
+  @override
+  String get commandCompactSqlDescription =>
+      '選択範囲、またはコンソールの全テキストの各文を 1 行にまとめます。';
+
+  @override
   String get commandOpenSettingsTitle => '設定';
 
   @override

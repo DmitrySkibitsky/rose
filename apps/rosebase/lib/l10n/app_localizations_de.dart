@@ -1042,6 +1042,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bricht die langen Zeilen des SQL-Editors um oder lässt ihn seitwärts scrollen.';
 
   @override
+  String get commandFormatSqlTitle => 'SQL formatieren';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Ordnet die Auswahl oder den ganzen Text der Konsole lesbar an: Klauseln auf eigenen Zeilen, Listen ein Eintrag pro Zeile.';
+
+  @override
+  String get commandCompactSqlTitle => 'SQL komprimieren';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Setzt jede Anweisung der Auswahl oder des ganzen Konsolentexts in eine Zeile.';
+
+  @override
   String get commandOpenSettingsTitle => 'Einstellungen';
 
   @override

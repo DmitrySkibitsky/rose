@@ -1031,6 +1031,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Quebra as linhas longas do editor SQL ou o faz rolar na horizontal.';
 
   @override
+  String get commandFormatSqlTitle => 'Formatar SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Organiza a seleção, ou todo o texto do console, para leitura: cláusulas em linhas próprias, listas com um item por linha.';
+
+  @override
+  String get commandCompactSqlTitle => 'Compactar SQL';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Coloca cada instrução da seleção, ou de todo o texto do console, em uma linha.';
+
+  @override
   String get commandOpenSettingsTitle => 'Configurações';
 
   @override

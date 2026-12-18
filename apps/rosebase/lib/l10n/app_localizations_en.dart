@@ -1027,6 +1027,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Wraps the SQL editor\'s long lines, or has it scroll sideways.';
 
   @override
+  String get commandFormatSqlTitle => 'Format SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Lays out the selection, or the console\'s whole text, for reading: clauses on lines of their own, lists one item a line.';
+
+  @override
+  String get commandCompactSqlTitle => 'Compact SQL';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Puts each statement of the selection, or of the console\'s whole text, on one line.';
+
+  @override
   String get commandOpenSettingsTitle => 'Settings';
 
   @override
