@@ -62,8 +62,10 @@ scrolls with the mouse wheel, brings the active tab into view and ends in a butt
 console and a menu of every tab, which tabs that do not fit pass under; it builds every tile,
 so any tab can be scrolled to. The column has no band over it: its search field, with the keys
 that reach the tabs, is its top row, level with the tree's. A run of tabs of one data source is
-titled (unless **Group tabs by data source** is off) with its name and its colour's bar at the
-column's right edge, apart from the tabs' titles
+titled (unless **Group tabs by data source** is off) with its colour's bar and its name
+(`SourceLabel`, which a table tab's heading over its toolbar shows too, before the table's name
+and an icon in the source's colour), its tabs' icons and titles set in under it while each tile
+still starts at the column's edge, where the active one joins the content
 (a secondary click on it opens the data source's menu of the tree, asked through
 `sourceMenuRequestProvider`), a title too long for the column is cut in its middle (tables named alike
 differ at their ends), and a table tab with changes not submitted shows a dot. The settings button is in the window's title bar. The column is as wide as the explorer until the user resizes it, then keeps the width

@@ -899,12 +899,15 @@ class _TabLineState() extends ConsumerState<_TabLine> {
 
   _TabTile _tile(WorkspaceTab tab) {
     final active = tab.id == widget.activeId;
+    // Under a data source's title its tabs are set in, to read as its own.
+    final indented = widget.titled && tab is ConnectionTab;
     final kept = _tileOf[tab.id];
     if (kept != null &&
         identical(kept.tab, tab) &&
         kept.active == active &&
         kept.query == widget.query &&
-        kept.focused == widget.focused) {
+        kept.focused == widget.focused &&
+        kept.indented == indented) {
       return kept;
     }
     return _tileOf[tab.id] = _TabTile(
@@ -913,6 +916,7 @@ class _TabLineState() extends ConsumerState<_TabLine> {
       vertical: !_horizontal,
       query: widget.query,
       focused: widget.focused,
+      indented: indented,
     );
   }
 
@@ -1285,6 +1289,11 @@ class const _TabTile({
 
   /// The tab list has the keyboard: the active tab shows it.
   required final bool focused,
+
+  /// Its icon and title are set in by [_groupIndent], under its data
+  /// source's title; the tile itself still starts at the column's edge,
+  /// where the active one joins the content.
+  final bool indented = false,
 }) extends ConsumerWidget {
   /// Space around a tile, along the line and across it.
   static const _gap = 3.0;
@@ -1466,7 +1475,10 @@ class const _TabTile({
                 ),
                 child: Container(
                   height: vertical ? UiFont.of(context).scale(30) : null,
-                  padding: const EdgeInsets.only(left: _leftPadding, right: 4),
+                  padding: EdgeInsets.only(
+                    left: _leftPadding + (indented ? _groupIndent : 0),
+                    right: 4,
+                  ),
                   child: Row(
                     children: [
                       Icon(
@@ -1788,40 +1800,23 @@ Future<void> showTabMenu(
   }
 }
 
-/// The title over a data source's tabs in the column: its name, then its
-/// colour as a short bar, as the tree marks it, at the column's right edge.
+/// How far a data source's tabs are set in under its title, in logical
+/// pixels.
+const _groupIndent = 12.0;
+
+/// The title over a data source's tabs in the column: its colour as a short
+/// bar, as the tree marks it, then its name.
 class const _GroupTitle(final ConnectionProfile profile)
     extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mark = ref.watch(profileColorProvider(profile.id));
-    final shades = Shades.of(context);
-    // At the column's right edge, apart from the tabs' titles on the left.
     // A secondary click opens the data source's menu, as in the tree.
     return GestureDetector(
       behavior: .opaque,
       onSecondaryTapUp: (d) => ref
           .read(sourceMenuRequestProvider.notifier)
           .request(profile.id, d.globalPosition.dx, d.globalPosition.dy),
-      child: Row(
-        spacing: 6,
-        children: [
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: SectionTitle(profile.name),
-            ),
-          ),
-          Container(
-            width: 3,
-            height: UiFont.of(context).scale(12),
-            decoration: BoxDecoration(
-              color: mark == null ? shades.muted : sourceColor(context, mark),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-        ],
-      ),
+      child: Row(children: [Flexible(child: SourceLabel(profile))]),
     );
   }
 }
