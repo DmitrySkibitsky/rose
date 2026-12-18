@@ -1241,6 +1241,124 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consoleHistoryTab => '历史';
 
   @override
+  String get consoleMessagesTab => '消息';
+
+  @override
+  String get consoleOutputTitle => '输出';
+
+  @override
+  String get consoleMaximizeOutput => '最大化输出';
+
+  @override
+  String get consoleRestoreOutput => '还原输出';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条语句',
+      one: '1 条语句',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个错误',
+      one: '1 个错误',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+      one: '行',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+      one: '行',
+    );
+    return '前 $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => '错误';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+      one: '行',
+    );
+    return '已更改 $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => '错误';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return '错误 $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return '第 $index 条语句，第 $line 行。';
+  }
+
+  @override
+  String get consoleErrorBefore => '它之前的语句已执行。';
+
+  @override
+  String consoleGoToLine(int line) {
+    return '转到第 $line 行';
+  }
+
+  @override
+  String get consoleCopyError => '复制错误';
+
+  @override
+  String get consoleNoMessages => '暂无消息';
+
+  @override
+  String get consoleHintRun => '运行光标处的语句';
+
+  @override
+  String get consoleHintRunAll => '运行整个脚本';
+
+  @override
+  String get consoleHintExplain => '显示其执行计划';
+
+  @override
+  String get consoleHintGutter => '语句旁的 ▶ 运行该语句';
+
+  @override
+  String get commandToggleOutputTitle => '显示或隐藏输出';
+
+  @override
+  String get commandToggleOutputDescription => '隐藏控制台编辑器下方的输出，或再次显示。';
+
+  @override
+  String get consoleCutNote => '其后还运行了其他语句，因此只读取了第一页的行：单独运行它以获取其余行。';
+
+  @override
   String get consoleHideResults => '折叠结果';
 
   @override

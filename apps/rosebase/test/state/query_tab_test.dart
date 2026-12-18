@@ -542,4 +542,89 @@ void main() {
       expect(read().status, QueryStatus.cancelled);
     });
   });
+
+  group('a script run statement by statement', () {
+    Future<void> rows(List<(int, String)> people_) async {
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people(people_)))
+        ..finish(rows: people_.length);
+      await settle();
+    }
+
+    test('leaves a result of each, shown in turn, and its messages', () async {
+      await notifier().run(
+        'SELECT 1;\nUPDATE t SET a = 1;\nSELECT 2;',
+        eachStatement: true,
+      );
+      expect(fake.lastSql, 'SELECT 1;');
+      await rows([(1, 'a')]);
+      expect(fake.lastSql, 'UPDATE t SET a = 1;');
+      fake.finish(affected: 3);
+      await settle();
+      expect(fake.lastSql, 'SELECT 2;');
+      await rows([(2, 'b'), (3, 'c')]);
+
+      final state = read();
+      expect(state.scriptRunning, isFalse);
+      expect(
+        [for (final r in state.results) r.statement.sql],
+        ['SELECT 1;', 'UPDATE t SET a = 1;', 'SELECT 2;'],
+      );
+      expect(state.shownResult, state.results.last.id);
+      expect(state.table!.rowCount, 2);
+      expect(
+        [for (final m in state.messages) (m.rows, m.affected)],
+        [(1, 0), (null, 3), (2, 0)],
+      );
+
+      await notifier().showResult(state.results.first.id);
+      expect(read().table!.rowCount, 1);
+      expect(read().resultQuery, 'SELECT 1;');
+    });
+
+    test('stops at a failure: the statements after it do not run', () async {
+      await notifier().run(
+        'SELECT 1;\nSELEC 2;\nSELECT 3;',
+        eachStatement: true,
+      );
+      await rows([(1, 'a')]);
+      fake.fail(
+        const SqlException('syntax error', statementStart: 0, statementEnd: 8),
+      );
+      await settle();
+      expect(fake.executed.last, 'SELEC 2;');
+      expect(read().results.last.error?.message, 'syntax error');
+      expect(read().shownResult, read().results.last.id);
+      expect(read().messages.last.outcome, StatementOutcome.failed);
+      expect(read().scriptRunning, isFalse);
+    });
+
+    test('a result paused at its page ends, keeping its rows, for the next '
+        'statement', () async {
+      notifier().setPageSize(1);
+      await notifier().run('SELECT 1;\nSELECT 2;', eachStatement: true);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'a')])))
+        ..emit(const QueryPaused(1));
+      await settle();
+      expect(fake.cancels, 1);
+      fake.finish(cancelled: true);
+      await settle();
+      expect(fake.lastSql, 'SELECT 2;');
+      await rows([(2, 'b')]);
+      final first = read().results.first;
+      expect((first.cut, first.table!.rowCount), (true, 1));
+    });
+
+    test('Stop ends the script', () async {
+      await notifier().run('SELECT 1;\nSELECT 2;', eachStatement: true);
+      notifier().cancel();
+      fake.finish(cancelled: true);
+      await settle();
+      expect(fake.executed.where((s) => s.startsWith('SELECT')), ['SELECT 1;']);
+      expect(read().isRunning, isFalse);
+    });
+  });
 }

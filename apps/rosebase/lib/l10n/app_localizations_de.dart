@@ -1315,6 +1315,126 @@ class AppLocalizationsDe extends AppLocalizations {
   String get consoleHistoryTab => 'Verlauf';
 
   @override
+  String get consoleMessagesTab => 'Meldungen';
+
+  @override
+  String get consoleOutputTitle => 'Ausgabe';
+
+  @override
+  String get consoleMaximizeOutput => 'Ausgabe maximieren';
+
+  @override
+  String get consoleRestoreOutput => 'Ausgabe wiederherstellen';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Anweisungen',
+      one: '1 Anweisung',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fehler',
+      one: '1 Fehler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeilen',
+      one: 'Zeile',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeilen',
+      one: 'Zeile',
+    );
+    return 'erste $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'Fehler';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeilen geändert',
+      one: 'Zeile geändert',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Fehler';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Fehler $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Anweisung $index, Zeile $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'Die Anweisungen davor wurden ausgeführt.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Zu Zeile $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Fehler kopieren';
+
+  @override
+  String get consoleNoMessages => 'Noch keine Meldungen';
+
+  @override
+  String get consoleHintRun => 'Anweisung am Cursor ausführen';
+
+  @override
+  String get consoleHintRunAll => 'ganzes Skript ausführen';
+
+  @override
+  String get consoleHintExplain => 'ihren Plan zeigen';
+
+  @override
+  String get consoleHintGutter => '▶ neben einer Anweisung führt sie aus';
+
+  @override
+  String get commandToggleOutputTitle => 'Ausgabe ein- oder ausblenden';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Blendet die Ausgabe unter dem Editor einer Konsole aus oder wieder ein.';
+
+  @override
+  String get consoleCutNote =>
+      'Danach liefen weitere Anweisungen, daher wurde nur die erste Seite der Zeilen geholt: führen Sie sie allein aus, um den Rest zu erhalten.';
+
+  @override
   String get consoleHideResults => 'Ergebnisse einklappen';
 
   @override

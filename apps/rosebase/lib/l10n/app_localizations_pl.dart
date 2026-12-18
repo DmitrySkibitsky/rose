@@ -1317,6 +1317,136 @@ class AppLocalizationsPl extends AppLocalizations {
   String get consoleHistoryTab => 'Historia';
 
   @override
+  String get consoleMessagesTab => 'Komunikaty';
+
+  @override
+  String get consoleOutputTitle => 'Wynik';
+
+  @override
+  String get consoleMaximizeOutput => 'Maksymalizuj wynik';
+
+  @override
+  String get consoleRestoreOutput => 'Przywróć wynik';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count polecenia',
+      many: '$count poleceń',
+      few: '$count polecenia',
+      one: '$count polecenie',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count błędu',
+      many: '$count błędów',
+      few: '$count błędy',
+      one: '$count błąd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wiersza',
+      many: 'wierszy',
+      few: 'wiersze',
+      one: 'wiersz',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wiersza',
+      many: 'wierszy',
+      few: 'wiersze',
+      one: 'wiersz',
+    );
+    return 'pierwsze $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'błąd';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wiersza',
+      many: 'wierszy',
+      few: 'wiersze',
+      one: 'wiersz',
+    );
+    return 'Zmieniono $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Błąd';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Błąd $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Polecenie $index, wiersz $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'Polecenia przed nim zostały wykonane.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Przejdź do wiersza $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Kopiuj błąd';
+
+  @override
+  String get consoleNoMessages => 'Brak komunikatów';
+
+  @override
+  String get consoleHintRun => 'wykonaj polecenie przy kursorze';
+
+  @override
+  String get consoleHintRunAll => 'wykonaj cały skrypt';
+
+  @override
+  String get consoleHintExplain => 'pokaż jego plan';
+
+  @override
+  String get consoleHintGutter => '▶ obok polecenia wykonuje je';
+
+  @override
+  String get commandToggleOutputTitle => 'Pokaż lub ukryj wynik';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Ukrywa wynik pod edytorem konsoli albo pokazuje go ponownie.';
+
+  @override
+  String get consoleCutNote =>
+      'Po nim wykonano inne polecenia, więc pobrano tylko pierwszą stronę wierszy: wykonaj je osobno, aby pobrać resztę.';
+
+  @override
   String get consoleHideResults => 'Zwiń wyniki';
 
   @override

@@ -1259,6 +1259,125 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consoleHistoryTab => '기록';
 
   @override
+  String get consoleMessagesTab => '메시지';
+
+  @override
+  String get consoleOutputTitle => '출력';
+
+  @override
+  String get consoleMaximizeOutput => '출력 최대화';
+
+  @override
+  String get consoleRestoreOutput => '출력 복원';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '문 $count개',
+      one: '문 1개',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오류 $count개',
+      one: '오류 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '행',
+      one: '행',
+    );
+    return '$rows$_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '행',
+      one: '행',
+    );
+    return '처음 $rows$_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => '오류';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '행 변경됨',
+      one: '행 변경됨',
+    );
+    return '$rows$_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => '오류';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return '오류 $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return '문 $index, $line행.';
+  }
+
+  @override
+  String get consoleErrorBefore => '그 앞의 문은 실행되었습니다.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return '$line행으로 이동';
+  }
+
+  @override
+  String get consoleCopyError => '오류 복사';
+
+  @override
+  String get consoleNoMessages => '아직 메시지가 없습니다';
+
+  @override
+  String get consoleHintRun => '커서 위치의 문 실행';
+
+  @override
+  String get consoleHintRunAll => '전체 스크립트 실행';
+
+  @override
+  String get consoleHintExplain => '실행 계획 보기';
+
+  @override
+  String get consoleHintGutter => '문 옆의 ▶ 로 그 문 실행';
+
+  @override
+  String get commandToggleOutputTitle => '출력 표시 전환';
+
+  @override
+  String get commandToggleOutputDescription => '콘솔 편집기 아래의 출력을 숨기거나 다시 표시합니다.';
+
+  @override
+  String get consoleCutNote =>
+      '그 뒤에 다른 문이 실행되어 첫 페이지의 행만 가져왔습니다. 나머지는 이 문만 따로 실행하세요.';
+
+  @override
   String get consoleHideResults => '결과 접기';
 
   @override

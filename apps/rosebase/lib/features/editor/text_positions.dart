@@ -1,8 +1,6 @@
-import '../../drivers/connection_profile.dart';
-import '../../drivers/mariadb/mariadb_splitter.dart';
-import '../../drivers/postgres/pg_splitter.dart';
-import '../../drivers/sqlite/sql_splitter.dart';
+import '../../drivers/statement_range.dart';
 
+export '../../drivers/split_script.dart';
 export '../../drivers/statement_range.dart';
 
 /// Line and column (both from 0) of character [offset] in [text].
@@ -31,13 +29,6 @@ int offsetAt(String text, int line, int column) {
   final lineLength = (end < 0 ? text.length : end) - offset;
   return offset + column.clamp(0, lineLength);
 }
-
-List<StatementRange> splitStatements(DriverKind driver, String sql) =>
-    switch (driver) {
-      .sqlite || .access => splitSqliteStatements(sql),
-      .postgres => splitPostgresStatements(sql),
-      .mariadb => splitMariaDbStatements(sql),
-    };
 
 /// The statement the caret at [offset] belongs to: the one it is in or
 /// right after (on the line after its `;`), else the first one. Null when

@@ -1319,6 +1319,136 @@ class AppLocalizationsUk extends AppLocalizations {
   String get consoleHistoryTab => 'Історія';
 
   @override
+  String get consoleMessagesTab => 'Повідомлення';
+
+  @override
+  String get consoleOutputTitle => 'Вивід';
+
+  @override
+  String get consoleMaximizeOutput => 'Розгорнути вивід';
+
+  @override
+  String get consoleRestoreOutput => 'Повернути вивід';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count виразу',
+      many: '$count виразів',
+      few: '$count вирази',
+      one: '$count вираз',
+    );
+    return '$_temp0 · $ms мс';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count помилки',
+      many: '$count помилок',
+      few: '$count помилки',
+      one: '$count помилка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рядка',
+      many: 'рядків',
+      few: 'рядки',
+      one: 'рядок',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рядка',
+      many: 'рядків',
+      few: 'рядки',
+      one: 'рядок',
+    );
+    return 'перші $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'помилка';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рядка змінено',
+      many: 'рядків змінено',
+      few: 'рядки змінено',
+      one: 'рядок змінено',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Помилка';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Помилка $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Вираз $index, рядок $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'Вирази до нього виконано.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Перейти до рядка $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Копіювати помилку';
+
+  @override
+  String get consoleNoMessages => 'Повідомлень поки немає';
+
+  @override
+  String get consoleHintRun => 'виконати вираз біля каретки';
+
+  @override
+  String get consoleHintRunAll => 'виконати весь скрипт';
+
+  @override
+  String get consoleHintExplain => 'показати його план';
+
+  @override
+  String get consoleHintGutter => '▶ поруч із виразом виконує його';
+
+  @override
+  String get commandToggleOutputTitle => 'Показати або сховати вивід';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Ховає вивід під редактором консолі або показує його знову.';
+
+  @override
+  String get consoleCutNote =>
+      'Після нього виконувалися інші вирази, тому отримано лише першу сторінку рядків: виконайте його окремо, щоб отримати решту.';
+
+  @override
   String get consoleHideResults => 'Згорнути результати';
 
   @override

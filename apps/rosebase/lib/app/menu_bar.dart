@@ -53,6 +53,7 @@ enum AppMenu() {
         .openHistory => (menu: .query, icon: Icons.history),
         .refreshSchema => (menu: .query, icon: Icons.refresh),
         .toggleSoftWrap => (menu: .view, icon: Icons.wrap_text),
+        .toggleOutput => (menu: .view, icon: Icons.call_to_action_outlined),
         .formatSql => (menu: .query, icon: Icons.format_align_left),
         .compactSql => (menu: .query, icon: Icons.compress),
         .explainPlan => (menu: .query, icon: Icons.query_stats),
