@@ -64,22 +64,20 @@ void main() {
     test('puts an INSERT\'s columns and values one a line', () {
       expect(
         formatSql(
-          "INSERT INTO t(a,b) VALUES (1, 'x'),(2,'y'); DELETE FROM t",
+          "INSERT INTO t(a,b) VALUES(1, 'x'),(2,'y'); DELETE FROM t",
           .mariadb,
         ),
         'INSERT INTO t(\n'
         '  a,\n'
         '  b\n'
         ')\n'
-        'VALUES\n'
-        '  (\n'
-        '    1,\n'
-        "    'x'\n"
-        '  ),\n'
-        '  (\n'
-        '    2,\n'
-        "    'y'\n"
-        '  );\n'
+        'VALUES (\n'
+        '  1,\n'
+        "  'x'\n"
+        '), (\n'
+        '  2,\n'
+        "  'y'\n"
+        ');\n'
         '\n'
         'DELETE\n'
         'FROM t',
