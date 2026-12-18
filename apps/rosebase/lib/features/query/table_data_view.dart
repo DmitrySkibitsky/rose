@@ -18,6 +18,8 @@ import '../../drivers/schema.dart';
 import '../../drivers/sql_dialect.dart';
 import '../../drivers/structure/table_structure.dart';
 import '../../l10n/l10n.dart';
+import '../../state/profiles.dart';
+import '../explorer/source_color.dart';
 import '../../state/connection_providers.dart';
 import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
@@ -690,13 +692,14 @@ class _TableDataViewState() extends ConsumerState<TableDataView> {
   );
 }
 
-/// The table's name over its toolbar, with how many rows it has once they
-/// are counted.
+/// The table's name over its toolbar, after its data source's (as the tab
+/// column titles it), with how many rows it has once they are counted.
 class const _TableHeading({required final TableTab tab, final int? total})
-    extends StatelessWidget {
+    extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final shades = Shades.of(context);
+    final mark = ref.watch(profileColorProvider(tab.profile.id));
     final font = UiFont.of(context);
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
@@ -707,7 +710,14 @@ class const _TableHeading({required final TableTab tab, final int? total})
       child: Row(
         spacing: 8,
         children: [
-          Icon(Icons.table_chart_outlined, size: 15, color: shades.muted),
+          SourceLabel(tab.profile),
+          const SizedBox(width: 4),
+          // In the data source's colour, as its tab's icon.
+          Icon(
+            Icons.table_chart_outlined,
+            size: 15,
+            color: mark == null ? shades.muted : sourceColor(context, mark),
+          ),
           Flexible(
             child: Text(
               tab.title,

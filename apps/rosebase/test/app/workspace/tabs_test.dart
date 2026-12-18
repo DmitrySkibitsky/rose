@@ -14,6 +14,15 @@ import 'package:rosebase/state/workspace.dart';
 
 import '../../support/workspace.dart';
 
+/// The data source's title over its tabs in the column; a table tab's
+/// heading names it too.
+Finder groupTitle(String name) => find.descendant(
+  of: find.byWidgetPredicate(
+    (w) => w is FocusBlock && w.kind == WorkspaceBlock.tabs,
+  ),
+  matching: find.text(name),
+);
+
 void main() {
   // In the list of tabs: the status bar and a table's heading name the
   // active table as well.
@@ -363,7 +372,7 @@ void main() {
             'the tiles start at the column\'s edge, where the active one '
             'joins the content',
       );
-      final title = tester.getRect(find.text('SHOP.SQLITE'));
+      final title = tester.getRect(groupTitle('SHOP.SQLITE'));
       expect(title.top, greaterThan(field.bottom));
       expect(
         tab.top,
@@ -432,7 +441,7 @@ void main() {
         ..setSetting('tab_placement', 'right')
         ..setSetting('group_tabs', 'false');
       await openTables(tester, ['orders']);
-      expect(find.text('SHOP.SQLITE'), findsNothing);
+      expect(groupTitle('SHOP.SQLITE'), findsNothing);
     });
 
     testDesktop('a data source\'s title over its tabs opens its menu', (
@@ -442,7 +451,7 @@ void main() {
       final container = await openTables(tester, ['orders']);
       final before = container.read(workspaceProvider).tabs.length;
       await tester.tapAt(
-        tester.getCenter(find.text('SHOP.SQLITE')),
+        tester.getCenter(groupTitle('SHOP.SQLITE')),
         buttons: kSecondaryMouseButton,
       );
       await tester.pumpAndSettle();
