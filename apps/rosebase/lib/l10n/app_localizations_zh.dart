@@ -179,6 +179,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingEditorFontKeywords => '控制台, 代码, 等宽';
 
   @override
+  String get settingSoftWrapTitle => '长行自动换行';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'SQL 编辑器放不下的行在下方继续显示；关闭后编辑器横向滚动，长脚本中滚动条保持准确。';
+
+  @override
+  String get settingSoftWrapKeywords => '换行, 自动换行, 长行';
+
+  @override
   String settingsNoMatch(String query) {
     return '没有与“$query”匹配的设置';
   }
@@ -967,6 +977,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commandRefreshSchemaDescription => '重新加载当前标签页数据源的树。';
+
+  @override
+  String get commandToggleSoftWrapTitle => '切换自动换行';
+
+  @override
+  String get commandToggleSoftWrapDescription => '让 SQL 编辑器的长行自动换行，或改为横向滚动。';
 
   @override
   String get commandOpenSettingsTitle => '设置';

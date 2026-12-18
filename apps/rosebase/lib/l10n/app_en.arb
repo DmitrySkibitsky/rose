@@ -134,6 +134,9 @@
   },
   "settingEditorFontDescription": "The SQL editor and SQL elsewhere: filters, DDL, values. By default JetBrains Mono, which comes with the app.",
   "settingEditorFontKeywords": "console, code, monospace",
+  "settingSoftWrapTitle": "Wrap long lines",
+  "settingSoftWrapDescription": "A line too long for the SQL editor goes on below; off, the editor scrolls sideways and keeps its scrollbar exact in long scripts.",
+  "settingSoftWrapKeywords": "wrap, soft wrap, word wrap, long lines",
   "@settingEditorFontKeywords": {
     "description": "Comma-separated search words added to settingFontKeywords, see settingLanguageKeywords."
   },
@@ -826,6 +829,8 @@
   "commandOpenHistoryDescription": "Shows the queries run in the console.",
   "commandRefreshSchemaTitle": "Refresh database tree",
   "commandRefreshSchemaDescription": "Reloads the tree of the current tab's data source.",
+  "commandToggleSoftWrapTitle": "Toggle line wrapping",
+  "commandToggleSoftWrapDescription": "Wraps the SQL editor's long lines, or has it scroll sideways.",
   "commandOpenSettingsTitle": "Settings",
   "commandOpenSettingsDescription": "Opens the settings.",
   "commandNextBlockTitle": "Next block",

@@ -195,6 +195,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingEditorFontKeywords => 'console, code, monospace';
 
   @override
+  String get settingSoftWrapTitle => 'Wrap long lines';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'A line too long for the SQL editor goes on below; off, the editor scrolls sideways and keeps its scrollbar exact in long scripts.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'wrap, soft wrap, word wrap, long lines';
+
+  @override
   String settingsNoMatch(String query) {
     return 'No settings match \"$query\"';
   }
@@ -1007,6 +1018,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Reloads the tree of the current tab\'s data source.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Toggle line wrapping';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Wraps the SQL editor\'s long lines, or has it scroll sideways.';
 
   @override
   String get commandOpenSettingsTitle => 'Settings';

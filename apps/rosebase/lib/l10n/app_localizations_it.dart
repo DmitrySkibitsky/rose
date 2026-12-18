@@ -200,6 +200,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'console, codice, spaziatura fissa, monospazio';
 
   @override
+  String get settingSoftWrapTitle => 'A capo nelle righe lunghe';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'Una riga troppo lunga per l\'editor SQL continua sotto; se disattivato, l\'editor scorre in orizzontale e la sua barra di scorrimento resta esatta negli script lunghi.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'a capo, a capo automatico, righe lunghe';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Nessuna impostazione corrisponde a \"$query\"';
   }
@@ -1019,6 +1030,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Ricarica l’albero dell’origine dati della scheda corrente.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Attiva/disattiva a capo automatico';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Manda a capo le righe lunghe dell\'editor SQL, o lo fa scorrere in orizzontale.';
 
   @override
   String get commandOpenSettingsTitle => 'Impostazioni';

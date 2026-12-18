@@ -102,6 +102,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
       controller: widget.controller,
       scrollController: _scroll,
       focusNode: widget.focusNode,
+      wordWrap: ref.watch(dbSettingsProvider.select((s) => s.softWrap)),
       shortcutsActivatorsBuilder: _AppFirstShortcuts(ref.watch(keymapProvider)),
       hint: 'SQL',
       padding: const EdgeInsets.only(left: 4, top: 8, right: 8, bottom: 8),

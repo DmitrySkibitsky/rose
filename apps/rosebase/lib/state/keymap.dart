@@ -73,6 +73,9 @@ enum DbCommand(
     OpenHistoryIntent(),
     macDefaults: [KeyCombo(.h, shift: true, meta: true)],
   ),
+  toggleSoftWrap(ShellScope.workspace, [
+    KeyCombo(.z, alt: true),
+  ], ToggleSoftWrapIntent()),
   refreshSchema(
     ShellScope.workspace,
     [KeyCombo(.f5, control: true)],
@@ -138,6 +141,7 @@ const rosebaseCommands = <CommandSpec>[
   DbCommand.stopQuery,
   DbCommand.openHistory,
   DbCommand.refreshSchema,
+  DbCommand.toggleSoftWrap,
   CommonCommand.openSettings,
   CommonCommand.nextBlock,
   CommonCommand.previousBlock,
@@ -169,6 +173,9 @@ class const GlobalSearchIntent() extends Intent;
 
 /// A new console on the data source of the current tab.
 class const NewConsoleIntent() extends Intent;
+
+/// Wraps the SQL editor's long lines, or stops wrapping them.
+class const ToggleSoftWrapIntent() extends Intent;
 
 /// Saves the console's text to its SQL file, or asks for one.
 class const SaveFileIntent() extends Intent;

@@ -18,6 +18,7 @@ import '../state/keymap.dart';
 import '../state/pane_sizes.dart';
 import '../state/profiles.dart';
 import '../state/schema_providers.dart';
+import '../state/settings.dart';
 import '../state/workspace.dart';
 import 'branding.dart';
 import 'file_dialogs.dart';
@@ -258,6 +259,16 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
           ),
           RefreshSchemaIntent: CallbackAction<RefreshSchemaIntent>(
             onInvoke: (_) => _refreshSchema(),
+          ),
+          ToggleSoftWrapIntent: CallbackAction<ToggleSoftWrapIntent>(
+            onInvoke: (_) {
+              final settings = ref.read(dbSettingsProvider.notifier);
+              final wraps = ref.read(dbSettingsProvider).softWrap;
+              settings.update(
+                ref.read(dbSettingsProvider).copyWith(softWrap: !wraps),
+              );
+              return null;
+            },
           ),
           OpenSettingsIntent: CallbackAction<OpenSettingsIntent>(
             onInvoke: (_) => workspace.openSettings(),

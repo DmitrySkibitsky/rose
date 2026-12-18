@@ -264,6 +264,26 @@ void main() {
       expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
     });
 
+    testDesktop('Alt+Z turns the wrapping of long lines off and on', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      bool wraps() => tester.widget<CodeEditor>(editor()).wordWrap ?? true;
+      expect(wraps(), isTrue);
+      Future<void> altZ() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await tester.pumpAndSettle();
+      }
+
+      await altZ();
+      expect(wraps(), isFalse);
+      expect(db.setting('soft_wrap'), 'false');
+      await altZ();
+      expect(wraps(), isTrue);
+    });
+
     testDesktop('the results fold to their tabs, and running unfolds them', (
       tester,
     ) async {

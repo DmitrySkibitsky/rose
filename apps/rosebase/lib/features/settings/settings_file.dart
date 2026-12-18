@@ -169,6 +169,7 @@ String portableSettingTitle(AppLocalizations l, PortableSetting setting) =>
         .confirmSubmit => l.settingConfirmSubmitTitle,
         .groupTables => l.settingGroupTablesTitle,
         .groupTabs => l.settingGroupTabsTitle,
+        .softWrap => l.settingSoftWrapTitle,
       },
       // Only the shell's and the app's settings are portable (rosebaseSpec).
       _ => throw ArgumentError.value(setting, 'setting'),

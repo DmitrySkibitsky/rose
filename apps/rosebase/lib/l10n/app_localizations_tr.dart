@@ -197,6 +197,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'konsol, kod, eş aralıklı, sabit genişlikli';
 
   @override
+  String get settingSoftWrapTitle => 'Uzun satırları kaydır';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'SQL düzenleyicisine sığmayan satır alttan devam eder; kapalıyken düzenleyici yana kayar ve uzun betiklerde kaydırma çubuğu doğru kalır.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'kaydırma, satır kaydırma, uzun satırlar';
+
+  @override
   String settingsNoMatch(String query) {
     return '\"$query\" ile eşleşen ayar yok';
   }
@@ -1009,6 +1020,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Geçerli sekmenin veri kaynağının ağacını yeniden yükler.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Satır kaydırmayı aç/kapat';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'SQL düzenleyicisinin uzun satırlarını kaydırır ya da düzenleyiciyi yana kaydırır.';
 
   @override
   String get commandOpenSettingsTitle => 'Ayarlar';

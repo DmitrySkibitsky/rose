@@ -198,6 +198,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Konsole, Code, Monospace, Festbreitenschrift, nichtproportional';
 
   @override
+  String get settingSoftWrapTitle => 'Lange Zeilen umbrechen';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'Eine Zeile, die nicht in den SQL-Editor passt, geht darunter weiter; aus, scrollt der Editor seitwärts und seine Bildlaufleiste bleibt in langen Skripten genau.';
+
+  @override
+  String get settingSoftWrapKeywords => 'umbruch, zeilenumbruch, lange zeilen';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Keine Einstellungen passen zu „$query“';
   }
@@ -1023,6 +1033,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Lädt den Baum der Datenquelle des aktuellen Tabs neu.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Zeilenumbruch umschalten';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Bricht die langen Zeilen des SQL-Editors um oder lässt ihn seitwärts scrollen.';
 
   @override
   String get commandOpenSettingsTitle => 'Einstellungen';
