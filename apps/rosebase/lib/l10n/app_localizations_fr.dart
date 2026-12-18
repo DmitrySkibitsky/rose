@@ -1078,6 +1078,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les noms de table sans schéma ne seront pas trouvés';
 
   @override
+  String get runThisStatement => 'Exécuter cette instruction';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Ligne $line, col $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Instruction $index sur $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Paramètres';
 
   @override

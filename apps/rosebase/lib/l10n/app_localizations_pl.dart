@@ -1079,6 +1079,19 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nazwy tabel bez schematu nie zostaną odnalezione';
 
   @override
+  String get runThisStatement => 'Wykonaj to polecenie';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Wiersz $line, kol $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Polecenie $index z $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Ustawienia';
 
   @override

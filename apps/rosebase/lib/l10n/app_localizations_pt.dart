@@ -1068,6 +1068,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nomes de tabela sem esquema não serão resolvidos';
 
   @override
+  String get runThisStatement => 'Executar esta instrução';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Lin $line, col $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Instrução $index de $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Configurações';
 
   @override

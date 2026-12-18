@@ -1036,6 +1036,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consoleNoDatabaseWarning => '스키마 없는 테이블 이름은 찾을 수 없습니다';
 
   @override
+  String get runThisStatement => '이 문 실행';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return '$line행, $column열';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return '문 $index/$count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => '설정';
 
   @override

@@ -1875,6 +1875,24 @@ abstract class AppLocalizations {
   /// **'Unqualified table names won\'t resolve'**
   String get consoleNoDatabaseWarning;
 
+  /// No description provided for @runThisStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Run this statement'**
+  String get runThisStatement;
+
+  /// No description provided for @editorLineColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ln {line}, Col {column}'**
+  String editorLineColumn(int line, int column);
+
+  /// No description provided for @editorStatementOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement {index} of {count} · {kind}'**
+  String editorStatementOf(int index, int count, String kind);
+
   /// No description provided for @commandOpenSettingsTitle.
   ///
   /// In en, this message translates to:

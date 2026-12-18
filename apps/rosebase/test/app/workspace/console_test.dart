@@ -9,6 +9,7 @@ import 'package:rosebase/drivers/database_connection.dart';
 import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/features/editor/completion_list.dart';
 import 'package:rosebase/features/editor/sql_editor.dart';
+import 'package:rosebase/features/editor/statement_guide.dart';
 import 'package:rosebase/features/editor/statement_marks.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/render_data_grid.dart';
@@ -154,7 +155,7 @@ void main() {
           find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
       // One check per statement, in the gutter; a time after each.
       expect(
-        painted<OutcomePainter>(),
+        painted<StatementGutterPainter>(),
         paints
           ..paragraph()
           ..paragraph(),
@@ -458,6 +459,39 @@ void main() {
       fake.finish();
       await tester.pumpAndSettle();
       expect(find.byTooltip('Hide the results'), findsOneWidget);
+    });
+
+    testDesktop('a statement runs from its mark beside the line numbers', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'select 1;\n  select 2;');
+      await tester.pumpAndSettle();
+      final column = find.bySemanticsLabel('Run this statement');
+      // The editor's text is a point over the grid's 13, 1.45 high; its
+      // padding over the first line is 8.
+      const lineHeight = (13 + 1) * 1.45;
+      await tester.tapAt(
+        tester.getTopLeft(column) + const Offset(6, 8 + lineHeight * 1.5),
+      );
+      fake.finish();
+      await tester.pumpAndSettle();
+      expect(fake.executed.last, 'select 2;');
+      expect(code(tester).selection.extentOffset, 2);
+    });
+
+    testDesktop('the status line says where the caret is in the script', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'select 1;\nselect 2;');
+      code(tester).selection = const CodeLineSelection.collapsed(
+        index: 1,
+        offset: 3,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Ln 2, Col 4'), findsOneWidget);
+      expect(find.text('Statement 2 of 2 · SELECT'), findsOneWidget);
     });
 
     testDesktop('Ctrl+E runs the plan of the statement at the caret', (
