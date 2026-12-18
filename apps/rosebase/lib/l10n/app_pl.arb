@@ -335,6 +335,8 @@
   "searchCategorySettings": "Ustawienia",
   "consoleOutputTab": "Wynik bazy danych",
   "consoleHistoryTab": "Historia",
+  "consoleHideResults": "Zwiń wyniki",
+  "consoleShowResults": "Rozwiń wyniki",
   "historyScopeTab": "Ta karta",
   "historyScopeDataSource": "Całe źródło danych",
   "historyScopeTooltip": "Które zapytania pokazać",

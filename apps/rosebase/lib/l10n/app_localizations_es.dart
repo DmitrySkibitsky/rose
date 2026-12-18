@@ -1247,6 +1247,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get consoleHistoryTab => 'Historial';
 
   @override
+  String get consoleHideResults => 'Ocultar los resultados';
+
+  @override
+  String get consoleShowResults => 'Mostrar los resultados';
+
+  @override
   String get historyScopeTab => 'Esta pestaña';
 
   @override

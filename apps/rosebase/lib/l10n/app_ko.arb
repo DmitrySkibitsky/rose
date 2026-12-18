@@ -335,6 +335,8 @@
   "searchCategorySettings": "설정",
   "consoleOutputTab": "데이터베이스 출력",
   "consoleHistoryTab": "기록",
+  "consoleHideResults": "결과 접기",
+  "consoleShowResults": "결과 펼치기",
   "historyScopeTab": "이 탭",
   "historyScopeDataSource": "전체 데이터 소스",
   "historyScopeTooltip": "표시할 쿼리",

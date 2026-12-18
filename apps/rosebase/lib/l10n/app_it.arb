@@ -335,6 +335,8 @@
   "searchCategorySettings": "Impostazioni",
   "consoleOutputTab": "Output del database",
   "consoleHistoryTab": "Cronologia",
+  "consoleHideResults": "Nascondi i risultati",
+  "consoleShowResults": "Mostra i risultati",
   "historyScopeTab": "Questa scheda",
   "historyScopeDataSource": "Tutta l'origine dati",
   "historyScopeTooltip": "Quali query mostrare",

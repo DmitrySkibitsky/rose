@@ -335,6 +335,8 @@
   "searchCategorySettings": "Налаштування",
   "consoleOutputTab": "Вивід бази даних",
   "consoleHistoryTab": "Історія",
+  "consoleHideResults": "Згорнути результати",
+  "consoleShowResults": "Розгорнути результати",
   "historyScopeTab": "Ця вкладка",
   "historyScopeDataSource": "Усе джерело даних",
   "historyScopeTooltip": "Які запити показувати",

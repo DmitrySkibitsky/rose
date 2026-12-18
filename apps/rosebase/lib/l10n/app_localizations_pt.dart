@@ -1235,6 +1235,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get consoleHistoryTab => 'Histórico';
 
   @override
+  String get consoleHideResults => 'Ocultar os resultados';
+
+  @override
+  String get consoleShowResults => 'Mostrar os resultados';
+
+  @override
   String get historyScopeTab => 'Esta aba';
 
   @override

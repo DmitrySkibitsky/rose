@@ -63,6 +63,51 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
 
   /// What shows under the editor.
   ConsoleBottom _bottom = .output;
+
+  /// The results under the editor are folded to their tabs.
+  bool _bottomFolded = false;
+  final _editorKey = GlobalKey();
+  final _bottomKey = GlobalKey();
+
+  /// Shows [tab] under the editor, unfolding it.
+  void _showBottom(ConsoleBottom tab) => setState(() {
+    _bottom = tab;
+    _bottomFolded = false;
+  });
+
+  /// The tabs over the results, and the button that folds them.
+  Widget _bottomHeader(BuildContext context) {
+    final l = context.l10n;
+    return PanelHeader(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          for (final tab in ConsoleBottom.values)
+            Flexible(
+              child: PanelTab(
+                label: switch (tab) {
+                  .output => l.consoleOutputTab,
+                  .history => l.consoleHistoryTab,
+                },
+                selected: tab == _bottom && !_bottomFolded,
+                onTap: () => _showBottom(tab),
+              ),
+            ),
+          const Spacer(),
+          IconButton(
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            tooltip: _bottomFolded
+                ? l.consoleShowResults
+                : l.consoleHideResults,
+            onPressed: () => setState(() => _bottomFolded = !_bottomFolded),
+            icon: Icon(_bottomFolded ? Icons.expand_less : Icons.expand_more),
+          ),
+        ],
+      ),
+    );
+  }
+
   late final SchemaCompletionSource _completion = SchemaCompletionSource(
     ref,
     widget.tab.profile,
@@ -437,7 +482,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     final last = statements.isEmpty
         ? null
         : sql.substring(statements.last.start, statements.last.end).trim();
-    setState(() => _bottom = .output);
+    _showBottom(.output);
     unawaited(
       _query.run(
         sql,
@@ -451,12 +496,12 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   /// Shows the history under the editor, or the output again when it
   /// shows.
   void _toggleHistory() {
-    if (_bottom == .history) {
+    if (_bottom == .history && !_bottomFolded) {
       setState(() => _bottom = .output);
       _editorFocus.requestFocus();
       return;
     }
-    setState(() => _bottom = .history);
+    _showBottom(.history);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _historySearch.requestFocus();
     });
@@ -502,6 +547,50 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
           isPaused: s.isPaused,
           statementRuns: s.statementRuns,
         ),
+      ),
+    );
+    // Kept by keys: folding the results moves them, and the editor, to
+    // another place in the tree, where they keep their state.
+    final editor = KeyedSubtree(
+      key: _editorKey,
+      child: FocusBlock(
+        kind: WorkspaceBlock.editor,
+        onEnter: _editorFocus.requestFocus,
+        child: SqlEditor(
+          controller: _editor,
+          focusNode: _editorFocus,
+          driver: widget.tab.profile.driver,
+          completion: _completion,
+          statementRuns: state.statementRuns,
+          wash: switch (ref.watch(
+            profileColorProvider(widget.tab.profile.id),
+          )) {
+            final mark? => sourceWash(context, mark),
+            null => null,
+          },
+          fontSize: ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1,
+        ),
+      ),
+    );
+    final bottom = KeyedSubtree(
+      key: _bottomKey,
+      child: IndexedStack(
+        index: _bottom.index,
+        children: [
+          for (final tab in ConsoleBottom.values)
+            switch (tab) {
+              .output => ConsoleResult(
+                tab: widget.tab,
+                sql: () => _editor.text,
+              ),
+              .history => QueryHistory(
+                profile: widget.tab.profile,
+                tabId: widget.tab.id,
+                searchFocus: _historySearch,
+                onInsert: _insert,
+              ),
+            },
+        ],
       ),
     );
     ref.listen(queryTabProvider(widget.tab.id).select((s) => s.error), (
@@ -588,7 +677,8 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
               onRunAll: _runAll,
               onStop: _query.cancel,
               onHistory: _toggleHistory,
-              historyShown: !widget.embedded && _bottom == .history,
+              historyShown:
+                  !widget.embedded && _bottom == .history && !_bottomFolded,
               onSchemaChanged: (schema) {
                 _query.setSchema(schema);
                 _editorFocus.requestFocus();
@@ -606,83 +696,55 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
           ),
           const Divider(height: 1),
           Expanded(
-            child: SplitView(
-              // In a panel the result keeps its height and the editor gives
-              // way when the panel is lowered: an error stays in view.
-              pane: widget.embedded ? Pane.panelResult : Pane.consoleEditor,
-              axis: .vertical,
-              fixedSecond: widget.embedded,
-              initialSize: widget.embedded ? 140 : 220,
-              minSize: widget.embedded ? 100 : 60,
-              minRestSize: widget.embedded ? 60 : 120,
-              first: FocusBlock(
-                kind: WorkspaceBlock.editor,
-                onEnter: _editorFocus.requestFocus,
-                child: SqlEditor(
-                  controller: _editor,
-                  focusNode: _editorFocus,
-                  driver: widget.tab.profile.driver,
-                  completion: _completion,
-                  statementRuns: state.statementRuns,
-                  wash: switch (ref.watch(
-                    profileColorProvider(widget.tab.profile.id),
-                  )) {
-                    final mark? => sourceWash(context, mark),
-                    null => null,
-                  },
-                  fontSize:
-                      ref.watch(dbSettingsProvider.select((s) => s.fontSize)) +
-                      1,
-                ),
-              ),
-              second: widget.embedded
-                  ? ConsoleResult(tab: widget.tab, sql: () => _editor.text)
-                  : Column(
+            child: widget.embedded
+                ? SplitView(
+                    // In a panel the result keeps its height and the editor
+                    // gives way when the panel is lowered: an error stays in
+                    // view.
+                    pane: Pane.panelResult,
+                    axis: .vertical,
+                    fixedSecond: true,
+                    initialSize: 140,
+                    minSize: 100,
+                    minRestSize: 60,
+                    first: editor,
+                    second: ConsoleResult(
+                      tab: widget.tab,
+                      sql: () => _editor.text,
+                    ),
+                  )
+                : _bottomFolded
+                ? Stack(
+                    fit: .expand,
+                    children: [
+                      // Laid out at a finite size, unseen, to keep its state.
+                      Offstage(child: bottom),
+                      Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          Expanded(child: editor),
+                          const Divider(height: 1),
+                          _bottomHeader(context),
+                        ],
+                      ),
+                    ],
+                  )
+                : SplitView(
+                    pane: Pane.consoleEditor,
+                    axis: .vertical,
+                    initialSize: 220,
+                    minSize: 60,
+                    minRestSize: 120,
+                    first: editor,
+                    second: Column(
                       crossAxisAlignment: .stretch,
                       children: [
-                        PanelHeader(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Row(
-                            children: [
-                              for (final tab in ConsoleBottom.values)
-                                Flexible(
-                                  child: PanelTab(
-                                    label: switch (tab) {
-                                      .output => context.l10n.consoleOutputTab,
-                                      .history =>
-                                        context.l10n.consoleHistoryTab,
-                                    },
-                                    selected: tab == _bottom,
-                                    onTap: () => setState(() => _bottom = tab),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
+                        _bottomHeader(context),
                         const Divider(height: 1),
-                        Expanded(
-                          child: IndexedStack(
-                            index: _bottom.index,
-                            children: [
-                              for (final tab in ConsoleBottom.values)
-                                switch (tab) {
-                                  .output => ConsoleResult(
-                                    tab: widget.tab,
-                                    sql: () => _editor.text,
-                                  ),
-                                  .history => QueryHistory(
-                                    profile: widget.tab.profile,
-                                    tabId: widget.tab.id,
-                                    searchFocus: _historySearch,
-                                    onInsert: _insert,
-                                  ),
-                                },
-                            ],
-                          ),
-                        ),
+                        Expanded(child: bottom),
                       ],
                     ),
-            ),
+                  ),
           ),
         ],
       ),

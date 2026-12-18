@@ -1249,6 +1249,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get consoleHistoryTab => 'Historia';
 
   @override
+  String get consoleHideResults => 'Zwiń wyniki';
+
+  @override
+  String get consoleShowResults => 'Rozwiń wyniki';
+
+  @override
   String get historyScopeTab => 'Ta karta';
 
   @override

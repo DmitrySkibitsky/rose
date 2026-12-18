@@ -1245,6 +1245,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get consoleHistoryTab => 'Historique';
 
   @override
+  String get consoleHideResults => 'Masquer les résultats';
+
+  @override
+  String get consoleShowResults => 'Afficher les résultats';
+
+  @override
   String get historyScopeTab => 'Cet onglet';
 
   @override

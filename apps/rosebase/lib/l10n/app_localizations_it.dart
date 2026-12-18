@@ -1242,6 +1242,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get consoleHistoryTab => 'Cronologia';
 
   @override
+  String get consoleHideResults => 'Nascondi i risultati';
+
+  @override
+  String get consoleShowResults => 'Mostra i risultati';
+
+  @override
   String get historyScopeTab => 'Questa scheda';
 
   @override

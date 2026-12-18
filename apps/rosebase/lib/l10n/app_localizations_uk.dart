@@ -1251,6 +1251,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get consoleHistoryTab => 'Історія';
 
   @override
+  String get consoleHideResults => 'Згорнути результати';
+
+  @override
+  String get consoleShowResults => 'Розгорнути результати';
+
+  @override
   String get historyScopeTab => 'Ця вкладка';
 
   @override

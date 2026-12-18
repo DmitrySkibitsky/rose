@@ -264,6 +264,33 @@ void main() {
       expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
     });
 
+    testDesktop('the results fold to their tabs, and running unfolds them', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final hint = find.text('Run a query with Ctrl+Enter');
+      final editorHeight = tester.getSize(editor()).height;
+      await tester.tap(find.byTooltip('Hide the results'));
+      await tester.pumpAndSettle();
+      expect(hint, findsNothing);
+      expect(find.text('Database Output'), findsOneWidget);
+      expect(tester.getSize(editor()).height, greaterThan(editorHeight + 100));
+      expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
+
+      await tester.tap(find.byTooltip('Show the results'));
+      await tester.pumpAndSettle();
+      expect(hint, findsOneWidget);
+      expect(tester.getSize(editor()).height, editorHeight);
+
+      await tester.tap(find.byTooltip('Hide the results'));
+      await tester.pumpAndSettle();
+      await typeSql(tester, 'SELECT 1');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake.finish();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Hide the results'), findsOneWidget);
+    });
+
     testDesktop('the history button hides the history it showed', (
       tester,
     ) async {

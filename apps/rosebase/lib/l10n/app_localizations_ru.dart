@@ -1254,6 +1254,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get consoleHistoryTab => 'История';
 
   @override
+  String get consoleHideResults => 'Свернуть результаты';
+
+  @override
+  String get consoleShowResults => 'Развернуть результаты';
+
+  @override
   String get historyScopeTab => 'Эта вкладка';
 
   @override

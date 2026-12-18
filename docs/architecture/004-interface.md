@@ -318,6 +318,14 @@ that invokes its command's intent, so it works from the keyboard too. The hints 
 under it, how to open a data source or a table
 from the tree.
 
+## Console results
+
+Under a console's editor, the output and the history are tabs; a button at the end of their band
+folds them to the band and gives the editor the rest. A tab, the history's shortcut or running a
+query unfolds them. The editor and the results are kept by `GlobalKey`s and the folded results
+stay laid out unseen (`Offstage`), so folding keeps the editor's focus and scroll and the result's
+rows. The fold is the console's and is not saved.
+
 ## SQL files
 
 A SQL file is edited in a console of its own (`ConsoleTab.file`): Open file (it offers SQL files

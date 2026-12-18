@@ -1193,6 +1193,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consoleHistoryTab => '기록';
 
   @override
+  String get consoleHideResults => '결과 접기';
+
+  @override
+  String get consoleShowResults => '결과 펼치기';
+
+  @override
   String get historyScopeTab => '이 탭';
 
   @override

@@ -335,6 +335,8 @@
   "searchCategorySettings": "Ayarlar",
   "consoleOutputTab": "Veritabanı çıktısı",
   "consoleHistoryTab": "Geçmiş",
+  "consoleHideResults": "Sonuçları daralt",
+  "consoleShowResults": "Sonuçları genişlet",
   "historyScopeTab": "Bu sekme",
   "historyScopeDataSource": "Tüm veri kaynağı",
   "historyScopeTooltip": "Hangi sorgular listelensin",
