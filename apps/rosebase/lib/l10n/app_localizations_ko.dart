@@ -1259,6 +1259,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consoleHistoryTab => '기록';
 
   @override
+  String get historyRunAgain => '다시 실행';
+
+  @override
   String get consoleMessagesTab => '메시지';
 
   @override
@@ -1365,7 +1368,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consoleHintExplain => '실행 계획 보기';
 
   @override
-  String get consoleHintGutter => '문 옆의 ▶ 로 그 문 실행';
+  String get consoleHintGutterRuns => '여백에서 문 하나를 실행';
 
   @override
   String get commandToggleOutputTitle => '출력 표시 전환';
@@ -1541,6 +1544,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consoleSourceTooltip => '쿼리를 실행할 데이터 소스';
+
+  @override
+  String get consoleWhereTooltip => '쿼리를 실행하는 곳';
 
   @override
   String get consoleDatabaseTooltip => '쿼리가 실행되는 데이터베이스. 쿼리의 USE로 변경됩니다';

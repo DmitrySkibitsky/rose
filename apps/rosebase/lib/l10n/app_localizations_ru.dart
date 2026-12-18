@@ -1321,6 +1321,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get consoleHistoryTab => 'История';
 
   @override
+  String get historyRunAgain => 'Выполнить снова';
+
+  @override
   String get consoleMessagesTab => 'Сообщения';
 
   @override
@@ -1437,7 +1440,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get consoleHintExplain => 'показать его план';
 
   @override
-  String get consoleHintGutter => '▶ рядом с выражением выполняет его';
+  String get consoleHintGutterRuns => 'в поле номеров выполняет одно выражение';
 
   @override
   String get commandToggleOutputTitle => 'Показать или скрыть вывод';
@@ -1621,6 +1624,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get consoleSourceTooltip =>
       'Источник данных, на котором выполняются запросы';
+
+  @override
+  String get consoleWhereTooltip => 'Где выполняются запросы';
 
   @override
   String get consoleDatabaseTooltip =>

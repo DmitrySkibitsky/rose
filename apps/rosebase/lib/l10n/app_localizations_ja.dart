@@ -1261,6 +1261,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consoleHistoryTab => '履歴';
 
   @override
+  String get historyRunAgain => 'もう一度実行';
+
+  @override
   String get consoleMessagesTab => 'メッセージ';
 
   @override
@@ -1367,7 +1370,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consoleHintExplain => '実行計画を表示';
 
   @override
-  String get consoleHintGutter => '文の横の ▶ でその文を実行';
+  String get consoleHintGutterRuns => '行番号の横で 1 文を実行';
 
   @override
   String get commandToggleOutputTitle => '出力の表示を切り替え';
@@ -1543,6 +1546,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consoleSourceTooltip => 'クエリを実行するデータソース';
+
+  @override
+  String get consoleWhereTooltip => 'クエリの実行先';
 
   @override
   String get consoleDatabaseTooltip => 'クエリを実行するデータベース。クエリ内の USE で切り替わります';

@@ -38,6 +38,10 @@ class const QueryHistory({
 
   /// Puts a query into a console of its own; null leaves the button out.
   final ValueChanged<String>? onToConsole,
+
+  /// Runs a query again as it is, without putting it into the editor; null
+  /// leaves the buttons out.
+  final ValueChanged<String>? onRun,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<QueryHistory> createState() => _QueryHistoryState();
@@ -204,23 +208,37 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: Column(
-                crossAxisAlignment: .start,
+              child: Row(
                 children: [
-                  // The whole query on one line, cut at the edge: the
-                  // details show it as written.
-                  Text.rich(
-                    highlightSql(
-                      context,
-                      widget.profile.driver,
-                      entry.sql.trim().replaceAll(RegExp(r'\s+'), ' '),
-                      style: code,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        // The whole query on one line, cut at the edge: the
+                        // details show it as written.
+                        Text.rich(
+                          highlightSql(
+                            context,
+                            widget.profile.driver,
+                            entry.sql.trim().replaceAll(RegExp(r'\s+'), ' '),
+                            style: code,
+                          ),
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                        ),
+                        _Place(profile: widget.profile, entry: entry),
+                        _Summary(entry: entry),
+                      ],
                     ),
-                    maxLines: 1,
-                    overflow: .ellipsis,
                   ),
-                  _Place(profile: widget.profile, entry: entry),
-                  _Summary(entry: entry),
+                  if (widget.onRun case final run?)
+                    IconButton(
+                      tooltip: context.l10n.historyRunAgain,
+                      iconSize: 18,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => run(entry.sql),
+                      icon: const Icon(Icons.play_arrow),
+                    ),
                 ],
               ),
             ),
@@ -250,6 +268,15 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
                     ],
                   ),
           ),
+          if (widget.onRun case final run?)
+            IconButton(
+              tooltip: l.historyRunAgain,
+              iconSize: 18,
+              visualDensity: VisualDensity.compact,
+              color: StatusColors.from(context).success,
+              onPressed: entry == null ? null : () => run(entry.sql),
+              icon: const Icon(Icons.play_arrow),
+            ),
           IconButton(
             tooltip: l.copy,
             iconSize: 18,

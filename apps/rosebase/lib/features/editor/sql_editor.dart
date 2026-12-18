@@ -312,17 +312,10 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
           key: _gutter,
           mainAxisSize: .min,
           children: [
-            DefaultCodeLineNumber(
-              controller: editing,
-              notifier: notifier,
-              textStyle: numberStyle,
-              focusedTextStyle: numberStyle.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            SizedBox(width: gap),
+            // Marks first, the numbers, then the bar of the statement at the
+            // caret, next to its text.
             _StatementColumn(
-              width: fontSize + StatementGutterPainter.barWidth + 2,
+              width: fontSize + 8,
               lines: notifier,
               guide: _guide,
               marks: _marks,
@@ -334,11 +327,29 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
                 run: StatusColors.from(context).success,
                 idle: widget.onRunLine == null
                     ? Colors.transparent
-                    : colors.outline,
+                    : StatusColors.from(context).success,
                 succeeded: StatusColors.from(context).success,
                 failed: colors.error,
-                bar: StatusColors.from(context).warning,
                 iconSize: fontSize,
+              ),
+            ),
+            DefaultCodeLineNumber(
+              controller: editing,
+              notifier: notifier,
+              textStyle: numberStyle,
+              focusedTextStyle: numberStyle.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            SizedBox(
+              width: gap,
+              height: double.infinity,
+              child: CustomPaint(
+                painter: StatementBarPainter(
+                  lines: notifier,
+                  guide: _guide,
+                  color: StatusColors.from(context).warning,
+                ),
               ),
             ),
           ],
@@ -669,10 +680,12 @@ class const _StatementColumn({
 }
 
 class _StatementColumnState() extends State<_StatementColumn> {
-  MouseCursor _cursor = MouseCursor.defer;
+  /// The mark the pointer is over, by where its line is in the column.
+  ({double top, double height})? _hovered;
 
-  /// The statement's first line at [y], when a mark is drawn there.
-  int? _markAt(double y) {
+  /// The statement's first line at [y], and where it is, when a mark is
+  /// drawn there.
+  ({int line, double top, double height})? _markAt(double y) {
     if (widget.onRunLine == null) return null;
     for (final p
         in widget.lines.value?.paragraphs ??
@@ -681,36 +694,61 @@ class _StatementColumnState() extends State<_StatementColumn> {
       final marked =
           widget.guide.statements.any((s) => s.first == p.index) ||
           widget.marks.marks.outcomes.containsKey(p.index);
-      return marked ? p.index : null;
+      return marked
+          ? (line: p.index, top: p.top, height: p.preferredLineHeight)
+          : null;
     }
     return null;
   }
 
+  void _hover(({double top, double height})? mark) {
+    if (mark != _hovered) setState(() => _hovered = mark);
+  }
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: widget.onRunLine != null,
-    label: widget.onRunLine == null ? null : context.l10n.runThisStatement,
-    child: MouseRegion(
-      cursor: _cursor,
-      onHover: (event) {
-        final cursor = _markAt(event.localPosition.dy) == null
-            ? MouseCursor.defer
-            : SystemMouseCursors.click;
-        if (cursor != _cursor) setState(() => _cursor = cursor);
-      },
-      onExit: (_) => setState(() => _cursor = MouseCursor.defer),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (details) {
-          final line = _markAt(details.localPosition.dy);
-          if (line != null) widget.onRunLine?.call(line);
-        },
-        child: SizedBox(
-          width: widget.width,
-          height: double.infinity,
-          child: CustomPaint(painter: widget.painter),
+  Widget build(BuildContext context) {
+    final hovered = _hovered;
+    return Semantics(
+      button: widget.onRunLine != null,
+      label: widget.onRunLine == null ? null : context.l10n.runThisStatement,
+      child: MouseRegion(
+        cursor: hovered == null ? MouseCursor.defer : SystemMouseCursors.click,
+        onHover: (event) => _hover(switch (_markAt(event.localPosition.dy)) {
+          (:final top, :final height, line: _) => (top: top, height: height),
+          null => null,
+        }),
+        onExit: (_) => _hover(null),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (details) {
+            final mark = _markAt(details.localPosition.dy);
+            if (mark != null) widget.onRunLine?.call(mark.line);
+          },
+          child: SizedBox(
+            width: widget.width,
+            height: double.infinity,
+            child: Stack(
+              children: [
+                Positioned.fill(child: CustomPaint(painter: widget.painter)),
+                // Over the mark the pointer is on: the column is painted as
+                // a whole, and a tooltip on all of it would show over lines
+                // with no mark.
+                if (hovered != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: hovered.top,
+                    height: hovered.height,
+                    child: Tooltip(
+                      message: context.l10n.runThisStatement,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

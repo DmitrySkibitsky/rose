@@ -197,9 +197,8 @@ ScriptPosition scriptPosition(String sql, int caret, DriverKind driver) {
   );
 }
 
-/// The column beside the line numbers: a play mark on each statement's
-/// first line, or the outcome of the statement when it ran, and a bar along
-/// the statement at the caret.
+/// The column before the line numbers: a play mark on each statement's
+/// first line, or the outcome of the statement when it ran.
 class StatementGutterPainter({
   required final CodeIndicatorValueNotifier lines,
   required final StatementGuide guide,
@@ -208,28 +207,17 @@ class StatementGutterPainter({
   required final Color idle,
   required final Color succeeded,
   required final Color failed,
-  required final Color bar,
 
   /// In logical pixels.
   required final double iconSize,
 }) extends CustomPainter {
   this : super(repaint: Listenable.merge([lines, guide, marks]));
 
-  /// The bar's width, in logical pixels.
-  static const barWidth = 2.0;
-
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Offset.zero & size);
     final paragraphs = lines.value?.paragraphs ?? const [];
     final current = guide.current;
-    if (current != null) {
-      final paint = Paint()..color = bar;
-      for (final p in paragraphs) {
-        if (p.index < current.first || p.index > current.last) continue;
-        canvas.drawRect(Rect.fromLTWH(0, p.top, barWidth, p.height), paint);
-      }
-    }
     final starts = {for (final s in guide.statements) s.first};
     final outcomes = marks.marks.outcomes;
     for (final p in paragraphs) {
@@ -260,7 +248,7 @@ class StatementGutterPainter({
       painter.paint(
         canvas,
         Offset(
-          barWidth + (size.width - barWidth - painter.width) / 2,
+          (size.width - painter.width) / 2,
           p.top + (p.preferredLineHeight - painter.height) / 2,
         ),
       );
@@ -277,8 +265,40 @@ class StatementGutterPainter({
       old.idle != idle ||
       old.succeeded != succeeded ||
       old.failed != failed ||
-      old.bar != bar ||
       old.iconSize != iconSize;
+}
+
+/// A bar beside the lines of the statement at the caret, between the line
+/// numbers and the text.
+class StatementBarPainter({
+  required final CodeIndicatorValueNotifier lines,
+  required final StatementGuide guide,
+  required final Color color,
+}) extends CustomPainter {
+  this : super(repaint: Listenable.merge([lines, guide]));
+
+  /// The bar's width, in logical pixels.
+  static const width = 2.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final current = guide.current;
+    if (current == null) return;
+    canvas.clipRect(Offset.zero & size);
+    final paint = Paint()..color = color;
+    for (final p
+        in lines.value?.paragraphs ?? const <CodeLineRenderParagraph>[]) {
+      if (p.index < current.first || p.index > current.last) continue;
+      canvas.drawRect(
+        Rect.fromLTWH((size.width - width) / 2, p.top, width, p.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(StatementBarPainter old) =>
+      old.lines != lines || old.guide != guide || old.color != color;
 }
 
 /// The statement at the caret, tinted over the text; the text field starts

@@ -1317,6 +1317,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get consoleHistoryTab => 'Historia';
 
   @override
+  String get historyRunAgain => 'Wykonaj ponownie';
+
+  @override
   String get consoleMessagesTab => 'Komunikaty';
 
   @override
@@ -1433,7 +1436,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get consoleHintExplain => 'pokaż jego plan';
 
   @override
-  String get consoleHintGutter => '▶ obok polecenia wykonuje je';
+  String get consoleHintGutterRuns => 'na marginesie wykonuje jedno polecenie';
 
   @override
   String get commandToggleOutputTitle => 'Pokaż lub ukryj wynik';
@@ -1617,6 +1620,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get consoleSourceTooltip =>
       'Źródło danych, na którym działają zapytania';
+
+  @override
+  String get consoleWhereTooltip => 'Gdzie wykonywane są zapytania';
 
   @override
   String get consoleDatabaseTooltip =>

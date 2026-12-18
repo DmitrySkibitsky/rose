@@ -1303,6 +1303,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get consoleHistoryTab => 'Histórico';
 
   @override
+  String get historyRunAgain => 'Executar novamente';
+
+  @override
   String get consoleMessagesTab => 'Mensagens';
 
   @override
@@ -1409,7 +1412,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get consoleHintExplain => 'mostrar seu plano';
 
   @override
-  String get consoleHintGutter => '▶ ao lado de uma instrução a executa';
+  String get consoleHintGutterRuns => 'na margem executa uma instrução';
 
   @override
   String get commandToggleOutputTitle => 'Mostrar ou ocultar a saída';
@@ -1593,6 +1596,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get consoleSourceTooltip =>
       'Fonte de dados em que as consultas são executadas';
+
+  @override
+  String get consoleWhereTooltip => 'Onde as consultas são executadas';
 
   @override
   String get consoleDatabaseTooltip =>

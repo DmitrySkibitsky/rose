@@ -1319,6 +1319,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get consoleHistoryTab => 'Історія';
 
   @override
+  String get historyRunAgain => 'Виконати знову';
+
+  @override
   String get consoleMessagesTab => 'Повідомлення';
 
   @override
@@ -1435,7 +1438,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get consoleHintExplain => 'показати його план';
 
   @override
-  String get consoleHintGutter => '▶ поруч із виразом виконує його';
+  String get consoleHintGutterRuns => 'у полі номерів виконує один вираз';
 
   @override
   String get commandToggleOutputTitle => 'Показати або сховати вивід';
@@ -1619,6 +1622,9 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get consoleSourceTooltip =>
       'Джерело даних, на якому виконуються запити';
+
+  @override
+  String get consoleWhereTooltip => 'Де виконуються запити';
 
   @override
   String get consoleDatabaseTooltip =>

@@ -321,13 +321,15 @@ from the tree.
 ## Console toolbar
 
 A console's band holds two `ToolbarRow`s, each with a More menu for what has no room: at the
-start Run (bold, in the success colour, with its keys), Run all and Stop, then the data source
-and its schema read as one place (`source / schema`), and a warning while no schema is chosen,
+start Run (bold, in the success colour, with its keys), Run all and Stop, then one pill for where
+the queries run, `● source / schema` (the source's mark, the schema marked while none is chosen),
+whose menu lists the source's schemas and, in a submenu, the other data sources, and a warning
+while no schema is chosen,
 as unqualified table names then resolve nowhere; at the end Format, Compact, Explain plan and,
 for a console of its own, Save. Explain plan (Ctrl+E) runs the dialect's plan of the selection or
 the statement at the caret (`SqlDialect.explain`: `EXPLAIN` on PostgreSQL and MariaDB,
-`EXPLAIN QUERY PLAN` on SQLite and Access, whose copy runs in SQLite), as rows; its errors point
-into the statement.
+`EXPLAIN QUERY PLAN` on SQLite and Access, whose copy runs in SQLite), as rows. The EXPLAIN is
+not the editor's text: it runs unplaced (`run`'s `placed`), marking no statement.
 
 ## Console results
 
@@ -352,6 +354,10 @@ statement of the run and which line it was, that the statements before it ran, a
 there and to copy the error. A message goes to its statement on a click. While a run has nothing
 to show yet a progress bar and Stop show; before any, the keys that run (from the keymap). A new
 failure, not a failed result shown again, selects where it happened (`QueryTabState.failures`).
+
+The history, the output's last tab, lists the tab's queries or the data source's; each one runs
+again as it is from its row or the details (`QueryHistory.onRun`), without going into the editor:
+it is not placed (`run`'s `placed`), so it marks no statement and its message has no line.
 
 The editor and the output are kept by `GlobalKey`s; folded or under the output, the other stays
 laid out unseen (`Offstage`), so it keeps its focus, scroll and rows. The fold and the size are
@@ -445,9 +451,10 @@ up still moves the view by the difference as lines come into view. Wrapping is a
 (`DbSettings.softWrap`, View → Toggle line wrapping, Alt+Z): off, every line is one line high,
 the estimate is exact and the scrollbar follows the pointer.
 
-The editor shows its statements (`lib/features/editor/statement_guide.dart`): a play mark beside
-each one's first line, a click on which runs it (its outcome, ✓ or ✗, takes the mark's place once
-it ran), and the statement at the caret with a bar beside its lines and a tint over them. Both
+The editor shows its statements (`lib/features/editor/statement_guide.dart`): a play mark before
+the line number of each one's first line, a click on which runs it (its outcome, ✓ or ✗, takes
+the mark's place once it ran), and the statement at the caret with a bar between its line numbers
+and its text and a tint over its lines. Both
 are found by splitting only the lines around those in view or the caret (20,000 characters each
 way at most), as on every scroll step and key; a statement that begins above that window is not
 marked. Under the editor a status line gives the caret's line and column and the statement it is

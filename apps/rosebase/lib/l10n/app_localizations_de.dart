@@ -1315,6 +1315,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get consoleHistoryTab => 'Verlauf';
 
   @override
+  String get historyRunAgain => 'Erneut ausführen';
+
+  @override
   String get consoleMessagesTab => 'Meldungen';
 
   @override
@@ -1421,7 +1424,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get consoleHintExplain => 'ihren Plan zeigen';
 
   @override
-  String get consoleHintGutter => '▶ neben einer Anweisung führt sie aus';
+  String get consoleHintGutterRuns => 'am Rand führt eine Anweisung aus';
 
   @override
   String get commandToggleOutputTitle => 'Ausgabe ein- oder ausblenden';
@@ -1604,6 +1607,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get consoleSourceTooltip => 'Datenquelle, auf der die Abfragen laufen';
+
+  @override
+  String get consoleWhereTooltip => 'Wo die Abfragen laufen';
 
   @override
   String get consoleDatabaseTooltip =>

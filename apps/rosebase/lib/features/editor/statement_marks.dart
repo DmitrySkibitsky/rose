@@ -31,7 +31,10 @@ StatementMarks statementMarks(String text, List<StatementRun> runs) {
   }
 
   for (final run in runs) {
-    if (run.end > text.length ||
+    // A run whose place is not in the text, as after an edit that took
+    // it away, marks nothing.
+    if (run.start < 0 ||
+        run.end > text.length ||
         text.substring(run.start, run.end) != run.sql) {
       continue;
     }

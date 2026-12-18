@@ -2253,6 +2253,12 @@ abstract class AppLocalizations {
   /// **'History'**
   String get consoleHistoryTab;
 
+  /// No description provided for @historyRunAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Run again'**
+  String get historyRunAgain;
+
   /// No description provided for @consoleMessagesTab.
   ///
   /// In en, this message translates to:
@@ -2373,11 +2379,11 @@ abstract class AppLocalizations {
   /// **'show its plan'**
   String get consoleHintExplain;
 
-  /// No description provided for @consoleHintGutter.
+  /// No description provided for @consoleHintGutterRuns.
   ///
   /// In en, this message translates to:
-  /// **'▶ beside a statement runs it'**
-  String get consoleHintGutter;
+  /// **'in the gutter runs one statement'**
+  String get consoleHintGutterRuns;
 
   /// No description provided for @commandToggleOutputTitle.
   ///
@@ -2708,6 +2714,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data source the queries run on'**
   String get consoleSourceTooltip;
+
+  /// No description provided for @consoleWhereTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the queries run'**
+  String get consoleWhereTooltip;
 
   /// No description provided for @consoleDatabaseTooltip.
   ///
