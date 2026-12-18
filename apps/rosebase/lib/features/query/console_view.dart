@@ -25,6 +25,7 @@ import '../../state/unsaved_files.dart';
 import '../../state/workspace.dart';
 import '../../storage/app_database.dart';
 import '../editor/sql_editor.dart';
+import '../editor/sql_highlight.dart';
 import '../editor/text_positions.dart';
 import '../explorer/source_color.dart';
 import 'console_result.dart';
@@ -50,7 +51,13 @@ class const ConsoleView({
 }
 
 class _ConsoleViewState() extends ConsumerState<ConsoleView> {
-  final CodeLineEditingController _editor = CodeLineEditingController();
+  late final _highlighter = SqlLineHighlighter(
+    widget.tab.profile.driver,
+    repaint: () => _editor.forceRepaint(),
+  );
+  late final CodeLineEditingController _editor = CodeLineEditingController(
+    spanBuilder: _highlighter.build,
+  );
   final FocusNode _editorFocus = FocusNode(debugLabel: 'SQL editor');
   final _historySearch = FocusNode(debugLabel: 'history search');
 
@@ -367,6 +374,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     _ddl?.close();
     // The write reads the editor, which goes now.
     _writer.flush((ConsoleView, widget.tab.id));
+    _highlighter.dispose();
     _editor.dispose();
     _editorFocus.dispose();
     super.dispose();

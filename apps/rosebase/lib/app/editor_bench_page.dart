@@ -28,7 +28,20 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
     'ROSEBASE_EDITOR_LINES',
     defaultValue: 10000,
   );
-  final _controller = CodeLineEditingController.fromText(_script(lines));
+
+  /// `ROSEBASE_EDITOR_LONG=true`: a dump's INSERT statements of about
+  /// 1,500 characters a line, wrapped, over the 4 MB the editor's own
+  /// highlighting takes from 3,000 lines on.
+  static const long = bool.fromEnvironment('ROSEBASE_EDITOR_LONG');
+
+  late final SqlLineHighlighter _highlighter = SqlLineHighlighter(
+    .postgres,
+    repaint: () => _controller.forceRepaint(),
+  );
+  late final CodeLineEditingController _controller = CodeLineEditingController(
+    codeLines: CodeLines.fromText(long ? _dump(lines) : _script(lines)),
+    spanBuilder: _highlighter.build,
+  );
   // The page lives until the process exits: its controllers are not
   // disposed.
   final _scroll = CodeScrollController(
@@ -63,6 +76,17 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
     }).join('\n');
   }
 
+  static String _dump(int lines) {
+    final columns = List.generate(40, (i) => 'column_$i').join(',');
+    return List.generate(lines, (i) {
+      final values = List.generate(
+        40,
+        (c) => c % 4 == 0 ? 'NULL' : "'value $i of column $c'",
+      ).join(',');
+      return 'INSERT INTO mytable($columns) VALUES ($values);';
+    }).join('\n');
+  }
+
   Future<BenchmarkPhase> _phase(
     String name,
     Future<void> Function() body,
@@ -83,6 +107,16 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
         await scroller.animateTo(
           scroller.position.maxScrollExtent,
           duration: const Duration(seconds: 6),
+          curve: Curves.linear,
+        );
+      }),
+      // A drag of the scrollbar: a screen of new lines at every frame.
+      await _phase('drag, whole script', () async {
+        scroller.jumpTo(0);
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        await scroller.animateTo(
+          scroller.position.maxScrollExtent,
+          duration: const Duration(seconds: 2),
           curve: Curves.linear,
         );
       }),

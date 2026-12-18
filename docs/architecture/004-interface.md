@@ -390,6 +390,15 @@ large script (highlighting and layout of the whole text); measure again with the
 screen before optimizing. A hidden window gets almost no frames, so frame rates measured then
 mean nothing; UI time per frame still does.
 
+`re_editor` colors the whole text in an isolate and leaves a script over 4 MB plain. The
+console's controller colors such lines itself, one at a time as they are laid out
+(`SqlLineHighlighter`, its `spanBuilder`), and so the lines shown before the engine's first pass
+ends; a line colored alone does not know a comment or a string opened above it. A long line
+costs a few milliseconds and a drag of the scrollbar brings a screen of new lines at every frame,
+so a frame colors lines for 4 ms at most: the others show plain and are colored between frames,
+the editor laid out again once they are (`ROSEBASE_EDITOR_LONG=true` in the editor benchmark:
+a drag's longest frame 770 ms without the budget, 190 ms with it).
+
 The gutter is the line numbers (right-aligned in room for three digits), a gap as wide as the
 two digits left free before short line numbers, and a column for statement outcomes. Times are
 painted over the editor after the text of a statement's last line: `re_editor` reports its
