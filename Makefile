@@ -12,7 +12,7 @@ APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' $(APP_DIR)/pubsp
 DIST_NAME = $(APP)-$(APP_VERSION)-linux-x64
 DEMO_DB := $(CURDIR)/build/demo.sqlite
 
-.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo ssh-start ssh-stop icon icon-leopard release dist packages package-test sync-alpha
+.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor screenshot demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo ssh-start ssh-stop icon icon-leopard release dist packages package-test sync-alpha
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -86,6 +86,10 @@ bench: ## Scripted scroll benchmark in rosebase (opens a window, prints a report
 bench-editor: ## SQL editor benchmark on a 10,000-line script (opens a window)
 	cd apps/rosebase && flutter build linux --profile --dart-define-from-file=config/build.json --dart-define=ROSEBASE_EDITOR_BENCH=true
 	apps/rosebase/build/linux/x64/profile/bundle/rosebase
+
+screenshot: build/demo.sqlite ## The README's screenshot of rosebase in a virtual X server (docs/assets/rosebase.png); starts the demo servers
+	cd apps/rosebase && flutter build linux --profile --dart-define-from-file=config/build.json
+	tool/screenshot.sh
 
 demo-db: ## Generate the demo SQLite database (build/demo.sqlite)
 	@mkdir -p build

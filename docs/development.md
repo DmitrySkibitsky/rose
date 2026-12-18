@@ -259,6 +259,15 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
   Keystrokes arrive only while the window has the desktop's focus, which a script cannot
   force: a run where typing has no effect is not an app bug. Pass a SQLite file or a saved
   source's name as the argument to start with a console open.
+- **The README's screenshot.** `make screenshot` builds the profile app and runs
+  `tool/screenshot.sh`, which takes `docs/assets/rosebase.png` the same way every time: the app in
+  a virtual X server (Xvfb, drawn at twice the default window size), with the default settings but
+  the light theme, the demo SQLite file and the demo databases of `tool/pg.sh` and
+  `tool/mariadb.sh` (which it starts and loads) as three data sources in different colours, tabs
+  of each, open nodes in the tree and a console whose first query has run. The servers' password
+  goes into a keyring of its own in a D-Bus session of its own; the user's keyring is not touched.
+  There, unlike under XWayland, the mouse works: a click lands once the pointer has rested on its
+  target. `SCREENSHOT_KEEP=1` keeps the app's data and log.
 - **The app's log.** `~/.local/state/<app>/logs/<app>.log` (`$XDG_STATE_HOME` if set): uncaught
   errors with their stacks, workers that died, connections opened or refused. It names error
   types only, never their text ([Diagnostics](architecture/007-diagnostics.md)).

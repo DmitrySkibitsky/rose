@@ -53,6 +53,12 @@
             # Debugging a hung app and comparing grid screenshots (docs/development.md).
             pkgs.gdb
             pkgs.imagemagick
+            # The README's screenshot in a virtual X server (tool/screenshot.sh).
+            pkgs.xorg-server
+            pkgs.xdotool
+            pkgs.dbus
+            pkgs.gnome-keyring
+            pkgs.libsecret
             # The changelog draft of `make release` (cliff.toml).
             pkgs.git-cliff
             # The app icon's layers (assets/icon/README.md).
