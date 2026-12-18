@@ -262,6 +262,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get copy => '복사';
 
   @override
+  String get editorCut => '잘라내기';
+
+  @override
+  String get editorPaste => '붙여넣기';
+
+  @override
+  String get editorUndo => '실행 취소';
+
+  @override
+  String get editorRedo => '다시 실행';
+
+  @override
   String get save => '저장';
 
   @override

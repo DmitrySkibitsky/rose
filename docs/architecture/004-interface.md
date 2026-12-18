@@ -420,6 +420,12 @@ painted over the editor after the text of a statement's last line: `re_editor` r
 visible lines (with their offsets, scrolling applied) only to the indicator builder, so the
 painter takes them from there and starts at the gutter's right edge.
 
+The editor's context menu opens on a secondary click (`re_editor` asks for it as a desktop
+selection toolbar, `SqlEditor`'s `toolbarController`) and with Shift+F10 or the Menu key, at the
+caret's line. It holds the owner's actions first (a console's Run and Run all), then Cut, Copy,
+Paste and Select all, then the owner's again (Format and Compact), then Undo and Redo; a
+keymap command shows its keys.
+
 Format SQL (Ctrl+Alt+L) and Compact SQL (Ctrl+Alt+Shift+L) reshape the selection, or the whole
 text, as one edit to undo (`lib/features/editor/sql_format.dart`). Both change only the space
 between tokens, read by the dialect's rules for strings, quoted names and comments (MariaDB's `#`

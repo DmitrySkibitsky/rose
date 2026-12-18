@@ -255,6 +255,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copy => '复制';
 
   @override
+  String get editorCut => '剪切';
+
+  @override
+  String get editorPaste => '粘贴';
+
+  @override
+  String get editorUndo => '撤销';
+
+  @override
+  String get editorRedo => '重做';
+
+  @override
   String get save => '保存';
 
   @override

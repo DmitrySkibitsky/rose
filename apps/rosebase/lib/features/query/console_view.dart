@@ -27,6 +27,7 @@ import '../../state/workspace.dart';
 import '../../storage/app_database.dart';
 import '../editor/sql_editor.dart';
 import '../editor/sql_format.dart';
+import '../settings/keymap_settings.dart' show commandTitle;
 import '../editor/sql_highlight.dart';
 import '../editor/text_positions.dart';
 import '../explorer/source_color.dart';
@@ -541,6 +542,23 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     _editorFocus.requestFocus();
   }
 
+  /// The context menu's item for [command], named and keyed as the
+  /// keymap has it.
+  EditorAction _menuAction(IconData icon, DbCommand command, VoidCallback run) {
+    final state = ref.read(queryTabProvider(widget.tab.id));
+    final running = switch (command) {
+      .runQuery || .runScript => !state.connected || state.isRunning,
+      _ => false,
+    };
+    return (
+      icon: icon,
+      label: commandTitle(context.l10n, command),
+      keys: ref.read(keymapProvider).primary(command)?.label,
+      enabled: !running,
+      run: run,
+    );
+  }
+
   /// Characters reshaped on the UI thread; more go to an isolate.
   static const _reshapeInPlace = 100000;
 
@@ -590,6 +608,22 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         onEnter: _editorFocus.requestFocus,
         child: SqlEditor(
           controller: _editor,
+          leadingActions: () => [
+            _menuAction(Icons.play_arrow, DbCommand.runQuery, _run),
+            _menuAction(Icons.fast_forward, DbCommand.runScript, _runAll),
+          ],
+          trailingActions: () => [
+            _menuAction(
+              Icons.format_align_left,
+              DbCommand.formatSql,
+              () => _reshape(formatSql),
+            ),
+            _menuAction(
+              Icons.compress,
+              DbCommand.compactSql,
+              () => _reshape(compactSql),
+            ),
+          ],
           focusNode: _editorFocus,
           driver: widget.tab.profile.driver,
           completion: _completion,

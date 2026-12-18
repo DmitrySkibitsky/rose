@@ -276,6 +276,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get copy => 'Копировать';
 
   @override
+  String get editorCut => 'Вырезать';
+
+  @override
+  String get editorPaste => 'Вставить';
+
+  @override
+  String get editorUndo => 'Отменить';
+
+  @override
+  String get editorRedo => 'Повторить';
+
+  @override
   String get save => 'Сохранить';
 
   @override

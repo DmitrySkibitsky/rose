@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -262,6 +263,42 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
+    });
+
+    testDesktop('the editor\'s context menu edits, formats and runs', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'select a, b from people');
+      await tester.tapAt(tester.getCenter(editor()), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      for (final item in [
+        'Run',
+        'Run all',
+        'Cut',
+        'Copy',
+        'Paste',
+        'Select all',
+        'Format SQL',
+        'Compact SQL',
+        'Undo',
+        'Redo',
+      ]) {
+        expect(find.text(item), findsOneWidget, reason: item);
+      }
+      await tester.tap(find.text('Format SQL'));
+      await tester.pumpAndSettle();
+      expect(code(tester).text, 'select\n  a,\n  b\nfrom people');
+      expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
+
+      // From the keyboard, at the caret.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(code(tester).text, 'select a, b from people');
     });
 
     testDesktop('the SQL is formatted and compacted, one edit to undo each', (

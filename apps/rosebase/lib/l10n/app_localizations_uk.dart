@@ -276,6 +276,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get copy => 'Копіювати';
 
   @override
+  String get editorCut => 'Вирізати';
+
+  @override
+  String get editorPaste => 'Вставити';
+
+  @override
+  String get editorUndo => 'Скасувати';
+
+  @override
+  String get editorRedo => 'Повторити';
+
+  @override
   String get save => 'Зберегти';
 
   @override

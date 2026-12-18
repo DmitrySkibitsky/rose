@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,12 +34,119 @@ class const SqlEditor({
 
   /// What the background is washed with, such as the data source's mark.
   final Color? wash,
+
+  /// The owner's items of the context menu: before the editing ones (such
+  /// as Run), and after them (such as Format).
+  final List<EditorAction> Function()? leadingActions,
+  final List<EditorAction> Function()? trailingActions,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<SqlEditor> createState() => _SqlEditorState();
 }
 
+/// An item of the editor's context menu.
+typedef EditorAction = ({
+  IconData icon,
+  String label,
+
+  /// Its shortcut's label, from the keymap.
+  String? keys,
+  bool enabled,
+  VoidCallback run,
+});
+
 class _SqlEditorState() extends ConsumerState<SqlEditor> {
+  late final _menu = _ContextMenu(_showMenu);
+
+  /// Opens the context menu at [position], global; at the caret when null.
+  Future<void> _showMenu(Offset? position) async {
+    final l = context.l10n;
+    final controller = widget.controller;
+    final selected = !controller.selection.isCollapsed;
+    EditorAction action(
+      IconData icon,
+      String label,
+      VoidCallback run, {
+      bool enabled = true,
+    }) => (icon: icon, label: label, keys: null, enabled: enabled, run: run);
+    final groups = [
+      ?widget.leadingActions?.call(),
+      [
+        action(
+          Icons.content_cut,
+          l.editorCut,
+          controller.cut,
+          enabled: selected,
+        ),
+        action(
+          Icons.content_copy,
+          l.copy,
+          () => unawaited(controller.copy()),
+          enabled: selected,
+        ),
+        action(Icons.content_paste, l.editorPaste, controller.paste),
+        action(Icons.select_all, l.selectAllChoices, controller.selectAll),
+      ],
+      ?widget.trailingActions?.call(),
+      [
+        action(
+          Icons.undo,
+          l.editorUndo,
+          controller.undo,
+          enabled: controller.canUndo,
+        ),
+        action(
+          Icons.redo,
+          l.editorRedo,
+          controller.redo,
+          enabled: controller.canRedo,
+        ),
+      ],
+    ];
+    final choice = await showChoiceMenu<EditorAction>(
+      context,
+      position: position ?? _caretPosition(),
+      choices: [
+        for (final (g, group) in groups.where((g) => g.isNotEmpty).indexed)
+          for (final (i, a) in group.indexed)
+            Choice(
+              a,
+              a.label,
+              leading: Icon(a.icon, size: 16),
+              detail: a.keys,
+              enabled: a.enabled,
+              startsGroup: g > 0 && i == 0,
+            ),
+      ],
+    );
+    if (!mounted) return;
+    widget.focusNode.requestFocus();
+    choice?.value.run();
+  }
+
+  /// The caret on the screen, for a menu opened from the keyboard: on its
+  /// line where it is in view, else at the editor's top left.
+  Offset? _caretPosition() {
+    final gutter = _gutter.currentContext?.findRenderObject() as RenderBox?;
+    if (gutter == null) return null;
+    final selection = widget.controller.selection;
+    final position = CodeLinePosition(
+      index: selection.extentIndex,
+      offset: selection.extentOffset,
+    );
+    for (final paragraph in _lines.paragraphs) {
+      if (paragraph.index != position.index) continue;
+      final inLine = paragraph.getOffset(position) ?? Offset.zero;
+      return gutter.localToGlobal(
+        Offset(gutter.size.width, 0) +
+            paragraph.offset +
+            inLine +
+            Offset(0, paragraph.preferredLineHeight),
+      );
+    }
+    return gutter.localToGlobal(Offset(gutter.size.width, 0));
+  }
+
   late StatementMarksNotifier _marks = StatementMarksNotifier(widget.controller)
     ..runs = widget.statementRuns;
   final _lines = EditorLines();
@@ -102,6 +210,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
       controller: widget.controller,
       scrollController: _scroll,
       focusNode: widget.focusNode,
+      toolbarController: _menu,
       wordWrap: ref.watch(dbSettingsProvider.select((s) => s.softWrap)),
       shortcutsActivatorsBuilder: _AppFirstShortcuts(ref.watch(keymapProvider)),
       hint: 'SQL',
@@ -154,7 +263,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
       },
     );
     final source = widget.completion;
-    return Stack(
+    final view = Stack(
       children: [
         source == null
             ? editor
@@ -187,7 +296,34 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
         ),
       ],
     );
+    // Shift+F10 and the Menu key open it too.
+    return Actions(
+      actions: {
+        ShowContextMenuIntent: CallbackAction<ShowContextMenuIntent>(
+          onInvoke: (_) => _showMenu(null),
+        ),
+      },
+      child: view,
+    );
   }
+}
+
+/// Opens the editor's context menu where the secondary button went down;
+/// the editor asks for it as a selection toolbar.
+class _ContextMenu(final void Function(Offset position) open)
+    implements SelectionToolbarController {
+  @override
+  void show({
+    required BuildContext context,
+    required CodeLineEditingController controller,
+    required TextSelectionToolbarAnchors anchors,
+    Rect? renderRect,
+    required LayerLink layerLink,
+    required ValueNotifier<bool> visibility,
+  }) => open(anchors.primaryAnchor);
+
+  @override
+  void hide(BuildContext context) {}
 }
 
 /// The editor's key bindings without the ones the workspace's commands use

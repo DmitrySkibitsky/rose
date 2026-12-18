@@ -277,6 +277,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copy => 'Copiar';
 
   @override
+  String get editorCut => 'Cortar';
+
+  @override
+  String get editorPaste => 'Pegar';
+
+  @override
+  String get editorUndo => 'Deshacer';
+
+  @override
+  String get editorRedo => 'Rehacer';
+
+  @override
   String get save => 'Guardar';
 
   @override

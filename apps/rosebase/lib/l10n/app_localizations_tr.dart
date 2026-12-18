@@ -275,6 +275,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get copy => 'Kopyala';
 
   @override
+  String get editorCut => 'Kes';
+
+  @override
+  String get editorPaste => 'Yapıştır';
+
+  @override
+  String get editorUndo => 'Geri al';
+
+  @override
+  String get editorRedo => 'Yinele';
+
+  @override
   String get save => 'Kaydet';
 
   @override

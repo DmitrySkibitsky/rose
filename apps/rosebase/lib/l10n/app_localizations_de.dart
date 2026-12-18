@@ -276,6 +276,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get copy => 'Kopieren';
 
   @override
+  String get editorCut => 'Ausschneiden';
+
+  @override
+  String get editorPaste => 'Einfügen';
+
+  @override
+  String get editorUndo => 'Rückgängig';
+
+  @override
+  String get editorRedo => 'Wiederholen';
+
+  @override
   String get save => 'Speichern';
 
   @override
