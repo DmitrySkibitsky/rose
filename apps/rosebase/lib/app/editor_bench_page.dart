@@ -120,6 +120,14 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
           curve: Curves.linear,
         );
       }),
+      // Back up: lines above the first in view are laid out again.
+      await _phase('drag up, whole script', () async {
+        await scroller.animateTo(
+          0,
+          duration: const Duration(seconds: 2),
+          curve: Curves.linear,
+        );
+      }),
       await _phase('typing at line ${lines ~/ 2}', () async {
         scroller.jumpTo(scroller.position.maxScrollExtent / 2);
         _controller.selection = const CodeLineSelection.collapsed(

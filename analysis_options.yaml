@@ -19,6 +19,8 @@ analyzer:
     # Pigeon's input, in the syntax it parses, and its output.
     - '**/pigeons/**'
     - '**/*.g.dart'
+    # Third-party code kept as it was released, with fixes of ours.
+    - 'third_party/**'
 
 linter:
   rules:
