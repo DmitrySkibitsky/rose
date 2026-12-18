@@ -533,7 +533,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     final codeLines = _editor.codeLines;
     final shaped = sql.length < _reshapeInPlace
         ? reshape(sql, driver)
-        : await Isolate.run(() => reshape(sql, driver));
+        : await _reshapeApart(reshape, sql, driver);
     if (!mounted || !identical(_editor.codeLines, codeLines)) return;
     if (shaped == sql) return;
     // The code in view and at the caret stays so: only space changed, so
@@ -1112,3 +1112,12 @@ class const _ConsoleToolbar({
     );
   }
 }
+
+/// [reshape] of [sql] in an isolate. Top-level: a closure made in a method
+/// would carry the state it was made in, which no isolate can take (the
+/// app database's connection among others).
+Future<String> _reshapeApart(
+  String Function(String sql, DriverKind driver) reshape,
+  String sql,
+  DriverKind driver,
+) => Isolate.run(() => reshape(sql, driver));

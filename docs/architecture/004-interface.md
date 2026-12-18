@@ -431,8 +431,9 @@ text, as one edit to undo (`lib/features/editor/sql_format.dart`). Both change o
 between tokens, read by the dialect's rules for strings, quoted names and comments (MariaDB's `#`
 and backslashes, PostgreSQL's `$tag$` and `E'…'`, Access' `#dates#` and `[names]`), so a
 statement means what it meant; the case of words stays. Format puts clauses on lines of their
-own; the items of SELECT and SET, the columns of a CREATE TABLE and of an INSERT, each row of
-VALUES and its values, and the conditions joined by AND and OR one a line; and indents
+own; the items of SELECT and SET, the columns of a CREATE TABLE and of an INSERT, the values
+of each row of VALUES (`VALUES (`, then `), (` between rows) and the conditions joined by AND
+and OR one a line; and indents
 subqueries; inside other parentheses (a function's arguments, OVER) nothing moves. Compact puts
 each statement on one line. Both space commas and parentheses alike: none before `,` `;` `)` nor
 after `(`, one after `,`. A selection grows to the whole statements it touches, so a piece of a
@@ -440,7 +441,9 @@ CREATE TABLE is laid out as its statement has it. The code in view and at the ca
 as only space changed, `reshapedOffset` finds it again by the code before it, and the new text
 is set as one value (`runRevocableOp`, one edit to undo) rather than by `replaceSelection`, which
 scrolls on to the end of what it put in. A text over 100,000 characters is reshaped in an
-isolate (5 MB: half a second), and left alone if it was typed into meanwhile.
+isolate (5 MB: half a second), and left alone if it was typed into meanwhile; the isolate is
+started from a top-level function, as a closure made in the console's state would carry the
+state, app database and all, which no isolate can take.
 
 Completion runs on every key, so it never reads the whole script: `statementAtCaret` splits
 only the lines within 20,000 characters of the caret (at most 1,000 lines each way), read segment
