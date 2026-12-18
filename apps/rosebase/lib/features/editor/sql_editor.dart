@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
@@ -231,12 +233,8 @@ extension SqlEditing on CodeLineEditingController {
   /// The caret (or the start of the selection) as a character offset in
   /// [text].
   int get caretOffset {
-    final base = offsetAt(text, selection.baseIndex, selection.baseOffset);
-    final extent = offsetAt(
-      text,
-      selection.extentIndex,
-      selection.extentOffset,
-    );
+    final base = _offsetOf(selection.baseIndex, selection.baseOffset);
+    final extent = _offsetOf(selection.extentIndex, selection.extentOffset);
     return base < extent ? base : extent;
   }
 
@@ -244,9 +242,28 @@ extension SqlEditing on CodeLineEditingController {
   /// collapsed.
   ({int start, int end})? get selectedRange {
     if (selection.isCollapsed) return null;
-    final a = offsetAt(text, selection.baseIndex, selection.baseOffset);
-    final b = offsetAt(text, selection.extentIndex, selection.extentOffset);
+    final a = _offsetOf(selection.baseIndex, selection.baseOffset);
+    final b = _offsetOf(selection.extentIndex, selection.extentOffset);
     return a < b ? (start: a, end: b) : (start: b, end: a);
+  }
+
+  /// The offset in [text] of [column] on line [line], from the lines'
+  /// lengths: building [text] for it would cost a large script's whole
+  /// text on every call.
+  int _offsetOf(int line, int column) {
+    var offset = 0;
+    var index = 0;
+    for (final segment in codeLines.segments) {
+      for (final codeLine in segment) {
+        if (index == line) {
+          return offset + column.clamp(0, codeLine.length);
+        }
+        offset += codeLine.length + 1;
+        index++;
+      }
+    }
+    // Past the last line: the end of the text.
+    return math.max(0, offset - 1);
   }
 
   /// Selects the characters `[start, end)` of [text].
@@ -262,8 +279,8 @@ extension SqlEditing on CodeLineEditingController {
   }
 }
 
-/// Offers completions from [source] for the statement around the caret,
-/// read from the whole editor text (aliases may come after the caret).
+/// Offers completions from [source] for the statement around the caret
+/// ([statementAtCaret]; aliases may come after the caret).
 class SqlPromptsBuilder(
   final CodeLineEditingController controller,
   final DriverKind driver,
@@ -276,26 +293,20 @@ class SqlPromptsBuilder(
     CodeLineSelection selection,
   ) {
     if (!selection.isCollapsed) return null;
-    final text = controller.text;
-    final caret = controller.caretOffset;
-    final statement = statementAt(splitStatements(driver, text), caret);
-    // A statement being typed after the last one may not be split off yet.
-    final start = statement == null || caret > statement.end
-        ? 0
-        : statement.start;
-    final end = statement == null || caret > statement.end
-        ? text.length
-        : statement.end;
-    final sql = text.substring(start, end);
+    final (:sql, :caret) = statementAtCaret(
+      controller.codeLines,
+      selection,
+      driver,
+    );
     final suggestions = suggest(
       statement: sql,
-      caret: caret - start,
+      caret: caret,
       source: source,
       keywords: sqlKeywords,
     );
     if (suggestions.isEmpty) return null;
     return CodeAutocompleteEditingValue(
-      input: wordAt(sql, caret - start).input,
+      input: wordAt(sql, caret).input,
       prompts: [for (final s in suggestions.take(50)) _SuggestionPrompt(s)],
       index: 0,
     );
@@ -339,4 +350,71 @@ PreferredSizeWidget _completionPopup(
       ),
     ),
   );
+}
+
+/// How far [statementAtCaret] reads on each side of the caret's line, in
+/// characters, and at most in lines.
+const statementWindow = 20000;
+const _windowLines = 1000;
+
+/// The statement around [selection]'s caret in [lines], and the caret's
+/// offset in it. It runs on every keystroke, so it reads only the lines
+/// within [statementWindow] of the caret, never the whole script: a
+/// statement longer than that is cut, and a comment or a string opened
+/// before the window may be split wrongly, which completion survives.
+({String sql, int caret}) statementAtCaret(
+  CodeLines lines,
+  CodeLineSelection selection,
+  DriverKind driver,
+) {
+  final index = selection.extentIndex;
+  final from = math.max(0, index - _windowLines);
+  final near = _linesBetween(lines, from, index + _windowLines);
+  final at = index - from;
+  var first = at;
+  for (var chars = 0; first > 0 && chars < statementWindow;) {
+    first--;
+    chars += near[first].length + 1;
+  }
+  var last = at;
+  for (var chars = 0; last < near.length - 1 && chars < statementWindow;) {
+    last++;
+    chars += near[last].length + 1;
+  }
+  final buffer = StringBuffer();
+  var caret = 0;
+  for (var i = first; i <= last; i++) {
+    if (i > first) buffer.write('\n');
+    final line = near[i].text;
+    if (i == at) {
+      caret = buffer.length + selection.extentOffset.clamp(0, line.length);
+    }
+    buffer.write(line);
+  }
+  final text = buffer.toString();
+  final statement = statementAt(splitStatements(driver, text), caret);
+  // A statement being typed after the last one may not be split off yet.
+  if (statement == null || caret > statement.end) {
+    return (sql: text, caret: caret);
+  }
+  return (
+    sql: text.substring(statement.start, statement.end),
+    caret: caret - statement.start,
+  );
+}
+
+/// Lines [from] to [to] of [lines], as many as there are. Read segment by
+/// segment: indexing [CodeLines] walks its segments from the first.
+List<CodeLine> _linesBetween(CodeLines lines, int from, int to) {
+  final result = <CodeLine>[];
+  var start = 0;
+  for (final segment in lines.segments) {
+    final end = start + segment.length;
+    for (var i = math.max(from, start); i < end && i <= to; i++) {
+      result.add(segment[i - start]);
+    }
+    if (end > to) break;
+    start = end;
+  }
+  return result;
 }

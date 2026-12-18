@@ -385,6 +385,14 @@ painted over the editor after the text of a statement's last line: `re_editor` r
 visible lines (with their offsets, scrolling applied) only to the indicator builder, so the
 painter takes them from there and starts at the gutter's right edge.
 
+Completion runs on every key, so it never reads the whole script: `statementAtCaret` splits
+only the lines within 20,000 characters of the caret (at most 1,000 lines each way), read segment
+by segment from `CodeLines`, and the caret's offset comes from the lines' lengths, never from
+`controller.text`. On a script of 100,000 lines that is about 0.3 ms a key instead of 120 ms
+(`make bench-editor`, with `--dart-define=ROSEBASE_EDITOR_LINES=100000` for that size; it
+prints completion's time per key). A statement longer than the window is cut, and a comment or
+string opened before it may be split wrongly, which completion survives.
+
 Completion (`lib/features/editor/sql_completion.dart`) reads tokens, not a full SQL parser: the
 statement at the caret gives the table references (`FROM a x, b AS y JOIN c`, `UPDATE`,
 `INTO`) and the place of the word decides between tables, an alias's columns, and columns plus
