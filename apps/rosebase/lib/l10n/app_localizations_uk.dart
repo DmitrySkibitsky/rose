@@ -197,6 +197,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'консоль, код, моноширинний, редактор';
 
   @override
+  String get settingSoftWrapTitle => 'Переносити довгі рядки';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'Рядок, що не вміщується в SQL-редактор, продовжується нижче; якщо вимкнено, редактор прокручується вбік, а його смуга прокрутки в довгих скриптах залишається точною.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'перенесення, м\'яке перенесення, довгі рядки';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Немає налаштувань за запитом «$query»';
   }
@@ -1021,6 +1032,13 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Перезавантажує дерево джерела даних поточної вкладки.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Перемкнути перенесення рядків';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Переносить довгі рядки SQL-редактора або прокручує його вбік.';
 
   @override
   String get commandOpenSettingsTitle => 'Налаштування';

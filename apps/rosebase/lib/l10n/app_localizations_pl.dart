@@ -196,6 +196,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'konsola, kod, stała szerokość, edytor';
 
   @override
+  String get settingSoftWrapTitle => 'Zawijaj długie wiersze';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'Wiersz za długi dla edytora SQL ciągnie się niżej; po wyłączeniu edytor przewija się w bok, a jego pasek przewijania w długich skryptach pozostaje dokładny.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'zawijanie, zawijanie wierszy, długie wiersze';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Brak ustawień pasujących do „$query”';
   }
@@ -1022,6 +1033,13 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Wczytuje ponownie drzewo źródła danych bieżącej karty.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Przełącz zawijanie wierszy';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Zawija długie wiersze edytora SQL albo przewija go w bok.';
 
   @override
   String get commandOpenSettingsTitle => 'Ustawienia';

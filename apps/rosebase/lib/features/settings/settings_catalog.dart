@@ -563,6 +563,21 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
       ),
     ),
   ),
+  SettingEntry(
+    category: .editor,
+    title: l.settingSoftWrapTitle,
+    description: l.settingSoftWrapDescription,
+    options: const [],
+    keywords: _words(l.settingSoftWrapKeywords),
+    changed: _dbChanged((s) => s.softWrap),
+    reset: _dbReset((s, d) => s.copyWith(softWrap: d.softWrap)),
+    control: _db(
+      (settings, update) => Switch(
+        value: settings.softWrap,
+        onChanged: (v) => update(settings.copyWith(softWrap: v)),
+      ),
+    ),
+  ),
   for (final command in keymap.commands)
     SettingEntry(
       category: .keymap,

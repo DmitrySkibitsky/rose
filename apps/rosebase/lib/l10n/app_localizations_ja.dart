@@ -186,6 +186,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingEditorFontKeywords => 'コンソール, コード, 等幅';
 
   @override
+  String get settingSoftWrapTitle => '長い行を折り返す';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'SQL エディターに収まらない行を次の行に続けます。オフにすると横にスクロールし、長いスクリプトでもスクロールバーが正確になります。';
+
+  @override
+  String get settingSoftWrapKeywords => '折り返し, ソフトラップ, 長い行';
+
+  @override
   String settingsNoMatch(String query) {
     return '「$query」に一致する設定はありません';
   }
@@ -981,6 +991,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commandRefreshSchemaDescription => '現在のタブのデータソースのツリーを再読み込みします。';
+
+  @override
+  String get commandToggleSoftWrapTitle => '行の折り返しを切り替え';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'SQL エディターの長い行を折り返すか、横スクロールにします。';
 
   @override
   String get commandOpenSettingsTitle => '設定';

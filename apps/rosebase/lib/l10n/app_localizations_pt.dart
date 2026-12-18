@@ -196,6 +196,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingEditorFontKeywords => 'console, código, monoespaçada';
 
   @override
+  String get settingSoftWrapTitle => 'Quebrar linhas longas';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'Uma linha longa demais para o editor SQL continua abaixo; desativado, o editor rola na horizontal e sua barra de rolagem fica exata em scripts longos.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'quebra, quebra de linha, linhas longas';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Nenhuma configuração corresponde a \"$query\"';
   }
@@ -1011,6 +1022,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Recarrega a árvore da fonte de dados da aba atual.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Alternar a quebra de linha';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Quebra as linhas longas do editor SQL ou o faz rolar na horizontal.';
 
   @override
   String get commandOpenSettingsTitle => 'Configurações';

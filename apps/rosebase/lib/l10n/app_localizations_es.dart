@@ -199,6 +199,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'consola, código, monoespaciada, ancho fijo, editor';
 
   @override
+  String get settingSoftWrapTitle => 'Ajustar las líneas largas';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'Una línea demasiado larga para el editor SQL continúa debajo; desactivado, el editor se desplaza en horizontal y su barra de desplazamiento sigue exacta en scripts largos.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'ajuste, ajuste de línea, líneas largas';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Ningún ajuste coincide con «$query»';
   }
@@ -1022,6 +1033,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Recarga el árbol de la fuente de datos de la pestaña actual.';
+
+  @override
+  String get commandToggleSoftWrapTitle => 'Alternar el ajuste de línea';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Ajusta las líneas largas del editor SQL o lo desplaza en horizontal.';
 
   @override
   String get commandOpenSettingsTitle => 'Ajustes';

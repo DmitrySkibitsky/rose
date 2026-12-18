@@ -198,6 +198,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'console, code, chasse fixe, monospace, éditeur';
 
   @override
+  String get settingSoftWrapTitle => 'Renvoyer les longues lignes à la ligne';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'Une ligne trop longue pour l’éditeur SQL continue en dessous ; désactivé, l’éditeur défile horizontalement et sa barre de défilement reste exacte dans les longs scripts.';
+
+  @override
+  String get settingSoftWrapKeywords =>
+      'retour à la ligne, renvoi, longues lignes';
+
+  @override
   String settingsNoMatch(String query) {
     return 'Aucun paramètre ne correspond à « $query »';
   }
@@ -1020,6 +1031,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get commandRefreshSchemaDescription =>
       'Recharge l’arbre de la source de données de l’onglet actuel.';
+
+  @override
+  String get commandToggleSoftWrapTitle =>
+      'Activer ou désactiver le retour à la ligne';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'Renvoie à la ligne les longues lignes de l’éditeur SQL, ou le fait défiler horizontalement.';
 
   @override
   String get commandOpenSettingsTitle => 'Paramètres';

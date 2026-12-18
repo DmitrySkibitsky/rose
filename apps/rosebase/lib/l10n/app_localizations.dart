@@ -436,6 +436,24 @@ abstract class AppLocalizations {
   /// **'console, code, monospace'**
   String get settingEditorFontKeywords;
 
+  /// No description provided for @settingSoftWrapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap long lines'**
+  String get settingSoftWrapTitle;
+
+  /// No description provided for @settingSoftWrapDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A line too long for the SQL editor goes on below; off, the editor scrolls sideways and keeps its scrollbar exact in long scripts.'**
+  String get settingSoftWrapDescription;
+
+  /// No description provided for @settingSoftWrapKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'wrap, soft wrap, word wrap, long lines'**
+  String get settingSoftWrapKeywords;
+
   /// No description provided for @settingsNoMatch.
   ///
   /// In en, this message translates to:
@@ -1778,6 +1796,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reloads the tree of the current tab\'s data source.'**
   String get commandRefreshSchemaDescription;
+
+  /// No description provided for @commandToggleSoftWrapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle line wrapping'**
+  String get commandToggleSoftWrapTitle;
+
+  /// No description provided for @commandToggleSoftWrapDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Wraps the SQL editor\'s long lines, or has it scroll sideways.'**
+  String get commandToggleSoftWrapDescription;
 
   /// No description provided for @commandOpenSettingsTitle.
   ///

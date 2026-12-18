@@ -39,6 +39,10 @@ class const DbSettings({
 
   /// Whether the tab column titles each data source's run of tabs.
   final bool groupTabs = true,
+
+  /// Whether the SQL editor wraps a line too long for it; otherwise it
+  /// scrolls sideways.
+  final bool softWrap = true,
 }) {
   static const defaultFontSize = 13.0;
   static const defaultRowHeight = 28.0;
@@ -67,6 +71,7 @@ class const DbSettings({
       confirmSubmit: of(.confirmSubmit) == 'true',
       groupTables: of(.groupTables) != 'false',
       groupTabs: of(.groupTabs) != 'false',
+      softWrap: of(.softWrap) != 'false',
     );
   }
 
@@ -82,6 +87,7 @@ class const DbSettings({
         .confirmSubmit => '$confirmSubmit',
         .groupTables => '$groupTables',
         .groupTabs => '$groupTabs',
+        .softWrap => '$softWrap',
       },
   };
 
@@ -94,6 +100,7 @@ class const DbSettings({
     bool? confirmSubmit,
     bool? groupTables,
     bool? groupTabs,
+    bool? softWrap,
   }) => DbSettings(
     gridFont: gridFont == null ? this.gridFont : gridFont(),
     editorFont: editorFont == null ? this.editorFont : editorFont(),
@@ -103,6 +110,7 @@ class const DbSettings({
     confirmSubmit: confirmSubmit ?? this.confirmSubmit,
     groupTables: groupTables ?? this.groupTables,
     groupTabs: groupTabs ?? this.groupTabs,
+    softWrap: softWrap ?? this.softWrap,
   );
 }
 
@@ -116,7 +124,8 @@ enum DbSetting(@override final String storageKey) implements PortableSetting {
   pageSize('page_size'),
   confirmSubmit('confirm_submit'),
   groupTables('group_tables'),
-  groupTabs('group_tabs');
+  groupTabs('group_tabs'),
+  softWrap('soft_wrap');
 
   @override
   bool get isJson => false;

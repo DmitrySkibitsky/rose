@@ -186,6 +186,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingEditorFontKeywords => '콘솔, 코드, 고정폭, 모노스페이스';
 
   @override
+  String get settingSoftWrapTitle => '긴 줄 줄바꿈';
+
+  @override
+  String get settingSoftWrapDescription =>
+      'SQL 편집기에 다 들어가지 않는 줄을 아래로 이어서 표시합니다. 끄면 편집기가 가로로 스크롤되고, 긴 스크립트에서도 스크롤바가 정확합니다.';
+
+  @override
+  String get settingSoftWrapKeywords => '줄바꿈, 자동 줄바꿈, 긴 줄';
+
+  @override
   String settingsNoMatch(String query) {
     return '\"$query\"와(과) 일치하는 설정이 없습니다';
   }
@@ -981,6 +991,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commandRefreshSchemaDescription => '현재 탭 데이터 원본의 트리를 다시 로드합니다.';
+
+  @override
+  String get commandToggleSoftWrapTitle => '줄바꿈 전환';
+
+  @override
+  String get commandToggleSoftWrapDescription =>
+      'SQL 편집기의 긴 줄을 줄바꿈하거나 가로로 스크롤합니다.';
 
   @override
   String get commandOpenSettingsTitle => '설정';
