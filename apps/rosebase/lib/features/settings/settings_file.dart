@@ -6,6 +6,7 @@ import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 import '../../app/file_dialogs.dart';
+import '../../app/overwrite_confirm.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_spec.dart';
 import '../../state/settings.dart';
@@ -57,7 +58,8 @@ Future<void> exportSettings(BuildContext context, WidgetRef ref) async {
     label: l.settingsFileType,
     extension: 'json',
   );
-  if (path == null) return;
+  if (path == null || !context.mounted) return;
+  if (!await confirmOverwrite(context, path)) return;
   try {
     await File(path).writeAsString(
       ref.read(settingsTransferProvider.notifier).export().encode(),

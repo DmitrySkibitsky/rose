@@ -778,6 +778,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String overwriteTitle(String name) {
+    return '$name ersetzen?';
+  }
+
+  @override
+  String get overwriteWarning =>
+      'Die Datei existiert bereits. Ihr Inhalt geht verloren.';
+
+  @override
+  String get actionReplace => 'Ersetzen';
+
+  @override
   String savedRows(int count, String path) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

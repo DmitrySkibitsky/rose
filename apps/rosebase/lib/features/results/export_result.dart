@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 import '../../app/file_dialogs.dart';
+import '../../app/overwrite_confirm.dart';
 import '../../core/table_export.dart';
 import '../../l10n/l10n.dart';
 import '../../state/query_tab.dart';
@@ -31,6 +32,7 @@ Future<void> exportResult(
   );
   // The tab may close while the user picks the file or the rows arrive.
   if (path == null || !context.mounted) return;
+  if (!await confirmOverwrite(context, path) || !context.mounted) return;
   final query = ref.read(queryTabProvider(tabId).notifier);
   await query.fetchAll();
   if (!context.mounted) return;
