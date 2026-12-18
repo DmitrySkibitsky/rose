@@ -1372,6 +1372,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'La source de données est retirée de la liste avec ses paramètres de connexion et son mot de passe enregistré. La base de données elle-même n’est pas modifiée.';
 
   @override
+  String get consoleSourceTooltip =>
+      'Source de données sur laquelle les requêtes s’exécutent';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Base de données où s’exécutent les requêtes ; USE dans une requête la change';
 

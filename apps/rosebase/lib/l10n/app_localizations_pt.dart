@@ -1362,6 +1362,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'A fonte de dados é removida da lista com as definições de ligação e a palavra-passe guardada. A base de dados não é alterada.';
 
   @override
+  String get consoleSourceTooltip =>
+      'Fonte de dados em que as consultas são executadas';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Base de dados onde as consultas são executadas; USE numa consulta altera-a';
 

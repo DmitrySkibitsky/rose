@@ -1303,6 +1303,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get removeSourceWarning => '数据源及其连接设置和保存的密码将从列表中移除。数据库本身不会改变。';
 
   @override
+  String get consoleSourceTooltip => '运行查询的数据源';
+
+  @override
   String get consoleDatabaseTooltip => '查询运行所在的数据库；查询中的 USE 会更改它';
 
   @override

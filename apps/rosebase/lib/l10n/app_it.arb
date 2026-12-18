@@ -374,6 +374,7 @@
   "truncateConfirm": "Svuota",
   "removeSourceTitle": "Rimuovere {name}?",
   "removeSourceWarning": "L’origine dati viene rimossa dall’elenco con le impostazioni di connessione e la password salvata. Il database non viene modificato.",
+  "consoleSourceTooltip": "Origine dati su cui vengono eseguite le query",
   "consoleDatabaseTooltip": "Database in cui vengono eseguite le query; USE in una query lo cambia",
   "consoleSchemaTooltip": "Schema in cui vengono eseguite le query; SET search_path in una query lo cambia",
   "consoleNoDatabase": "Nessun database",

@@ -30,6 +30,10 @@ class const SelectBox<T>({
   /// Logical pixels, such as [Panel.fieldHeight] in a band; null for the
   /// text's height with room around it.
   final double? height,
+
+  /// Shown in the frame before the chosen item, not in the list: what the
+  /// value is of, where the box alone does not say.
+  final Widget? prefix,
 }) extends StatefulWidget {
   @override
   State<SelectBox<T>> createState() => _SelectBoxState<T>();
@@ -105,6 +109,10 @@ class _SelectBoxState<T>() extends State<SelectBox<T>> {
               child: Row(
                 mainAxisSize: .min,
                 children: [
+                  if (widget.prefix case final prefix?) ...[
+                    prefix,
+                    const SizedBox(width: 6),
+                  ],
                   if (chosen?.leading case final leading?) ...[
                     leading,
                     const SizedBox(width: 8),

@@ -1376,6 +1376,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Źródło danych zostanie usunięte z listy wraz z ustawieniami połączenia i zapisanym hasłem. Sama baza danych się nie zmieni.';
 
   @override
+  String get consoleSourceTooltip =>
+      'Źródło danych, na którym działają zapytania';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Baza danych, w której działają zapytania; USE w zapytaniu ją zmienia';
 

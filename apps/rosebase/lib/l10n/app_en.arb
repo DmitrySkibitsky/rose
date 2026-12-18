@@ -1126,6 +1126,7 @@
     }
   },
   "removeSourceWarning": "The data source is removed from the list with its connection settings and saved password. The database itself is not changed.",
+  "consoleSourceTooltip": "Data source the queries run on",
   "consoleDatabaseTooltip": "Database the queries run in; USE in a query changes it",
   "consoleSchemaTooltip": "Schema the queries run in; SET search_path in a query changes it",
   "consoleNoDatabase": "No database",

@@ -1369,6 +1369,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'L’origine dati viene rimossa dall’elenco con le impostazioni di connessione e la password salvata. Il database non viene modificato.';
 
   @override
+  String get consoleSourceTooltip =>
+      'Origine dati su cui vengono eseguite le query';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Database in cui vengono eseguite le query; USE in una query lo cambia';
 

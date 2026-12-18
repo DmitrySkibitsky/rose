@@ -1374,6 +1374,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La fuente de datos se quita de la lista junto con sus ajustes de conexión y su contraseña guardada. La base de datos no cambia.';
 
   @override
+  String get consoleSourceTooltip =>
+      'Origen de datos en el que se ejecutan las consultas';
+
+  @override
   String get consoleDatabaseTooltip =>
       'Base de datos en la que se ejecutan las consultas; USE en una consulta la cambia';
 
