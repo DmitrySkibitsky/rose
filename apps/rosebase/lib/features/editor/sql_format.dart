@@ -28,9 +28,17 @@ String compactSql(String sql, DriverKind driver) {
     apart = last == 0x0A || last == 0x20;
   }
 
+  String? last;
   for (final token in _tokenize(sql, driver)) {
     if (token.kind == .space) continue;
-    if (token.spaced && !apart) write(' ');
+    // As formatSql spaces commas and parentheses.
+    final space = switch (token.text) {
+      ',' || ';' || ')' => false,
+      _ when last == '(' => false,
+      _ => token.spaced || last == ',',
+    };
+    if (space && !apart) write(' ');
+    last = token.text;
     write(token.text);
     switch (token.text) {
       case '(':
@@ -43,6 +51,27 @@ String compactSql(String sql, DriverKind driver) {
     if (token.kind == .lineComment) write('\n');
   }
   return _trimLines(out.toString());
+}
+
+/// Where the code at [offset] in [original] is in [reshaped], which
+/// differs from it only in space ([formatSql], [compactSql]): after as
+/// many characters other than space.
+int reshapedOffset(String original, String reshaped, int offset) {
+  var code = 0;
+  final end = offset.clamp(0, original.length);
+  for (var i = 0; i < end; i++) {
+    if (!_isSpace(original.codeUnitAt(i))) code++;
+  }
+  var at = 0;
+  while (at < reshaped.length && code > 0) {
+    if (!_isSpace(reshaped.codeUnitAt(at))) code--;
+    at++;
+  }
+  // On to the code itself, past the space before it.
+  while (at < reshaped.length && _isSpace(reshaped.codeUnitAt(at))) {
+    at++;
+  }
+  return at;
 }
 
 /// [text] without spaces at the ends of its lines and of the whole.
@@ -333,13 +362,28 @@ final class _Formatter(final List<_Token> tokens) {
   void _write(_Token token) {
     if (_lineStart) {
       _out.write(_unit * _indent);
-    } else if (token.spaced) {
+    } else if (_spaceBefore(token)) {
       _out.write(' ');
     }
     _out.write(token.text);
     _lineStart = false;
     _lastWord = token.isWord ? token.upper : null;
+    _lastText = token.text;
   }
+
+  /// A space after a comma, none before a comma, a semicolon or a closing
+  /// parenthesis nor after an opening one; elsewhere as written.
+  bool _spaceBefore(_Token token) {
+    if (token.kind == .lineComment || token.kind == .blockComment) {
+      return true;
+    }
+    if (const {',', ';', ')'}.contains(token.text)) return false;
+    if (_lastText == '(') return false;
+    return _lastText == ',' || token.spaced;
+  }
+
+  /// The text of the last token written.
+  String? _lastText;
 
   /// The last token written, upper-cased, when it was a word.
   String? _lastWord;
@@ -387,11 +431,16 @@ final class _Formatter(final List<_Token> tokens) {
       final next = _wordsFrom(words, i + 1);
       final subquery =
           next.isNotEmpty && (next[0] == 'SELECT' || next[0] == 'WITH');
+      final top = _levels.length == 1;
+      // A table's definitions, an INSERT's columns, a row of VALUES: one
+      // item a line.
       final definitions =
-          _levels.length == 1 &&
-          _head.first == 'CREATE' &&
-          _head.contains('TABLE') &&
-          level.clause == null;
+          top &&
+          level.clause == null &&
+          ((_head.first == 'CREATE' && _head.contains('TABLE')) ||
+              _head.first == 'INSERT' ||
+              _head.first == 'REPLACE');
+      final row = top && level.clause == 'VALUES';
       _write(token);
       if (subquery) {
         final inner = _Level(
@@ -399,6 +448,17 @@ final class _Formatter(final List<_Token> tokens) {
           block: true,
           closeIndent: level.clauseIndent + 1,
         )..clauseIndent = level.clauseIndent + 2;
+        _levels.add(inner);
+        _newLine(inner.indent);
+      } else if (row) {
+        final inner =
+            _Level(
+                level.clauseIndent + 2,
+                block: true,
+                closeIndent: level.clauseIndent + 1,
+              )
+              ..clauseIndent = level.clauseIndent + 1
+              ..list = .definitions;
         _levels.add(inner);
         _newLine(inner.indent);
       } else if (definitions) {

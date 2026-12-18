@@ -301,6 +301,67 @@ void main() {
       expect(code(tester).text, 'select a, b from people');
     });
 
+    testDesktop('a selection is formatted with the statements it is in', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(
+        tester,
+        'select 1;\ncreate table t (a int , b int , c int);',
+      );
+      final controller = code(tester);
+      // `b int , c` alone.
+      controller.selection = const CodeLineSelection(
+        baseIndex: 1,
+        baseOffset: 24,
+        extentIndex: 1,
+        extentOffset: 34,
+      );
+      await tester.tap(find.byTooltip('Format SQL (Ctrl+Alt+L)'));
+      await tester.pumpAndSettle();
+      expect(
+        controller.text,
+        'select 1;\ncreate table t (\n  a int,\n  b int,\n  c int\n);',
+      );
+    });
+
+    testDesktop('formatting keeps the code at the caret in view', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(
+        tester,
+        [for (var i = 0; i < 300; i++) 'select a$i, b from people;'].join('\n'),
+      );
+      final controller = code(tester);
+      controller.selection = const CodeLineSelection.collapsed(
+        index: 150,
+        offset: 7,
+      );
+      controller.makeCursorVisible();
+      await tester.pumpAndSettle();
+      final scroller = tester
+          .widget<CodeEditor>(editor())
+          .scrollController!
+          .verticalScroller;
+      expect(scroller.offset, greaterThan(0));
+
+      await tester.tap(find.byTooltip('Format SQL (Ctrl+Alt+L)'));
+      await tester.pumpAndSettle();
+      final caret = controller.selection;
+      final line = controller.codeLines[caret.extentIndex].text;
+      expect(line.substring(caret.extentOffset), startsWith('a150,'));
+      // The caret's line is in view: one line high each, as nothing wraps.
+      // The content is every line and the editor's padding of 8 + 8.
+      final position = scroller.position;
+      final lineHeight =
+          (position.maxScrollExtent + position.viewportDimension - 16) /
+          controller.codeLines.length;
+      final top = scroller.offset / lineHeight;
+      final rows = scroller.position.viewportDimension / lineHeight;
+      expect(caret.extentIndex, inInclusiveRange(top, top + rows));
+    });
+
     testDesktop('the SQL is formatted and compacted, one edit to undo each', (
       tester,
     ) async {

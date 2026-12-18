@@ -61,19 +61,43 @@ void main() {
       );
     });
 
-    test('puts each row of VALUES on a line, statements apart', () {
+    test('puts an INSERT\'s columns and values one a line', () {
       expect(
         formatSql(
-          "INSERT INTO t (a, b) VALUES (1, 'x'), (2, 'y'); DELETE FROM t",
+          "INSERT INTO t(a,b) VALUES (1, 'x'),(2,'y'); DELETE FROM t",
           .mariadb,
         ),
-        'INSERT INTO t (a, b)\n'
+        'INSERT INTO t(\n'
+        '  a,\n'
+        '  b\n'
+        ')\n'
         'VALUES\n'
-        "  (1, 'x'),\n"
-        "  (2, 'y');\n"
+        '  (\n'
+        '    1,\n'
+        "    'x'\n"
+        '  ),\n'
+        '  (\n'
+        '    2,\n'
+        "    'y'\n"
+        '  );\n'
         '\n'
         'DELETE\n'
         'FROM t',
+      );
+    });
+
+    test('spaces commas and parentheses alike', () {
+      expect(
+        formatSql('CREATE TABLE t ( a VARCHAR(30) , b INT ) ;', .sqlite),
+        'CREATE TABLE t (\n  a VARCHAR(30),\n  b INT\n);',
+      );
+      expect(
+        formatSql('select f( a ,b ) from t', .sqlite),
+        'select\n  f(a, b)\nfrom t',
+      );
+      expect(
+        compactSql('select f( a ,b )\nfrom t ;', .sqlite),
+        'select f(a, b) from t;',
       );
     });
 
@@ -129,5 +153,15 @@ void main() {
         formatSql(sql, .sqlite),
       );
     });
+  });
+
+  test('an offset in the code is found again after reshaping', () {
+    const sql = 'select a, b from t where x = 1;\nselect 2;';
+    final formatted = formatSql(sql, .sqlite);
+    for (final word in ['b', 'from', 'where', 'x = 1']) {
+      final at = sql.indexOf(word);
+      final now = reshapedOffset(sql, formatted, at);
+      expect(formatted.substring(now), startsWith(word), reason: word);
+    }
   });
 }
