@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_ui/rose_ui.dart';
@@ -61,6 +62,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(inTree('2'), findsOneWidget);
       expect(inTree('1 active'), findsOneWidget);
+    });
+
+    testDesktop('the title is not cut short while it has room', (tester) async {
+      // Room for the title and the count of those connected, not for
+      // twice the title.
+      db.setSetting('pane_size.explorer', '340');
+      final container = await pumpApp(tester);
+      final profiles = container.read(profilesProvider.notifier);
+      profiles.addFile('/data/crm.sqlite');
+      profiles.addFile('/data/hr.sqlite');
+      await tester.pumpAndSettle();
+      final title = tester.renderObject<RenderParagraph>(
+        inTree('DATA SOURCES'),
+      );
+      expect(title.didExceedMaxLines, isFalse);
     });
 
     testDesktop('a table pinned from its menu shows over the folders, '
