@@ -377,6 +377,7 @@ final class _Formatter(final List<_Token> tokens) {
     if (token.kind == .lineComment || token.kind == .blockComment) {
       return true;
     }
+    if (token.text == '(' && _lastWord == 'VALUES') return true;
     if (const {',', ';', ')'}.contains(token.text)) return false;
     if (_lastText == '(') return false;
     return _lastText == ',' || token.spaced;
@@ -451,13 +452,14 @@ final class _Formatter(final List<_Token> tokens) {
         _levels.add(inner);
         _newLine(inner.indent);
       } else if (row) {
+        // VALUES (, its values under it, and ), ( between rows.
         final inner =
             _Level(
-                level.clauseIndent + 2,
+                level.clauseIndent + 1,
                 block: true,
-                closeIndent: level.clauseIndent + 1,
+                closeIndent: level.clauseIndent,
               )
-              ..clauseIndent = level.clauseIndent + 1
+              ..clauseIndent = level.clauseIndent
               ..list = .definitions;
         _levels.add(inner);
         _newLine(inner.indent);
@@ -509,10 +511,10 @@ final class _Formatter(final List<_Token> tokens) {
         level
           ..clause = upper
           ..list = switch (upper) {
-            'SELECT' || 'SET' || 'VALUES' => .clause,
+            'SELECT' || 'SET' => .clause,
             _ => .none,
           };
-        if ((upper == 'SELECT' && _isPlainSelect(ahead)) || upper == 'VALUES') {
+        if (upper == 'SELECT' && _isPlainSelect(ahead)) {
           _newLine(level.clauseIndent + 1);
         }
         return;
