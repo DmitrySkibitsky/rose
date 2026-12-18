@@ -580,6 +580,30 @@ abstract class AppLocalizations {
   /// **'Copy'**
   String get copy;
 
+  /// No description provided for @editorCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get editorCut;
+
+  /// No description provided for @editorPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get editorPaste;
+
+  /// No description provided for @editorUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get editorUndo;
+
+  /// No description provided for @editorRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get editorRedo;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:

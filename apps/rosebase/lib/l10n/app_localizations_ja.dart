@@ -262,6 +262,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copy => 'コピー';
 
   @override
+  String get editorCut => '切り取り';
+
+  @override
+  String get editorPaste => '貼り付け';
+
+  @override
+  String get editorUndo => '元に戻す';
+
+  @override
+  String get editorRedo => 'やり直す';
+
+  @override
   String get save => '保存';
 
   @override

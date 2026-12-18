@@ -275,6 +275,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get copy => 'Kopiuj';
 
   @override
+  String get editorCut => 'Wytnij';
+
+  @override
+  String get editorPaste => 'Wklej';
+
+  @override
+  String get editorUndo => 'Cofnij';
+
+  @override
+  String get editorRedo => 'Ponów';
+
+  @override
   String get save => 'Zapisz';
 
   @override

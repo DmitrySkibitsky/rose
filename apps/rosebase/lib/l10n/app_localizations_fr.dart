@@ -276,6 +276,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copy => 'Copier';
 
   @override
+  String get editorCut => 'Couper';
+
+  @override
+  String get editorPaste => 'Coller';
+
+  @override
+  String get editorUndo => 'Annuler';
+
+  @override
+  String get editorRedo => 'Rétablir';
+
+  @override
   String get save => 'Enregistrer';
 
   @override
