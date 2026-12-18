@@ -132,6 +132,28 @@ void main() {
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
+  testWidgets('a detail wider than the list loses its start, not the label', (
+    tester,
+  ) async {
+    final path = '${'/very/long/path' * 10}/t.sqlite';
+    await pump(
+      tester,
+      choices: [
+        Choice('a', 't.sqlite', detail: path),
+        Choice('b', 'other', detail: path),
+      ],
+    );
+    await open(tester);
+    expect(tester.takeException(), isNull);
+    expect(menu(tester).width, lessThanOrEqualTo(ChoiceMetrics.maxWidth));
+    expect(find.text('t.sqlite'), findsOneWidget);
+    final details = find.textContaining('/t.sqlite');
+    expect(details, findsNWidgets(2));
+    for (final detail in tester.widgetList<Text>(details)) {
+      expect(detail.data, startsWith('…'));
+    }
+  });
+
   testWidgets('typing searches, Up and Down move over disabled items, '
       'Enter picks', (tester) async {
     await pump(tester, disabled: {'Banana'});
