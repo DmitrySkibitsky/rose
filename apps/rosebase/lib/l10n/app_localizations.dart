@@ -1590,13 +1590,13 @@ abstract class AppLocalizations {
   /// No description provided for @commandOpenFileTitle.
   ///
   /// In en, this message translates to:
-  /// **'Open database file'**
+  /// **'Open file'**
   String get commandOpenFileTitle;
 
   /// Keymap: what the command does.
   ///
   /// In en, this message translates to:
-  /// **'Asks for a database file and adds it as a data source.'**
+  /// **'Asks for a database file to add as a data source, or a SQL file to edit in a console.'**
   String get commandOpenFileDescription;
 
   /// No description provided for @commandGlobalSearchTitle.
@@ -1622,6 +1622,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens a console on the data source of the current tab.'**
   String get commandNewConsoleDescription;
+
+  /// No description provided for @commandSaveFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commandSaveFileTitle;
+
+  /// No description provided for @commandSaveFileDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the console\'s text to its SQL file, or asks where to save it.'**
+  String get commandSaveFileDescription;
+
+  /// No description provided for @commandSaveFileAsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as'**
+  String get commandSaveFileAsTitle;
+
+  /// No description provided for @commandSaveFileAsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the console\'s text to a new SQL file, which the console edits from then on.'**
+  String get commandSaveFileAsDescription;
+
+  /// No description provided for @fileTypeSql.
+  ///
+  /// In en, this message translates to:
+  /// **'SQL files'**
+  String get fileTypeSql;
+
+  /// No description provided for @unsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get unsavedChanges;
+
+  /// No description provided for @closeUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving?'**
+  String get closeUnsavedTitle;
+
+  /// No description provided for @closeUnsavedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes not saved to these files are lost:'**
+  String get closeUnsavedWarning;
+
+  /// No description provided for @sqlFileNeedsSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a data source first: a SQL file opens in a console on one.'**
+  String get sqlFileNeedsSource;
+
+  /// No description provided for @dropFilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a SQL file or a database file to open it'**
+  String get dropFilesHint;
 
   /// No description provided for @commandCloseTabTitle.
   ///

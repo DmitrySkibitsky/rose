@@ -915,11 +915,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Otwórz plik bazy danych';
+  String get commandOpenFileTitle => 'Otwórz plik';
 
   @override
   String get commandOpenFileDescription =>
-      'Pyta o plik bazy danych i dodaje go jako źródło danych.';
+      'Pyta o plik bazy danych do dodania jako źródło danych lub o plik SQL do edycji w konsoli.';
 
   @override
   String get commandGlobalSearchTitle => 'Szukaj wszędzie';
@@ -934,6 +934,41 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Otwiera konsolę dla źródła danych bieżącej karty.';
+
+  @override
+  String get commandSaveFileTitle => 'Zapisz';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Zapisuje tekst konsoli do jej pliku SQL lub pyta, gdzie go zapisać.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Zapisz jako';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Zapisuje tekst konsoli do nowego pliku SQL, który konsola odtąd edytuje.';
+
+  @override
+  String get fileTypeSql => 'Pliki SQL';
+
+  @override
+  String get unsavedChanges => 'Niezapisane zmiany';
+
+  @override
+  String get closeUnsavedTitle => 'Zamknąć bez zapisywania?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'Niezapisane zmiany tych plików zostaną utracone:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Najpierw dodaj źródło danych: plik SQL otwiera się w konsoli na nim.';
+
+  @override
+  String get dropFilesHint =>
+      'Upuść plik SQL lub plik bazy danych, aby go otworzyć';
 
   @override
   String get commandCloseTabTitle => 'Zamknij kartę';

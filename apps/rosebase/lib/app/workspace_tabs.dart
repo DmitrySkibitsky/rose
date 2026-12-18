@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -29,6 +30,7 @@ import '../state/requests.dart';
 import '../state/schema_providers.dart';
 import '../state/settings.dart';
 import '../state/table_editor.dart';
+import '../state/unsaved_files.dart';
 import '../state/workspace.dart';
 import 'commands.dart';
 import 'empty_workspace.dart';
@@ -1408,6 +1410,9 @@ class const _TabTile({
         tableEditorProvider(tableEditorKeyOf(table))
             .select((e) => e.hasChanges),
       ),
+      ConsoleTab() => ref.watch(
+        unsavedFilesProvider.select((ids) => ids.contains(tab.id)),
+      ),
       _ => false,
     };
     // One node for a screen reader: the title and whether it is the tab
@@ -1423,7 +1428,7 @@ class const _TabTile({
           // has none.
           onPointerDown: (e) {
             if (e.buttons == kMiddleMouseButton && !pinned) {
-              workspace.close(tab.id);
+              unawaited(closeTabs(context, ref, .tab, tab.id));
             }
           },
           child: Padding(
@@ -1466,6 +1471,7 @@ class const _TabTile({
                     children: [
                       Icon(
                         switch (tab) {
+                          ConsoleTab(file: _?) => Icons.description_outlined,
                           ConsoleTab() => Icons.terminal,
                           TableTab() => Icons.table_chart_outlined,
                           StructureTab() => Icons.edit_note,
@@ -1498,7 +1504,10 @@ class const _TabTile({
                       if (pending) ...[
                         const SizedBox(width: 6),
                         Tooltip(
-                          message: context.l10n.pendingTabTooltip,
+                          message: switch (tab) {
+                            ConsoleTab() => context.l10n.unsavedChanges,
+                            _ => context.l10n.pendingTabTooltip,
+                          },
                           child: StatusDot(shades.warning),
                         ),
                       ],
@@ -1532,7 +1541,8 @@ class const _TabTile({
                               width: 24,
                               height: 24,
                             ),
-                            onPressed: () => workspace.close(tab.id),
+                            onPressed: () =>
+                                closeTabs(context, ref, .tab, tab.id),
                             icon: const Icon(Icons.close),
                           ),
                         ),
@@ -1686,6 +1696,7 @@ Future<void> showTabMenu(
   final index = workspace.tabs.indexWhere((t) => t.id == tab.id);
   bool closable(WorkspaceTab t) => t.id != tab.id && !workspace.isPinned(t.id);
   final reference = switch (tab) {
+    ConsoleTab(target: null, file: final file?) => file,
     ConsoleTab(target: null, :final profile) => profile.name,
     ConnectionTab(:final title) => title,
     SettingsTab() => null,
@@ -1743,16 +1754,15 @@ Future<void> showTabMenu(
     ],
   );
   if (choice == null || !context.mounted) return;
-  final notifier = ref.read(workspaceProvider.notifier);
   switch (choice.value) {
     case _TabAction.close:
-      notifier.close(tab.id);
+      await closeTabs(context, ref, .tab, tab.id);
     case _TabAction.closeOthers:
-      notifier.closeOthers(tab.id);
+      await closeTabs(context, ref, .others, tab.id);
     case _TabAction.closeAll:
-      notifier.closeAll();
+      await closeTabs(context, ref, .all, tab.id);
     case _TabAction.closeAfter:
-      notifier.closeAfter(tab.id);
+      await closeTabs(context, ref, .after, tab.id);
     case _TabAction.copyReference:
       await Clipboard.setData(ClipboardData(text: reference!));
     case _TabAction.pin:
@@ -1762,7 +1772,7 @@ Future<void> showTabMenu(
     case _TabAction.unpinAll:
       unpinAllTabs(ref);
     case _TabAction.reopenClosed:
-      notifier.reopenClosed();
+      ref.read(workspaceProvider.notifier).reopenClosed();
     case _TabAction.export:
       if (tab is! ConnectionTab) return;
       final format = await showChoiceMenu<ExportFormat>(
@@ -1814,4 +1824,38 @@ class const _GroupTitle(final ConnectionProfile profile)
       ),
     );
   }
+}
+
+/// Closes the tabs [how] closes from tab [id], after asking when any of
+/// them has changes not saved to its SQL file.
+Future<void> closeTabs(
+  BuildContext context,
+  WidgetRef ref,
+  TabClosing how,
+  String id,
+) async {
+  final workspace = ref.read(workspaceProvider);
+  final closing = workspace.closedBy(how, id);
+  final unsaved = ref.read(unsavedFilesProvider);
+  final files = [
+    for (final t in workspace.tabs)
+      if (t case ConsoleTab(file: final file?)
+          when closing.contains(t.id) && unsaved.contains(t.id))
+        file,
+  ];
+  if (files.isNotEmpty) {
+    final l = context.l10n;
+    final close = await showDialog<bool>(
+      context: context,
+      builder: (context) => ConfirmDialog(
+        title: l.closeUnsavedTitle,
+        warning: l.closeUnsavedWarning,
+        content: Text(files.join('\n')),
+        confirmLabel: l.close,
+        onConfirm: () => Navigator.of(context).pop(true),
+      ),
+    );
+    if (close != true) return;
+  }
+  ref.read(workspaceProvider.notifier).closeBy(how, id);
 }

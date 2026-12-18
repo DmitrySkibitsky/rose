@@ -318,6 +318,17 @@ that invokes its command's intent, so it works from the keyboard too. The hints 
 under it, how to open a data source or a table
 from the tree.
 
+## SQL files
+
+A SQL file is edited in a console of its own (`ConsoleTab.file`): Open file (it offers SQL files
+beside database files), a file dropped on the window (`desktop_drop`; a database file dropped
+there opens as a data source) or a start-up argument ending in `.sql` opens it on the current
+tab's data source, or the first one, and the console's source and schema boxes move it to
+another. The same file opens in one tab only. Save writes the console's text to its file; on a
+console without one, and with Save as, it asks where, confirms replacing a file there and the
+console edits that file from then on. The tab shows a file icon, the file's name and a dot while
+there are changes not saved; closing it then asks first ([Session](003-state.md#session)).
+
 ## Global search
 
 Ctrl+K, Shift, Shift or the field in the title bar (`DbCommand.globalSearch`, rebindable) opens

@@ -873,10 +873,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => '打开数据库文件';
+  String get commandOpenFileTitle => '打开文件';
 
   @override
-  String get commandOpenFileDescription => '选择一个数据库文件并将其添加为数据源。';
+  String get commandOpenFileDescription => '选择要添加为数据源的数据库文件，或要在控制台中编辑的 SQL 文件。';
 
   @override
   String get commandGlobalSearchTitle => '随处搜索';
@@ -889,6 +889,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commandNewConsoleDescription => '在当前标签页的数据源上打开控制台。';
+
+  @override
+  String get commandSaveFileTitle => '保存';
+
+  @override
+  String get commandSaveFileDescription => '将控制台的文本保存到其 SQL 文件，或询问保存位置。';
+
+  @override
+  String get commandSaveFileAsTitle => '另存为';
+
+  @override
+  String get commandSaveFileAsDescription => '将控制台的文本保存到新的 SQL 文件，此后控制台编辑该文件。';
+
+  @override
+  String get fileTypeSql => 'SQL 文件';
+
+  @override
+  String get unsavedChanges => '未保存的更改';
+
+  @override
+  String get closeUnsavedTitle => '不保存就关闭？';
+
+  @override
+  String get closeUnsavedWarning => '这些文件未保存的更改将丢失：';
+
+  @override
+  String get sqlFileNeedsSource => '请先添加数据源：SQL 文件在数据源的控制台中打开。';
+
+  @override
+  String get dropFilesHint => '拖放 SQL 文件或数据库文件以打开';
 
   @override
   String get commandCloseTabTitle => '关闭标签页';

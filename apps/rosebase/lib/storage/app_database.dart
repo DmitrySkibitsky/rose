@@ -47,6 +47,9 @@ enum SessionTabKind() {
   /// The VBA module named [SessionTab.table], at procedure
   /// [SessionTab.target].
   module,
+
+  /// A console on the SQL file at path [SessionTab.table].
+  sqlFile,
 }
 
 /// A tab left open, to open again in the next session. A console's text is
@@ -498,6 +501,14 @@ class AppDatabase._(super.database) extends ShellDatabase {
     'UPDATE session_tabs SET sql = ?, selection_start = ?, selection_end = ? '
     'WHERE id = ?',
     [draft.sql, draft.selectionStart, draft.selectionEnd, tabId],
+  );
+
+  /// Forgets console [tabId]'s text: a SQL file's console keeps its text in
+  /// the file while it has no changes.
+  void clearConsoleDraft(String tabId) => _db.execute(
+    'UPDATE session_tabs SET sql = NULL, selection_start = NULL, '
+    'selection_end = NULL WHERE id = ?',
+    [tabId],
   );
 
   /// The schema chosen for console [tabId]'s queries, or null if none was.

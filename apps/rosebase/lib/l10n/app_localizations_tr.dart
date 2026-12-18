@@ -903,11 +903,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Veritabanı dosyası aç';
+  String get commandOpenFileTitle => 'Dosya aç';
 
   @override
   String get commandOpenFileDescription =>
-      'Bir veritabanı dosyası sorar ve onu veri kaynağı olarak ekler.';
+      'Veri kaynağı olarak eklenecek bir veritabanı dosyası ya da konsolda düzenlenecek bir SQL dosyası ister.';
 
   @override
   String get commandGlobalSearchTitle => 'Her yerde ara';
@@ -922,6 +922,41 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Geçerli sekmenin veri kaynağında bir konsol açar.';
+
+  @override
+  String get commandSaveFileTitle => 'Kaydet';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Konsolun metnini SQL dosyasına kaydeder ya da nereye kaydedileceğini sorar.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Farklı kaydet';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Konsolun metnini yeni bir SQL dosyasına kaydeder; konsol bundan sonra o dosyayı düzenler.';
+
+  @override
+  String get fileTypeSql => 'SQL dosyaları';
+
+  @override
+  String get unsavedChanges => 'Kaydedilmemiş değişiklikler';
+
+  @override
+  String get closeUnsavedTitle => 'Kaydetmeden kapatılsın mı?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'Bu dosyaların kaydedilmemiş değişiklikleri kaybolacak:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Önce bir veri kaynağı ekleyin: SQL dosyası onun üzerindeki bir konsolda açılır.';
+
+  @override
+  String get dropFilesHint =>
+      'Açmak için bir SQL dosyası ya da veritabanı dosyası bırakın';
 
   @override
   String get commandCloseTabTitle => 'Sekmeyi kapat';

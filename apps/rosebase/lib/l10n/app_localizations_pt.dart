@@ -905,11 +905,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Abrir arquivo de banco de dados';
+  String get commandOpenFileTitle => 'Abrir arquivo';
 
   @override
   String get commandOpenFileDescription =>
-      'Pede um arquivo de banco de dados e o adiciona como fonte de dados.';
+      'Pede um arquivo de banco de dados para adicionar como fonte de dados, ou um arquivo SQL para editar em um console.';
 
   @override
   String get commandGlobalSearchTitle => 'Pesquisar em tudo';
@@ -924,6 +924,41 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Abre um console na fonte de dados da aba atual.';
+
+  @override
+  String get commandSaveFileTitle => 'Salvar';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Salva o texto do console no seu arquivo SQL, ou pergunta onde salvá-lo.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Salvar como';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Salva o texto do console em um novo arquivo SQL, que o console edita a partir de então.';
+
+  @override
+  String get fileTypeSql => 'Arquivos SQL';
+
+  @override
+  String get unsavedChanges => 'Alterações não salvas';
+
+  @override
+  String get closeUnsavedTitle => 'Fechar sem salvar?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'As alterações não salvas destes arquivos serão perdidas:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Adicione primeiro uma fonte de dados: um arquivo SQL abre em um console nela.';
+
+  @override
+  String get dropFilesHint =>
+      'Solte um arquivo SQL ou de banco de dados para abri-lo';
 
   @override
   String get commandCloseTabTitle => 'Fechar aba';

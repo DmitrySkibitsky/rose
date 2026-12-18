@@ -881,10 +881,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'データベースファイルを開く';
+  String get commandOpenFileTitle => 'ファイルを開く';
 
   @override
-  String get commandOpenFileDescription => 'データベースファイルを選んでデータソースとして追加します。';
+  String get commandOpenFileDescription =>
+      'データソースとして追加するデータベースファイル、またはコンソールで編集する SQL ファイルを選びます。';
 
   @override
   String get commandGlobalSearchTitle => 'どこでも検索';
@@ -898,6 +899,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commandNewConsoleDescription => '現在のタブのデータソースでコンソールを開きます。';
+
+  @override
+  String get commandSaveFileTitle => '保存';
+
+  @override
+  String get commandSaveFileDescription =>
+      'コンソールのテキストを SQL ファイルに保存します。ファイルがなければ保存先を尋ねます。';
+
+  @override
+  String get commandSaveFileAsTitle => '名前を付けて保存';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'コンソールのテキストを新しい SQL ファイルに保存し、以後そのファイルを編集します。';
+
+  @override
+  String get fileTypeSql => 'SQL ファイル';
+
+  @override
+  String get unsavedChanges => '未保存の変更';
+
+  @override
+  String get closeUnsavedTitle => '保存せずに閉じますか？';
+
+  @override
+  String get closeUnsavedWarning => 'これらのファイルの未保存の変更は失われます：';
+
+  @override
+  String get sqlFileNeedsSource =>
+      '先にデータソースを追加してください。SQL ファイルはデータソースのコンソールで開きます。';
+
+  @override
+  String get dropFilesHint => 'SQL ファイルまたはデータベースファイルをドロップして開きます';
 
   @override
   String get commandCloseTabTitle => 'タブを閉じる';

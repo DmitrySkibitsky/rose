@@ -45,6 +45,8 @@ enum AppMenu() {
         .globalSearch => (menu: .file, icon: Icons.search),
         .openFile => (menu: .file, icon: Icons.folder_open_outlined),
         .newConsole => (menu: .file, icon: Icons.terminal),
+        .saveFile => (menu: .file, icon: Icons.save_outlined),
+        .saveFileAs => (menu: .file, icon: Icons.save_as_outlined),
         .runQuery => (menu: .query, icon: Icons.play_arrow),
         .runScript => (menu: .query, icon: Icons.fast_forward),
         .stopQuery => (menu: .query, icon: Icons.stop),

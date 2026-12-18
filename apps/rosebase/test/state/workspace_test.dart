@@ -53,6 +53,38 @@ void main() {
     expect(state().active!.title, 'crm.sqlite');
   });
 
+  group('SQL files', () {
+    test('open once, on any data source, and are not numbered', () {
+      final file = workspace().openSqlFile(shop, '/work/report.sql');
+      workspace().openConsole(shop);
+      expect(workspace().openSqlFile(crm, '/work/report.sql').id, file.id);
+      expect(state().activeId, file.id);
+      expect(state().tabs.map((t) => t.title), ['report.sql', 'shop.sqlite']);
+    });
+
+    test('a console saved as a file keeps its tab and moves with its file', () {
+      final console = workspace().openConsole(shop);
+      final other = workspace().openSqlFile(shop, '/work/report.sql');
+      workspace().setConsoleFile(console.id, '/work/report.sql');
+      expect(state().tabs.map((t) => t.id), [console.id]);
+      expect(state().tabs.single.title, 'report.sql');
+      expect(state().tabs.map((t) => t.id), isNot(contains(other.id)));
+      final moved = workspace().changeConsoleSource(console.id, crm)!;
+      expect(moved.file, '/work/report.sql');
+    });
+  });
+
+  test('closing others or those after a tab leaves the pinned ones', () {
+    final a = workspace().openConsole(shop);
+    final b = workspace().openConsole(shop);
+    final c = workspace().openConsole(crm);
+    workspace().pin(c.id);
+    expect(state().closedBy(.others, a.id), {b.id});
+    expect(state().closedBy(.after, a.id), {b.id});
+    expect(state().closedBy(.all, a.id), {a.id, b.id});
+    expect(state().closedBy(.tab, c.id), {c.id});
+  });
+
   group('moving a console to another data source', () {
     test('puts a console of it in its place, with the text and the pin', () {
       final console = workspace().openConsole(shop);
@@ -427,6 +459,19 @@ void main() {
       expect(restored.profile.id, crm.id);
       expect(restored.schema, 'main');
       expect((state().tabs[2] as ConsoleTab).number, second.number);
+    });
+
+    test('opens a SQL file in a console on its data source again', () {
+      final file = workspace().openSqlFile(crm, '/work/report.sql');
+
+      container.dispose();
+      container = newContainer();
+
+      final restored = state().tabs.single as ConsoleTab;
+      expect(restored.id, file.id);
+      expect(restored.file, '/work/report.sql');
+      expect(restored.profile.id, crm.id);
+      expect(restored.title, 'report.sql');
     });
 
     test('opens a table\'s query console for the same table', () {

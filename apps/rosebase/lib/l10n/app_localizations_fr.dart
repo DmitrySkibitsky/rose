@@ -914,11 +914,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Ouvrir un fichier de base de données';
+  String get commandOpenFileTitle => 'Ouvrir un fichier';
 
   @override
   String get commandOpenFileDescription =>
-      'Demande un fichier de base de données et l’ajoute comme source de données.';
+      'Demande un fichier de base de données à ajouter comme source de données, ou un fichier SQL à modifier dans une console.';
 
   @override
   String get commandGlobalSearchTitle => 'Rechercher partout';
@@ -933,6 +933,41 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Ouvre une console sur la source de données de l’onglet actuel.';
+
+  @override
+  String get commandSaveFileTitle => 'Enregistrer';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Enregistre le texte de la console dans son fichier SQL, ou demande où l’enregistrer.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Enregistrer sous';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Enregistre le texte de la console dans un nouveau fichier SQL, que la console modifie ensuite.';
+
+  @override
+  String get fileTypeSql => 'Fichiers SQL';
+
+  @override
+  String get unsavedChanges => 'Modifications non enregistrées';
+
+  @override
+  String get closeUnsavedTitle => 'Fermer sans enregistrer ?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'Les modifications non enregistrées de ces fichiers seront perdues :';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Ajoutez d’abord une source de données : un fichier SQL s’ouvre dans une console sur celle-ci.';
+
+  @override
+  String get dropFilesHint =>
+      'Déposez un fichier SQL ou un fichier de base de données pour l’ouvrir';
 
   @override
   String get commandCloseTabTitle => 'Fermer l’onglet';

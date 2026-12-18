@@ -45,6 +45,7 @@ dependencies:
   sqlite3: ^3.9.3
   xml: ^7.1.0
   win32: ^6.4.0
+  desktop_drop: ^0.8.0
 
 
 dev_dependencies:

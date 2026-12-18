@@ -791,8 +791,8 @@
       }
     }
   },
-  "commandOpenFileTitle": "Open database file",
-  "commandOpenFileDescription": "Asks for a database file and adds it as a data source.",
+  "commandOpenFileTitle": "Open file",
+  "commandOpenFileDescription": "Asks for a database file to add as a data source, or a SQL file to edit in a console.",
   "@commandOpenFileDescription": {
     "description": "Keymap: what the command does."
   },
@@ -800,6 +800,16 @@
   "commandGlobalSearchDescription": "Finds data sources, the tables and columns already read, open tabs and settings.",
   "commandNewConsoleTitle": "New console",
   "commandNewConsoleDescription": "Opens a console on the data source of the current tab.",
+  "commandSaveFileTitle": "Save",
+  "commandSaveFileDescription": "Saves the console's text to its SQL file, or asks where to save it.",
+  "commandSaveFileAsTitle": "Save as",
+  "commandSaveFileAsDescription": "Saves the console's text to a new SQL file, which the console edits from then on.",
+  "fileTypeSql": "SQL files",
+  "unsavedChanges": "Unsaved changes",
+  "closeUnsavedTitle": "Close without saving?",
+  "closeUnsavedWarning": "The changes not saved to these files are lost:",
+  "sqlFileNeedsSource": "Add a data source first: a SQL file opens in a console on one.",
+  "dropFilesHint": "Drop a SQL file or a database file to open it",
   "commandCloseTabTitle": "Close tab",
   "commandCloseTabDescription": "Closes the current tab.",
   "commandNextTabTitle": "Next tab",

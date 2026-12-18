@@ -120,6 +120,11 @@ database tree with the same nodes open, the same one selected and scrolled to th
   written once they rest for 500 ms, and at once when the window is closed (`AppLifecycleListener.onExitRequested`, which the
   Linux embedder calls on the window's `delete-event`) and when a console's tab closes.
 - A saved console never starts with the example query, even when its saved text is empty.
+- A console on a SQL file (`sqlFile`, the path in `table_name`) reads the file when it is built.
+  Its text goes into the session only while it differs from the file's
+  (`unsavedFilesProvider`), so moving the caret in a large file writes nothing, and a draft the
+  file has caught up with is dropped. Saving writes the file and forgets the draft; closing a
+  tab with changes not saved asks first, for every way of closing tabs (`closeTabs`).
 - A table tab keeps the WHERE and ORDER BY it last applied (`QueryTabNotifier.setFilter`), not
   text typed and never applied: the tab opens showing the rows it showed, and a half-written
   condition does not fail the first query.
