@@ -749,6 +749,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String overwriteTitle(String name) {
+    return '$name을(를) 바꾸시겠습니까?';
+  }
+
+  @override
+  String get overwriteWarning => '파일이 이미 있습니다. 내용이 사라집니다.';
+
+  @override
+  String get actionReplace => '바꾸기';
+
+  @override
   String savedRows(int count, String path) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

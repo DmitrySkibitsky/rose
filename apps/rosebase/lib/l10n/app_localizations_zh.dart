@@ -741,6 +741,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String overwriteTitle(String name) {
+    return '替换 $name？';
+  }
+
+  @override
+  String get overwriteWarning => '文件已存在，其内容将丢失。';
+
+  @override
+  String get actionReplace => '替换';
+
+  @override
   String savedRows(int count, String path) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

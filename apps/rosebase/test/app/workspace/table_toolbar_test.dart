@@ -1365,6 +1365,41 @@ void main() {
       );
     });
 
+    for (final (answer, replaced) in [('Replace', true), ('Cancel', false)]) {
+      testDesktop('export to an existing file asks first: $answer', (
+        tester,
+      ) async {
+        final dir = Directory.systemTemp.createTempSync('rosebase_export_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final file = File('${dir.path}/people.csv')..writeAsStringSync('old');
+        await openPeople(
+          tester,
+          overrides: [
+            saveFileChooserProvider.overrideWithValue(
+              ({
+                required suggestedName,
+                required label,
+                required extension,
+              }) async => file.path,
+            ),
+          ],
+        );
+        await tester.tap(find.byTooltip('Export'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('CSV'));
+        await tester.pumpAndSettle();
+        expect(find.text('Replace people.csv?'), findsOneWidget);
+        expect(file.readAsStringSync(), 'old');
+        await tester.tap(find.text(answer));
+        await realIo(tester);
+        await tester.pumpAndSettle();
+        expect(
+          file.readAsStringSync(),
+          replaced ? 'id,name\n1,Ann\n2,Bo\n' : 'old',
+        );
+      });
+    }
+
     testDesktop('import adds the rows of a CSV file as new rows', (
       tester,
     ) async {

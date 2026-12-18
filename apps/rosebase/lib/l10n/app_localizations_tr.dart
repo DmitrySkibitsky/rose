@@ -769,6 +769,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String overwriteTitle(String name) {
+    return '$name değiştirilsin mi?';
+  }
+
+  @override
+  String get overwriteWarning => 'Dosya zaten var. İçeriği kaybolacak.';
+
+  @override
+  String get actionReplace => 'Değiştir';
+
+  @override
   String savedRows(int count, String path) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

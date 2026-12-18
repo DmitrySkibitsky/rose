@@ -658,6 +658,16 @@
       }
     }
   },
+  "overwriteTitle": "Replace {name}?",
+  "@overwriteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overwriteWarning": "The file already exists. Its content will be lost.",
+  "actionReplace": "Replace",
   "savedRows": "Saved {count, plural, =1{1 row} other{{count} rows}} to {path}",
   "@savedRows": {
     "placeholders": {

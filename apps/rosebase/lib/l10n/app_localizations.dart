@@ -1366,6 +1366,24 @@ abstract class AppLocalizations {
   /// **'Cannot save: {reason}'**
   String cannotSave(String reason);
 
+  /// No description provided for @overwriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {name}?'**
+  String overwriteTitle(String name);
+
+  /// No description provided for @overwriteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The file already exists. Its content will be lost.'**
+  String get overwriteWarning;
+
+  /// No description provided for @actionReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get actionReplace;
+
   /// No description provided for @savedRows.
   ///
   /// In en, this message translates to:

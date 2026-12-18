@@ -749,6 +749,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String overwriteTitle(String name) {
+    return '$name を置き換えますか？';
+  }
+
+  @override
+  String get overwriteWarning => 'ファイルは既に存在します。内容は失われます。';
+
+  @override
+  String get actionReplace => '置き換える';
+
+  @override
   String savedRows(int count, String path) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

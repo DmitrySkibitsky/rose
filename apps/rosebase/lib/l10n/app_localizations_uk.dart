@@ -777,6 +777,17 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String overwriteTitle(String name) {
+    return 'Замінити $name?';
+  }
+
+  @override
+  String get overwriteWarning => 'Файл уже існує. Його вміст буде втрачено.';
+
+  @override
+  String get actionReplace => 'Замінити';
+
+  @override
   String savedRows(int count, String path) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
