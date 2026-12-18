@@ -1298,6 +1298,126 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consoleHistoryTab => 'Geçmiş';
 
   @override
+  String get consoleMessagesTab => 'İletiler';
+
+  @override
+  String get consoleOutputTitle => 'Çıktı';
+
+  @override
+  String get consoleMaximizeOutput => 'Çıktıyı büyüt';
+
+  @override
+  String get consoleRestoreOutput => 'Çıktıyı geri getir';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ifade',
+      one: '1 ifade',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hata',
+      one: '1 hata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'satır',
+      one: 'satır',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'satır',
+      one: 'satır',
+    );
+    return 'ilk $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'hata';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'satır değişti',
+      one: 'satır değişti',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Hata';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Hata $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'İfade $index, satır $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'Ondan önceki ifadeler çalıştı.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return '$line. satıra git';
+  }
+
+  @override
+  String get consoleCopyError => 'Hatayı kopyala';
+
+  @override
+  String get consoleNoMessages => 'Henüz ileti yok';
+
+  @override
+  String get consoleHintRun => 'imleçteki ifadeyi çalıştır';
+
+  @override
+  String get consoleHintRunAll => 'tüm betiği çalıştır';
+
+  @override
+  String get consoleHintExplain => 'planını göster';
+
+  @override
+  String get consoleHintGutter => 'bir ifadenin yanındaki ▶ onu çalıştırır';
+
+  @override
+  String get commandToggleOutputTitle => 'Çıktıyı göster veya gizle';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Konsol düzenleyicisinin altındaki çıktıyı gizler ya da yeniden gösterir.';
+
+  @override
+  String get consoleCutNote =>
+      'Ondan sonra başka ifadeler çalıştı, bu yüzden yalnızca ilk satır sayfası alındı: geri kalanı için onu tek başına çalıştırın.';
+
+  @override
   String get consoleHideResults => 'Sonuçları daralt';
 
   @override

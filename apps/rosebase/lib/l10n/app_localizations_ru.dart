@@ -1321,6 +1321,136 @@ class AppLocalizationsRu extends AppLocalizations {
   String get consoleHistoryTab => 'История';
 
   @override
+  String get consoleMessagesTab => 'Сообщения';
+
+  @override
+  String get consoleOutputTitle => 'Вывод';
+
+  @override
+  String get consoleMaximizeOutput => 'Развернуть вывод';
+
+  @override
+  String get consoleRestoreOutput => 'Вернуть вывод';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count выражения',
+      many: '$count выражений',
+      few: '$count выражения',
+      one: '$count выражение',
+    );
+    return '$_temp0 · $ms мс';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ошибки',
+      many: '$count ошибок',
+      few: '$count ошибки',
+      one: '$count ошибка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'строки',
+      many: 'строк',
+      few: 'строки',
+      one: 'строка',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'строки',
+      many: 'строк',
+      few: 'строки',
+      one: 'строка',
+    );
+    return 'первые $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'ошибка';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'строки изменено',
+      many: 'строк изменено',
+      few: 'строки изменены',
+      one: 'строка изменена',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Ошибка';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Ошибка $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Выражение $index, строка $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'Выражения до него выполнены.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Перейти к строке $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Копировать ошибку';
+
+  @override
+  String get consoleNoMessages => 'Сообщений пока нет';
+
+  @override
+  String get consoleHintRun => 'выполнить выражение у каретки';
+
+  @override
+  String get consoleHintRunAll => 'выполнить весь скрипт';
+
+  @override
+  String get consoleHintExplain => 'показать его план';
+
+  @override
+  String get consoleHintGutter => '▶ рядом с выражением выполняет его';
+
+  @override
+  String get commandToggleOutputTitle => 'Показать или скрыть вывод';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Скрывает вывод под редактором консоли или показывает его снова.';
+
+  @override
+  String get consoleCutNote =>
+      'После него выполнялись другие выражения, поэтому получена только первая страница строк: выполните его отдельно, чтобы получить остальные.';
+
+  @override
   String get consoleHideResults => 'Свернуть результаты';
 
   @override

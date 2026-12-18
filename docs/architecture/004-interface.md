@@ -331,11 +331,31 @@ into the statement.
 
 ## Console results
 
-Under a console's editor, the output and the history are tabs; a button at the end of their band
-folds them to the band and gives the editor the rest. A tab, the history's shortcut or running a
-query unfolds them. The editor and the results are kept by `GlobalKey`s and the folded results
-stay laid out unseen (`Offstage`), so folding keeps the editor's focus and scroll and the result's
-rows. The fold is the console's and is not saved.
+A console runs a script of up to 200 statements one by one (`QueryTabNotifier.run` with
+`eachStatement`): each is its own query on the tab's connection, so each leaves a result of its
+own (`QueryTabState.results`, the last 20) and a message (`messages`: when, how it went, its rows
+or the rows it changed, its time, where it is). A result paused at its page while statements
+follow ends, keeping its first page (`cut`). The first failure stops the script. A longer script,
+such as a dump, runs as one query, which is faster: its messages come from the driver's
+per-statement reports, without counts, and only its last rows are kept. The next statement starts
+only once the stream of the one before has ended: the stream's end, not its `QueryFinished`,
+frees the connection.
+
+The output under the editor (`ConsoleOutput`) has a tab for each result, named by the statement's
+kind with what it left (rows, rows changed, error) and a dot for how it went, then Messages and
+History, the run's summary (statements, time, errors), a button that gives the output the
+editor's place too and one that folds it (Ctrl+J, View → Toggle output) to a line that names it,
+sums the run up and unfolds it. The fields of `QueryTabState`'s result are those of the shown
+result: switching tabs keeps the one left as it is (filtered, sorted, a later page). A result
+with rows shows the grid; one that changed rows, how many; a failure, its code and message, which
+statement of the run and which line it was, that the statements before it ran, and buttons to go
+there and to copy the error. A message goes to its statement on a click. While a run has nothing
+to show yet a progress bar and Stop show; before any, the keys that run (from the keymap). A new
+failure, not a failed result shown again, selects where it happened (`QueryTabState.failures`).
+
+The editor and the output are kept by `GlobalKey`s; folded or under the output, the other stays
+laid out unseen (`Offstage`), so it keeps its focus, scroll and rows. The fold and the size are
+the console's and not saved.
 
 ## SQL files
 

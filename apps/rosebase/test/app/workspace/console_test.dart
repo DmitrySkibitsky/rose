@@ -10,6 +10,7 @@ import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/features/editor/completion_list.dart';
 import 'package:rosebase/features/editor/sql_editor.dart';
 import 'package:rosebase/features/editor/statement_guide.dart';
+import 'package:rosebase/features/query/console_output.dart';
 import 'package:rosebase/features/editor/statement_marks.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/render_data_grid.dart';
@@ -18,6 +19,13 @@ import 'package:rosebase/state/workspace.dart';
 import '../../support/fake_connection.dart';
 
 import '../../support/workspace.dart';
+
+/// A few frames, while a script runs on: its progress bar never settles.
+Future<void> frames(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.pump();
+  }
+}
 
 /// An item of the open menu, apart from text elsewhere such as a toolbar's.
 Finder menuItem(String label) =>
@@ -81,7 +89,7 @@ void main() {
       expect(db.profiles().single.path, '/data/shop.sqlite');
       expect(container.read(workspaceProvider).active, isA<ConsoleTab>());
       expect(code(tester).text, contains('sqlite_master'));
-      expect(find.text('Run a query with Ctrl+Enter'), findsOneWidget);
+      expect(find.text('run the statement at the caret'), findsOneWidget);
     });
 
     testDesktop('the first console takes the keyboard on start', (
@@ -133,23 +141,24 @@ void main() {
       await typeSql(tester, 'DELETE FROM a;\nDELETE FROM b;');
       await tester.tap(find.byIcon(Icons.fast_forward));
       await tester.pump();
-      fake
-        ..emit(
-          const QueryStatementFinished(
-            start: 0,
-            end: 14,
-            elapsed: Duration(milliseconds: 37),
-          ),
-        )
-        ..emit(
-          const QueryStatementFinished(
-            start: 15,
-            end: 29,
-            elapsed: Duration(milliseconds: 8),
-          ),
-        )
-        ..finish(affected: 2);
+      // One statement at a time, each from its own start.
+      for (final ms in [37, 8]) {
+        fake
+          ..emit(
+            QueryStatementFinished(
+              start: 0,
+              end: 14,
+              elapsed: Duration(milliseconds: ms),
+            ),
+          )
+          ..finish(affected: 1);
+        await frames(tester);
+      }
       await tester.pumpAndSettle();
+      expect(fake.executed.reversed.take(2), [
+        'DELETE FROM b;',
+        'DELETE FROM a;',
+      ]);
 
       Finder painted<T>() =>
           find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
@@ -210,7 +219,13 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      expect(fake.lastSql, 'SELECT 1;\nSELECT 2;');
+      // One statement at a time: the next once the first has ended.
+      expect(fake.lastSql, 'SELECT 1;');
+      fake.finish();
+      await frames(tester);
+      expect(fake.lastSql, 'SELECT 2;');
+      fake.finish();
+      await tester.pumpAndSettle();
     });
 
     testDesktop('an error shows its position and selects the token', (
@@ -234,7 +249,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Error at line 2, column 1'), findsOneWidget);
+      expect(find.text('Statement 1, line 2.'), findsOneWidget);
+      expect(find.text('Go to line 2'), findsOneWidget);
       final alert = tester.widget<Alert>(find.byType(Alert));
       expect(alert.kind, AlertKind.error);
       expect(alert.message, 'near "SELEC": syntax error');
@@ -434,31 +450,109 @@ void main() {
       expect(wraps(), isTrue);
     });
 
-    testDesktop('the results fold to their tabs, and running unfolds them', (
+    testDesktop('each statement of a script leaves a tab of its own', (
       tester,
     ) async {
       await pumpApp(tester);
-      final hint = find.text('Run a query with Ctrl+Enter');
+      await typeSql(
+        tester,
+        'select 1;\nupdate people set name = 1;\nselect 2;',
+      );
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pump();
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(1, 'Ann')])))
+        ..finish(rows: 1);
+      await frames(tester);
+      fake.finish(affected: 2);
+      await frames(tester);
+      fake
+        ..emit(const QueryColumns(['id', 'name']))
+        ..emit(QueryRows(people([(2, 'Bo'), (3, 'Cy')])))
+        ..finish(rows: 2);
+      await tester.pumpAndSettle();
+
+      Finder inOutput(String text) => find.descendant(
+        of: find.byType(ConsoleOutput),
+        matching: find.text(text),
+      );
+      expect(inOutput('SELECT'), findsNWidgets(2));
+      expect(inOutput('UPDATE'), findsOneWidget);
+      expect(find.text('3 statements · 15 ms'), findsOneWidget);
+      // The last result shows.
+      expect(find.text('of 2'), findsOneWidget);
+
+      await tester.tap(inOutput('UPDATE'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 rows changed · 5 ms'), findsOneWidget);
+      await tester.tap(inOutput('SELECT').first);
+      await tester.pumpAndSettle();
+      expect(find.text('of 1'), findsOneWidget);
+
+      await tester.tap(inOutput('Messages'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('update people set name = 1;'));
+      await tester.pumpAndSettle();
+      expect(code(tester).selection.extentIndex, 1);
+    });
+
+    testDesktop('a failure in a script says the statements before it ran', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'select 1;\nselec 2;\nselect 3;');
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pump();
+      fake.finish();
+      await frames(tester);
+      fake.fail(
+        const SqlException('syntax error', statementStart: 0, statementEnd: 8),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Statement 2, line 2. The statements before it ran.'),
+        findsOneWidget,
+      );
+      expect(fake.executed.last, 'selec 2;');
+    });
+
+    testDesktop('the output can take the editor\'s place', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byTooltip('Maximize the output'));
+      await tester.pumpAndSettle();
+      expect(editor().hitTestable(), findsNothing);
+      await tester.tap(find.byTooltip('Restore the output'));
+      await tester.pumpAndSettle();
+      expect(editor().hitTestable(), findsOneWidget);
+    });
+
+    testDesktop('the output folds to a line, and running unfolds it', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final hint = find.text('run the statement at the caret');
       final editorHeight = tester.getSize(editor()).height;
-      await tester.tap(find.byTooltip('Hide the results'));
+      await tester.tap(find.byTooltip('Hide the results (Ctrl+J)'));
       await tester.pumpAndSettle();
       expect(hint, findsNothing);
-      expect(find.text('Database Output'), findsOneWidget);
+      expect(find.text('Output'), findsOneWidget);
       expect(tester.getSize(editor()).height, greaterThan(editorHeight + 100));
       expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
 
-      await tester.tap(find.byTooltip('Show the results'));
+      await tester.tap(find.text('Output'));
       await tester.pumpAndSettle();
       expect(hint, findsOneWidget);
       expect(tester.getSize(editor()).height, editorHeight);
 
-      await tester.tap(find.byTooltip('Hide the results'));
+      await pressCtrl(tester, LogicalKeyboardKey.keyJ);
       await tester.pumpAndSettle();
+      expect(hint, findsNothing);
       await typeSql(tester, 'SELECT 1');
       await pressCtrl(tester, LogicalKeyboardKey.enter);
       fake.finish();
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Hide the results'), findsOneWidget);
+      expect(find.byTooltip('Hide the results (Ctrl+J)'), findsOneWidget);
     });
 
     testDesktop('a statement runs from its mark beside the line numbers', (
@@ -520,7 +614,7 @@ void main() {
       await pressCtrl(tester, LogicalKeyboardKey.keyH);
       await tester.pumpAndSettle();
       expect(search.hitTestable(), findsNothing);
-      expect(find.text('Run a query with Ctrl+Enter'), findsOneWidget);
+      expect(find.text('run the statement at the caret'), findsOneWidget);
       expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
     });
 

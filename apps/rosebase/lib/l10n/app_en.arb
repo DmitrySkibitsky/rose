@@ -984,6 +984,101 @@
     "description": "The tab under a console's editor that shows the result of its query."
   },
   "consoleHistoryTab": "History",
+  "consoleMessagesTab": "Messages",
+  "consoleOutputTitle": "Output",
+  "consoleMaximizeOutput": "Maximize the output",
+  "consoleRestoreOutput": "Restore the output",
+  "consoleSummary": "{count, plural, =1{1 statement} other{{count} statements}} · {ms} ms",
+  "@consoleSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "consoleSummaryErrors": "{count, plural, =1{1 error} other{{count} errors}}",
+  "@consoleSummaryErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "consoleRowsMeta": "{rows} {count, plural, =1{row} other{rows}}",
+  "@consoleRowsMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleRowsCutMeta": "first {rows} {count, plural, =1{row} other{rows}}",
+  "@consoleRowsCutMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleErrorMeta": "error",
+  "consoleRowsChanged": "{rows} {count, plural, =1{row changed} other{rows changed}}",
+  "@consoleRowsChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleErrorTitle": "Error",
+  "consoleErrorCodeTitle": "Error {code}",
+  "@consoleErrorCodeTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleErrorWhere": "Statement {index}, line {line}.",
+  "@consoleErrorWhere": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "consoleErrorBefore": "The statements before it ran.",
+  "consoleGoToLine": "Go to line {line}",
+  "@consoleGoToLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "consoleCopyError": "Copy error",
+  "consoleNoMessages": "No messages yet",
+  "consoleHintRun": "run the statement at the caret",
+  "consoleHintRunAll": "run the whole script",
+  "consoleHintExplain": "show its plan",
+  "consoleHintGutter": "▶ beside a statement runs it",
+  "commandToggleOutputTitle": "Toggle output",
+  "commandToggleOutputDescription": "Hides the output under a console's editor, or shows it again.",
+  "consoleCutNote": "The statements after it ran, so only its first page of rows was fetched: run it alone for the rest.",
   "consoleHideResults": "Hide the results",
   "consoleShowResults": "Show the results",
   "@consoleHistoryTab": {

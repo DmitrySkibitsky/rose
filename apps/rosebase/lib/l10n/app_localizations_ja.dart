@@ -1261,6 +1261,125 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consoleHistoryTab => '履歴';
 
   @override
+  String get consoleMessagesTab => 'メッセージ';
+
+  @override
+  String get consoleOutputTitle => '出力';
+
+  @override
+  String get consoleMaximizeOutput => '出力を最大化';
+
+  @override
+  String get consoleRestoreOutput => '出力を元に戻す';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 文',
+      one: '1 文',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'エラー $count 件',
+      one: 'エラー 1 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+      one: '行',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行',
+      one: '行',
+    );
+    return '先頭 $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'エラー';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行を変更',
+      one: '行を変更',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'エラー';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'エラー $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return '文 $index、$line 行目。';
+  }
+
+  @override
+  String get consoleErrorBefore => 'それより前の文は実行されました。';
+
+  @override
+  String consoleGoToLine(int line) {
+    return '$line 行目へ移動';
+  }
+
+  @override
+  String get consoleCopyError => 'エラーをコピー';
+
+  @override
+  String get consoleNoMessages => 'メッセージはまだありません';
+
+  @override
+  String get consoleHintRun => 'カーソル位置の文を実行';
+
+  @override
+  String get consoleHintRunAll => 'スクリプト全体を実行';
+
+  @override
+  String get consoleHintExplain => '実行計画を表示';
+
+  @override
+  String get consoleHintGutter => '文の横の ▶ でその文を実行';
+
+  @override
+  String get commandToggleOutputTitle => '出力の表示を切り替え';
+
+  @override
+  String get commandToggleOutputDescription => 'コンソールのエディター下の出力を隠す、または再び表示します。';
+
+  @override
+  String get consoleCutNote =>
+      'この後に他の文が実行されたため、最初のページの行だけを取得しました。残りはこの文だけを実行してください。';
+
+  @override
   String get consoleHideResults => '結果を折りたたむ';
 
   @override

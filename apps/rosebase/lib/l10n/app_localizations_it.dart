@@ -1310,6 +1310,127 @@ class AppLocalizationsIt extends AppLocalizations {
   String get consoleHistoryTab => 'Cronologia';
 
   @override
+  String get consoleMessagesTab => 'Messaggi';
+
+  @override
+  String get consoleOutputTitle => 'Output';
+
+  @override
+  String get consoleMaximizeOutput => 'Ingrandisci l\'output';
+
+  @override
+  String get consoleRestoreOutput => 'Ripristina l\'output';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count istruzioni',
+      one: '1 istruzione',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errori',
+      one: '1 errore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'righe',
+      one: 'riga',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'righe',
+      one: 'riga',
+    );
+    return 'prime $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'errore';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'righe modificate',
+      one: 'riga modificata',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Errore';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Errore $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Istruzione $index, riga $line.';
+  }
+
+  @override
+  String get consoleErrorBefore =>
+      'Le istruzioni precedenti sono state eseguite.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Vai alla riga $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Copia l\'errore';
+
+  @override
+  String get consoleNoMessages => 'Ancora nessun messaggio';
+
+  @override
+  String get consoleHintRun => 'esegui l\'istruzione al cursore';
+
+  @override
+  String get consoleHintRunAll => 'esegui tutto lo script';
+
+  @override
+  String get consoleHintExplain => 'mostra il suo piano';
+
+  @override
+  String get consoleHintGutter => '▶ accanto a un\'istruzione la esegue';
+
+  @override
+  String get commandToggleOutputTitle => 'Mostra o nascondi l\'output';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Nasconde l\'output sotto l\'editor di una console, o lo mostra di nuovo.';
+
+  @override
+  String get consoleCutNote =>
+      'Dopo sono state eseguite altre istruzioni, quindi è stata letta solo la prima pagina di righe: eseguila da sola per il resto.';
+
+  @override
   String get consoleHideResults => 'Nascondi i risultati';
 
   @override

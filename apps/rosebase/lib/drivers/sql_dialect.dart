@@ -40,6 +40,34 @@ bool isCommit(String sql) => const {'COMMIT', 'END'}.contains(_firstWord(sql));
 bool endsTransaction(String sql) =>
     isCommit(sql) || const {'ROLLBACK', 'ABORT'}.contains(_firstWord(sql));
 
+/// What kind of statement [sql] is, as a console names it: its first word,
+/// two for CREATE, ALTER and DROP (CREATE TABLE); empty when it has none.
+String statementKind(String sql) {
+  final words = RegExp(r'[A-Za-z_]+')
+      .allMatches(
+        _withoutComments(sql.length > 400 ? sql.substring(0, 400) : sql),
+      )
+      .map((m) => m.group(0)!.toUpperCase())
+      .take(2)
+      .toList();
+  return switch (words) {
+    ['CREATE' || 'ALTER' || 'DROP', final what] => '${words.first} $what',
+    [final first, ...] => first,
+    [] => '',
+  };
+}
+
+/// Whether [sql], one statement, changes rows: its result is the number of
+/// rows it changed.
+bool changesRows(String sql) => const {
+  'INSERT',
+  'UPDATE',
+  'DELETE',
+  'MERGE',
+  'REPLACE',
+  'UPSERT',
+}.contains(_firstWord(sql));
+
 String? _firstWord(String sql) =>
     RegExp(r'[A-Za-z]+')
         .firstMatch(_withoutComments(sql))

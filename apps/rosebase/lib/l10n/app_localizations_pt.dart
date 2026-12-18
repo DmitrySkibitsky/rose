@@ -1303,6 +1303,126 @@ class AppLocalizationsPt extends AppLocalizations {
   String get consoleHistoryTab => 'Histórico';
 
   @override
+  String get consoleMessagesTab => 'Mensagens';
+
+  @override
+  String get consoleOutputTitle => 'Saída';
+
+  @override
+  String get consoleMaximizeOutput => 'Maximizar a saída';
+
+  @override
+  String get consoleRestoreOutput => 'Restaurar a saída';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instruções',
+      one: '1 instrução',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count erros',
+      one: '1 erro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'linhas',
+      one: 'linha',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'linhas',
+      one: 'linha',
+    );
+    return 'primeiras $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'erro';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'linhas alteradas',
+      one: 'linha alterada',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Erro';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Erro $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Instrução $index, linha $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'As instruções anteriores foram executadas.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Ir para a linha $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Copiar o erro';
+
+  @override
+  String get consoleNoMessages => 'Ainda não há mensagens';
+
+  @override
+  String get consoleHintRun => 'executar a instrução no cursor';
+
+  @override
+  String get consoleHintRunAll => 'executar o script inteiro';
+
+  @override
+  String get consoleHintExplain => 'mostrar seu plano';
+
+  @override
+  String get consoleHintGutter => '▶ ao lado de uma instrução a executa';
+
+  @override
+  String get commandToggleOutputTitle => 'Mostrar ou ocultar a saída';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Oculta a saída sob o editor de um console ou a mostra de novo.';
+
+  @override
+  String get consoleCutNote =>
+      'Outras instruções foram executadas depois, então só a primeira página de linhas foi lida: execute-a sozinha para obter o resto.';
+
+  @override
   String get consoleHideResults => 'Ocultar os resultados';
 
   @override

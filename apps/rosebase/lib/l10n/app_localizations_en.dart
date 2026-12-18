@@ -1298,6 +1298,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consoleHistoryTab => 'History';
 
   @override
+  String get consoleMessagesTab => 'Messages';
+
+  @override
+  String get consoleOutputTitle => 'Output';
+
+  @override
+  String get consoleMaximizeOutput => 'Maximize the output';
+
+  @override
+  String get consoleRestoreOutput => 'Restore the output';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count statements',
+      one: '1 statement',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors',
+      one: '1 error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rows',
+      one: 'row',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rows',
+      one: 'row',
+    );
+    return 'first $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'error';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rows changed',
+      one: 'row changed',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Error';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Error $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Statement $index, line $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'The statements before it ran.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Go to line $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Copy error';
+
+  @override
+  String get consoleNoMessages => 'No messages yet';
+
+  @override
+  String get consoleHintRun => 'run the statement at the caret';
+
+  @override
+  String get consoleHintRunAll => 'run the whole script';
+
+  @override
+  String get consoleHintExplain => 'show its plan';
+
+  @override
+  String get consoleHintGutter => '▶ beside a statement runs it';
+
+  @override
+  String get commandToggleOutputTitle => 'Toggle output';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Hides the output under a console\'s editor, or shows it again.';
+
+  @override
+  String get consoleCutNote =>
+      'The statements after it ran, so only its first page of rows was fetched: run it alone for the rest.';
+
+  @override
   String get consoleHideResults => 'Hide the results';
 
   @override

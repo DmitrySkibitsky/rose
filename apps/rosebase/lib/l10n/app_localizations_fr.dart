@@ -1314,6 +1314,127 @@ class AppLocalizationsFr extends AppLocalizations {
   String get consoleHistoryTab => 'Historique';
 
   @override
+  String get consoleMessagesTab => 'Messages';
+
+  @override
+  String get consoleOutputTitle => 'Sortie';
+
+  @override
+  String get consoleMaximizeOutput => 'Agrandir la sortie';
+
+  @override
+  String get consoleRestoreOutput => 'Rétablir la sortie';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instructions',
+      one: '1 instruction',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count erreurs',
+      one: '1 erreur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lignes',
+      one: 'ligne',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lignes',
+      one: 'ligne',
+    );
+    return '$rows premières $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'erreur';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lignes modifiées',
+      one: 'ligne modifiée',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Erreur';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Erreur $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Instruction $index, ligne $line.';
+  }
+
+  @override
+  String get consoleErrorBefore =>
+      'Les instructions précédentes ont été exécutées.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Aller à la ligne $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Copier l’erreur';
+
+  @override
+  String get consoleNoMessages => 'Aucun message pour l’instant';
+
+  @override
+  String get consoleHintRun => 'exécuter l’instruction au curseur';
+
+  @override
+  String get consoleHintRunAll => 'exécuter tout le script';
+
+  @override
+  String get consoleHintExplain => 'afficher son plan';
+
+  @override
+  String get consoleHintGutter => '▶ à côté d’une instruction l’exécute';
+
+  @override
+  String get commandToggleOutputTitle => 'Afficher ou masquer la sortie';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Masque la sortie sous l’éditeur d’une console, ou l’affiche à nouveau.';
+
+  @override
+  String get consoleCutNote =>
+      'D’autres instructions ont suivi, donc seule la première page de lignes a été lue : exécutez-la seule pour le reste.';
+
+  @override
   String get consoleHideResults => 'Masquer les résultats';
 
   @override

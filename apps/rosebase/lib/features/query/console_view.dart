@@ -32,8 +32,8 @@ import '../editor/sql_highlight.dart';
 import '../editor/statement_guide.dart';
 import '../editor/text_positions.dart';
 import '../explorer/source_color.dart';
+import 'console_output.dart';
 import 'console_result.dart';
-import 'query_history.dart';
 import 'schema_completion.dart';
 
 /// A query console: an SQL editor over the result, in a tab of its own or
@@ -66,50 +66,39 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   final _historySearch = FocusNode(debugLabel: 'history search');
 
   /// What shows under the editor.
-  ConsoleBottom _bottom = .output;
+  ConsoleBottom _bottom = .results;
 
-  /// The results under the editor are folded to their tabs.
+  /// The output is folded to a line under the editor.
   bool _bottomFolded = false;
+
+  /// The output takes the editor's place too.
+  bool _maximized = false;
   final _editorKey = GlobalKey();
   final _bottomKey = GlobalKey();
 
-  /// Shows [tab] under the editor, unfolding it.
-  void _showBottom(ConsoleBottom tab) => setState(() {
-    _bottom = tab;
+  /// Shows [view] under the editor, unfolding it.
+  void _showBottom(ConsoleBottom view) => setState(() {
+    _bottom = view;
     _bottomFolded = false;
   });
 
-  /// The tabs over the results, and the button that folds them.
-  Widget _bottomHeader(BuildContext context) {
-    final l = context.l10n;
-    return PanelHeader(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        children: [
-          for (final tab in ConsoleBottom.values)
-            Flexible(
-              child: PanelTab(
-                label: switch (tab) {
-                  .output => l.consoleOutputTab,
-                  .history => l.consoleHistoryTab,
-                },
-                selected: tab == _bottom && !_bottomFolded,
-                onTap: () => _showBottom(tab),
-              ),
-            ),
-          const Spacer(),
-          IconButton(
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            tooltip: _bottomFolded
-                ? l.consoleShowResults
-                : l.consoleHideResults,
-            onPressed: () => setState(() => _bottomFolded = !_bottomFolded),
-            icon: Icon(_bottomFolded ? Icons.expand_less : Icons.expand_more),
-          ),
-        ],
-      ),
-    );
+  void _toggleFold() => setState(() {
+    _bottomFolded = !_bottomFolded;
+    if (_bottomFolded) {
+      _maximized = false;
+      _editorFocus.requestFocus();
+    }
+  });
+
+  /// Shows the code at [offset] of the editor's text.
+  void _goTo(int offset) {
+    final text = _editor.text;
+    final at = offset.clamp(0, text.length);
+    _editor
+      ..selectRange(at, at)
+      ..makeCursorCenterIfInvisible();
+    setState(() => _maximized = false);
+    _editorFocus.requestFocus();
   }
 
   late final SchemaCompletionSource _completion = SchemaCompletionSource(
@@ -500,12 +489,13 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     final last = statements.isEmpty
         ? null
         : sql.substring(statements.last.start, statements.last.end).trim();
-    _showBottom(.output);
+    _showBottom(.results);
     unawaited(
       _query.run(
         sql,
         offsetInEditor: offset,
         readQuery: last != null && isReadQuery(last) ? last : null,
+        eachStatement: !widget.embedded,
       ),
     );
   }
@@ -515,7 +505,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   /// shows.
   void _toggleHistory() {
     if (_bottom == .history && !_bottomFolded) {
-      setState(() => _bottom = .output);
+      setState(() => _bottom = .results);
       _editorFocus.requestFocus();
       return;
     }
@@ -729,29 +719,25 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     );
     final bottom = KeyedSubtree(
       key: _bottomKey,
-      child: IndexedStack(
-        index: _bottom.index,
-        children: [
-          for (final tab in ConsoleBottom.values)
-            switch (tab) {
-              .output => ConsoleResult(
-                tab: widget.tab,
-                sql: () => _editor.text,
-              ),
-              .history => QueryHistory(
-                profile: widget.tab.profile,
-                tabId: widget.tab.id,
-                searchFocus: _historySearch,
-                onInsert: _insert,
-              ),
-            },
-        ],
+      child: ConsoleOutput(
+        tab: widget.tab,
+        view: _bottom,
+        onView: _showBottom,
+        sql: () => _editor.text,
+        historySearch: _historySearch,
+        onInsert: _insert,
+        onGoTo: _goTo,
+        maximized: _maximized,
+        onMaximize: () => setState(() => _maximized = !_maximized),
+        onFold: _toggleFold,
       ),
     );
-    ref.listen(queryTabProvider(widget.tab.id).select((s) => s.error), (
+    // A new failure, not a failed result shown again.
+    ref.listen(queryTabProvider(widget.tab.id).select((s) => s.failures), (
       _,
-      error,
+      _,
     ) {
+      final error = ref.read(queryTabProvider(widget.tab.id)).error;
       if (error != null) _revealError(error);
     });
     if (widget.tab.target case (:final kind, :final table, :final schema)
@@ -814,10 +800,14 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         RunScriptIntent: CallbackAction<RunScriptIntent>(
           onInvoke: (_) => _runAll(),
         ),
-        if (!widget.embedded)
+        if (!widget.embedded) ...{
           OpenHistoryIntent: CallbackAction<OpenHistoryIntent>(
             onInvoke: (_) => _toggleHistory(),
           ),
+          ToggleOutputIntent: CallbackAction<ToggleOutputIntent>(
+            onInvoke: (_) => _toggleFold(),
+          ),
+        },
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
         ),
@@ -877,20 +867,26 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                       sql: () => _editor.text,
                     ),
                   )
-                : _bottomFolded
+                : _bottomFolded || _maximized
                 ? Stack(
                     fit: .expand,
                     children: [
                       // Laid out at a finite size, unseen, to keep its state.
-                      Offstage(child: bottom),
-                      Column(
-                        crossAxisAlignment: .stretch,
-                        children: [
-                          Expanded(child: editor),
-                          const Divider(height: 1),
-                          _bottomHeader(context),
-                        ],
-                      ),
+                      Offstage(child: _maximized ? editor : bottom),
+                      if (_maximized)
+                        bottom
+                      else
+                        Column(
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            Expanded(child: editor),
+                            const Divider(height: 1),
+                            ConsoleOutputBar(
+                              tab: widget.tab,
+                              onUnfold: _toggleFold,
+                            ),
+                          ],
+                        ),
                     ],
                   )
                 : SplitView(
@@ -900,14 +896,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                     minSize: 60,
                     minRestSize: 120,
                     first: editor,
-                    second: Column(
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        _bottomHeader(context),
-                        const Divider(height: 1),
-                        Expanded(child: bottom),
-                      ],
-                    ),
+                    second: bottom,
                   ),
           ),
         ],
@@ -1004,12 +993,6 @@ class const _SourceSelect({
       ),
     );
   }
-}
-
-/// The tabs under a console's editor.
-enum ConsoleBottom() {
-  output,
-  history,
 }
 
 /// The console's band: run, run all and stop with their names; the data

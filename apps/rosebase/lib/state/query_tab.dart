@@ -8,7 +8,9 @@ import '../core/table_data.dart';
 import '../drivers/connection_profile.dart';
 import '../drivers/database_connection.dart';
 import '../drivers/query_all.dart';
+import '../drivers/split_script.dart';
 import '../drivers/sql_dialect.dart';
+import '../drivers/statement_range.dart';
 import '../storage/app_database.dart';
 import 'clock.dart';
 import 'connection_providers.dart';
@@ -56,6 +58,61 @@ class const StatementRun({
   final Duration? elapsed,
 }) {
   int get end => start + sql.length;
+}
+
+/// A statement a console ran, as its output's messages list it.
+final class const StatementMessage({
+  required final DateTime at,
+
+  /// Where the statement starts in the editor text.
+  required final int start,
+  required final String sql,
+  required final StatementOutcome outcome,
+  final Duration? elapsed,
+
+  /// Rows it returned; null when it returns none, or the count is not
+  /// known (a script run as one query).
+  final int? rows,
+
+  /// Rows it changed; null when not known.
+  final int? affected,
+  final String? error,
+}) {
+  StatementMessage withCounts({int? rows, int? affected}) => StatementMessage(
+    at: at,
+    start: start,
+    sql: sql,
+    outcome: outcome,
+    elapsed: elapsed,
+    rows: rows,
+    affected: affected,
+    error: error,
+  );
+}
+
+/// What a statement a console ran left to show, one tab of its output each:
+/// its rows, the rows it changed, or its failure.
+final class const StatementResult({
+  required final int id,
+  required final StatementMessage statement,
+  final TableData? table,
+  final QueryFinished? finished,
+  final SqlException? error,
+  final String? resultQuery,
+
+  /// Its rows stop at the first page: the statements after it ran, so the
+  /// rest were not fetched.
+  final bool cut = false,
+}) {
+  StatementResult withShown(QueryTabState shown) => StatementResult(
+    id: id,
+    statement: statement,
+    table: shown.table,
+    finished: shown.finished,
+    error: shown.error,
+    resultQuery: shown.resultQuery,
+    cut: cut,
+  );
 }
 
 /// What a query tab shows: its connection and the result of its last
@@ -113,6 +170,22 @@ class const QueryTabState({
   /// The schema the connection is in; null when there is none or it is not
   /// known.
   final String? sessionSchema,
+
+  /// The statements the last run ran, in order.
+  final List<StatementMessage> messages = const [],
+
+  /// What they left to show; [QueryTabState.table] and the other fields of
+  /// the result are those of [shownResult].
+  final List<StatementResult> results = const [],
+  final int? shownResult,
+
+  /// A console runs a script's statements one by one: between two of them
+  /// nothing runs, yet the script does.
+  final bool scriptRunning = false,
+
+  /// Grows with every failure of a query the user ran, so that the editor
+  /// shows where it happened once, not when a failed result is shown again.
+  final int failures = 0,
 }) {
   /// The schema the shown result was read in, for a query about it on
   /// another connection.
@@ -124,7 +197,7 @@ class const QueryTabState({
     null => false,
   };
 
-  bool get isRunning => status == .running;
+  bool get isRunning => status == .running || scriptRunning;
   bool get isPaused => status == .paused;
 
   QueryTabState copyWith({
@@ -147,6 +220,11 @@ class const QueryTabState({
     String? Function()? schema,
     SqlDialect? dialect,
     String? Function()? sessionSchema,
+    List<StatementMessage>? messages,
+    List<StatementResult>? results,
+    int? Function()? shownResult,
+    bool? scriptRunning,
+    int? failures,
   }) => QueryTabState(
     profile: profile ?? this.profile,
     connected: connected ?? this.connected,
@@ -167,6 +245,11 @@ class const QueryTabState({
     schema: schema == null ? this.schema : schema(),
     dialect: dialect ?? this.dialect,
     sessionSchema: sessionSchema == null ? this.sessionSchema : sessionSchema(),
+    messages: messages ?? this.messages,
+    results: results ?? this.results,
+    shownResult: shownResult == null ? this.shownResult : shownResult(),
+    scriptRunning: scriptRunning ?? this.scriptRunning,
+    failures: failures ?? this.failures,
   );
 }
 
@@ -335,8 +418,135 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   ///
   /// A result still paused at the fetch limit is closed first: its
   /// remaining rows are not fetched.
-  Future<void> run(String sql, {int offsetInEditor = 0, String? readQuery}) =>
-      _run(
+  ///
+  /// With [eachStatement] a script of up to [eachAtMost] statements runs
+  /// them one by one, and each one leaves a result of its own
+  /// ([QueryTabState.results]): a page of its rows when more statements
+  /// follow. A longer one, such as a dump, runs as one query, which is
+  /// faster, and leaves its last statement's rows.
+  ///
+  /// Completes once the first statement has started; the rest of a script
+  /// runs on.
+  Future<void> run(
+    String sql, {
+    int offsetInEditor = 0,
+    String? readQuery,
+    bool eachStatement = false,
+  }) {
+    final started = Completer<void>();
+    unawaited(
+      _runScript(
+        sql,
+        offsetInEditor: offsetInEditor,
+        readQuery: readQuery,
+        eachStatement: eachStatement,
+        started: started,
+      ).whenComplete(() {
+        if (!started.isCompleted) started.complete();
+      }),
+    );
+    return started.future;
+  }
+
+  Future<void> _runScript(
+    String sql, {
+    required int offsetInEditor,
+    required String? readQuery,
+    required bool eachStatement,
+    required Completer<void> started,
+  }) async {
+    if (state.isRunning || sql.trim().isEmpty) return;
+    final profile = state.profile;
+    final statements = eachStatement && profile != null
+        ? splitStatements(profile.driver, sql)
+        : const <StatementRange>[];
+    _stopScript = false;
+    state = state.copyWith(
+      messages: const [],
+      results: const [],
+      shownResult: () => null,
+    );
+    if (statements.length < 2 || statements.length > eachAtMost) {
+      final ran = await _runSettled(
+        sql,
+        offsetInEditor: offsetInEditor,
+        readQuery: readQuery,
+        started: started,
+      );
+      if (ran && ref.mounted) {
+        _keepResult(
+          sql: statements.length == 1 ? sql : null,
+          counted: statements.length == 1,
+        );
+      }
+      return;
+    }
+    final end = offsetInEditor + sql.length;
+    state = state.copyWith(
+      scriptRunning: true,
+      statementRuns: [
+        for (final run in state.statementRuns)
+          if (run.end <= offsetInEditor || run.start >= end) run,
+      ],
+    );
+    try {
+      for (final (i, statement) in statements.indexed) {
+        if (_stopScript || !ref.mounted) break;
+        final text = sql.substring(statement.start, statement.end);
+        final ran = await _runSettled(
+          text,
+          offsetInEditor: offsetInEditor + statement.start,
+          readQuery: isReadQuery(text) ? text : null,
+          started: started,
+        );
+        if (!ran || !ref.mounted) break;
+        // The next statement needs the connection: a paused result keeps
+        // the rows it has.
+        final cut = state.isPaused && i < statements.length - 1;
+        if (cut) await _closePaused();
+        if (!ref.mounted) break;
+        _keepResult(sql: text, counted: true, cut: cut);
+        final status = state.status;
+        if (status == .failed || (status == .cancelled && !cut)) break;
+      }
+    } finally {
+      if (ref.mounted) state = state.copyWith(scriptRunning: false);
+    }
+  }
+
+  /// The longest script [run] runs statement by statement.
+  static const eachAtMost = 200;
+
+  /// [cancel] stopped the running script: no more of its statements run.
+  bool _stopScript = false;
+
+  /// A script's statement is running: [_run] takes it though the script is.
+  bool _inScript = false;
+
+  /// Completes when the running query pauses at its first page, or its
+  /// stream ends (after its end or its failure): only then may the next one
+  /// take the connection.
+  Completer<void>? _settled;
+
+  void _settle() {
+    final settled = _settled;
+    _settled = null;
+    settled?.complete();
+  }
+
+  /// Runs [sql] as the user's, and completes when it pauses, ends or
+  /// fails; false when it did not start.
+  /// [started] completes once it has started, or did not.
+  Future<bool> _runSettled(
+    String sql, {
+    required int offsetInEditor,
+    required String? readQuery,
+    required Completer<void> started,
+  }) async {
+    final settled = _settled = Completer<void>();
+    _inScript = true;
+    try {
+      final running = await _run(
         sql,
         offsetInEditor: offsetInEditor,
         record: true,
@@ -347,12 +557,135 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         entersSchema: true,
         readQuery: () => readQuery,
       );
+      if (!started.isCompleted) started.complete();
+      if (!running) {
+        _settled = null;
+        return false;
+      }
+    } finally {
+      _inScript = false;
+    }
+    await settled.future;
+    return true;
+  }
+
+  /// Ends the paused result, keeping the rows it fetched.
+  Future<void> _closePaused() async {
+    final done = _queryDone;
+    _connection?.cancel();
+    await done?.future;
+    if (ref.mounted) state = state.copyWith(status: .finished);
+  }
+
+  /// Keeps what the statement that ran last left to show as a result of its
+  /// own, and shows it; and its counts in its message. [sql] is that
+  /// statement, null when a script ran as one query; [counted] when the
+  /// counts are its own.
+  void _keepResult({String? sql, required bool counted, bool cut = false}) {
+    final returnsRows = _columnNames != null;
+    final finished = state.finished;
+    final messages = [...state.messages];
+    final error = state.error;
+    // A driver that reports no statement of its own: the text that ran.
+    if (sql != null && (messages.isEmpty || messages.last.start < _sqlOffset)) {
+      messages.add(
+        StatementMessage(
+          at: ref.read(clockProvider)(),
+          start: _sqlOffset,
+          sql: sql.trim(),
+          outcome: error == null ? .succeeded : .failed,
+          elapsed: error == null ? finished?.elapsed : null,
+          error: error?.message,
+        ),
+      );
+    }
+    if (counted && messages.isNotEmpty && messages.last.start >= _sqlOffset) {
+      messages.last = messages.last.withCounts(
+        rows: returnsRows ? (_table?.rowCount ?? 0) : null,
+        affected: finished?.affectedRows,
+      );
+    }
+    final keeps =
+        returnsRows ||
+        error != null ||
+        (sql != null && changesRows(sql)) ||
+        (!counted && (finished?.affectedRows ?? 0) > 0);
+    final statement = messages.isNotEmpty
+        ? messages.last
+        : StatementMessage(
+            at: ref.read(clockProvider)(),
+            start: _sqlOffset,
+            sql: sql ?? _runSql ?? '',
+            outcome: error == null ? .succeeded : .failed,
+            error: error?.message,
+          );
+    if (!keeps) {
+      state = state.copyWith(messages: messages);
+      return;
+    }
+    final id = ++_lastResult;
+    final kept = [
+      ...state.results,
+      StatementResult(
+        id: id,
+        statement: statement,
+        table: state.table,
+        finished: finished,
+        error: error,
+        resultQuery: state.resultQuery,
+        cut: cut,
+      ),
+    ];
+    state = state.copyWith(
+      messages: messages,
+      results: kept.length > keptResults
+          ? kept.sublist(kept.length - keptResults)
+          : kept,
+      shownResult: () => id,
+    );
+  }
+
+  /// Results a run keeps at most: the last ones.
+  static const keptResults = 20;
+
+  int _lastResult = 0;
+
+  /// Shows result [id] of the last run, keeping the one shown as it is now
+  /// (filtered, sorted, a later page). A paused result ends first, keeping
+  /// its rows.
+  Future<void> showResult(int id) async {
+    if (state.isRunning || id == state.shownResult) return;
+    final result = state.results.where((r) => r.id == id).firstOrNull;
+    if (result == null) return;
+    if (state.isPaused) await _closePaused();
+    if (!ref.mounted) return;
+    _table = null;
+    _columnNames = null;
+    _columnKinds = null;
+    _page = null;
+    _holding = false;
+    state = state.copyWith(
+      results: [
+        for (final r in state.results)
+          r.id == state.shownResult ? r.withShown(state) : r,
+      ],
+      table: () => result.table,
+      rowsFetched: result.table?.rowCount ?? 0,
+      finished: () => result.finished,
+      error: () => result.error,
+      resultQuery: () => result.resultQuery,
+      page: () => null,
+      status: result.error != null ? .failed : .finished,
+      resultRun: state.resultRun + 1,
+      shownResult: () => id,
+    );
+  }
 
   /// Reads the shown result again with [sql] (the result's query as it is,
   /// or filtered and sorted), [rows] first (a page by default), keeping the
   /// shown rows until the new ones arrive. Not recorded in the history; its
   /// errors are not placed in the editor text.
-  Future<void> requery(String sql, {int? rows}) => _run(
+  Future<void> requery(String sql, {int? rows}) async => _run(
     sql,
     record: false,
     history: false,
@@ -361,7 +694,9 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     keepShown: true,
   );
 
-  Future<void> _run(
+  /// Starts [sql]; false when it did not start (another query runs, or no
+  /// connection could be opened).
+  Future<bool> _run(
     String sql, {
     int offsetInEditor = 0,
     required bool record,
@@ -372,15 +707,18 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     bool entersSchema = false,
     String? Function()? readQuery,
   }) async {
-    if (state.isRunning || sql.trim().isEmpty) return;
-    if (_connection == null && !await reconnect()) return;
+    // Between a script's statements nothing runs, but the script does.
+    bool busy() =>
+        state.status == .running || (state.scriptRunning && !_inScript);
+    if (busy() || sql.trim().isEmpty) return false;
+    if (_connection == null && !await reconnect()) return false;
     final connection = _connection;
-    if (connection == null || state.isRunning) return;
+    if (connection == null || busy()) return false;
     if (state.isPaused) {
       final done = _queryDone;
       connection.cancel();
       await done?.future;
-      if (!ref.mounted) return;
+      if (!ref.mounted) return false;
     }
     _page = page;
     _holding = keepShown && state.table != null && state.error == null;
@@ -413,12 +751,13 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
       ..start();
     if (entersSchema) {
       if (_schemaToEnter(connection.dialect, sql) case final schema?) {
-        if (!await _enterSchema(connection, schema)) return;
+        if (!await _enterSchema(connection, schema)) return true;
       }
     }
     _subscription = connection
         .execute(sql, fetchLimit: fetchLimit)
         .listen(_onEvent, onError: _onError, onDone: _onDone);
+    return true;
   }
 
   /// The schema the connection has to change to before it runs [sql].
@@ -527,7 +866,8 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   }
 
   void cancel() {
-    if (state.isRunning || state.isPaused) _connection?.cancel();
+    _stopScript = true;
+    if (state.status == .running || state.isPaused) _connection?.cancel();
   }
 
   /// Runs [statements] one at a time, leaving the shown result as it is,
@@ -615,9 +955,10 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
           rowsFetched: table.rowCount,
         );
       case QueryStatementFinished(:final start, :final end, :final elapsed):
-        _addRun(start, end, .succeeded, elapsed);
+        _addRun(start, end, .succeeded, elapsed: elapsed);
         _noteStatement(start, end);
       case QueryPaused():
+        _settle();
         _refreshSchema();
         // The query has run: the history does not wait for the rest of
         // its rows, which may never be fetched.
@@ -680,9 +1021,10 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   void _addRun(
     int start,
     int end,
-    StatementOutcome outcome, [
+    StatementOutcome outcome, {
     Duration? elapsed,
-  ]) {
+    String? error,
+  }) {
     final sql = _runSql;
     if (sql == null || start < 0 || end > sql.length || start >= end) return;
     final run = StatementRun(
@@ -694,13 +1036,39 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     state = state.copyWith(
       statementRuns: [...state.statementRuns, run]
         ..sort((a, b) => a.start.compareTo(b.start)),
+      messages: [
+        ...state.messages,
+        StatementMessage(
+          at: ref.read(clockProvider)(),
+          start: run.start,
+          sql: run.sql.trim(),
+          outcome: outcome,
+          elapsed: elapsed,
+          error: error,
+        ),
+      ],
     );
   }
 
   void _onError(Object error) {
     final e = error is SqlException ? error : SqlException('$error');
     if ((e.statementStart, e.statementEnd) case (final start?, final end?)) {
-      _addRun(start, end, .failed);
+      _addRun(start, end, .failed, error: e.message);
+    } else if (_runSql case final sql?) {
+      // A failure with no statement, such as a lost connection: the text
+      // that ran.
+      state = state.copyWith(
+        messages: [
+          ...state.messages,
+          StatementMessage(
+            at: ref.read(clockProvider)(),
+            start: _sqlOffset,
+            sql: sql.trim(),
+            outcome: .failed,
+            error: e.message,
+          ),
+        ],
+      );
     }
     // Only the user's own text has places in the editor.
     final placed = _runSql != null;
@@ -709,6 +1077,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     _release();
     state = state.copyWith(
       status: .failed,
+      failures: placed ? state.failures + 1 : null,
       error: () => SqlException(
         e.message,
         offset: e.offset == null || !placed ? null : e.offset! + _sqlOffset,
@@ -759,6 +1128,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   }
 
   void _onDone() {
+    _settle();
     _subscription = null;
     _refreshSchema();
     _queryDone?.complete();
@@ -766,7 +1136,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     final table = _table;
     if (table != null && !table.isComplete) table.complete();
     _release();
-    if (state.isRunning) state = state.copyWith(status: .finished);
+    if (state.status == .running) state = state.copyWith(status: .finished);
   }
 
   /// Shows the running query's rows in place of the held result.

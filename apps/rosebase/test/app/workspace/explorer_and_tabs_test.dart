@@ -14,6 +14,7 @@ import 'package:rosebase/drivers/sql_dialect.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/explorer/schema_picker.dart';
+import 'package:rosebase/features/query/console_output.dart';
 import 'package:rosebase/features/query/console_view.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
 import 'package:rosebase/features/structure/structure_view.dart';
@@ -1535,7 +1536,12 @@ void main() {
         expect(fake.executed, ['USE `staging`', 'SELECT 1']);
         expect(db.consoleSchema(tab.id), 'staging');
 
-        await tester.tap(find.widgetWithText(PanelTab, 'History'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ConsoleOutput),
+            matching: find.text('History'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(
           find.text('${mariadb.name} · staging'),

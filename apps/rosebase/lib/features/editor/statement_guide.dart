@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
 import '../../drivers/connection_profile.dart';
+import '../../drivers/sql_dialect.dart';
 import '../../state/query_tab.dart';
 import 'statement_marks.dart';
 import 'text_positions.dart';
@@ -179,7 +180,7 @@ class StatementGuide(
 
 /// Where the editor stands: the caret's line and column, and which of the
 /// script's statements it is in, of how many, and what kind of statement
-/// it is (its first word, two for CREATE, ALTER and DROP).
+/// it is ([statementKind]).
 typedef ScriptPosition = ({int index, int count, String kind});
 
 /// [ScriptPosition] of the statement at [caret] in [sql]; reads the whole
@@ -188,17 +189,7 @@ ScriptPosition scriptPosition(String sql, int caret, DriverKind driver) {
   final statements = splitStatements(driver, sql);
   final at = statementAt(statements, caret);
   if (at == null) return (index: 0, count: 0, kind: '');
-  final words = RegExp(r'[A-Za-z_]+')
-      .allMatches(sql.substring(at.start, math.min(at.end, at.start + 200)))
-      .map((m) => m.group(0)!.toUpperCase())
-      .take(3)
-      .toList();
-  final kind = switch (words) {
-    ['CREATE' || 'ALTER' || 'DROP', 'OR', ...] => words.take(3).join(' '),
-    ['CREATE' || 'ALTER' || 'DROP', final what, ...] => '${words[0]} $what',
-    [final first, ...] => first,
-    [] => '',
-  };
+  final kind = statementKind(sql.substring(at.start, at.end));
   return (
     index: statements.indexOf(at) + 1,
     count: statements.length,

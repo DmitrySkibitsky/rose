@@ -2253,6 +2253,150 @@ abstract class AppLocalizations {
   /// **'History'**
   String get consoleHistoryTab;
 
+  /// No description provided for @consoleMessagesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get consoleMessagesTab;
+
+  /// No description provided for @consoleOutputTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get consoleOutputTitle;
+
+  /// No description provided for @consoleMaximizeOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize the output'**
+  String get consoleMaximizeOutput;
+
+  /// No description provided for @consoleRestoreOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the output'**
+  String get consoleRestoreOutput;
+
+  /// No description provided for @consoleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 statement} other{{count} statements}} · {ms} ms'**
+  String consoleSummary(int count, int ms);
+
+  /// No description provided for @consoleSummaryErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 error} other{{count} errors}}'**
+  String consoleSummaryErrors(int count);
+
+  /// No description provided for @consoleRowsMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{rows} {count, plural, =1{row} other{rows}}'**
+  String consoleRowsMeta(int count, String rows);
+
+  /// No description provided for @consoleRowsCutMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'first {rows} {count, plural, =1{row} other{rows}}'**
+  String consoleRowsCutMeta(int count, String rows);
+
+  /// No description provided for @consoleErrorMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'error'**
+  String get consoleErrorMeta;
+
+  /// No description provided for @consoleRowsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{rows} {count, plural, =1{row changed} other{rows changed}}'**
+  String consoleRowsChanged(int count, String rows);
+
+  /// No description provided for @consoleErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get consoleErrorTitle;
+
+  /// No description provided for @consoleErrorCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Error {code}'**
+  String consoleErrorCodeTitle(String code);
+
+  /// No description provided for @consoleErrorWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement {index}, line {line}.'**
+  String consoleErrorWhere(int index, int line);
+
+  /// No description provided for @consoleErrorBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The statements before it ran.'**
+  String get consoleErrorBefore;
+
+  /// No description provided for @consoleGoToLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to line {line}'**
+  String consoleGoToLine(int line);
+
+  /// No description provided for @consoleCopyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy error'**
+  String get consoleCopyError;
+
+  /// No description provided for @consoleNoMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get consoleNoMessages;
+
+  /// No description provided for @consoleHintRun.
+  ///
+  /// In en, this message translates to:
+  /// **'run the statement at the caret'**
+  String get consoleHintRun;
+
+  /// No description provided for @consoleHintRunAll.
+  ///
+  /// In en, this message translates to:
+  /// **'run the whole script'**
+  String get consoleHintRunAll;
+
+  /// No description provided for @consoleHintExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'show its plan'**
+  String get consoleHintExplain;
+
+  /// No description provided for @consoleHintGutter.
+  ///
+  /// In en, this message translates to:
+  /// **'▶ beside a statement runs it'**
+  String get consoleHintGutter;
+
+  /// No description provided for @commandToggleOutputTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle output'**
+  String get commandToggleOutputTitle;
+
+  /// No description provided for @commandToggleOutputDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides the output under a console\'s editor, or shows it again.'**
+  String get commandToggleOutputDescription;
+
+  /// No description provided for @consoleCutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The statements after it ran, so only its first page of rows was fetched: run it alone for the rest.'**
+  String get consoleCutNote;
+
   /// No description provided for @consoleHideResults.
   ///
   /// In en, this message translates to:

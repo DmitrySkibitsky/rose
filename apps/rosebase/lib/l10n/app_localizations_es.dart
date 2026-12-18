@@ -1315,6 +1315,126 @@ class AppLocalizationsEs extends AppLocalizations {
   String get consoleHistoryTab => 'Historial';
 
   @override
+  String get consoleMessagesTab => 'Mensajes';
+
+  @override
+  String get consoleOutputTitle => 'Salida';
+
+  @override
+  String get consoleMaximizeOutput => 'Maximizar la salida';
+
+  @override
+  String get consoleRestoreOutput => 'Restaurar la salida';
+
+  @override
+  String consoleSummary(int count, int ms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sentencias',
+      one: '1 sentencia',
+    );
+    return '$_temp0 · $ms ms';
+  }
+
+  @override
+  String consoleSummaryErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errores',
+      one: '1 error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String consoleRowsMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'filas',
+      one: 'fila',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String consoleRowsCutMeta(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'filas',
+      one: 'fila',
+    );
+    return 'primeras $rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorMeta => 'error';
+
+  @override
+  String consoleRowsChanged(int count, String rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'filas cambiadas',
+      one: 'fila cambiada',
+    );
+    return '$rows $_temp0';
+  }
+
+  @override
+  String get consoleErrorTitle => 'Error';
+
+  @override
+  String consoleErrorCodeTitle(String code) {
+    return 'Error $code';
+  }
+
+  @override
+  String consoleErrorWhere(int index, int line) {
+    return 'Sentencia $index, línea $line.';
+  }
+
+  @override
+  String get consoleErrorBefore => 'Las sentencias anteriores se ejecutaron.';
+
+  @override
+  String consoleGoToLine(int line) {
+    return 'Ir a la línea $line';
+  }
+
+  @override
+  String get consoleCopyError => 'Copiar el error';
+
+  @override
+  String get consoleNoMessages => 'Aún no hay mensajes';
+
+  @override
+  String get consoleHintRun => 'ejecutar la sentencia en el cursor';
+
+  @override
+  String get consoleHintRunAll => 'ejecutar todo el script';
+
+  @override
+  String get consoleHintExplain => 'mostrar su plan';
+
+  @override
+  String get consoleHintGutter => '▶ junto a una sentencia la ejecuta';
+
+  @override
+  String get commandToggleOutputTitle => 'Mostrar u ocultar la salida';
+
+  @override
+  String get commandToggleOutputDescription =>
+      'Oculta la salida bajo el editor de una consola o la vuelve a mostrar.';
+
+  @override
+  String get consoleCutNote =>
+      'Después se ejecutaron otras sentencias, así que solo se obtuvo la primera página de filas: ejecútela sola para obtener el resto.';
+
+  @override
   String get consoleHideResults => 'Ocultar los resultados';
 
   @override
