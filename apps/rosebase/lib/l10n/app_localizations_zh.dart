@@ -1010,6 +1010,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commandCompactSqlDescription => '将选中内容或控制台全部文本的每条语句放在一行。';
 
   @override
+  String get commandExplainPlanTitle => '执行计划';
+
+  @override
+  String get commandExplainPlanDescription => '显示数据库将如何执行所选内容或光标处的语句。';
+
+  @override
+  String get consoleNoDatabaseWarning => '不带架构的表名将无法解析';
+
+  @override
   String get commandOpenSettingsTitle => '设置';
 
   @override

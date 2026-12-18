@@ -1068,6 +1068,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Setzt jede Anweisung der Auswahl oder des ganzen Konsolentexts in eine Zeile.';
 
   @override
+  String get commandExplainPlanTitle => 'Ausführungsplan';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Zeigt, wie die Datenbank die Auswahl oder die Anweisung am Cursor ausführen würde.';
+
+  @override
+  String get consoleNoDatabaseWarning =>
+      'Tabellennamen ohne Schema werden nicht gefunden';
+
+  @override
   String get commandOpenSettingsTitle => 'Einstellungen';
 
   @override

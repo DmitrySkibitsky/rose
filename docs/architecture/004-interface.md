@@ -318,6 +318,17 @@ that invokes its command's intent, so it works from the keyboard too. The hints 
 under it, how to open a data source or a table
 from the tree.
 
+## Console toolbar
+
+A console's band holds two `ToolbarRow`s, each with a More menu for what has no room: at the
+start Run (bold, in the success colour, with its keys), Run all and Stop, then the data source
+and its schema read as one place (`source / schema`), and a warning while no schema is chosen,
+as unqualified table names then resolve nowhere; at the end Format, Compact, Explain plan and,
+for a console of its own, Save. Explain plan (Ctrl+E) runs the dialect's plan of the selection or
+the statement at the caret (`SqlDialect.explain`: `EXPLAIN` on PostgreSQL and MariaDB,
+`EXPLAIN QUERY PLAN` on SQLite and Access, whose copy runs in SQLite), as rows; its errors point
+into the statement.
+
 ## Console results
 
 Under a console's editor, the output and the history are tabs; a button at the end of their band

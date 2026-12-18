@@ -1026,6 +1026,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '선택 영역 또는 콘솔 전체 텍스트의 각 문을 한 줄로 만듭니다.';
 
   @override
+  String get commandExplainPlanTitle => '실행 계획';
+
+  @override
+  String get commandExplainPlanDescription =>
+      '선택 영역 또는 커서 위치의 문을 데이터베이스가 어떻게 실행할지 보여 줍니다.';
+
+  @override
+  String get consoleNoDatabaseWarning => '스키마 없는 테이블 이름은 찾을 수 없습니다';
+
+  @override
   String get commandOpenSettingsTitle => '설정';
 
   @override

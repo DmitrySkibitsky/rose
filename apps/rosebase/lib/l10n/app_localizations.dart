@@ -1857,6 +1857,24 @@ abstract class AppLocalizations {
   /// **'Puts each statement of the selection, or of the console\'s whole text, on one line.'**
   String get commandCompactSqlDescription;
 
+  /// No description provided for @commandExplainPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain plan'**
+  String get commandExplainPlanTitle;
+
+  /// No description provided for @commandExplainPlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows how the database would run the selection, or the statement at the caret.'**
+  String get commandExplainPlanDescription;
+
+  /// No description provided for @consoleNoDatabaseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Unqualified table names won\'t resolve'**
+  String get consoleNoDatabaseWarning;
+
   /// No description provided for @commandOpenSettingsTitle.
   ///
   /// In en, this message translates to:

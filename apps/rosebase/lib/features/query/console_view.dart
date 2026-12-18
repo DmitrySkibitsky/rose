@@ -468,16 +468,18 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
 
   /// Runs the selection if there is one, else the statement at the caret.
   void _run() {
-    final text = _editor.text;
-    final range =
-        _editor.selectedRange ??
-        statementAt(
-          splitStatements(widget.tab.profile.driver, text),
-          _editor.caretOffset,
-        );
+    final range = _runRange();
     if (range == null) return;
-    _execute(text.substring(range.start, range.end), range.start);
+    _execute(_editor.text.substring(range.start, range.end), range.start);
   }
+
+  /// The selection, or the statement at the caret.
+  ({int start, int end})? _runRange() =>
+      _editor.selectedRange ??
+      statementAt(
+        splitStatements(widget.tab.profile.driver, _editor.text),
+        _editor.caretOffset,
+      );
 
   /// Runs [sql], at [offset] in the editor, and shows its result.
   void _execute(String sql, int offset) {
@@ -599,6 +601,29 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
 
   /// Characters reshaped on the UI thread; more go to an isolate.
   static const _reshapeInPlace = 100000;
+
+  /// Runs the plan of the selection, or of the statement at the caret: the
+  /// database's EXPLAIN of it, whose rows the result shows. Its errors point
+  /// into the statement, as the explained text starts there.
+  void _explain() {
+    final state = ref.read(queryTabProvider(widget.tab.id));
+    final dialect = state.dialect;
+    if (dialect == null || !state.connected || state.isRunning) return;
+    final range = _runRange();
+    if (range == null) return;
+    final text = _editor.text.substring(range.start, range.end);
+    final body = text.trim().replaceFirst(RegExp(r';+$'), '').trimRight();
+    if (body.isEmpty) return;
+    final sql = dialect.explain(body);
+    final prefix = sql.indexOf(body);
+    unawaited(
+      _query.run(
+        sql,
+        offsetInEditor: range.start + text.indexOf(body) - prefix,
+        readQuery: sql,
+      ),
+    );
+  }
 
   /// Runs every statement in the editor.
   void _runAll() => _execute(_editor.text, 0);
@@ -750,6 +775,9 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         CompactSqlIntent: CallbackAction<CompactSqlIntent>(
           onInvoke: (_) => _reshape(compactSql),
         ),
+        ExplainPlanIntent: CallbackAction<ExplainPlanIntent>(
+          onInvoke: (_) => _explain(),
+        ),
         if (!widget.embedded && widget.tab.target == null) ...{
           SaveFileIntent: CallbackAction<SaveFileIntent>(
             onInvoke: (_) => _save(),
@@ -787,15 +815,13 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
               onRun: _run,
               onRunAll: _runAll,
               onStop: _query.cancel,
-              onHistory: _toggleHistory,
-              historyShown:
-                  !widget.embedded && _bottom == .history && !_bottomFolded,
               onSchemaChanged: (schema) {
                 _query.setSchema(schema);
                 _editorFocus.requestFocus();
               },
               onFormat: () => _reshape(formatSql),
               onCompact: () => _reshape(compactSql),
+              onExplain: _explain,
               onSave: widget.embedded || widget.tab.target != null
                   ? null
                   : _save,
@@ -961,9 +987,10 @@ enum ConsoleBottom() {
   history,
 }
 
-/// The console's band: run, run all, stop, history, the data source and
-/// the schema queries run in, its buttons as compact as a table tab's
-/// toolbar.
+/// The console's band: run, run all and stop with their names; the data
+/// source and the schema the queries run in; at the end what reshapes or
+/// explains the SQL and saves it. What has no room goes into the rows'
+/// More menus.
 class const _ConsoleToolbar({
   required final ConnectionProfile profile,
   required final bool embedded,
@@ -974,10 +1001,6 @@ class const _ConsoleToolbar({
   required final VoidCallback onRun,
   required final VoidCallback onRunAll,
   required final VoidCallback onStop,
-  required final VoidCallback onHistory,
-
-  /// The history shows under the editor: its button is pressed.
-  required final bool historyShown,
   required final ValueChanged<String> onSchemaChanged,
 
   /// Null when the console cannot move to another data source.
@@ -985,6 +1008,7 @@ class const _ConsoleToolbar({
 
   required final VoidCallback onFormat,
   required final VoidCallback onCompact,
+  required final VoidCallback onExplain,
 
   /// Null for a console with no text of its own to save.
   required final VoidCallback? onSave,
@@ -994,120 +1018,242 @@ class const _ConsoleToolbar({
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final keymap = ref.watch(keymapProvider);
-    final run = StatusColors.from(context).success;
-    return PanelHeader(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        children: [
+    final colors = Theme.of(context).colorScheme;
+    final canRun = connected && !isRunning;
+    String? keys(DbCommand command) => keymap.primary(command)?.label;
+    ToolbarAction icon(
+      DbCommand command,
+      IconData icon,
+      VoidCallback? onPressed, {
+      bool startsGroup = false,
+      Widget? child,
+    }) => ToolbarAction(
+      label: commandTitle(l, command),
+      icon: icon,
+      detail: keys(command),
+      onPressed: onPressed,
+      startsGroup: startsGroup,
+      child:
+          child ??
           IconButton(
             iconSize: 18,
             visualDensity: VisualDensity.compact,
             tooltip: l.withShortcut(
-              l.runStatementTooltip,
-              keymap.primary(DbCommand.runQuery),
+              commandTitle(l, command),
+              keymap.primary(command),
             ),
-            onPressed: !connected || isRunning ? null : onRun,
-            color: run,
-            icon: const Icon(Icons.play_arrow),
+            onPressed: onPressed,
+            icon: Icon(icon),
           ),
-          IconButton(
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            tooltip: l.withShortcut(
-              l.runAllTooltip,
-              keymap.primary(DbCommand.runScript),
-            ),
-            onPressed: !connected || isRunning ? null : onRunAll,
-            color: run,
-            icon: const Icon(Icons.fast_forward),
+    );
+    final hasSchemas = profile.driver.structure.sql.hasSchemas;
+    final profiles = ref.watch(profilesProvider);
+    final schemas = profile.schemaChoices(
+      ref.watch(schemasProvider(profile.id)).value ?? const [],
+    );
+    final onSourceChanged = this.onSourceChanged;
+    final start = [
+      ToolbarAction(
+        label: commandTitle(l, DbCommand.runQuery),
+        icon: Icons.play_arrow,
+        detail: keys(DbCommand.runQuery),
+        onPressed: canRun ? onRun : null,
+        child: _LabelButton(
+          icon: Icons.play_arrow,
+          label: commandTitle(l, DbCommand.runQuery),
+          keys: keys(DbCommand.runQuery),
+          tooltip: l.runStatementTooltip,
+          color: StatusColors.from(context).success,
+          bold: true,
+          onPressed: canRun ? onRun : null,
+        ),
+      ),
+      ToolbarAction(
+        label: commandTitle(l, DbCommand.runScript),
+        icon: Icons.fast_forward,
+        detail: keys(DbCommand.runScript),
+        onPressed: canRun ? onRunAll : null,
+        child: _LabelButton(
+          icon: Icons.fast_forward,
+          label: commandTitle(l, DbCommand.runScript),
+          tooltip: l.withShortcut(
+            l.runAllTooltip,
+            keymap.primary(DbCommand.runScript),
           ),
-          IconButton(
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            tooltip: l.withShortcut(
-              l.stopTooltip,
-              keymap.primary(DbCommand.stopQuery),
-            ),
-            onPressed: isRunning || isPaused ? onStop : null,
-            icon: const Icon(Icons.stop),
+          onPressed: canRun ? onRunAll : null,
+        ),
+      ),
+      icon(
+        DbCommand.stopQuery,
+        Icons.stop,
+        isRunning || isPaused ? onStop : null,
+        child: IconButton(
+          iconSize: 18,
+          visualDensity: VisualDensity.compact,
+          tooltip: l.withShortcut(
+            l.stopTooltip,
+            keymap.primary(DbCommand.stopQuery),
           ),
-          if (!embedded)
-            IconButton(
-              iconSize: 18,
-              visualDensity: VisualDensity.compact,
-              tooltip: l.withShortcut(
-                l.historyTooltip,
-                keymap.primary(DbCommand.openHistory),
-              ),
-              onPressed: onHistory,
-              isSelected: historyShown,
-              icon: const Icon(Icons.history),
+          color: colors.error,
+          onPressed: isRunning || isPaused ? onStop : null,
+          icon: const Icon(Icons.stop),
+        ),
+      ),
+      if (!embedded)
+        ToolbarAction(
+          label: l.consoleSourceTooltip,
+          icon: Icons.dns_outlined,
+          detail: profile.name,
+          startsGroup: true,
+          choices: onSourceChanged == null || isRunning
+              ? null
+              : () => [
+                  for (final p in profiles)
+                    Choice<VoidCallback>(
+                      () => onSourceChanged(p),
+                      p.name,
+                      detail: p.description,
+                    ),
+                ],
+          child: switch (onSourceChanged) {
+            final onChanged? => _SourceSelect(
+              profile: profile,
+              onChanged: isRunning ? null : onChanged,
             ),
-          IconButton(
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            tooltip: l.withShortcut(
-              l.commandFormatSqlTitle,
-              keymap.primary(DbCommand.formatSql),
-            ),
-            onPressed: onFormat,
-            icon: const Icon(Icons.format_align_left),
-          ),
-          IconButton(
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            tooltip: l.withShortcut(
-              l.commandCompactSqlTitle,
-              keymap.primary(DbCommand.compactSql),
-            ),
-            onPressed: onCompact,
-            icon: const Icon(Icons.compress),
-          ),
-          if (onSave case final onSave?)
-            IconButton(
-              iconSize: 18,
-              visualDensity: VisualDensity.compact,
-              tooltip: l.withShortcut(
-                l.commandSaveFileTitle,
-                keymap.primary(DbCommand.saveFile),
-              ),
-              onPressed: onSave,
-              icon: Badge(
-                isLabelVisible: unsaved,
-                smallSize: 6,
-                child: const Icon(Icons.save_outlined),
-              ),
-            ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: switch (onSourceChanged) {
-              final onChanged? => Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _SourceSelect(
-                  profile: profile,
-                  onChanged: isRunning ? null : onChanged,
-                ),
-              ),
-              null => Text(
+            null => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
                 profile.name,
                 maxLines: 1,
                 overflow: .ellipsis,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-            },
-          ),
-          if (profile.driver.structure.sql.hasSchemas)
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: _SchemaSelect(
-                  profile: profile,
-                  schema: schema,
-                  onChanged: isRunning ? null : onSchemaChanged,
+            ),
+          },
+        ),
+      if (!embedded && hasSchemas)
+        ToolbarAction(
+          label: switch (profile.driver.schemaNoun) {
+            .schemas => l.consoleSchemaTooltip,
+            .databases => l.consoleDatabaseTooltip,
+          },
+          icon: Icons.account_tree_outlined,
+          detail: schema ?? l.consoleNoDatabase,
+          choices: isRunning
+              ? null
+              : () => [
+                  for (final name in schemas)
+                    Choice<VoidCallback>(() => onSchemaChanged(name), name),
+                ],
+          // Read as one place: the data source / its schema.
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  '/',
+                  style: TextStyle(color: colors.onSurfaceVariant),
                 ),
               ),
+              _SchemaSelect(
+                profile: profile,
+                schema: schema,
+                onChanged: isRunning ? null : onSchemaChanged,
+              ),
+            ],
+          ),
+        ),
+      if (!embedded && hasSchemas && schema == null)
+        ToolbarAction(
+          label: l.consoleNoDatabaseWarning,
+          icon: Icons.warning_amber,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Alert(
+              kind: .warning,
+              dense: true,
+              message: l.consoleNoDatabaseWarning,
             ),
+          ),
+        ),
+    ];
+    final end = [
+      icon(DbCommand.formatSql, Icons.format_align_left, onFormat),
+      icon(DbCommand.compactSql, Icons.compress, onCompact),
+      icon(DbCommand.explainPlan, Icons.query_stats, canRun ? onExplain : null),
+      if (onSave case final onSave?)
+        icon(
+          DbCommand.saveFile,
+          Icons.save_outlined,
+          onSave,
+          startsGroup: true,
+          child: IconButton(
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            tooltip: l.withShortcut(
+              l.commandSaveFileTitle,
+              keymap.primary(DbCommand.saveFile),
+            ),
+            onPressed: onSave,
+            icon: Badge(
+              isLabelVisible: unsaved,
+              smallSize: 6,
+              child: const Icon(Icons.save_outlined),
+            ),
+          ),
+        ),
+    ];
+    return PanelHeader(
+      padding: EdgeInsets.zero,
+      child: Row(
+        children: [
+          Expanded(child: ToolbarRow(actions: start)),
+          ToolbarRow(actions: end),
         ],
+      ),
+    );
+  }
+}
+
+/// A toolbar button with its name beside its icon, and its keys.
+class const _LabelButton({
+  required final IconData icon,
+  required final String label,
+  required final String tooltip,
+  required final VoidCallback? onPressed,
+  final String? keys,
+  final Color? color,
+  final bool bold = false,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final keys = this.keys;
+    return Tooltip(
+      message: tooltip,
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 9),
+          minimumSize: const Size(0, 30),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Corners.control),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          spacing: 7,
+          children: [
+            Icon(icon, size: 18),
+            Text(
+              label,
+              style: TextStyle(fontWeight: bold ? FontWeight.w700 : null),
+            ),
+            if (keys != null) KeyHint(keys),
+          ],
+        ),
       ),
     );
   }

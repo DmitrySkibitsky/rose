@@ -1026,6 +1026,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '選択範囲、またはコンソールの全テキストの各文を 1 行にまとめます。';
 
   @override
+  String get commandExplainPlanTitle => '実行計画';
+
+  @override
+  String get commandExplainPlanDescription =>
+      '選択範囲、またはカーソル位置の文をデータベースがどう実行するかを表示します。';
+
+  @override
+  String get consoleNoDatabaseWarning => 'スキーマなしのテーブル名は解決されません';
+
+  @override
   String get commandOpenSettingsTitle => '設定';
 
   @override

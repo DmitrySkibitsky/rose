@@ -18,6 +18,10 @@ import '../../support/fake_connection.dart';
 
 import '../../support/workspace.dart';
 
+/// An item of the open menu, apart from text elsewhere such as a toolbar's.
+Finder menuItem(String label) =>
+    find.descendant(of: find.byType(ChoiceRow), matching: find.text(label));
+
 void main() {
   setUpWorkspace();
 
@@ -284,9 +288,9 @@ void main() {
         'Undo',
         'Redo',
       ]) {
-        expect(find.text(item), findsOneWidget, reason: item);
+        expect(menuItem(item), findsOneWidget, reason: item);
       }
-      await tester.tap(find.text('Format SQL'));
+      await tester.tap(menuItem('Format SQL'));
       await tester.pumpAndSettle();
       expect(code(tester).text, 'select\n  a,\n  b\nfrom people');
       expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
@@ -296,7 +300,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.f10);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Undo'));
+      await tester.tap(menuItem('Undo'));
       await tester.pumpAndSettle();
       expect(code(tester).text, 'select a, b from people');
     });
@@ -456,26 +460,30 @@ void main() {
       expect(find.byTooltip('Hide the results'), findsOneWidget);
     });
 
-    testDesktop('the history button hides the history it showed', (
+    testDesktop('Ctrl+E runs the plan of the statement at the caret', (
       tester,
     ) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'select 1;\nselect * from people;');
+      code(tester).selection = const CodeLineSelection.collapsed(
+        index: 1,
+        offset: 3,
+      );
+      await pressCtrl(tester, LogicalKeyboardKey.keyE);
+      fake.finish();
+      await tester.pumpAndSettle();
+      expect(fake.executed.last, 'EXPLAIN QUERY PLAN select * from people');
+    });
+
+    testDesktop('Ctrl+H hides the history it showed', (tester) async {
       await pumpApp(tester);
       final search = find.byWidgetPredicate(
         (w) => w is TextField && w.focusNode?.debugLabel == 'history search',
       );
-      final button = find.byTooltip('Query history (Ctrl+H)');
-      await tester.tap(button);
+      await pressCtrl(tester, LogicalKeyboardKey.keyH);
       await tester.pumpAndSettle();
       expect(search.hitTestable(), findsOneWidget);
-      expect(
-        tester
-            .widget<IconButton>(
-              find.ancestor(of: button, matching: find.byType(IconButton)),
-            )
-            .isSelected,
-        isTrue,
-      );
-      await tester.tap(button);
+      await pressCtrl(tester, LogicalKeyboardKey.keyH);
       await tester.pumpAndSettle();
       expect(search.hitTestable(), findsNothing);
       expect(find.text('Run a query with Ctrl+Enter'), findsOneWidget);

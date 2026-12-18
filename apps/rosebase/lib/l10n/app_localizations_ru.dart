@@ -1070,6 +1070,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ставит каждое выражение выделения или всего текста консоли в одну строку.';
 
   @override
+  String get commandExplainPlanTitle => 'План выполнения';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Показывает, как база данных выполнила бы выделение или выражение у каретки.';
+
+  @override
+  String get consoleNoDatabaseWarning => 'Имена таблиц без схемы не найдутся';
+
+  @override
   String get commandOpenSettingsTitle => 'Настройки';
 
   @override

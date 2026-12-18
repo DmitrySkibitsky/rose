@@ -152,6 +152,12 @@ void main() {
     expect(state.table.format(0, 0), 'idle');
   }, skip: skip);
 
+  test('explains a query as rows', () async {
+    final result = await run(c, c.dialect.explain('SELECT 1 AS one'));
+    expect(result.error, isNull);
+    expect(result.table.rowCount, greaterThan(0));
+  }, skip: skip);
+
   test('each statement that succeeds reports its range', () async {
     const sql = 'SELECT 1;\nSELECT 2;\nSELEC 3;';
     final result = await run(c, sql);

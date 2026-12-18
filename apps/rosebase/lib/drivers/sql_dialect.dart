@@ -118,6 +118,10 @@ abstract class const SqlDialect() {
     if (where.trim().isNotEmpty) 'WHERE ${where.trim()}',
   ].join(' ');
 
+  /// The statement that shows how the database would run [statement], one
+  /// statement without its closing semicolon, as rows.
+  String explain(String statement) => 'EXPLAIN QUERY PLAN $statement';
+
   /// An INSERT of one row with every column at its default; [target] is
   /// already quoted.
   String insertDefaults(String target) => 'INSERT INTO $target DEFAULT VALUES';
@@ -126,6 +130,9 @@ abstract class const SqlDialect() {
 class const SqliteDialect() extends SqlDialect;
 
 class const PostgresDialect() extends SqlDialect {
+  @override
+  String explain(String statement) => 'EXPLAIN $statement';
+
   /// PostgreSQL folds a bare name to lower case.
   @override
   bool readsBare(String name) => _bareLowerCase.hasMatch(name);
@@ -176,6 +183,9 @@ class const MariaDbDialect() extends SqlDialect {
 
   @override
   String insertDefaults(String target) => 'INSERT INTO $target () VALUES ()';
+
+  @override
+  String explain(String statement) => 'EXPLAIN $statement';
 
   @override
   bool get hasSchemas => true;

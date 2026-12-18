@@ -1057,6 +1057,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Coloca cada instrução da seleção, ou de todo o texto do console, em uma linha.';
 
   @override
+  String get commandExplainPlanTitle => 'Plano de execução';
+
+  @override
+  String get commandExplainPlanDescription =>
+      'Mostra como o banco de dados executaria a seleção ou a instrução no cursor.';
+
+  @override
+  String get consoleNoDatabaseWarning =>
+      'Nomes de tabela sem esquema não serão resolvidos';
+
+  @override
   String get commandOpenSettingsTitle => 'Configurações';
 
   @override
