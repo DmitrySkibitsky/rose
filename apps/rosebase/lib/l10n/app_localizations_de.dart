@@ -1248,6 +1248,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get consoleHistoryTab => 'Verlauf';
 
   @override
+  String get consoleHideResults => 'Ergebnisse einklappen';
+
+  @override
+  String get consoleShowResults => 'Ergebnisse ausklappen';
+
+  @override
   String get historyScopeTab => 'Dieser Tab';
 
   @override

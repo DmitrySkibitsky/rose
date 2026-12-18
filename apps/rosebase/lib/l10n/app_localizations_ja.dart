@@ -1195,6 +1195,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consoleHistoryTab => '履歴';
 
   @override
+  String get consoleHideResults => '結果を折りたたむ';
+
+  @override
+  String get consoleShowResults => '結果を表示';
+
+  @override
   String get historyScopeTab => 'このタブ';
 
   @override

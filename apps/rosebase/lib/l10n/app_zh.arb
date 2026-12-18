@@ -335,6 +335,8 @@
   "searchCategorySettings": "设置",
   "consoleOutputTab": "数据库输出",
   "consoleHistoryTab": "历史",
+  "consoleHideResults": "折叠结果",
+  "consoleShowResults": "展开结果",
   "historyScopeTab": "此标签页",
   "historyScopeDataSource": "整个数据源",
   "historyScopeTooltip": "显示哪些查询",

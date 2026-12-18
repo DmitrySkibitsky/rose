@@ -942,6 +942,8 @@
     "description": "The tab under a console's editor that shows the result of its query."
   },
   "consoleHistoryTab": "History",
+  "consoleHideResults": "Hide the results",
+  "consoleShowResults": "Show the results",
   "@consoleHistoryTab": {
     "description": "The tab under a console's editor that lists the queries run."
   },

@@ -1231,6 +1231,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consoleHistoryTab => 'Geçmiş';
 
   @override
+  String get consoleHideResults => 'Sonuçları daralt';
+
+  @override
+  String get consoleShowResults => 'Sonuçları genişlet';
+
+  @override
   String get historyScopeTab => 'Bu sekme';
 
   @override

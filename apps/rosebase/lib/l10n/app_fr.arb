@@ -335,6 +335,8 @@
   "searchCategorySettings": "Paramètres",
   "consoleOutputTab": "Sortie de la base",
   "consoleHistoryTab": "Historique",
+  "consoleHideResults": "Masquer les résultats",
+  "consoleShowResults": "Afficher les résultats",
   "historyScopeTab": "Cet onglet",
   "historyScopeDataSource": "Toute la source de données",
   "historyScopeTooltip": "Quelles requêtes afficher",

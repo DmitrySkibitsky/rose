@@ -335,6 +335,8 @@
   "searchCategorySettings": "Настройки",
   "consoleOutputTab": "Вывод базы данных",
   "consoleHistoryTab": "История",
+  "consoleHideResults": "Свернуть результаты",
+  "consoleShowResults": "Развернуть результаты",
   "historyScopeTab": "Эта вкладка",
   "historyScopeDataSource": "Весь источник данных",
   "historyScopeTooltip": "Какие запросы показывать",

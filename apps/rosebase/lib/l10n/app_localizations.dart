@@ -2139,6 +2139,18 @@ abstract class AppLocalizations {
   /// **'History'**
   String get consoleHistoryTab;
 
+  /// No description provided for @consoleHideResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the results'**
+  String get consoleHideResults;
+
+  /// No description provided for @consoleShowResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the results'**
+  String get consoleShowResults;
+
   /// History lists the queries run in its tab.
   ///
   /// In en, this message translates to:

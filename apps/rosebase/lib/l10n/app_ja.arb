@@ -335,6 +335,8 @@
   "searchCategorySettings": "設定",
   "consoleOutputTab": "データベース出力",
   "consoleHistoryTab": "履歴",
+  "consoleHideResults": "結果を折りたたむ",
+  "consoleShowResults": "結果を表示",
   "historyScopeTab": "このタブ",
   "historyScopeDataSource": "データソース全体",
   "historyScopeTooltip": "表示するクエリ",

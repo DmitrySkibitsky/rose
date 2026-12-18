@@ -1178,6 +1178,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consoleHistoryTab => '历史';
 
   @override
+  String get consoleHideResults => '折叠结果';
+
+  @override
+  String get consoleShowResults => '展开结果';
+
+  @override
   String get historyScopeTab => '此标签页';
 
   @override
