@@ -1373,16 +1373,28 @@ class const _SourcesTitle({required final int count, required final int active})
         Panel.inset + 6,
         2,
       ),
+      // The title takes the room it needs and is cut only when there is
+      // none left: beside a Spacer it would get half the free width.
       child: Row(
+        mainAxisAlignment: .spaceBetween,
         children: [
-          Flexible(child: SectionTitle(context.l10n.explorerTitle)),
-          const SizedBox(width: 6),
-          Text('$count', style: small.copyWith(fontWeight: .w600)),
-          const Spacer(),
+          Flexible(
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                Flexible(child: SectionTitle(context.l10n.explorerTitle)),
+                const SizedBox(width: 6),
+                Text('$count', style: small.copyWith(fontWeight: .w600)),
+              ],
+            ),
+          ),
           if (active > 0)
-            Text(
-              context.l10n.sourcesActive(active),
-              style: small.copyWith(fontWeight: .w500),
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                context.l10n.sourcesActive(active),
+                style: small.copyWith(fontWeight: .w500),
+              ),
             ),
         ],
       ),
