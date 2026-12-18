@@ -39,9 +39,25 @@ class const SqlEditor({
   /// as Run), and after them (such as Format).
   final List<EditorAction> Function()? leadingActions,
   final List<EditorAction> Function()? trailingActions,
+
+  /// Where the owner reads and sets the line the editor shows at its top.
+  final EditorViewport? viewport,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<SqlEditor> createState() => _SqlEditorState();
+}
+
+/// The line a [SqlEditor] shows at its top, read and set by its owner:
+/// a text reshaped as a whole stays in view where it was.
+class EditorViewport() {
+  _SqlEditorState? _editor;
+
+  /// The first line in view, from 0; null while the editor shows none.
+  int? topLine() => _editor?._topLine();
+
+  /// Scrolls [line] (from 0) to the top once the editor has laid out its
+  /// text.
+  void showAtTop(int line) => _editor?._showAtTop(line);
 }
 
 /// An item of the editor's context menu.
@@ -57,6 +73,39 @@ typedef EditorAction = ({
 
 class _SqlEditorState() extends ConsumerState<SqlEditor> {
   late final _menu = _ContextMenu(_showMenu);
+
+  /// The editor's padding over its first line, in logical pixels.
+  static const _paddingTop = 8.0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.viewport?._editor = this;
+  }
+
+  int? _topLine() {
+    for (final paragraph in _lines.paragraphs) {
+      if (paragraph.offset.dy + paragraph.height > 0) return paragraph.index;
+    }
+    return null;
+  }
+
+  void _showAtTop(int line) {
+    // The editor places a line it scrolls to at its index times the height
+    // of a line: exact without wrapping, an estimate with it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_vertical.hasClients) return;
+      final lineHeight = _lines.paragraphs.firstOrNull?.preferredLineHeight;
+      if (lineHeight == null) return;
+      final position = _vertical.position;
+      _vertical.jumpTo(
+        (line * lineHeight + _paddingTop).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+    });
+  }
 
   /// Opens the context menu at [position], global; at the caret when null.
   Future<void> _showMenu(Offset? position) async {
@@ -161,6 +210,10 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
   @override
   void didUpdateWidget(SqlEditor old) {
     super.didUpdateWidget(old);
+    if (old.viewport != widget.viewport) {
+      if (old.viewport?._editor == this) old.viewport?._editor = null;
+      widget.viewport?._editor = this;
+    }
     if (old.controller != widget.controller) {
       _marks.dispose();
       _marks = StatementMarksNotifier(widget.controller);
@@ -170,6 +223,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
 
   @override
   void dispose() {
+    if (widget.viewport?._editor == this) widget.viewport?._editor = null;
     _marks.dispose();
     _lines.dispose();
     _scroll.dispose();
@@ -214,7 +268,12 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
       wordWrap: ref.watch(dbSettingsProvider.select((s) => s.softWrap)),
       shortcutsActivatorsBuilder: _AppFirstShortcuts(ref.watch(keymapProvider)),
       hint: 'SQL',
-      padding: const EdgeInsets.only(left: 4, top: 8, right: 8, bottom: 8),
+      padding: const EdgeInsets.only(
+        left: 4,
+        top: _paddingTop,
+        right: 8,
+        bottom: 8,
+      ),
       style: CodeEditorStyle(
         fontSize: fontSize,
         fontFamily: code,

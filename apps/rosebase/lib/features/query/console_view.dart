@@ -523,7 +523,10 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     String Function(String sql, DriverKind driver) reshape,
   ) async {
     final text = _editor.text;
-    final range = _editor.selectedRange ?? (start: 0, end: text.length);
+    final range = _statementsAround(
+      text,
+      _editor.selectedRange ?? (start: 0, end: text.length),
+    );
     final sql = text.substring(range.start, range.end);
     if (sql.trim().isEmpty) return;
     final driver = widget.tab.profile.driver;
@@ -533,12 +536,30 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         : await Isolate.run(() => reshape(sql, driver));
     if (!mounted || !identical(_editor.codeLines, codeLines)) return;
     if (shaped == sql) return;
-    _editor
-      ..selectRange(range.start, range.end)
-      ..replaceSelection(shaped);
-    _editor
-      ..selectRange(range.start, range.start)
-      ..makeCursorVisible();
+    // The code in view and at the caret stays so: only space changed, so
+    // it is found again by the code before it.
+    final now = text.replaceRange(range.start, range.end, shaped);
+    final top = _viewport.topLine();
+    final topOffset = top == null
+        ? null
+        : reshapedOffset(text, now, offsetAt(text, top, 0));
+    final caret = reshapedOffset(text, now, _editor.caretOffset);
+    // The whole value at once, as an edit of its own to undo:
+    // replaceSelection would scroll on to the end of what it put in, frame
+    // after frame.
+    final at = positionAt(now, caret);
+    _editor.runRevocableOp(
+      () => _editor.value = _editor.value.copyWith(
+        codeLines: CodeLines.fromText(now),
+        selection: CodeLineSelection.collapsed(
+          index: at.line,
+          offset: at.column,
+        ),
+      ),
+    );
+    if (topOffset != null) {
+      _viewport.showAtTop(positionAt(now, topOffset).line);
+    }
     _editorFocus.requestFocus();
   }
 
@@ -557,6 +578,23 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
       enabled: !running,
       run: run,
     );
+  }
+
+  final _viewport = EditorViewport();
+
+  /// [range] grown to the whole statements it touches: a piece of one is
+  /// laid out as its statement has it, not as a statement of its own.
+  ({int start, int end}) _statementsAround(
+    String text,
+    ({int start, int end}) range,
+  ) {
+    var (:start, :end) = range;
+    for (final s in splitStatements(widget.tab.profile.driver, text)) {
+      if (s.end <= range.start || s.start >= range.end) continue;
+      if (s.start < start) start = s.start;
+      if (s.end > end) end = s.end;
+    }
+    return (start: start, end: end);
   }
 
   /// Characters reshaped on the UI thread; more go to an isolate.
@@ -608,6 +646,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         onEnter: _editorFocus.requestFocus,
         child: SqlEditor(
           controller: _editor,
+          viewport: _viewport,
           leadingActions: () => [
             _menuAction(Icons.play_arrow, DbCommand.runQuery, _run),
             _menuAction(Icons.fast_forward, DbCommand.runScript, _runAll),
