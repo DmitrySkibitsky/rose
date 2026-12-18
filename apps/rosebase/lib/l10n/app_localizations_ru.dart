@@ -1080,6 +1080,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get consoleNoDatabaseWarning => 'Имена таблиц без схемы не найдутся';
 
   @override
+  String get runThisStatement => 'Выполнить это выражение';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Стр $line, кол $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Выражение $index из $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Настройки';
 
   @override

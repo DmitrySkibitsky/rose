@@ -14,6 +14,7 @@ import '../../state/settings.dart';
 import 'completion_list.dart';
 import 'sql_completion.dart';
 import 'sql_highlight.dart';
+import 'statement_guide.dart';
 import 'statement_marks.dart';
 import 'text_positions.dart';
 
@@ -42,6 +43,10 @@ class const SqlEditor({
 
   /// Where the owner reads and sets the line the editor shows at its top.
   final EditorViewport? viewport,
+
+  /// Runs the statement whose first line is the one given, from 0, as the
+  /// play mark beside it is clicked; null shows no play marks.
+  final ValueChanged<int>? onRunLine,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<SqlEditor> createState() => _SqlEditorState();
@@ -198,8 +203,17 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
 
   late StatementMarksNotifier _marks = StatementMarksNotifier(widget.controller)
     ..runs = widget.statementRuns;
-  final _lines = EditorLines();
+  late final _lines = EditorLines()..addListener(_followView);
+  late StatementGuide _guide = StatementGuide(widget.controller, widget.driver);
   final _gutter = GlobalKey();
+
+  /// The guide works on the lines in view.
+  void _followView() {
+    final paragraphs = _lines.paragraphs;
+    if (paragraphs.isEmpty) return;
+    _guide.shown = (paragraphs.first.index, paragraphs.last.index);
+  }
+
   final _vertical = GlidingScrollController();
   final _horizontal = GlidingScrollController();
   late final _scroll = CodeScrollController(
@@ -217,6 +231,8 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
     if (old.controller != widget.controller) {
       _marks.dispose();
       _marks = StatementMarksNotifier(widget.controller);
+      _guide.dispose();
+      _guide = StatementGuide(widget.controller, widget.driver);
     }
     _marks.runs = widget.statementRuns;
   }
@@ -225,6 +241,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
   void dispose() {
     if (widget.viewport?._editor == this) widget.viewport?._editor = null;
     _marks.dispose();
+    _guide.dispose();
     _lines.dispose();
     _scroll.dispose();
     _vertical.dispose();
@@ -304,17 +321,24 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
               ),
             ),
             SizedBox(width: gap),
-            SizedBox(
-              width: fontSize,
-              height: double.infinity,
-              child: CustomPaint(
-                painter: OutcomePainter(
-                  lines: notifier,
-                  marks: _marks,
-                  succeeded: StatusColors.from(context).success,
-                  failed: colors.error,
-                  iconSize: fontSize,
-                ),
+            _StatementColumn(
+              width: fontSize + StatementGutterPainter.barWidth + 2,
+              lines: notifier,
+              guide: _guide,
+              marks: _marks,
+              onRunLine: widget.onRunLine,
+              painter: StatementGutterPainter(
+                lines: notifier,
+                guide: _guide,
+                marks: _marks,
+                run: StatusColors.from(context).success,
+                idle: widget.onRunLine == null
+                    ? Colors.transparent
+                    : colors.outline,
+                succeeded: StatusColors.from(context).success,
+                failed: colors.error,
+                bar: StatusColors.from(context).warning,
+                iconSize: fontSize,
               ),
             ),
           ],
@@ -324,6 +348,21 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
     final source = widget.completion;
     final view = Stack(
       children: [
+        // Under the editor's text, which has no background of its own over
+        // its lines: the statement at the caret, tinted.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: CurrentStatementPainter(
+                lines: _lines,
+                guide: _guide,
+                gutter: _gutter,
+                tint: StatusColors.from(context).warning
+                    .withValues(alpha: 0.06),
+              ),
+            ),
+          ),
+        ),
         source == null
             ? editor
             : CodeAutocomplete(
@@ -613,4 +652,65 @@ List<CodeLine> _linesBetween(CodeLines lines, int from, int to) {
     start = end;
   }
   return result;
+}
+
+/// The column of play marks and outcomes beside the line numbers: a click
+/// on a statement's mark runs it.
+class const _StatementColumn({
+  required final double width,
+  required final CodeIndicatorValueNotifier lines,
+  required final StatementGuide guide,
+  required final StatementMarksNotifier marks,
+  required final ValueChanged<int>? onRunLine,
+  required final CustomPainter painter,
+}) extends StatefulWidget {
+  @override
+  State<_StatementColumn> createState() => _StatementColumnState();
+}
+
+class _StatementColumnState() extends State<_StatementColumn> {
+  MouseCursor _cursor = MouseCursor.defer;
+
+  /// The statement's first line at [y], when a mark is drawn there.
+  int? _markAt(double y) {
+    if (widget.onRunLine == null) return null;
+    for (final p
+        in widget.lines.value?.paragraphs ??
+            const <CodeLineRenderParagraph>[]) {
+      if (y < p.top || y >= p.bottom) continue;
+      final marked =
+          widget.guide.statements.any((s) => s.first == p.index) ||
+          widget.marks.marks.outcomes.containsKey(p.index);
+      return marked ? p.index : null;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: widget.onRunLine != null,
+    label: widget.onRunLine == null ? null : context.l10n.runThisStatement,
+    child: MouseRegion(
+      cursor: _cursor,
+      onHover: (event) {
+        final cursor = _markAt(event.localPosition.dy) == null
+            ? MouseCursor.defer
+            : SystemMouseCursors.click;
+        if (cursor != _cursor) setState(() => _cursor = cursor);
+      },
+      onExit: (_) => setState(() => _cursor = MouseCursor.defer),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (details) {
+          final line = _markAt(details.localPosition.dy);
+          if (line != null) widget.onRunLine?.call(line);
+        },
+        child: SizedBox(
+          width: widget.width,
+          height: double.infinity,
+          child: CustomPaint(painter: widget.painter),
+        ),
+      ),
+    ),
+  );
 }

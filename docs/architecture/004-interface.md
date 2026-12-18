@@ -425,6 +425,16 @@ up still moves the view by the difference as lines come into view. Wrapping is a
 (`DbSettings.softWrap`, View → Toggle line wrapping, Alt+Z): off, every line is one line high,
 the estimate is exact and the scrollbar follows the pointer.
 
+The editor shows its statements (`lib/features/editor/statement_guide.dart`): a play mark beside
+each one's first line, a click on which runs it (its outcome, ✓ or ✗, takes the mark's place once
+it ran), and the statement at the caret with a bar beside its lines and a tint over them. Both
+are found by splitting only the lines around those in view or the caret (20,000 characters each
+way at most), as on every scroll step and key; a statement that begins above that window is not
+marked. Under the editor a status line gives the caret's line and column and the statement it is
+in, of how many, and of what kind (its first word, two for CREATE, ALTER and DROP): that reads
+the whole script, so it is worked out once keys rest for 250 ms, in an isolate past 200,000
+characters.
+
 The gutter is the line numbers (right-aligned in room for three digits), a gap as wide as the
 two digits left free before short line numbers, and a column for statement outcomes. Times are
 painted over the editor after the text of a statement's last line: `re_editor` reports its

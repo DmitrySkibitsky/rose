@@ -1079,6 +1079,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tabellennamen ohne Schema werden nicht gefunden';
 
   @override
+  String get runThisStatement => 'Diese Anweisung ausführen';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Z $line, Sp $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Anweisung $index von $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Einstellungen';
 
   @override

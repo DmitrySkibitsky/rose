@@ -1076,6 +1076,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'I nomi di tabella senza schema non verranno trovati';
 
   @override
+  String get runThisStatement => 'Esegui questa istruzione';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Riga $line, col $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Istruzione $index di $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Impostazioni';
 
   @override

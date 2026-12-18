@@ -1036,6 +1036,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consoleNoDatabaseWarning => 'スキーマなしのテーブル名は解決されません';
 
   @override
+  String get runThisStatement => 'この文を実行';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return '$line 行、$column 列';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return '文 $index/$count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => '設定';
 
   @override

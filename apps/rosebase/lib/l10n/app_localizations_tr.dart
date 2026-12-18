@@ -1065,6 +1065,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consoleNoDatabaseWarning => 'Şemasız tablo adları bulunamaz';
 
   @override
+  String get runThisStatement => 'Bu ifadeyi çalıştır';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Satır $line, Sütun $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'İfade $index/$count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Ayarlar';
 
   @override

@@ -842,6 +842,32 @@
   "commandExplainPlanTitle": "Explain plan",
   "commandExplainPlanDescription": "Shows how the database would run the selection, or the statement at the caret.",
   "consoleNoDatabaseWarning": "Unqualified table names won't resolve",
+  "runThisStatement": "Run this statement",
+  "editorLineColumn": "Ln {line}, Col {column}",
+  "@editorLineColumn": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "editorStatementOf": "Statement {index} of {count} · {kind}",
+  "@editorStatementOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
   "commandOpenSettingsTitle": "Settings",
   "commandOpenSettingsDescription": "Opens the settings.",
   "commandNextBlockTitle": "Next block",

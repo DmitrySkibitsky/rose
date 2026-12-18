@@ -110,65 +110,6 @@ class EditorLines() extends ChangeNotifier {
   }
 }
 
-/// A statement's outcome, centred in its column beside the line numbers,
-/// on the statement's first line.
-class OutcomePainter({
-  required final CodeIndicatorValueNotifier lines,
-  required final StatementMarksNotifier marks,
-  required final Color succeeded,
-  required final Color failed,
-
-  /// In logical pixels.
-  required final double iconSize,
-}) extends CustomPainter {
-  this : super(repaint: Listenable.merge([lines, marks]));
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final outcomes = marks.marks.outcomes;
-    if (outcomes.isEmpty) return;
-    canvas.clipRect(Offset.zero & size);
-    for (final p
-        in lines.value?.paragraphs ?? const <CodeLineRenderParagraph>[]) {
-      final outcome = outcomes[p.index];
-      if (outcome == null) continue;
-      final (icon, color) = switch (outcome) {
-        .succeeded => (Icons.check, succeeded),
-        .failed => (Icons.close, failed),
-      };
-      final painter = TextPainter(
-        text: TextSpan(
-          text: String.fromCharCode(icon.codePoint),
-          style: TextStyle(
-            fontFamily: icon.fontFamily,
-            package: icon.fontPackage,
-            fontSize: iconSize,
-            height: 1,
-            color: color,
-          ),
-        ),
-        textDirection: .ltr,
-      )..layout();
-      painter.paint(
-        canvas,
-        Offset(
-          (size.width - painter.width) / 2,
-          p.top + (p.preferredLineHeight - painter.height) / 2,
-        ),
-      );
-      painter.dispose();
-    }
-  }
-
-  @override
-  bool shouldRepaint(OutcomePainter old) =>
-      old.lines != lines ||
-      old.marks != marks ||
-      old.succeeded != succeeded ||
-      old.failed != failed ||
-      old.iconSize != iconSize;
-}
-
 /// A statement's time after the text of its last line, over the editor.
 /// The text field starts where [gutter] ends.
 class StatementTimePainter({

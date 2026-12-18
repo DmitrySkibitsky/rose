@@ -1078,6 +1078,19 @@ class AppLocalizationsUk extends AppLocalizations {
       'Імена таблиць без схеми не знайдуться';
 
   @override
+  String get runThisStatement => 'Виконати цей вираз';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Рядок $line, кол $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Вираз $index з $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Налаштування';
 
   @override

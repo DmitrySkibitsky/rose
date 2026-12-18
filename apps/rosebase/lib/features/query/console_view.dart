@@ -29,6 +29,7 @@ import '../editor/sql_editor.dart';
 import '../editor/sql_format.dart';
 import '../settings/keymap_settings.dart' show commandTitle;
 import '../editor/sql_highlight.dart';
+import '../editor/statement_guide.dart';
 import '../editor/text_positions.dart';
 import '../explorer/source_color.dart';
 import 'console_result.dart';
@@ -473,6 +474,18 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     _execute(_editor.text.substring(range.start, range.end), range.start);
   }
 
+  /// Runs the statement that starts on [line], from 0, with the caret put
+  /// at its start.
+  void _runLine(int line) {
+    final text = _editor.codeLines[line].text;
+    final column = text.length - text.trimLeft().length;
+    _editor.selection = CodeLineSelection.collapsed(
+      index: line,
+      offset: column,
+    );
+    _run();
+  }
+
   /// The selection, or the statement at the caret.
   ({int start, int end})? _runRange() =>
       _editor.selectedRange ??
@@ -666,40 +679,52 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     // another place in the tree, where they keep their state.
     final editor = KeyedSubtree(
       key: _editorKey,
-      child: FocusBlock(
-        kind: WorkspaceBlock.editor,
-        onEnter: _editorFocus.requestFocus,
-        child: SqlEditor(
-          controller: _editor,
-          viewport: _viewport,
-          leadingActions: () => [
-            _menuAction(Icons.play_arrow, DbCommand.runQuery, _run),
-            _menuAction(Icons.fast_forward, DbCommand.runScript, _runAll),
-          ],
-          trailingActions: () => [
-            _menuAction(
-              Icons.format_align_left,
-              DbCommand.formatSql,
-              () => _reshape(formatSql),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Expanded(
+            child: FocusBlock(
+              kind: WorkspaceBlock.editor,
+              onEnter: _editorFocus.requestFocus,
+              child: SqlEditor(
+                controller: _editor,
+                viewport: _viewport,
+                leadingActions: () => [
+                  _menuAction(Icons.play_arrow, DbCommand.runQuery, _run),
+                  _menuAction(Icons.fast_forward, DbCommand.runScript, _runAll),
+                ],
+                trailingActions: () => [
+                  _menuAction(
+                    Icons.format_align_left,
+                    DbCommand.formatSql,
+                    () => _reshape(formatSql),
+                  ),
+                  _menuAction(
+                    Icons.compress,
+                    DbCommand.compactSql,
+                    () => _reshape(compactSql),
+                  ),
+                ],
+                focusNode: _editorFocus,
+                driver: widget.tab.profile.driver,
+                completion: _completion,
+                statementRuns: state.statementRuns,
+                wash: switch (ref.watch(
+                  profileColorProvider(widget.tab.profile.id),
+                )) {
+                  final mark? => sourceWash(context, mark),
+                  null => null,
+                },
+                fontSize:
+                    ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1,
+                onRunLine: state.connected && !state.isRunning
+                    ? _runLine
+                    : null,
+              ),
             ),
-            _menuAction(
-              Icons.compress,
-              DbCommand.compactSql,
-              () => _reshape(compactSql),
-            ),
-          ],
-          focusNode: _editorFocus,
-          driver: widget.tab.profile.driver,
-          completion: _completion,
-          statementRuns: state.statementRuns,
-          wash: switch (ref.watch(
-            profileColorProvider(widget.tab.profile.id),
-          )) {
-            final mark? => sourceWash(context, mark),
-            null => null,
-          },
-          fontSize: ref.watch(dbSettingsProvider.select((s) => s.fontSize)) + 1,
-        ),
+          ),
+          _EditorStatus(controller: _editor, driver: widget.tab.profile.driver),
+        ],
       ),
     );
     final bottom = KeyedSubtree(
@@ -1267,3 +1292,115 @@ Future<String> _reshapeApart(
   String sql,
   DriverKind driver,
 ) => Isolate.run(() => reshape(sql, driver));
+
+/// The line under the editor: where the caret is, and in which statement
+/// of how many, of what kind. The statement is worked out once typing and
+/// moving rest: it reads the whole script, in an isolate when it is large.
+class const _EditorStatus({
+  required final CodeLineEditingController controller,
+  required final DriverKind driver,
+}) extends StatefulWidget {
+  @override
+  State<_EditorStatus> createState() => _EditorStatusState();
+}
+
+class _EditorStatusState() extends State<_EditorStatus> {
+  /// Characters read on the UI thread; more go to an isolate.
+  static const _inPlace = 200000;
+
+  /// How long typing and moving rest before the statement is worked out.
+  static const _rest = Duration(milliseconds: 250);
+
+  ScriptPosition? _position;
+  Timer? _timer;
+
+  /// Grows with every change: a result worked out for an older one is
+  /// dropped.
+  int _generation = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_changed);
+    _changed();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    widget.controller.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    // The line and column show at once.
+    if (mounted) setState(() {});
+    _timer?.cancel();
+    _timer = Timer(_rest, _workOut);
+  }
+
+  Future<void> _workOut() async {
+    final generation = ++_generation;
+    final text = widget.controller.text;
+    final caret = widget.controller.caretOffset;
+    final driver = widget.driver;
+    final position = text.length < _inPlace
+        ? scriptPosition(text, caret, driver)
+        : await _scriptPositionApart(text, caret, driver);
+    if (!mounted || generation != _generation) return;
+    setState(() => _position = position);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final selection = widget.controller.selection;
+    final position = _position;
+    final style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+      ),
+      child: SizedBox(
+        height: UiFont.of(context).scale(24),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            spacing: 16,
+            children: [
+              Text(
+                l.editorLineColumn(
+                  selection.extentIndex + 1,
+                  selection.extentOffset + 1,
+                ),
+                style: style,
+              ),
+              if (position != null && position.count > 0)
+                Flexible(
+                  child: Text(
+                    l.editorStatementOf(
+                      position.index,
+                      position.count,
+                      position.kind,
+                    ),
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: style,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// [scriptPosition] in an isolate, from a top-level function: a closure
+/// made in a state's method would carry the state along.
+Future<ScriptPosition> _scriptPositionApart(
+  String sql,
+  int caret,
+  DriverKind driver,
+) => Isolate.run(() => scriptPosition(sql, caret, driver));

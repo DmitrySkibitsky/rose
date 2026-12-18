@@ -1064,6 +1064,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unqualified table names won\'t resolve';
 
   @override
+  String get runThisStatement => 'Run this statement';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return 'Ln $line, Col $column';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return 'Statement $index of $count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => 'Settings';
 
   @override

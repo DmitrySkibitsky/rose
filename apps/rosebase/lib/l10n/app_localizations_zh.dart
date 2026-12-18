@@ -1019,6 +1019,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consoleNoDatabaseWarning => '不带架构的表名将无法解析';
 
   @override
+  String get runThisStatement => '运行此语句';
+
+  @override
+  String editorLineColumn(int line, int column) {
+    return '第 $line 行，第 $column 列';
+  }
+
+  @override
+  String editorStatementOf(int index, int count, String kind) {
+    return '语句 $index/$count · $kind';
+  }
+
+  @override
   String get commandOpenSettingsTitle => '设置';
 
   @override
