@@ -407,6 +407,11 @@ so a frame colors lines for 4 ms at most: the others show plain and are colored 
 the editor laid out again once they are (`ROSEBASE_EDITOR_LONG=true` in the editor benchmark:
 a drag's longest frame 770 ms without the budget, 190 ms with it).
 
+`re_editor` is a copy with a fix of ours (`third_party/re_editor/README.rosebase.md`): a scroll
+up by more than the view places the lines by estimate, as a scroll down does, instead of laying
+out every line between. With wrapped lines the estimate is one line height each, so a slow drag
+up still moves the view by the difference as lines come into view.
+
 The gutter is the line numbers (right-aligned in room for three digits), a gap as wide as the
 two digits left free before short line numbers, and a column for statement outcomes. Times are
 painted over the editor after the text of a statement's last line: `re_editor` reports its

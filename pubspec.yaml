@@ -16,3 +16,8 @@ workspace:
 dev_dependencies:
   # For analysis_options.yaml, which applies to the whole repository.
   flutter_lints: ^6.0.0
+
+dependency_overrides:
+  # re_editor with a fix of its own (third_party/re_editor/README.rosebase.md).
+  re_editor:
+    path: third_party/re_editor

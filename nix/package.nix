@@ -43,6 +43,7 @@ flutter.buildFlutterApplication {
       ../packages/rose_ui/pubspec.yaml
       ../packages/rose_ui/lib
       ../packages/rose_ui/fonts
+      ../third_party/re_editor
     ];
   };
 
