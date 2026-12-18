@@ -1044,6 +1044,20 @@ class AppLocalizationsRu extends AppLocalizations {
       'Переносит длинные строки SQL-редактора или прокручивает его вбок.';
 
   @override
+  String get commandFormatSqlTitle => 'Форматировать SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Раскладывает выделение или весь текст консоли для чтения: предложения с новой строки, элементы списков по одному на строку.';
+
+  @override
+  String get commandCompactSqlTitle => 'Сжать SQL';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Ставит каждое выражение выделения или всего текста консоли в одну строку.';
+
+  @override
   String get commandOpenSettingsTitle => 'Настройки';
 
   @override

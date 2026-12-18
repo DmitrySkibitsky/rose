@@ -1809,6 +1809,30 @@ abstract class AppLocalizations {
   /// **'Wraps the SQL editor\'s long lines, or has it scroll sideways.'**
   String get commandToggleSoftWrapDescription;
 
+  /// No description provided for @commandFormatSqlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Format SQL'**
+  String get commandFormatSqlTitle;
+
+  /// No description provided for @commandFormatSqlDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lays out the selection, or the console\'s whole text, for reading: clauses on lines of their own, lists one item a line.'**
+  String get commandFormatSqlDescription;
+
+  /// No description provided for @commandCompactSqlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact SQL'**
+  String get commandCompactSqlTitle;
+
+  /// No description provided for @commandCompactSqlDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts each statement of the selection, or of the console\'s whole text, on one line.'**
+  String get commandCompactSqlDescription;
+
   /// No description provided for @commandOpenSettingsTitle.
   ///
   /// In en, this message translates to:

@@ -1029,6 +1029,20 @@ class AppLocalizationsTr extends AppLocalizations {
       'SQL düzenleyicisinin uzun satırlarını kaydırır ya da düzenleyiciyi yana kaydırır.';
 
   @override
+  String get commandFormatSqlTitle => 'SQL\'i biçimlendir';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Seçimi ya da konsolun tüm metnini okunacak biçimde dizer: yan tümceler kendi satırlarında, listeler satır başına bir öğe.';
+
+  @override
+  String get commandCompactSqlTitle => 'SQL\'i sıkıştır';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Seçimin ya da konsolun tüm metninin her ifadesini tek satıra koyar.';
+
+  @override
   String get commandOpenSettingsTitle => 'Ayarlar';
 
   @override

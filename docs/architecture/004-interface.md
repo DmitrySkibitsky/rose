@@ -420,6 +420,17 @@ painted over the editor after the text of a statement's last line: `re_editor` r
 visible lines (with their offsets, scrolling applied) only to the indicator builder, so the
 painter takes them from there and starts at the gutter's right edge.
 
+Format SQL (Ctrl+Alt+L) and Compact SQL (Ctrl+Alt+Shift+L) reshape the selection, or the whole
+text, as one edit to undo (`lib/features/editor/sql_format.dart`). Both change only the space
+between tokens, read by the dialect's rules for strings, quoted names and comments (MariaDB's `#`
+and backslashes, PostgreSQL's `$tag$` and `E'…'`, Access' `#dates#` and `[names]`), so a
+statement means what it meant; the case of words stays. Format puts clauses on lines of their
+own, the items of SELECT, SET, VALUES and a CREATE TABLE's definitions and the conditions joined
+by AND and OR one a line, and indents subqueries; inside other parentheses (a function's
+arguments, OVER) nothing moves. Compact puts each statement on one line. A text over 100,000
+characters is reshaped in an isolate (5 MB: half a second), and left alone if it was typed into
+meanwhile.
+
 Completion runs on every key, so it never reads the whole script: `statementAtCaret` splits
 only the lines within 20,000 characters of the caret (at most 1,000 lines each way), read segment
 by segment from `CodeLines`, and the caret's offset comes from the lines' lengths, never from

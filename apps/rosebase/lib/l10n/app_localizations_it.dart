@@ -1039,6 +1039,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Manda a capo le righe lunghe dell\'editor SQL, o lo fa scorrere in orizzontale.';
 
   @override
+  String get commandFormatSqlTitle => 'Formatta SQL';
+
+  @override
+  String get commandFormatSqlDescription =>
+      'Dispone la selezione, o tutto il testo della console, per la lettura: clausole su righe proprie, liste con un elemento per riga.';
+
+  @override
+  String get commandCompactSqlTitle => 'Compatta SQL';
+
+  @override
+  String get commandCompactSqlDescription =>
+      'Mette ogni istruzione della selezione, o di tutto il testo della console, su una riga.';
+
+  @override
   String get commandOpenSettingsTitle => 'Impostazioni';
 
   @override
