@@ -74,6 +74,9 @@ void main() {
     expect(colors.where((c) => c != null && c != base.color), isNotEmpty);
     expect(identical(build('SELECT 1;'), plain), isTrue);
 
+    // A frame of its own: the first line may have spent the frame's budget
+    // (frameBudget), compiling the grammar.
+    await tester.pump();
     // Left in unstyled pieces by an engine that gave up on the script.
     final gaveUp = build(
       'SELECT 2;',
@@ -95,6 +98,7 @@ void main() {
         TextSpan(text: ' 1;'),
       ],
     );
+    await tester.pump();
     expect(identical(build('SELECT 1;', engine: engine), engine), isTrue);
     final long = 'x' * (SqlLineHighlighter.maxLineLength + 1);
     expect(build(long).children, isNull);
