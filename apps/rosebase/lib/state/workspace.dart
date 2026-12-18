@@ -51,16 +51,24 @@ final class const ConsoleTab({
 
   /// Null for a console of its own.
   final ConsoleTarget? target,
+
+  /// The SQL file the console edits, as an absolute path; null for a
+  /// console whose text lives only in the session. Never with [target].
+  final String? file,
 }) extends ConnectionTab {
   /// A console opened for a table is named after the table here; the tabs
   /// add what it holds, in the interface language.
   @override
-  String get title => switch (target) {
-    (:final table, :final schema, kind: _) =>
+  String get title => switch ((target, file)) {
+    ((:final table, :final schema, kind: _), _) =>
       schema == null ? table : '$schema.$table',
-    null => number == 1 ? profile.name : '${profile.name} ($number)',
+    (null, final file?) => fileName(file),
+    (null, null) => number == 1 ? profile.name : '${profile.name} ($number)',
   };
 }
+
+/// The last part of [path].
+String fileName(String path) => path.split(RegExp(r'[/\\]')).last;
 
 final class const TableTab({
   required super.id,
@@ -282,6 +290,27 @@ class const Workspace({
 
   bool isPinned(String id) => pinned.contains(id);
 
+  /// The tabs [how] closes, from tab [id].
+  Set<String> closedBy(TabClosing how, String id) {
+    final index = tabs.indexWhere((t) => t.id == id);
+    return switch (how) {
+      .tab => {id},
+      .others => {
+        for (final t in tabs)
+          if (t.id != id && !isPinned(t.id)) t.id,
+      },
+      .all => {
+        for (final t in tabs)
+          if (!isPinned(t.id)) t.id,
+      },
+      .after => {
+        if (index >= 0)
+          for (final t in tabs.skip(index + 1))
+            if (!isPinned(t.id)) t.id,
+      },
+    };
+  }
+
   Workspace _copyWith({
     List<WorkspaceTab>? tabs,
     String? activeId,
@@ -299,6 +328,17 @@ class const Workspace({
     ConnectionTab(:final profile) => profile,
     SettingsTab() || null => null,
   };
+}
+
+/// Which tabs a close command closes, from a given tab; pinned tabs stay
+/// open but for the given one.
+enum TabClosing() {
+  tab,
+  others,
+  all,
+
+  /// Those after it: below it in the column, to its right in the row.
+  after,
 }
 
 final workspaceProvider = NotifierProvider<WorkspaceNotifier, Workspace>(
@@ -374,6 +414,11 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
         profile: profile,
         number: saved.number ?? 1,
       ),
+      .sqlFile when profile != null && saved.table != null => ConsoleTab(
+        id: saved.id,
+        profile: profile,
+        file: saved.table,
+      ),
       .queryConsole when profile != null && saved.table != null => ConsoleTab(
         id: saved.id,
         profile: profile,
@@ -411,6 +456,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       ),
       .settings => SettingsTab(id: saved.id),
       .console ||
+      .sqlFile ||
       .table ||
       .queryConsole ||
       .structure ||
@@ -432,6 +478,13 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     WorkspaceTab tab, {
     required bool pinned,
   }) => switch (tab) {
+    ConsoleTab(:final profile, target: null, file: final file?) => SessionTab(
+      id: tab.id,
+      kind: .sqlFile,
+      profileId: profile.id,
+      table: file,
+      pinned: pinned,
+    ),
     ConsoleTab(:final profile, :final number, target: null) => SessionTab(
       id: tab.id,
       kind: .console,
@@ -730,7 +783,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
   }
 
   /// Moves console [id] to [profile]: a console of its own becomes a new tab
-  /// in its place, with its text. A new tab, since its connection, schema
+  /// in its place, with its text and its file. A new tab, since its connection, schema
   /// and result belong to the data source; nothing else of it carries over.
   ConsoleTab? changeConsoleSource(String id, ConnectionProfile profile) {
     final index = state.tabs.indexWhere((t) => t.id == id);
@@ -745,6 +798,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       id: _nextId(),
       profile: profile,
       number: _nextConsoleNumber(profile),
+      file: old.file,
     );
     final workspace = state._copyWith(
       tabs: [...state.tabs]..[index] = tab,
@@ -758,6 +812,43 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     if (draft != null) _db.saveConsoleDraft(tab.id, draft);
     state = workspace;
     return tab;
+  }
+
+  /// Shows SQL file [path] in a console on [profile], reusing its tab if it
+  /// is open on any data source. The console reads the file when it is
+  /// built.
+  ConsoleTab openSqlFile(ConnectionProfile profile, String path) {
+    final existing = state.tabs
+        .whereType<ConsoleTab>()
+        .where((t) => t.file == path)
+        .firstOrNull;
+    if (existing != null) {
+      activate(existing.id);
+      return existing;
+    }
+    final tab = ConsoleTab(id: _nextId(), profile: profile, file: path);
+    state = state._copyWith(tabs: [...state.tabs, tab], activeId: tab.id);
+    return tab;
+  }
+
+  /// Has console [id] edit file [path] from now on, keeping the tab and its
+  /// text, which was saved there. Another tab on the same file closes: the
+  /// two would save over each other.
+  void setConsoleFile(String id, String path) {
+    final index = state.tabs.indexWhere((t) => t.id == id);
+    if (index < 0) return;
+    final old = state.tabs[index];
+    if (old is! ConsoleTab || old.target != null || old.file == path) return;
+    _close({
+      for (final t in state.tabs)
+        if (t is ConsoleTab && t.file == path) t.id,
+    });
+    state = state._copyWith(
+      tabs: [
+        for (final t in state.tabs)
+          t.id == id ? ConsoleTab(id: id, profile: old.profile, file: path) : t,
+      ],
+    );
   }
 
   /// Shows the settings, reusing their tab if it is already open.
@@ -782,11 +873,17 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
   /// new first tab) becomes active.
   void close(String id) => _close({id});
 
+  /// Closes the tabs [how] closes from tab [id] ([Workspace.closedBy]).
+  void closeBy(TabClosing how, String id) => _close(
+    state.closedBy(how, id),
+    activeId: switch (how) {
+      .others || .after => id,
+      .tab || .all => null,
+    },
+  );
+
   /// Closes every tab but [id] and the pinned ones.
-  void closeOthers(String id) => _close({
-    for (final t in state.tabs)
-      if (t.id != id && !state.isPinned(t.id)) t.id,
-  }, activeId: id);
+  void closeOthers(String id) => closeBy(.others, id);
 
   /// Closes every tab but the pinned ones.
   void closeAll() => _close({
@@ -796,14 +893,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
 
   /// Closes the tabs after [id] (below it in the column, to its right in
   /// the row), but the pinned ones.
-  void closeAfter(String id) {
-    final index = state.tabs.indexWhere((t) => t.id == id);
-    if (index < 0) return;
-    _close({
-      for (final t in state.tabs.skip(index + 1))
-        if (!state.isPinned(t.id)) t.id,
-    }, activeId: id);
-  }
+  void closeAfter(String id) => closeBy(.after, id);
 
   /// Closes [ids]; [activeId] becomes active if the active tab closes, or
   /// else the closest open tab on the left of it.
@@ -906,7 +996,7 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
       }
       final reopened = switch (tab) {
         // Its number may have gone to a new console meanwhile.
-        ConsoleTab(:final profile, target: null)
+        ConsoleTab(:final profile, target: null, file: null)
             when state.tabs.whereType<ConsoleTab>().any(
               (t) =>
                   t.profile.id == profile.id &&
@@ -952,7 +1042,10 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
           a.table == b.table &&
           a.schema == b.schema,
     (ConsoleTab a, ConsoleTab b) =>
-      a.target != null && a.profile.id == b.profile.id && a.target == b.target,
+      (a.file != null && a.file == b.file) ||
+          (a.target != null &&
+              a.profile.id == b.profile.id &&
+              a.target == b.target),
     (StructureTab a, StructureTab b) =>
       a.profile.id == b.profile.id &&
           a.table == b.table &&
@@ -1011,7 +1104,12 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
   int _nextConsoleNumber(ConnectionProfile profile) =>
       state.tabs
           .whereType<ConsoleTab>()
-          .where((t) => t.profile.id == profile.id && t.target == null)
+          .where(
+            (t) =>
+                t.profile.id == profile.id &&
+                t.target == null &&
+                t.file == null,
+          )
           .fold(0, (max, t) => t.number > max ? t.number : max) +
       1;
 

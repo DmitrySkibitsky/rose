@@ -915,11 +915,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Відкрити файл бази даних';
+  String get commandOpenFileTitle => 'Відкрити файл';
 
   @override
   String get commandOpenFileDescription =>
-      'Запитує файл бази даних і додає його як джерело даних.';
+      'Запитує файл бази даних, щоб додати його як джерело даних, або SQL-файл, щоб редагувати його в консолі.';
 
   @override
   String get commandGlobalSearchTitle => 'Шукати всюди';
@@ -934,6 +934,41 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Відкриває консоль для джерела даних поточної вкладки.';
+
+  @override
+  String get commandSaveFileTitle => 'Зберегти';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Зберігає текст консолі в її SQL-файл або питає, куди зберегти.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Зберегти як';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Зберігає текст консолі в новий SQL-файл, який консоль далі редагує.';
+
+  @override
+  String get fileTypeSql => 'SQL-файли';
+
+  @override
+  String get unsavedChanges => 'Незбережені зміни';
+
+  @override
+  String get closeUnsavedTitle => 'Закрити без збереження?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'Незбережені зміни цих файлів буде втрачено:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Спершу додайте джерело даних: SQL-файл відкривається в консолі на ньому.';
+
+  @override
+  String get dropFilesHint =>
+      'Перетягніть SQL-файл або файл бази даних, щоб відкрити його';
 
   @override
   String get commandCloseTabTitle => 'Закрити вкладку';

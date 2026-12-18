@@ -917,11 +917,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Datenbankdatei öffnen';
+  String get commandOpenFileTitle => 'Datei öffnen';
 
   @override
   String get commandOpenFileDescription =>
-      'Fragt nach einer Datenbankdatei und fügt sie als Datenquelle hinzu.';
+      'Fragt nach einer Datenbankdatei, die als Datenquelle hinzugefügt wird, oder nach einer SQL-Datei zum Bearbeiten in einer Konsole.';
 
   @override
   String get commandGlobalSearchTitle => 'Überall suchen';
@@ -936,6 +936,41 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Öffnet eine Konsole für die Datenquelle des aktuellen Tabs.';
+
+  @override
+  String get commandSaveFileTitle => 'Speichern';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Speichert den Text der Konsole in ihrer SQL-Datei oder fragt nach dem Speicherort.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Speichern unter';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Speichert den Text der Konsole in einer neuen SQL-Datei, die die Konsole danach bearbeitet.';
+
+  @override
+  String get fileTypeSql => 'SQL-Dateien';
+
+  @override
+  String get unsavedChanges => 'Ungespeicherte Änderungen';
+
+  @override
+  String get closeUnsavedTitle => 'Ohne Speichern schließen?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'Die nicht gespeicherten Änderungen dieser Dateien gehen verloren:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Fügen Sie zuerst eine Datenquelle hinzu: Eine SQL-Datei öffnet sich in einer Konsole darauf.';
+
+  @override
+  String get dropFilesHint =>
+      'Ziehen Sie eine SQL-Datei oder eine Datenbankdatei hierher, um sie zu öffnen';
 
   @override
   String get commandCloseTabTitle => 'Tab schließen';

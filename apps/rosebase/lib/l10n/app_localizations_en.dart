@@ -902,11 +902,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Open database file';
+  String get commandOpenFileTitle => 'Open file';
 
   @override
   String get commandOpenFileDescription =>
-      'Asks for a database file and adds it as a data source.';
+      'Asks for a database file to add as a data source, or a SQL file to edit in a console.';
 
   @override
   String get commandGlobalSearchTitle => 'Search everywhere';
@@ -921,6 +921,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Opens a console on the data source of the current tab.';
+
+  @override
+  String get commandSaveFileTitle => 'Save';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Saves the console\'s text to its SQL file, or asks where to save it.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Save as';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Saves the console\'s text to a new SQL file, which the console edits from then on.';
+
+  @override
+  String get fileTypeSql => 'SQL files';
+
+  @override
+  String get unsavedChanges => 'Unsaved changes';
+
+  @override
+  String get closeUnsavedTitle => 'Close without saving?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'The changes not saved to these files are lost:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Add a data source first: a SQL file opens in a console on one.';
+
+  @override
+  String get dropFilesHint => 'Drop a SQL file or a database file to open it';
 
   @override
   String get commandCloseTabTitle => 'Close tab';

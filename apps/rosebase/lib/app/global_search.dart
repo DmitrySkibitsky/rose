@@ -197,6 +197,7 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
           SettingsTab() => '',
         },
         switch (tab) {
+          ConsoleTab(file: _?) => Icons.description_outlined,
           ConsoleTab() => Icons.terminal,
           TableTab() => Icons.table_chart_outlined,
           StructureTab() => Icons.edit_note,

@@ -915,11 +915,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Abrir archivo de base de datos';
+  String get commandOpenFileTitle => 'Abrir archivo';
 
   @override
   String get commandOpenFileDescription =>
-      'Pide un archivo de base de datos y lo añade como fuente de datos.';
+      'Pide un archivo de base de datos para añadirlo como origen de datos, o un archivo SQL para editarlo en una consola.';
 
   @override
   String get commandGlobalSearchTitle => 'Buscar en todo';
@@ -934,6 +934,41 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Abre una consola en la fuente de datos de la pestaña actual.';
+
+  @override
+  String get commandSaveFileTitle => 'Guardar';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Guarda el texto de la consola en su archivo SQL o pregunta dónde guardarlo.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Guardar como';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Guarda el texto de la consola en un archivo SQL nuevo, que la consola edita a partir de entonces.';
+
+  @override
+  String get fileTypeSql => 'Archivos SQL';
+
+  @override
+  String get unsavedChanges => 'Cambios sin guardar';
+
+  @override
+  String get closeUnsavedTitle => '¿Cerrar sin guardar?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'Se pierden los cambios sin guardar de estos archivos:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Añada primero un origen de datos: un archivo SQL se abre en una consola sobre él.';
+
+  @override
+  String get dropFilesHint =>
+      'Suelte un archivo SQL o de base de datos para abrirlo';
 
   @override
   String get commandCloseTabTitle => 'Cerrar pestaña';

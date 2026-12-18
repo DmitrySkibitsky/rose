@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,8 +31,8 @@ import 'workspace_tabs.dart';
 class const WorkspacePage({
   super.key,
 
-  /// A saved data source (name or id) or a SQLite file to open in a
-  /// console on start.
+  /// A saved data source (name or id), a database file or a SQL file to
+  /// open in a console on start.
   final String? initialDatabase,
 }) extends ConsumerStatefulWidget {
   @override
@@ -84,15 +88,18 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
   }
 
   /// Opens a console on a saved data source named [source] (its name or
-  /// id), or on [source] as a SQLite file. With [reuse], a console already
-  /// open on it is shown instead: the one the last session left open for
-  /// the same start-up argument.
+  /// id), on SQL file [source], or on [source] as a database file. With
+  /// [reuse], a console already open on it is shown instead: the one the
+  /// last session left open for the same start-up argument.
   void _openPath(String source, {bool reuse = false}) {
     final profiles = ref.read(profilesProvider.notifier);
     final saved = ref
         .read(profilesProvider)
         .where((p) => p.id == source || p.name == source)
         .firstOrNull;
+    if (saved == null && source.toLowerCase().endsWith('.sql')) {
+      return _openSqlFile(source);
+    }
     if (saved == null && isPortalDocument(source)) {
       showAlert(
         ScaffoldMessenger.of(context),
@@ -118,10 +125,40 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
     }
   }
 
+  /// Opens SQL file [path] in a console on the current tab's data source,
+  /// or the first one; the console's source can be changed after.
+  void _openSqlFile(String path) {
+    final profile =
+        ref.read(workspaceProvider).activeProfile ??
+        ref.read(profilesProvider).firstOrNull;
+    if (profile == null) {
+      showAlert(
+        ScaffoldMessenger.of(context),
+        .info,
+        context.l10n.sqlFileNeedsSource,
+      );
+      return;
+    }
+    ref
+        .read(workspaceProvider.notifier)
+        .openSqlFile(profile, File(path).absolute.path);
+  }
+
+  /// A file is dragged over the window.
+  bool _dragging = false;
+
+  void _dropped(DropDoneDetails details) {
+    setState(() => _dragging = false);
+    for (final file in details.files) {
+      _openPath(file.path);
+    }
+  }
+
   Future<void> _pickFile() async {
     final l = context.l10n;
     final file = await openFile(
       acceptedTypeGroups: [
+        XTypeGroup(label: l.fileTypeSql, extensions: const ['sql']),
         for (final driver in DriverKind.values)
           if (driver.fileExtensions.isNotEmpty)
             XTypeGroup(
@@ -149,7 +186,7 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
 
   void _closeTab() {
     final active = ref.read(workspaceProvider).activeId;
-    if (active != null) ref.read(workspaceProvider.notifier).close(active);
+    if (active != null) unawaited(closeTabs(context, ref, .tab, active));
   }
 
   void _zoom(ZoomIntent intent) =>
@@ -262,15 +299,21 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
                     child: WindowFrame(
                       titleBar: _titleBar(context),
                       statusBar: const WorkspaceStatusBar(),
-                      child: SplitView(
-                        pane: Pane.explorer,
-                        axis: .horizontal,
-                        initialSize: Pane.explorerWidth,
-                        minSize: 160,
-                        minRestSize: WorkspaceTabs.minWidth(context, ref),
-                        first: ExplorerPanel(onOpenFile: _pickFile),
-                        second: WorkspaceTabs(
-                          contentFocusRequests: _contentFocusRequests,
+                      child: _DropArea(
+                        dragging: _dragging,
+                        onDragging: (dragging) =>
+                            setState(() => _dragging = dragging),
+                        onDropped: _dropped,
+                        child: SplitView(
+                          pane: Pane.explorer,
+                          axis: .horizontal,
+                          initialSize: Pane.explorerWidth,
+                          minSize: 160,
+                          minRestSize: WorkspaceTabs.minWidth(context, ref),
+                          first: ExplorerPanel(onOpenFile: _pickFile),
+                          second: WorkspaceTabs(
+                            contentFocusRequests: _contentFocusRequests,
+                          ),
                         ),
                       ),
                     ),
@@ -280,6 +323,47 @@ class _WorkspacePageState() extends ConsumerState<WorkspacePage> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Opens the files dropped on the window, and says so while they are
+/// dragged over it.
+class const _DropArea({
+  required final bool dragging,
+  required final ValueChanged<bool> onDragging,
+  required final ValueChanged<DropDoneDetails> onDropped,
+  required final Widget child,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DropTarget(
+      onDragEntered: (_) => onDragging(true),
+      onDragExited: (_) => onDragging(false),
+      onDragDone: onDropped,
+      child: Stack(
+        children: [
+          child,
+          if (dragging)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surface.withValues(alpha: 0.85),
+                    border: Border.all(color: colors.primary, width: 2),
+                  ),
+                  child: Center(
+                    child: Alert(
+                      kind: .info,
+                      message: context.l10n.dropFilesHint,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

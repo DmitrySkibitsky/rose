@@ -881,10 +881,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => '데이터베이스 파일 열기';
+  String get commandOpenFileTitle => '파일 열기';
 
   @override
-  String get commandOpenFileDescription => '데이터베이스 파일을 선택해 데이터 원본으로 추가합니다.';
+  String get commandOpenFileDescription =>
+      '데이터 소스로 추가할 데이터베이스 파일이나, 콘솔에서 편집할 SQL 파일을 묻습니다.';
 
   @override
   String get commandGlobalSearchTitle => '전체 검색';
@@ -898,6 +899,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commandNewConsoleDescription => '현재 탭의 데이터 원본에서 콘솔을 엽니다.';
+
+  @override
+  String get commandSaveFileTitle => '저장';
+
+  @override
+  String get commandSaveFileDescription =>
+      '콘솔의 텍스트를 SQL 파일에 저장하거나, 저장할 위치를 묻습니다.';
+
+  @override
+  String get commandSaveFileAsTitle => '다른 이름으로 저장';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      '콘솔의 텍스트를 새 SQL 파일에 저장하고, 이후 콘솔은 그 파일을 편집합니다.';
+
+  @override
+  String get fileTypeSql => 'SQL 파일';
+
+  @override
+  String get unsavedChanges => '저장하지 않은 변경 사항';
+
+  @override
+  String get closeUnsavedTitle => '저장하지 않고 닫으시겠습니까?';
+
+  @override
+  String get closeUnsavedWarning => '다음 파일의 저장하지 않은 변경 사항이 사라집니다:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      '먼저 데이터 소스를 추가하세요. SQL 파일은 데이터 소스의 콘솔에서 열립니다.';
+
+  @override
+  String get dropFilesHint => 'SQL 파일이나 데이터베이스 파일을 놓아서 여세요';
 
   @override
   String get commandCloseTabTitle => '탭 닫기';

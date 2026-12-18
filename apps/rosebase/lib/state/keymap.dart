@@ -52,6 +52,12 @@ enum DbCommand(
   newConsole(ShellScope.workspace, [
     KeyCombo(.t, control: true),
   ], NewConsoleIntent()),
+  saveFile(ShellScope.workspace, [
+    KeyCombo(.s, control: true),
+  ], SaveFileIntent()),
+  saveFileAs(ShellScope.workspace, [
+    KeyCombo(.s, control: true, shift: true),
+  ], SaveFileAsIntent()),
   runQuery(ShellScope.workspace, [
     KeyCombo(.enter, control: true),
   ], RunQueryIntent()),
@@ -121,6 +127,8 @@ const rosebaseCommands = <CommandSpec>[
   DbCommand.globalSearch,
   DbCommand.openFile,
   DbCommand.newConsole,
+  DbCommand.saveFile,
+  DbCommand.saveFileAs,
   CommonCommand.closeTab,
   CommonCommand.reopenClosedTab,
   CommonCommand.nextTab,
@@ -161,6 +169,12 @@ class const GlobalSearchIntent() extends Intent;
 
 /// A new console on the data source of the current tab.
 class const NewConsoleIntent() extends Intent;
+
+/// Saves the console's text to its SQL file, or asks for one.
+class const SaveFileIntent() extends Intent;
+
+/// Saves the console's text to a SQL file the user picks.
+class const SaveFileAsIntent() extends Intent;
 
 /// Runs the console's SQL, or reloads a table tab.
 class const RunQueryIntent() extends Intent;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,8 @@ import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
 
 import '../../app/commands.dart';
+import '../../app/file_dialogs.dart';
+import '../../app/overwrite_confirm.dart';
 import '../../drivers/connection_profile.dart';
 import '../../drivers/database_connection.dart';
 import '../../drivers/schema.dart';
@@ -18,6 +21,7 @@ import '../../state/profiles.dart';
 import '../../state/query_tab.dart';
 import '../../state/schema_providers.dart';
 import '../../state/settings.dart';
+import '../../state/unsaved_files.dart';
 import '../../state/workspace.dart';
 import '../../storage/app_database.dart';
 import '../editor/sql_editor.dart';
@@ -80,13 +84,26 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   /// start connect one at a time, as the user comes to them.
   bool _started = false;
 
-  // Read once: the last draft is saved from dispose, without the ref.
-  late final SessionWriter _writer = ref.read(sessionWriterProvider);
-  late final AppDatabase _db = ref.read(appDatabaseProvider);
+  // Read in initState: the last draft is saved from dispose, without the
+  // ref.
+  late final SessionWriter _writer;
+  late final AppDatabase _db;
+
+  /// The text as the editor last showed it, to tell its changes from moves
+  /// of the caret.
+  Object? _codeLines;
+
+  /// The text differs from the SQL file's.
+  bool _unsaved = false;
+
+  /// The file's text is being put into the editor: no change of it.
+  bool _showingFile = false;
 
   @override
   void initState() {
     super.initState();
+    _writer = ref.read(sessionWriterProvider);
+    _db = ref.read(appDatabaseProvider);
     final draft = _db.consoleDraft(widget.tab.id);
     if (draft != null) {
       _restored = true;
@@ -96,7 +113,15 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         draft.selectionEnd.clamp(0, draft.sql.length),
       );
     }
-    _editor.addListener(_saveDraft);
+    _codeLines = _editor.codeLines;
+    if (widget.tab.file case final file?) {
+      // A file's console never starts with the example query.
+      _restored = true;
+      unawaited(_readFile(file, draft: draft?.sql));
+    }
+    _editor
+      ..addListener(_textChanged)
+      ..addListener(_saveDraft);
     _readTables();
     _schemaChoice = ref.listenManual(
       queryTabProvider(widget.tab.id).select((s) => s.schema),
@@ -208,7 +233,99 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     unawaited(_connect());
   }
 
-  void _saveDraft() => _writer.schedule(
+  /// Shows SQL file [file], or, when the session kept a [draft] of it,
+  /// tells whether the draft has changes the file has not.
+  Future<void> _readFile(String file, {required String? draft}) async {
+    final String text;
+    try {
+      text = await File(file).readAsString();
+    } on Exception catch (e) {
+      if (!mounted) return;
+      final l = context.l10n;
+      showAlert(
+        ScaffoldMessenger.of(context),
+        .error,
+        l.cannotRead(file, e is FileSystemException ? e.message : '$e'),
+      );
+      // The text is kept only in the session until it is saved again.
+      if (draft == null) _setUnsaved(true);
+      return;
+    }
+    if (!mounted) return;
+    if (draft != null) {
+      _setUnsaved(draft != text);
+      if (draft == text) _db.clearConsoleDraft(widget.tab.id);
+      return;
+    }
+    _showingFile = true;
+    _editor
+      ..text = text
+      ..selection = const CodeLineSelection.zero();
+    _showingFile = false;
+    _codeLines = _editor.codeLines;
+    _setUnsaved(false);
+  }
+
+  void _textChanged() {
+    // The controller also notifies for the caret and the selection.
+    if (_showingFile || identical(_editor.codeLines, _codeLines)) return;
+    _codeLines = _editor.codeLines;
+    if (widget.tab.file != null) _setUnsaved(true);
+  }
+
+  void _setUnsaved(bool unsaved) {
+    if (_unsaved == unsaved) return;
+    _unsaved = unsaved;
+    ref
+        .read(unsavedFilesProvider.notifier)
+        .mark(widget.tab.id, unsaved: unsaved);
+  }
+
+  /// Writes the text into the console's file, or into one the user picks
+  /// when it has none or [choose].
+  Future<void> _save({bool choose = false}) async {
+    if (widget.embedded || widget.tab.target != null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    var path = widget.tab.file;
+    if (path == null || choose) {
+      path = await ref.read(saveFileChooserProvider)(
+        suggestedName: switch (widget.tab.file) {
+          final file? => fileName(file),
+          null => '${widget.tab.profile.name}.sql',
+        },
+        label: l.fileTypeSql,
+        extension: 'sql',
+      );
+      if (path == null || !mounted) return;
+      if (path != widget.tab.file) {
+        if (!await confirmOverwrite(context, path) || !mounted) return;
+      }
+    }
+    final codeLines = _editor.codeLines;
+    try {
+      await File(path).writeAsString(_editor.text, flush: true);
+    } on FileSystemException catch (e) {
+      showAlert(messenger, .error, l.cannotSave(e.message));
+      return;
+    }
+    if (!mounted) return;
+    ref.read(workspaceProvider.notifier).setConsoleFile(widget.tab.id, path);
+    // Typed while the file was written: still to save.
+    if (!identical(_editor.codeLines, codeLines)) return;
+    _writer.flush((ConsoleView, widget.tab.id));
+    _db.clearConsoleDraft(widget.tab.id);
+    _setUnsaved(false);
+  }
+
+  /// A file's text is kept in the session only while it has changes; the
+  /// caret alone is not worth writing a large file's text again.
+  void _saveDraft() {
+    if (_showingFile || (widget.tab.file != null && !_unsaved)) return;
+    _writeDraft();
+  }
+
+  void _writeDraft() => _writer.schedule(
     (ConsoleView, widget.tab.id),
     () => _db.saveConsoleDraft(widget.tab.id, (
       sql: _editor.text,
@@ -418,6 +535,14 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     return Actions(
       actions: {
         RunQueryIntent: CallbackAction<RunQueryIntent>(onInvoke: (_) => _run()),
+        if (!widget.embedded && widget.tab.target == null) ...{
+          SaveFileIntent: CallbackAction<SaveFileIntent>(
+            onInvoke: (_) => _save(),
+          ),
+          SaveFileAsIntent: CallbackAction<SaveFileAsIntent>(
+            onInvoke: (_) => _save(choose: true),
+          ),
+        },
         RunScriptIntent: CallbackAction<RunScriptIntent>(
           onInvoke: (_) => _runAll(),
         ),
@@ -435,6 +560,9 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
           FocusBlock(
             kind: WorkspaceBlock.toolbar,
             child: _ConsoleToolbar(
+              unsaved: ref.watch(
+                unsavedFilesProvider.select((s) => s.contains(widget.tab.id)),
+              ),
               profile: widget.tab.profile,
               embedded: widget.embedded,
               connected: state.connected,
@@ -449,6 +577,9 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
                 _query.setSchema(schema);
                 _editorFocus.requestFocus();
               },
+              onSave: widget.embedded || widget.tab.target != null
+                  ? null
+                  : _save,
               // A table's console stays with its table.
               onSourceChanged: widget.embedded || widget.tab.target != null
                   ? null
@@ -657,6 +788,10 @@ class const _ConsoleToolbar({
 
   /// Null when the console cannot move to another data source.
   required final ValueChanged<ConnectionProfile>? onSourceChanged,
+
+  /// Null for a console with no text of its own to save.
+  required final VoidCallback? onSave,
+  required final bool unsaved,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -709,6 +844,21 @@ class const _ConsoleToolbar({
               ),
               onPressed: onHistory,
               icon: const Icon(Icons.history),
+            ),
+          if (onSave case final onSave?)
+            IconButton(
+              iconSize: 18,
+              visualDensity: VisualDensity.compact,
+              tooltip: l.withShortcut(
+                l.commandSaveFileTitle,
+                keymap.primary(DbCommand.saveFile),
+              ),
+              onPressed: onSave,
+              icon: Badge(
+                isLabelVisible: unsaved,
+                smallSize: 6,
+                child: const Icon(Icons.save_outlined),
+              ),
             ),
           const SizedBox(width: 8),
           Expanded(

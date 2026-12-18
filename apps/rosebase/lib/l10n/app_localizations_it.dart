@@ -912,11 +912,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get commandOpenFileTitle => 'Apri file di database';
+  String get commandOpenFileTitle => 'Apri file';
 
   @override
   String get commandOpenFileDescription =>
-      'Chiede un file di database e lo aggiunge come origine dati.';
+      'Chiede un file di database da aggiungere come origine dati, o un file SQL da modificare in una console.';
 
   @override
   String get commandGlobalSearchTitle => 'Cerca ovunque';
@@ -931,6 +931,41 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get commandNewConsoleDescription =>
       'Apre una console sull’origine dati della scheda corrente.';
+
+  @override
+  String get commandSaveFileTitle => 'Salva';
+
+  @override
+  String get commandSaveFileDescription =>
+      'Salva il testo della console nel suo file SQL, o chiede dove salvarlo.';
+
+  @override
+  String get commandSaveFileAsTitle => 'Salva con nome';
+
+  @override
+  String get commandSaveFileAsDescription =>
+      'Salva il testo della console in un nuovo file SQL, che la console modifica da quel momento.';
+
+  @override
+  String get fileTypeSql => 'File SQL';
+
+  @override
+  String get unsavedChanges => 'Modifiche non salvate';
+
+  @override
+  String get closeUnsavedTitle => 'Chiudere senza salvare?';
+
+  @override
+  String get closeUnsavedWarning =>
+      'Le modifiche non salvate di questi file andranno perse:';
+
+  @override
+  String get sqlFileNeedsSource =>
+      'Aggiungi prima un\'origine dati: un file SQL si apre in una console su di essa.';
+
+  @override
+  String get dropFilesHint =>
+      'Trascina un file SQL o un file di database per aprirlo';
 
   @override
   String get commandCloseTabTitle => 'Chiudi scheda';
