@@ -448,7 +448,14 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   }
 
   /// Shows the history, its search field taking the keyboard.
-  void _openHistory() {
+  /// Shows the history under the editor, or the output again when it
+  /// shows.
+  void _toggleHistory() {
+    if (_bottom == .history) {
+      setState(() => _bottom = .output);
+      _editorFocus.requestFocus();
+      return;
+    }
     setState(() => _bottom = .history);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _historySearch.requestFocus();
@@ -556,7 +563,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         ),
         if (!widget.embedded)
           OpenHistoryIntent: CallbackAction<OpenHistoryIntent>(
-            onInvoke: (_) => _openHistory(),
+            onInvoke: (_) => _toggleHistory(),
           ),
         StopQueryIntent: CallbackAction<StopQueryIntent>(
           onInvoke: (_) => _query.cancel(),
@@ -580,7 +587,8 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
               onRun: _run,
               onRunAll: _runAll,
               onStop: _query.cancel,
-              onHistory: _openHistory,
+              onHistory: _toggleHistory,
+              historyShown: !widget.embedded && _bottom == .history,
               onSchemaChanged: (schema) {
                 _query.setSchema(schema);
                 _editorFocus.requestFocus();
@@ -792,6 +800,9 @@ class const _ConsoleToolbar({
   required final VoidCallback onRunAll,
   required final VoidCallback onStop,
   required final VoidCallback onHistory,
+
+  /// The history shows under the editor: its button is pressed.
+  required final bool historyShown,
   required final ValueChanged<String> onSchemaChanged,
 
   /// Null when the console cannot move to another data source.
@@ -851,6 +862,7 @@ class const _ConsoleToolbar({
                 keymap.primary(DbCommand.openHistory),
               ),
               onPressed: onHistory,
+              isSelected: historyShown,
               icon: const Icon(Icons.history),
             ),
           if (onSave case final onSave?)

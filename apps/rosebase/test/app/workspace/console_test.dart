@@ -264,6 +264,32 @@ void main() {
       expect(code(tester).text, 'SELECT * FROM people WHERE id = 7');
     });
 
+    testDesktop('the history button hides the history it showed', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final search = find.byWidgetPredicate(
+        (w) => w is TextField && w.focusNode?.debugLabel == 'history search',
+      );
+      final button = find.byTooltip('Query history (Ctrl+H)');
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(search.hitTestable(), findsOneWidget);
+      expect(
+        tester
+            .widget<IconButton>(
+              find.ancestor(of: button, matching: find.byType(IconButton)),
+            )
+            .isSelected,
+        isTrue,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(search.hitTestable(), findsNothing);
+      expect(find.text('Run a query with Ctrl+Enter'), findsOneWidget);
+      expect(tester.widget<CodeEditor>(editor()).focusNode!.hasFocus, isTrue);
+    });
+
     testDesktop('the history shows a chosen query whole, highlighted', (
       tester,
     ) async {
