@@ -1298,6 +1298,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consoleHistoryTab => 'Geçmiş';
 
   @override
+  String get historyRunAgain => 'Yeniden çalıştır';
+
+  @override
   String get consoleMessagesTab => 'İletiler';
 
   @override
@@ -1404,7 +1407,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consoleHintExplain => 'planını göster';
 
   @override
-  String get consoleHintGutter => 'bir ifadenin yanındaki ▶ onu çalıştırır';
+  String get consoleHintGutterRuns => 'kenar boşluğunda bir ifadeyi çalıştırır';
 
   @override
   String get commandToggleOutputTitle => 'Çıktıyı göster veya gizle';
@@ -1587,6 +1590,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consoleSourceTooltip => 'Sorguların çalıştığı veri kaynağı';
+
+  @override
+  String get consoleWhereTooltip => 'Sorguların çalıştığı yer';
 
   @override
   String get consoleDatabaseTooltip =>

@@ -1298,6 +1298,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consoleHistoryTab => 'History';
 
   @override
+  String get historyRunAgain => 'Run again';
+
+  @override
   String get consoleMessagesTab => 'Messages';
 
   @override
@@ -1404,7 +1407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consoleHintExplain => 'show its plan';
 
   @override
-  String get consoleHintGutter => '▶ beside a statement runs it';
+  String get consoleHintGutterRuns => 'in the gutter runs one statement';
 
   @override
   String get commandToggleOutputTitle => 'Toggle output';
@@ -1587,6 +1590,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consoleSourceTooltip => 'Data source the queries run on';
+
+  @override
+  String get consoleWhereTooltip => 'Where the queries run';
 
   @override
   String get consoleDatabaseTooltip =>

@@ -1241,6 +1241,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consoleHistoryTab => '历史';
 
   @override
+  String get historyRunAgain => '再次运行';
+
+  @override
   String get consoleMessagesTab => '消息';
 
   @override
@@ -1347,7 +1350,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consoleHintExplain => '显示其执行计划';
 
   @override
-  String get consoleHintGutter => '语句旁的 ▶ 运行该语句';
+  String get consoleHintGutterRuns => '在行号旁运行一条语句';
 
   @override
   String get commandToggleOutputTitle => '显示或隐藏输出';
@@ -1521,6 +1524,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get consoleSourceTooltip => '运行查询的数据源';
+
+  @override
+  String get consoleWhereTooltip => '查询的运行位置';
 
   @override
   String get consoleDatabaseTooltip => '查询运行所在的数据库；查询中的 USE 会更改它';

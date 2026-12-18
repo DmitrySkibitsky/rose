@@ -1314,6 +1314,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get consoleHistoryTab => 'Historique';
 
   @override
+  String get historyRunAgain => 'Exécuter de nouveau';
+
+  @override
   String get consoleMessagesTab => 'Messages';
 
   @override
@@ -1421,7 +1424,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get consoleHintExplain => 'afficher son plan';
 
   @override
-  String get consoleHintGutter => '▶ à côté d’une instruction l’exécute';
+  String get consoleHintGutterRuns => 'dans la marge exécute une instruction';
 
   @override
   String get commandToggleOutputTitle => 'Afficher ou masquer la sortie';
@@ -1605,6 +1608,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get consoleSourceTooltip =>
       'Source de données sur laquelle les requêtes s’exécutent';
+
+  @override
+  String get consoleWhereTooltip => 'Où s’exécutent les requêtes';
 
   @override
   String get consoleDatabaseTooltip =>

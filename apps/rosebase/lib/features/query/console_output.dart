@@ -35,6 +35,7 @@ class const ConsoleOutput({
   required final String Function() sql,
   required final FocusNode historySearch,
   required final ValueChanged<String> onInsert,
+  required final ValueChanged<String> onRunAgain,
 
   /// Shows the code at an offset of the editor's text.
   required final ValueChanged<int> onGoTo,
@@ -68,6 +69,7 @@ class const ConsoleOutput({
                   tabId: tab.id,
                   searchFocus: historySearch,
                   onInsert: onInsert,
+                  onRun: onRunAgain,
                 ),
               },
           ],
@@ -411,23 +413,33 @@ class const _Hints() extends ConsumerWidget {
       ])
         if (keymap.primary(command)?.label case final keys?) (keys, text),
     ];
+    // Keys to the right of a column, what they do to the left of the next.
+    TableRow row(Widget keys, String text) => TableRow(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Align(alignment: AlignmentDirectional.centerEnd, child: keys),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14),
+          child: Text(text, style: style),
+        ),
+      ],
+    );
     return Center(
-      child: Wrap(
-        spacing: 18,
-        runSpacing: 8,
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Table(
+        defaultColumnWidth: const IntrinsicColumnWidth(),
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         children: [
-          for (final (keys, text) in hints)
-            Row(
-              mainAxisSize: .min,
-              spacing: 8,
-              children: [
-                KeyHint(keys),
-                Text(text, style: style),
-              ],
+          for (final (keys, text) in hints) row(KeyHint(keys), text),
+          row(
+            Icon(
+              Icons.play_arrow,
+              size: 16,
+              color: StatusColors.from(context).success,
             ),
-          Text(l.consoleHintGutter, style: style),
+            l.consoleHintGutterRuns,
+          ),
         ],
       ),
     );
@@ -474,7 +486,7 @@ class const _Failure({
     );
     final index = messages.indexWhere((m) => m.start == result.statement.start);
     final at = error.offset ?? error.statementStart ?? result.statement.start;
-    final line = positionAt(sql(), at).line + 1;
+    final line = at == null ? null : positionAt(sql(), at).line + 1;
     return _Scrolled(
       children: [
         Alert(
@@ -486,20 +498,22 @@ class const _Failure({
           message: error.message,
           code: true,
         ),
-        Text(
-          [
-            l.consoleErrorWhere(index < 0 ? 1 : index + 1, line),
-            if (index > 0) l.consoleErrorBefore,
-          ].join(' '),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        if (line != null)
+          Text(
+            [
+              l.consoleErrorWhere(index < 0 ? 1 : index + 1, line),
+              if (index > 0) l.consoleErrorBefore,
+            ].join(' '),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         Wrap(
           spacing: 8,
           children: [
-            OutlinedButton(
-              onPressed: () => onGoTo(at),
-              child: Text(l.consoleGoToLine(line)),
-            ),
+            if ((at, line) case (final at?, final line?))
+              OutlinedButton(
+                onPressed: () => onGoTo(at),
+                child: Text(l.consoleGoToLine(line)),
+              ),
             OutlinedButton(
               onPressed: () =>
                   Clipboard.setData(ClipboardData(text: error.message)),
@@ -582,11 +596,14 @@ class const _MessageRow({
         l.consoleRowsChanged(affected, groupDigits(affected)),
       _ => null,
     };
-    final line = positionAt(text, message.start).line + 1;
+    final start = message.start;
+    final line = start == null ? null : positionAt(text, start).line + 1;
     final code = AppFonts.of(context).code;
     return InkWell(
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      onTap: () => onGoTo(message.start),
+      mouseCursor: start == null
+          ? MouseCursor.defer
+          : WidgetStateMouseCursor.clickable,
+      onTap: start == null ? null : () => onGoTo(start),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Row(
@@ -612,7 +629,7 @@ class const _MessageRow({
             ),
             if (message.elapsed case final elapsed?)
               Text(l.milliseconds(elapsed.inMilliseconds), style: muted),
-            Text(l.consoleGoToLine(line), style: muted),
+            if (line != null) Text(l.consoleGoToLine(line), style: muted),
           ],
         ),
       ),

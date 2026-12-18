@@ -64,8 +64,9 @@ class const StatementRun({
 final class const StatementMessage({
   required final DateTime at,
 
-  /// Where the statement starts in the editor text.
-  required final int start,
+  /// Where the statement starts in the editor text; null for one run from
+  /// elsewhere, such as the history.
+  required final int? start,
   required final String sql,
   required final StatementOutcome outcome,
   final Duration? elapsed,
@@ -427,12 +428,18 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
   ///
   /// Completes once the first statement has started; the rest of a script
   /// runs on.
+  ///
+  /// SQL that is not in the editor, such as a query run again from the
+  /// history, is not [placed]: its statements and errors have no places in
+  /// the editor text.
   Future<void> run(
     String sql, {
     int offsetInEditor = 0,
     String? readQuery,
     bool eachStatement = false,
+    bool placed = true,
   }) {
+    _placed = placed;
     final started = Completer<void>();
     unawaited(
       _runScript(
@@ -486,7 +493,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
       scriptRunning: true,
       statementRuns: [
         for (final run in state.statementRuns)
-          if (run.end <= offsetInEditor || run.start >= end) run,
+          if (!_placed || run.end <= offsetInEditor || run.start >= end) run,
       ],
     );
     try {
@@ -513,6 +520,9 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
       if (ref.mounted) state = state.copyWith(scriptRunning: false);
     }
   }
+
+  /// The running SQL is the editor's (see [run]).
+  bool _placed = true;
 
   /// The longest script [run] runs statement by statement.
   static const eachAtMost = 200;
@@ -587,11 +597,13 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     final messages = [...state.messages];
     final error = state.error;
     // A driver that reports no statement of its own: the text that ran.
-    if (sql != null && (messages.isEmpty || messages.last.start < _sqlOffset)) {
+    final at = _placed ? _sqlOffset : null;
+    bool ownMessage() => messages.isNotEmpty && messages.last.start == at;
+    if (sql != null && (at == null || !ownMessage())) {
       messages.add(
         StatementMessage(
           at: ref.read(clockProvider)(),
-          start: _sqlOffset,
+          start: at,
           sql: sql.trim(),
           outcome: error == null ? .succeeded : .failed,
           elapsed: error == null ? finished?.elapsed : null,
@@ -599,7 +611,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         ),
       );
     }
-    if (counted && messages.isNotEmpty && messages.last.start >= _sqlOffset) {
+    if (counted && (at == null || ownMessage())) {
       messages.last = messages.last.withCounts(
         rows: returnsRows ? (_table?.rowCount ?? 0) : null,
         affected: finished?.affectedRows,
@@ -614,7 +626,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         ? messages.last
         : StatementMessage(
             at: ref.read(clockProvider)(),
-            start: _sqlOffset,
+            start: at,
             sql: sql ?? _runSql ?? '',
             outcome: error == null ? .succeeded : .failed,
             error: error?.message,
@@ -733,7 +745,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
     }
     _sqlOffset = offsetInEditor;
     _historySql = history ? sql.trim() : null;
-    _runSql = record ? sql : null;
+    _runSql = record && _placed ? sql : null;
     if (record) {
       final end = offsetInEditor + sql.length;
       state = state.copyWith(
@@ -741,7 +753,7 @@ class QueryTabNotifier(final String tabId) extends Notifier<QueryTabState> {
         resultRun: state.resultRun + 1,
         statementRuns: [
           for (final run in state.statementRuns)
-            if (run.end <= offsetInEditor || run.start >= end) run,
+            if (!_placed || run.end <= offsetInEditor || run.start >= end) run,
         ],
       );
     }

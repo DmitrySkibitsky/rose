@@ -1517,9 +1517,15 @@ void main() {
         final workspace = container.read(workspaceProvider.notifier);
         Finder select() => find.descendant(
           of: find.byType(ConsoleView),
-          matching: find.byType(SelectBox<String?>),
+          matching: find.byTooltip('Where the queries run'),
         );
-        String shown() => tester.widget<SelectBox<String?>>(select()).value!;
+        // The pill reads `source / schema`.
+        String shown() => tester
+            .widgetList<Text>(
+              find.descendant(of: select(), matching: find.byType(Text)),
+            )
+            .last
+            .data!;
 
         final tab = workspace.openConsole(mariadb);
         await tester.pumpAndSettle();

@@ -606,8 +606,8 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   static const _reshapeInPlace = 100000;
 
   /// Runs the plan of the selection, or of the statement at the caret: the
-  /// database's EXPLAIN of it, whose rows the result shows. Its errors point
-  /// into the statement, as the explained text starts there.
+  /// database's EXPLAIN of it, whose rows the result shows. The EXPLAIN is
+  /// not the editor's text, so it is not placed in it ([QueryTabNotifier.run]).
   void _explain() {
     final state = ref.read(queryTabProvider(widget.tab.id));
     final dialect = state.dialect;
@@ -618,14 +618,8 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
     final body = text.trim().replaceFirst(RegExp(r';+$'), '').trimRight();
     if (body.isEmpty) return;
     final sql = dialect.explain(body);
-    final prefix = sql.indexOf(body);
-    unawaited(
-      _query.run(
-        sql,
-        offsetInEditor: range.start + text.indexOf(body) - prefix,
-        readQuery: sql,
-      ),
-    );
+    _showBottom(.results);
+    unawaited(_query.run(sql, readQuery: sql, placed: false));
   }
 
   /// Runs every statement in the editor.
@@ -726,6 +720,10 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         sql: () => _editor.text,
         historySearch: _historySearch,
         onInsert: _insert,
+        onRunAgain: (sql) {
+          _showBottom(.results);
+          unawaited(_query.run(sql, eachStatement: true, placed: false));
+        },
         onGoTo: _goTo,
         maximized: _maximized,
         onMaximize: () => setState(() => _maximized = !_maximized),
@@ -905,96 +903,6 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   }
 }
 
-/// Picks the schema a console's queries run in, from all of the profile's,
-/// not only those the tree shows.
-class const _SchemaSelect({
-  required final ConnectionProfile profile,
-  required final String? schema,
-  required final ValueChanged<String>? onChanged,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final listed = profile.schemaChoices(
-      ref.watch(schemasProvider(profile.id)).value ?? const [],
-    );
-    final onChanged = this.onChanged;
-    return Tooltip(
-      message: switch (profile.driver.schemaNoun) {
-        .schemas => l.consoleSchemaTooltip,
-        .databases => l.consoleDatabaseTooltip,
-      },
-      child: SelectBox<String?>(
-        height: Panel.fieldHeight(context),
-        // The tree's icon of a schema.
-        prefix: Icon(
-          Icons.account_tree_outlined,
-          size: 16,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        value: schema,
-        choices: [
-          if (schema == null) Choice(null, l.consoleNoDatabase),
-          // A system schema, or one that is gone, is not listed.
-          if (schema case final schema? when !listed.contains(schema))
-            Choice(schema, schema),
-          for (final name in listed)
-            Choice(
-              name,
-              name,
-              detail: name == profile.sessionSchema ? l.defaultSchemaTag : null,
-            ),
-        ],
-        onChanged: onChanged == null
-            ? null
-            : (schema) {
-                if (schema != null) onChanged(schema);
-              },
-      ),
-    );
-  }
-}
-
-/// Picks the data source a console's queries run on.
-class const _SourceSelect({
-  required final ConnectionProfile profile,
-  required final ValueChanged<ConnectionProfile>? onChanged,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profiles = ref.watch(profilesProvider);
-    final onChanged = this.onChanged;
-    return Tooltip(
-      message: context.l10n.consoleSourceTooltip,
-      child: SelectBox<ProfileId>(
-        height: Panel.fieldHeight(context),
-        // The mark the tree and the tabs show the data source with.
-        prefix: Icon(
-          switch (profile.driver) {
-            .sqlite || .access => Icons.description_outlined,
-            .postgres || .mariadb => Icons.dns_outlined,
-          },
-          size: 16,
-          color: switch (ref.watch(profileColorProvider(profile.id))) {
-            final mark? => sourceColor(context, mark),
-            null => Theme.of(context).colorScheme.onSurfaceVariant,
-          },
-        ),
-        value: profile.id,
-        choices: [
-          for (final p in profiles) Choice(p.id, p.name, detail: p.description),
-        ],
-        onChanged: onChanged == null
-            ? null
-            : (id) {
-                final chosen = profiles.where((p) => p.id == id).firstOrNull;
-                if (chosen != null) onChanged(chosen);
-              },
-      ),
-    );
-  }
-}
-
 /// The console's band: run, run all and stop with their names; the data
 /// source and the schema the queries run in; at the end what reshapes or
 /// explains the SQL and saves it. What has no room goes into the rows'
@@ -1109,67 +1017,33 @@ class const _ConsoleToolbar({
       ),
       if (!embedded)
         ToolbarAction(
-          label: l.consoleSourceTooltip,
+          label: l.consoleWhereTooltip,
           icon: Icons.dns_outlined,
-          detail: profile.name,
+          detail: [
+            profile.name,
+            if (hasSchemas) schema ?? l.consoleNoDatabase,
+          ].join(' / '),
           startsGroup: true,
-          choices: onSourceChanged == null || isRunning
-              ? null
-              : () => [
-                  for (final p in profiles)
-                    Choice<VoidCallback>(
-                      () => onSourceChanged(p),
-                      p.name,
-                      detail: p.description,
-                    ),
-                ],
-          child: switch (onSourceChanged) {
-            final onChanged? => _SourceSelect(
-              profile: profile,
-              onChanged: isRunning ? null : onChanged,
-            ),
-            null => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                profile.name,
-                maxLines: 1,
-                overflow: .ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-          },
-        ),
-      if (!embedded && hasSchemas)
-        ToolbarAction(
-          label: switch (profile.driver.schemaNoun) {
-            .schemas => l.consoleSchemaTooltip,
-            .databases => l.consoleDatabaseTooltip,
-          },
-          icon: Icons.account_tree_outlined,
-          detail: schema ?? l.consoleNoDatabase,
           choices: isRunning
               ? null
               : () => [
                   for (final name in schemas)
                     Choice<VoidCallback>(() => onSchemaChanged(name), name),
+                  if (onSourceChanged case final change?)
+                    for (final (i, p) in profiles.indexed)
+                      Choice<VoidCallback>(
+                        () => change(p),
+                        p.name,
+                        detail: p.description,
+                        startsGroup: i == 0 && schemas.isNotEmpty,
+                      ),
                 ],
-          // Read as one place: the data source / its schema.
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  '/',
-                  style: TextStyle(color: colors.onSurfaceVariant),
-                ),
-              ),
-              _SchemaSelect(
-                profile: profile,
-                schema: schema,
-                onChanged: isRunning ? null : onSchemaChanged,
-              ),
-            ],
+          child: _PlacePill(
+            profile: profile,
+            schema: hasSchemas ? schema : null,
+            hasSchemas: hasSchemas,
+            onSchemaChanged: isRunning ? null : onSchemaChanged,
+            onSourceChanged: isRunning ? null : onSourceChanged,
           ),
         ),
       if (!embedded && hasSchemas && schema == null)
@@ -1219,6 +1093,134 @@ class const _ConsoleToolbar({
           Expanded(child: ToolbarRow(actions: start)),
           ToolbarRow(actions: end),
         ],
+      ),
+    );
+  }
+}
+
+/// What a console's place menu picks: one of the source's schemas, or
+/// another data source.
+typedef _Place = ({String? schema, ConnectionProfile? source});
+
+/// Where a console's queries run, read as one place, `source / schema`: the
+/// data source with its mark and the schema, marked while there is none. A
+/// click lists the source's schemas, and the other data sources in a
+/// submenu.
+class const _PlacePill({
+  required final ConnectionProfile profile,
+  required final String? schema,
+  required final bool hasSchemas,
+  required final ValueChanged<String>? onSchemaChanged,
+
+  /// Null when the console stays on its data source.
+  required final ValueChanged<ConnectionProfile>? onSourceChanged,
+}) extends ConsumerWidget {
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final profiles = ref.read(profilesProvider);
+    final listed = profile.schemaChoices(
+      ref.read(schemasProvider(profile.id)).value ?? const [],
+    );
+    final onSourceChanged = this.onSourceChanged;
+    Choice<_Place> source(ConnectionProfile p, {bool startsGroup = false}) =>
+        Choice(
+          (schema: null, source: p),
+          p.name,
+          detail: p.description,
+          startsGroup: startsGroup,
+        );
+    final choices = <Choice<_Place>>[
+      if (hasSchemas) ...[
+        // A system schema, or one that is gone, is not listed.
+        if (schema case final schema? when !listed.contains(schema))
+          Choice((schema: schema, source: null), schema),
+        for (final name in listed)
+          Choice(
+            (schema: name, source: null),
+            name,
+            detail: name == profile.sessionSchema ? l.defaultSchemaTag : null,
+          ),
+        if (onSourceChanged != null)
+          Choice.submenu(
+            l.consoleSourceTooltip,
+            leading: const Icon(Icons.dns_outlined, size: 16),
+            startsGroup: true,
+            children: [for (final p in profiles) source(p)],
+          ),
+      ] else if (onSourceChanged != null)
+        for (final p in profiles) source(p),
+    ];
+    if (choices.isEmpty) return;
+    final picked = await showChoiceMenu<_Place>(
+      context,
+      choices: choices,
+      selected: hasSchemas
+          ? (schema: schema, source: null)
+          : (schema: null, source: profile),
+    );
+    switch (picked?.value) {
+      case (schema: final schema?, source: _):
+        if (schema != this.schema) onSchemaChanged?.call(schema);
+      case (schema: null, source: final p?):
+        if (p.id != profile.id) onSourceChanged?.call(p);
+      case _:
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final colors = Theme.of(context).colorScheme;
+    final warning = StatusColors.from(context).warning;
+    final enabled = onSchemaChanged != null || onSourceChanged != null;
+    final style = Theme.of(context).textTheme.bodyMedium;
+    final radius = BorderRadius.circular(Corners.control);
+    final schema = this.schema;
+    return Tooltip(
+      message: l.consoleWhereTooltip,
+      child: Material(
+        color: colors.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: colors.outlineVariant),
+        ),
+        child: InkWell(
+          mouseCursor: enabled
+              ? WidgetStateMouseCursor.clickable
+              : MouseCursor.defer,
+          borderRadius: radius,
+          onTap: enabled ? () => _open(context, ref) : null,
+          child: Container(
+            height: Panel.fieldHeight(context),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisSize: .min,
+              spacing: 7,
+              children: [
+                StatusDot(switch (ref.watch(profileColorProvider(profile.id))) {
+                  final mark? => sourceColor(context, mark),
+                  null => colors.outline,
+                }),
+                Text(profile.name, style: style),
+                if (hasSchemas) ...[
+                  Text('/', style: style?.copyWith(color: colors.outline)),
+                  Text(
+                    schema ?? l.consoleNoDatabase,
+                    style: style?.copyWith(
+                      color: schema == null ? warning : colors.onSurface,
+                    ),
+                  ),
+                ],
+                if (enabled)
+                  Icon(
+                    Icons.expand_more,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

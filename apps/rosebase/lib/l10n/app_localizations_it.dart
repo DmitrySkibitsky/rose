@@ -1310,6 +1310,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get consoleHistoryTab => 'Cronologia';
 
   @override
+  String get historyRunAgain => 'Esegui di nuovo';
+
+  @override
   String get consoleMessagesTab => 'Messaggi';
 
   @override
@@ -1417,7 +1420,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get consoleHintExplain => 'mostra il suo piano';
 
   @override
-  String get consoleHintGutter => '▶ accanto a un\'istruzione la esegue';
+  String get consoleHintGutterRuns => 'nel margine esegue un\'istruzione';
 
   @override
   String get commandToggleOutputTitle => 'Mostra o nascondi l\'output';
@@ -1601,6 +1604,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get consoleSourceTooltip =>
       'Origine dati su cui vengono eseguite le query';
+
+  @override
+  String get consoleWhereTooltip => 'Dove vengono eseguite le query';
 
   @override
   String get consoleDatabaseTooltip =>

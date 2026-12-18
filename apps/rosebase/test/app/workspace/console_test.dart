@@ -517,6 +517,39 @@ void main() {
       expect(fake.executed.last, 'selec 2;');
     });
 
+    testDesktop('a query from the history runs again as it is', (tester) async {
+      await pumpApp(tester);
+      await typeSql(tester, 'SELECT * FROM people WHERE id = 7');
+      await pressCtrl(tester, LogicalKeyboardKey.enter);
+      fake.finish();
+      await tester.pumpAndSettle();
+      await typeSql(tester, 'select 2;');
+
+      await pressCtrl(tester, LogicalKeyboardKey.keyH);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Run again').first);
+      // The row takes double clicks too: a click is one once the time for a
+      // second has passed.
+      await tester.pump(kDoubleTapTimeout);
+      expect(fake.lastSql, 'SELECT * FROM people WHERE id = 7');
+      expect(code(tester).text, 'select 2;');
+      fake.finish();
+      await tester.pumpAndSettle();
+      expect(find.text('1 statement · 5 ms'), findsOneWidget);
+    });
+
+    testDesktop('the place pill moves the console to another data source', (
+      tester,
+    ) async {
+      db.saveProfile(ConnectionProfile.file('/data/crm.sqlite'));
+      final container = await pumpApp(tester);
+      await tester.tap(find.byTooltip('Where the queries run'));
+      await tester.pumpAndSettle();
+      await tester.tap(menuItem('crm.sqlite'));
+      await tester.pumpAndSettle();
+      expect(container.read(workspaceProvider).active?.title, 'crm.sqlite');
+    });
+
     testDesktop('the output can take the editor\'s place', (tester) async {
       await pumpApp(tester);
       await tester.tap(find.byTooltip('Maximize the output'));
@@ -565,9 +598,17 @@ void main() {
       // The editor's text is a point over the grid's 13, 1.45 high; its
       // padding over the first line is 8.
       const lineHeight = (13 + 1) * 1.45;
-      await tester.tapAt(
-        tester.getTopLeft(column) + const Offset(6, 8 + lineHeight * 1.5),
-      );
+      final mark =
+          tester.getTopLeft(column) + const Offset(6, 8 + lineHeight * 1.5);
+      // Over a mark, and only there, it says what a click does.
+      expect(find.byTooltip('Run this statement'), findsNothing);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(mark);
+      await tester.pump();
+      expect(find.byTooltip('Run this statement'), findsOneWidget);
+      await mouse.removePointer();
+      await tester.tapAt(mark);
       fake.finish();
       await tester.pumpAndSettle();
       expect(fake.executed.last, 'select 2;');
@@ -601,6 +642,9 @@ void main() {
       fake.finish();
       await tester.pumpAndSettle();
       expect(fake.executed.last, 'EXPLAIN QUERY PLAN select * from people');
+      // The EXPLAIN is not the editor's text: it marks no statement there.
+      expect(tester.takeException(), isNull);
+      expect(code(tester).text, 'select 1;\nselect * from people;');
     });
 
     testDesktop('Ctrl+H hides the history it showed', (tester) async {
