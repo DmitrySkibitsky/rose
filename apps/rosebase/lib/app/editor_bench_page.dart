@@ -5,14 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rose_ui/rose_ui.dart';
 
+import '../features/editor/sql_completion.dart';
+import '../features/editor/sql_editor.dart';
 import '../features/editor/sql_highlight.dart';
 import '../perf/frame_stats.dart';
 import '../perf/scroll_benchmark.dart'
     show formatBenchmarkReport, BenchmarkPhase;
 
 /// `--dart-define=ROSEBASE_EDITOR_BENCH=true`: measures the SQL editor on a
-/// 10,000-line script (scrolling, then typing in the middle), prints the
-/// report and exits.
+/// 10,000-line script (`ROSEBASE_EDITOR_LINES` for another size): scrolling,
+/// then typing in the middle with completion worked out for each key,
+/// prints the report and exits.
 const editorBenchRequested = bool.fromEnvironment('ROSEBASE_EDITOR_BENCH');
 
 class const EditorBenchPage({super.key}) extends StatefulWidget {
@@ -33,6 +36,9 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
     horizontalScroller: GlidingScrollController(),
   );
   final _frames = FrameStats();
+
+  /// What working out completion took for each key typed, in microseconds.
+  final _completion = <int>[];
 
   @override
   void initState() {
@@ -80,7 +86,7 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
           curve: Curves.linear,
         );
       }),
-      await _phase('typing at line 5000', () async {
+      await _phase('typing at line ${lines ~/ 2}', () async {
         scroller.jumpTo(scroller.position.maxScrollExtent / 2);
         _controller.selection = const CodeLineSelection.collapsed(
           index: lines ~/ 2,
@@ -89,13 +95,35 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
         // About 60 characters a second, a fast typist.
         for (var i = 0; i < 300; i++) {
           _controller.replaceSelection('x');
+          final watch = Stopwatch()..start();
+          final (:sql, :caret) = statementAtCaret(
+            _controller.codeLines,
+            _controller.selection,
+            .postgres,
+          );
+          suggest(
+            statement: sql,
+            caret: caret,
+            source: const _BenchSchema(),
+            keywords: sqlKeywords,
+          );
+          _completion.add(watch.elapsedMicroseconds);
           await Future<void>.delayed(const Duration(milliseconds: 16));
         }
       }),
     ];
-    stdout.writeln(
-      formatBenchmarkReport('SQL editor benchmark: $lines lines', phases),
-    );
+    _completion.sort();
+    String at(double p) =>
+        (_completion[((_completion.length - 1) * p).round()] / 1000)
+            .toStringAsFixed(2);
+    stdout
+      ..writeln(
+        formatBenchmarkReport('SQL editor benchmark: $lines lines', phases),
+      )
+      ..writeln(
+        'completion per key (ms): median ${at(0.5)}, p90 ${at(0.9)}, '
+        'max ${at(1)}',
+      );
     await stdout.flush();
     exit(0);
   }
@@ -116,4 +144,27 @@ class _EditorBenchPageState() extends State<EditorBenchPage> {
       ),
     );
   }
+}
+
+/// The tables of the benchmark's script, for completion.
+class const _BenchSchema() implements CompletionSource {
+  @override
+  List<String> get tables => const [
+    'orders',
+    'customers',
+    'products',
+    'order_items',
+  ];
+
+  @override
+  List<String> get schemas => const [];
+
+  @override
+  List<String>? tablesIn(String schema) => null;
+
+  @override
+  List<({String name, String type})>? columnsOf(String table) => const [
+    (name: 'id', type: 'integer'),
+    (name: 'total', type: 'numeric'),
+  ];
 }

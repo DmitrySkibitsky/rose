@@ -101,4 +101,69 @@ void main() {
       ['customers'],
     );
   });
+
+  group('in a script of 200,000 lines', () {
+    // About 10 MB of SQL, a statement on every three lines.
+    final script = List.generate(
+      200000,
+      (i) => switch (i % 3) {
+        0 => 'SELECT id, total, note FROM customers c',
+        1 => "  WHERE c.status = 'paid' AND c.total > $i",
+        _ => '  ORDER BY c.id;',
+      },
+    ).join('\n');
+    // A statement in the middle, its alias's columns asked for.
+    const line = 100002;
+    final controller = CodeLineEditingController.fromText(script);
+    controller.selection = const CodeLineSelection.collapsed(
+      index: line,
+      offset: 0,
+    );
+    controller.replaceSelection('SELECT o.t FROM orders o;');
+    final selection = const CodeLineSelection.collapsed(
+      index: line,
+      offset: 10,
+    );
+
+    test('completes from the statement at the caret', () {
+      final (:sql, :caret) = statementAtCaret(
+        controller.codeLines,
+        selection,
+        .sqlite,
+      );
+      expect(sql.trim(), startsWith('SELECT o.t FROM orders o;'));
+      expect(sql.substring(caret - 3, caret), 'o.t');
+    });
+
+    testWidgets('builds its prompts within a frame of a keystroke', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      );
+      final builder = SqlPromptsBuilder(controller, .sqlite, FakeSchema());
+      List<String>? build() => builder
+          .build(context, controller.codeLines[line], selection)
+          ?.prompts
+          .map((p) => p.word)
+          .toList();
+      expect(build(), ['total']);
+      final times = <int>[];
+      for (var i = 0; i < 20; i++) {
+        final watch = Stopwatch()..start();
+        build();
+        times.add(watch.elapsedMicroseconds);
+      }
+      times.sort();
+      // Reading the whole script took about 100 ms here; the median is far
+      // below a frame, and the bound leaves room for a slow test machine.
+      expect(times[times.length ~/ 2], lessThan(8000));
+    });
+  });
 }
