@@ -325,6 +325,23 @@ void main() {
       );
     });
 
+    testDesktop('a large text is formatted in an isolate', (tester) async {
+      await pumpApp(tester);
+      // Over the 100,000 characters formatted in place.
+      final sql = [for (var i = 0; i < 5000; i++) 'select a$i, b from people;']
+          .join('\n');
+      await typeSql(tester, sql);
+      await tester.tap(find.byTooltip('Format SQL (Ctrl+Alt+L)'));
+      // The isolate works outside the test's time.
+      for (var i = 0; i < 200 && code(tester).text == sql; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(code(tester).text, startsWith('select\n  a0,\n  b\nfrom people;'));
+    });
+
     testDesktop('formatting keeps the code at the caret in view', (
       tester,
     ) async {
