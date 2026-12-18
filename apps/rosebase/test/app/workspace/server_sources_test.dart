@@ -10,7 +10,6 @@ import 'package:rosebase/drivers/ssh/ssh_tunnel.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
 import 'package:rosebase/features/explorer/host_key_dialog.dart';
 import 'package:rosebase/features/explorer/source_color.dart';
-import 'package:rosebase/features/editor/sql_editor.dart';
 import 'package:rosebase/app/workspace_tabs.dart';
 import 'package:rosebase/state/host_keys.dart';
 import 'package:rose_ui/rose_ui.dart';
@@ -438,13 +437,11 @@ void main() {
       expect(db.profiles().single.color, SourceColor.teal);
       expect(node().mark?.toARGB32(), teal);
       expect(tabIcon().color?.toARGB32(), teal);
-      expect(tester.widget<SqlEditor>(find.byType(SqlEditor)).wash, isNotNull);
 
       await mark(tester, 'None');
       expect(db.profiles().single.color, isNull);
       expect(node().mark, isNull);
       expect(tabIcon().color?.toARGB32(), isNot(teal));
-      expect(tester.widget<SqlEditor>(find.byType(SqlEditor)).wash, isNull);
     });
   });
 

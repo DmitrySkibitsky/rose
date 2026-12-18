@@ -33,9 +33,6 @@ class const SqlEditor({
   /// Shown beside and after the statements whose text is unchanged.
   final List<StatementRun> statementRuns = const [],
 
-  /// What the background is washed with, such as the data source's mark.
-  final Color? wash,
-
   /// The owner's items of the context menu: before the editing ones (such
   /// as Run), and after them (such as Format).
   final List<EditorAction> Function()? leadingActions,
@@ -297,10 +294,7 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
         fontHeight: 1.45,
         textColor: colors.onSurface,
         hintTextColor: colors.outline,
-        backgroundColor: switch (widget.wash) {
-          final wash? => Color.alphaBlend(wash, colors.surface),
-          null => colors.surface,
-        },
+        backgroundColor: colors.surface,
         selectionColor: theme.textSelectionTheme.selectionColor,
         cursorColor: colors.primary,
         cursorLineColor: colors.primary.withValues(alpha: 0.05),
