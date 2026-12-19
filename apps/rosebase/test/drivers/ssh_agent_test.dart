@@ -1,3 +1,9 @@
+// A Unix socket on Windows now and then hangs the whole test process in a
+// system call that no timeout ends. Windows reaches its agent over a named
+// pipe, tested in ssh_agent_windows_test.dart.
+@TestOn('!windows')
+library;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
