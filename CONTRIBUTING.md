@@ -27,8 +27,8 @@ Paths under `lib/`, `test/` and `linux/` below are inside `apps/rosebase/`
 
 ## Workflow
 
-- For now all work happens on the `alpha` branch: commits go there directly, and `alpha` reaches
-  `main` through a pull request. Nobody commits or pushes to `main` directly. Branches off `alpha`
+- For now all work happens on the `beta` branch: commits go there directly, and `beta` reaches
+  `main` through a pull request. Nobody commits or pushes to `main` directly. Branches off `beta`
   are named after the commit type: `feat/…`, `fix/…`, `ci/…`, `docs/…`.
 - Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/):
   `<type>(<scope>): <short description>`, e.g. `fix(grid): keep the selection visible on resize`.
@@ -37,8 +37,8 @@ Paths under `lib/`, `test/` and `linux/` below are inside `apps/rosebase/`
   usually merged with **Rebase**, which keeps them; a branch with fix-up commits is squashed.
   `main` keeps a linear history, so merge commits are not possible.
 - Rebase and Squash put copies of the branch's commits on `main`, with new SHAs. Right after
-  `alpha`'s pull request is merged, run `make sync-alpha` before committing anything new: it
-  checks that every change of `alpha` is on `main`, resets `alpha` to `main` and force-pushes
+  `beta`'s pull request is merged, run `make sync-beta` before committing anything new: it
+  checks that every change of `beta` is on `main`, resets `beta` to `main` and force-pushes
   it. Without it, the next pull request carries the old commits again and conflicts with their
   copies.
 - `main` takes a pull request only when the **CI result** check passed, and only the owner

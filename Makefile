@@ -12,7 +12,7 @@ APP_VERSION = $(shell sed -n 's/^version: *\([^+ ]*\).*$$/\1/p' $(APP_DIR)/pubsp
 DIST_NAME = $(APP)-$(APP_VERSION)-linux-x64
 DEMO_DB := $(CURDIR)/build/demo.sqlite
 
-.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor screenshot demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo ssh-start ssh-stop icon icon-leopard release dist packages package-test sync-alpha
+.PHONY: help format format-check analyze test l10n-check pigeon check build run dev run-demo lab bench bench-editor screenshot demo-db pg-start pg-stop pg-demo mariadb-start mariadb-stop mariadb-demo ssh-start ssh-stop icon icon-leopard release dist packages package-test sync-beta
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -47,10 +47,10 @@ check: format-check analyze l10n-check test ## Everything CI checks, except the 
 build: ## Profile build of the Linux app (APP=rosebase)
 	cd $(APP_DIR) && flutter build linux --profile $(DEFINES)
 
-sync-alpha: ## After alpha's pull request is merged: reset alpha to main and force-push it (CONTRIBUTING.md#workflow)
-	tool/sync-alpha.sh
+sync-beta: ## After beta's pull request is merged: reset beta to main and force-push it (CONTRIBUTING.md#workflow)
+	tool/sync-beta.sh
 
-release: ## Cut a release of APP: make release APP=rosebase VERSION=0.2.0-alpha.1 (docs/development.md#releases)
+release: ## Cut a release of APP: make release APP=rosebase VERSION=0.8.0-beta.2 (docs/development.md#releases)
 	@test -n "$(VERSION)" || { echo 'VERSION=<version> is required'; exit 1; }
 	tool/release.sh prepare "$(APP)" "$(VERSION)"
 

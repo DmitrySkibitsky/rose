@@ -135,7 +135,7 @@ prepare() {
 Committed chore(release): $APP $version (build $build).
 
 Next:
-  1. Push and merge alpha into main through a pull request, then make sync-alpha.
+  1. Push and merge beta into main through a pull request, then make sync-beta.
   2. Tag the merged commit on main:
        git fetch origin && git tag $tag origin/main && git push origin $tag
      The tag starts .github/workflows/release.yml.
