@@ -117,4 +117,4 @@ The stages and the design are in [008-access.md](architecture/008-access.md).
 
 ### Then
 
-`0.8.0-beta.1` once the conditions for beta hold, and `1.0.0` once those for stable do.
+`0.8.0-beta.1` is the beta; `1.0.0` comes once the conditions for stable hold.
