@@ -11,6 +11,43 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.8.0-beta.1] - 2026-12-20
+
+### Added
+
+- SQL files in the console: open one, or drop it on the window, edit it, save it and run it.
+  The console's toolbar picks the data source it runs on.
+- Running a script shows a result tab and a message for each of its statements. A statement can
+  be run from the mark beside it, and the editor shows the one at the caret and where it is in
+  the script.
+- Inline hints in the SQL editor: the column each value of an INSERT goes into, in `VALUES`,
+  `INSERT … SELECT` and row comparisons, and the name of the parameter a literal is passed for in
+  a function call. A setting turns them off.
+- Formatting SQL for reading, or compacting it to a statement a line; the rows of an INSERT are
+  laid out one a line.
+- Explain plan, a context menu in the editor, and a toolbar of named actions whose overflow goes
+  into a menu.
+- A query from the history runs again as it is.
+- The results under the editor fold to their tabs.
+- A setting and a command to wrap long lines or scroll sideways.
+- A data source's tabs sit under it, led by its colour, and a table's tab names its data source.
+
+### Changed
+
+- Very large scripts stay responsive: completion and hints read only the lines around the
+  caret, formatting runs in the background, and a scroll far up no longer lays out every line on
+  the way.
+
+### Fixed
+
+- Exporting asks before replacing a file that is already there.
+- Scripts over 4 MB are coloured.
+- Formatting keeps the view where it was.
+- The history button hides the history it showed.
+- Long menu items are cut short instead of overflowing, and the database tree's title is no
+  longer cut short while it has room.
+- The update button in the title bar is an icon with a tooltip.
+
 ## [0.7.0-alpha.1] - 2026-12-17
 
 ### Added

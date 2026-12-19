@@ -15,7 +15,7 @@
 
 | App | What it is | Status |
 |-----|------------|--------|
-| <img src="apps/rosebase/assets/app_icon.png" alt="" width="20" height="20"> [Rosebase](#rosebase) | A database client for SQLite, PostgreSQL, MariaDB and Microsoft Access files | Alpha, [released](https://github.com/DmitrySkibitsky/rose/releases) |
+| <img src="apps/rosebase/assets/app_icon.png" alt="" width="20" height="20"> [Rosebase](#rosebase) | A database client for SQLite, PostgreSQL, MariaDB and Microsoft Access files | Beta, [released](https://github.com/DmitrySkibitsky/rose/releases) |
 | [Rosegit](apps/rosegit/) | A git client | Started: the window and the shared frame, no repositories yet |
 
 ## Rosebase
@@ -60,7 +60,7 @@ rows.
   or the Keychain. No telemetry: the [privacy policy](apps/rosebase/PRIVACY.md) lists what is stored
   and sent.
 
-It is an alpha: worth trying, but anything may still change. What comes before 1.0 is in the
+It is a beta: fit for daily work, with only fixes and polish to come before 1.0. The stages are in the
 [roadmap](docs/roadmap.md), what each version brought in the
 [changelog](apps/rosebase/CHANGELOG.md). Found a bug?
 [Open an issue](https://github.com/DmitrySkibitsky/rose/issues), or use **Report a problem** in
