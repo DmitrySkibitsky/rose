@@ -195,11 +195,13 @@ jobs:
         run: >-
           flutter test --reporter expanded test/storage/secret_store_test.dart
           test/drivers/ssh_agent_windows_test.dart
-      - name: Tests
+      - name: "Tests: all of rosebase, the output live"
         if: always()
-        timeout-minutes: 15
-        shell: pwsh
-        run: tool/test-windows.ps1
+        timeout-minutes: 14
+        working-directory: apps/rosebase
+        run: >-
+          flutter test --reporter expanded --dart-define-from-file=config/build.json
+          test/core test/drivers test/features test/grid test/l10n test/state test/storage
       - name: The installer and screenshots, for a look
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
