@@ -195,11 +195,13 @@ jobs:
         run: >-
           flutter test --reporter expanded test/storage/secret_store_test.dart
           test/drivers/ssh_agent_windows_test.dart
+      # Straight from the step, as on macOS: started from PowerShell as a hidden process, the
+      # same tests left the runner unresponsive past every time limit, with no log, while run
+      # from the step they passed in four minutes. The script names and kills a test that hangs.
       - name: Tests
         if: always()
         timeout-minutes: 15
-        shell: pwsh
-        run: tool/test-windows.ps1
+        run: tool/test-platform.sh
       - name: The installer and screenshots, for a look
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
