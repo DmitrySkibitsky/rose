@@ -307,20 +307,20 @@ other types left out. A commit that changes only another app, or only the reposi
 stays out. The draft is the commit titles, written for developers; it is rewritten for users
 before the release. Lines can also be added under **Unreleased** by hand at any time.
 
-To release an app (`rosebase` and `0.2.0-alpha.1` here):
+To release an app (`rosebase` and `0.8.0-beta.2` here):
 
-1. On `alpha`: `make release APP=rosebase VERSION=0.2.0-alpha.1`. With **Unreleased** in
+1. On `beta`: `make release APP=rosebase VERSION=0.8.0-beta.2`. With **Unreleased** in
    `apps/rosebase/CHANGELOG.md` empty, `tool/release.sh` writes the draft there and stops.
 2. Rewrite the draft: merge related lines, drop what users do not notice.
-3. `make release APP=rosebase VERSION=0.2.0-alpha.1` again (the tree may differ from `HEAD`
+3. `make release APP=rosebase VERSION=0.8.0-beta.2` again (the tree may differ from `HEAD`
    only in the app's changelog). It checks the version, moves **Unreleased** to
-   `## [0.2.0-alpha.1] - <date>`, sets `version: 0.2.0-alpha.1+<build + 1>` in the app's
+   `## [0.8.0-beta.2] - <date>`, sets `version: 0.8.0-beta.2+<build + 1>` in the app's
    `pubspec.yaml`, writes the release's database ([below](#release-databases)) and commits
-   `chore(release): rosebase 0.2.0-alpha.1`.
-4. Push `alpha` and merge it into `main` through a pull request, as usual, then
-   `make sync-alpha`.
+   `chore(release): rosebase 0.8.0-beta.2`.
+4. Push `beta` and merge it into `main` through a pull request, as usual, then
+   `make sync-beta`.
 5. Tag the merged commit and push the tag:
-   `git fetch origin && git tag rosebase-v0.2.0-alpha.1 origin/main && git push origin rosebase-v0.2.0-alpha.1`.
+   `git fetch origin && git tag rosebase-v0.8.0-beta.2 origin/main && git push origin rosebase-v0.8.0-beta.2`.
 
 The tag starts `.github/workflows/release.yml`:
 
@@ -527,7 +527,7 @@ build or reject the patch in `nix/`.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests only: pushes to `alpha` or another branch are
+`.github/workflows/ci.yml` runs on pull requests only: pushes to `beta` or another branch are
 checked once a pull request carries them, which saves Actions minutes. Run `make check` before
 pushing (CONTRIBUTING.md).
 
@@ -565,7 +565,7 @@ Two rulesets protect the default branch, `main`
   which in a personal repository only the owner has, so only the owner can merge.
 
 Linear history rules out merge commits: a pull request into `main` is merged with **Rebase** or
-**Squash**. Both copy the commits with new SHAs, so `alpha` is reset to `main` after its pull
-request is merged: `make sync-alpha` (`tool/sync-alpha.sh`) refuses while a change of `alpha` is
+**Squash**. Both copy the commits with new SHAs, so `beta` is reset to `main` after its pull
+request is merged: `make sync-beta` (`tool/sync-beta.sh`) refuses while a change of `beta` is
 missing from `main` or the working tree has changes, then resets and pushes with
 `--force-with-lease`.
