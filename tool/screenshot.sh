@@ -168,3 +168,4 @@ xdotool mousemove $((width * scale - 1)) $((height * scale - 1))
 sleep 1
 import -window root "$out"
 echo "screenshot: $out"
+# diagnostic
