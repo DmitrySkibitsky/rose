@@ -195,7 +195,35 @@ jobs:
         run: >-
           flutter test --reporter expanded test/storage/secret_store_test.dart
           test/drivers/ssh_agent_windows_test.dart
-      - name: "Tests: all of rosebase, the output live"
+      - name: "Tests: all of rosebase, the output live, run 1"
+        if: always()
+        timeout-minutes: 14
+        working-directory: apps/rosebase
+        run: >-
+          flutter test --reporter expanded --dart-define-from-file=config/build.json
+          test/core test/drivers test/features test/grid test/l10n test/state test/storage
+      - name: "Tests: all of rosebase, the output live, run 2"
+        if: always()
+        timeout-minutes: 14
+        working-directory: apps/rosebase
+        run: >-
+          flutter test --reporter expanded --dart-define-from-file=config/build.json
+          test/core test/drivers test/features test/grid test/l10n test/state test/storage
+      - name: "Tests: all of rosebase, the output live, run 3"
+        if: always()
+        timeout-minutes: 14
+        working-directory: apps/rosebase
+        run: >-
+          flutter test --reporter expanded --dart-define-from-file=config/build.json
+          test/core test/drivers test/features test/grid test/l10n test/state test/storage
+      - name: "Tests: all of rosebase, the output live, run 4"
+        if: always()
+        timeout-minutes: 14
+        working-directory: apps/rosebase
+        run: >-
+          flutter test --reporter expanded --dart-define-from-file=config/build.json
+          test/core test/drivers test/features test/grid test/l10n test/state test/storage
+      - name: "Tests: all of rosebase, the output live, run 5"
         if: always()
         timeout-minutes: 14
         working-directory: apps/rosebase
