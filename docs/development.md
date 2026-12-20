@@ -435,7 +435,9 @@ the command that opens the folder to it:
 `flatpak override --user --filesystem=<folder> dev.rosebase.rosebase`.
 
 The Flatpak keeps its data under `~/.var/app/dev.rosebase.rosebase/`, apart from the other
-packages'. A bundle file is not updated by Flatpak: that takes a repository, such as Flathub.
+packages'. A bundle file is not updated by Flatpak: that takes a repository, such as Flathub. The
+app downloads a newer bundle into the Downloads folder and gives the command that installs it
+([updates](architecture/006-app-family.md#updates)).
 
 ## Windows
 

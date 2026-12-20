@@ -2004,6 +2004,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateRestarting => '正在重启…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase 会把新版本下载到“下载”文件夹，确认它是发布的文件，并给出安装它的命令。';
+
+  @override
+  String get updateDownloaded => '新版本已下载并通过校验。请在终端中运行此命令安装，然后重启 Rosebase：';
+
+  @override
+  String get updateCommandCopied => '已复制';
+
+  @override
+  String get updateDownloadInBrowser => '在浏览器中下载';
+
+  @override
+  String get updateFailedUnsaved => 'Rosebase 无法将新版本保存到“下载”文件夹。请在浏览器中下载。';
+
+  @override
   String get updateFailedNetwork => '无法下载新版本。请重试，或自行下载。';
 
   @override

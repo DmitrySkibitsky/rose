@@ -2121,6 +2121,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get updateRestarting => 'Ponowne uruchamianie…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase pobiera nową wersję do folderu Pobrane, sprawdza, że to plik wydania, i podaje polecenie, które ją instaluje.';
+
+  @override
+  String get updateDownloaded =>
+      'Nowa wersja jest pobrana i sprawdzona. Zainstaluj ją tym poleceniem w terminalu, a potem uruchom ponownie Rosebase:';
+
+  @override
+  String get updateCommandCopied => 'Skopiowano';
+
+  @override
+  String get updateDownloadInBrowser => 'Pobierz w przeglądarce';
+
+  @override
+  String get updateFailedUnsaved =>
+      'Rosebase nie może zapisać nowej wersji w folderze Pobrane. Pobierz ją w przeglądarce.';
+
+  @override
   String get updateFailedNetwork =>
       'Nie udało się pobrać nowej wersji. Spróbuj ponownie albo pobierz ją samodzielnie.';
 

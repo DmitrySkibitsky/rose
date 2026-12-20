@@ -2123,6 +2123,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get updateRestarting => 'Перезапуск…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase завантажує нову версію в теку «Завантаження», перевіряє, що це файл релізу, і дає команду, яка її встановлює.';
+
+  @override
+  String get updateDownloaded =>
+      'Нову версію завантажено й перевірено. Встановіть її цією командою в терміналі, потім перезапустіть Rosebase:';
+
+  @override
+  String get updateCommandCopied => 'Скопійовано';
+
+  @override
+  String get updateDownloadInBrowser => 'Завантажити в браузері';
+
+  @override
+  String get updateFailedUnsaved =>
+      'Rosebase не може зберегти нову версію в теку «Завантаження». Завантажте її в браузері.';
+
+  @override
   String get updateFailedNetwork =>
       'Не вдалося завантажити нову версію. Спробуйте ще раз або завантажте її самостійно.';
 

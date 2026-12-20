@@ -58,11 +58,11 @@ Future<Uri> _serve(Map<String, List<int>> files) async {
 class _FakeInstaller() implements UpdateInstaller {
   final installs = <SignedAsset>[];
   var restarts = 0;
-  Completer<void> installing = Completer();
+  Completer<String?> installing = Completer();
   Exception? restartError;
 
   @override
-  Future<void> install(
+  Future<String?> install(
     SignedAsset asset, {
     required String signingKey,
     required DownloadProgress onProgress,
@@ -247,6 +247,87 @@ void main() {
     expect(dir.listSync(), hasLength(1));
   }, testOn: _posix);
 
+  group('a Flatpak bundle', () {
+    const name = 'rosebase-0.6.0-linux-x64.flatpak';
+    late Directory home;
+    late Uri base;
+    final package = utf8.encode('bundle');
+
+    setUp(() async {
+      home = Directory.systemTemp.createTempSync('rose_update_');
+      addTearDown(() => home.deleteSync(recursive: true));
+      final sums = _sumsOf(package, name: name);
+      base = await _serve({
+        name: package,
+        '$name.sha256': sums,
+        '$name.sha256.sig': _sign(sums),
+      });
+    });
+
+    Future<String?> download({String appPath = '/var/lib/flatpak/app/x'}) {
+      final info = File('${home.path}/.flatpak-info')
+        ..writeAsStringSync(
+          '[Application]\nname=dev.rosebase.rosebase\n\n'
+          '[Instance]\napp-path=$appPath\n',
+        );
+      return SystemUpdateInstaller(
+        kind: .flatpak,
+        appName: 'Test',
+        environment: {'HOME': home.path},
+        temporary: '/nonexistent',
+        executable: '/app/bin/rosebase',
+        flatpakInfo: info.path,
+      ).install(
+        SignedAsset(
+          package: _asset(name, base),
+          sums: _asset('$name.sha256', base),
+          signature: _asset('$name.sha256.sig', base),
+        ),
+        signingKey: _publicKey,
+        onProgress: (_, _) {},
+      );
+    }
+
+    test('goes into the downloads folder that user-dirs.dirs names, with '
+        'the command that installs it', () async {
+      Directory('${home.path}/Загрузки').createSync();
+      File('${home.path}/.config/user-dirs.dirs')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          '# written by xdg-user-dirs-update\n'
+          'XDG_DESKTOP_DIR="\$HOME/Desktop"\n'
+          'XDG_DOWNLOAD_DIR="\$HOME/Загрузки"\n',
+        );
+
+      final command = await download();
+
+      final bundle = File('${home.path}/Загрузки/$name');
+      expect(bundle.readAsBytesSync(), package);
+      expect(File('${bundle.path}.part').existsSync(), isFalse);
+      expect(command, "flatpak install '${bundle.path}'");
+    });
+
+    test('goes into ~/Downloads, or the home folder, without user-dirs.dirs, '
+        'and installs for the user what the user installed', () async {
+      expect(
+        await download(appPath: '${home.path}/.local/share/flatpak/app/x'),
+        'flatpak install --user ${shellQuote('${home.path}/$name')}',
+      );
+      Directory('${home.path}/Downloads').createSync();
+      await download();
+      expect(File('${home.path}/Downloads/$name').readAsBytesSync(), package);
+    });
+  });
+
+  test('shellQuote quotes what a shell would split or expand', () {
+    expect(
+      shellQuote('/home/me/Downloads/r-0.6.0.flatpak'),
+      isNot(contains("'")),
+    );
+    expect(shellQuote('/home/me/My files'), "'/home/me/My files'");
+    expect(shellQuote(r"/home/me/it's $HOME"), r"'/home/me/it'\''s $HOME'");
+  });
+
   test('a Windows installer is downloaded into a folder of its own', () async {
     final temporary = Directory.systemTemp.createTempSync('rose_update_');
     addTearDown(() => temporary.deleteSync(recursive: true));
@@ -389,6 +470,21 @@ void main() {
       expect(installer.installs, [asset]);
       expect(installer.restarts, 1);
       expect(state(), isA<InstallRestarting>());
+    });
+
+    test('leaves the command of a download the user installs, and does not '
+        'restart', () async {
+      installer.installing.complete('flatpak install /home/me/r.flatpak');
+      await c.read(updateInstallProvider.notifier).install(asset);
+      expect(
+        state(),
+        isA<InstallDownloaded>().having(
+          (s) => s.command,
+          'command',
+          'flatpak install /home/me/r.flatpak',
+        ),
+      );
+      expect(installer.restarts, 0);
     });
 
     test('tells why a release was not installed', () async {

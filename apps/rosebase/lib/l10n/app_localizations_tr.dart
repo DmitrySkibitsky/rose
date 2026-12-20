@@ -2089,6 +2089,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get updateRestarting => 'Yeniden başlatılıyor…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase yeni sürümü İndirilenler klasörünüze indirir, sürümün kendi dosyası olduğunu denetler ve onu kuran komutu verir.';
+
+  @override
+  String get updateDownloaded =>
+      'Yeni sürüm indirildi ve denetlendi. Bir terminalde bu komutla kurun, ardından Rosebase\'i yeniden başlatın:';
+
+  @override
+  String get updateCommandCopied => 'Kopyalandı';
+
+  @override
+  String get updateDownloadInBrowser => 'Tarayıcıda indir';
+
+  @override
+  String get updateFailedUnsaved =>
+      'Rosebase yeni sürümü İndirilenler klasörünüze kaydedemiyor. Tarayıcıda indirin.';
+
+  @override
   String get updateFailedNetwork =>
       'Yeni sürüm indirilemedi. Yeniden deneyin ya da kendiniz indirin.';
 

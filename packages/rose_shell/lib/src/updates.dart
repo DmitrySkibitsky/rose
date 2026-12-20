@@ -216,10 +216,18 @@ enum InstallKind({
   /// Whether the app installs a release itself
   /// (`updateInstallProvider`); otherwise it says how.
   final bool installsItself = false,
+
+  /// Whether the app downloads and checks a release that the user then
+  /// installs with the command it gives: the package cannot be replaced
+  /// from inside the app.
+  final bool downloadsForUser = false,
 }) {
   appImage(assetSuffix: '.AppImage', installsItself: true),
   deb(assetSuffix: '.deb'),
-  flatpak(assetSuffix: '.flatpak'),
+
+  /// The sandbox cannot run `flatpak install` on the host without a
+  /// permission that would open it entirely.
+  flatpak(assetSuffix: '.flatpak', downloadsForUser: true),
 
   /// Built by the repository's flake (docs/development.md#nix-package).
   nix(assetSuffix: null),
@@ -231,6 +239,9 @@ enum InstallKind({
 
   /// A debug or profile build: nothing to update.
   development(assetSuffix: null, checks: false);
+
+  /// Whether the app downloads a release's signed file itself.
+  bool get downloads => installsItself || downloadsForUser;
 
   /// [executable] is the running program's resolved path; [environment]
   /// the process's; [release] whether this is a release build.

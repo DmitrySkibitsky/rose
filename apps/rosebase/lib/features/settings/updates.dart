@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
@@ -81,14 +82,16 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
     final verifies = ref.watch(
       appSpecProvider.select((s) => s.releases?.verifiesDownloads ?? false),
     );
-    final signed = kind.installsItself && verifies
+    final signed = kind.downloads && verifies
         ? latest?.signedAssetFor(kind)
         : null;
     final install = ref.watch(updateInstallProvider);
     final busy = install is InstallDownloading || install is InstallRestarting;
-    final howTo = signed != null
-        ? l.updateHowToSelf
-        : _howTo(l, kind, asset?.name ?? '*${kind.assetSuffix}');
+    final howTo = switch (signed) {
+      null => _howTo(l, kind, asset?.name ?? '*${kind.assetSuffix}'),
+      _ when kind.installsItself => l.updateHowToSelf,
+      _ => l.updateHowToDownloadSelf,
+    };
     return AlertDialog(
       title: Text(
         latest == null ? l.updateUpToDate : l.updateButton('${latest.version}'),
@@ -118,7 +121,7 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
                 ),
               ),
             ),
-            if (signed != null) _InstallProgress(install),
+            if (signed != null) _InstallProgress(install, kind: kind),
             MarkdownView(
               blocks: [
                 MarkdownParagraph(
@@ -151,9 +154,9 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
         if (signed != null && install is InstallFailed && asset != null)
           TextButton(
             onPressed: () => _open(asset.download),
-            child: Text(l.updateDownload),
+            child: Text(l.updateDownloadInBrowser),
           ),
-        if (signed != null)
+        if (signed != null && install is! InstallDownloaded)
           FilledButton(
             autofocus: true,
             onPressed: busy
@@ -161,7 +164,9 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
                 : () => unawaited(
                     ref.read(updateInstallProvider.notifier).install(signed),
                   ),
-            child: Text(l.updateInstall),
+            child: Text(
+              kind.installsItself ? l.updateInstall : l.updateDownload,
+            ),
           ),
       ],
     );
@@ -193,8 +198,10 @@ class _UpdateDialogState() extends ConsumerState<UpdateDialog> {
 }
 
 /// How far the app is in installing a release, or why it did not.
-class const _InstallProgress(final UpdateInstallState state)
-    extends StatelessWidget {
+class const _InstallProgress(
+  final UpdateInstallState state, {
+  required final InstallKind kind,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -213,6 +220,14 @@ class const _InstallProgress(final UpdateInstallState state)
         l.updateDownloading,
       ),
       InstallRestarting() => working(null, l.updateRestarting),
+      InstallDownloaded(:final command) => Column(
+        crossAxisAlignment: .stretch,
+        spacing: 8,
+        children: [
+          Alert(kind: .success, message: l.updateDownloaded),
+          _Command(command),
+        ],
+      ),
       InstallFailed(:final failure) => Alert(
         kind: switch (failure) {
           // The release is in place: only the restart is left to the user.
@@ -222,12 +237,59 @@ class const _InstallProgress(final UpdateInstallState state)
         message: switch (failure) {
           .network => l.updateFailedNetwork,
           .rejected => l.updateFailedRejected,
+          .unwritable when kind.downloadsForUser => l.updateFailedUnsaved,
           .unwritable => l.updateFailedUnwritable,
           .install => l.updateFailedInstall,
           .restart => l.updateFailedRestart,
         },
       ),
     };
+  }
+}
+
+/// A shell command to run, in the code font, with a button that copies it.
+class const _Command(final String command) extends StatefulWidget {
+  @override
+  State<_Command> createState() => _CommandState();
+}
+
+class _CommandState() extends State<_Command> {
+  var _copied = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.command));
+    if (mounted) setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(Corners.item),
+      ),
+      padding: const EdgeInsetsDirectional.only(start: 10, end: 4),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: SelectableText(
+              widget.command,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontFamily: AppFonts.of(context).code,
+              ),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: _copy,
+            icon: Icon(_copied ? Icons.check : Icons.copy_outlined, size: 16),
+            label: Text(_copied ? l.updateCommandCopied : l.copy),
+          ),
+        ],
+      ),
+    );
   }
 }
 

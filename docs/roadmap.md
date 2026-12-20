@@ -84,7 +84,8 @@ app reaches new platforms, where most unknown errors are. The versions are the p
   | Package                  | Update |
   |--------------------------|--------|
   | AppImage, macOS, Windows | by the app; the download's signature is checked first |
-  | deb, Flatpak, archive    | the app tells of the version and how to install it; the package manager or the user installs it |
+  | Flatpak                  | the app downloads the bundle into the Downloads folder, checks its signature and gives the `flatpak install` command to copy |
+  | deb, archive             | the app tells of the version and how to install it; the package manager or the user installs it |
   | Nix                      | the app tells of the version; the flake that provides it updates it |
 
   A newer version shows in the app's header ("Update to 0.6.0"), which opens its notes. An alpha

@@ -195,11 +195,51 @@ Future<void> replaceDirectory(Directory update, Directory target) async {
   await old.delete(recursive: true);
 }
 
-/// Installs a release in place of the running app and starts it.
+/// The folder the user's downloads go to: `XDG_DOWNLOAD_DIR` of
+/// `user-dirs.dirs`, else `~/Downloads`, else the home folder.
+Future<Directory> userDownloads(Map<String, String> environment) async {
+  final home =
+      environment['HOME'] ?? (throw const FileSystemException('no HOME'));
+  // A Flatpak's XDG_CONFIG_HOME is the app's own; Flatpak passes the
+  // user's as HOST_XDG_CONFIG_HOME when it is set.
+  final config = environment['HOST_XDG_CONFIG_HOME'] ?? p.join(home, '.config');
+  final dirs = File(p.join(config, 'user-dirs.dirs'));
+  if (await dirs.exists()) {
+    final line = RegExp(
+      r'^XDG_DOWNLOAD_DIR="(.+)"\s*$',
+      multiLine: true,
+    ).firstMatch(await dirs.readAsString());
+    // The file names a folder by $HOME/… or by an absolute path.
+    final named = line?[1]?.replaceFirst(RegExp(r'^\$HOME'), home);
+    if (named != null && p.isAbsolute(named)) {
+      final folder = Directory(named);
+      if (await folder.exists()) return folder;
+    }
+  }
+  final downloads = Directory(p.join(home, 'Downloads'));
+  return await downloads.exists() ? downloads : Directory(home);
+}
+
+/// [word] as one word of a POSIX shell's command line.
+String shellQuote(String word) => RegExp(r'^[\w@%+=:,./-]+$').hasMatch(word)
+    ? word
+    : "'${word.replaceAll("'", r"'\''")}'";
+
+/// The command that installs the Flatpak bundle at [path] over the running
+/// app, in the installation it runs from: `--user` for one under the home
+/// folder, which `flatpak install` would otherwise leave beside a second,
+/// system-wide copy.
+String flatpakInstallCommand(String path, {required bool user}) =>
+    ['flatpak', 'install', if (user) '--user', shellQuote(path)].join(' ');
+
+/// Installs a release in place of the running app and starts it, or
+/// downloads it for the user to install.
 abstract interface class UpdateInstaller() {
   /// Downloads [asset], checks it with [signingKey] and puts it in place
-  /// of the running app.
-  Future<void> install(
+  /// of the running app; for an installation that
+  /// [InstallKind.downloadsForUser], returns the command that installs the
+  /// download instead, and null otherwise.
+  Future<String?> install(
     SignedAsset asset, {
     required String signingKey,
     required DownloadProgress onProgress,
@@ -222,12 +262,15 @@ final class SystemUpdateInstaller({
 
   /// The running program's resolved path.
   required final String executable,
+
+  /// What Flatpak tells the app in its sandbox of the installation.
+  final String flatpakInfo = '/.flatpak-info',
 }) implements UpdateInstaller {
   /// The installer [install] downloaded, which [restart] runs.
   File? _installer;
 
   @override
-  Future<void> install(
+  Future<String?> install(
     SignedAsset asset, {
     required String signingKey,
     required DownloadProgress onProgress,
@@ -253,8 +296,50 @@ final class SystemUpdateInstaller({
       case .macDiskImage:
         final image = await _download(asset, signingKey, onProgress);
         await _installFromDiskImage(image);
-      case .deb || .flatpak || .nix || .archive || .development:
+      case .flatpak:
+        return _downloadBundle(asset, signingKey, onProgress);
+      case .deb || .nix || .archive || .development:
         throw UnsupportedError('${kind.name} does not install itself');
+    }
+    return null;
+  }
+
+  /// Downloads the Flatpak bundle into the user's downloads folder, where
+  /// the host's `flatpak` reads it (the sandbox's `/tmp` is its own), and
+  /// returns the command that installs it.
+  Future<String> _downloadBundle(
+    SignedAsset asset,
+    String signingKey,
+    DownloadProgress onProgress,
+  ) async {
+    final folder = await userDownloads(environment);
+    final bundle = File(p.join(folder.path, asset.package.name));
+    // A file of the release's name is only ever a whole, checked one.
+    final part = File('${bundle.path}.part');
+    await downloadSigned(
+      asset,
+      signingKey: signingKey,
+      to: part,
+      userAgent: appName,
+      onProgress: onProgress,
+    );
+    await part.rename(bundle.path);
+    return flatpakInstallCommand(bundle.path, user: await _userInstallation());
+  }
+
+  /// Whether the Flatpak runs from the user's installation: its files are
+  /// under the home folder (`app-path` in `[Instance]`).
+  Future<bool> _userInstallation() async {
+    final home = environment['HOME'];
+    if (home == null) return false;
+    try {
+      final path = RegExp(
+        r'^app-path=(.+)$',
+        multiLine: true,
+      ).firstMatch(await File(flatpakInfo).readAsString())?[1];
+      return path != null && p.isWithin(home, path);
+    } on FileSystemException {
+      return false;
     }
   }
 
@@ -396,6 +481,11 @@ final class const InstallDownloading(final int received, final int? total)
 /// The release is in place; the app is closing to start it.
 final class const InstallRestarting() extends UpdateInstallState;
 
+/// The release is downloaded and checked; the user installs it with
+/// [command] ([InstallKind.downloadsForUser]).
+final class const InstallDownloaded(final String command)
+    extends UpdateInstallState;
+
 final class const InstallFailed(final InstallFailure failure)
     extends UpdateInstallState;
 
@@ -418,7 +508,8 @@ enum InstallFailure() {
 }
 
 /// The installation of a release by the app itself
-/// ([InstallKind.installsItself]).
+/// ([InstallKind.installsItself]), or its download for the user to install
+/// ([InstallKind.downloadsForUser]).
 final updateInstallProvider =
     NotifierProvider<UpdateInstallNotifier, UpdateInstallState>(
       UpdateInstallNotifier.new,
@@ -428,8 +519,8 @@ class UpdateInstallNotifier() extends Notifier<UpdateInstallState> {
   @override
   UpdateInstallState build() => const InstallIdle();
 
-  /// Downloads [asset], installs it and restarts the app; does nothing
-  /// while an installation runs.
+  /// Downloads [asset], installs it and restarts the app, or leaves the
+  /// command that installs it; does nothing while an installation runs.
   Future<void> install(SignedAsset asset) async {
     if (state case InstallDownloading() || InstallRestarting()) return;
     final signingKey = ref.read(appSpecProvider).releases?.signingKey;
@@ -438,8 +529,9 @@ class UpdateInstallNotifier() extends Notifier<UpdateInstallState> {
     }
     final installer = ref.read(updateInstallerProvider);
     state = const InstallDownloading(0, null);
+    final String? command;
     try {
-      await installer.install(
+      command = await installer.install(
         asset,
         signingKey: signingKey,
         onProgress: (received, total) {
@@ -477,6 +569,11 @@ class UpdateInstallNotifier() extends Notifier<UpdateInstallState> {
     } on Exception catch (e, stack) {
       Log.warning('update not installed', error: e, stack: stack);
       if (ref.mounted) state = const InstallFailed(.install);
+      return;
+    }
+    if (command != null) {
+      Log.info('update downloaded');
+      if (ref.mounted) state = InstallDownloaded(command);
       return;
     }
     Log.info('update installed');

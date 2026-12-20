@@ -2032,6 +2032,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateRestarting => '再起動しています…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase は新しいバージョンをダウンロードフォルダーに保存し、リリースのファイルであることを確認して、インストールするコマンドを示します。';
+
+  @override
+  String get updateDownloaded =>
+      '新しいバージョンをダウンロードして確認しました。ターミナルでこのコマンドを実行してインストールし、Rosebase を再起動してください:';
+
+  @override
+  String get updateCommandCopied => 'コピーしました';
+
+  @override
+  String get updateDownloadInBrowser => 'ブラウザーでダウンロード';
+
+  @override
+  String get updateFailedUnsaved =>
+      'Rosebase は新しいバージョンをダウンロードフォルダーに保存できません。ブラウザーでダウンロードしてください。';
+
+  @override
   String get updateFailedNetwork =>
       '新しいバージョンをダウンロードできませんでした。もう一度試すか、手動でダウンロードしてください。';
 

@@ -2091,6 +2091,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateRestarting => 'Restarting…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase downloads the new version to your Downloads folder, checks that it is the release\'s, and gives the command that installs it.';
+
+  @override
+  String get updateDownloaded =>
+      'The new version is downloaded and checked. Install it with this command in a terminal, then restart Rosebase:';
+
+  @override
+  String get updateCommandCopied => 'Copied';
+
+  @override
+  String get updateDownloadInBrowser => 'Download in browser';
+
+  @override
+  String get updateFailedUnsaved =>
+      'Rosebase cannot save the new version to your Downloads folder. Download it in the browser.';
+
+  @override
   String get updateFailedNetwork =>
       'The new version could not be downloaded. Try again, or download it yourself.';
 
