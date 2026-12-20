@@ -22,7 +22,7 @@ new Flutter already contains (a patch that no longer applies fails the shell's b
 
 Without Nix:
 
-- Flutter **3.50.1** (stable). CI pins the same version (`FLUTTER_VERSION` in
+- Flutter **3.50.3** (stable). CI pins the same version (`FLUTTER_VERSION` in
   `.github/workflows/ci.yml` and `release.yml`). A stock SDK lacks the patches in `nix/`: the app builds and
   runs, but every frame costs more with many tabs open while accessibility is on.
 - The Linux desktop toolchain: clang, CMake, Ninja, pkg-config and GTK 3 headers
