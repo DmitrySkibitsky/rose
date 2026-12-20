@@ -242,19 +242,19 @@ shell (`flake.nix`) takes care of the first three points; they matter when build
   same glibc errors. The NixOS configuration unsets these variables in the sandbox profile; if
   they come back, run `unset NIX_LDFLAGS NIX_CFLAGS_LINK NIX_CFLAGS_COMPILE PKG_CONFIG_PATH`
   before building.
-- **Wayland.** Flutter 3.50 deadlocks on startup under native Wayland: the raster thread holds the
-  renderer lock during a Wayland roundtrip while the GTK main thread waits for it in
-  `size_allocate`, so the window never appears
-  ([flutter/flutter#196529](https://github.com/flutter/flutter/pull/196945)). The runner therefore
-  prefers X11 (XWayland) unless `GDK_BACKEND` is set. Try `GDK_BACKEND=wayland make run` after a
-  Flutter upgrade and drop the workaround once it works.
+- **Wayland.** The app runs as a native Wayland window under a Wayland session; Flutter before
+  3.50.2 deadlocked on startup there ([flutter/flutter#196529](https://github.com/flutter/flutter/issues/196529)).
+  `GDK_BACKEND=x11` still runs it on XWayland, where the scripted checks below work. Some
+  compositors' XWayland (xwayland-satellite under niri) does not pass drag and drop between
+  Wayland and X11 windows: files dropped from a Wayland file manager reach only the Wayland app.
 - **Keyring.** Passwords go to the Secret Service on the session bus (gnome-keyring here).
   `test/storage/secret_store_test.dart` exercises the real keyring only with
   `ROSEBASE_KEYRING=1`; it writes an item labelled "rosebase test" and deletes it.
   `nix shell nixpkgs#libsecret -c secret-tool search application rosebase` lists what the app
   stored.
-- **Driving the app from a script.** The app runs on XWayland, so `xdotool key` / `type`
-  (with `--window`) and `import -window` work for keyboard-driven checks and screenshots.
+- **Driving the app from a script.** Started with `GDK_BACKEND=x11`, the app runs on XWayland,
+  where `xdotool key` / `type` (with `--window`) and `import -window` work for keyboard-driven
+  checks and screenshots.
   Synthetic mouse clicks do not reach it under Wayland; cover mouse behaviour with widget tests.
   Keystrokes arrive only while the window has the desktop's focus, which a script cannot
   force: a run where typing has no effect is not an app bug. Pass a SQLite file or a saved
@@ -426,7 +426,7 @@ through:
 | the host's files | SQLite keeps `-journal`, `-wal` and `-shm` beside the database, so access to the one file the user picked is not enough |
 | `org.freedesktop.secrets` | passwords are in the desktop's keyring |
 | the SSH agent's socket | signing in to a tunnel's SSH server |
-| network, X11, the graphics card | servers, the window |
+| network, Wayland (X11 without it), the graphics card | servers, the window |
 
 `host` leaves out the system's own directories, `/var` and `/tmp` among them. A file there still
 opens in the file dialog, but as a single file under `/run/user/<uid>/doc/`, where a database in
