@@ -192,7 +192,7 @@ How a newer release is installed depends on how the running app was (`InstallKin
 | Installation | Recognised by | Update |
 |--------------|---------------|--------|
 | AppImage | `APPIMAGE` in the environment | by the app: the AppImage replaces the file `APPIMAGE` names |
-| Flatpak | `FLATPAK_ID` | the bundle is downloaded and installed with `flatpak install` |
+| Flatpak | `FLATPAK_ID` | the app downloads and checks the bundle; the user installs it with the `flatpak install` command it gives |
 | Nix | the program under `/nix/store/` | the flake that provides it is updated |
 | deb | the program under `/usr/` | the package is downloaded and installed with `apt` |
 | archive | anything else on Linux | the archive is downloaded and unpacked |
@@ -218,6 +218,14 @@ app mounts the disk image, copies the bundle beside its own with `ditto` and swa
 renaming; the old bundle is deleted, and the new one opened once the app has exited. Every way,
 the app closes as the window's close button would, so that the session is saved first. A failure
 leaves the old version and says why; the user can still download the release in the browser.
+
+A Flatpak cannot replace itself: `flatpak install` runs on the host, which the sandbox reaches only
+with `org.freedesktop.Flatpak`, a permission that lets it run anything there. Its
+`InstallKind.downloadsForUser` is set instead: the app downloads and checks the bundle the same
+way, into the user's downloads folder (`XDG_DOWNLOAD_DIR`, since the sandbox's `/tmp` is its own),
+under a `.part` name until it is whole, and shows the command that installs it, with a button that
+copies it. The command names the installation the app runs from: `--user` when `app-path` in
+`/.flatpak-info` is under the home folder (`flatpakInstallCommand`).
 
 ## Migration
 

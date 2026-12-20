@@ -92,7 +92,9 @@ Install and restart, the app downloads the release's file for your installation,
 checksum and signature, from GitHub (`github.com` and the servers it sends the download to), with
 the same user agent and nothing else. It checks the signature and the checksum, then installs
 the file in place of the running version, and deletes a download that does not match.
-Download asks your browser instead.
+The Flatpak cannot replace itself: its Download saves the checked file in your Downloads folder,
+where it stays until you delete it, and shows the command that installs it. Otherwise Download asks
+your browser instead.
 
 **Links** in the app, such as the changelog and the issues, open in your browser like any other
 page.

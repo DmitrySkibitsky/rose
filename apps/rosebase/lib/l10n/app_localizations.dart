@@ -3231,7 +3231,7 @@ abstract class AppLocalizations {
   /// **'You have {version}.'**
   String updateRunningVersion(String version);
 
-  /// Button that downloads the newer release's file in the browser.
+  /// Button that downloads the newer release's file: in the browser, or in the app when it checks the file and the user installs it with a command.
   ///
   /// In en, this message translates to:
   /// **'Download'**
@@ -3596,6 +3596,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restarting…'**
   String get updateRestarting;
+
+  /// Under the notes of a newer release, when the app downloads and checks it and the user installs it with a command (Flatpak).
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase downloads the new version to your Downloads folder, checks that it is the release\'s, and gives the command that installs it.'**
+  String get updateHowToDownloadSelf;
+
+  /// Over the command that installs the release the app has downloaded and checked; the command follows.
+  ///
+  /// In en, this message translates to:
+  /// **'The new version is downloaded and checked. Install it with this command in a terminal, then restart Rosebase:'**
+  String get updateDownloaded;
+
+  /// The button that copied the install command, after it did.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get updateCommandCopied;
+
+  /// Button that downloads the newer release's file in the browser, when the app could not.
+  ///
+  /// In en, this message translates to:
+  /// **'Download in browser'**
+  String get updateDownloadInBrowser;
+
+  /// The app could not write the download into the user's downloads folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosebase cannot save the new version to your Downloads folder. Download it in the browser.'**
+  String get updateFailedUnsaved;
 
   /// The newer release could not be downloaded.
   ///

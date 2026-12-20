@@ -2100,6 +2100,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get updateRestarting => 'Reiniciando…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'O Rosebase transfere a nova versão para a sua pasta de transferências, verifica que é a da versão publicada e indica o comando que a instala.';
+
+  @override
+  String get updateDownloaded =>
+      'A nova versão foi transferida e verificada. Instale-a com este comando num terminal e depois reinicie o Rosebase:';
+
+  @override
+  String get updateCommandCopied => 'Copiado';
+
+  @override
+  String get updateDownloadInBrowser => 'Transferir no navegador';
+
+  @override
+  String get updateFailedUnsaved =>
+      'O Rosebase não consegue guardar a nova versão na sua pasta de transferências. Transfira-a no navegador.';
+
+  @override
   String get updateFailedNetwork =>
       'Não foi possível baixar a nova versão. Tente novamente ou baixe-a você mesmo.';
 

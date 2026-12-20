@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,10 +20,12 @@ PublishedRelease _release(String version, String notes, {bool signed = true}) =>
         for (final suffix in [
           'linux-x64.deb',
           'linux-x64.AppImage',
-          if (signed) ...[
-            'linux-x64.AppImage.sha256',
-            'linux-x64.AppImage.sha256.sig',
-          ],
+          'linux-x64.flatpak',
+          if (signed)
+            for (final package in ['AppImage', 'flatpak']) ...[
+              'linux-x64.$package.sha256',
+              'linux-x64.$package.sha256.sig',
+            ],
         ])
           ReleaseAsset(
             'rosebase-$version-$suffix',
@@ -35,10 +38,10 @@ class _FakeInstaller() implements UpdateInstaller {
   final installs = <SignedAsset>[];
   DownloadProgress? progress;
   var restarts = 0;
-  final installed = Completer<void>();
+  final installed = Completer<String?>();
 
   @override
-  Future<void> install(
+  Future<String?> install(
     SignedAsset asset, {
     required String signingKey,
     required DownloadProgress onProgress,
@@ -181,7 +184,7 @@ void main() {
       isNull,
     );
 
-    installer.installed.complete();
+    installer.installed.complete(null);
     await tester.pump();
     expect(installer.restarts, 1);
     expect(find.text('Restarting…'), findsOneWidget);
@@ -215,13 +218,75 @@ void main() {
       findsOneWidget,
     );
     expect(installer.restarts, 0);
-    await tester.tap(find.text('Download'));
+    await tester.tap(find.text('Download in browser'));
     await tester.pumpAndSettle();
     expect(opened, [
       Uri.parse(
         'https://example.com/rosebase-0.6.0-alpha.2-linux-x64.AppImage',
       ),
     ]);
+  });
+
+  testWidgets('a Flatpak downloads a signed release with progress and gives '
+      'the command that installs it, to copy', (tester) async {
+    final installer = _FakeInstaller();
+    await pumpReleased(tester, kind: .flatpak, installer: installer);
+    await tester.tap(updateButton());
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(
+        'gives the command that installs it',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Install and restart'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Download'));
+    await tester.pump();
+    expect(
+      installer.installs.single.package.name,
+      'rosebase-0.6.0-alpha.2-linux-x64.flatpak',
+    );
+    installer.progress!(50, 100);
+    await tester.pump();
+    expect(find.text('Downloading the new version…'), findsOneWidget);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      0.5,
+    );
+
+    const command =
+        'flatpak install /home/me/Downloads/rosebase-0.6.0-alpha.2-linux-x64.flatpak';
+    installer.installed.complete(command);
+    await tester.pumpAndSettle();
+    expect(installer.restarts, 0);
+    expect(find.textContaining('Install it with this command'), findsOneWidget);
+    expect(find.text(command), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Download'), findsNothing);
+
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map<Object?, Object?>)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.tap(find.text('Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, command);
+    expect(find.text('Copied'), findsOneWidget);
   });
 
   testWidgets('a release without signatures is only downloaded', (

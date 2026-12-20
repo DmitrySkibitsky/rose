@@ -2108,6 +2108,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get updateRestarting => 'Riavvio…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase scarica la nuova versione nella cartella Download, verifica che sia quella della release e indica il comando che la installa.';
+
+  @override
+  String get updateDownloaded =>
+      'La nuova versione è scaricata e verificata. Installala con questo comando in un terminale, poi riavvia Rosebase:';
+
+  @override
+  String get updateCommandCopied => 'Copiato';
+
+  @override
+  String get updateDownloadInBrowser => 'Scarica nel browser';
+
+  @override
+  String get updateFailedUnsaved =>
+      'Rosebase non riesce a salvare la nuova versione nella cartella Download. Scaricala nel browser.';
+
+  @override
   String get updateFailedNetwork =>
       'Non è stato possibile scaricare la nuova versione. Riprova o scaricala tu.';
 

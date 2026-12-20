@@ -2030,6 +2030,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updateRestarting => '다시 시작하는 중…';
 
   @override
+  String get updateHowToDownloadSelf =>
+      'Rosebase가 새 버전을 다운로드 폴더에 받고, 릴리스의 파일인지 확인한 뒤 설치하는 명령을 알려 줍니다.';
+
+  @override
+  String get updateDownloaded =>
+      '새 버전을 받고 확인했습니다. 터미널에서 이 명령으로 설치한 다음 Rosebase를 다시 시작하세요:';
+
+  @override
+  String get updateCommandCopied => '복사됨';
+
+  @override
+  String get updateDownloadInBrowser => '브라우저에서 다운로드';
+
+  @override
+  String get updateFailedUnsaved =>
+      'Rosebase가 새 버전을 다운로드 폴더에 저장할 수 없습니다. 브라우저에서 받으세요.';
+
+  @override
   String get updateFailedNetwork => '새 버전을 내려받지 못했습니다. 다시 시도하거나 직접 내려받으세요.';
 
   @override
