@@ -11,6 +11,20 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.8.0-beta.2] - 2026-12-20
+
+### Changed
+
+- The Flatpak downloads a newer version itself, with its progress, and checks that it is the
+  release's. The file goes into the Downloads folder, and the update window gives the
+  `flatpak install` command for it, with a button that copies it.
+
+### Fixed
+
+- Linux: files dragged from a file manager onto the window open, under niri and other Wayland
+  desktops whose X11 support passes no drag and drop. Rosebase now runs as a Wayland window
+  there.
+
 ## [0.8.0-beta.1] - 2026-12-20
 
 ### Added
