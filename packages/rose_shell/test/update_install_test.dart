@@ -11,7 +11,8 @@ import 'package:rose_shell/rose_shell.dart';
 const _name = 'rosebase-0.6.0-linux-x64.AppImage';
 
 /// The AppImage and the macOS bundle are replaced on Linux and macOS only:
-/// Windows has no `chmod` and renames nothing over an open file.
+/// Windows has no `chmod` and renames nothing over an open file. A Flatpak's
+/// paths are POSIX ones.
 const _posix = '!windows';
 
 /// A key pair as the release job's, made from a fixed seed.
@@ -305,7 +306,7 @@ void main() {
       expect(bundle.readAsBytesSync(), package);
       expect(File('${bundle.path}.part').existsSync(), isFalse);
       expect(command, "flatpak install '${bundle.path}'");
-    });
+    }, testOn: _posix);
 
     test('goes into ~/Downloads, or the home folder, without user-dirs.dirs, '
         'and installs for the user what the user installed', () async {
@@ -316,7 +317,7 @@ void main() {
       Directory('${home.path}/Downloads').createSync();
       await download();
       expect(File('${home.path}/Downloads/$name').readAsBytesSync(), package);
-    });
+    }, testOn: _posix);
   });
 
   test('shellQuote quotes what a shell would split or expand', () {
