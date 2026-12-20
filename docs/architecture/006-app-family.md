@@ -48,8 +48,8 @@ apps/
   icon). What every runner needs beyond Flutter's template is `rose_shell`'s plugin
   (`packages/rose_shell/linux/`, `windows/`, `macos/`: the window's geometry, its title bar and
   its buttons, the desktop's fonts), which each app gets by depending on `rose_shell`. On Linux
-  the X11 default (`main.cc`) and the hidden header bar that lets the app draw its title bar
-  (`my_application.cc`) are a few lines each runner keeps; on Windows and macOS the plugin hides
+  the hidden header bar that lets the app draw its title bar
+  (`my_application.cc`) is a few lines each runner keeps; on Windows and macOS the plugin hides
   the desktop's title bar itself, when the app asks (`WindowControls.ownTitleBar`).
 
 ## Packages

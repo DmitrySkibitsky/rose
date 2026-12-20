@@ -43,12 +43,13 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   shows as `Could not find an option named "--track-creation-locations"`.
 - Linking errors with undefined `GLIBC_2.43`/`GLIBC_2.44` symbols mean an older toolchain or
   `-L/usr/lib` from an FHS sandbox leaked in, not a project problem.
-- Native Wayland deadlocks on startup in Flutter 3.50 (flutter/flutter#196529); the runner
-  defaults to X11 (`linux/runner/main.cc`). No window plus a live VM service means no first
-  frame: check `ext.flutter.didSendFirstFrameRasterizedEvent`.
-- Scripted UI checks: `xdotool key`/`type --window` and `import -window` work on the app's
-  XWayland window only while it has the desktop focus (not under the script's control);
-  synthetic mouse clicks never arrive. Prove behaviour with widget tests first.
+- The app runs as a native Wayland window (Flutter before 3.50.2 deadlocked there,
+  flutter/flutter#196529). No window plus a live VM service means no first frame: check
+  `ext.flutter.didSendFirstFrameRasterizedEvent`.
+- Scripted UI checks: start the app with `GDK_BACKEND=x11`; `xdotool key`/`type --window` and
+  `import -window` work on its XWayland window only while it has the desktop focus (not under
+  the script's control); synthetic mouse clicks never arrive. Prove behaviour with widget tests
+  first.
 - PostgreSQL tests need `ROSEBASE_PG` (`make pg-start` prints it), MariaDB tests
   `ROSEBASE_MARIADB` (`make mariadb-start`), SSH tunnel tests `ROSEBASE_SSH` (`make ssh-start`);
   the real-keyring test needs `ROSEBASE_KEYRING=1`.

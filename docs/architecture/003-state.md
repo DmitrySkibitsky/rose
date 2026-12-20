@@ -193,7 +193,7 @@ plugin, `packages/rose_shell/linux/`):
   layouts are tested at, times the interface scale; `ShellApp` sends it again when the scale
   changes.
 - The desktop has the last word: a tiling compositor (niri, for one) gives the window its
-  column's size whatever is restored, and under XWayland it never sees a position.
+  column's size whatever is restored, and Wayland tells no window its position.
 
 ## Settings
 

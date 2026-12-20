@@ -73,7 +73,7 @@ compile-time boundary.
 
 ## Platform
 
-Linux first. The runner works around a Flutter 3.50 Wayland deadlock by preferring X11
-(see [development.md](../development.md#environment)); the workaround goes away when the fix ships.
+Linux first, as a native Wayland window under Wayland and an X11 one elsewhere
+(see [development.md](../development.md#environment)).
 Windows and macOS are part of 1.0 ([roadmap](../roadmap.md)). What a platform brings of its own:
 the keyring backend and the shell's plugin (window geometry, the desktop's fonts).
