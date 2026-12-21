@@ -38,5 +38,10 @@
   "closeWindow": "Close",
   "@closeWindow": {
     "description": "Button of the app's own title bar that closes the window."
+  },
+  "selectAll": "Select all",
+  "deselectAll": "Deselect all",
+  "@selectAll": {
+    "description": "Ticks every choice found in a list with check boxes."
   }
 }

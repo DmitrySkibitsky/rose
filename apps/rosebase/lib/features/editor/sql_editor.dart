@@ -142,7 +142,11 @@ class _SqlEditorState() extends ConsumerState<SqlEditor> {
           enabled: selected,
         ),
         action(Icons.content_paste, l.editorPaste, controller.paste),
-        action(Icons.select_all, l.selectAllChoices, controller.selectAll),
+        action(
+          Icons.select_all,
+          context.uiStrings.selectAll,
+          controller.selectAll,
+        ),
       ],
       ?widget.trailingActions?.call(),
       [

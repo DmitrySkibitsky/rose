@@ -2617,12 +2617,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Строка сразу удаляется из файла, и её нельзя восстановить.';
 
   @override
-  String get selectAllChoices => 'Выбрать все';
-
-  @override
-  String get deselectAllChoices => 'Снять все';
-
-  @override
   String get treeModules => 'Модули';
 
   @override

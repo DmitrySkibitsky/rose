@@ -4344,18 +4344,6 @@ abstract class AppLocalizations {
   /// **'The row is deleted from the file at once and cannot be restored.'**
   String get formDeleteRecordWarning;
 
-  /// Ticks every choice found in a list with check boxes.
-  ///
-  /// In en, this message translates to:
-  /// **'Select all'**
-  String get selectAllChoices;
-
-  /// No description provided for @deselectAllChoices.
-  ///
-  /// In en, this message translates to:
-  /// **'Deselect all'**
-  String get deselectAllChoices;
-
   /// No description provided for @treeModules.
   ///
   /// In en, this message translates to:

@@ -2509,12 +2509,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get formDeleteRecordWarning => '行はすぐにファイルから削除され、元に戻せません。';
 
   @override
-  String get selectAllChoices => 'すべて選択';
-
-  @override
-  String get deselectAllChoices => 'すべて選択解除';
-
-  @override
   String get treeModules => 'モジュール';
 
   @override

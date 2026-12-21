@@ -2482,11 +2482,6 @@
       }
     }
   },
-  "selectAllChoices": "Select all",
-  "deselectAllChoices": "Deselect all",
-  "@selectAllChoices": {
-    "description": "Ticks every choice found in a list with check boxes."
-  },
   "treeModules": "Modules",
   "vbaShownNotRun": "VBA code is shown here, not run.",
   "vbaModuleMissing": "The file has no VBA module named {module}.",

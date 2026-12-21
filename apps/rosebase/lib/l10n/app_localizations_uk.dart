@@ -2615,12 +2615,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Рядок одразу видаляється з файлу, і його не можна відновити.';
 
   @override
-  String get selectAllChoices => 'Вибрати всі';
-
-  @override
-  String get deselectAllChoices => 'Зняти всі';
-
-  @override
   String get treeModules => 'Модулі';
 
   @override

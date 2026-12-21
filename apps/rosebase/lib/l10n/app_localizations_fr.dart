@@ -2606,12 +2606,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'La ligne est supprimée du fichier immédiatement et ne peut pas être restaurée.';
 
   @override
-  String get selectAllChoices => 'Tout sélectionner';
-
-  @override
-  String get deselectAllChoices => 'Tout désélectionner';
-
-  @override
   String get treeModules => 'Modules';
 
   @override

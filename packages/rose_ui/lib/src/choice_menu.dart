@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'choice_route.dart';
 import 'controls.dart';
 import 'fuzzy_match.dart';
 import 'gliding_scroll.dart';
@@ -95,19 +96,9 @@ Future<Choice<T>?> showChoiceMenu<T>(
   bool alignEnd = false,
 }) {
   assert(choices.every((c) => c.children.every((child) => !child.isSubmenu)));
-  final navigator = Navigator.of(context);
-  // In the overlay's coordinates: the interface scale sits between the
-  // screen and the navigator.
-  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
-  final Rect anchor;
-  if (position != null) {
-    anchor = overlay.globalToLocal(position) & Size.zero;
-  } else {
-    final box = context.findRenderObject()! as RenderBox;
-    anchor = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
-  }
-  return navigator.push(
-    _ChoiceRoute<T>(
+  final anchor = choiceAnchor(context, position: position);
+  return Navigator.of(context).push(
+    ChoiceRoute<Choice<T>>(
       anchor: anchor,
       alignEnd: alignEnd,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -320,81 +311,6 @@ class const ChoiceRow({
       ),
     );
   }
-}
-
-class _ChoiceRoute<T>({
-  required final Rect anchor,
-  required final bool alignEnd,
-  @override required final String barrierLabel,
-  required final Widget Function(BuildContext context, double room) builder,
-}) extends PopupRoute<Choice<T>> {
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  bool get barrierDismissible => true;
-
-  @override
-  Duration get transitionDuration => Duration.zero;
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => LayoutBuilder(
-    builder: (context, constraints) {
-      final gap = UiFont.of(context).scale(ChoiceMetrics.gap);
-      final below = constraints.maxHeight - anchor.bottom - 2 * gap;
-      final above = anchor.top - 2 * gap;
-      final max = UiFont.of(context).scale(ChoiceMetrics.maxHeight);
-      final downwards = below >= max || below >= above;
-      return CustomSingleChildLayout(
-        delegate: _Placement(
-          anchor,
-          gap: gap,
-          downwards: downwards,
-          alignEnd: alignEnd,
-        ),
-        child: builder(context, math.min(max, downwards ? below : above)),
-      );
-    },
-  );
-}
-
-/// Under [anchor] or over it, starting at its left edge (ending at its right
-/// edge with [alignEnd]), moved as far as the list would leave the screen.
-class _Placement(
-  final Rect anchor, {
-  required final double gap,
-  required final bool downwards,
-  required final bool alignEnd,
-}) extends SingleChildLayoutDelegate {
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
-
-  @override
-  Offset getPositionForChild(Size size, Size child) {
-    final left = math.max(
-      0.0,
-      math.min(
-        alignEnd ? anchor.right - child.width : anchor.left,
-        size.width - child.width - gap,
-      ),
-    );
-    final top = downwards
-        ? anchor.bottom + gap
-        : anchor.top - gap - child.height;
-    return Offset(left, top);
-  }
-
-  @override
-  bool shouldRelayout(_Placement old) =>
-      old.anchor != anchor ||
-      old.gap != gap ||
-      old.downwards != downwards ||
-      old.alignEnd != alignEnd;
 }
 
 /// Beside the [row] that opens it, its first item level with the row: on

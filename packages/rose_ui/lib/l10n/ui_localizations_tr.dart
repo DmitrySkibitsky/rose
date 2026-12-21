@@ -50,4 +50,10 @@ class UiLocalizationsTr extends UiLocalizations {
 
   @override
   String get closeWindow => 'Kapat';
+
+  @override
+  String get selectAll => 'Tümünü seç';
+
+  @override
+  String get deselectAll => 'Tüm seçimi kaldır';
 }

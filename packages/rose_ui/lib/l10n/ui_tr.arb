@@ -10,5 +10,7 @@
   "minimizeWindow": "Simge durumuna küçült",
   "maximizeWindow": "Ekranı kapla",
   "restoreWindow": "Önceki boyuta getir",
-  "closeWindow": "Kapat"
+  "closeWindow": "Kapat",
+  "selectAll": "Tümünü seç",
+  "deselectAll": "Tüm seçimi kaldır"
 }

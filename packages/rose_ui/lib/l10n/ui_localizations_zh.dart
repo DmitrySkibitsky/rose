@@ -49,4 +49,10 @@ class UiLocalizationsZh extends UiLocalizations {
 
   @override
   String get closeWindow => '关闭';
+
+  @override
+  String get selectAll => '全选';
+
+  @override
+  String get deselectAll => '全部取消';
 }

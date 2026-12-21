@@ -52,4 +52,10 @@ class UiLocalizationsRu extends UiLocalizations {
 
   @override
   String get closeWindow => 'Закрыть';
+
+  @override
+  String get selectAll => 'Выбрать все';
+
+  @override
+  String get deselectAll => 'Снять все';
 }

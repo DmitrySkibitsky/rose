@@ -49,4 +49,10 @@ class UiLocalizationsKo extends UiLocalizations {
 
   @override
   String get closeWindow => '닫기';
+
+  @override
+  String get selectAll => '모두 선택';
+
+  @override
+  String get deselectAll => '모두 선택 해제';
 }

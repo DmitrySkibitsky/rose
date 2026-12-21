@@ -2602,12 +2602,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'La riga viene eliminata subito dal file e non può essere ripristinata.';
 
   @override
-  String get selectAllChoices => 'Seleziona tutto';
-
-  @override
-  String get deselectAllChoices => 'Deseleziona tutto';
-
-  @override
   String get treeModules => 'Moduli';
 
   @override

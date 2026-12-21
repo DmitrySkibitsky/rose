@@ -10,5 +10,7 @@
   "minimizeWindow": "Згорнути",
   "maximizeWindow": "Розгорнути",
   "restoreWindow": "Відновити",
-  "closeWindow": "Закрити"
+  "closeWindow": "Закрити",
+  "selectAll": "Вибрати всі",
+  "deselectAll": "Зняти всі"
 }

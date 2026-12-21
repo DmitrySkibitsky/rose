@@ -2612,12 +2612,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wiersz zostanie od razu usunięty z pliku i nie da się go przywrócić.';
 
   @override
-  String get selectAllChoices => 'Zaznacz wszystko';
-
-  @override
-  String get deselectAllChoices => 'Odznacz wszystko';
-
-  @override
   String get treeModules => 'Moduły';
 
   @override

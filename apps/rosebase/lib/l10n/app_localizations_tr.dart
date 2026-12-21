@@ -2581,12 +2581,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Satır dosyadan hemen silinir ve geri getirilemez.';
 
   @override
-  String get selectAllChoices => 'Tümünü seç';
-
-  @override
-  String get deselectAllChoices => 'Tüm seçimi kaldır';
-
-  @override
   String get treeModules => 'Modüller';
 
   @override

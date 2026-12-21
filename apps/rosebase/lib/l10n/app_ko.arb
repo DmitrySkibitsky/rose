@@ -703,8 +703,6 @@
   "formDeleteRecord": "레코드 삭제",
   "formDeleteRecordTitle": "{table}에서 이 레코드를 삭제할까요?",
   "formDeleteRecordWarning": "행이 파일에서 즉시 삭제되며 복원할 수 없습니다.",
-  "selectAllChoices": "모두 선택",
-  "deselectAllChoices": "모두 선택 해제",
   "treeModules": "모듈",
   "vbaShownNotRun": "VBA 코드는 여기서 표시만 하고 실행하지 않습니다.",
   "vbaModuleMissing": "파일에 {module} VBA 모듈이 없습니다.",

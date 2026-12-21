@@ -50,4 +50,10 @@ class UiLocalizationsFr extends UiLocalizations {
 
   @override
   String get closeWindow => 'Fermer';
+
+  @override
+  String get selectAll => 'Tout sélectionner';
+
+  @override
+  String get deselectAll => 'Tout désélectionner';
 }
