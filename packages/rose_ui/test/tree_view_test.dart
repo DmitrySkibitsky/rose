@@ -337,27 +337,28 @@ void main() {
       expect(selections, ['db']);
     });
 
-    testWidgets('Right opens a closed node and goes to its first row', (
-      tester,
-    ) async {
+    testWidgets('Right opens a closed node and stays on it; a second Right '
+        'goes to its first row', (tester) async {
       await pump(tester, initiallyOpen: {'db'});
       await click(tester, 'views');
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(open, {'db', 'views'});
+      expect(selected, 'views');
+      await press(tester, LogicalKeyboardKey.arrowRight);
       expect(selected, 'report');
     });
 
-    testWidgets('Right into a node still loading goes to its first row once '
-        'it arrives', (tester) async {
+    testWidgets('Right on a node still loading stays on it once its rows '
+        'arrive', (tester) async {
       await pump(tester, initiallyOpen: {'db'});
       await click(tester, 'views');
       loading.add('views');
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(find.text('Loading'), findsOneWidget);
-      expect(selected, 'views');
       rebuild(() => loading.clear());
       await tester.pumpAndSettle();
-      expect(selected, 'report');
+      expect(find.text('report'), findsOneWidget);
+      expect(selected, 'views');
     });
 
     testWidgets('Right on a node that opens empty keeps the selection', (
@@ -516,6 +517,8 @@ void main() {
       expect(shown(tester), ['db', 'views']);
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(shown(tester), ['db', 'views', 'report']);
+      expect(selected, 'views');
+      await press(tester, LogicalKeyboardKey.arrowRight);
       expect(selected, 'report');
     });
   });

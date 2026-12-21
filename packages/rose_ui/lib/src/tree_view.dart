@@ -97,10 +97,6 @@ class TreeViewState() extends State<TreeView> {
   List<TreeLine> _rows = const [];
   _TreeLayout _layout = _TreeLayout(const [], 0);
 
-  /// A node opened from the keyboard, whose first child is selected as
-  /// soon as it has one.
-  String? _descendInto;
-
   /// What the user typed into the tree: only the rows whose labels match
   /// it loosely ([fuzzyMatch]) are shown, with the nodes they are in;
   /// their letters are marked, and up and down go from one match to the
@@ -374,8 +370,9 @@ class TreeViewState() extends State<TreeView> {
   }
 
   /// Up and down move through the rows; left closes an open node, or else
-  /// goes to the row's parent; right opens a node and goes into it, or on a leaf goes on to
-  /// the next row; Enter does what a double click does.
+  /// goes to the row's parent; right opens a closed node and stays on it,
+  /// goes into an open one, or on a leaf goes on to the next row; Enter does
+  /// what a double click does.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     // The search field edits the query itself, and its keys bubble up here.
     if (_searchFocus.hasPrimaryFocus || !isListKey(event)) {
@@ -439,7 +436,6 @@ class TreeViewState() extends State<TreeView> {
           case null:
             _select(_nodeFrom(index + 1, 1));
           case false:
-            _descendInto = row.nodeKey;
             _toggle(row);
           case true:
             final next = _nodeFrom(index + 1, 1);
@@ -452,32 +448,6 @@ class TreeViewState() extends State<TreeView> {
         return .ignored;
     }
     return .handled;
-  }
-
-  /// Selects the first child of [_descendInto] once it has one; gives up
-  /// when the node turns out empty.
-  void _descendWhenLoaded() {
-    final key = _descendInto;
-    if (key == null) return;
-    // A search hides the rows that do not match, except in the nodes opened
-    // during it: the next row shown need not be the node's child.
-    if (_query.isNotEmpty && !_openedInSearch.contains(key)) {
-      _descendInto = null;
-      return;
-    }
-    final index = _indexOf(key);
-    if (index < 0 || index + 1 >= _rows.length) {
-      _descendInto = null;
-      return;
-    }
-    final next = _rows[index + 1];
-    if (next is! TreeNode) return; // still loading
-    _descendInto = null;
-    if (next.level > _rows[index].level) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _select(index + 1);
-      });
-    }
   }
 
   /// The rows of the roots, in order.
@@ -643,7 +613,6 @@ class TreeViewState() extends State<TreeView> {
   Widget build(BuildContext context) {
     final rows = _rows = _query.isEmpty ? widget.rows : _found(widget.rows);
     final layout = _layout = _TreeLayout(rows, _rowHeight);
-    _descendWhenLoaded();
     final inset = widget.inset;
     return Actions(
       actions: {
