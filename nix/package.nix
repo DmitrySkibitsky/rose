@@ -80,9 +80,12 @@ flutter.buildFlutterApplication {
   '';
 
   # Prefix, not suffix: a global LD_LIBRARY_PATH must not bring another SQLite.
-  extraWrapProgramArgs = ''
-    --prefix LD_LIBRARY_PATH : ${lib.getLib sqlite}/lib
-  '';
+  extraWrapProgramArgs = [
+    "--prefix"
+    "LD_LIBRARY_PATH"
+    ":"
+    "${lib.getLib sqlite}/lib"
+  ];
 
   # Back at the root at the end: the install hooks that follow save the workspace's
   # package_config.json.
