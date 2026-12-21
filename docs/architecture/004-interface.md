@@ -152,7 +152,9 @@ column beside the content so never hides an action.
 Every tree is a `TreeView` (`packages/rose_ui/lib/src/tree_view.dart`): the caller builds its rows flat, each with
 its level, and the view adds what every tree shares. The open nodes stick over the top of the
 list while their rows scroll away, a search field over it shows only the matching rows with the
-nodes they are in, typing into the tree searches it, and the arrows walk it. Its owner may put
+nodes they are in, typing into the tree searches it, and the arrows walk it: Right opens a closed
+node and stays on it, a second Right goes into it; Left closes an open node, or else goes to its
+parent. Its owner may put
 buttons beside the search field and a title under it. A root may be marked with a short coloured
 bar instead of an icon, a row may end with a count or a state, and names of tables, columns and
 where a data source is are in the code font. The database tree's title counts the data sources

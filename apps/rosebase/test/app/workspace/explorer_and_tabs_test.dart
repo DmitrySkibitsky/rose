@@ -1215,15 +1215,26 @@ void main() {
         await tester.tap(inTree('shop.sqlite'));
         await tester.pumpAndSettle();
 
-        // Right opens a node and goes into it.
+        // Right opens a closed node and stays on it, or goes into an open
+        // one.
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('shop.sqlite'), isTrue);
+        expect(inTree('tables'), findsOneWidget);
         await key(tester, LogicalKeyboardKey.arrowRight);
         expect(isSelected('tables'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('tables'), isTrue);
+        expect(inTree('people'), findsOneWidget);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(isSelected('people'), isTrue);
         await key(tester, LogicalKeyboardKey.arrowRight);
         expect(isSelected('people'), isTrue);
         await key(tester, LogicalKeyboardKey.arrowRight);
         expect(isSelected('id'), isTrue);
         await key(tester, LogicalKeyboardKey.arrowDown);
         await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(isSelected('indexes'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowRight);
         expect(isSelected('indexes'), isTrue);
         await key(tester, LogicalKeyboardKey.arrowRight);
         expect(isSelected('people_name'), isTrue);
@@ -1266,8 +1277,10 @@ void main() {
         await pumpApp(tester);
         await tester.tap(inTree('shop.sqlite'));
         await tester.pumpAndSettle();
-        await key(tester, LogicalKeyboardKey.arrowRight);
-        await key(tester, LogicalKeyboardKey.arrowRight);
+        // Open the data source and its tables, going into each.
+        for (var i = 0; i < 4; i++) {
+          await key(tester, LogicalKeyboardKey.arrowRight);
+        }
         for (var i = 0; i < 79; i++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
           await tester.pump();
@@ -1300,13 +1313,13 @@ void main() {
         await tester.tap(inTree('shop.sqlite'));
         await tester.pumpAndSettle();
         // Open the data source, its tables and the people table.
-        for (var i = 0; i < 3; i++) {
+        for (var i = 0; i < 5; i++) {
           await key(tester, LogicalKeyboardKey.arrowRight);
         }
         expect(inTree('id'), findsOneWidget);
 
         // Back up to the data source and close it from the keyboard...
-        for (var i = 0; i < 3; i++) {
+        for (var i = 0; i < 2; i++) {
           await key(tester, LogicalKeyboardKey.arrowUp);
         }
         expect(isSelected('shop.sqlite'), isTrue);
@@ -1317,6 +1330,7 @@ void main() {
         expect(inTree('people'), findsNothing, reason: 'tables stays closed');
 
         // ...and with the mouse.
+        await key(tester, LogicalKeyboardKey.arrowRight);
         await key(tester, LogicalKeyboardKey.arrowRight);
         expect(inTree('people'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.expand_more).first);
@@ -1369,8 +1383,10 @@ void main() {
         await pumpApp(tester);
         await tester.tap(inTree('shop.sqlite'));
         await tester.pumpAndSettle();
-        await key(tester, LogicalKeyboardKey.arrowRight);
-        await key(tester, LogicalKeyboardKey.arrowRight);
+        // Open the data source and its tables, going into each.
+        for (var i = 0; i < 4; i++) {
+          await key(tester, LogicalKeyboardKey.arrowRight);
+        }
         expect(isSelected('order_items'), isTrue);
         await key(tester, LogicalKeyboardKey.arrowDown);
         await key(tester, LogicalKeyboardKey.arrowDown);
@@ -1410,8 +1426,10 @@ void main() {
         expect(field, findsOneWidget, reason: 'always shown');
         await tester.tap(inTree('shop.sqlite'));
         await tester.pumpAndSettle();
-        await key(tester, LogicalKeyboardKey.arrowRight);
-        await key(tester, LogicalKeyboardKey.arrowRight);
+        // Open the data source and its tables, going into each.
+        for (var i = 0; i < 4; i++) {
+          await key(tester, LogicalKeyboardKey.arrowRight);
+        }
         await key(tester, LogicalKeyboardKey.arrowDown);
         await key(tester, LogicalKeyboardKey.arrowDown);
         expect(isSelected('people'), isTrue);
@@ -1449,17 +1467,22 @@ void main() {
         final field = find.widgetWithText(TextField, 'Search database');
         await tester.tap(inTree('shop.sqlite'));
         await tester.pumpAndSettle();
-        await key(tester, LogicalKeyboardKey.arrowRight);
-        await key(tester, LogicalKeyboardKey.arrowRight);
+        // Open the data source and its tables, going into each.
+        for (var i = 0; i < 4; i++) {
+          await key(tester, LogicalKeyboardKey.arrowRight);
+        }
         await tester.tap(field);
         await tester.enterText(field, 'peo');
         await tester.pumpAndSettle();
         expect(isSelected('people'), isTrue);
 
-        // As in the tree: Right opens the node and goes to its first row.
+        // As in the tree: Right opens the node, a second one goes to its
+        // first row.
         await key(tester, LogicalKeyboardKey.arrowRight);
         expect(inTree('id'), findsOneWidget, reason: 'no match, yet shown');
         expect(inTree('name'), findsOneWidget);
+        expect(isSelected('people'), isTrue);
+        await key(tester, LogicalKeyboardKey.arrowRight);
         expect(isSelected('id'), isTrue);
         expect(FocusManager.instance.primaryFocus?.debugLabel, 'tree search');
         expect(tester.widget<TextField>(field).controller!.text, 'peo');
