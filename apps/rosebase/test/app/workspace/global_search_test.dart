@@ -84,6 +84,62 @@ void main() {
       expect((active! as TableTab).table, 'people');
     });
 
+    testDesktop('Up and Down go round the list', (tester) async {
+      await pumpApp(tester);
+      await shiftTwice(tester);
+      await search(tester, 'peop');
+      String highlighted() => tester
+          .widgetList<ChoiceRow>(find.byType(ChoiceRow))
+          .singleWhere((r) => r.highlighted)
+          .label;
+      expect(highlighted(), 'people');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(highlighted(), 'top_people');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(highlighted(), 'people');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(highlighted(), 'people', reason: 'from the last to the first');
+    });
+
+    testDesktop('the list scrolls to the row Up goes round to', (tester) async {
+      fake.objects = [
+        for (var i = 0; i < 80; i++)
+          SchemaObject('people_${'$i'.padLeft(2, '0')}', .table),
+      ];
+      await pumpApp(tester);
+      await shiftTwice(tester);
+      await search(tester, 'people');
+      // The tables alone, all of them.
+      await key(tester, LogicalKeyboardKey.tab);
+      await key(tester, LogicalKeyboardKey.tab);
+      final rows = find.descendant(
+        of: find.byType(GlobalSearch),
+        matching: find.byType(ChoiceRow),
+      );
+      Finder highlighted() =>
+          find.byWidgetPredicate((w) => w is ChoiceRow && w.highlighted);
+      final first = tester.widget<ChoiceRow>(highlighted()).label;
+      expect(tester.widget<ChoiceRow>(rows.first).label, first);
+
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      final list = tester.getRect(
+        find.descendant(
+          of: find.byType(GlobalSearch),
+          matching: find.byType(ListView),
+        ),
+      );
+      final row = tester.getRect(highlighted());
+      expect(tester.widget<ChoiceRow>(highlighted()).label, isNot(first));
+      expect(list.top, lessThanOrEqualTo(row.top));
+      expect(list.bottom, greaterThanOrEqualTo(row.bottom));
+      // The last row: nothing under it.
+      expect(
+        tester.widget<ChoiceRow>(rows.last).label,
+        tester.widget<ChoiceRow>(highlighted()).label,
+      );
+    });
+
     testDesktop('a form found opens as a form, with its own icon', (
       tester,
     ) async {
