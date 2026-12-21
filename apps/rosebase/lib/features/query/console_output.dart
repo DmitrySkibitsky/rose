@@ -10,7 +10,6 @@ import '../../state/keymap.dart';
 import '../../state/query_tab.dart';
 import '../../state/settings.dart';
 import '../../state/workspace.dart';
-import '../editor/text_positions.dart';
 import 'console_result.dart';
 import 'query_history.dart';
 import 'result_panel.dart' show groupDigits;
@@ -34,6 +33,9 @@ class const ConsoleOutput({
 
   /// The editor's text.
   required final String Function() sql,
+
+  /// The line (from 0) of an offset in the editor's text.
+  required final int Function(int offset) lineOf,
   required final FocusNode historySearch,
   required final ValueChanged<String> onInsert,
   required final ValueChanged<String> onRunAgain,
@@ -63,8 +65,17 @@ class const ConsoleOutput({
           children: [
             for (final shown in ConsoleBottom.values)
               switch (shown) {
-                .results => _ResultView(tab: tab, sql: sql, onGoTo: onGoTo),
-                .messages => _Messages(tab: tab, sql: sql, onGoTo: onGoTo),
+                .results => _ResultView(
+                  tab: tab,
+                  sql: sql,
+                  lineOf: lineOf,
+                  onGoTo: onGoTo,
+                ),
+                .messages => _Messages(
+                  tab: tab,
+                  lineOf: lineOf,
+                  onGoTo: onGoTo,
+                ),
                 .history => QueryHistory(
                   profile: tab.profile,
                   tabId: tab.id,
@@ -336,6 +347,7 @@ class const _OutputTab({
 class const _ResultView({
   required final ConsoleTab tab,
   required final String Function() sql,
+  required final int Function(int offset) lineOf,
   required final ValueChanged<int> onGoTo,
 }) extends ConsumerWidget {
   @override
@@ -360,11 +372,11 @@ class const _ResultView({
       return ConsoleResult(tab: tab, sql: sql);
     }
     if (shown != null && shown.error != null) {
-      return _Failure(tab: tab, result: shown, sql: sql, onGoTo: onGoTo);
+      return _Failure(tab: tab, result: shown, lineOf: lineOf, onGoTo: onGoTo);
     }
     if (shown != null) return _Changed(result: shown);
     if (state.messages) {
-      return _Messages(tab: tab, sql: sql, onGoTo: onGoTo);
+      return _Messages(tab: tab, lineOf: lineOf, onGoTo: onGoTo);
     }
     return const _Hints();
   }
@@ -475,7 +487,7 @@ class const _Changed({required final StatementResult result})
 class const _Failure({
   required final ConsoleTab tab,
   required final StatementResult result,
-  required final String Function() sql,
+  required final int Function(int offset) lineOf,
   required final ValueChanged<int> onGoTo,
 }) extends ConsumerWidget {
   @override
@@ -487,7 +499,7 @@ class const _Failure({
     );
     final index = messages.indexWhere((m) => m.start == result.statement.start);
     final at = error.offset ?? error.statementStart ?? result.statement.start;
-    final line = at == null ? null : positionAt(sql(), at).line + 1;
+    final line = at == null ? null : lineOf(at) + 1;
     return _Scrolled(
       children: [
         Alert(
@@ -548,7 +560,7 @@ class const _Scrolled({required final List<Widget> children})
 /// long it took and where it is; a click goes there.
 class const _Messages({
   required final ConsoleTab tab,
-  required final String Function() sql,
+  required final int Function(int offset) lineOf,
   required final ValueChanged<int> onGoTo,
 }) extends ConsumerWidget {
   @override
@@ -560,13 +572,19 @@ class const _Messages({
     if (messages.isEmpty) {
       return Center(child: Text(l.consoleNoMessages));
     }
-    final text = sql();
     return GlidingScroll(
       builder: (context, scroll) => ListView.builder(
         controller: scroll,
         itemCount: messages.length,
+        // Every row is one line: the scroll bar dragged far lays out the rows
+        // it lands on, not every row before them.
+        prototypeItem: _MessageRow(
+          message: messages.first,
+          lineOf: lineOf,
+          onGoTo: onGoTo,
+        ),
         itemBuilder: (context, i) =>
-            _MessageRow(message: messages[i], text: text, onGoTo: onGoTo),
+            _MessageRow(message: messages[i], lineOf: lineOf, onGoTo: onGoTo),
       ),
     );
   }
@@ -574,7 +592,7 @@ class const _Messages({
 
 class const _MessageRow({
   required final StatementMessage message,
-  required final String text,
+  required final int Function(int offset) lineOf,
   required final ValueChanged<int> onGoTo,
 }) extends ConsumerWidget {
   @override
@@ -601,7 +619,7 @@ class const _MessageRow({
       _ => null,
     };
     final start = message.start;
-    final line = start == null ? null : positionAt(text, start).line + 1;
+    final line = start == null ? null : lineOf(start) + 1;
     final code = AppFonts.of(context).code;
     return InkWell(
       mouseCursor: start == null

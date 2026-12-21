@@ -655,6 +655,20 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
   /// Runs every statement in the editor.
   void _runAll() => _execute(_editor.text, 0);
 
+  /// The line starts of the editor's text as [_lineStartsOf] is: read again
+  /// only after an edit, not for every message of a long script.
+  LineStarts? _lineStarts;
+  CodeLineEditingValue? _lineStartsOf;
+
+  int _lineOf(int offset) {
+    final value = _editor.value;
+    if (!identical(value, _lineStartsOf)) {
+      _lineStarts = null;
+      _lineStartsOf = value;
+    }
+    return (_lineStarts ??= LineStarts(_editor.text)).lineAt(offset);
+  }
+
   /// Selects the token the error points at, or the failing statement.
   void _revealError(SqlException error) {
     final text = _editor.text;
@@ -747,6 +761,7 @@ class _ConsoleViewState() extends ConsumerState<ConsoleView> {
         view: _bottom,
         onView: _showBottom,
         sql: () => _editor.text,
+        lineOf: _lineOf,
         historySearch: _historySearch,
         onInsert: _insert,
         onRunAgain: (sql) {
