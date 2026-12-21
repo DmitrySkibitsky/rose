@@ -11,6 +11,7 @@ import '../../state/profiles.dart';
 import '../../state/query_tab.dart';
 import '../../storage/app_database.dart';
 import '../editor/sql_highlight.dart';
+import 'shown_sql.dart';
 
 /// Which queries a history lists.
 enum HistoryScope() {
@@ -21,8 +22,9 @@ enum HistoryScope() {
   dataSource,
 }
 
-/// The queries a tab ran, newest first, with a search; the chosen one whole
-/// beside the list, to read, copy, or put into a console's editor.
+/// The queries a tab ran, newest first, with a search; the chosen one beside
+/// the list (whole, or the start of a long one), to read, copy, or put into
+/// a console's editor.
 class const QueryHistory({
   super.key,
   required final ConnectionProfile profile,
@@ -220,7 +222,10 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
                           highlightSql(
                             context,
                             widget.profile.driver,
-                            entry.sql.trim().replaceAll(RegExp(r'\s+'), ' '),
+                            shownSql(
+                              entry.sql.trim(),
+                              limit: shownSqlLineLimit,
+                            ).replaceAll(RegExp(r'\s+'), ' '),
                             style: code,
                           ),
                           maxLines: 1,
@@ -321,7 +326,7 @@ class _QueryHistoryState() extends ConsumerState<QueryHistory> {
                   highlightSql(
                     context,
                     widget.profile.driver,
-                    entry.sql,
+                    shownSql(entry.sql),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontFamily: AppFonts.of(context).code,
                     ),

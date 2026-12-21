@@ -11,6 +11,7 @@ import 'package:rosebase/features/editor/completion_list.dart';
 import 'package:rosebase/features/editor/sql_editor.dart';
 import 'package:rosebase/features/editor/statement_guide.dart';
 import 'package:rosebase/features/query/console_output.dart';
+import 'package:rosebase/features/query/shown_sql.dart';
 import 'package:rosebase/features/editor/statement_marks.dart';
 import 'package:rosebase/grid/data_grid.dart';
 import 'package:rosebase/grid/render_data_grid.dart';
@@ -730,6 +731,43 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testDesktop('the output and the history show the start of a long script', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final script = [
+        for (var i = 0; i < 400; i++)
+          "INSERT INTO people(id, name) VALUES ($i, '${'x' * 60}');",
+      ].join('\n');
+      expect(script.length, greaterThan(shownSqlLimit));
+      await typeSql(tester, script);
+      await tester.tap(find.byIcon(Icons.fast_forward));
+      await tester.pump();
+      fake.finish(affected: 400);
+      await tester.pumpAndSettle();
+
+      bool shortened(String text) =>
+          text.length <= shownSqlLimit + 1 &&
+          text.endsWith('…') &&
+          text.startsWith('INSERT INTO people(id, name) VALUES (0,');
+      final alert = tester.widget<Alert>(find.byType(Alert));
+      expect(shortened(alert.message), isTrue);
+
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+      final details = find.byWidgetPredicate(
+        (w) => w is SelectableText && shortened(w.textSpan!.toPlainText()),
+      );
+      expect(details, findsOneWidget);
+      final row = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            w.text.toPlainText().startsWith('INSERT INTO people') &&
+            w.text.toPlainText().length <= shownSqlLineLimit + 1,
+      );
+      expect(row, findsOneWidget);
     });
 
     testDesktop('a console pages through the rows it read, and filters', (
