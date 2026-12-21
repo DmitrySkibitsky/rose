@@ -703,8 +703,6 @@
   "formDeleteRecord": "Kaydı sil",
   "formDeleteRecordTitle": "Bu kayıt {table} tablosundan silinsin mi?",
   "formDeleteRecordWarning": "Satır dosyadan hemen silinir ve geri getirilemez.",
-  "selectAllChoices": "Tümünü seç",
-  "deselectAllChoices": "Tüm seçimi kaldır",
   "treeModules": "Modüller",
   "vbaShownNotRun": "VBA kodu burada gösterilir, çalıştırılmaz.",
   "vbaModuleMissing": "Dosyada {module} adlı VBA modülü yok.",

@@ -155,7 +155,8 @@ The development machine is NixOS; terminals usually run inside Orca. Details and
   `SelectField` in `packages/rose_ui/lib/src/choice_menu.dart`), never `PopupMenuButton`,
   `DropdownButton` or `showMenu`: it opens under its widget and searches as the user types.
   Every item of a context menu, or of any menu of actions, has an icon (`Choice.leading`); lists
-  of values do not (`docs/architecture/004-interface.md#visual-style`).
+  of values do not. A list that ticks several values is a `showCheckMenu` (`check_menu.dart`),
+  with the same keys (`docs/architecture/004-interface.md#visual-style`).
 - Every error, warning or notice the user is shown is an `Alert`
   (`packages/rose_ui/lib/src/alert.dart`): in place, `dense` in a list row, or `showAlert` instead of
   a plain `SnackBar`; never text in the error colour

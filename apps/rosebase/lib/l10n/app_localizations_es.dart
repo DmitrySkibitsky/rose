@@ -2606,12 +2606,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'La fila se elimina del archivo de inmediato y no se puede recuperar.';
 
   @override
-  String get selectAllChoices => 'Seleccionar todo';
-
-  @override
-  String get deselectAllChoices => 'Deseleccionar todo';
-
-  @override
   String get treeModules => 'Módulos';
 
   @override

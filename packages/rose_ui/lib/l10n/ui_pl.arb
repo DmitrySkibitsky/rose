@@ -10,5 +10,7 @@
   "minimizeWindow": "Minimalizuj",
   "maximizeWindow": "Maksymalizuj",
   "restoreWindow": "Przywróć",
-  "closeWindow": "Zamknij"
+  "closeWindow": "Zamknij",
+  "selectAll": "Zaznacz wszystko",
+  "deselectAll": "Odznacz wszystko"
 }

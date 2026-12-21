@@ -52,4 +52,10 @@ class UiLocalizationsUk extends UiLocalizations {
 
   @override
   String get closeWindow => 'Закрити';
+
+  @override
+  String get selectAll => 'Вибрати всі';
+
+  @override
+  String get deselectAll => 'Зняти всі';
 }

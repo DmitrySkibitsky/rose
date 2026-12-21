@@ -10,5 +10,7 @@
   "minimizeWindow": "Свернуть",
   "maximizeWindow": "Развернуть",
   "restoreWindow": "Восстановить",
-  "closeWindow": "Закрыть"
+  "closeWindow": "Закрыть",
+  "selectAll": "Выбрать все",
+  "deselectAll": "Снять все"
 }

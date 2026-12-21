@@ -52,4 +52,10 @@ class UiLocalizationsPl extends UiLocalizations {
 
   @override
   String get closeWindow => 'Zamknij';
+
+  @override
+  String get selectAll => 'Zaznacz wszystko';
+
+  @override
+  String get deselectAll => 'Odznacz wszystko';
 }

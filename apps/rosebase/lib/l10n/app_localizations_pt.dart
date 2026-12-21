@@ -2593,12 +2593,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'A linha é excluída do arquivo na hora e não pode ser restaurada.';
 
   @override
-  String get selectAllChoices => 'Selecionar tudo';
-
-  @override
-  String get deselectAllChoices => 'Desmarcar tudo';
-
-  @override
   String get treeModules => 'Módulos';
 
   @override

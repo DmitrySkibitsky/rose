@@ -182,6 +182,18 @@ abstract class UiLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get closeWindow;
+
+  /// Ticks every choice found in a list with check boxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect all'**
+  String get deselectAll;
 }
 
 class _UiLocalizationsDelegate extends LocalizationsDelegate<UiLocalizations> {

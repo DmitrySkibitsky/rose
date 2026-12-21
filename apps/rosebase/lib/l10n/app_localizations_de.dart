@@ -2602,12 +2602,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Zeile wird sofort aus der Datei gelöscht und kann nicht wiederhergestellt werden.';
 
   @override
-  String get selectAllChoices => 'Alle auswählen';
-
-  @override
-  String get deselectAllChoices => 'Alle abwählen';
-
-  @override
   String get treeModules => 'Module';
 
   @override

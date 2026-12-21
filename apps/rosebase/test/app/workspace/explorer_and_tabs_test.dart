@@ -14,7 +14,6 @@ import 'package:rosebase/drivers/schema.dart';
 import 'package:rosebase/drivers/sql_dialect.dart';
 import 'package:rosebase/drivers/structure/table_structure.dart';
 import 'package:rosebase/features/explorer/explorer_panel.dart';
-import 'package:rosebase/features/explorer/schema_picker.dart';
 import 'package:rosebase/features/query/console_output.dart';
 import 'package:rosebase/features/query/console_view.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
@@ -1643,7 +1642,7 @@ void main() {
         expect(find.text('1 of 3'), findsOneWidget);
       });
 
-      Finder picker() => find.byType(SchemaPicker);
+      Finder picker() => find.byWidgetPredicate((w) => w is CheckMenu);
       Finder boxes() =>
           find.descendant(of: picker(), matching: find.byType(Checkbox));
       List<bool?> ticks(WidgetTester tester) => [

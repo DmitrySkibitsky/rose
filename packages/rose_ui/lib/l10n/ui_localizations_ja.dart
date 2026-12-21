@@ -49,4 +49,10 @@ class UiLocalizationsJa extends UiLocalizations {
 
   @override
   String get closeWindow => '閉じる';
+
+  @override
+  String get selectAll => 'すべて選択';
+
+  @override
+  String get deselectAll => 'すべて選択解除';
 }

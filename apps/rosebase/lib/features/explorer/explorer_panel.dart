@@ -1443,9 +1443,9 @@ class const _SchemaCount({
   required final ConnectionProfile profile,
   required final int shown,
   required final List<String> choices,
-}) extends StatelessWidget {
+}) extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l = context.l10n;
     return Tooltip(
@@ -1456,12 +1456,8 @@ class const _SchemaCount({
       child: InkWell(
         mouseCursor: WidgetStateMouseCursor.clickable,
         borderRadius: BorderRadius.circular(4),
-        onTap: () => showSchemaPicker(
-          context,
-          profileId: profile.id,
-          choices: choices,
-          noun: profile.driver.schemaNoun,
-        ),
+        onTap: () =>
+            showSchemaPicker(context, ref, profile: profile, choices: choices),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: Text(

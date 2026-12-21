@@ -2469,12 +2469,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get formDeleteRecordWarning => '该行会立即从文件中删除，且无法恢复。';
 
   @override
-  String get selectAllChoices => '全选';
-
-  @override
-  String get deselectAllChoices => '全部取消';
-
-  @override
   String get treeModules => '模块';
 
   @override

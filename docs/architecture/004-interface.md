@@ -58,8 +58,12 @@ widget that asked for it, starting at its left edge (over it when there is more 
 moved left at the screen's edge), or at the pointer for a context menu. A search field on top
 has the keyboard as soon as the list opens, so typing narrows it at once; Up and Down move,
 Enter picks, Escape or a click outside closes. Rows are `UiFont.scale(28)` high in the body
-text size, the chosen value ticked, and the list as wide as its longest item. The schema
-picker, which ticks several values, is framed the same way.
+text size, the chosen value ticked, and the list as wide as its longest item.
+
+A list that ticks several values, such as the schema picker, is a `showCheckMenu`
+(`packages/rose_ui/lib/src/check_menu.dart`): placed and framed the same way, with the same search
+field and keys, except that Enter ticks or unticks and the list stays open. Tab reaches its buttons
+that tick or untick every item found.
 
 An item may open a submenu beside it (`Choice.submenu`, one level deep): when the pointer rests on
 it, on a click, Enter or Right; Left or Escape closes it. The one search field stays in charge:

@@ -703,8 +703,6 @@
   "formDeleteRecord": "删除记录",
   "formDeleteRecordTitle": "从 {table} 删除此记录？",
   "formDeleteRecordWarning": "该行会立即从文件中删除，且无法恢复。",
-  "selectAllChoices": "全选",
-  "deselectAllChoices": "全部取消",
   "treeModules": "模块",
   "vbaShownNotRun": "此处只显示 VBA 代码，不运行。",
   "vbaModuleMissing": "文件中没有名为 {module} 的 VBA 模块。",
