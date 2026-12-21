@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,11 +131,42 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
     return .handled;
   }
 
+  /// Up and Down go round, from the last item to the first and back; Page
+  /// Up and Page Down stop at the ends.
   void _move(int by) {
     if (_shown.isEmpty) return;
-    setState(
-      () => _highlighted = (_highlighted + by).clamp(0, _shown.length - 1),
-    );
+    final last = _shown.length - 1;
+    final from = _highlighted;
+    final to = by.abs() == 1
+        ? (from + by) % _shown.length
+        : (from + by).clamp(0, last);
+    setState(() => _highlighted = to);
+    _reveal(down: to > from);
+  }
+
+  final _highlightedKey = GlobalKey();
+
+  /// Scrolls the highlighted row into view, at the edge it comes in by.
+  /// A row far from the shown ones is not built yet: the list goes to its
+  /// end first.
+  void _reveal({required bool down, bool again = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      if (_highlightedKey.currentContext case final row?) {
+        unawaited(
+          Scrollable.ensureVisible(
+            row,
+            alignmentPolicy: down
+                ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+                : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+          ),
+        );
+      } else if (again) {
+        final position = _scroll.position;
+        _scroll.jumpTo(down ? position.maxScrollExtent : 0);
+        _reveal(down: down, again: false);
+      }
+    });
   }
 
   void _choose(SearchCategory category) => setState(() {
@@ -362,6 +395,7 @@ class _GlobalSearchState() extends ConsumerState<GlobalSearch> {
         shown.add(item);
         rows.add(
           ChoiceRow(
+            key: index == _highlighted ? _highlightedKey : null,
             label: item.label,
             marks: item.marks,
             detail: item.detail.isEmpty ? null : item.detail,
