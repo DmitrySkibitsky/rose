@@ -18,6 +18,19 @@ void main() {
     expect(offsetAt(text, 9, 0), text.length);
   });
 
+  test('line starts give the line positionAt gives, for every offset', () {
+    for (final text in [text, '', '\n', 'a\n', '\n\nb\n']) {
+      final lines = LineStarts(text);
+      for (var offset = -1; offset <= text.length + 1; offset++) {
+        expect(
+          lines.lineAt(offset),
+          positionAt(text, offset).line,
+          reason: '${text.length} characters, offset $offset',
+        );
+      }
+    }
+  });
+
   test('the statement at the caret', () {
     const sql = 'SELECT 1;\nSELECT 2;\n\n  SELECT 3';
     final statements = splitStatements(.sqlite, sql);

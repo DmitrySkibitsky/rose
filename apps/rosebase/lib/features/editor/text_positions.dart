@@ -17,6 +17,41 @@ export '../../drivers/statement_range.dart';
   return (line: line, column: clamped - lineStart);
 }
 
+/// Where the lines of a text start, to find the line of many offsets in it:
+/// [positionAt] reads the text from its start on every call, which a list
+/// of thousands of a script's statements cannot afford.
+final class LineStarts(String text) {
+  final List<int> _starts = _startsOf(text);
+
+  /// The text's length, in UTF-16 code units.
+  final int length = text.length;
+
+  static List<int> _startsOf(String text) {
+    final starts = [0];
+    for (var i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) {
+      starts.add(i + 1);
+    }
+    return starts;
+  }
+
+  /// The line (from 0) of character [offset], as [positionAt] gives it.
+  int lineAt(int offset) {
+    final clamped = offset.clamp(0, length);
+    // The last line that starts at or before [clamped].
+    var low = 0;
+    var high = _starts.length - 1;
+    while (low < high) {
+      final middle = (low + high + 1) >> 1;
+      if (_starts[middle] <= clamped) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+    return low;
+  }
+}
+
 /// Character offset of [line] and [column] (both from 0) in [text].
 int offsetAt(String text, int line, int column) {
   var offset = 0;
