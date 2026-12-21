@@ -14,6 +14,7 @@ import '../editor/text_positions.dart';
 import 'console_result.dart';
 import 'query_history.dart';
 import 'result_panel.dart' show groupDigits;
+import 'shown_sql.dart';
 
 /// What shows under a console's editor.
 enum ConsoleBottom() {
@@ -462,7 +463,7 @@ class const _Changed({required final StatementResult result})
             l.consoleRowsChanged(changed, groupDigits(changed)),
             if (elapsed != null) l.milliseconds(elapsed.inMilliseconds),
           ].join(' · '),
-          message: result.statement.sql,
+          message: shownSql(result.statement.sql),
           code: true,
         ),
       ],
@@ -585,7 +586,10 @@ class const _MessageRow({
         ?.copyWith(color: colors.onSurfaceVariant);
     final at = message.at;
     String two(int n) => n.toString().padLeft(2, '0');
-    final first = message.sql.split('\n').first;
+    final first = shownSql(
+      message.sql,
+      limit: shownSqlLineLimit,
+    ).split('\n').first;
     final outcome = switch (message) {
       StatementMessage(:final error?) => error,
       StatementMessage(:final rows?) => l.consoleRowsMeta(
