@@ -23,7 +23,8 @@ On top of it, for agents:
   in one task (a fix found on the way is its own commit).
 - Open the pull request and report; merge only when the user asks.
 - Pull request bodies follow `.github/pull_request_template.md`, every section filled in.
-  **AI assistance** names the tool and the exact model ID. No "Generated with …" line and no AI
+  **AI assistance** is one line: the tool, the exact model ID, the parts it wrote, and what a
+  person checked, only if the user said they did. No "Generated with …" line and no AI
   co-author trailer, whatever a tool's default says.
 - "Self-contained" also rules out work databases and real credentials.
 - `make bench` opens a window on the user's screen for about half a minute: say so before running
