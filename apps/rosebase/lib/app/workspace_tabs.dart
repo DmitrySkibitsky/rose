@@ -1915,13 +1915,17 @@ class const _GroupTitle(final ConnectionProfile profile)
     extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // A secondary click opens the data source's menu, as in the tree.
-    return GestureDetector(
-      behavior: .opaque,
-      onSecondaryTapUp: (d) => ref
-          .read(sourceMenuRequestProvider.notifier)
-          .request(profile.id, d.globalPosition.dx, d.globalPosition.dy),
-      child: Row(children: [Flexible(child: SourceLabel(profile))]),
+    // A secondary click opens the data source's menu, as in the tree; a
+    // drag moves its tabs, as a tab's tile does under the same hand.
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: .opaque,
+        onSecondaryTapUp: (d) => ref
+            .read(sourceMenuRequestProvider.notifier)
+            .request(profile.id, d.globalPosition.dx, d.globalPosition.dy),
+        child: Row(children: [Flexible(child: SourceLabel(profile))]),
+      ),
     );
   }
 }
