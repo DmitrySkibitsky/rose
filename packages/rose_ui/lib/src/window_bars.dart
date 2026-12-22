@@ -54,39 +54,35 @@ class const TitleBar({
               onDoubleTap: onDoubleTap,
             ),
           ),
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: 10,
-              end: windowButtons == null ? 10 : 0,
+          CustomMultiChildLayout(
+            delegate: _TitleBarLayout(
+              centerWidth: font.scale(centerWidth),
+              gap: 10,
+              // The window's buttons reach the window's edge.
+              endInset: windowButtons == null ? 10 : 0,
+              textDirection: Directionality.of(context),
             ),
-            child: CustomMultiChildLayout(
-              delegate: _TitleBarLayout(
-                centerWidth: font.scale(centerWidth),
-                gap: 10,
-                textDirection: Directionality.of(context),
-              ),
-              children: [
-                LayoutId(id: _Slot.leading, child: leading),
-                if (center case final center?)
-                  LayoutId(
-                    id: _Slot.center,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) =>
-                          constraints.maxWidth < font.scale(minCenterWidth)
-                          ? const SizedBox.shrink()
-                          : center,
-                    ),
-                  ),
+            children: [
+              LayoutId(id: _Slot.leading, child: leading),
+              if (center case final center?)
                 LayoutId(
-                  id: _Slot.trailing,
-                  child: Row(
-                    mainAxisSize: .min,
-                    spacing: 4,
-                    children: [...trailing, ?windowButtons],
+                  id: _Slot.center,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) =>
+                        constraints.maxWidth < font.scale(minCenterWidth)
+                        ? const SizedBox.shrink()
+                        : center,
                   ),
                 ),
-              ],
-            ),
+              LayoutId(
+                id: _Slot.trailing,
+                child: Row(
+                  mainAxisSize: .min,
+                  spacing: 4,
+                  children: [...trailing, ?windowButtons],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -100,37 +96,42 @@ enum _Slot() {
   trailing,
 }
 
-/// The sides at their own widths, the center in the middle of the bar when
-/// it fits between them, moved aside or narrowed when it does not.
+/// The sides at their own widths, [gap] in from the bar's start and
+/// [endInset] from its end; the center in the middle of the bar when it fits
+/// between them, moved aside or narrowed when it does not. The insets do not
+/// move the middle: the window's buttons come and go without moving it.
 final class _TitleBarLayout({
   required final double centerWidth,
   required final double gap,
+  required final double endInset,
   required final TextDirection textDirection,
 }) extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     final height = BoxConstraints.tightFor(height: size.height);
+    final room = math.max(0.0, size.width - gap - endInset);
     final trailing = layoutChild(
       _Slot.trailing,
-      height.copyWith(minWidth: 0, maxWidth: size.width),
+      height.copyWith(minWidth: 0, maxWidth: room),
     );
     final leading = layoutChild(
       _Slot.leading,
       height.copyWith(
         minWidth: 0,
-        maxWidth: math.max(0, size.width - trailing.width - gap),
+        maxWidth: math.max(0, room - trailing.width - gap),
       ),
     );
     final ltr = textDirection == .ltr;
     double startOf(double width, double x) => ltr ? x : size.width - x - width;
-    positionChild(_Slot.leading, Offset(startOf(leading.width, 0), 0));
+    positionChild(_Slot.leading, Offset(startOf(leading.width, gap), 0));
+    final trailingStart = size.width - endInset - trailing.width;
     positionChild(
       _Slot.trailing,
-      Offset(startOf(trailing.width, size.width - trailing.width), 0),
+      Offset(startOf(trailing.width, trailingStart), 0),
     );
     if (!hasChild(_Slot.center)) return;
-    final from = leading.width + gap;
-    final to = size.width - trailing.width - gap;
+    final from = gap + leading.width + gap;
+    final to = trailingStart - gap;
     final width = math.max(0.0, math.min(centerWidth, to - from));
     final center = layoutChild(
       _Slot.center,
@@ -150,6 +151,7 @@ final class _TitleBarLayout({
   bool shouldRelayout(_TitleBarLayout old) =>
       old.centerWidth != centerWidth ||
       old.gap != gap ||
+      old.endInset != endInset ||
       old.textDirection != textDirection;
 }
 

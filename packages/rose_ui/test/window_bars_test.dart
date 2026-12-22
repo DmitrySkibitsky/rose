@@ -53,6 +53,24 @@ void main() {
       expect(field(tester).center.dx, 500);
     });
 
+    testWidgets('keeps its field in place with or without window buttons', (
+      tester,
+    ) async {
+      await pumpBar(tester);
+      final without = field(tester);
+      await pumpBar(
+        tester,
+        windowButtons: WindowButtons(
+          maximized: false,
+          onMinimize: () {},
+          onToggleMaximize: () {},
+          onClose: () {},
+          shown: const {.close},
+        ),
+      );
+      expect(field(tester), without);
+    });
+
     testWidgets('moves its field aside when the start has no room', (
       tester,
     ) async {
