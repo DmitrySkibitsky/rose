@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -304,29 +305,66 @@ class const UpdateSetting({
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final status = ref.watch(updatesProvider);
-    return Wrap(
-      spacing: 12,
-      runSpacing: 8,
-      crossAxisAlignment: .center,
-      children: [
-        Switch(value: enabled, onChanged: onChanged),
-        if (status.enabled) ...[
-          if (status.checking)
-            Text(l.updateChecking)
-          else if (status.latest != null)
-            const UpdateButton()
-          else if (status.failed)
-            Alert(kind: .warning, message: l.updateCheckFailed, dense: true)
-          else if (status.checked)
-            Text(l.updateUpToDate),
-          TextButton(
-            onPressed: status.checking
-                ? null
-                : ref.read(updatesProvider.notifier).check,
-            child: Text(l.checkForUpdatesNow),
+    final shown = status.enabled
+        ? switch (status) {
+            UpdateStatus(checking: true) => Text(l.updateChecking),
+            UpdateStatus(latest: _?) => const UpdateButton(),
+            UpdateStatus(failed: true) => Alert(
+              kind: .warning,
+              message: l.updateCheckFailed,
+              dense: true,
+            ),
+            UpdateStatus(checked: true) => Text(l.updateUpToDate),
+            _ => null,
+          }
+        : null;
+    // The switch and the button set the width, whatever the status says:
+    // a wider status would wrap the setting's text anew.
+    return IntrinsicWidth(
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          Row(
+            mainAxisSize: .min,
+            spacing: 12,
+            children: [
+              Switch(value: enabled, onChanged: onChanged),
+              TextButton(
+                onPressed: !status.enabled || status.checking
+                    ? null
+                    : ref.read(updatesProvider.notifier).check,
+                child: Text(l.checkForUpdatesNow),
+              ),
+            ],
           ),
+          if (shown != null)
+            _NoWidth(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: DefaultTextStyle.merge(textAlign: .end, child: shown),
+                ),
+              ),
+            ),
         ],
-      ],
+      ),
     );
   }
+}
+
+/// Asks for no width of its own: in an [IntrinsicWidth], its siblings set
+/// the width, and it wraps in it.
+class const _NoWidth({super.child}) extends SingleChildRenderObjectWidget {
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderNoWidth();
+}
+
+class _RenderNoWidth() extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
 }

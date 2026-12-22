@@ -10,6 +10,10 @@ import 'ui_strings.dart';
 
 /// A drop-down in a rounded frame, which turns the accent colour while it
 /// has the keyboard or its list is open. The list is a [showChoiceMenu].
+///
+/// Its width never follows the chosen item, so that choosing one moves
+/// nothing around it: it is as wide as its widest item, or, with more than
+/// [measuredChoices] items, as wide as it may be.
 class const SelectBox<T>({
   super.key,
 
@@ -35,6 +39,9 @@ class const SelectBox<T>({
   /// value is of, where the box alone does not say.
   final Widget? prefix,
 }) extends StatefulWidget {
+  /// The most items whose labels are all laid out to find the widest.
+  static const measuredChoices = 50;
+
   @override
   State<SelectBox<T>> createState() => _SelectBoxState<T>();
 }
@@ -76,10 +83,28 @@ class _SelectBoxState<T>() extends State<SelectBox<T>> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final radius = BorderRadius.circular(Corners.control);
-    final chosen = widget.choices
-        .where((c) => c.value == widget.value)
-        .firstOrNull;
+    final choices = widget.choices;
+    final index = choices.indexWhere((c) => c.value == widget.value);
     final enabled = widget.onChanged != null;
+    Widget label(Choice<T> choice) => Row(
+      mainAxisSize: .min,
+      children: [
+        if (choice.leading case final leading?) ...[
+          leading,
+          const SizedBox(width: 8),
+        ],
+        Flexible(
+          child: Text(
+            choice.label,
+            maxLines: 1,
+            overflow: .ellipsis,
+            style: theme.textTheme.bodyMedium
+                ?.merge(choice.labelStyle)
+                .copyWith(color: enabled ? null : theme.disabledColor),
+          ),
+        ),
+      ],
+    );
     final room = widget.height == null ? 6.0 : 0.0;
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -113,22 +138,24 @@ class _SelectBoxState<T>() extends State<SelectBox<T>> {
                     prefix,
                     const SizedBox(width: 6),
                   ],
-                  if (chosen?.leading case final leading?) ...[
-                    leading,
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Text(
-                      chosen?.label ?? '',
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: theme.textTheme.bodyMedium
-                          ?.merge(chosen?.labelStyle)
-                          .copyWith(
-                            color: enabled ? null : theme.disabledColor,
-                          ),
+                  if (choices.length > SelectBox.measuredChoices)
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: index < 0
+                            ? const SizedBox.shrink()
+                            : label(choices[index]),
+                      ),
+                    )
+                  else
+                    Flexible(
+                      // Sized by its widest item, showing the chosen one.
+                      child: IndexedStack(
+                        alignment: AlignmentDirectional.centerStart,
+                        index: index < 0 ? null : index,
+                        children: [for (final c in choices) label(c)],
+                      ),
                     ),
-                  ),
                   const SizedBox(width: 4),
                   Icon(
                     Icons.expand_more,

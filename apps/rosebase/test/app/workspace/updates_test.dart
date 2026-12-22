@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
 import 'package:rose_ui/rose_ui.dart';
+import 'package:rosebase/features/settings/updates.dart';
 import 'package:rosebase/state/workspace.dart';
 
 import '../../support/workspace.dart';
@@ -350,17 +351,32 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('This is the latest version.'), findsOneWidget);
+    // The setting's text keeps its width whatever the check says.
+    Size control() => tester.getSize(find.byType(UpdateSetting));
+    final width = control().width;
 
     releases = _releases;
     await tester.tap(find.text('Check now'));
     await tester.pumpAndSettle();
     expect(updateButton(), findsOneWidget);
+    expect(control().width, width);
 
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(container.read(shellSettingsProvider).checkForUpdates, isFalse);
     expect(find.textContaining('Update to'), findsNothing);
     expect(updateButton(), findsNothing);
-    expect(find.text('Check now'), findsNothing);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.ancestor(
+              of: find.text('Check now'),
+              matching: find.byType(TextButton),
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(control().width, width);
   });
 }
