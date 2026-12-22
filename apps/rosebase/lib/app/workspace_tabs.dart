@@ -832,11 +832,13 @@ abstract final class _PinnedSplit() {
   );
 }
 
-/// Tiles one after another along [axis]; dragging a tile moves its tab.
+/// Tiles one after another along [axis]; dragging a tile moves its tab, and
+/// dragging a data source's title moves the run of tabs under it.
 ///
-/// The dragged tab becomes active, a copy of its tile follows the pointer
-/// above the others, and the tiles between its old and new place step
-/// aside. The tab moves on release.
+/// A dragged tab becomes active, a copy of what is dragged follows the
+/// pointer above the others, and the tiles between its old and new place
+/// step aside. The tabs move on release. A run goes only between other
+/// runs, never into one.
 class const _TabLine({
   required final Axis axis,
   required final List<WorkspaceTab> tabs,
@@ -862,17 +864,31 @@ class const _TabLine({
   ConsumerState<_TabLine> createState() => _TabLineState();
 }
 
-/// A tile being dragged, in the line's coordinates (logical pixels).
+/// Tiles being dragged, in the line's coordinates (logical pixels).
 class _TabDrag(
   final int from,
 
-  /// Every tile's place when the drag started.
-  final List<Rect> slots,
+  /// How many tabs move from [from]: one, or a data source's run.
+  final int count,
+
+  /// A data source's run is dragged by its title.
+  final bool run,
+
+  /// The dragged tiles' place when the drag started, with their title when
+  /// it moves with them.
+  final Rect block,
+
+  /// The other tiles the dragged ones pass, as the index of their first
+  /// tile, how many they are and their place: each alone, or, for a run,
+  /// the other runs.
+  final List<({int first, int count, Rect rect})> others,
 
   /// Where the pointer went down, along the line.
   final double grab,
 ) {
   this : target = from;
+
+  bool moves(int index) => from <= index && index < from + count;
 
   /// The copy of the dragged tile that follows the pointer, kept until the
   /// line changes.
@@ -881,7 +897,7 @@ class _TabDrag(
   /// How far the dragged tile is from its place, along the line.
   double delta = 0;
 
-  /// The index the dragged tab moves to on release.
+  /// How many of the other tabs end before the dragged ones on release.
   int target;
 }
 
@@ -985,41 +1001,87 @@ class _TabLineState() extends ConsumerState<_TabLine> {
     _tiles = _buildTiles();
   }
 
-  void _onStart(int index, DragStartDetails details) {
+  /// The tabs from [index] that are titled with one data source.
+  int _runAt(int index) {
+    final tabs = widget.tabs;
+    final first = tabs[index];
+    if (first is! ConnectionTab) return 1;
+    bool same(WorkspaceTab tab) =>
+        tab is ConnectionTab && tab.profile.id == first.profile.id;
+    var end = index + 1;
+    while (end < tabs.length && same(tabs[end])) {
+      end++;
+    }
+    return end - index;
+  }
+
+  /// Starts dragging tab [index], or with [run] the run of tabs under the
+  /// data source's title over it.
+  void _onStart(int index, DragStartDetails details, {bool run = false}) {
+    final count = run ? _runAt(index) : 1;
     final line = _box;
-    final slots = [
-      for (final tab in widget.tabs)
-        if (widget.keys[tab.id]!.currentContext?.findRenderObject()
-            case final RenderBox tile)
-          tile.localToGlobal(Offset.zero, ancestor: line) & tile.size,
-    ];
+    Rect? place(GlobalKey? key) =>
+        switch (key?.currentContext?.findRenderObject()) {
+          final RenderBox box =>
+            box.localToGlobal(Offset.zero, ancestor: line) & box.size,
+          _ => null,
+        };
+    final slots = [for (final tab in widget.tabs) ?place(widget.keys[tab.id])];
     if (slots.length != widget.tabs.length) return;
+    final block = run
+        ? (place(widget.titledKeys[widget.tabs[index].id]) ?? slots[index])
+              .expandToInclude(slots[index + count - 1])
+        : slots[index];
+    final others = <({int first, int count, Rect rect})>[];
+    for (var i = 0; i < widget.tabs.length; i++) {
+      if (i == index) {
+        i += count - 1;
+        continue;
+      }
+      // A run passes others whole: it never lands inside one.
+      final size = run ? _runAt(i) : 1;
+      others.add((
+        first: i,
+        count: size,
+        rect: slots[i].expandToInclude(slots[i + size - 1]),
+      ));
+      i += size - 1;
+    }
     setState(
-      () => _drag = _TabDrag(index, slots, _pointer(details.globalPosition)),
+      () => _drag = _TabDrag(
+        index,
+        count,
+        run,
+        block,
+        others,
+        _pointer(details.globalPosition),
+      ),
     );
-    ref.read(workspaceProvider.notifier).activate(widget.tabs[index].id);
+    if (!run) {
+      ref.read(workspaceProvider.notifier).activate(widget.tabs[index].id);
+    }
   }
 
   void _onUpdate(DragUpdateDetails details) {
     final drag = _drag;
     if (drag == null) return;
-    final slot = drag.slots[drag.from];
+    final block = drag.block;
     final length = _horizontal ? _box.size.width : _box.size.height;
-    // The tile stays within the line.
+    // The tiles stay within the line.
     final delta = (_pointer(details.globalPosition) - drag.grab).clamp(
-      -_start(slot),
-      length - _start(slot) - _extent(slot),
+      -_start(block),
+      length - _start(block) - _extent(block),
     );
     // A tile is passed when the dragged tile's leading edge crosses its
     // middle: a test on the dragged tile's middle would never pass a last
     // tile narrower than the dragged one or as wide.
-    final start = _start(slot) + delta;
-    final end = start + _extent(slot);
+    final start = _start(block) + delta;
+    final end = start + _extent(block);
     var target = 0;
-    for (final (i, other) in drag.slots.indexed) {
-      if (i < drag.from && start >= _center(other) ||
-          i > drag.from && end > _center(other)) {
-        target++;
+    for (final other in drag.others) {
+      if (other.first < drag.from && start >= _center(other.rect) ||
+          other.first > drag.from && end > _center(other.rect)) {
+        target += other.count;
       }
     }
     setState(() {
@@ -1033,27 +1095,34 @@ class _TabLineState() extends ConsumerState<_TabLine> {
     final drag = _drag;
     if (drag == null) return;
     setState(() => _drag = null);
-    if (drag.target != drag.from) {
-      // Into the place of the tab it was dropped on: a line that shows
-      // only some of the tabs counts them differently from the workspace.
-      final target = widget.tabs[drag.target].id;
-      ref
-          .read(workspaceProvider.notifier)
-          .move(
-            widget.tabs[drag.from].id,
-            ref.read(workspaceProvider).tabs.indexWhere((t) => t.id == target),
-          );
-    }
+    if (drag.target == drag.from) return;
+    final moved = [
+      for (final (i, tab) in widget.tabs.indexed)
+        if (drag.moves(i)) tab.id,
+    ];
+    final others = [
+      for (final (i, tab) in widget.tabs.indexed)
+        if (!drag.moves(i)) tab.id,
+    ];
+    // Next to the tab it was dropped by: a line that shows only some of
+    // the tabs counts them differently from the workspace.
+    final rest = [
+      for (final tab in ref.read(workspaceProvider).tabs)
+        if (!moved.contains(tab.id)) tab.id,
+    ];
+    final index = drag.target < others.length
+        ? rest.indexOf(others[drag.target])
+        : rest.indexOf(others.last) + 1;
+    ref.read(workspaceProvider.notifier).moveAll(moved, index);
   }
 
-  /// How far tile [index] steps aside to make room for the dragged one.
+  /// How far tile [index] steps aside to make room for the dragged ones.
   double _shift(int index) {
     final drag = _drag;
-    if (drag == null || index == drag.from) return 0;
-    final room = _extent(drag.slots[drag.from]);
-    if (drag.from < index && index <= drag.target) return -room;
-    if (drag.target <= index && index < drag.from) return room;
-    return 0;
+    if (drag == null || drag.moves(index)) return 0;
+    final room = _extent(drag.block);
+    if (index < drag.from) return index >= drag.target ? room : 0;
+    return index - drag.count < drag.target ? -room : 0;
   }
 
   @override
@@ -1063,7 +1132,7 @@ class _TabLineState() extends ConsumerState<_TabLine> {
       key: widget.keys[tab.id],
       child: Opacity(
         // The copy above the line shows the dragged tile.
-        opacity: i == drag?.from ? 0 : 1,
+        opacity: drag?.moves(i) ?? false ? 0 : 1,
         child: _tiles[i],
       ),
     );
@@ -1083,9 +1152,23 @@ class _TabLineState() extends ConsumerState<_TabLine> {
               children: [
                 Opacity(
                   opacity: i == drag?.from ? 0 : 1,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                    child: _GroupTitle(group.profile),
+                  child: RawGestureDetector(
+                    gestures: {
+                      _TabDragRecognizer:
+                          GestureRecognizerFactoryWithHandlers<
+                            _TabDragRecognizer
+                          >(
+                            _TabDragRecognizer.new,
+                            (recognizer) => recognizer
+                              ..dragStartBehavior = DragStartBehavior.down
+                              ..onStart = ((details) =>
+                                  _onStart(i, details, run: true))
+                              ..onUpdate = _onUpdate
+                              ..onEnd = ((_) => _onEnd())
+                              ..onCancel = _onEnd,
+                          ),
+                    },
+                    child: _TitlePadding(_GroupTitle(group.profile)),
                   ),
                 ),
                 keyed(i, tab),
@@ -1104,13 +1187,28 @@ class _TabLineState() extends ConsumerState<_TabLine> {
         ),
         if (drag != null)
           Positioned.fromRect(
-            rect: drag.slots[drag.from].shift(_along(drag.delta)),
+            rect: drag.block.shift(_along(drag.delta)),
             child: drag.copy ??= IgnorePointer(
               child: Material(
                 elevation: 4,
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(Corners.item),
-                child: _tile(widget.tabs[drag.from]),
+                child: switch (drag.run) {
+                  false => _tile(widget.tabs[drag.from]),
+                  true => Column(
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      _TitlePadding(
+                        _GroupTitle(
+                          (widget.tabs[drag.from] as ConnectionTab).profile,
+                        ),
+                      ),
+                      for (var i = drag.from; i < drag.from + drag.count; i++)
+                        _tile(widget.tabs[i]),
+                    ],
+                  ),
+                },
               ),
             ),
           ),
@@ -1806,6 +1904,13 @@ const _groupIndent = 12.0;
 
 /// The title over a data source's tabs in the column: its colour as a short
 /// bar, as the tree marks it, then its name.
+/// The room around a data source's title over its tabs.
+class const _TitlePadding(final Widget child) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 4), child: child);
+}
+
 class const _GroupTitle(final ConnectionProfile profile)
     extends ConsumerWidget {
   @override

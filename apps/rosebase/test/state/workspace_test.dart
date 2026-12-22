@@ -342,6 +342,21 @@ void main() {
       expect(titles(), ['a', 'c', 'b']);
     });
 
+    test('tabs moved together keep their order and stay after the pinned '
+        'ones', () {
+      for (final name in ['a', 'b', 'c', 'd', 'e']) {
+        workspace().openTable(shop, name);
+      }
+      final ids = [for (final t in state().tabs) t.id];
+      workspace().pin(ids[0]);
+      workspace().moveAll([ids[3], ids[1]], 3);
+      expect(titles(), ['a', 'c', 'e', 'b', 'd']);
+      workspace().moveAll([ids[3], ids[1]], 0);
+      expect(titles(), ['a', 'b', 'd', 'c', 'e']);
+      workspace().moveAll([ids[0], ids[4]], 1);
+      expect(titles(), ['a', 'e', 'b', 'd', 'c'], reason: 'a stays pinned');
+    });
+
     test('closing several tabs leaves the pinned ones open', () {
       for (final name in ['a', 'b', 'c', 'd', 'e']) {
         workspace().openTable(shop, name);
