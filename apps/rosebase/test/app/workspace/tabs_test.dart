@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -486,6 +487,21 @@ void main() {
         tester.getCenter(tabText('orders')) + const Offset(0, 40),
       );
       expect(order(), ['shop.sqlite', 'orders', 'leads', 'deals']);
+    });
+
+    testDesktop('a data source\'s title shows the hand', (tester) async {
+      db.setSetting('tab_placement', 'right');
+      await openTables(tester, ['orders']);
+      final mouse = await tester.createGesture(kind: .mouse);
+      await mouse.addPointer(
+        location: tester.getCenter(groupTitle('SHOP.SQLITE')),
+      );
+      addTearDown(mouse.removePointer);
+      await tester.pump();
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.click,
+      );
     });
 
     testDesktop('the settings can leave the tabs untitled by data source', (
