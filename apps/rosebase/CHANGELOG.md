@@ -11,6 +11,27 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.8.0-beta.3] - 2026-12-22
+
+### Added
+
+- The list that picks the databases or schemas a data source shows works from the keyboard: Up
+  and Down move, Enter ticks or unticks and keeps the list open, Escape closes, and Tab reaches
+  Select all and Deselect all.
+- In the global search, Up on the first item goes to the last one and Down on the last to the
+  first; the list keeps the chosen item in sight.
+
+### Changed
+
+- A console's messages scroll smoothly after a script of thousands of statements, the scroll bar
+  dragged too.
+
+### Fixed
+
+- Stopping or running a very long script, such as a dump, no longer freezes the window: the
+  history and the output show the start of its text.
+- In the database tree, Right opens a closed node and stays on it; a second Right goes into it.
+
 ## [0.8.0-beta.2] - 2026-12-20
 
 ### Changed
