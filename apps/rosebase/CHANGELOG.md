@@ -11,6 +11,19 @@ cuts the release once the draft is rewritten for users: what they notice, under 
 
 ## [Unreleased]
 
+## [0.8.0-beta.4] - 2026-12-22
+
+### Added
+
+- On Linux and Windows a setting, Window buttons, hides any of the title bar's minimize, maximize
+  and close buttons: under a tiling window manager windows are seldom minimized or maximized.
+- Dragging a data source's title in the tab column moves all its tabs together.
+
+### Fixed
+
+- A drop-down or a button in the settings keeps its width whatever it shows, so the text beside it
+  no longer jumps when the value or the update status changes.
+
 ## [0.8.0-beta.3] - 2026-12-22
 
 ### Added
