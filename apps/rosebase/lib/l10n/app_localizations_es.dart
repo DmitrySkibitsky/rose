@@ -2981,4 +2981,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Solo para pestañas en una columna a la derecha: ponga la posición de las pestañas en «Derecha».';
+
+  @override
+  String get settingWindowButtonsTitle => 'Botones de la ventana';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Los botones de la barra de título. En un gestor de ventanas en mosaico las ventanas rara vez se minimizan o maximizan, y puede bastar con Cerrar.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'barra de título, minimizar, maximizar, cerrar, ocultar, mosaico, gestor de ventanas, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'El escritorio dibuja la barra de título de esta ventana y sus botones.';
 }

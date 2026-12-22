@@ -45,6 +45,7 @@ void main() {
     expect(first.highContrast, isTrue);
     expect(first.interfaceFont, isNull);
     expect(first.checkForUpdates, isTrue);
+    expect(first.windowButtons, WindowButton.values.toSet());
     save(
       const ShellSettings(
         keymap: keymap,
@@ -58,6 +59,7 @@ void main() {
         uiScale: 1.25,
         tabPlacement: .top,
         checkForUpdates: false,
+        windowButtons: {.close},
       ),
     );
     final second = start();
@@ -87,6 +89,14 @@ void main() {
         false,
       ),
     );
+    expect(second.windowButtons, {WindowButton.close});
+  });
+
+  test('no window button is stored as none, and an unknown one is skipped', () {
+    save(start().copyWith(windowButtons: {}));
+    expect(start().windowButtons, isEmpty);
+    db.setSetting('window_buttons', 'close,shade');
+    expect(start().windowButtons, {WindowButton.close});
   });
 
   test('an unknown stored language follows the system', () {

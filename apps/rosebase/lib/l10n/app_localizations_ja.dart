@@ -2826,4 +2826,19 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       '右側の列に並ぶタブでのみ使えます。タブの位置を「右」にしてください。';
+
+  @override
+  String get settingWindowButtonsTitle => 'ウィンドウのボタン';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'タイトルバーのボタン。タイル型ウィンドウマネージャーではウィンドウを最小化・最大化することはまれで、「閉じる」だけで足りることがあります。';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'タイトルバー, 最小化, 最大化, 閉じる, 非表示, タイル, ウィンドウマネージャー, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'このウィンドウのタイトルバーとボタンはデスクトップが描画します。';
 }

@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "데이터 소스별로 탭 묶기",
   "settingGroupTabsDescription": "열에서 각 데이터 소스의 탭 위에 이름을 표시합니다.",
   "settingGroupTabsKeywords": "그룹,데이터 소스,연결,탭,열,제목",
-  "settingGroupTabsOnlyInColumn": "오른쪽 열의 탭에서만 사용할 수 있습니다. 탭 위치를 오른쪽으로 설정하세요."
+  "settingGroupTabsOnlyInColumn": "오른쪽 열의 탭에서만 사용할 수 있습니다. 탭 위치를 오른쪽으로 설정하세요.",
+  "settingWindowButtonsTitle": "창 버튼",
+  "settingWindowButtonsDescription": "제목 표시줄의 버튼입니다. 타일링 창 관리자에서는 창을 최소화하거나 최대화하는 일이 드물어 닫기만 있어도 됩니다.",
+  "settingWindowButtonsKeywords": "제목 표시줄, 최소화, 최대화, 닫기, 숨기기, 타일링, 창 관리자, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "이 창의 제목 표시줄과 버튼은 데스크톱이 그립니다."
 }

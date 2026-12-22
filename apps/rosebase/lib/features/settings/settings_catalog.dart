@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rose_shell/rose_shell.dart';
@@ -399,6 +400,32 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
     ),
   ),
   SettingEntry(
+    category: .appearance,
+    title: l.settingWindowButtonsTitle,
+    description: l.settingWindowButtonsDescription,
+    options: [for (final b in WindowButton.values) _windowButtonLabel(l, b)],
+    keywords: _words(l.settingWindowButtonsKeywords),
+    // A set compares by identity: compare what is stored.
+    changed: _shellChanged((s) => s.toStored()[ShellSetting.windowButtons]),
+    reset: _shellReset((s, d) => s.copyWith(windowButtons: d.windowButtons)),
+    disabledBecause: (ref) =>
+        ref.watch(ownTitleBarProvider) && defaultTargetPlatform != .macOS
+        ? null
+        : l.settingWindowButtonsDesktopBar,
+    control: _shell(
+      (settings, update) => SegmentedButton<WindowButton>(
+        multiSelectionEnabled: true,
+        emptySelectionAllowed: true,
+        segments: [
+          for (final b in WindowButton.values)
+            ButtonSegment(value: b, label: Text(_windowButtonLabel(l, b))),
+        ],
+        selected: settings.windowButtons,
+        onSelectionChanged: (s) => update(settings.copyWith(windowButtons: s)),
+      ),
+    ),
+  ),
+  SettingEntry(
     category: .tabs,
     title: l.settingTabPlacementTitle,
     description: l.settingTabPlacementDescription,
@@ -728,6 +755,16 @@ String _themeLabel(AppLocalizations l, ThemeMode mode) => switch (mode) {
   .light => l.themeModeLight,
   .dark => l.themeModeDark,
 };
+
+/// The button's name as its tooltip gives it, in the language of [l].
+String _windowButtonLabel(AppLocalizations l, WindowButton button) {
+  final ui = lookupUiLocalizations(Locale(l.localeName));
+  return switch (button) {
+    .minimize => ui.minimizeWindow,
+    .maximize => ui.maximizeWindow,
+    .close => ui.closeWindow,
+  };
+}
 
 String _placementLabel(AppLocalizations l, TabPlacement placement) =>
     switch (placement) {

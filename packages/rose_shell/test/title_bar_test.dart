@@ -152,4 +152,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(edge(SystemMouseCursors.resizeUp), findsNothing);
   }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('the bar shows only the window buttons the settings keep', (
+    tester,
+  ) async {
+    db.setSetting('window_buttons', 'close');
+    await pump(tester, own: true);
+    expect(find.byTooltip('Close'), findsOneWidget);
+    expect(find.byTooltip('Minimize'), findsNothing);
+    expect(find.byTooltip('Maximize'), findsNothing);
+  }, variant: TargetPlatformVariant.only(.linux));
+
+  testWidgets('with no window button kept the bar has none', (tester) async {
+    db.setSetting('window_buttons', '');
+    await pump(tester, own: true);
+    expect(find.byType(WindowButtons), findsNothing);
+  }, variant: TargetPlatformVariant.only(.linux));
 }

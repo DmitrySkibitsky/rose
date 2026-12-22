@@ -238,14 +238,22 @@ class const KeyHint(final String keys, {super.key}) extends StatelessWidget {
   }
 }
 
+/// A button of the window that an app drawing its own title bar can show.
+enum WindowButton() {
+  minimize,
+  maximize,
+  close,
+}
+
 /// The window's minimize, maximize and close buttons, for an app that
-/// draws its own title bar.
+/// draws its own title bar; only those in [shown].
 class const WindowButtons({
   super.key,
   required final bool maximized,
   required final VoidCallback onMinimize,
   required final VoidCallback onToggleMaximize,
   required final VoidCallback onClose,
+  final Set<WindowButton> shown = const {.minimize, .maximize, .close},
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -253,15 +261,26 @@ class const WindowButtons({
     return Row(
       mainAxisSize: .min,
       children: [
-        _WindowButton(strings.minimizeWindow, .minimize, onMinimize),
-        maximized
-            ? _WindowButton(strings.restoreWindow, .restore, onToggleMaximize)
-            : _WindowButton(
+        for (final button in WindowButton.values)
+          if (shown.contains(button))
+            switch (button) {
+              .minimize => _WindowButton(
+                strings.minimizeWindow,
+                .minimize,
+                onMinimize,
+              ),
+              .maximize when maximized => _WindowButton(
+                strings.restoreWindow,
+                .restore,
+                onToggleMaximize,
+              ),
+              .maximize => _WindowButton(
                 strings.maximizeWindow,
                 .maximize,
                 onToggleMaximize,
               ),
-        _WindowButton(strings.closeWindow, .close, onClose),
+              .close => _WindowButton(strings.closeWindow, .close, onClose),
+            },
       ],
     );
   }

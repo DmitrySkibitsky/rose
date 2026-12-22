@@ -2978,4 +2978,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Nur für Tabs in einer Spalte rechts: Tab-Platzierung auf „Rechts“ stellen.';
+
+  @override
+  String get settingWindowButtonsTitle => 'Fensterknöpfe';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Die Knöpfe in der Titelleiste. Unter einem kachelnden Fenstermanager werden Fenster selten minimiert oder maximiert, und Schließen genügt oft.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'titelleiste, minimieren, maximieren, schließen, ausblenden, kacheln, fenstermanager, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'Der Desktop zeichnet die Titelleiste dieses Fensters und ihre Knöpfe.';
 }

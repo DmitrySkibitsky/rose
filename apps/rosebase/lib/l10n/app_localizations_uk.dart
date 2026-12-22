@@ -2999,4 +2999,19 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Лише для вкладок у колонці праворуч: виберіть розташування вкладок «Праворуч».';
+
+  @override
+  String get settingWindowButtonsTitle => 'Кнопки вікна';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Кнопки в заголовку вікна. У тайлових віконних менеджерах вікна рідко згортають і розгортають, і може вистачити однієї кнопки «Закрити».';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'заголовок, згорнути, розгорнути, закрити, сховати, тайловий, віконний менеджер, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'Заголовок цього вікна та його кнопки малює робочий стіл.';
 }

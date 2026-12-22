@@ -42,6 +42,9 @@ class const ShellTitleBar({
     // The interface scale magnifies the bar; the desktop's sizes do not grow
     // with it.
     final scale = ref.watch(shellSettingsProvider.select((s) => s.uiScale));
+    final shown = ref.watch(
+      shellSettingsProvider.select((s) => s.windowButtons),
+    );
     final bar = TitleBar(
       leading: Row(
         mainAxisSize: .min,
@@ -56,7 +59,7 @@ class const ShellTitleBar({
       trailing: trailing,
       onMove: own ? WindowControls.startMove : null,
       onDoubleTap: own ? WindowControls.doubleClickTitleBar : null,
-      windowButtons: own && platform != .macOS
+      windowButtons: own && platform != .macOS && shown.isNotEmpty
           ? ValueListenableBuilder(
               valueListenable: WindowControls.maximized,
               builder: (_, maximized, _) => WindowButtons(
@@ -64,6 +67,7 @@ class const ShellTitleBar({
                 onMinimize: WindowControls.minimize,
                 onToggleMaximize: WindowControls.toggleMaximize,
                 onClose: WindowControls.close,
+                shown: shown,
               ),
             )
           : null,

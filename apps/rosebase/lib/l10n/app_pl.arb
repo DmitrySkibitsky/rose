@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "Grupuj karty według źródła danych",
   "settingGroupTabsDescription": "Karty każdego źródła danych w kolumnie mają nad sobą jego nazwę.",
   "settingGroupTabsKeywords": "grupa,źródło danych,połączenie,karty,kolumna,tytuł",
-  "settingGroupTabsOnlyInColumn": "Tylko dla kart w kolumnie po prawej: ustaw położenie kart na „Po prawej”."
+  "settingGroupTabsOnlyInColumn": "Tylko dla kart w kolumnie po prawej: ustaw położenie kart na „Po prawej”.",
+  "settingWindowButtonsTitle": "Przyciski okna",
+  "settingWindowButtonsDescription": "Przyciski na pasku tytułu. W kafelkowym menedżerze okien okna rzadko się minimalizuje lub maksymalizuje i może wystarczyć Zamknij.",
+  "settingWindowButtonsKeywords": "pasek tytułu, minimalizuj, maksymalizuj, zamknij, ukryj, kafelkowy, menedżer okien, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "Pasek tytułu tego okna i jego przyciski rysuje pulpit."
 }

@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "按数据源分组标签页",
   "settingGroupTabsDescription": "右侧列中每个数据源的标签页上方显示其名称。",
   "settingGroupTabsKeywords": "分组,数据源,连接,标签页,列,标题",
-  "settingGroupTabsOnlyInColumn": "仅适用于右侧列中的标签页：请将标签页位置设为“右侧”。"
+  "settingGroupTabsOnlyInColumn": "仅适用于右侧列中的标签页：请将标签页位置设为“右侧”。",
+  "settingWindowButtonsTitle": "窗口按钮",
+  "settingWindowButtonsDescription": "标题栏中的按钮。在平铺式窗口管理器中，窗口很少最小化或最大化，可能只需要“关闭”。",
+  "settingWindowButtonsKeywords": "标题栏, 最小化, 最大化, 关闭, 隐藏, 平铺, 窗口管理器, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "此窗口的标题栏及其按钮由桌面绘制。"
 }

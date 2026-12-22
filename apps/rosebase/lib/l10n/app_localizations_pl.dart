@@ -2997,4 +2997,19 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Tylko dla kart w kolumnie po prawej: ustaw położenie kart na „Po prawej”.';
+
+  @override
+  String get settingWindowButtonsTitle => 'Przyciski okna';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Przyciski na pasku tytułu. W kafelkowym menedżerze okien okna rzadko się minimalizuje lub maksymalizuje i może wystarczyć Zamknij.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'pasek tytułu, minimalizuj, maksymalizuj, zamknij, ukryj, kafelkowy, menedżer okien, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'Pasek tytułu tego okna i jego przyciski rysuje pulpit.';
 }

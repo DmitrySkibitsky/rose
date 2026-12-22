@@ -4877,6 +4877,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only for tabs in a column on the right: set Tab placement to Right.'**
   String get settingGroupTabsOnlyInColumn;
+
+  /// No description provided for @settingWindowButtonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Window buttons'**
+  String get settingWindowButtonsTitle;
+
+  /// No description provided for @settingWindowButtonsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The buttons in the title bar. Under a tiling window manager windows are seldom minimized or maximized, and Close may be the only one needed.'**
+  String get settingWindowButtonsDescription;
+
+  /// Comma-separated search words, see settingLanguageKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'title bar, minimize, maximize, close, hide, tiling, window manager, niri, sway, hyprland'**
+  String get settingWindowButtonsKeywords;
+
+  /// Why the window buttons setting is off: the desktop, not the app, draws the title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'The desktop draws this window\'s title bar and its buttons.'**
+  String get settingWindowButtonsDesktopBar;
 }
 
 class _AppLocalizationsDelegate

@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "Группировать вкладки по источнику",
   "settingGroupTabsDescription": "Над вкладками каждого источника в колонке стоит его имя.",
   "settingGroupTabsKeywords": "группа,источник,подключение,вкладки,колонка,заголовок",
-  "settingGroupTabsOnlyInColumn": "Только для вкладок в колонке справа: выберите расположение вкладок «Справа»."
+  "settingGroupTabsOnlyInColumn": "Только для вкладок в колонке справа: выберите расположение вкладок «Справа».",
+  "settingWindowButtonsTitle": "Кнопки окна",
+  "settingWindowButtonsDescription": "Кнопки в заголовке окна. В тайловых оконных менеджерах окна редко сворачивают и разворачивают, и может хватить одной кнопки «Закрыть».",
+  "settingWindowButtonsKeywords": "заголовок, свернуть, развернуть, закрыть, скрыть, тайловый, оконный менеджер, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "Заголовок этого окна и его кнопки рисует рабочий стол."
 }

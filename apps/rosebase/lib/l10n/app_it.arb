@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "Raggruppa le schede per origine dati",
   "settingGroupTabsDescription": "Le schede di ogni origine dati nella colonna hanno il suo nome sopra.",
   "settingGroupTabsKeywords": "gruppo,origine dati,connessione,schede,colonna,titolo",
-  "settingGroupTabsOnlyInColumn": "Solo per le schede in una colonna a destra: imposta la posizione delle schede su Destra."
+  "settingGroupTabsOnlyInColumn": "Solo per le schede in una colonna a destra: imposta la posizione delle schede su Destra.",
+  "settingWindowButtonsTitle": "Pulsanti della finestra",
+  "settingWindowButtonsDescription": "I pulsanti della barra del titolo. Con un window manager a tile le finestre si riducono o ingrandiscono di rado, e può bastare Chiudi.",
+  "settingWindowButtonsKeywords": "barra del titolo, riduci, ingrandisci, chiudi, nascondi, tiling, window manager, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "Il desktop disegna la barra del titolo di questa finestra e i suoi pulsanti."
 }

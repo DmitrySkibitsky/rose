@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "タブをデータソースでまとめる",
   "settingGroupTabsDescription": "列の中で、各データソースのタブの上にその名前を表示します。",
   "settingGroupTabsKeywords": "グループ,データソース,接続,タブ,列,タイトル",
-  "settingGroupTabsOnlyInColumn": "右側の列に並ぶタブでのみ使えます。タブの位置を「右」にしてください。"
+  "settingGroupTabsOnlyInColumn": "右側の列に並ぶタブでのみ使えます。タブの位置を「右」にしてください。",
+  "settingWindowButtonsTitle": "ウィンドウのボタン",
+  "settingWindowButtonsDescription": "タイトルバーのボタン。タイル型ウィンドウマネージャーではウィンドウを最小化・最大化することはまれで、「閉じる」だけで足りることがあります。",
+  "settingWindowButtonsKeywords": "タイトルバー, 最小化, 最大化, 閉じる, 非表示, タイル, ウィンドウマネージャー, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "このウィンドウのタイトルバーとボタンはデスクトップが描画します。"
 }

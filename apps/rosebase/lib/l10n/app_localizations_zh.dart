@@ -2782,4 +2782,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingGroupTabsOnlyInColumn => '仅适用于右侧列中的标签页：请将标签页位置设为“右侧”。';
+
+  @override
+  String get settingWindowButtonsTitle => '窗口按钮';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      '标题栏中的按钮。在平铺式窗口管理器中，窗口很少最小化或最大化，可能只需要“关闭”。';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      '标题栏, 最小化, 最大化, 关闭, 隐藏, 平铺, 窗口管理器, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar => '此窗口的标题栏及其按钮由桌面绘制。';
 }

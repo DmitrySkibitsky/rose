@@ -36,6 +36,7 @@ enum ShellSetting(
   uiScale('ui_scale'),
   tabPlacement('tab_placement'),
   checkForUpdates('check_for_updates'),
+  windowButtons('window_buttons'),
   keymap('keymap', isJson: true),
 }
 

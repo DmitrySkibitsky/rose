@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "Agrupar abas por fonte de dados",
   "settingGroupTabsDescription": "As abas de cada fonte de dados na coluna têm o nome dela em cima.",
   "settingGroupTabsKeywords": "grupo,fonte de dados,conexão,abas,coluna,título",
-  "settingGroupTabsOnlyInColumn": "Só para abas em uma coluna à direita: coloque a posição das abas em Direita."
+  "settingGroupTabsOnlyInColumn": "Só para abas em uma coluna à direita: coloque a posição das abas em Direita.",
+  "settingWindowButtonsTitle": "Botões da janela",
+  "settingWindowButtonsDescription": "Os botões da barra de título. Num gestor de janelas em mosaico as janelas raramente são minimizadas ou maximizadas, e Fechar pode bastar.",
+  "settingWindowButtonsKeywords": "barra de título, minimizar, maximizar, fechar, ocultar, mosaico, gestor de janelas, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "O ambiente de trabalho desenha a barra de título desta janela e os seus botões."
 }

@@ -3003,4 +3003,19 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Только для вкладок в колонке справа: выберите расположение вкладок «Справа».';
+
+  @override
+  String get settingWindowButtonsTitle => 'Кнопки окна';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Кнопки в заголовке окна. В тайловых оконных менеджерах окна редко сворачивают и разворачивают, и может хватить одной кнопки «Закрыть».';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'заголовок, свернуть, развернуть, закрыть, скрыть, тайловый, оконный менеджер, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'Заголовок этого окна и его кнопки рисует рабочий стол.';
 }
