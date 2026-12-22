@@ -115,11 +115,13 @@ class _GistBackupSettingState() extends ConsumerState<GistBackupSetting> {
               icon: const Icon(Icons.logout, size: 18),
               label: Text(l.gistSignOut),
             ),
-            if (_busy)
-              const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+            // Its room is kept: the buttons do not move when it shows.
+            SizedBox.square(
+              dimension: 16,
+              child: _busy
+                  ? const CircularProgressIndicator(strokeWidth: 2)
+                  : null,
+            ),
           ],
         ),
       ],

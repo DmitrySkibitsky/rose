@@ -98,4 +98,33 @@ void main() {
     await tester.pump();
     expect(changes.last, 31);
   });
+
+  testWidgets('a drop-down is as wide whichever item is chosen', (
+    tester,
+  ) async {
+    Future<double> width(String value) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: .topLeft,
+              child: SelectBox<String>(
+                value: value,
+                choices: const [
+                  Choice('a', 'A'),
+                  Choice('b', 'A much longer item'),
+                ],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(SelectBox<String>)).width;
+    }
+
+    expect(await width('a'), await width('b'));
+    expect(find.text('A much longer item'), findsOneWidget);
+    expect(find.text('A').hitTestable(), findsNothing);
+  });
 }

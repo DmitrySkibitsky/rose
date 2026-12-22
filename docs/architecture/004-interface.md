@@ -20,7 +20,11 @@ Controls are rounded and flat rather than Material's underlined fields and pill 
 `appTheme` (`packages/rose_ui/lib/src/app_theme.dart`) gives fields, buttons, segmented buttons, menus, dialogs and
 tooltips the radii in `Corners` (8 for controls, 6 for list items, 10 for groups and dialogs).
 `packages/rose_ui/lib/src/controls.dart` holds what the theme cannot express: `SelectBox`, a drop-down in a frame
-that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. The
+that turns the accent colour with the keyboard, and `NavItem`, a rounded navigation row. A
+control keeps its width whatever its value or status: a settings row's text wraps beside it, and
+would wrap anew on every change. So `SelectBox` is as wide as its widest item, segmented buttons
+of several choices show no tick, and a status goes under the buttons that set the width
+(`UpdateSetting`). The
 chosen item of a list (the selected tree node, the settings category shown) is a rounded fill in
 `chosenItem`, with a `chosenItemBorder` frame where it shows that its list has the keyboard. The
 active tab is not a fill but joins its content: in the content's colour, framed on every side
