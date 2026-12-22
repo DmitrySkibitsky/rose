@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:rose_ui/rose_ui.dart';
 import 'package:rosebase/app/workspace_tabs.dart';
+import 'package:rosebase/drivers/connection_profile.dart';
 import 'package:rosebase/features/query/table_data_view.dart';
 import 'package:rosebase/state/keymap.dart';
 import 'package:rosebase/state/pane_sizes.dart';
@@ -432,6 +433,59 @@ void main() {
           .height;
       // The console is the first tab, under the data source's title.
       expect(height('shop.sqlite'), height('orders'));
+    });
+
+    testDesktop('dragging a data source\'s title moves its tabs together, '
+        'between the runs of others', (tester) async {
+      db.setSetting('tab_placement', 'right');
+      final container = await openTables(tester, ['orders']);
+      final crm = ConnectionProfile.file('/data/crm.sqlite');
+      db.saveProfile(crm);
+      final workspace = container.read(workspaceProvider.notifier);
+      workspace
+        ..openTable(crm, 'leads')
+        ..openTable(crm, 'deals');
+      await tester.pumpAndSettle();
+      final active = container.read(workspaceProvider).activeId;
+      List<String> order() => [
+        for (final tab in container.read(workspaceProvider).tabs) tab.title,
+      ];
+      expect(order(), ['shop.sqlite', 'orders', 'leads', 'deals']);
+
+      Future<void> dragTitle(String name, Offset to) async {
+        final gesture = await tester.startGesture(
+          tester.getCenter(groupTitle(name)),
+          kind: .mouse,
+        );
+        await gesture.moveBy(const Offset(0, -10));
+        await tester.pump();
+        await gesture.moveTo(to);
+        await tester.pump();
+        expect(
+          tabText('leads'),
+          findsNWidgets(2),
+          reason: 'a copy of the run follows the pointer',
+        );
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+
+      // Dropped on the middle of the other run, it goes before it whole.
+      await dragTitle(
+        'CRM.SQLITE',
+        tester.getCenter(tabText('orders')) + const Offset(0, -10),
+      );
+      expect(order(), ['leads', 'deals', 'shop.sqlite', 'orders']);
+      expect(
+        container.read(workspaceProvider).activeId,
+        active,
+        reason: 'the active tab stays',
+      );
+      await dragTitle(
+        'CRM.SQLITE',
+        tester.getCenter(tabText('orders')) + const Offset(0, 40),
+      );
+      expect(order(), ['shop.sqlite', 'orders', 'leads', 'deals']);
     });
 
     testDesktop('the settings can leave the tabs untitled by data source', (

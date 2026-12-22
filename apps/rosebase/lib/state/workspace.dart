@@ -1092,6 +1092,23 @@ class WorkspaceNotifier() extends Notifier<Workspace> {
     state = state._copyWith(tabs: tabs);
   }
 
+  /// Moves tabs [ids], which are not pinned, so that they start at [index]
+  /// of the tab order without them, in their order.
+  void moveAll(List<String> ids, int index) {
+    final moved = [
+      for (final t in state.tabs)
+        if (ids.contains(t.id) && !state.isPinned(t.id)) t,
+    ];
+    if (moved.isEmpty) return;
+    final tabs = [
+      for (final t in state.tabs)
+        if (!moved.contains(t)) t,
+    ];
+    tabs.insertAll(index.clamp(state.pinned.length, tabs.length), moved);
+    if (tabs.indexed.every((e) => identical(e.$2, state.tabs[e.$1]))) return;
+    state = state._copyWith(tabs: tabs);
+  }
+
   /// Activates the tab [offset] positions away, wrapping around.
   void cycle(int offset) {
     final tabs = state.tabs;

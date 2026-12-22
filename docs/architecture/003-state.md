@@ -87,7 +87,9 @@ so a tab keeps its state when it changes place.
 Dragging a tab moves it, in the row and in the column: the tab becomes active, a copy of it
 follows the pointer above the others, the tabs in between step aside, and the move happens on
 release. A drag starts only after 6 pixels, so a click that shakes a little still activates or
-closes a tab.
+closes a tab. Dragging a data source's title in the column moves the run of tabs under it the same
+way (`WorkspaceNotifier.moveAll`), without switching tabs; it passes the other runs whole, so it
+never lands inside one.
 
 A tab's context menu closes it, the others, all or those after it, copies its table's name (a
 console's data source name), pins or unpins it (on a pinned tab, also unpins all), reopens
