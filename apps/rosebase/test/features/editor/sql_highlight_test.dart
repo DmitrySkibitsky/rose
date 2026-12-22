@@ -143,4 +143,30 @@ void main() {
     expect(repaints, 1);
     expect(layOut().every(colored), isTrue);
   });
+
+  testWidgets('a disposed highlighter leaves no timer for the lines waiting', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    final context = tester.element(find.byType(SizedBox));
+    const base = TextStyle(color: Color(0xFF000000), fontSize: 13);
+    final highlighter = SqlLineHighlighter(.mariadb, repaint: () {});
+    final values = List.generate(80, (i) => "'value $i'").join(',');
+    final spans = [
+      for (var i = 0; i < 200; i++)
+        for (final line in ['INSERT INTO t VALUES ($values); -- $i'])
+          highlighter.build(
+            context: context,
+            index: 0,
+            codeLine: CodeLine(line),
+            textSpan: TextSpan(text: line, style: base),
+            style: base,
+          ),
+    ];
+    // Some lines went over the frame's budget and wait for the timer.
+    expect(spans.where((s) => s.children == null), isNotEmpty);
+
+    // The test ends here: a timer still pending fails it.
+    highlighter.dispose();
+  });
 }

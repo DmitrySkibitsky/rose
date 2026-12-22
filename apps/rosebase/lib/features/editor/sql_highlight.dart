@@ -100,7 +100,7 @@ class SqlLineHighlighter(
   TextStyle? _style;
   final _spent = Stopwatch();
   bool _counting = false;
-  bool _scheduled = false;
+  Timer? _timer;
   bool _disposed = false;
 
   /// The engine colored the line: a span it gave up on has its pieces
@@ -165,15 +165,13 @@ class SqlLineHighlighter(
   }
 
   void _schedule() {
-    if (_scheduled) return;
-    _scheduled = true;
+    if (_timer != null || _disposed) return;
     // After the frame that left them plain, and between the next ones.
-    Timer.run(_colorWaiting);
+    _timer = Timer(Duration.zero, _colorWaiting);
   }
 
   void _colorWaiting() {
-    _scheduled = false;
-    if (_disposed) return;
+    _timer = null;
     final watch = Stopwatch()..start();
     // The lines asked for last are the ones in view now.
     while (_waiting.isNotEmpty && watch.elapsed < frameBudget) {
@@ -191,6 +189,8 @@ class SqlLineHighlighter(
   /// Stops coloring between frames: the editor is gone.
   void dispose() {
     _disposed = true;
+    _timer?.cancel();
+    _timer = null;
     _waiting.clear();
   }
 }
