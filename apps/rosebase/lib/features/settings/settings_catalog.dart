@@ -414,6 +414,8 @@ List<SettingEntry> _build(AppLocalizations l, Keymap keymap) => [
         : l.settingWindowButtonsDesktopBar,
     control: _shell(
       (settings, update) => SegmentedButton<WindowButton>(
+        // A tick would widen the button it marks.
+        showSelectedIcon: false,
         multiSelectionEnabled: true,
         emptySelectionAllowed: true,
         segments: [
