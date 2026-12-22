@@ -2983,4 +2983,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Seulement pour les onglets en colonne à droite : placez les onglets à droite.';
+
+  @override
+  String get settingWindowButtonsTitle => 'Boutons de la fenêtre';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Les boutons de la barre de titre. Avec un gestionnaire de fenêtres en mosaïque, les fenêtres sont rarement réduites ou agrandies, et Fermer peut suffire.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'barre de titre, réduire, agrandir, fermer, masquer, mosaïque, gestionnaire de fenêtres, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'Le bureau dessine la barre de titre de cette fenêtre et ses boutons.';
 }

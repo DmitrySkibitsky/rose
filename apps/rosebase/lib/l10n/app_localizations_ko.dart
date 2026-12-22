@@ -2819,4 +2819,18 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       '오른쪽 열의 탭에서만 사용할 수 있습니다. 탭 위치를 오른쪽으로 설정하세요.';
+
+  @override
+  String get settingWindowButtonsTitle => '창 버튼';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      '제목 표시줄의 버튼입니다. 타일링 창 관리자에서는 창을 최소화하거나 최대화하는 일이 드물어 닫기만 있어도 됩니다.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      '제목 표시줄, 최소화, 최대화, 닫기, 숨기기, 타일링, 창 관리자, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar => '이 창의 제목 표시줄과 버튼은 데스크톱이 그립니다.';
 }

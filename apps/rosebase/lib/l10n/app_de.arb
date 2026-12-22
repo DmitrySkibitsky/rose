@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "Tabs nach Datenquelle gruppieren",
   "settingGroupTabsDescription": "Über den Tabs jeder Datenquelle in der Spalte steht ihr Name.",
   "settingGroupTabsKeywords": "gruppe,datenquelle,verbindung,tabs,spalte,titel",
-  "settingGroupTabsOnlyInColumn": "Nur für Tabs in einer Spalte rechts: Tab-Platzierung auf „Rechts“ stellen."
+  "settingGroupTabsOnlyInColumn": "Nur für Tabs in einer Spalte rechts: Tab-Platzierung auf „Rechts“ stellen.",
+  "settingWindowButtonsTitle": "Fensterknöpfe",
+  "settingWindowButtonsDescription": "Die Knöpfe in der Titelleiste. Unter einem kachelnden Fenstermanager werden Fenster selten minimiert oder maximiert, und Schließen genügt oft.",
+  "settingWindowButtonsKeywords": "titelleiste, minimieren, maximieren, schließen, ausblenden, kacheln, fenstermanager, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "Der Desktop zeichnet die Titelleiste dieses Fensters und ihre Knöpfe."
 }

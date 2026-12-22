@@ -158,6 +158,7 @@ String portableSettingTitle(AppLocalizations l, PortableSetting setting) =>
         .uiScale => l.settingInterfaceScaleTitle,
         .tabPlacement => l.settingTabPlacementTitle,
         .checkForUpdates => l.settingUpdatesTitle,
+        .windowButtons => l.settingWindowButtonsTitle,
         .keymap => l.settingsCategoryKeymap,
       },
       DbSetting() => switch (setting) {

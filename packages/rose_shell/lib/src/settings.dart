@@ -69,6 +69,10 @@ final class const ShellSettings({
 
   /// Whether the app asks for new releases (`updatesProvider`).
   final bool checkForUpdates = true,
+
+  /// The buttons the app's own title bar shows: under tiling window
+  /// managers the window is neither minimized nor maximized.
+  final Set<WindowButton> windowButtons = const {.minimize, .maximize, .close},
 }) {
   /// The size of the interface's body text; other text keeps its
   /// proportion to it.
@@ -89,6 +93,7 @@ final class const ShellSettings({
     double? uiScale,
     TabPlacement? tabPlacement,
     bool? checkForUpdates,
+    Set<WindowButton>? windowButtons,
     Keymap? keymap,
   }) => ShellSettings(
     language: language ?? this.language,
@@ -101,6 +106,7 @@ final class const ShellSettings({
     uiScale: uiScale ?? this.uiScale,
     tabPlacement: tabPlacement ?? this.tabPlacement,
     checkForUpdates: checkForUpdates ?? this.checkForUpdates,
+    windowButtons: windowButtons ?? this.windowButtons,
     keymap: keymap ?? this.keymap,
   );
 
@@ -123,6 +129,7 @@ final class const ShellSettings({
       tabPlacement:
           TabPlacement.values.asNameMap()[of(.tabPlacement)] ?? .right,
       checkForUpdates: of(.checkForUpdates) != 'false',
+      windowButtons: parseWindowButtons(of(.windowButtons)),
       keymap: Keymap.parse(commands, of(.keymap)),
     );
   }
@@ -141,6 +148,10 @@ final class const ShellSettings({
         .uiScale => '$uiScale',
         .tabPlacement => tabPlacement.name,
         .checkForUpdates => '$checkForUpdates',
+        .windowButtons => [
+          for (final b in WindowButton.values)
+            if (windowButtons.contains(b)) b.name,
+        ].join(','),
         .keymap => keymap.encode(),
       },
   };
@@ -151,6 +162,14 @@ final class const ShellSettings({
         minFontSize.toDouble(),
         maxFontSize.toDouble(),
       );
+
+  /// Stored window buttons, the names of the shown ones separated by
+  /// commas; nothing stored shows them all.
+  static Set<WindowButton> parseWindowButtons(String? stored) {
+    if (stored == null) return WindowButton.values.toSet();
+    final byName = WindowButton.values.asNameMap();
+    return {for (final name in stored.split(',')) ?byName[name.trim()]};
+  }
 
   /// A stored font family; the system's is stored as an empty string.
   static String? parseFamily(String? stored) =>

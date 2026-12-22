@@ -2968,4 +2968,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Só para abas em uma coluna à direita: coloque a posição das abas em Direita.';
+
+  @override
+  String get settingWindowButtonsTitle => 'Botões da janela';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Os botões da barra de título. Num gestor de janelas em mosaico as janelas raramente são minimizadas ou maximizadas, e Fechar pode bastar.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'barra de título, minimizar, maximizar, fechar, ocultar, mosaico, gestor de janelas, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'O ambiente de trabalho desenha a barra de título desta janela e os seus botões.';
 }

@@ -130,6 +130,9 @@ title bar would (`doubleClickTitleBar`). Per desktop:
   reports (`setTitleBarHeight`). A double click zooms, minimizes or does nothing, as the system
   settings say.
 
+On Linux and Windows the setting Window buttons (`ShellSettings.windowButtons`) hides any of
+the three: under a tiling window manager windows are seldom minimized or maximized.
+
 The status bar (`StatusBar`; rosebase's `WorkspaceStatusBar`) names the active tab's data
 source with a dot for how its connection stands, the table, what the last query returned and how
 long it took, an open transaction, a read-only source, and the keys of the global search.

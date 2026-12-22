@@ -791,5 +791,9 @@
   "settingGroupTabsTitle": "Agrupar pestañas por fuente de datos",
   "settingGroupTabsDescription": "Las pestañas de cada fuente de datos en la columna llevan su nombre encima.",
   "settingGroupTabsKeywords": "grupo,fuente de datos,conexión,pestañas,columna,título",
-  "settingGroupTabsOnlyInColumn": "Solo para pestañas en una columna a la derecha: ponga la posición de las pestañas en «Derecha»."
+  "settingGroupTabsOnlyInColumn": "Solo para pestañas en una columna a la derecha: ponga la posición de las pestañas en «Derecha».",
+  "settingWindowButtonsTitle": "Botones de la ventana",
+  "settingWindowButtonsDescription": "Los botones de la barra de título. En un gestor de ventanas en mosaico las ventanas rara vez se minimizan o maximizan, y puede bastar con Cerrar.",
+  "settingWindowButtonsKeywords": "barra de título, minimizar, maximizar, cerrar, ocultar, mosaico, gestor de ventanas, niri, sway, hyprland",
+  "settingWindowButtonsDesktopBar": "El escritorio dibuja la barra de título de esta ventana y sus botones."
 }

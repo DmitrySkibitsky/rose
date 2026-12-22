@@ -2956,4 +2956,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Only for tabs in a column on the right: set Tab placement to Right.';
+
+  @override
+  String get settingWindowButtonsTitle => 'Window buttons';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'The buttons in the title bar. Under a tiling window manager windows are seldom minimized or maximized, and Close may be the only one needed.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'title bar, minimize, maximize, close, hide, tiling, window manager, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'The desktop draws this window\'s title bar and its buttons.';
 }

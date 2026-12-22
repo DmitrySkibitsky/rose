@@ -196,6 +196,7 @@ Map<String, Object?> _write(AppDatabase db, ProviderContainer container) {
           uiScale: 1.25,
           tabPlacement: .top,
           checkForUpdates: false,
+          windowButtons: {.close},
           keymap: Keymap(rosebaseCommands, {
             DbCommand.newConsole: const [
               KeyCombo(.n, control: true, alt: true),
@@ -277,6 +278,7 @@ Map<String, Object?> _write(AppDatabase db, ProviderContainer container) {
       'uiScale': 1.25,
       'tabPlacement': 'top',
       'checkForUpdates': false,
+      'windowButtons': ['close'],
       'keymap': {
         'newConsole': ['control+alt+n'],
       },

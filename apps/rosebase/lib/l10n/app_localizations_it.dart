@@ -2976,4 +2976,19 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Solo per le schede in una colonna a destra: imposta la posizione delle schede su Destra.';
+
+  @override
+  String get settingWindowButtonsTitle => 'Pulsanti della finestra';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'I pulsanti della barra del titolo. Con un window manager a tile le finestre si riducono o ingrandiscono di rado, e può bastare Chiudi.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'barra del titolo, riduci, ingrandisci, chiudi, nascondi, tiling, window manager, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'Il desktop disegna la barra del titolo di questa finestra e i suoi pulsanti.';
 }

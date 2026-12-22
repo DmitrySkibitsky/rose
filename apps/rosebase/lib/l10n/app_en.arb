@@ -2874,5 +2874,15 @@
   "settingGroupTabsOnlyInColumn": "Only for tabs in a column on the right: set Tab placement to Right.",
   "@settingGroupTabsOnlyInColumn": {
     "description": "Why the setting of grouping tabs by data source is off: the tabs are on top."
+  },
+  "settingWindowButtonsTitle": "Window buttons",
+  "settingWindowButtonsDescription": "The buttons in the title bar. Under a tiling window manager windows are seldom minimized or maximized, and Close may be the only one needed.",
+  "settingWindowButtonsKeywords": "title bar, minimize, maximize, close, hide, tiling, window manager, niri, sway, hyprland",
+  "@settingWindowButtonsKeywords": {
+    "description": "Comma-separated search words, see settingLanguageKeywords."
+  },
+  "settingWindowButtonsDesktopBar": "The desktop draws this window's title bar and its buttons.",
+  "@settingWindowButtonsDesktopBar": {
+    "description": "Why the window buttons setting is off: the desktop, not the app, draws the title bar."
   }
 }

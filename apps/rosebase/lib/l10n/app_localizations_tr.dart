@@ -2912,4 +2912,19 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingGroupTabsOnlyInColumn =>
       'Yalnızca sağdaki sütunda duran sekmeler için: sekme yerleşimini Sağ yapın.';
+
+  @override
+  String get settingWindowButtonsTitle => 'Pencere düğmeleri';
+
+  @override
+  String get settingWindowButtonsDescription =>
+      'Başlık çubuğundaki düğmeler. Döşemeli bir pencere yöneticisinde pencereler nadiren simge durumuna küçültülür veya büyütülür; Kapat yeterli olabilir.';
+
+  @override
+  String get settingWindowButtonsKeywords =>
+      'başlık çubuğu, simge durumuna küçült, büyüt, kapat, gizle, döşemeli, pencere yöneticisi, niri, sway, hyprland';
+
+  @override
+  String get settingWindowButtonsDesktopBar =>
+      'Bu pencerenin başlık çubuğunu ve düğmelerini masaüstü çizer.';
 }

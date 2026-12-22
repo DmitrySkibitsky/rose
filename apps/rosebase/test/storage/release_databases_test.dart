@@ -212,6 +212,7 @@ Map<String, Object?> _settings(ProviderContainer container) {
     'uiScale': shell.uiScale,
     'tabPlacement': shell.tabPlacement.name,
     'checkForUpdates': shell.checkForUpdates,
+    'windowButtons': [for (final b in shell.windowButtons) b.name],
     'keymap': {
       for (final command in shell.keymap.commands)
         if (shell.keymap.isChanged(command))
