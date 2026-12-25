@@ -25,7 +25,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  pigeon: ^30.0.4
+  pigeon: ^31.1.0
 
 flutter:
   # The platform's side answers the window's geometry and the desktop's fonts
