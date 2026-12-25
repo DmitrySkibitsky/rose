@@ -34,9 +34,9 @@ dependencies:
   intl: any
   material_ui: ^1.14.0
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   pointycastle: ^4.0.0
-  postgres: ^3.7.2
+  postgres: ^3.8.0
   re_editor: ^0.10.0
   re_highlight: ^0.0.3
   rose_log: any
