@@ -15,7 +15,7 @@ dependencies:
   material_ui: ^1.14.0
   package_info_plus: ^10.2.2
   path: ^1.9.1
-  pinenacl: ^0.6.0
+  pinenacl: ^0.7.0
   rose_log: any
   rose_ui: any
   sqlite3: ^3.9.3

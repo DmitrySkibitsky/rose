@@ -34,16 +34,16 @@ dependencies:
   intl: any
   material_ui: ^1.14.0
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   pointycastle: ^4.0.0
-  postgres: ^3.7.2
+  postgres: ^3.9.0
   re_editor: ^0.10.0
   re_highlight: ^0.0.3
   rose_log: any
   rose_shell: any
   rose_ui: any
   sqlite3: ^3.9.3
-  xml: ^7.2.0
+  xml: ^7.4.0
   win32: ^6.4.0
   desktop_drop: ^0.8.0
 
